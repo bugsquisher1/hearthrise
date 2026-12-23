@@ -7,7 +7,7 @@
 //   node tools/balance-program/redesign/sinks/ledger.mjs [--days 180] [--json <out.json>] [--all-rarities]
 //
 // MINTED is coin, loot at the store's price, the store floor and Trait pieces sold to the store (12-targets 8.7: every Rare not carried,
-// at its floor bid, src/core/piece-value.js). --all-rarities adds the Very Rare and the Signature, which v0.3.0 does not roll (20 1.1).
+// at its floor bid, src/core/piece-value.js), for the rarities the game rolls (DROP_HOURS.rolls). --all-rarities adds the Signature.
 //
 // READ-ONLY. It writes nothing but --json. Exit 0 when it ran, 2 on a bad argument.
 //
@@ -127,8 +127,8 @@ const SLOTS = Object.keys(GEAR_STEPS.slotPm);
 const temperRankGold = (rank, iL) => SLOTS.reduce((s, slot) => s + ((rankQuote(slot, rank, iL) || {}).fee || 0), 0);
 const temperSeatGold = (ranks, iL) => SLOTS.reduce((s, slot) => s + seatPrice(slot, ranks, iL), 0);
 const IMBUE_FROM = Math.min(...Object.keys(IMBUE_RULES).map((id) => imbueBandOf(id)));
-/* the piece rarities v0.3.0 rolls (20 section 1.1: the Very Rare is the next patch, no Signature rolls yet: drop-hours.js); --all-rarities reads them all */
-const PIECE_RARITIES = argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : ['rare'];
+/* the piece rarities the Trait roller rolls (drop-hours.js); --all-rarities adds the Signature, sold at its floor bid like the rest */
+const PIECE_RARITIES = argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : [...DROP_HOURS.rolls].reverse();
 const TRAITS_FROM = Math.min(...OPEN.filter((g) => Array.isArray(g.traits) && g.traits.length).map((g) => g.entryLevel || 999));
 /* WHERE A MATERIAL FIRST DROPS (12-targets 9.5b, 2026-12-12): the entry Level of the lowest scale ground whose pack drops it, the reading
    src/data/inner-flame.js FLAME_FUEL makes for Remains. A good no pack drops (crafted, harvested, a Shop good, a drop outside the packs) reads 1,
@@ -244,6 +244,9 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
          CARRY_PACE_H (the carry pace's note) */
       const carried = H * p.carry / Math.max(DROP_HOURS.rarity.rare.everyHours, CARRY_PACE_H);
       if (h.L >= TRAITS_FROM) burn('carry', carried * carryFee(GEAR_STEPS.traitSteps[1], iL));
+      /* a Very Rare is carried at the same share, as one of those carries, never one more: a carry moves every Trait of its piece and each is paid
+         for (gear-steps.js CARRY), so what it adds is its second Trait's fee (12-targets 8.14) */
+      if (h.L >= TRAITS_FROM && PIECE_RARITIES.includes('very_rare')) burn('carry', H * p.carry / DROP_HOURS.rarity.very_rare.everyHours * carryFee(GEAR_STEPS.traitSteps[1], iL));
       /* piece sales (12-targets 9.5): every Rare not carried is sold to the store at its floor bid, at rank II like the carried ones (the
          reference holds depth 10, where ranks I and II roll), so this is the line's upper bound: a hero also wears some for good */
       if (h.L >= TRAITS_FROM) for (const rarity of PIECE_RARITIES) {

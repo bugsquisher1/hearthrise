@@ -7,7 +7,7 @@
 // "Don't pick up" stays the pickup filter, a choice of its own. The server owns
 // every number: this module names the choices, says why a control is off from the
 // server's own sections, and turns the server's ONE answer into one line.
-//   LOOT_CHOICES / planWords      the three plans and the pickup filter, in menu order
+//   lootChoices / planWords       the three plans and the pickup filter, in menu order
 //   planBlock(id, plan, bids)     why a plan is off for this item, or ''
 //   dispatchBlock(cs)             why Dispatch loot is off right now, or ''
 //   dispatchWords(answer, bids)   "Stored 9 stacks, sold 5 for 1,240 gp. 2 didn't fit: Storage is full." and, when the Sell plan's units went
@@ -30,11 +30,12 @@ import { cacheGroundOf } from '../data/ground-caches.js';
 import { plannedCaches } from '../session/cache-plans.js';
 import { lateImport } from '../utils/late-import.js';
 import { toPlayersWords } from './market-demand.js';
+import { uiIron } from '../render/ui-skin.js';
 /* the cache verbs load on need: only a Dispatch with a planned cache opens one (src/session/ground-caches.js; tools/lib/site-delivery.mjs RUNTIME_MODULES) */
 const cacheVerbs = () => lateImport(new URL('../session/ground-caches.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** The three plans, then the pickup filter: [rule, words, group]. The rule is the server's word (player_item_rules.loot_rule). */
-export const LOOT_CHOICES = Object.freeze([
+const LOOT_CHOICES = Object.freeze([
   Object.freeze(['keep', t('controls.keep'), 'plan']),
   Object.freeze(['deposit', t('controls.deposit'), 'plan']),
   Object.freeze(['sell', t('controls.sell'), 'plan']),
@@ -44,11 +45,15 @@ export const LOOT_CHOICES = Object.freeze([
   Object.freeze(['open_parts', t('bag.plan_open_parts'), 'plan', 'cache']),
   Object.freeze(['open_coin', t('bag.plan_open_coin'), 'plan', 'cache']),
 ]);
+/* the new interface's (?ui=iron): one Loot Rule, in title case, its pickup filter one of its four words */
+const IRON = Object.freeze({ ignore: 'bag.iv_rule_ignore', open_gear: 'bag.iv_rule_gear', open_parts: 'bag.iv_rule_parts', open_coin: 'bag.iv_rule_coin' });
+const worded = ([v, w, ...more]) => [v, IRON[v] && typeof document !== 'undefined' && uiIron(document) ? t(IRON[v]) : w, ...more];
+/** Every choice, in the words of the interface drawn. */
+export const lootChoices = () => LOOT_CHOICES.map(worded);
 /** The choices item `id` is offered: the open plans for a cache alone. */
-export const choicesFor = (id) => LOOT_CHOICES.filter((c) => !c[3] || !!cacheGroundOf(id));
-const WORDS = new Map(LOOT_CHOICES.map(([v, w]) => [v, w]));
+export const choicesFor = (id) => lootChoices().filter((c) => !c[3] || !!cacheGroundOf(id));
 /** The words for a rule the server holds (no rule = Keep in bag). */
-export const planWords = (rule) => WORDS.get(rule || 'keep') || WORDS.get('keep');
+export const planWords = (rule) => { const all = lootChoices(); return (all.find((c) => c[0] === rule) || all[0])[1]; };
 
 /* The hero's starting kit may be deposited but takes no Sell plan (hr_loot_plan_refusal 'start_kit'): its practice pieces sell for 1 gp by hand. */
 const MOVES = new Set(['deposit', 'sell']);

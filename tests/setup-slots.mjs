@@ -4,12 +4,12 @@
 //   supabase/migrations/1049-setups-free.sql and 1050-setups-free-gold-sinks-catalogue.generated.sql; lane/c-company FB-6). It replaced the
 //   priced slots of 2027-02-28-setup-slots.sql (three free, then 15,000 and 40,000 gold).
 //
-//   node tests/setup-slots.mjs             the guard
+//   node tests/setup-slots.mjs             the guard (--arm=<start of an arm's name>: those arms only)
 //   node tests/setup-slots.mjs --list      the mutation catalogue
 //   node tests/setup-slots.mjs --selftest  every planted defect must turn its arm red
 //   node tests/setup-slots.mjs --mutate=<id>
 //
-// mutant-anchors: supabase/migrations/1049-setups-free.sql supabase/migrations/2027-05-04-setup-swap-mid-hunt.sql src/shell/setup-words.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/hunt-prep/setups.js
+// mutant-anchors: supabase/migrations/1049-setups-free.sql supabase/migrations/2027-05-04-setup-swap-mid-hunt.sql supabase/migrations/1794-setup-keeps-gear.sql src/shell/setup-words.js src/session/item-sections.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/hunt-prep/setups.js
 //
 // The real chain replayed (PGlite), real client roles, the real client modules; production untouched:
 //   SS-FREE    SAVING A SETUP IS FREE: no sink row and no verb sells a slot; a brand-new hero with NO GOLD saves a setup on every number under
@@ -35,12 +35,20 @@
 //              Tank's; the door's next read gives the engine Guard's stance and its commit stores the hero on it (Tank's before: the
 //              control); the envelope's rows say what each fights as and whose gear is on; Use Bow is setup_needs_weapon and moves nothing
 //   SS-SWAP-PARTY  a party seat swaps on its own session: the instance's next settle hands that seat Guard's stance, the leader's unmoved
-//   SS-SWAP-GEAR  after that swap the hunt ends: an equip goes to Tank (whose gear it is), never Guard; a town Use of Guard wears its
-//              boots and leaves Tank alone; in a second hunt Use Tank swaps the bar onto Guard's worn gear, and Use equipped on Tank
-//              takes that gear (hr_setup_gear_owner): the next equip goes to Tank, Guard keeps its boots
+//   SS-SWAP-GEAR  after that swap the hunt ends: the gear is Tank's still, so what the hero goes hunting in next goes to Tank, never Guard; a
+//              town Use of Guard wears its boots; in a second hunt Use Tank swaps the bar onto Guard's worn gear, and Overwrite on Tank takes
+//              that gear (hr_setup_gear_owner): the next hunt writes Tank, Guard keeps its boots
 //   SS-SWAP-AGAIN  a second apply of the swap file (the chain's last) is byte-identical: bodies, grants, triggers, the CHECK, the columns
 //   SS-SWAP-CLIENT  the reader keeps fights_as / discipline / wearing (null when absent); midHuntUse: the worn type swaps, the setup in
 //              use and an unknown do not, another type says "Town only: needs ..."; the refusal has its own words
+// A SAVED SETUP KEEPS ITS GEAR (1794-setup-keeps-gear.sql), the same hero and engine:
+//   SS-KEEPS-TOWN  Tank saved, a staff put on, Healer saved: Tank still holds the sword and shield. An equip in town moves no saved setup; Use of
+//              the setup in use puts its gear back on; another setup's Use leaves the upgrades with the one it replaces, never a set of
+//              another weapon type; no unit is made or lost on the way
+//   SS-KEEPS-DOORS  every way into a hunt starts in what the hero wears, and hands the engine that weapon: Enter, Hunt Again, the company's
+//              Start, a party a friend starts, and the training that follows a job. An upgrade goes to the setup in use, a bow never to Tank
+//   SS-KEEPS-DEATH-CLOSED / SS-KEEPS-DEATH-VIEWED  boots put on mid-hunt, then the hero dies: the boots stay on and are Tank's; a helm still on
+//              its way at the death comes home to the bag and is nobody's; no unit is made or lost
 // TRUE CONCURRENCY is unverified here (PGlite is one backend); two presses on one hero are ordered by hr_hunt_lock (the migration's header).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, rmSync, writeFileSync, cpSync } from 'node:fs';
@@ -63,7 +71,7 @@ const VIEW = 'public.hr_setup_slots_view(uuid,integer)';
 const SAVE = 'public.hr_hunt_preset_save(integer,integer,text,uuid)';
 const COPY = 'public.hr_action_set_copy(integer,integer,uuid)';
 const APPLY = 'public.hr_hunt_preset_apply(integer,integer,uuid)';
-/* 1074-setup-pieces.sql moved hr_setup_gear_follow()'s write into one writer (both follow triggers call it): the owner rule lives there */
+/* the one writer of a setup's saved gear outside a save (1074-setup-pieces.sql, restated by 1794-setup-keeps-gear.sql): the owner rule lives there */
 const GEAR_WRITE = 'public.hr_setup_gear_write(uuid,integer)';
 const PRESETS_VIEW = 'public.hr_hunt_presets_view(uuid,integer)';
 const SWAP_FILE = '2027-05-04-setup-swap-mid-hunt.sql';
@@ -97,7 +105,7 @@ export const MUTANTS = {
     sql: [FILE, '-- SETUPS-FREE (1049-setups-free.sql): saving a setup is free, so every hero holds the whole limit. Nothing bought, nothing read.',
       '-- (1049-setups-free.sql): saving a setup is free, so every hero holds the whole limit. Nothing bought, nothing read.'] },
   words_buy_back: { arm: 'SS-CLIENT', why: 'the full line offers a purchase again',
-    js: ['src/shell/setup-words.js', [["return t('shell.delete_one_to_save_a_new_setup', { held });", "return held + ' Delete one, or buy a sixth for 15,000 gp.';"]]] },
+    js: ['src/shell/setup-words.js', [["return t('shell.setup_limit_reached', { vcount: count });", "return t('shell.setup_limit_reached', { vcount: count }) + ' Delete one, or buy a sixth for 15,000 gp.';"]]] },
   words_full_lost: { arm: 'SS-CLIENT', why: 'the refusal drops the server\'s count', js: ['src/shell/intent-words.js', [['return setupFullWords(r.figures.slots);', 'return setupFullWords(5);']]] },
   figures_dropped: { arm: 'SS-CLIENT', why: 'the session drops the refusal\'s numbers', js: ['src/session/refusal.js', [["'min_skill_level', 'slots', 'price', 'per_day']", "'min_skill_level', 'price', 'per_day']"]]] },
   reader_invents: { arm: 'SS-CLIENT', why: 'a section with no count reads as the limit', js: ['src/session/item-sections.js', [["if (!isObj(s) || count(s.count) === null || count(s.max) === null) return null;", "if (!isObj(s)) return { count: 5, max: 5 };"]]] },
@@ -112,12 +120,27 @@ export const MUTANTS = {
     db: [APPLY, '      update public.hunt_sessions set preset = v_p.action_set, version = version + 1 where id = v_s.id;\n', ''] },
   swap_whole_party: { arm: 'SS-SWAP-PARTY', why: 'a seat\'s swap moves every seat of the instance onto its set number',
     db: [APPLY, 'update public.hunt_sessions set preset = v_p.action_set, version = version + 1 where id = v_s.id;', 'update public.hunt_sessions set preset = v_p.action_set, version = version + 1 where instance_id = v_s.instance_id and ended_at is null;'] },
-  swap_owner_lost: { arm: 'SS-SWAP-GEAR', why: 'the mid-hunt swap forgets whose gear is worn, so the next equip lands on the setup in use',
+  swap_owner_lost: { arm: 'SS-SWAP-GEAR', why: 'the mid-hunt swap forgets whose gear is worn, so the next hunt writes the setup in use',
     db: [APPLY, 'set gear_set = nullif(coalesce(a.gear_set, a.action_set), excluded.action_set), action_set = excluded.action_set,', 'set gear_set = null, action_set = excluded.action_set,'] },
-  follow_in_use: { arm: 'SS-SWAP-GEAR', why: 'an equip writes the setup in use, not the setup whose gear it is', db: [GEAR_WRITE, 'p.preset = public.hr_hunt_gear_set(p_user, p_slot)', 'p.preset = public.hr_hunt_active_set(p_user, p_slot)'] },
+  follow_in_use: { arm: 'SS-SWAP-GEAR', why: 'a hunt writes the setup in use, not the setup whose gear it is', db: [GEAR_WRITE, 'p.preset = public.hr_hunt_gear_set(p_user, p_slot)', 'p.preset = public.hr_hunt_active_set(p_user, p_slot)'] },
   town_owner_kept: { arm: 'SS-SWAP-GEAR', why: 'a town Use keeps the old owner, so the setup it wears writes another setup\'s gear',
     db: [APPLY, 'do update set action_set = excluded.action_set, gear_set = null, updated_at = now();', 'do update set action_set = excluded.action_set, updated_at = now();'] },
-  owner_trigger_off: { arm: 'SS-SWAP-GEAR', why: 'Use equipped leaves the old owner, so the next equip writes another setup', ddl: 'drop trigger hr_setup_gear_owner on public.player_hunt_active' },
+  owner_trigger_off: { arm: 'SS-SWAP-GEAR', why: 'Overwrite leaves the old owner, so the next hunt writes another setup', ddl: 'drop trigger hr_setup_gear_owner on public.player_hunt_active' },
+  /* A SAVED SETUP KEEPS ITS GEAR (1794-setup-keeps-gear.sql) */
+  keeps_any_type: { arm: 'SS-KEEPS-DOORS', why: 'a hunt with a bow on is written into the sword setup in use',
+    db: [GEAR_WRITE, 'and coalesce(public.hr_setup_arm(p.gear) = public.hr_setup_arm(v_gear), public.hr_setup_arm(p.gear) is null)', 'and true'] },
+  keeps_open_lost: { arm: 'SS-KEEPS-DOORS', why: 'a hunt that starts writes no setup, so an upgrade is lost to it', ddl: 'drop trigger hr_setup_gear_open on public.hunt_sessions' },
+  keeps_close_lost: { arm: 'SS-KEEPS-DEATH-CLOSED', why: 'a hunt that ends writes no setup, so gear put on mid-hunt is lost to it', ddl: 'drop trigger hr_setup_gear_close on public.hunt_sessions' },
+  keeps_left_lost: { arm: 'SS-KEEPS-TOWN', why: 'the setup being left forgets its upgrades',
+    db: [APPLY, 'if p_preset <> public.hr_hunt_gear_set(v_uid, p_slot) then perform', 'if false then perform'] },
+  keeps_in_use_dead: { arm: 'SS-KEEPS-TOWN', why: 'Use of the setup in use takes the worn set instead of putting its own back on',
+    db: [APPLY, '  -- THE GEAR: every catalogued equip slot', '  if p_preset = public.hr_hunt_gear_set(v_uid, p_slot) then perform public.hr_setup_gear_write(v_uid, p_slot); select * into v_p from public.player_hunt_presets where user_id = v_uid and slot = p_slot and preset = p_preset; end if;\n  -- THE GEAR: every catalogued equip slot'] },
+  keeps_follows_again: { arm: 'SS-KEEPS-TOWN', why: 'every equip in town writes the setup in use again (1074), so New Loadout loses the old one',
+    ddl: `create function public.zz_follow_again() returns trigger language plpgsql security definer as $f$ begin
+            update public.player_hunt_presets p set gear = (select jsonb_object_agg(e.equip_slot, e.item_id) from public.player_equipment e where e.user_id = p.user_id and e.slot = p.slot)
+             where p.user_id = coalesce(new.user_id, old.user_id) and p.slot = coalesce(new.slot, old.slot) and p.preset = public.hr_hunt_gear_set(p.user_id, p.slot);
+            return null; end $f$;
+          create trigger zz_follow_again after insert or update or delete on public.player_equipment for each row execute function public.zz_follow_again()` },
   section_no_discipline: { arm: 'SS-SWAP-VIEWED', why: 'the envelope stops saying what each setup fights as',
     db: [PRESETS_VIEW, "'fights_as', f.k, 'discipline', r.discipline, 'wearing', p.preset = v_own)", "'fights_as', f.k, 'wearing', p.preset = v_own)"] },
   reader_drops_discipline: { arm: 'SS-SWAP-CLIENT', why: 'the reader drops a setup\'s discipline (no mid-hunt Use at all)',
@@ -181,6 +204,7 @@ const equip = async (db, uid, delta) => {
     [uid, v, idem(), JSON.stringify({ equip: delta, journal: { kind: 'equip', intent: 'equip' } })]);
   return row && row.r;
 };
+const saveSetup = (db, uid, n, name) => as(db, uid, 'select public.hr_hunt_preset_save(0, $1::int, $2, $3::uuid)', [n, name, idem()]);
 const useSetup = (db, uid, n) => as(db, uid, 'select public.hr_hunt_preset_apply(0, $1::int, $2::uuid)', [n, idem()]);
 /* Everything a Use may move, and nothing else: the open session's set and clock, the setup in use and the gear's owner, every setup's
    saved gear, the worn set, the bag, the version, the receipts and the ledger. */
@@ -195,6 +219,7 @@ const swapState = (db, uid) => one(db, `select jsonb_build_object(
     'intents', (select count(*) from public.player_intents i where i.user_id = $1),
     'ledger', (select count(*) from public.player_ledger l where l.user_id = $1))`, [uid]);
 const SWORD = 'practice_sword', SHIELD = 'practice_shield', BOOTS = 'leather_boots', BOW = 'practice_bow';
+const STAFF = 'practice_staff', HELM = 'bronze_helm', STAFF_GEAR = { weapon: STAFF };
 const TANK_GEAR = { shield: SHIELD, weapon: SWORD }, GUARD_GEAR = { boots: BOOTS, shield: SHIELD, weapon: SWORD }, BOW_GEAR = { weapon: BOW };
 const sameJson = (a, b) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
 function sortKeys(v) {
@@ -208,11 +233,11 @@ function sortKeys(v) {
 async function seedSetups(db, uid) {
   const need = (what, r) => { if (!r || r.ok !== true) throw harnessError(what + ' answered ' + JSON.stringify(r)); return r; };
   await clearRate(db, uid);
-  need('saving Tank', await as(db, uid, `select public.hr_hunt_preset_save(0, 0, 'Tank', $1::uuid)`, [idem()]));
-  need('saving Guard', await as(db, uid, `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`, [idem()]));
+  need('saving Tank', await saveSetup(db, uid, 0, 'Tank'));
   need('the boots on', await equip(db, uid, { boots: BOOTS }));
-  need('saving Bow', await as(db, uid, `select public.hr_hunt_preset_save(0, 2, 'Bow', $1::uuid)`, [idem()]));
+  need('saving Guard', await saveSetup(db, uid, 1, 'Guard'));
   need('the bow on', await equip(db, uid, { weapon: BOW, shield: null, boots: null }));
+  need('saving Bow', await saveSetup(db, uid, 2, 'Bow'));
   await clearRate(db, uid);
   need('Tank\'s stance', await as(db, uid, `select public.hr_action_set_options(0, 0, '{"stance": "offensive"}'::jsonb, $1::uuid)`, [idem()]));
   need('Guard\'s stance', await as(db, uid, `select public.hr_action_set_options(0, 1, '{"stance": "defensive"}'::jsonb, $1::uuid)`, [idem()]));
@@ -317,6 +342,66 @@ const closeHunt = async (db, uid, sid) => {
   await db.query(`select public.hr_hunt_close($1::uuid, 'left', now(), true)`, [sid]);
   await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [uid]);
 };
+
+/* What an account's hero holds of each item, wherever it is: the bag, the worn set, and what is on its way in a hunt. */
+const SUPPLIES = Object.freeze(['cooked_shrimp', 'shrimp', 'coarse_whetstone']);
+const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, n), '{}'::jsonb) from (select item_id, sum(n) as n from (
+    select item_id, qty as n from public.player_inventory where user_id = $1 and slot = 0
+    union all select item_id, 1 from public.player_equipment where user_id = $1 and slot = 0
+    union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
+
+/* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls two to three minutes in.
+   The boots go on at +20 s and land at the seed horizon; the helm is pressed in the last seconds and is still on its way when the hero falls. */
+async function swapThenDie(db, door) {
+  const { H, M } = await swapHarness();
+  const uid = H.UIDS[0], out = [], FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
+  const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+  const exec = H.makeExec(db);
+  const press = (ops) => as(db, uid, 'select public.hr_hunt_equip(0, $1::text::jsonb, $2::uuid)', [JSON.stringify(ops), idem()]);
+  const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' };
+  const hunt = async (helmAt) => {
+    await pinNow(FROM);
+    await db.query("select setval('public.hr_test_uuid_seq', 3000, false)");   /* the dice, whichever arms ran first */
+    const h = await H.hunter(db, M, { deadly: true, level: 20, fromMs: FROM, gold: 0, keepKit: true, inv: { cooked_shrimp: 10, [BOOTS]: 1, [HELM]: 1 }, bag: [{ item: 'cooked_shrimp', qty: 10 }],
+      options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat] },
+      beforeEnter: async () => { await clearRate(db, uid); const r = await saveSetup(db, uid, 0, 'Tank'); if (!r || r.ok !== true) throw harnessError('saving Tank answered ' + JSON.stringify(r)); } });
+    const units = await unitsOf(db, uid);
+    let r, mid = null;
+    for (let t = 10000; t <= 300000; t += 10000) {
+      await pinNow(h.from + t);
+      const res = await M.HS.settleHunt({ exec, user: uid, slot: 0, grounds: H.groundsOf(M), atMs: h.from + t, ...(door.project ? { mode: door.mode, bucket: null, project: true, live: true } : { mode: door.mode, session: h.sid }) });
+      if (!res || (res.outcome !== 'paid' && !['no_hunt', 'below_min_span'].includes(res.reason))) out.push(door.name + ': the settle at +' + t + ' answered ' + JSON.stringify(res).slice(0, 160));
+      const end = (await q(db, 'select end_reason, floor(extract(epoch from ended_at) * 1000)::bigint - $2::bigint as at from public.hunt_sessions where id = $1 and ended_at is not null', [h.sid, h.from]))[0];
+      if (end) return { h, units, mid, reason: end.end_reason, died: Number(end.at) };
+      await clearRate(db, uid);
+      if (t === 20000) { r = await press({ boots: BOOTS }); if (!r || r.ok !== true) out.push(door.name + ': the boots pressed mid-hunt answered ' + JSON.stringify(r)); }
+      if (t === 90000) mid = await swapState(db, uid);
+      if (t === helmAt) { r = await press({ helmet: HELM }); if (!r || r.ok !== true) out.push(door.name + ': the helm pressed at +' + t + ' answered ' + JSON.stringify(r)); }
+    }
+    return { h, units, mid, reason: null };
+  };
+  /* when does it die? the same hunt with no helm, rolled back (one dice stream, so the second dies where the first did) */
+  await db.exec('savepoint first');
+  const first = await hunt(null);
+  await db.exec('rollback to savepoint first');
+  if (first.reason !== 'died' || !(first.died > 100000)) return [door.name + ': CONTROL: the hero ended ' + first.reason + ' at +' + first.died + ' ms, not dead past +100 s'];
+  const last = await hunt(Math.floor((first.died - 8000) / 10000) * 10000);
+  if (last.reason !== 'died') return out.concat(door.name + ': CONTROL: the second hunt ended ' + last.reason);
+  /* the boots landed mid-hunt; Tank is not written until the hunt ends */
+  if (!last.mid || !sameJson(last.mid.worn, GUARD_GEAR) || !sameJson(last.mid.gear, { Tank: TANK_GEAR })) out.push(door.name + ': at +90 s the hero wears ' + JSON.stringify(last.mid && last.mid.worn) + ' and Tank reads ' + JSON.stringify(last.mid && last.mid.gear));
+  const s = await swapState(db, uid), units = await unitsOf(db, uid);
+  if (s.session) out.push(door.name + ': a dead hero still hunts');
+  if (!sameJson(s.worn, GUARD_GEAR)) out.push(door.name + ': after the death the hero wears ' + JSON.stringify(s.worn));
+  if (!sameJson(s.gear, { Tank: GUARD_GEAR })) out.push(door.name + ': after the death Tank reads ' + JSON.stringify(s.gear) + ', wanted the boots it died in and no helm');
+  for (const k of [SWORD, SHIELD, BOOTS, HELM]) if (units[k] !== last.units[k]) out.push(door.name + ': ' + k + ' went from ' + last.units[k] + ' to ' + units[k]);
+  if (((s.bag || {})[HELM] || 0) !== 1) out.push(door.name + ': the helm on its way at the death did not come home to the bag: ' + JSON.stringify(s.bag));
+  /* and the next hunt starts in the same gear */
+  await clearRate(db, uid);
+  const again = await as(db, uid, 'select public.hr_hunt_restart(0, $1::uuid, $2::uuid)', [last.h.sid, idem()]);
+  const n = await swapState(db, uid);
+  if (!again || again.ok !== true || !sameJson(n.worn, GUARD_GEAR) || !sameJson(n.gear, { Tank: GUARD_GEAR })) out.push(door.name + ': Hunt Again after the death answered ' + JSON.stringify(again).slice(0, 160) + ' wearing ' + JSON.stringify(n.worn));
+  return out;
+}
 
 const ARMS = {
   /* SAVING A SETUP IS FREE (redesign direction 9, 1049-setups-free.sql): no row and no verb sells a slot; a brand-new hero with NO GOLD
@@ -495,7 +580,7 @@ const ARMS = {
     if (!good || good.count !== 5 || good.max !== 5 || 'price' in good) out.push('the reader reads ' + JSON.stringify(good));
     if (X.ITEM.setupSlotsOf(cs(undefined)) !== null || X.ITEM.setupSlotsOf(cs({ max: 5 })) !== null) out.push('a section with no count is not null');
     /* THE FULL LINE AND THE REFUSAL: the server's count, nothing to buy */
-    const full = 'You already have 4 setups saved, and that\'s the most you can have. Delete one to save a new setup.';
+    const full = 'Setup Limit Reached (4 / 4)';
     if (X.WORDS.setupFullWords(4) !== full) out.push('the full line reads ' + X.WORDS.setupFullWords(4));
     if (/\bbuy\b|\bgp\b|\d,\d{3}/i.test(X.WORDS.setupFullWords(4))) out.push('the full line offers a purchase');
     if (X.WORDS.setupBuyWords !== undefined) out.push('setup-words.js still words a purchase');
@@ -541,35 +626,151 @@ const ARMS = {
     const { out, h, uid } = await swapThrough(db, DOORS['SS-SWAP-CLOSED']);
     if (out.length) return out;
     const gear = async () => (await swapState(db, uid)).gear;
-    /* (a) the hunt ends: the shield off goes to Tank (the gear is Tank's), Guard and Bow keep theirs; back on again */
+    const enter = (n) => as(db, uid, `select public.hr_hunt_enter(0, 'mill_cellar', '[]'::jsonb, $1::int, null, $2::uuid)`, [n, idem()]);
+    /* (a) the hunt ends: the boots on in town write no setup; the next hunt, still on Guard's bar, hands them to Tank (the gear is Tank's) */
     await closeHunt(db, uid, h.sid);
-    let r = await equip(db, uid, { shield: null });
-    if (!r || r.ok !== true || !sameJson(await gear(), { Tank: { weapon: SWORD }, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('after the hunt the shield off left ' + JSON.stringify(await gear()) + ' (' + JSON.stringify(r) + ')');
-    r = await equip(db, uid, { shield: SHIELD });
-    if (!r || r.ok !== true || !sameJson(await gear(), { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('the shield back on left ' + JSON.stringify(await gear()));
-    /* (b) a town Use of Guard wears its boots, the gear is Guard's own again, Tank is untouched */
+    let r = await equip(db, uid, { boots: BOOTS });
+    if (!r || r.ok !== true || !sameJson(await gear(), { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('after the hunt the boots on left ' + JSON.stringify(await gear()) + ' (' + JSON.stringify(r) + ')');
+    await clearRate(db, uid);
+    r = await enter(1);
+    if (!r || r.ok !== true || !r.session) return out.concat('the hunt on Guard\'s bar would not open: ' + JSON.stringify(r));
+    if (!sameJson(await gear(), { Tank: GUARD_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('a hunt in Tank\'s gear on Guard\'s bar left ' + JSON.stringify(await gear()));
+    await closeHunt(db, uid, r.session.id);
+    /* (b) a town Use of Guard with the boots off again: Tank, being left, keeps up (no boots), Guard's gear goes on and is Guard's own again */
+    r = await equip(db, uid, { boots: null });
     await clearRate(db, uid);
     r = await useSetup(db, uid, 1);
     let s = await swapState(db, uid);
     if (!r || r.ok !== true || r.bar_only || !sameJson(r.worn, { boots: BOOTS }) || !sameJson(s.worn, GUARD_GEAR) || !sameJson(s.active, { set: 1, owner: null })
         || !sameJson(s.gear, { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('the town Use of Guard answered ' + JSON.stringify(r) + ' and left ' + JSON.stringify(s));
-    /* (c) a second hunt on Guard; Use Tank swaps the bar onto Guard's worn gear; the hunt ends and Use equipped on Tank takes that gear */
+    /* (c) a second hunt on Guard; Use Tank swaps the bar onto Guard's worn gear; the hunt ends and Overwrite on Tank takes that gear */
     await clearRate(db, uid);
-    r = await as(db, uid, `select public.hr_hunt_enter(0, 'mill_cellar', '[]'::jsonb, 1, null, $1::uuid)`, [idem()]);
+    r = await enter(1);
     if (!r || r.ok !== true || !r.session) return out.concat('the second hunt would not open: ' + JSON.stringify(r));
     const second = r.session.id;
     r = await useSetup(db, uid, 0);
     s = await swapState(db, uid);
     if (!r || r.bar_only !== true || !sameJson(s.active, { set: 0, owner: 1 }) || !sameJson(s.worn, GUARD_GEAR)) out.push('the swap back to Tank answered ' + JSON.stringify(r) + ' and left ' + JSON.stringify(s.active));
     await closeHunt(db, uid, second);
+    if (!sameJson(await gear(), { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('the end of a hunt in Guard\'s gear left ' + JSON.stringify(await gear()));
     await clearRate(db, uid);
-    r = await as(db, uid, `select public.hr_hunt_preset_save(0, 0, 'Tank', $1::uuid)`, [idem()]);
+    r = await saveSetup(db, uid, 0, 'Tank');
     s = await swapState(db, uid);
-    if (!r || r.ok !== true || !sameJson(s.active, { set: 0, owner: null }) || !sameJson(s.gear, { Tank: GUARD_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('Use equipped on Tank answered ' + JSON.stringify(r) + ' and left ' + JSON.stringify(s));
+    if (!r || r.ok !== true || !sameJson(s.active, { set: 0, owner: null }) || !sameJson(s.gear, { Tank: GUARD_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('Overwrite on Tank answered ' + JSON.stringify(r) + ' and left ' + JSON.stringify(s));
     r = await equip(db, uid, { boots: null });
-    if (!r || r.ok !== true || !sameJson(await gear(), { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('the boots off after Use equipped left ' + JSON.stringify(await gear()));
+    await clearRate(db, uid);
+    const third = await enter(0);
+    if (!r || r.ok !== true || !third || third.ok !== true || !sameJson(await gear(), { Tank: TANK_GEAR, Guard: GUARD_GEAR, Bow: BOW_GEAR })) out.push('a hunt with the boots off after Overwrite left ' + JSON.stringify(await gear()) + ' (' + JSON.stringify(third).slice(0, 160) + ')');
     return out;
   },
+
+  /* A SAVED SETUP KEEPS ITS GEAR (1794-setup-keeps-gear.sql), in town. */
+  'SS-KEEPS-TOWN': async (db) => {
+    const { H, M } = await swapHarness();
+    const uid = H.UIDS[0], out = [];
+    await H.character(db, M, uid, { ...H.STRONG, keepKit: true, inv: { [BOOTS]: 1, [STAFF]: 1, [BOW]: 1 } });
+    const units = await unitsOf(db, uid);
+    /* one step: what it answers, the saved gear, the worn set, and no unit made or lost */
+    const step = async (what, r, gear, worn) => {
+      const s = await swapState(db, uid);
+      if (!r || r.ok !== true) out.push(what + ' answered ' + JSON.stringify(r).slice(0, 200));
+      if (!sameJson(s.gear, gear)) out.push(what + ' left the saved gear ' + JSON.stringify(s.gear) + ', wanted ' + JSON.stringify(gear));
+      if (!sameJson(s.worn, worn)) out.push(what + ' left the hero wearing ' + JSON.stringify(s.worn) + ', wanted ' + JSON.stringify(worn));
+      if (!sameJson(await unitsOf(db, uid), units)) out.push(what + ' made or lost a unit: ' + JSON.stringify(units) + ' -> ' + JSON.stringify(await unitsOf(db, uid)));
+      await clearRate(db, uid);
+    };
+    await clearRate(db, uid);
+    await step('saving Tank', await saveSetup(db, uid, 0, 'Tank'), { Tank: TANK_GEAR }, TANK_GEAR);
+    await step('a staff on', await equip(db, uid, { weapon: STAFF, shield: null }), { Tank: TANK_GEAR }, STAFF_GEAR);
+    await step('saving Healer in the staff', await saveSetup(db, uid, 1, 'Healer'), { Tank: TANK_GEAR, Healer: STAFF_GEAR }, STAFF_GEAR);
+    await step('Use of Tank', await useSetup(db, uid, 0), { Tank: TANK_GEAR, Healer: STAFF_GEAR }, TANK_GEAR);
+    /* a change put on in town is not Tank's until it is hunted in, saved, or left with: Use of Tank, in use, takes it off again */
+    await step('the boots on', await equip(db, uid, { boots: BOOTS }), { Tank: TANK_GEAR, Healer: STAFF_GEAR }, GUARD_GEAR);
+    let r = await useSetup(db, uid, 0);
+    await step('Use of Tank while in use', r, { Tank: TANK_GEAR, Healer: STAFF_GEAR }, TANK_GEAR);
+    if (!r || !sameJson(r.worn, { boots: null })) out.push('Use of Tank while in use answers the change ' + JSON.stringify(r && r.worn));
+    /* leaving Tank for Healer: the boots are Tank's upgrade and stay with it */
+    await step('the boots on again', await equip(db, uid, { boots: BOOTS }), { Tank: TANK_GEAR, Healer: STAFF_GEAR }, GUARD_GEAR);
+    await step('Use of Healer', await useSetup(db, uid, 1), { Tank: GUARD_GEAR, Healer: STAFF_GEAR }, STAFF_GEAR);
+    /* leaving Healer with a bow on: the bow is not Healer's */
+    await step('a bow on', await equip(db, uid, { weapon: BOW }), { Tank: GUARD_GEAR, Healer: STAFF_GEAR }, BOW_GEAR);
+    await step('Use of Tank from the bow', await useSetup(db, uid, 0), { Tank: GUARD_GEAR, Healer: STAFF_GEAR }, GUARD_GEAR);
+    /* a refused Use moves nothing, the setup being left included: Healer's staff is gone from the bag */
+    await equip(db, uid, { boots: null });
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [uid, STAFF]);
+    const was = await swapState(db, uid);
+    r = await useSetup(db, uid, 1);
+    if (!r || r.error !== 'missing_item' || r.item !== STAFF) out.push('Use of Healer with its staff gone answered ' + JSON.stringify(r));
+    if (!sameJson(await swapState(db, uid), was)) out.push('a refused Use of Healer moved ' + JSON.stringify(was) + ' -> ' + JSON.stringify(await swapState(db, uid)));
+    return out;
+  },
+
+  /* EVERY WAY INTO A HUNT STARTS IN WHAT THE HERO WEARS. Each door twice: with boots put on in town (an upgrade: Tank takes it) and with a bow on
+     (another weapon type: Tank keeps its own). */
+  'SS-KEEPS-DOORS': async (db) => {
+    const { H, M } = await swapHarness();
+    const [friend, uid] = [H.UIDS[0], H.UIDS[1]], out = [];   /* the first of a party leads it */
+    const hero = { ...H.STRONG, minutesAgo: 1, keepKit: true, inv: { cooked_shrimp: 30, [BOOTS]: 1, [BOW]: 1 } };
+    const h = await H.hunter(db, M, { party: [hero, hero], beforeEnter: async () => { await clearRate(db, uid); await saveSetup(db, uid, 0, 'Tank'); } });
+    /* the party's first hunt over, both in town; `uid` holds the seat a friend's Start takes hunting */
+    await closeHunt(db, friend, h.sids[0]);
+    await closeHunt(db, uid, h.sids[1]);
+    await db.query("update public.hunt_sessions set ended_at = now() - interval '10 minutes', entered_at = now() - interval '20 minutes' where user_id = any($1::uuid[])", [[uid, friend]]);
+    const alone = async () => { await as(db, friend, 'select public.hr_hunt_party_leave(0, $1::uuid)', [idem()]); await db.query('select public.hr_hunt_party_sweep(200)');
+      if (await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [uid])) throw harnessError('the hero is still in a party'); };
+    const ways = {
+      Enter: async () => { await alone(); return as(db, uid, `select public.hr_hunt_enter(0, 'mill_cellar', '[]'::jsonb, 0, null, $1::uuid)`, [idem()]); },
+      'Hunt Again': async () => { await alone(); return as(db, uid, 'select public.hr_hunt_restart(0, $1::uuid, $2::uuid)', [h.sids[1], idem()]); },
+      'the company\'s Start': async () => { await alone();
+        const p = await as(db, uid, "select public.hr_hero_plan_set(0, 'mill_cellar', $1::uuid)", [idem()]);
+        if (!p || p.ok !== true) throw harnessError('the plan answered ' + JSON.stringify(p));
+        const plan = await as(db, uid, 'select public.hr_carry_on_plan(null::int[])', []);
+        return as(db, uid, 'select public.hr_carry_on(null::int[], $1::bigint, $2::uuid)', [plan && plan.gold, idem()]); },
+      'a friend\'s Start': async () => as(db, friend, "select public.hr_hunt_party_start(0, 'mill_cellar', $1::uuid)", [idem()]),
+      'the training after a job': async () => { await alone();
+        await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'shrimp', 1000) on conflict (user_id, item_id) do update set qty = 1000", [uid]);
+        const need = (what, r) => { if (!r || r.ok !== true) throw harnessError(what + ' answered ' + JSON.stringify(r).slice(0, 200)); return r; };
+        need('Train After', await as(db, uid, "select public.hr_job_then_set(0, 'melee', $1::uuid)", [idem()]));
+        const fee = (await one(db, "select public.hr_trade_job_quote($1::uuid, 0, 'meal_b0', 2)", [uid])).fee;
+        need('the job', await as(db, uid, "select public.hr_trade_job_start(0, 'meal_b0', 2, $1::bigint, $2::uuid)", [fee, idem()]));
+        await db.query("update public.trade_jobs set started_at = started_at - interval '2 days', ends_at = ends_at - interval '2 days' where user_id = $1 and settled_at is null", [uid]);
+        await db.query('select public.hr_trade_jobs_sweep(50, $1::uuid)', [uid]);
+        await clearRate(db, uid);
+        const n = await one(db, 'select public.hr_job_then_sweep(50)');
+        return { ok: n === 1, sweep: n, then: await one(db, 'select row_to_json(t)::jsonb from public.trade_job_then t where user_id = $1', [uid]) }; },
+    };
+    for (const [door, open] of Object.entries(ways)) {
+      for (const [what, delta, worn, tank, type] of [['the boots on', { boots: BOOTS }, GUARD_GEAR, GUARD_GEAR, 'shield'], ['a bow on', { weapon: BOW, shield: null }, BOW_GEAR, TANK_GEAR, 'ranged']]) {
+        await db.exec('savepoint door');
+        const tag = door + ' with ' + what + ': ';
+        await clearRate(db, uid); await clearRate(db, friend);
+        const e = await equip(db, uid, delta);
+        if (!e || e.ok !== true) throw harnessError(tag + 'the equip answered ' + JSON.stringify(e));
+        if (!sameJson((await swapState(db, uid)).gear, { Tank: TANK_GEAR })) out.push(tag + 'the equip in town wrote Tank: ' + JSON.stringify((await swapState(db, uid)).gear));
+        const units = await unitsOf(db, uid);
+        const r = await open();
+        const s = await swapState(db, uid);
+        if (!r || r.ok !== true || !s.session) out.push(tag + 'no hunt opened: ' + JSON.stringify(r).slice(0, 300));
+        else {
+          if (!sameJson(s.worn, worn)) out.push(tag + 'the hunt opened wearing ' + JSON.stringify(s.worn));
+          if (!sameJson(s.gear, { Tank: tank })) out.push(tag + 'Tank reads ' + JSON.stringify(s.gear.Tank) + ', wanted ' + JSON.stringify(tank));
+          /* supplies are packed and cooked on the way: every other item is counted */
+          const now = await unitsOf(db, uid);
+          for (const k of SUPPLIES) { delete now[k]; delete units[k]; }
+          if (!sameJson(now, units)) out.push(tag + 'a unit was made or lost: ' + JSON.stringify(units) + ' -> ' + JSON.stringify(now));
+          const read = await one(db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [uid]);
+          const me = ((read && read.members) || []).find((m) => m.user === uid);
+          if (!me || !sameJson(me.state.equipment, worn)) out.push(tag + 'the engine is handed ' + JSON.stringify(me && me && me.state.equipment));
+          const type0 = await one(db, 'select public.hr_hunt_weapon_of($1::uuid, 0)', [uid]);
+          if (type0 !== type) out.push(tag + 'the hero fights as ' + type0 + ', wanted ' + type);
+        }
+        await db.exec('rollback to savepoint door');
+      }
+    }
+    return out;
+  },
+  'SS-KEEPS-DEATH-CLOSED': (db) => swapThenDie(db, DOORS['SS-SWAP-CLOSED']),
+  'SS-KEEPS-DEATH-VIEWED': (db) => swapThenDie(db, DOORS['SS-SWAP-VIEWED']),
 
   /* A SECOND APPLY OF THE SWAP FILE IS BYTE-IDENTICAL (it is the chain's last file, so this is its own position) and refuses no pin. */
   'SS-SWAP-AGAIN': async (db0, X, mutant) => {
@@ -676,12 +877,13 @@ async function main() {
   const pick = (process.argv.find((a) => a.startsWith('--mutate=')) || '').slice(9);
   if (!(process.argv.includes('--selftest') || pick)) {
     let bad = 0;
-    for (const id of Object.keys(ARMS)) {
+    const arms = Object.keys(ARMS).filter((id) => id.startsWith((process.argv.find((x) => x.startsWith('--arm=')) || '').slice(6)));
+    for (const id of arms) {
       let p;
       try { p = await runArm(db, X, id, null); } catch (e) { p = ['threw: ' + String(e && e.stack || e).slice(0, 600)]; }
       if (p.length) { bad++; for (const m of p) console.error(`✗ ${id}: ${m}`); } else console.log(`✓ ${id}`);
     }
-    console.log(bad ? `setup-slots: ${bad} arm(s) red` : `setup-slots: all ${Object.keys(ARMS).length} arms green`);
+    console.log(bad ? `setup-slots: ${bad} arm(s) red` : `setup-slots: all ${arms.length} arms green`);
     process.exit(bad ? 1 : 0);
   }
   if (pick && !MUTANTS[pick]) { console.error('unknown mutant ' + pick); process.exit(2); }

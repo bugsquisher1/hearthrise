@@ -21,7 +21,7 @@ import { carriedOf, equipmentOf, goldOf, nameOf, bagRoomOf } from '../session/it
 import { heroVitalsOf } from '../session/character-sections.js';
 import { itemName } from './widgets/bits.js';
 import { whole, hoursWords } from '../render/format.js';
-import { supplyWords, weakFoodLine } from './hunt-go.js';
+import { supplyWords, weakFoodLine, barLine } from './hunt-go.js';
 import { heroGroundOf } from './widgets/first-target.js';
 import { t, hasText } from '../render/player-text.js';
 
@@ -39,6 +39,8 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   const eq = equipmentOf(cs) || {};
   checks.push({ id: 'weapon', ok: !!eq.weapon, text: eq.weapon ? t('prep.ready_weapon', { item: itemName(eq.weapon) }) : t('prep.ready_no_weapon') });
   if (!eq.weapon) short.push(t('prep.ready_short_weapon'));
+  const s = settingsOf(cs), bar = s && barLine(cs, s);
+  if (bar) { checks.push({ id: bar.id, ok: false, text: bar.text }); short.push(t('prep.ready_short_bar')); }
   /* THE BAG'S ROOM (lane/bag-full-party, QA pass 18 P1-1: a recruit's bag filled unseen and its last space ended the hunt): the spaces it
      holds, short from the near-full line (hunt-sessions.js BAG_NEAR_FULL_PM), as Enter's ask reads it (go-ask.js) */
   const room = bagRoomOf(cs);
@@ -49,7 +51,6 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
 
   /* What the bar spends, the same words as Before you go (hunt-go.js supplyWords). Nobody has to buy first (Tyler 10-18), and
      an empty food or drink slot is a heads-up, never a blocker (designer 2026-10-29, Tyler's "0 food" report). */
-  const s = settingsOf(cs);
   if (s) {
     for (const l of supplyWords(s, cs, carried).lines) {
       checks.push({ id: l.id, ok: !l.short, text: l.text });

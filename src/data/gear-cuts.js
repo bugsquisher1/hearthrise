@@ -19,7 +19,7 @@
 // A CUT ROW is its base's row (every field: weight, family, hands, tier, book, rarity, Level) with `cut`, `cutOf` (the base's id) and
 // `statsAs` (the base: its item Level, step and wear, src/data/items.js ITEM_LEVELS), its name the cut's word before the base's, and its
 // stats the one formula's with the cut (tools/gen-gear.mjs). Only the plain ladders' armor and weapons are cut: shields, spellbooks, the
-// cloak and the jewels (made at the bench, the Trait craft's), named pieces, and a Trait piece's base (a Rare lands on the plain piece,
+// cloak and the jewels (they drop only as Rares and Very Rares), named pieces, and a Trait piece's base (a Rare lands on the plain piece,
 // src/data/base-drops.js PLAIN_PIECES) never are.
 //
 // PURE ESM. Data only.

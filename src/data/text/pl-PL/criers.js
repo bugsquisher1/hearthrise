@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/criers.js — src/data/text/criers.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const CRIERS = {
-  say_gate: 'Na polowania rusza się spod bramy. Wybierz jedno, a twój bohater wyjdzie i będzie walczył sam. Nie musisz patrzeć.',
+  say_gate: 'Polowania ruszają spod bramy. Polowanie toczy się samo, nawet gdy nikt nie patrzy.',
   go_gate: 'Otwórz Polowania',
   say_blessing: 'Śmierć kosztuje XP. Każde Błogosławieństwo zmniejsza tę stratę o {cut}%. Znajdziesz je w Sklepie, w Usługach.',
   go_blessing: 'Otwórz Usługi',

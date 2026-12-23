@@ -55,10 +55,10 @@ export function patchMount(root, ctx) {
   text(box.querySelector('.gw-msg'), sc.msg);
 }
 
-/** A press in the row. True when the action was the row's. */
-export function actMount(ctx, action, el, repaint) {
+/** A press in the row. True when the action was the row's. `sc`: where its wait and its words are kept (the new interface's is the window's own). */
+export function actMount(ctx, action, el, repaint, sc = scratchOf(ctx.character)) {
   if (action !== 'mount-do') return false;
-  const cs = ctx.character, sc = scratchOf(cs), m = mountsOf(cs), id = (el && el.getAttribute('data-mount')) || null;
+  const cs = ctx.character, m = mountsOf(cs), id = (el && el.getAttribute('data-mount')) || null;
   if (!m || sc.pending || id === m.riding || (id !== null && !m.owned.includes(id))) { repaint(); return true; }
   runIntent(sc, repaint, () => pickMount(ctx.account, cs, id), t('mounts.showing'), () => t('mounts.shown'), cs);
   return true;

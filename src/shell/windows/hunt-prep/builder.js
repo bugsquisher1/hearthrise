@@ -20,6 +20,7 @@ import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } fro
 import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
+import { heldBy } from '../../setup-words.js';
 import { HUNT_ROLES, ROLE_ORDER } from '../../../data/hunt-roles.js';
 import { HUNT_STANCES, TARGET_MODES, HERO_DISTANCE } from '../../../data/rule-subjects.js';
 import { targetOptionsHtml, followOf, patchFollow } from '../../widgets/settings-intent.js';
@@ -91,18 +92,20 @@ export function builderHtml() {
 }
 
 /* THE PICKED SETUP'S VIEW: the envelope's projection for the setup in use (always fresh), else the read's answer; a read is
-   asked once per pick and the column says it is reading. null while there is nothing to show. */
+   asked once per pick and the column says it is reading. null while there is nothing to show. `sc.apart` (./loadouts.js): the one in use was
+   saved with another weapon type than its hero wears, so its own bar is read too, and again once the bar in use changes (`at`). */
 function viewOf(ctx, sc, repaint) {
   const cs = ctx.character;
   const live = settingsOf(cs);
   if (!live) return null;
-  if (sc.picked === live.preset) return live;
-  if (sc.read && sc.read.preset === sc.picked) return sc.read.state === 'ok' ? sc.read.set : null;
-  const preset = sc.picked;
-  sc.read = { preset, state: 'reading', set: null, error: null };
-  readPreset(ctx.account, cs, preset).then((r) => {
-    if (!sc.read || sc.read.preset !== preset) return;
-    sc.read = r.ok ? { preset, state: 'ok', set: r.set, error: null } : { preset, state: 'refused', set: null, error: r.error || 'refused' };
+  const inUse = sc.picked === live.preset;
+  if (inUse && !sc.apart) return live;
+  const preset = sc.picked, at = inUse ? draftKey(draftFrom(live)) : '';
+  if (sc.read && sc.read.preset === preset && sc.read.at === at) return sc.read.state === 'ok' ? sc.read.set : null;
+  sc.read = { preset, at, state: 'reading', set: null, error: null };
+  readPreset(ctx.account, cs, preset, inUse).then((r) => {
+    if (!sc.read || sc.read.preset !== preset || sc.read.at !== at) return;
+    sc.read = r.ok ? { preset, at, state: 'ok', set: r.set, error: null } : { preset, at, state: 'refused', set: null, error: r.error || 'refused' };
     repaint();
   });
   return null;
@@ -123,7 +126,7 @@ function syncDraft(sc, view) {
 }
 
 /* The picked setup's worn gear: the server's equipment for the setup in use, its saved gear row for another. */
-function gearOf(cs, sc) {
+export function gearOf(cs, sc) {
   const mine = (setupsOf(cs) || []).find((x) => x.preset === sc.picked) || null;
   const saved = (presetsOf(cs) || []).find((p) => p.preset === sc.picked);
   return mine && mine.inUse ? equipmentOf(cs) || {} : saved ? saved.gear : {};
@@ -194,16 +197,22 @@ function patchOptions(root, sc, off, cs) {
   text(root.querySelector('.hpb-gold-line'), t(sc.goldCapped ? 'prep.gold_max' : 'prep.gold_line_max', { gold: gold(GOLD_FLOOR.max) }));
 }
 
-/** Patch the column: the view, the draft, every control, the grid and the footer's Save buttons. */
-export function patchBuilder(root, ctx, sc, hunting, repaint) {
-  const cs = ctx.character;
+/** THE PICKED SETUP AND ITS COPY, brought up to the server: { view, reading }, what a drawing of the builder starts from (this column, and the new
+    interface's page: ./loadouts.js). `reading`: 'reading', 'refused' (sc.read.error says why) or null. */
+export function readPicked(ctx, sc, repaint) {
   const view = viewOf(ctx, sc, repaint);
   syncDraft(sc, view);
   sc.view = view;
+  return { view, reading: !view && sc.read && sc.read.preset === sc.picked ? sc.read.state : null };
+}
+
+/** Patch the column: the view, the draft, every control, the grid and the footer's Save buttons. */
+export function patchBuilder(root, ctx, sc, hunting, repaint) {
+  const cs = ctx.character;
+  const { view, reading } = readPicked(ctx, sc, repaint);
   const live = settingsOf(cs);
   const current = !!live && sc.picked === live.preset;
   const off = sc.pending;
-  const reading = !view && sc.read && sc.read.preset === sc.picked ? sc.read.state : null;
   const readLine = root.querySelector('.hpb-read');
   /* A refused read says the server's why in the one table's words (rate_limited, no_character, a network miss). */
   text(readLine, reading === 'reading' ? t('prep.reading_setup') : reading === 'refused' ? refusalWords(sc.read.error) : '');
@@ -241,21 +250,22 @@ export function patchBuilder(root, ctx, sc, hunting, repaint) {
     ONE BAR TRUTH (the full-game audit's A26, 2026-11-18: Save left "Not saved: Preset 1"): the bar in use is the setup this window names,
     so when the server holds no setup row for it, Save also keeps it as one, ONE hr_hunt_preset_save under its own name after the bar
     (keepAsSetup: in town, and only on a number the server lets this hero open). */
-export function saveDraft(ctx, sc, repaint, andUse) {
+export async function saveDraft(ctx, sc, repaint, andUse) {
   const cs = ctx.character;
   if (!sc.draft || sc.pending || sc.stale) return;
   const preset = sc.picked;
   const opts = optionsOf(sc.draft);
   const keep = keepAsSetup(cs, preset);
   const name = ((presetsOf(cs) || []).find((p) => p.preset === preset) || keep || {}).name || t('prep.setup_n', { n: preset + 1 });
-  runIntent(sc, repaint, async () => {
+  const send = async () => {
     const r = await cs.setHuntOptions(preset, opts);
     if (!r.ok) return r;
     if (keep) { const k = await cs.savePreset(preset, keep.name); if (!k || !k.ok) return k || { ok: false, error: 'network' }; }
     if (!andUse) return r;
     await settleTownActivity(cs);
     return cs.applyPreset(preset);
-  }, t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
+  };
+  return runIntent(sc, repaint, () => send().then((r) => heldBy(r, ctx)), t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
 }
 
 const hunting = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };

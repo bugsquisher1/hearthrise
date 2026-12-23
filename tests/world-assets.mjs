@@ -127,7 +127,7 @@ import { style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/
 import { readSidecars, listSets, setGrid, framesOf } from '../tools/world-art/build.mjs';
 /* every set the renderer can load, on any art grid (the sandbox's hd64 set loads on its first entry) */
 import { LOADED_SETS as ATLAS_SETS, MASK_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
-import { WORLD_MAPS } from '../src/data/world/maps/index.js';
+import { WORLD_MAPS, STAGED_MAPS } from '../src/data/world/maps/index.js';
 import { ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../src/data/world/house-layouts.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
@@ -149,6 +149,7 @@ import { MATERIALS } from '../src/data/world/terrain.js';
 import { lock, regradeFinding, paletteLocked, rimLight } from '../tools/world-art/lock.mjs';
 import { importTileset, wangTiles, tileRows, keyOf } from '../tools/world-art/tileset.mjs';
 import { REGRADE_KEPT } from '../tools/world-art/validate.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 /* ONE STYLE (tools/world-art/style1.mjs): what the renderer loads, what is in the tree, and
    everything a player can reach, read from the shipped data. */
@@ -338,6 +339,8 @@ function ringFindings(monsters, sprites, atlasOf, floorOf, worn = wornBy(), kits
   }
   return out;
 }
+/* [kit] and [wet] read a CLOSED ground too (2026-12-23): read only once open, the Greenfire Smelter's paint faults showed on its opening day */
+const GROUND_MAPS = Object.freeze([...WORLD_MAPS, ...STAGED_MAPS]);
 /** groundId → the median luminance of its map's painted floor under its spawn tiles, from the shipped atlases. */
 function floorsOf(atlases, maps = WORLD_MAPS) {
   const terrains = new Map();
@@ -369,7 +372,7 @@ function loadAtlases(root = ROOT) {
   if (!existsSync(dir)) return [];
   /* atlas: the set's decoded pages, page 1 first (pageImage picks a record's own); a page whose file is missing is undefined ([reach]) */
   return readdirSync(dir).filter((f) => /^atlas-.+\.json$/.test(f)).sort().map((f) => {
-    const manifest = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const manifest = openManifest(JSON.parse(readFileSync(join(dir, f), 'utf8')));
     return { file: `${OUT_DIR}/${f}`, manifest, atlas: readPages(root, manifest) };
   });
 }
@@ -419,7 +422,7 @@ function kitInput(atlases, over = {}) {
     const f = a && join(ROOT, ART_DIR, a.manifest.set, tid + '.json');
     return f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pixellab || {} : null;
   };
-  return { kits: over.kits || REGION_KITS, signatureMax: SIGNATURE_MAX, maps: over.maps || WORLD_MAPS, sprites, groundSource,
+  return { kits: over.kits || REGION_KITS, signatureMax: SIGNATURE_MAX, maps: over.maps || GROUND_MAPS, sprites, groundSource,
     loadedSets: ATLAS_SETS, retiredSets: RETIRED_SETS, classes: CLASSES };
 }
 
@@ -569,7 +572,7 @@ function guard() {
   }
   for (const f of style1Findings(style1Input())) fails.push(`style-1: [${f.rule}] ${f.detail}`);
   for (const f of kitFindings(kitInput(atlases))) fails.push(`kit: [${f.kind}] ${f.detail}`);
-  for (const f of wetFootFindings({ maps: WORLD_MAPS, atlases, materials: MATERIALS })) fails.push(`map: [wet] ${f.detail}`);
+  for (const f of wetFootFindings({ maps: GROUND_MAPS, atlases, materials: MATERIALS })) fails.push(`map: [wet] ${f.detail}`);
   for (const f of proTilesetFindings()) fails.push(f);
   const { findings, drift } = checkAll(ROOT);
   for (const f of findings) fails.push(`source: [${f.rule}] ${f.id}: ${f.detail}`);
@@ -728,7 +731,7 @@ function selftest(atlases) {
   if (kitClean.length) { console.error('world-assets --selftest: harness — the shipped grounds are off their kits: ' + kitClean.map((f) => f.detail).join('; ')); process.exit(2); }
   const gh = REGION_KITS.greenhaven;
   const withGh = (g) => ({ ...REGION_KITS, greenhaven: { ...gh, ...g(gh) } });
-  const placing = (map, id) => WORLD_MAPS.map((m) => (m.id === map ? { ...m, objects: m.objects.concat([{ id, x: 1, y: 1 }]) } : m));
+  const placing = (map, id) => GROUND_MAPS.map((m) => (m.id === map ? { ...m, objects: m.objects.concat([{ id, x: 1, y: 1 }]) } : m));
   const kitCase = (name, kind, over) => {
     const kinds = new Set(kitFindings(kitInput(atlases, over)).map((f) => f.kind));
     if (kinds.has(kind)) console.log(`  ✓ ${name}: caught by [kit] ${kind}`);
@@ -740,16 +743,17 @@ function selftest(atlases) {
   kitCase('a ground with three signature pieces', 'shape', { kits: withGh((k) => ({ grounds: { ...k.grounds, wickstead: { family: 'meadow', signature: ['a_one', 'a_two', 'a_three'] } } })) });
   kitCase('a hunting ground no region claims', 'region', { kits: withGh((k) => ({ grounds: Object.fromEntries(Object.entries(k.grounds).filter(([g]) => g !== 'mosslight_glade')) })) });
   kitCase('the Thicket said to be painted in the sewer family', 'family', { kits: withGh((k) => ({ grounds: { ...k.grounds, meadowbrook_thicket: { family: 'sewer', signature: ['mb_log_bridge'] } } })) });
+  kitCase('a closed ground said to be painted in the sewer family', 'family', { kits: withGh((k) => ({ grounds: { ...k.grounds, unmarked_catacombs: { ...k.grounds.unmarked_catacombs, family: 'sewer' } } })) });
   kitCase('a pending piece that a loaded set already carries', 'pending', { kits: withGh(() => ({ pending: ['granary_rat'] })) });
   kitCase('a creature listed as a kit prop', 'piece', { kits: withGh((k) => ({ props: k.props.concat(['gray_wolf']) })) });
   kitCase('a kit that lists a retired set', 'sets', { kits: withGh((k) => ({ sets: k.sets.concat([RETIRED_SETS[0]]) })) });
-  const KIT_MUTANTS = 9;
+  const KIT_MUTANTS = 10;
 
   // NOBODY WADES: the shipped grounds are dry underfoot; each crossing put back the way it shipped before 2026-11-14 is named by [wet].
   const wetOf = (maps) => wetFootFindings({ maps, atlases, materials: MATERIALS });
-  const wetClean = wetOf(WORLD_MAPS);
+  const wetClean = wetOf(GROUND_MAPS);
   if (wetClean.length) { console.error('world-assets --selftest: harness — a shipped ground already wades: ' + wetClean.slice(0, 3).map((f) => f.detail).join('; ')); process.exit(2); }
-  const reworked = (map, fn) => WORLD_MAPS.map((m) => (m.id === map ? { ...m, objects: fn(m.objects.slice()) } : m));
+  const reworked = (map, fn) => GROUND_MAPS.map((m) => (m.id === map ? { ...m, objects: fn(m.objects.slice()) } : m));
   const wetCase = (name, at, maps) => {
     const hit = wetOf(maps).some((f) => `${f.id} ${f.x},${f.y}` === at);
     if (hit) console.log(`  ✓ ${name}: caught by [wet] at ${at}`);
@@ -761,7 +765,9 @@ function selftest(atlases) {
   wetCase("a stone taken out of Wickstead's ford (lane/a-ground-paths: the brook again, a stone on every open tile; lane/a-cave-walls: each its own laying)", 'wickstead 29,31', reworked('wickstead', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 29 && x.y === 31))));
   wetCase("the Thicket's raft taken up", 'meadowbrook_thicket 30,5', reworked('meadowbrook_thicket', (o) => o.filter((x) => !(x.id === 'mb_log_bridge_long' && x.x === 30 && x.y === 5))));
   wetCase("the Warrens' Drop on one span", 'coppercap_warrens 51,21', reworked('coppercap_warrens', (o) => o.filter((x) => !(x.id === 'cw_plank_bridge_wide' && x.y === 23))));
-  const WET_MUTANTS = 5;
+  wetCase("a hot slag tile of the Greenfire Smelter opened to walking", 'greenfire_smelter 1,24', GROUND_MAPS.map((m) => (m.id === 'greenfire_smelter'
+    ? { ...m, rows: m.rows.map((r, y) => (y === 24 ? r[0] + '.' + r.slice(2) : r)) } : m)));
+  const WET_MUTANTS = 6;
 
   // PIXELLAB 2026-11-11: the real pro sets read clean; a grade on palette-locked art and each bad tileset is named.
   const proClean = proTilesetFindings();

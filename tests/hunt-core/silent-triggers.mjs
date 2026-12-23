@@ -140,7 +140,7 @@ const cases = {
     const sl = slotOf('frost_lance', [{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);
     const f = fight(M, 'mage', [sl], { mons: [[13, 3]], mana: 200, maxMana: 500 });
     const said = M.W.waitReason(sl, 1, f.test());
-    if (!said || !said.rest || said.need || said.text !== 'Waiting until my mana is at least 70%.') return 'Frost Lance under 70% mana reads ' + JSON.stringify(said);
+    if (!said || !said.rest || said.need || said.text !== 'Waiting until your mana is at least 70%.') return 'Frost Lance under 70% mana reads ' + JSON.stringify(said);
     if (casts(M, f, 100).frost_lance) return 'CONTROL: Frost Lance fired under 70% mana';
     const full = fight(M, 'mage', [sl], { mons: [[13, 3]], mana: 400, maxMana: 500 });
     if (M.W.waitReason(sl, 1, full.test()) !== null || !casts(M, full, 100).frost_lance) return 'Frost Lance over 70% mana does not simply fire';
@@ -317,7 +317,7 @@ const MUTANTS = [
   { name: 'mana is named ahead of a marked wait', case: 'order',
     edits: [['src/shell/slot-waits.js', '  if (w && !w.rest) return w;\n', '']] },
   { name: 'Configure action says nothing about a lone monster', case: 'configure-note',
-    edits: [['src/shell/slot-waits.js', "    if (need === 2) return t('shell.waits_on_a_lone_monster');\n", '']] },
+    edits: [['src/shell/slot-waits.js', "if (need >= 2) return { k: 'waits'", "if (need > 2) return { k: 'waits'"]] },
   { name: 'a suggestion names a metric the engine can\'t read', case: 'suggestions-readable',
     edits: [['src/data/abilities.js', "return [{ metric: 'enemies_in_aoe', op: 'gte', value: ABILITY_RULES.areaMin }];", "return [{ metric: 'enemies_near', op: 'gte', value: ABILITY_RULES.areaMin }];"]] },
   { name: 'a metric has no words', case: 'suggestions-readable',
@@ -337,7 +337,7 @@ const MUTANTS = [
   { name: '[party] a lone tank\'s party spell says nothing', case: 'alone-rule',
     edits: [['src/shell/slot-waits.js', '  if (a) return a;\n', '']] },
   { name: '[party] Configure action says nothing to a lone tank', case: 'alone-rule',
-    edits: [['src/shell/slot-waits.js', '  if (alone) return alone;\n', '']] },
+    edits: [['src/shell/slot-waits.js', "  if (alone) return { k: 'alone', text: alone };\n", '']] },
   { name: 'an ability whose target rule stops finding a target, and no words say so', case: 'every-suggestion',
     edits: [['src/core/hunt/abilities.js', "    case 'mark': {\n", "    case 'mark': return null;\n    case 'mark_old': {\n"]] },
 ];

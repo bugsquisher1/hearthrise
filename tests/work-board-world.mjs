@@ -36,6 +36,7 @@ try {
     const p = await world.play({ account: 'board' + w, viewport: { width: w, height: h }, shots });
     await p.createHero('Board' + (w === 922 ? 'p' : 'd'));
     await p.page.waitForTimeout(1000);
+    await p.showEveryWindow();   // Work and its key open at Level 5
     await p.page.keyboard.press('g');
     await p.page.waitForSelector(W + ' .hw-jobs-rows .hw-jobs-line', { timeout: 20000 });
 

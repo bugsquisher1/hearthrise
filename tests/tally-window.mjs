@@ -67,6 +67,9 @@
 //         desktop keeps it bottom-left and on screen. The Tally drags by its title without opening her window
 //         (a plain press still does) and, moved, sits where it was dropped, stacked under nothing; Put back
 //         (HUD layout) returns the analyzer. The phone (844x390) folds and keeps the fold, and never drags.
+//   TW-25 HER DAY ENDS UNDER AN OPEN WINDOW: no reload, her new board is asked for and the done task is handed in once (its clock: tally-window-pure TW-23)
+//   TW-26 HER NAME AND HER DAY: the count, the reset and the cache wrap at their dots, never over her name
+//   TW-27 ABANDON ON A FINISHED TASK ASKS FIRST, naming the pay that goes with it; an unfinished one goes on one press
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-20, step "Tally window (play.html)"):
 //  TAMSIN'S TALLY ON SCREEN (lane c-tally-tasks): her window (Q) draws the server's
@@ -332,7 +335,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const wolves = entries[0], rats = entries[1];
         if (entries.length !== 2 || wolves.task !== 'thicket_gray_wolves' || wolves.name !== 'Gray Wolves' || wolves.count !== '112 / 200' || wolves.cut !== 5 || wolves.done
           || wolves.get !== 'Reward: 480 gp and an Apprentice Robe Top' || !wolves.icon || wolves.where !== 'Meadowbrook Thicket' || wolves.go !== 'hunts|meadowbrook_thicket|') fails.push('TW-1 the wolves\' entry reads ' + JSON.stringify(wolves));
-        if (!rats || rats.count !== '120 / 120' || rats.cut !== 10 || !rats.done || !/^Done\. She's paying you now\. Reward: 100 gp and 4 Slime Gel$/.test(rats.get)) fails.push('TW-1 the done entry reads ' + JSON.stringify(rats));
+        if (!rats || rats.count !== '120 / 120' || rats.cut !== 10 || !rats.done || !/^Complete\. Paying out… Reward: 100 gp and 4 Slime Gel$/.test(rats.get)) fails.push('TW-1 the done entry reads ' + JSON.stringify(rats));
         /* TW-17 THE CREATURE'S HEAD (art brief 15): an entry whose creature has a head set draws it, 32 px, in its own well beside the name; the pick keeps its pocket */
         if (!wolves.hasFace || wolves.face !== 'assets/icons-bundle/pixel/heads/gray_wolf.png' || !rats.hasFace || rats.face !== 'assets/icons-bundle/pixel/heads/rat.png' || wolves.faceBox !== 44 || !wolves.icon) fails.push('TW-17 the entries\' heads read ' + JSON.stringify([wolves.face, wolves.hasFace, wolves.faceBox, wolves.icon, rats.face]));
         /* `read`: the day's count as a text reader gets it (fresh-account play 11-13: "Paid today 0 of 3resets in 24 h", the dot was CSS) */
@@ -340,7 +343,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           read: document.querySelector('[data-hs-win="tally"] .ht-day').innerText, where: document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"] .ht-row-name small')?.innerText,
           who: document.querySelector('[data-hs-win="tally"] .ht-who').textContent, mine: document.querySelector('[data-hs-win="tally"] .ht-mine-head small').textContent, voice: document.querySelector('[data-hs-win="tally"] .ht-voice').textContent }));
         const sp = (s) => String(s).replace(/\u00a0/g, ' ');
-        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid today: 1 of 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid today: 1 of 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 25 m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
+        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid Today: 1 / 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid Today: 1 / 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 25m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
         /* TW-18 NO LINE ENDS ON A DOT (the v0.2.130 gate: "Meadowbrook Thicket ·" / "Level 5"): her window as drawn and squeezed to a phone's 300 px */
         for (const px of [0, 300]) {
           const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -352,19 +355,19 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (head.voice !== 'That\'s all 120. Let me get your pay.') fails.push('TW-14 with a done task in town she says ' + JSON.stringify(head.voice));
         /* TW-1 THE BOX ON A HELD TASK SAYS WHAT IT DOES (audit 2026-11-15 F6: it read "Keep" beside Abandon): its label names taking the task again, its hover both states */
         const box = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="tally"] .ht-entry[data-task="thicket_gray_wolves"] .ht-keep'); return l && { label: l.textContent, why: l.getAttribute('title') }; });
-        if (!box || box.label !== 'Repeat' || box.why !== 'When ticked, you take this task again as soon as she pays.') fails.push('TW-1 the box on a held task reads ' + JSON.stringify(box));
+        if (!box || box.label !== 'Repeat' || box.why !== 'Takes this task again as soon as Tamsin pays for it.') fails.push('TW-1 the box on a held task reads ' + JSON.stringify(box));
         /* TW-9 no line on screen keeps the riddles (Tyler 2026-10-24: "this is weird dialogue") */
         const all = await page.evaluate(() => (document.querySelector('[data-hs-win="tally"]') || {}).textContent + ' ' + (document.querySelector('.hs-tally') || {}).textContent);
         if (OLD_WORDS.test(all)) fails.push('TW-9 her window still says "' + OLD_WORDS.exec(all)[0] + '"');
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25 m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE under it (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
-          return { notes: [...w.querySelectorAll('.ht-board-once')].filter((n) => n.getClientRects().length).map((n) => n.textContent), told: (w.textContent.match(/gives each of these once/g) || []).length }; });
-        if (once.notes.length !== 1 || !/^She gives each of these once, for the first task you finish: Adept Hat\.$/.test(once.notes[0]) || once.told !== 1) fails.push('TW-15 the once note reads ' + JSON.stringify(once));
+          return { notes: [...w.querySelectorAll('.ht-board-once')].filter((n) => n.getClientRects().length).map((n) => n.textContent), told: (w.textContent.match(/First Task Bonus/g) || []).length }; });
+        if (once.notes.length !== 1 || !/^First Task Bonus: Adept Hat$/.test(once.notes[0]) || once.told !== 1) fails.push('TW-15 the once note reads ' + JSON.stringify(once));
         // TW-2: the visit hands the done task in, once
         await idle(page);
         const cl = sent(s, 'hr_tally_collect');
@@ -423,9 +426,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const hunting = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]'); const why = w.querySelector('.ht-board-why');
           return { why: why.classList.contains('is-on') ? why.querySelector('span').textContent : '', voice: w.querySelector('.ht-voice').textContent,
             done: w.querySelector('.ht-entry[data-task="cellar_giant_rats"] .ht-get').textContent, where: w.querySelector('.ht-entry[data-task="thicket_gray_wolves"] .ht-where').textContent }; });
-        if (hunting.why !== 'You can take more tasks in town.') fails.push('TW-5 hunting, her board reads ' + JSON.stringify(hunting.why));
+        if (hunting.why !== 'Tasks can only be taken in town.') fails.push('TW-5 hunting, her board reads ' + JSON.stringify(hunting.why));
         if (hunting.voice !== 'That\'s all 120. Come back to town and I\'ll pay you.') fails.push('TW-14 done while hunting she says ' + JSON.stringify(hunting.voice));
-        if (!/^Done\. Collect in town\. Reward: /.test(hunting.done)) fails.push('TW-5 the done entry reads ' + JSON.stringify(hunting.done));
+        if (!/^Complete\. Collect in town\. Reward: /.test(hunting.done)) fails.push('TW-5 the done entry reads ' + JSON.stringify(hunting.done));
         /* hunting the Cellar, the wolves' entry says its ground is not this one */
         if (hunting.where.replace(/\u00a0/g, ' ') !== 'Meadowbrook Thicket · Not counting here') fails.push('TW-5 the wolves\' entry reads ' + JSON.stringify(hunting.where));
       }
@@ -578,7 +581,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* her rows far above this hero wait behind one line (the plain-words pass 2026-12-19), so no row says "Far above your Level" beside it:
            the fold names them once, and the rows behind it are measured with the rest (a closed fold's rows still have their boxes) */
         const fold = await page.evaluate(() => { const d = document.querySelector('[data-hs-win="tally"] .ht-far-more'); return d && { open: d.open, said: d.querySelector('summary').textContent, rows: d.querySelectorAll('.ht-row').length }; });
-        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 25 m') || rows.some((x) => /Far above/.test(x.lvl)))
+        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 25m') || rows.some((x) => /Far above/.test(x.lvl)))
           fails.push('TW-21 CONTROL: the far row on the phone reads ' + JSON.stringify([fold, rows]));
         const under = rows.filter((x) => x.right > x.pocket);
         if (under.length) fails.push('TW-21 on the phone a row\'s words run under its reward box: ' + JSON.stringify(under));
@@ -597,7 +600,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           const r = document.createRange(); r.selectNodeContents(li.querySelector('.ht-row-name'));
           return { right: Math.round(Math.max(...Array.from(r.getClientRects(), (b) => (b.width ? b.right : -Infinity)))), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
             lvl: li.querySelector('.ht-row-lvl').textContent.replace(/\u00a0/g, ' '), dots: li.querySelectorAll('.ht-row-lvl .hh-sep').length }; });
-        if (!row || row.dots !== 1 || !/^Level 16, about 25 m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
+        if (!row || row.dots !== 1 || !/^Level 16, about 25m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
         else if (row.right > row.pocket) fails.push('TW-21 on the phone a far row\'s words run under its reward box: ' + JSON.stringify(row));
         for (const px of [0, 340, 300, 260]) {
           const dangling = await far.page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -642,7 +645,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (asks.length !== 1 || asks[0].body.p_weight !== 'medium' || asks[0].body.p_task !== null || asks[0].body.p_order !== null) fails.push('TW-13 a first visit asked ' + JSON.stringify(asks.map((c) => c.body)));
         if (!landed || !seen.icon) fails.push('TW-13 once the weight landed the rat row reads ' + JSON.stringify(seen));
         if (!seen.first) fails.push('TW-13 the weight picker stands over her board');
-        if (seen.why || seen.toPicker || seen.msg || seen.pick !== 'She pays in medium armor.') fails.push('TW-13 a first visit reads ' + JSON.stringify(seen));
+        if (seen.why || seen.toPicker || seen.msg || seen.pick !== 'Reward: medium armor') fails.push('TW-13 a first visit reads ' + JSON.stringify(seen));
         /* TW-14 FIRST VISIT: her story (it outlives the weight's answer), no Your tallies section, the picker folded to one line */
         if (seen.voice !== FIRST_LINE) fails.push('TW-14 on a first visit she says ' + JSON.stringify(seen.voice));
         if (seen.mine || !seen.folded) fails.push('TW-14 a first visit shows ' + JSON.stringify({ mine: seen.mine, folded: seen.folded }));
@@ -699,7 +702,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]'), why = w.querySelector('.ht-board-why');
           return { why: why.querySelector('span').textContent, off: Array.from(w.querySelectorAll('[data-hs-act="take"]')).every((b) => b.disabled), pick: w.querySelector('.ht-pick-line').textContent,
             pay: w.querySelector('.ht-row .ht-pay-name').textContent, toPicker: !w.querySelector('[data-hs-act="to-weight"]').hidden }; });
-        if (!seen.off || !/^Pick an armor weight first/.test(seen.why) || seen.pay || /armor weight first/.test(seen.pick)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify(seen));
+        if (!seen.off || !/^Select an armor weight first/.test(seen.why) || seen.pay || /armor weight first/.test(seen.pick)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify(seen));
         if (sent(s, 'hr_tally_set').length) fails.push('TW-13 with nothing to go on a weight was guessed');
         if (seen.toPicker) {
           await page.click('[data-hs-win="tally"] [data-hs-act="to-weight"]');
@@ -812,7 +815,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (!(st.an && st.an.folded && st.an.height < 80)) fails.push('TW-11 the analyzer did not fold to its title: ' + JSON.stringify(st.an));
         else if (!(under(st) && st.tally.top < before.tally.top)) fails.push('TW-11 the tally did not rise under the folded analyzer: ' + JSON.stringify(st));
         const label = await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="analyzer"] [data-hs-wfold]'); return b && b.getAttribute('aria-expanded') + '|' + b.getAttribute('aria-label'); });
-        if (label !== 'false|Show Hunt analyzer') fails.push('TW-11 the folded analyzer\'s button reads ' + JSON.stringify(label));
+        if (label !== 'false|Show Hunt Analyzer') fails.push('TW-11 the folded analyzer\'s button reads ' + JSON.stringify(label));
         await shot('desktop-1440x900-analyzer-folded');
         const foldPuts = await putsOf(s, putsAtFold, (l) => !!(l.desktop && l.desktop.analyzer && l.desktop.analyzer.folded === true));
         if (!foldPuts.some((l) => l.desktop && l.desktop.analyzer && l.desktop.analyzer.folded === true)) fails.push('TW-11 the fold was never put: ' + JSON.stringify(foldPuts));
@@ -903,7 +906,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         st = await settle(page, (x) => x.an && x.an.folded && x.an.height <= 60);
         if (!(st.an && st.an.folded && st.an.height <= 60)) fails.push('TW-11 [' + tag + '] the phone analyzer did not fold to one row: ' + JSON.stringify(st.an));
         const title = await page.evaluate(() => { const t = document.querySelector('[data-hs-widget="analyzer"] .hh-panel-title'); return t && t.getClientRects().length ? t.textContent : null; });
-        if (title !== 'Hunt analyzer') fails.push('TW-11 [' + tag + '] the folded phone analyzer does not say what it is: ' + JSON.stringify(title));
+        if (title !== 'Hunt Analyzer') fails.push('TW-11 [' + tag + '] the folded phone analyzer does not say what it is: ' + JSON.stringify(title));
         const fold = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="analyzer"] [data-hs-wfold]'); const b = e ? e.getBoundingClientRect() : { width: 0, height: 0 }; return [Math.round(b.width), Math.round(b.height)]; });
         if (fold[0] < 40 || fold[1] < 40) fails.push('TW-11 [' + tag + '] the phone fold is not thumb-sized: ' + fold.join('x'));
         if (shots) await page.screenshot({ path: join(shots, 'phone-' + tag + '-analyzer-folded.png') });
@@ -931,18 +934,18 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         ['taken', clone(TOWN), { held: [wolves(0)], paid_today: 0 }, boardHeld('thicket_gray_wolves'), (st) => st.voice === '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.'
           && st.entries === 1 && st.first.cut === 0 && st.rows === 3 && st.takes.every((d) => !d) && st.why === ''],
         ['hunting', { tally: null }, { held: [wolves(112)], paid_today: 0 }, Object.assign(boardHeld('thicket_gray_wolves'), { hunting: true }), (st) => st.voice === '112 down, 88 to go. Every one counts, even while you\'re away.'
-          && st.first.cut === 5 && st.first.where.replace(/\u00a0/g, ' ') === 'Meadowbrook Thicket · Not counting here' && st.why === 'You can take more tasks in town.' && st.takes.every((d) => d)],
+          && st.first.cut === 5 && st.first.where.replace(/\u00a0/g, ' ') === 'Meadowbrook Thicket · Not counting here' && st.why === 'Tasks can only be taken in town.' && st.takes.every((d) => d)],
         /* hunting the Cellar with the rats held: the entry says it counts here */
         ['here', { tally: null }, { held: [held(9, 25, 'cellar_giant_rats', 'mill_cellar', 'rat')], paid_today: 0 }, Object.assign(boardHeld('cellar_giant_rats'), { hunting: true }),
           (st) => st.voice === '9 down, 16 to go. Every one counts, even while you\'re away.' && st.first.cut === 3 && st.first.where === 'Counting in Mill Cellar'],
         ['paid', clone(TOWN), { held: [], paid_today: 1, recent: [{ claim: 'c9', at: '2025-10-17T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
-          (st) => st.voice === 'There you go, 100 gold and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 4],
+          (st) => st.voice === 'There you go, 100 gp and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 4],
         /* a pay from an older day is not "just paid": her board line */
         ['none', clone(TOWN), { held: [], paid_today: 0, recent: [{ claim: 'c8', at: '2025-10-16T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
           (st) => st.voice === 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.' && st.rows === 4],
         ['capped', clone(TOWN), { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 }, boardHeld('wickstead_turncoats', 'thicket_gray_wolves'),
-          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid today: 3 of 3' && st.read === 'Paid today: 3 of 3 · resets in 6 h' && st.full && st.first.done
-            && st.first.get === 'Done. She pays after the reset. Reward: 780 gp and an Adept Hat' && st.first.cut === 10],
+          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid Today: 3 / 3' && st.read === 'Paid Today: 3 / 3 · Resets in 6h' && st.full && st.first.done
+            && st.first.get === 'Complete. Paid after the daily reset. Reward: 780 gp and an Adept Hat' && st.first.cut === 10],
       ];
       for (const [name, env, tally, board, want] of cases) {
         const { ctx, page, s, up } = await open(Object.assign(env, { tally: Object.assign(clone(TALLY), tally) }), null, board);
@@ -962,7 +965,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-row'), null, 4000);
         await idle(page);
         const line = await txt(page, W + '.ht-pick-line');
-        if (line !== 'She pays in light armor.') fails.push('TW-14 [pick] her pick line reads ' + JSON.stringify(line));
+        if (line !== 'Reward: light armor') fails.push('TW-14 [pick] her pick line reads ' + JSON.stringify(line));
         await press(page, W + '[data-hs-act="pick-toggle"]', 'TW-14 [pick]');
         await page.waitForTimeout(100);
         const open = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -1036,6 +1039,70 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
+    { // TW-25 HER DAY ENDS UNDER AN OPEN WINDOW (played 2026-12-23, town-poll.js settleNewDay): 3 of 3 paid, the page left open in town over the reset.
+      // No reload: the hero is read again and her new board is asked for. A done task that waited is handed in ONCE (`done`); with none waiting nothing
+      // but the new day asks for her board (`open`), so each has its own page, both at once (a page asks within DAY_SPREAD_MS of the reset)
+      const turn = async (held, what) => {
+        const capped = Object.assign(clone(TALLY), { paid_today: 3, held, day_ends_at: '2025-10-17T12:00:06.000Z' });
+        const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { tally: capped }), null, Object.assign(clone(BOARD), { tally: capped, daily: { cache_paid: true } }));
+        if (!(up && await show(page))) fails.push('TW-25 her window did not open (' + what + ')');
+        else {
+          await page.evaluate(() => { window.__stay = 1; });
+          const day = (await page.evaluate(STATE)).day, pays = () => sent(s, 'hr_tally_collect').length, due = held.filter((h) => h.done).length;
+          if (day !== 'Paid Today: 3 / 3' || pays()) fails.push('TW-25 CONTROL: before the reset (' + what + ') ' + JSON.stringify([day, pays()]));
+          /* the server's new day: nothing paid, another day's end, another board */
+          const next = Object.assign(clone(capped), { paid_today: 0, day_ends_at: '2025-10-18T12:00:06.000Z' });
+          s.env.tally = next;
+          s.env.hunt_server_now_ms = Date.parse('2025-10-17T12:00:30.000Z');
+          s.board = Object.assign(clone(BOARD), { tally: next, daily: { cache_paid: false }, board: BOARD.board.map((r) => Object.assign({}, r, { gold: r.gold + 7 })) });
+          if (!(await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-day-paid').textContent === 'Paid Today: 0 / 3', null, 30000))) fails.push('TW-25 the day ended and her open window still reads ' + JSON.stringify((await page.evaluate(STATE)).day) + ' (' + what + ')');
+          else {
+            await wait(page, () => /927/.test(document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]')?.textContent || ''), null, 4000);
+            await idle(page);
+            await page.waitForTimeout(700);
+            const board = await txt(page, W + '.ht-row[data-task="glade_poachers"]'), cache = await txt(page, W + '.ht-day-cache');
+            if (!/927/.test(board || '') || cache !== 'Daily Cache: Available') fails.push('TW-25 her new day\'s board reads ' + JSON.stringify([board, cache]) + ' (' + what + ')');
+            if (pays() !== due) fails.push('TW-25 after the reset her pay was asked for ' + pays() + ' times (want ' + due + ', ' + what + ')');
+            if (!(await page.evaluate(() => window.__stay))) fails.push('TW-25 the page reloaded (' + what + ')');
+          }
+        }
+        await ctx.close();
+      };
+      await Promise.all([turn([TALLY.held[1]], 'done'), turn([TALLY.held[0]], 'open')]);
+    }
+    { // TW-26 HER NAME AND HER DAY SHARE ONE ROW (played 2026-12-23, 1440x900: "Paid today: 3 of 3 · resets in 6 h · Daily Cache: Claimed" was printed over
+      // "Tamsin Reeve"), and TW-27 ABANDON ON A DONE TASK ASKS FIRST (one press threw away a finished task and its pay); one not done goes on one press
+      const capped = Object.assign(clone(TALLY), { paid_today: 3 });
+      const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { tally: capped }), null, Object.assign(clone(BOARD), { tally: capped, daily: { cache_paid: true } }));
+      if (!(up && await show(page))) fails.push('TW-26 her window did not open');
+      else {
+        for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 844, height: 390 }]) {
+          await page.setViewportSize(vp);
+          await page.waitForTimeout(300);
+          const r = await page.evaluate(() => { const box = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector('[data-hs-win="tally"] ' + q)); return [...g.getClientRects()].filter((b) => b.width > 0); };
+            const who = box('.ht-who'), day = box('.ht-day'), win = document.querySelector('[data-hs-win="tally"] .ht-say').getBoundingClientRect();
+            return { day: document.querySelector('[data-hs-win="tally"] .ht-day').innerText.replace(/\s+/g, ' '), over: day.some((d) => who.some((w) => d.left < w.right && d.right > w.left && d.top < w.bottom - 2 && d.bottom > w.top + 2)), out: day.some((d) => d.left < win.left - 1 || d.right > win.right + 1) }; });
+          if (!/^Paid Today: 3 \/ 3 · Resets in .+ · Daily Cache: Claimed$/.test(r.day.trim())) fails.push('TW-26 CONTROL: her day reads ' + JSON.stringify(r.day));
+          if (r.over || r.out) fails.push('TW-26 at ' + vp.width + 'x' + vp.height + ' her day\'s line ' + (r.over ? 'is printed over her name' : 'runs out of her window'));
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.waitForTimeout(300);
+        const drop = (task) => W + '.ht-entry[data-task="' + task + '"] [data-hs-act="drop"]';
+        await press(page, drop('cellar_giant_rats'), 'TW-27');
+        await page.waitForTimeout(700);
+        const asked = [await txt(page, drop('cellar_giant_rats')), await txt(page, W + '.hh-intent-msg'), sent(s, 'hr_tally_drop').length];
+        if (asked[2] !== 0 || asked[0] !== 'Confirm' || !/100 gp and 4 Slime Gel/.test((asked[1] || '').replace(/\u00a0/g, ' '))) fails.push('TW-27 one press on a finished task\'s Abandon gives ' + JSON.stringify(asked));
+        await press(page, drop('cellar_giant_rats'), 'TW-27');
+        await idle(page);
+        const gone = sent(s, 'hr_tally_drop').map((c) => c.body.p_task);
+        if (JSON.stringify(gone) !== '["cellar_giant_rats"]') fails.push('TW-27 the second press sent ' + JSON.stringify(gone));
+        await press(page, drop('thicket_gray_wolves'), 'TW-27');
+        await page.waitForTimeout(700); await idle(page);
+        const all = sent(s, 'hr_tally_drop').map((c) => c.body.p_task);
+        if (all[1] !== 'thicket_gray_wolves' || all.length !== 2) fails.push('TW-27 one press on an unfinished task\'s Abandon sent ' + JSON.stringify(all.slice(1)));
+      }
+      await ctx.close();
+    }
   } catch (e) { if (e !== STOP) throw e; } finally {
     await browser.close();
     server.close();
@@ -1044,6 +1111,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  /* TW-25 to TW-27 (played 2026-12-23) */
+  ['the shell never asks about a day that ended (TW-25)', 'src/shell/shell.js', ' settleNewDay(p);', ''],
+  ['a new day keeps yesterday\'s board (TW-25)', 'src/shell/windows/tally.js', 'if (sc.day !== null) { sc.stale = true; sc.paidNow = false; }', ''],
+  ['her day\'s line never wraps (TW-26)', 'src/styles/windows.css', '.ht-day > .hh-sep { white-space: normal; }', ''],
+  ['Abandon on a finished task asks nothing (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, false ? {'],
+  ['every Abandon asks first (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, own ? {'],
   ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
   ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
   /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the
@@ -1055,7 +1128,7 @@ const MUTANTS = [
   ['the town coach card docks on top of the Tally', 'src/shell/hud-room.js', '        for (const q of way) if (q.top < top + h + gap && q.bottom + gap > top) { top = q.bottom + gap; moved = true; }', ''],
   /* TW-20 one top bar, the town card hung from its ring (UI audit 2026-11-18 #10, UI-10) */
   ['TW-20 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
-  ['TW-20 the town card points at nothing', 'src/shell/hud-room.js', 'const tip = hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);', 'const tip = null;'],
+  ['TW-20 the town card points at nothing', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);', 'const tip = null;'],
   ['TW-20 the icon row stands short of the bar', 'src/styles/shell.css', '.hs-launchers { display: flex; align-items: stretch; height: calc(54px - var(--art-3));', '.hs-launchers { display: flex; align-items: stretch; height: 40px;'],
   ['TW-20 the ring runs off the top bar', 'src/styles/shell.css', ':is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }', ''],
   /* TW-8 docked (v0.2.130 gate D1) */
@@ -1085,7 +1158,7 @@ const MUTANTS = [
   /* TW-18: a separator drawn by CSS again (the old .hw-hunt-fit dot) */
   ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
   /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
-  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl .hh-sep { white-space: normal; }', ''],
+  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl { text-wrap: balance; }', '.ht-row-lvl { white-space: nowrap; }'],
   ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
   ['held tasks stay on her board', 'src/shell/windows/tally.js', 'const open = board.filter((r) => !r.held);', 'const open = board;'],
   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
@@ -1106,7 +1179,7 @@ const MUTANTS = [
   ['a folded analyzer keeps its full minimum height', 'src/shell/shell.js', "      el.style.minHeight = L.folded ? '' : phoneMq.matches", "      el.style.minHeight = phoneMq.matches"],
   ['the fold press does nothing', 'src/shell/widget-move.js', '    hud.setFolded(id, !hud.layoutOf(id).folded);', ''],
   ['a moved tally still stacks under the analyzer', 'src/shell/widget-stack.js', '      if (!row.below || hud.isMoved(row.id)) continue;', '      if (!row.below) continue;'],
-  ['the drop is never kept', 'src/shell/widget-move.js', '      hud.setPlace(id, hud.layoutOf(id), true);', '      hud.setPlace(id, hud.layoutOf(id), false);'],
+  ['the drop is never kept', 'src/shell/widget-move.js', 'else hud.setPlace(id, hud.layoutOf(id), true);', 'else hud.setPlace(id, hud.layoutOf(id), false);'],
   ['dragging the tally opens her window', 'src/shell/widget-move.js', '    if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); return; }', ''],
   ['the phone drags a widget', 'src/shell/widget-move.js', "    if (e.button !== 0 || o.isPhone()) return;", "    if (e.button !== 0) return;"],
   ['the analyzer makes no room for the tally above the bar', 'src/shell/hud-room.js', 'take(a, r === null && crosses ? DOCK_CAP_MIN_PX : r);', ''],

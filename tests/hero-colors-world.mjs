@@ -13,7 +13,7 @@
 //   CW-2  the creation step previews the real hero: a pick repaints the big preview; a part is offered only on an outfit that shows it (QA pass 16 A),
 //         and a weapon pick whose outfit shows legs or boots brings their colors; no outfit is named before a weapon is picked
 //   CW-3  Enter town: the colors are the picks, creation cost nothing, and the hero draws from a baked sheet
-//   CW-4  the Outfit tab: the knight's parts by name; the druid offers none and says why; trying on charges nothing and moves nothing on the server
+//   CW-4  the Outfit tab: the knight's parts by name; the Grove Robe opens in its own green, all three parts to pick; trying on charges nothing and moves nothing on the server
 //   CW-5  Save colors shows the server's price, charges exactly it once, and the window comes back from the envelope
 //   CW-6  a second account standing in town reads the new colors from the server, in its own sheet, without the hero moving
 //   CW-7  a reload keeps them; changing outfit keeps them and charges nothing
@@ -27,6 +27,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { waitWin } from './_client-harness.mjs';
+import { leftAs } from './_left.mjs';
 /* The words come from their homes, never a pasted copy that drifts: the creation step's line from the text home over the starting outfit's
    row, an outfit's parts and its no-colors line from the outfit rows (src/data/outfits.js), the try-on's frame from the Outfit tab's own
    showsWords (src/shell/windows/character/outfit.js). */
@@ -64,7 +65,8 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
+  /* the outfit row's value (a label/value row, CLAUDE.md §11: hero-create.js startRowsHtml) */
+  const note = await page.evaluate(() => document.querySelector('.hero-note dd').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
   step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
@@ -84,11 +86,11 @@ try {
   const big2 = await hash('.hero-preview');
   step('CW-2 a Body pick repaints it too', big1 !== big2);
   const plate = await offered();
-  step('CW-2 the plate offers its Plume and Waist cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
+  step('CW-2 the plate offers its Plume and Waist Cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
   await page.click('.hero-way[data-hero-set="ranger"]');
   const leathers = await offered(), big3 = await hash('.hero-preview');
   await page.click('[data-hero-region="legs"][data-hero-dye="14"]');
-  step('CW-2 a pick whose outfit shows legs offers them, and a Legs pick repaints it', leathers === 'head,legs' && big3 !== big2 && big3 !== await hash('.hero-preview'), leathers);
+  step('CW-2 a pick whose outfit shows legs offers them, and a Legs pick repaints it', leathers === 'head,legs,feet' && big3 !== big2 && big3 !== await hash('.hero-preview'), leathers);
   await page.click('.hero-way[data-hero-set="club"]');
   const wraps = await offered();
   await page.click('[data-hero-region="feet"][data-hero-dye="6"]');
@@ -133,7 +135,7 @@ try {
   const tabs = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-of-regions .hw-tab')).map((b) => b.textContent));
   await page.click('[data-hs-act="of-pick"][data-outfit="knight"]');
   await page.waitForTimeout(200);
-  step('CW-4 the knight offers its plume and its waist cloth, by name', (await tabs()).join() === 'Plume,Waist cloth', (await tabs()).join());
+  step('CW-4 the knight offers its plume and its waist cloth, by name', (await tabs()).join() === 'Plume,Waist Cloth', (await tabs()).join());
   const says = () => page.evaluate(() => document.querySelector('.hw-of-shows').textContent);
   /* the knight's own parts, as its row names them, and nothing said of other outfits (no hidden change yet) */
   const knight = OUTFIT_ROWS.knight, knightParts = knight.regions.map((g) => knight.parts[g]).join(', ');
@@ -141,8 +143,7 @@ try {
   if (shots) await a.shot('outfit-knight');
   await page.click('[data-hs-act="of-pick"][data-outfit="druid"]');
   await page.waitForTimeout(200);
-  const druid = await page.evaluate(() => ({ on: document.querySelector('.hw-of-dye').classList.contains('is-on'), save: document.querySelector('[data-hs-act="of-colors"]').classList.contains('is-on') }));
-  step('CW-4 the druid offers no colors and says why', !druid.on && !druid.save && !!OUTFIT_ROWS.druid.plain && (await says()) === OUTFIT_ROWS.druid.plain, JSON.stringify(druid) + ' ' + await says() + ' vs ' + OUTFIT_ROWS.druid.plain);
+  step('CW-4 the Grove Robe offers its hood, robe and boots, by name', (await tabs()).join() === 'Hood,Robe,Boots' && (await says()) === showsWords(OUTFIT_ROWS.druid, false), (await tabs()).join() + ' ' + await says());
   if (shots) await a.shot('outfit-druid');
   await page.click('[data-hs-act="of-pick"][data-outfit="sorcerer"]');
   await page.waitForTimeout(200);
@@ -242,7 +243,7 @@ try {
   await page.click('[data-hs-act="of-colors"]');
   await page.waitForFunction(() => /times a day/.test(document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent), null, { timeout: 15000 }).catch(() => null);
   const said9 = await page.evaluate(() => document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent);
-  step('CW-9 past the cap the words say so, with the row\'s number', said9 === 'You\'ve used today\'s color changes (2). More come at midnight UTC.', said9);
+  step('CW-9 past the cap the words say so, with the row\'s number', leftAs(said9) === 'You\'ve used today\'s color changes (2). Resets in {left}.', said9);
   step('CW-9 and nothing is charged', await purse() === was9, await purse());
   if (shots) await a.shot('outfit-limit');
   await sql(`update public.hr_sink_rules set per_day = 100 where sink_id = 'hero_colors'`);

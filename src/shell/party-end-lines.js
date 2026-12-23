@@ -8,8 +8,9 @@ import { RISKS } from '../data/danger.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
-import { monsterName } from './widgets/bits.js';
+import { slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
 import { roomOfHunt } from '../data/boss-halls.js';
@@ -71,22 +72,34 @@ function steppedOutOf(account, cs, n, who) {
 }
 
 /** A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type):
-    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.from`) under a leader that is
+    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.risk`: the Risk played now, so
+    never after a death took the party to Steady) under a leader that is
     another player's hero, ONE line for the account's heroes seated there, "Bramwell picked Bold · Annika can die here", and the Blessings press
     while one of them holds none. Display only: the Risk is the leader's server-side pick. Null else. Pure. */
 export function boldPickLine(account, cs, who) {
   const h = huntOf(cs), p = partyMembershipOf(cs), d = dangerOf(cs);
   const play = h && !h.ended && p && !p.isLeader && d && d.playing && d.playing.hunt === h.huntId ? d.playing : null;
-  if (!play || !RISKS[play.from] || RISKS[play.from].breakOff !== false) return null;
+  if (!play || !RISKS[play.risk] || RISKS[play.risk].breakOff !== false) return null;
   /* the leader is this account's own (its people's account id, or an open own hero in that seat): the player picked it himself */
   const people = partyPeopleOf(cs), lead = people.get(p.leader), self = people.get(p.me);
   const mine = (o) => (partyMembershipOf(o) || {}).id === p.id;
   if ((lead && self && lead.id === self.id) || account.characters().some((o) => mine(o) && partyMembershipOf(o).me === p.leader)) return null;
   const heroes = account.characters().filter((o) => o === cs || (mine(o) && huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
-  const bare = heroes.some((o) => { const b = blessingsOf(o); return !!b && !b.tiers.some((x) => x.held); });
-  const vars = { who: p.leaderName || t('party.a_member'), name: andWords(heroes.map(who)) };
+  const unblessed = heroes.filter((o) => { const b = blessingsOf(o); return !!b && !b.tiers.some((x) => x.held); }), bare = unblessed.length > 0;
+  const vars = { who: p.leaderName || t('party.a_member'), name: andWords(heroes.map(who)), names: unblessed.map(who).join(', ') };
+  /* the new interface names only the heroes with no Blessing, each true alone ("Aldwin and Sabeth can die here and has no Blessing") */
+  const line = uiIron(globalThis.document) ? (bare ? 'party.bold_by_bare' : 'party.bold_by') : bare ? 'party.bold_pick_bare' : 'party.bold_pick';
   return { id: 'boldpick:' + h.sessionId, kind: 'partywarn', session: h.sessionId, party: p.id, seat: 'bold:' + p.leader,
-    text: t(bare ? 'party.bold_pick_bare' : 'party.bold_pick', vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
+    text: t(line, vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
+}
+
+/** A START DRESSED THE PARTY (awkward moments 2026-12-23 B5: Start Hunt moved 15 pieces out of the leader's bag onto the recruits and nothing said so): one
+    line for every own hero the server put something on, or null. `heroes`: companyWear's answer. The new interface only. Pure. */
+export function dressedLine(account, heroes, iron = uiIron(globalThis.document)) {
+  const on = (Array.isArray(heroes) ? heroes : []).filter((h) => h.wore.length && account.character(h.slot));
+  const count = on.reduce((n, h) => n + h.wore.length, 0);
+  return iron && count ? { id: 'dressed:' + Date.now(), kind: 'party', session: null, transient: true, action: 'bag', button: t('controls.open_bag'),
+    text: t('summary.crew_one', { name: andWords(on.map((h) => nameOf(account.character(h.slot)) || t('away.your_hero'))), words: t('summary.equipped', { count }) }) } : null;
 }
 
 /** The other seats' ends, the newest alone.
@@ -102,7 +115,7 @@ export function seatEnds(p, hero, ownSeat, killer = () => null) {
   const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
   return ends.filter((s) => (s.ended.at || '') === newest && !ownSeat(p.id, s.seat)).map((s) => {
     const by = killer(s);   // a friend's death names its killer (fallen.js seatKiller)
-    const vars = { member: s.name, why: by ? t('death.died_by', { monster: monsterName(by) }) : seatEndWords(s.ended.why, s.ended.hunt), name: hero };
+    const vars = { member: s.name, why: by ? slainBy(by, 'death.died_by') : seatEndWords(s.ended.why, s.ended.hunt), name: hero };
     return { id: seatEndId(p, s), kind: 'party', session: null,
       text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
   });
@@ -147,23 +160,39 @@ export function partyEndFold(cs, h) {
   return { fold: 'partyend:' + p.id + ':' + h.huntId, foldText: t('summary.party_ended', { why: lowerFirst(why) }), main: !sent };
 }
 
+/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
+const LEFT_MS = 60000;
+
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
     `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
-    `log`); a hero's own end at the same instant is said by the card and by no line. Pure. */
-export function onCard(cs, account) {
+    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (?ui=iron): so is the party's own Leave, whose heroes each leave
+    at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero), and a climb's or a descent's
+    knock-outs, a hero at a time, which its report counts (played 2026-12-23: "Party ended: knocked out" beside it for minutes). Pure. */
+export function onCard(cs, account, iron = uiIron(globalThis.document)) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
   if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
   /* ...never for an end that sends only its own hero home (a full bag, a death: hunt-sessions.js ENDS_ALONE), outside a boss room */
-  return k.ended ? (k.endedAtMs === h.endedAtMs ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
+  const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) && Math.abs(k.endedAtMs - h.endedAtMs) <= LEFT_MS;
+  const fell = iron && !!runRulesOf(h.huntId) && k.endReason === 'died' && h.endReason === 'died';
+  return k.ended ? (k.endedAtMs === h.endedAtMs || left || fell ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);
   return !!p && p.anyHunting;
+}
+
+/** A RUN GOES ON WITHOUT THE HERO IT KNOCKED OUT (?ui=iron; town review of 2026-12-23, T121: "Party ended: knocked out" over a hero still climbing,
+    and its Hunt Report left her fight): does another hero of `cs`'s party still hunt? The fall is then the System tab's line alone (alerts.js `log`),
+    and the last hero's says the end. `home` as ownSeatEnd's. Pure.
+    @param {(party: string, seat: number) => boolean} home */
+export function runsOn(cs, home = () => false, iron = uiIron(globalThis.document)) {
+  const p = iron ? partyMembershipOf(cs) : null;
+  return !!p && p.seats.some((s) => s.seat !== p.me && s.hunting && !home(p.id, s.seat));
 }
 
 /* The kind of the line an own hero brought home by another's end says (alerts.js): a run kills nobody, a boss room has no Start again. */

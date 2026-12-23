@@ -18,11 +18,13 @@ export const ITEM_TEXT = Object.freeze({
   item_level: 'Item Level',
   temper: 'Temper',
   temper_of: '{rank} of {cap}',
-  temper_unseated: '{rank} of {cap} (needs a re-seat)',
+  temper_unseated: '{rank} / {cap}, inactive',
   imbued: 'Imbued',
   imbue_left: '{name} · {left} left',
-  piece_found_depth: '{ground}, depth {depth}',
+  piece_found_depth: '{ground}, Depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
+  /* the same find still under its seal (?ui=iron): its name is what opening it tells */
+  piece_sealed_for: '{standing} Seal for {hero}',
   /* a Rare a friend gave this hero (piece-words.js pieceNewsOf; 1267-piece-give.sql) */
   piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
@@ -30,6 +32,19 @@ export const ITEM_TEXT = Object.freeze({
   /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   sig_limit: 'Limit',
   sig_one: 'One active per hero (first equipped)',
+  /* the ability a Signature's rule starts from and the weapon that plays it (item-lore.js signatureNeedOf): red when this hero can't play it */
+  sig_needs: 'Requires',
+  sig_needs_on: '{ability} ({weapon})',
+  sig_needs_no_shield: '{ability}, no shield equipped',
+  sig_any_shield: 'Any ability that casts a shield',
+  sig_off_bar: '{needs}. Missing from the action bar',
+  sig_on_shield: 'Sword and Shield',
+  sig_on_sword: 'Sword',
+  sig_on_dual_axe: 'Hatchets',
+  sig_on_club: 'Hammer',
+  sig_on_ranged: 'Bow or Crossbow',
+  sig_on_destruction: 'Wand',
+  sig_on_restoration: 'Staff',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',
@@ -79,8 +94,8 @@ export const ITEM_TEXT = Object.freeze({
 
   /* A tool, and who won't buy it. */
   tool_effect: '{skill} {speed} faster, {xp} more XP, {extra} extra yield',
-  own_use: 'Own use only, can\'t be sold',
-  kit_unlisted: 'Sells to the Shop only, not at the Weighhouse',
+  own_use: 'Cannot Be Sold',
+  kit_unlisted: 'Shop Only',
   qty_item: '{qty} {item}',
   sells_rares: 'Sells rare finds: {items}',
 
@@ -94,12 +109,15 @@ export const ITEM_TEXT = Object.freeze({
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   cache_open: 'Open in town: keep 1 of {count}',
-  train_open: 'Open in Training: {hours} h of 200% {skill} XP',
+  train_open: 'Open in Training: {hours}h of 200% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
   carry_asks: 'Used to carry Traits over',
   bench_asks: 'Used to upgrade workstations',
+  /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
+  tool_use: 'Lasts {hours} of work in {skill} jobs',
+  fit_use: 'Tool Fitting: {effect} for {hours} of work',
   imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',

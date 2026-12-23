@@ -22,7 +22,7 @@
 import { catacombOf, wingRow, keyForDoor, nextKeyDoor } from '../../session/catacomb-sections.js';
 import { startDescent } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
-import { goingOwn } from '../go-ask.js';
+import { goingOwn, starterOf } from '../go-ask.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -34,7 +34,7 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
-import { partyJobBlock, leaderJobHolds } from '../job-words.js';
+import { partyJobBlock, partyYardBlock, leaderJobHolds } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords, keyFamilyWord } from '../tower-words.js';
@@ -68,11 +68,11 @@ export function doorPicked(sc, w) {
 export function descentBlock(cs, cat, w, door, peers) {
   const h = huntOf(cs);
   if (h && !h.ended) { const run = runRulesOf(h.huntId); return run && run.family === 'catacomb' ? t('catacomb.off_descending') : busyWords(cs, t('tower.off_hunting')); }
-  const job = partyJobBlock(cs, peers);
+  const job = partyJobBlock(cs, peers) || partyYardBlock(cs, peers);
   if (job) return job;
   /* a party descends together on its leader's press (hr_catacomb_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
-  if (party && !party.isLeader) return t('tower.off_leader');
+  if (party && !starterOf(cs, peers)) return t('tower.off_leader');
   /* THE DOOR'S LEVEL: the section's gate, this hero's and every seat's (`ok`); none from the server is locked, never guessed open */
   if (!cat.gate) return t('tower.off_checking');
   if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });
@@ -221,7 +221,7 @@ function patchKeys(root, cat) {
 
 /* THE LAST DESCENT as label rows (the section's `last`): the wing, the rooms cleared, the keys it dropped by kind, the ones the held limit
    kept back, and its place on the board when it ended. */
-function lastRows(cat) {
+export function lastRows(cat) {
   const l = cat.last;
   if (!l) return [];
   const w = wingRow(cat, l.wing);
@@ -346,7 +346,8 @@ export function actCatacomb(ctx, cs, sc, action, ev, el, repaint) {
   if (sc.pending || !ctx.account) return true;
   const door = doorPicked(sc, w);
   if (descentBlock(cs, cat, w, door, ctx.peers())) { repaint(); return true; }
-  runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startDescent(ctx.account, cs, w.wing, door)), t('catacomb.busy_start'),
+  const by = starterOf(cs, ctx.peers());
+  runIntent(sc, repaint, () => wearForStart(ctx.account, by, goingOwn(ctx.peers(), by, partyMembershipOf(by), false)).then(() => startDescent(ctx.account, by, w.wing, door)), t('catacomb.busy_start'),
     () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
   return true;
 }

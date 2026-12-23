@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/jewelry-sources.mjs — JEWELRY HAS ITS DOORS, AND NO MONSTER IS ONE (the designer's spec, PRIORITY_BOARD "2026-11-04 Crafted
+// tests/jewelry-sources.mjs — PLAIN JEWELRY HAS ITS DOORS, AND NO MONSTER IS ONE (the designer's spec, PRIORITY_BOARD "2026-11-04 Crafted
 //   jewelry": "The cut is one guard, jewelry-sources"). The jewelry bench left with every bench (09-crafting.md 4.13 and 4.17, 2026-11-28):
-//   a plain jewel is the Shop's, a crafted one comes back as Artificing's Trait craft. Re-aimed that day (lane/bench-cut-data-guards): JS2
+//   a plain jewel is the Shop's, and none is crafted. Since 2026-12-23 (the owner: "they drop from monsters like other blues") a jewel is
+//   found as a Rare or a Very Rare, which is no drop row: tests/drop-formula.mjs DF-8 holds it. Re-aimed at the cut (lane/bench-cut-data-guards): JS2
 //   and JS4 looped over JEWEL_PIECES, empty since the cut, and passed on nothing. Each claim below names its subjects and their floor.
 //
-//   JS1  NO REACHABLE MONSTER DROPS A RING, A NECKLACE OR EARRINGS: a monster met on an open ground (its pockets, packs and spawns)
+//   JS1  NO REACHABLE MONSTER DROPS A PLAIN RING, NECKLACE OR EARRINGS: a monster met on an open ground (its pockets, packs and spawns)
 //        names none in its drop rows, except the pieces PENDING still holds, each for the batch that converts it.
 //   JS2  A SHOP JEWEL DROPS NOWHERE, ON OR OFF THE ROSTER (src/data/jewelry.js JEWEL_SHOP_PRICE: the four plain pieces the bench made).
 //   JS3  PENDING ONLY SHRINKS: every row in it still drops from a monster met on an open ground (a converted piece leaves the list the

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/item-standing.js — WHICH PIECES STAND OUT: PLAIN, RARE OR SIGNATURE (art director, lane/a1-rare-frame, 2026-11-26;
+// src/shell/item-standing.js — WHICH PIECES STAND OUT: PLAIN, RARE, VERY RARE OR SIGNATURE (art director, lane/a1-rare-frame, 2026-11-26;
 // docs/design/redesign/20-v030-the-roads.md A1 and gate 12, the four rarity steps of 06-comparison.md section 2c).
 //
 // Plain gear is the floor. A Rare carries a Trait (a Very Rare two), a Signature is a named piece with one fixed rule. The step is
@@ -9,8 +9,7 @@
 //               whose `signature` names one
 //   rare        a piece whose `rarity` is 'rare', or that carries a Trait; an item id that always carries one Trait (a named piece:
 //               a Tower chest weapon, the Barrow-King's Mantle, lane/tower-trait-reads)
-//   very_rare   a piece whose `rarity` is 'very_rare', an item id that always carries two (the next patch; drawn in the Rare frame
-//               until it has its own)
+//   very_rare   a piece whose `rarity` is 'very_rare', or an item id that always carries two Traits
 // A PIECE is the trait_pieces row's shape (src/core/carry-over.js; 12-targets section 8, wave 4): { base, slot, tier, rarity,
 // traits: [{ id, rank }], signature, escrow }. A bag stack is a plain id: it stands as a Signature, or by the Traits its row always
 // carries, read from the server's own catalogue rows (hr_piece_fixed, src/render/source-names.js itemTraits), never a client count.
@@ -42,7 +41,7 @@ export function standingOf(item) {
   if (!isPiece(item)) return null;
   if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';
   if (typeof item.base === 'string' && own(SIGNATURES, item.base)) return 'signature';
-  if (item.rarity === 'very_rare') return 'very_rare';
+  if (item.rarity === 'very_rare' || (item.unopened && item.rarity === 'signature')) return item.rarity;   // a sealed Signature says its rarity and no name yet
   if (item.rarity === 'rare' || (Array.isArray(item.traits) && item.traits.length > 0)) return 'rare';
   return null;
 }

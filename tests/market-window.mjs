@@ -111,8 +111,8 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W5', /^Below the shop price: 142 each$/.test(say('price_below_shop', { floor: 142 })), 'floor: ' + say('price_below_shop', { floor: 142 }));
   ok('W5', /^Above the highest price: 28,500 each$/.test(say('price_above_cap', { ceiling: 28500 })), 'ceiling: ' + say('price_above_cap', { ceiling: 28500 }));
   ok('W5', /^Max listings: 50$/.test(say('too_many_listings', { limit: 50 })), 'listings cap');
-  ok('W5', /^Listing fee: 8 gold$/.test(say('insufficient_gold', { need: 8, have: 2 })), 'a list short of its fee');
-  ok('W5', /Need 1,560 gold, have 1,200/.test(say('insufficient_gold', { need: 1560, have: 1200 }, 'market_buy')), 'a buy short of gold');
+  ok('W5', /^Listing fee: 8 gp$/.test(say('insufficient_gold', { need: 8, have: 2 })), 'a list short of its fee');
+  ok('W5', /Need 1,560 gp, have 1,200/.test(say('insufficient_gold', { need: 1560, have: 1200 }, 'market_buy')), 'a buy short of gold');
   ok('W5', /Only 2 are left at that price/.test(say('not_enough', { available: 2 }, 'market_buy')), 'not enough left');
   ok('W5', say('market_locked', { min_level: 10, min_skill_level: 30 }) === 'Requires Level 10 or a bench skill at 30', 'the rule says both numbers: ' + say('market_locked', { min_level: 10, min_skill_level: 30 }));
   const lockedAnswer = F.refusalOf({ body: { ok: false, verb: 'market_buy', error: 'market_locked', min_level: 7, min_skill_level: 25 } });
@@ -158,10 +158,10 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W7', n.rows.length === 3 && n.newest === T0 + 4 * 60000, 'only sold and returned, newer than the last told: ' + n.rows.length);
   ok('W7', N.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
   const away = N.noticeLines(n.rows, true);
-  ok('W7', /^While away, the Weighhouse sold 2 lots for 39 gold\. Received: 36 gold$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
+  ok('W7', /^The Weighhouse sold 2 lots for 39 gp while you were away\. Received: 36 gp$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
   ok('W7', /^2 Coal unsold, back in storage$/.test(away[1].text), 'the return: ' + away[1].text);
   const one = N.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
-  ok('W7', /^The Weighhouse sold 2 Coal for 26 gold\. Received: 24 gold$/.test(one[0].text), 'one sale online: ' + one[0].text);
+  ok('W7', /^The Weighhouse sold 2 Coal for 26 gp\. Received: 24 gp$/.test(one[0].text), 'one sale online: ' + one[0].text);
 
   /* W8 the sample, and no one-press chip from market history */
   const s = M.priceSample({ at: T0, history: [{ day: '2026-10-30', trades: 2 }, { day: '2026-10-01', trades: 9 }] });
@@ -205,7 +205,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W13 ONE CLOSED LINE (the designer 2026-11-30, CONFLICTS.md F2): trade, named offers included, opens on day one; Havora's Weighhouse Works
      never gates it, so a closed Market never tells a Works story ("Opens at 250,000 gp"). Off is the server's switch alone. */
   const built = { project: 'weighhouse', total: 125000, goal: 250000, perDay: 78000, finished: false };
-  const closedLine = 'Trading is paused and will be back soon. Your listings are safe.';
+  const closedLine = 'Trading paused. Listings are kept.';
   ok('W13', W.blockWords({ closed: true, works: built }) === closedLine && W.blockWords({ closed: true }) === closedLine && W.blockWords({ closed: false }) === '',
     'a closed Market reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })) + ', not the one closed line');
 
@@ -215,12 +215,12 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const e = (o) => B.emptyOf({ query: '', closed: false, forSale: null, ...o });
   const shut = e({ closed: true, works: built }) || {};
   ok('W14', shut.kind === 'closed' && !/Works|Opens at/.test(shut.body || ''), 'a closed Market promises a Works opening: ' + JSON.stringify(shut));
-  ok('W14', /back soon/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  ok('W14', /Listings are kept/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
   /* ...in the player's words, never the team's (newcomer audit 2026-12-05: "Security review before launch" on the Market) */
   for (const [k, s] of [['market_closed_body', shut.body || ''], ['market_closed_head', shut.head || ''], ['market_paused_line', W.blockWords({ closed: true })]])
     ok('W14', !/security|review|launch|audit/i.test(s), 'the closed Market tells the player a team note (shop.' + k + '): ' + JSON.stringify(s));
   const open = e({ forSale: [] });
-  ok('W14', !!open && open.kind === 'open' && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
+  ok('W14', !!open && open.kind === 'open' && /List items from Inventory or Storage/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
   ok('W14', e({ forSale: ['coal'] }) === null && e({ forSale: null }) === null && e({ forSale: [], query: 'coal' }) === null, 'the empty page shows over a list, before the read or over a search');
 
   /* W15 (audit 2026-11-29b B-10) BUY ASKS FIRST: the first press is a question at the server's asks; only the same plan pressed again buys */
@@ -236,9 +236,12 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
     const X = await import(pathToFileURL(join(base, 'src/shell/windows/market/state.js')).href);
     const sc = { msg: '', cancels: new Map() };
     ok('W19', X.cancelWord(sc, 'a') === 'Cancel' && X.cancelAsks(sc, 'a', 'storage', 12) === true, 'one press on Cancel takes the listing down');
-    ok('W19', sc.msg === "Cancel this listing? The goods go back to Storage. You don't get the 12 gold fee back.", 'the question reads ' + JSON.stringify(sc.msg));
-    ok('W19', X.cancelWord(sc, 'a') === 'Cancel it' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
-    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /back to Rares\. You don't get the listing fee back\.$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
+    const { t: tt } = await import(pathToFileURL(join(base, 'src/render/player-text.js')).href);
+    const { goldWords: gw } = await import(pathToFileURL(join(base, 'src/shell/market-model.js')).href);
+    const asked = tt('shop.cancel_ask_fee', { where: tt('shop.to_storage'), fee: gw(12) });
+    ok('W19', sc.msg === asked && /Storage/.test(sc.msg) && /\b12\b/.test(sc.msg) && /not refunded/.test(sc.msg), 'the question reads ' + JSON.stringify(sc.msg) + ', not ' + JSON.stringify(asked));
+    ok('W19', X.cancelWord(sc, 'a') === 'Cancel Listing' && X.cancelWord(sc, 'b') === 'Cancel', 'the asked row alone reads its answer');
+    ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === true && /return to Rares\. The listing fee is not refunded\.$/.test(sc.msg), 'another row asks its own question: ' + sc.msg);
     ok('W19', X.cancelAsks(sc, 'b', 'rares', null) === false, 'the second press does not go');
     X.cancelKey(sc, 'c');
     ok('W19', X.cancelAsks(sc, 'c', 'storage', 5) === false, 'a press whose answer was lost asks again');
@@ -254,9 +257,11 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const shutRow = M.sellRowWords(null, 5, 3, true), openRow = M.sellRowWords(null, 5, 3, false);
   /* W17 (QA 2026-12-17, the label sweep dropped the stops) NO TWO LABELS RUN ON: each line holds a dot between what it says */
   const none = M.noneWords({ lastEach: 12, lastAt: 0 }, 2 * 86400000), shutOut = W.blockWords({ locked: true, rules: { minLevel: 10, minSkillLevel: 30 } });
-  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
+  ok('W17', none === 'No sellers · Last sold 2 days ago for 12 gp each' && M.noneWords({ lastEach: null }, 0) === 'No sellers', 'an item nobody sells reads ' + JSON.stringify(none));
   ok('W17', shutOut === 'Requires Level 10 or a bench skill at 30. You can still browse.', 'an account under the Level reads ' + JSON.stringify(shutOut));
-  ok('W16', !/Reading|paused/i.test(shutRow) && /shop/i.test(shutRow) && /Reading the market/.test(openRow), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
+  const { t: t16 } = await import(pathToFileURL(join(base, 'src/render/player-text.js')).href);
+  const reading = t16('market.reading_the_market'), shopSays = t16('market.the_shop_pays', { bid: '5' });
+  ok('W16', !/paused/i.test(shutRow) && !shutRow.includes(reading) && shutRow.includes(shopSays) && openRow.includes(reading), 'a closed Market Sell row reads ' + JSON.stringify(shutRow));
 
   /* W10 the residue */
   ok('W10', R.RESIDUE_FIELDS.includes('marketView') && R.RESIDUE_FIELDS.includes('marketSeen'), 'the two fields are not on the allowlist');
@@ -264,10 +269,48 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W10', JSON.stringify(v) === JSON.stringify({ cat: 'gear', sort: 'most', deliver: 'bag', source: 'storage' }), 'marketView keeps only its own four: ' + JSON.stringify(v));
   ok('W10', Object.keys(R.sanitizeResidueField('marketView', { deliver: 'seller' })).length === 0, 'a junk delivery is dropped');
   ok('W10', R.sanitizeResidueField('marketSeen', 'soon') === 0 && R.sanitizeResidueField('marketSeen', 12) === 12, 'marketSeen is a whole time or nothing');
+
+  /* W20 (town review 2026-12-23, Market 1) A SALE IS TOLD WHATEVER WAS LISTED AT SIGN-IN: an account with nothing up reads nothing more; a listing
+     made later, or only a Rare, is watched once a minute; a sale the open window read first is told too, once. Its own clock, no page. */
+  {
+    const { mountMarketWatch } = await import(pathToFileURL(join(base, 'src/shell/market-watch.js')).href);
+    const RealDate = Date.now; let now = 1000000, reads = 0, answer = { listings: [], pieces: [], history: [] }, tick = null;
+    const said = [], residue = {};
+    const sold = (at) => ({ what: 'sold', at: new Date(at).toISOString(), item_id: 'coal', qty: 1, gold: 96, each: 100, cut: 4 });
+    const cs = { slot: 0, status: 'open', record: { residue }, setResidue: (k, v) => { residue[k] = v; }, load: async () => { loads++; },
+      edgeIntent: async () => { reads++; return { ok: true, body: JSON.parse(JSON.stringify(answer)) }; } };
+    let loads = 0;
+    const account = { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} };
+    const win = { document: { hidden: false }, setTimeout: (f) => { tick = f; return 1; }, clearTimeout: () => {} };
+    const pass = async (ms) => { for (let left = ms; left > 0; left -= 5000) { now += 5000; tick(); await new Promise((r) => setTimeout(r, 0)); } };
+    Date.now = () => now;
+    try {
+      const w = mountMarketWatch(win, account, { say: (c, l) => said.push(l) });
+      await pass(180000);
+      ok('W20', reads === 1, 'an account with nothing listed read the market ' + reads + ' times in three minutes');
+      answer = { listings: [{ id: 'l1' }], pieces: [], history: [] };
+      await I.marketMine(cs);                                    // the Market window's own read after List
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && reads <= 2, 'a listing made after sign-in was read ' + reads + ' times in two minutes (want one a minute)');
+      answer = { listings: [], pieces: [{ id: 'p1' }], history: [sold(now)] };
+      await pass(60000);
+      ok('W20', said.length === 1 && loads === 1 && residue.marketSeen === Date.parse(answer.history[0].at), 'the sale said ' + said.length + ' lines, ' + loads + ' purse reads');
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && said.length === 1, 'with only a Rare up the market was read ' + reads + ' times and said ' + said.length + ' lines');
+      answer = { listings: [], pieces: [], history: [sold(now), answer.history[0]] };
+      await I.marketMine(cs); await pass(5000);                  // the window reads the last sale first
+      ok('W20', said.length === 2, 'a sale the open window read first was told ' + (said.length - 1) + ' times');
+      w.destroy();
+    } finally { Date.now = RealDate; }
+  }
   return fails;
 }
 
 const MUTANTS = [
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'lengthOf(body.listings) + lengthOf(body.pieces)', to: 'lengthOf(body.listings)', why: 'an account with only Rares up is never told of a sale' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    if (open', to: '    if (open', why: 'a listing made after sign-in is not watched' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'if (open > 0 && ', to: 'if (', why: 'an account with nothing listed reads the market every minute' },
+  { test: 'W20', file: INTENTS, from: 'if (r && r.ok && r.body) MINE.set', to: 'if (false) MINE.set', why: 'the window\'s answer never reaches the watch' },
   { test: 'W19', file: 'src/shell/windows/market/state.js', from: 'return !sc.cancels.has(listing) && asksFirst(', to: 'return false && asksFirst(', why: 'Cancel takes the listing down on one press' },
   { test: 'W1', file: MODEL, from: '      if (l.mine) continue;\n      available += l.qty;', to: '      available += l.qty;', why: 'the plan buys your own listing' },
   { test: 'W1', file: MODEL, from: 'total += take * a.each;', to: 'total += take * ASK_LAST;', why: 'the shown total is not the plan\'s' , extra: ['  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;', '  const ASK_LAST = asks.length ? asks[asks.length - 1].each : 0;\n  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;'] },

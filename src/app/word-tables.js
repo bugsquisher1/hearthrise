@@ -1,7 +1,6 @@
 // src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).
 // Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
-import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talents.js';
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
@@ -42,6 +41,8 @@ import { default as data_grounds_cobalt_delvings_map_default } from '../data/gro
 import { default as data_grounds_cobalt_delvings_pack_default } from '../data/grounds/cobalt_delvings/pack.js';
 import { default as data_grounds_gallowgate_map_default } from '../data/grounds/gallowgate/map.js';
 import { default as data_grounds_gallowgate_pack_default } from '../data/grounds/gallowgate/pack.js';
+import { default as data_grounds_greenfire_smelter_map_default } from '../data/grounds/greenfire_smelter/map.js';
+import { default as data_grounds_greenfire_smelter_pack_default } from '../data/grounds/greenfire_smelter/pack.js';
 import { default as data_grounds_hasks_ford_map_default } from '../data/grounds/hasks_ford/map.js';
 import { default as data_grounds_hasks_ford_pack_default } from '../data/grounds/hasks_ford/pack.js';
 import { default as data_grounds_hobbs_fell_map_default } from '../data/grounds/hobbs_fell/map.js';
@@ -58,6 +59,8 @@ import { default as data_grounds_ox_road_map_default } from '../data/grounds/ox_
 import { default as data_grounds_ox_road_pack_default } from '../data/grounds/ox_road/pack.js';
 import { default as data_grounds_pyre_field_map_default } from '../data/grounds/pyre_field/map.js';
 import { default as data_grounds_pyre_field_pack_default } from '../data/grounds/pyre_field/pack.js';
+import { default as data_grounds_quickthorn_maze_map_default } from '../data/grounds/quickthorn_maze/map.js';
+import { default as data_grounds_quickthorn_maze_pack_default } from '../data/grounds/quickthorn_maze/pack.js';
 import { default as data_grounds_sallow_moss_map_default } from '../data/grounds/sallow_moss/map.js';
 import { default as data_grounds_sallow_moss_pack_default } from '../data/grounds/sallow_moss/pack.js';
 import { default as data_grounds_the_icehouse_map_default } from '../data/grounds/the_icehouse/map.js';
@@ -80,7 +83,7 @@ import { PROPERTY_TIERS as data_homestead_tiers_PROPERTY_TIERS, ROOM_RUNGS as da
 import { HONOR_BOARDS as data_honor_roll_HONOR_BOARDS } from '../data/honor-roll.js';
 import { HELP_NOTES as data_how_to_play_HELP_NOTES, HOW_YOU_FIGHT as data_how_to_play_HOW_YOU_FIGHT, STARTER_PICKS as data_how_to_play_STARTER_PICKS } from '../data/how-to-play.js';
 import { HUD_WIDGETS as data_hud_widgets_HUD_WIDGETS } from '../data/hud-widgets.js';
-import { HOTKEYS as data_hunt_hud_HOTKEYS, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
+import { HOTKEYS as data_hunt_hud_HOTKEYS, USE_LINES as data_hunt_hud_USE_LINES, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
 import { HUNT_ROLES as data_hunt_roles_HUNT_ROLES } from '../data/hunt-roles.js';
 import { END_CARD_COPY as data_hunt_sessions_END_CARD_COPY, END_REASON_COPY as data_hunt_sessions_END_REASON_COPY, EVENT_COPY as data_hunt_sessions_EVENT_COPY, TIMELINE_COPY as data_hunt_sessions_TIMELINE_COPY } from '../data/hunt-sessions.js';
 import { HUNT_TUTORIAL as data_hunt_tutorial_HUNT_TUTORIAL, ROLE_WORDS as data_hunt_tutorial_ROLE_WORDS } from '../data/hunt-tutorial.js';
@@ -109,7 +112,8 @@ import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_W
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
-import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, TOWN_LINES as data_server_words_TOWN_LINES, WHEN_WORDS as data_server_words_WHEN_WORDS } from '../data/server-words.js';
+import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
+import { ROWS as data_settings_iron_ROWS } from '../data/settings-iron.js';
 import { SETTINGS as data_settings_SETTINGS, SETTING_CATEGORIES as data_settings_SETTING_CATEGORIES } from '../data/settings.js';
 import { LAUNCHER_GROUPS as data_shell_windows_LAUNCHER_GROUPS, SHELL_WINDOWS as data_shell_windows_SHELL_WINDOWS } from '../data/shell-windows.js';
 import { SHIELD_DESC as data_shields_SHIELD_DESC, SHIELD_ITEMS as data_shields_SHIELD_ITEMS } from '../data/shields.js';
@@ -117,6 +121,7 @@ import { SHOP_OFFERS as data_shops_SHOP_OFFERS, SUPPLY_PRICE_LIST as data_shops_
 import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js';
 import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
+import { SLAYER_TITLES as data_slayer_titles_SLAYER_TITLES } from '../data/slayer-titles.js';
 import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
@@ -163,7 +168,6 @@ import { IDLE_MOTION as data_world_motion_IDLE_MOTION } from '../data/world/moti
 
 export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
-  core_talents_CROSSING_OPTIONS,
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
@@ -204,6 +208,8 @@ export const WORD_TABLES = [
   data_grounds_cobalt_delvings_pack_default,
   data_grounds_gallowgate_map_default,
   data_grounds_gallowgate_pack_default,
+  data_grounds_greenfire_smelter_map_default,
+  data_grounds_greenfire_smelter_pack_default,
   data_grounds_hasks_ford_map_default,
   data_grounds_hasks_ford_pack_default,
   data_grounds_hobbs_fell_map_default,
@@ -220,6 +226,8 @@ export const WORD_TABLES = [
   data_grounds_ox_road_pack_default,
   data_grounds_pyre_field_map_default,
   data_grounds_pyre_field_pack_default,
+  data_grounds_quickthorn_maze_map_default,
+  data_grounds_quickthorn_maze_pack_default,
   data_grounds_sallow_moss_map_default,
   data_grounds_sallow_moss_pack_default,
   data_grounds_the_icehouse_map_default,
@@ -242,7 +250,7 @@ export const WORD_TABLES = [
   data_honor_roll_HONOR_BOARDS,
   data_how_to_play_HELP_NOTES, data_how_to_play_HOW_YOU_FIGHT, data_how_to_play_STARTER_PICKS,
   data_hud_widgets_HUD_WIDGETS,
-  data_hunt_hud_HOTKEYS, data_hunt_hud_WEAPON_WORDS,
+  data_hunt_hud_HOTKEYS, data_hunt_hud_USE_LINES, data_hunt_hud_WEAPON_WORDS,
   data_hunt_roles_HUNT_ROLES,
   data_hunt_sessions_END_CARD_COPY, data_hunt_sessions_END_REASON_COPY, data_hunt_sessions_EVENT_COPY, data_hunt_sessions_TIMELINE_COPY,
   data_hunt_tutorial_HUNT_TUTORIAL, data_hunt_tutorial_ROLE_WORDS,
@@ -271,7 +279,8 @@ export const WORD_TABLES = [
   data_report_reasons_REPORT_REASONS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
-  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_TOWN_LINES, data_server_words_WHEN_WORDS,
+  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,
+  data_settings_iron_ROWS,
   data_settings_SETTINGS, data_settings_SETTING_CATEGORIES,
   data_shell_windows_LAUNCHER_GROUPS, data_shell_windows_SHELL_WINDOWS,
   data_shields_SHIELD_DESC, data_shields_SHIELD_ITEMS,
@@ -279,6 +288,7 @@ export const WORD_TABLES = [
   data_signatures_SIGNATURES,
   data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
+  data_slayer_titles_SLAYER_TITLES,
   data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,

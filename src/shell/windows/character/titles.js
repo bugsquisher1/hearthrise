@@ -30,7 +30,7 @@ export function titlesHtml() {
 const lineOf = (r) => {
   const d = TITLES[r.id];
   return {
-    name: d ? d.name : r.words,
+    name: d ? d.name : r.words.replace(/^the /, ''),
     label: d ? d.label : t('sheet.kills'),
   };
 };

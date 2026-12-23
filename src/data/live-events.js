@@ -68,14 +68,14 @@ export const LIVE_EVENT_TYPES = Object.freeze({
 });
 
 /* THE WORDS, one set an event. `name`, `start` and `end` are the server's too (the generated catalogue); the rest only the client reads
-   (src/shell/live-events-view.js): `soon` and `on` the plate's tooltip, `chip` the plate, `hunts` a Hunts line, `page` the ground's page,
+   (src/shell/live-events-view.js): `soon` and `on` the plate's tooltip, `chip` the plate, `hunts` a Hunts line, `page` the ground's page, `next` the same page in the week before it starts,
    `analyzer` the Analyzer's row. The designer's exact words (D-7 section 1.5, D-6 section 2.7). `start` and `end` are the SERVER'S
    announcer lines. */
 export const WORDS = Object.freeze({
   hearthrise: Object.freeze({
     name: 'Hearthrise',
-    soon: 'Hearthrise starts {start}',
-    on: '+{pct}% Level XP on every hunt until {end}',
+    soon: 'Hearthrise starts in {start}',
+    on: '+{pct}% Level XP on every hunt. Ends in {end}.',
     chip: '+{pct}% Level XP',
     start: 'Hearthrise: +{pct}% Level XP until {end}',
     end: 'Hearthrise over. Next: {next}',
@@ -85,8 +85,8 @@ export const WORDS = Object.freeze({
   }),
   mossback: Object.freeze({
     name: 'Mossback',
-    soon: 'Mossback comes to the Mill Pond {start}',
-    on: 'Mossback is at the Mill Pond until {end}',
+    soon: 'Mossback comes to the Mill Pond in {start}',
+    on: 'Mossback is at the Mill Pond. Leaves in {end}.',
     chip: 'Mossback',
     start: 'Mossback is at the Mill Pond until {end}',
     end: 'Mossback went back up the brook. Next: {next}',
@@ -94,13 +94,14 @@ export const WORDS = Object.freeze({
   /* every ground weekend's, {ground} its own ground */
   ground_weekend: Object.freeze({
     name: '{ground} Weekend',
-    soon: '{ground} Weekend starts {start}',
-    on: '+{pct}% Rare, Very Rare and Signature drop chance in {ground} until {end}',
+    soon: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Starts in {start}.',
+    on: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Ends in {end}.',
     chip: '{ground}: +{pct}% Rare Drop Chance',
     start: '{ground} Weekend: +{pct}% Rare Drop Chance until {end}',
     end: '{ground} Weekend over',
     hunts: '+{pct}% Rare Drop Chance this weekend',
     page: '+{pct}% Rare Drop Chance this weekend',
+    next: '+{pct}% Rare Drop Chance',
   }),
 });
 

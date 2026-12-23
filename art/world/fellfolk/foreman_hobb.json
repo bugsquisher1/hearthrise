@@ -3,6 +3,9 @@
   "class": "brute",
   "style": "s1",
   "material": "native",
+  "rim": {
+    "steps": 3
+  },
   "source": "foreman_hobb.png",
   "anchor_px": [
     32,

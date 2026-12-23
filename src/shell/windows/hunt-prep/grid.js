@@ -22,6 +22,7 @@ import { slotStock } from '../../../session/hunt-sections.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { joinWords } from '../../../data/lang.js';
+import { CONSUMABLES } from '../../../data/consumables.js';
 
 /* A pointer that moved this far from its press is a drag, not a press. */
 const DRAG_START_PX = 6;
@@ -50,6 +51,12 @@ function whenWords(w, words = conditionWords) {
   return c.length ? t('bar.setup_when', { conditions: joinWords(c.map(words)) }) : t('prep.slot_always');
 }
 
+/* What a food or drink restores, in words, for the hover: the server's number for a store row, else the catalogue's; '' for anything else. */
+function givesWords(a, view) {
+  const c = a.type === 'consume' ? CONSUMABLES[a.id] : null, row = c && view ? (view.store || []).find((x) => x.id === a.id) : null, n = row && row.amount ? row.amount : c && c.source !== 'store' ? c.amount : 0;
+  return n > 0 ? t(c.kind === 'drink' ? 'bar.restores_mana' : 'bar.restores_health', { amount: n }) : '';
+}
+
 /** Patch the tiles from the copy; the counts are the server's (the view's slots, by action). */
 export function patchGrid(root, ctx, sc, view, off) {
   const bar = sc.draft ? sc.draft.slots : null;
@@ -72,13 +79,13 @@ export function patchGrid(root, ctx, sc, view, off) {
     const n = w && counts.has(key) ? counts.get(key) : null;
     text(li.querySelector('.hb-count'), n ? whole(n) : '');
     attr(li, 'aria-label', w ? t('prep.slot_filled', { n: i + 1, name: actionName(w.action) }) + ' ' + whenWords(w) : t('prep.slot_empty', { n: i + 1 }));
-    attr(li, 'title', w ? actionName(w.action) + ' · ' + whenWords(w, conditionTip) : null);
+    attr(li, 'title', w ? [actionName(w.action), givesWords(w.action, view), whenWords(w, conditionTip)].filter(Boolean).join(' · ') : null);
   }
 }
 
 /* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Move up and Move down write to the copy, and its Save and Empty slot
    write the copy and then save it (`save`, the builder's Save): one press keeps the change. */
-function openOn(ctx, sc, i, save) {
+function openOn(ctx, sc, i, save, kind) {
   const cs = ctx.character;
   const host = {
     bar: () => sc.draft.slots.slice(),
@@ -88,7 +95,7 @@ function openOn(ctx, sc, i, save) {
     after: () => ctx.refresh('hunt-prep'),
     save,
   };
-  openSlotIn(cs, i, host);
+  openSlotIn(cs, i, host, kind);
   resetConfigureView(cs);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -107,18 +114,19 @@ function moveGhost(wrap, g, ev) {
 }
 function endGhost(wrap) { const g = wrap && wrap.querySelector('.hpb-ghost'); if (g) g.remove(); }
 
-/* The tile under the pointer, in this grid, or null. */
-function tileAt(doc, grid, ev) {
+/* The tile under the pointer, in this grid, or null. The new interface's bar stands in groups (./loadout-bar.js, [data-grp]), and a tile moves inside
+   its own: `grp` the lifted one's, null on this grid. */
+function tileAt(doc, grid, ev, grp) {
   const at = doc.elementFromPoint(ev.clientX, ev.clientY);
-  const li = at && at.closest ? at.closest('.hb-slot') : null;
-  return li && grid.contains(li) ? Number(li.getAttribute('data-slot')) : null;
+  const li = at && at.closest ? at.closest('.hb-slot, .ld-cell[data-slot]') : null;
+  return li && grid.contains(li) && li.getAttribute('data-grp') === grp ? Number(li.getAttribute('data-slot')) : null;
 }
 
 /* THE DRAG: from a press on a filled tile. The document hears the pointer's moves and its release (capture, so a release over
    anything ends it) only while the drag runs; the ghost shows once the pointer has moved DRAG_START_PX. The release drops:
    a move onto an empty tile, a swap with a filled one (prep-draft.js dropPlan), nothing when it lands off the grid. */
 function startDrag(ctx, sc, repaint, ev, el) {
-  const grid = el.closest('.hpb-grid'), wrap = el.closest('.hpb-gridwrap');
+  const grid = el.closest('.hpb-grid, .ld-bar'), wrap = el.closest('.hpb-gridwrap, .ld-barwrap'), grp = el.getAttribute('data-grp');
   const doc = ctx.doc;
   const g = { from: Number(el.getAttribute('data-slot')), x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, over: null, off: null };
   const d = () => sc.draft;
@@ -129,7 +137,7 @@ function startDrag(ctx, sc, repaint, ev, el) {
       g.on = true;
       moveGhost(wrap, ghostOf(wrap, doc, actionIconHtml(ctx.glyphs, d().slots[g.from].action)), e);
     } else moveGhost(wrap, wrap.querySelector('.hpb-ghost'), e);
-    const over = tileAt(doc, grid, e);
+    const over = tileAt(doc, grid, e, grp);
     if (over !== g.over) { g.over = over; repaint(); }
     e.preventDefault();
   };
@@ -139,7 +147,7 @@ function startDrag(ctx, sc, repaint, ev, el) {
     sc.drag = null;
     if (!g.on) return;
     endGhost(wrap);
-    const to = e.type === 'pointerup' ? tileAt(doc, grid, e) : null;
+    const to = e.type === 'pointerup' ? tileAt(doc, grid, e, grp) : null;
     const plan = d() && to !== null ? dropPlan(d().slots, g.from, to) : null;
     if (plan) { d().slots = plan; sc.sorted = false; sc.cleared = false; sc.basic = false; }
     sc.swallowUntil = ctx.now() + SWALLOW_MS;
@@ -158,6 +166,8 @@ function startDrag(ctx, sc, repaint, ev, el) {
 export function actGrid(ctx, body, sc, repaint, ev, el, save) {
   const i = Number(el.getAttribute('data-slot'));
   const d = sc.draft;
+  /* the new interface's groups say what an empty tile is for; today's grid has none */
+  const grp = el.getAttribute('data-grp'), kind = !grp ? undefined : grp === 'supplies' ? 'food' : 'spells';
   switch (ev.type) {
     case 'pointerdown':
       if ((ev.pointerType === 'mouse' && ev.button !== 0) || !d || sc.pending || !d.slots[i]) return false;
@@ -165,11 +175,11 @@ export function actGrid(ctx, body, sc, repaint, ev, el, save) {
       return false;
     case 'keydown':
       if (!(ev.key === 'Enter' || ev.key === ' ')) return false;
-      if (d && !sc.pending) openOn(ctx, sc, i, save);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
       return true;
     case 'click':
       if (sc.swallowUntil && ctx.now() < sc.swallowUntil) { sc.swallowUntil = 0; return true; }
-      if (d && !sc.pending) openOn(ctx, sc, i, save);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
       return true;
     default: return false;
   }

@@ -136,8 +136,9 @@ declare
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
        the wipe clears (the fire's one row stays and is reset below; a lit window's size stays) */
     'hr_hearth_fire_day', 'hr_hearth_fire_boss',
-    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears */
-    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares',
+    /* the world boss (1562-world-boss.sql): his windows' pools, an account's points in them, its marks and their damage buff, all earned by heroes the wipe clears;
+       and the points each hunt in his room earned (1796-world-boss-hunt-points.sql), which go with the hunts */
+    'hr_world_boss_windows', 'hr_world_boss_accounts', 'hr_world_boss_shares', 'hr_world_boss_hunts',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',
@@ -182,7 +183,7 @@ declare
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */
-    'account_work_benches', 'account_work_tools', 'account_chest_names',
+    'account_work_benches', 'account_work_tools', 'account_work_fits', 'account_chest_names',
     /* each hero's weapon glows and the one it shows (1101-weapon-glow.sql): paid with gold the wipe also clears; both key on player_state,
        so they go in the same TRUNCATE */
     'hero_weapon_glows', 'hero_weapon_glow_pick',
@@ -205,6 +206,8 @@ declare
     'friend_link_codes', 'friend_link_redeemed',
     /* an account's own favorites and notes on its friends (1650-friend-marks.sql): part of the friend graph, which stays */
     'friend_marks',
+    /* who may whisper to an account and who may invite it (1682-contact-picks.sql): a player's social choice, as its blocks are, never progress */
+    'account_contact',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
@@ -220,7 +223,7 @@ declare
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',
     'hr_client_rpc_baseline', 'hr_client_write_baseline', 'hr_companion_grants', 'hr_crop_plot_tier', 'hr_crops', 'hr_danger_grounds', 'hr_danger_rules', 'hr_danger_stances', 'hr_db_samples', 'hr_depot_config',
     'hr_dungeon_loot', 'hr_dungeons', 'hr_equip_slots', 'hr_farm_yield_perk', 'hr_feast_foods', 'hr_flags', 'hr_gem_unlocks', 'hr_gm_wall_allow',
-    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_trade_tools', 'hr_weapon_glows', 'hr_mounts', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_rules', 'hr_talent_nodes', 'hr_talent_options', 'hr_talent_suggest', 'hr_talent_open', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
+    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_work_fits', 'hr_trade_tools', 'hr_weapon_glows', 'hr_mounts', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_rules', 'hr_talent_nodes', 'hr_talent_options', 'hr_talent_suggest', 'hr_talent_open', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
     'hr_hunt_abilities', 'hr_hunt_action_ids', 'hr_hunt_basic_supplies', 'hr_hunt_condition_limits', 'hr_hunt_condition_metrics', 'hr_hunt_config',
     'hr_hunt_cover_items', 'hr_hunt_end_reasons', 'hr_hunt_ground_spawns', 'hr_hunt_grounds', 'hr_hunt_kill_bounds', 'hr_hunt_lanes', 'hr_hunt_limits',
     'hr_hunt_resumable_kinds', 'hr_hunt_role_rules', 'hr_hunt_roles', 'hr_hunt_roster', 'hr_hunt_set_options', 'hr_hunt_shields', 'hr_hunt_spawns',

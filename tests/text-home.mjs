@@ -54,7 +54,12 @@ const TOWN = TEXT_DIR + 'town.js', LATE_DIR = TEXT_DIR + 'late/', GAME_LIST = 's
 export const DIRS = ['src/shell/', 'src/hunt-view/', 'src/app/', 'src/social/'];
 
 /* Strings the tokenizer takes for player text that no player reads. Each names its file, its exact text and why. */
-export const ALLOW = Object.freeze([]);
+export const ALLOW = Object.freeze([
+  { file: 'src/app/iron/scene.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the night at the Hearth is drawn slower for it' },
+  { file: 'src/app/iron/notices.js', text: 'CHANGELOG.md', why: 'the file the notice board reads, never shown' },
+  { file: 'src/app/iron/entry.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },
+  { file: 'src/app/iron/stage.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },
+]);
 
 // ── The tokenizer the review page uses (.claude/text-review/extract.mjs imports it) ──────────────────
 

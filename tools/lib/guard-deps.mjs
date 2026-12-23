@@ -156,7 +156,7 @@ export function touchedBy(changed, sources, { hubAt = Infinity, hubs = [], names
     for (const [t, s] of sources) if (t !== h && importsOfT(t, s).has(h)) add(t, `imports ${basename(h)} (${pick.get(h)})`);
   }
   if (changed.some(isChainFile)) {
-    for (const t of ['tests/schema-drift.mjs', 'tests/apply-order-honesty.mjs', 'tests/selfcheck-no-global-dml.mjs', 'tests/migration-names.mjs', 'tests/release-plan.mjs']) if (sources.has(t)) add(t, 'migration changed');
+    for (const t of ['tests/schema-drift.mjs', 'tests/apply-order-honesty.mjs', 'tests/selfcheck-no-global-dml.mjs', 'tests/migration-names.mjs', 'tests/release-plan.mjs', 'tests/patch-chain-guard.mjs']) if (sources.has(t)) add(t, 'migration changed');
   }
   return pick;
 }

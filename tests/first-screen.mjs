@@ -79,6 +79,13 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   const opened = [];
   const acted = renderChatPeek.act({ wm: { open: (id) => opened.push(id) } }, null, 'peek-open', { type: 'click' });
   check('FS-3', acted === true && opened.join() === 'chat', 'a press opens the window');
+  /* who wrote and is not read yet stands on the plate until it is, and the press opens Chat on it (1797-private-messages-kept.sql) */
+  const talks = [['Una', 0], ['Yara', 2], ['Tobin', 1], ['Dov', 1]].map(([name, unread]) => ({ tab: 'w:' + name, name, unread })), wrote = (n) => Object.assign(social(null), { whispers: { conversations: () => talks.slice(0, n) } });
+  const one = peekLines(wrote(2)), many = peekLines(wrote(4)), read = peekLines(wrote(1)), says = (l) => l.map((x) => x.body).join(' | ');
+  check('FS-3', says(one) === 'look [Bronze Sword] | Whisper from Yara' && one[1].waits === true && says(many) === 'Whisper from Tobin | Whisper from Dov' && says(read) === says(g), 'a private message not read is said on the plate (' + [one, many, read].map(says).join(' / ') + ')');
+  const asked = wrote(4);
+  renderChatPeek.act({ account: { social: asked }, wm: { open() {} } }, null, 'peek-open', { type: 'click' });
+  check('FS-3', asked.wanted === 'w:Dov', 'and the press opens Chat on the newest (' + asked.wanted + ')');
   /* the plate's skeleton is one press; patched with the window open it hides */
   const html = renderChatPeek({ glyphs: {} });
   check('FS-3', /^<button type="button" class="hs-peek" data-hs-act="peek-open"/.test(html), 'the plate is one press');
@@ -109,7 +116,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
     return [(/hs-launch-count"[^>]*>(\d+)</.exec(b) || [])[1] || null, (/aria-label="([^"]*)"/.exec(b) || [])[1]];
   };
   const on = badge({ iron_helm: 1 }), none = badge({}), out = badge({ iron_helm: 1 }, { session_id: 's', hunt_id: 'mill_cellar', ended: false });
-  check('FS-5', on[0] === '1' && /Equip 1 better piece/.test(on[1]), 'a better piece in the bag is counted and said (' + JSON.stringify(on) + ')');
+  check('FS-5', on[0] === '1' && /Equip an Upgrade/.test(on[1]), 'a better piece in the bag is counted and said (' + JSON.stringify(on) + ')');
   check('FS-5', none[0] === null && out[0] === null, 'nothing better, or a hunt on: no count (' + JSON.stringify([none, out]) + ')');
 }
 

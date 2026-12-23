@@ -58,7 +58,7 @@ export const CHRONICLE_TEXT = Object.freeze({
   /* @sentence: the story, told out loud (lore). */
   title_rat_king: 'The Rat King',
   teaser_rat_king: 'Something down in the Sewer wears a crown.',
-  opens_rat_king: 'Opens when you beat the Rat King',
+  opens_rat_king: 'Opens after the Rat King is defeated',
   page_rat_king: 'The Rat King really does wear a crown. It\'s hammered out of the iron drain grates from the mill race, bent into '
     + 'shape and jammed on his head, and it\'s the first thing you notice when you finally get into his room.\n\n'
     + 'The second thing is his tails. A whole bunch of them are knotted together behind him, tied so tight no rat could ever pull loose, '

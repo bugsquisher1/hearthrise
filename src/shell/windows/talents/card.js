@@ -12,13 +12,13 @@
 import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
 import { ABILITIES } from '../../../data/abilities.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
-import { optionsOf, spendProblem, borrowBand } from '../../../core/talents.js';
+import { optionsOf, spendProblem } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
-import { rankCounts, rankWords, tipAt, tipWords } from '../../talent-tips.js';
+import { effectRows, rankCounts, rankWords, tipAt, tipWords } from '../../talent-tips.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
-import { whole, sepHtml } from '../../../render/format.js';
+import { whole } from '../../../render/format.js';
 import { joinWords } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
@@ -65,8 +65,8 @@ export function cardHtml() {
 
 const COUNTRY = (c) => t('talents.country_' + c);
 /* a stone's name as the card says it: a rank stone and a choice by the skill they change ("Power Strike choice 1"), an open road by its skill
-   alone (its kind line says Spare points), a town and a hybrid by what they are, any other by its own */
-const nameOf = (n) => (n.kind === 'border' || n.kind === 'hybrid' ? t('talents.kind_' + n.kind) : !n.move || !ABILITIES[n.move] ? n.n
+   alone (its kind line says Spare points), any other by its own */
+const nameOf = (n) => (!n.move || !ABILITIES[n.move] ? n.n
   : n.kind === 'crossroads' ? t('talents.choice_name', { move: ABILITIES[n.move].n, n: whole(/x2$/.test(n.id) ? 2 : 1) })
   : n.kind === 'rank' ? t('talents.rank_name', { move: ABILITIES[n.move].n }) : n.kind === 'open' ? ABILITIES[n.move].n : n.n);
 const kindWords = (n) => {
@@ -74,7 +74,6 @@ const kindWords = (n) => {
   /* a step, a choice and spare points are named by their skill (nameOf): the kind line does not say the skill a second time */
   if (n.kind === 'rank' || n.kind === 'crossroads' || n.kind === 'open') return k;
   if (n.move && ABILITIES[n.move]) return t('talents.kind_of', { kind: k, of: ABILITIES[n.move].n });
-  if (n.countries) return t('talents.kind_of', { kind: k, of: joinWords(n.countries.map(COUNTRY)) });
   if (n.kind === 'vow' && n.country) return t('talents.kind_of', { kind: k, of: COUNTRY(n.country) });
   return k;
 };
@@ -82,10 +81,9 @@ const kindWords = (n) => {
    move this hero casts (core/talents.js rankGives) */
 const tipOf = (n, v) => {
   const level = v.tl ? v.tl.level : 1;
-  if (n.kind === 'rank') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.rank_tip' : 'talents.rank_tip_idle', rankWords(n.move));
-  if (n.kind === 'open') return t(rankCounts(v.tl ? v.tl.nodes : {}, n.move, v.disc, level) ? 'talents.open_tip' : 'talents.rank_tip_idle', rankWords(n.move));
+  if (n.kind === 'rank') return t(rankCounts(n.move, v.disc) ? 'talents.rank_tip' : 'talents.rank_tip_idle', rankWords(n.move));
+  if (n.kind === 'open') return t(rankCounts(n.move, v.disc) ? 'talents.open_tip' : 'talents.rank_tip_idle', rankWords(n.move));
   if (n.kind === 'crossroads' && ABILITIES[n.move]) return t('talents.choice_tip', { move: ABILITIES[n.move].n });
-  if (n.kind === 'border') return t('talents.borrow_tip');
   return tipWords(n, null, level);
 };
 /* the server's words for a spend problem (src/data/refusal-words.js, the same the press's refusal reads) */
@@ -170,8 +168,7 @@ export function patchCard(root, ctx, v) {
   const isPick = PICK_KINDS.includes(n.kind);
   rows(root.querySelector('.rdw-opts'), isPick ? optionsOf(n) : [], {
     key: (o) => sel + ':' + o.id,
-    build: (o) => element(ctx.doc, '<li class="rdw-opt"><span class="rdw-opt-name"><b></b><em class="rdw-opt-says"></em><small></small><small class="rdw-opt-at"><span class="rdw-opt-lv"></span>' + sepHtml('rdw-opt-sep', true)
-      + '<span class="rdw-opt-price"></span></small></span>'
+    build: (o) => element(ctx.doc, '<li class="rdw-opt"><span class="rdw-opt-name"><b></b><em class="rdw-opt-says"></em><small></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="rd-take" data-pick="' + o.id + '"></button>'
       + '<button type="button" class="hh-tool rdw-opt-plan" data-hs-act="rd-plan" data-pick="' + o.id + '"></button></li>'),
     patch: (li, o) => {
@@ -181,20 +178,10 @@ export function patchCard(root, ctx, v) {
       /* the option the server's saved plan holds here, while the hero does not hold this choice yet */
       const inPlan = !held && !!v.plan.draft && v.plan.draft[sel] === o.id;
       text(li.querySelector('b'), picked ? t('talents.picked', { name: o.n }) : inPlan ? t('talents.planned_pick', { name: o.n }) : o.n);
-      /* what it does in one sentence, then its numbers at the hero's Level */
-      text(li.querySelector('.rdw-opt-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : '');
-      text(li.querySelector('small'), tipWords(n, o, level));
-      /* a lent move's band here (17 section 3, by value): the Level it opens at and its price, the power it lands with. Both are the
-         catalogue's: src/core/talents.js borrowBand, the one function the server's engine prices a borrow by (grantsOf's penalty) and
-         gen-talents writes hr_talent_options.opens_at from. A move this town never lends says so (borrowBand null: not_offered) */
-      const lend = o.effects.find((e) => e.kind === 'borrow');
-      const band = lend ? borrowBand(lend.move, n.kind === 'crossing' ? 'havora' : 'border') : null;
-      const at = li.querySelector('.rdw-opt-at');
-      text(at.querySelector('.rdw-opt-lv'), !lend ? '' : !band ? t('talents.not_offered')
-        : t(band.opensAt > level ? 'talents.opens_at' : 'talents.open_from', { level: whole(band.opensAt) }));
-      text(at.querySelector('.rdw-opt-price'), !band ? '' : band.penaltyPm > 0 ? t('talents.price', { pct: whole(band.penaltyPm / 10) }) : t('talents.full_power'));
-      attr(at.querySelector('.rdw-opt-sep'), 'hidden', band ? null : '');
-      attr(at, 'hidden', lend ? null : '');
+      /* its effects as label/value rows at the hero's Level (CLAUDE.md §11); words only where the option names no number */
+      const rows = effectRows(n, o, level);
+      text(li.querySelector('.rdw-opt-says'), rows || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''));
+      text(li.querySelector('small'), rows ? '' : tipWords(n, o, level));
       const b = li.querySelector('[data-hs-act="rd-take"]');
       const now = !held && problemOf(o.id) === null;
       text(b, t('talents.take'));
@@ -223,11 +210,7 @@ export function patchCard(root, ctx, v) {
     if (r.picks) way.push(t('talents.way_picks', { count: r.picks }));
     if (r.ways) way.push(t('talents.way_ways', { count: r.ways }));
     row(routeBox, 'way', t('talents.on_way'), joinWords(way), way.length > 0);
-    const needs = r.needs.map((x) => t('talents.need', { country: COUNTRY(x.country), state: x.owned ? t('talents.need_owned') : t('talents.away', { count: x.cost }) }));
-    if (n.kind === 'vow') needs.unshift(t('talents.vow_need', { level: whole(TALENT_RULES.vowSlots[0]) }));
-    /* one line a person would say: "Level 30 and a choice in Sword (2 points away)" */
-    const needWords = joinWords(needs);
-    row(routeBox, 'needs', t('talents.requires'), needWords.charAt(0).toUpperCase() + needWords.slice(1), needs.length > 0);
+    row(routeBox, 'needs', t('talents.requires'), n.kind === 'vow' ? t('talents.level', { level: whole(TALENT_RULES.vowSlots[0]) }) : '', n.kind === 'vow');
   }
   /* ONE press for a plain stone (a rank, a waystone, a vow, an open road's next point), on only when the server's build lets it be bought
      now; a choice is taken on its option's own row */

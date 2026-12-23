@@ -12,10 +12,8 @@
 // The shapes below are the SERVER's (lane S1: hr_hunt_section_view,
 // hr_hunt_settings_view, hr_hunt_analyzer_view, hr_hunt_party_view,
 // hr_stamina_view, hr_premium_view); tests/envelope-contract.mjs feeds the real
-// projections through these readers, and tests/fixtures/hunt-envelope.json
-// follows the same shapes.
-// A field this reader does not know is ignored; a field it needs and cannot
-// read makes that ROW null, not the whole section.
+// projections through these readers, and tests/fixtures/hunt-envelope.json follows the same shapes.
+// A field this reader does not know is ignored; a field it needs and cannot read makes that ROW null, not the whole section.
 // ════════════════════════════════════════════════════════════════════════
 
 import { roleForWeapon } from '../data/hunt-roles.js';
@@ -23,6 +21,7 @@ import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
+import { endReasonOf } from './world-boss-sections.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
 import { t } from '../data/player-text.js';
@@ -107,7 +106,8 @@ export function huntOf(cs) {
     sessionId: h.session_id,
     huntId: str(h.hunt_id),
     ended: bool(h.ended),
-    endReason: isObj(h.session) ? str(h.session.end_reason) : null,
+    /* the server's reason, or `event_over` where the world boss's event sent it home (world-boss-sections.js) */
+    endReason: isObj(h.session) ? endReasonOf(cs, h.session_id, str(h.session.end_reason)) : null,
     /* When it ended (the away line's "ended 5 h 46 min ago"), or null */
     endedAtMs: isObj(h.session) && str(h.session.ended_at) ? Date.parse(h.session.ended_at) || null : null,
     /* LEAVE TOGETHER: who sent this hero home (the member whose own end did, hr_hunt_view `end_by`), or null. */
@@ -248,6 +248,9 @@ export function settingsView(s) {
   };
 }
 
+/** The ability ids on the active preset's action bar, or null before the server has said (what a Signature's Requires row reads). */
+export const barAbilities = (cs) => { const s = settingsOf(cs); return s ? s.slots.filter((x) => !x.empty && x.action.type === 'ability').map((x) => x.action.id) : null; };
+
 /* One store row: { id, kind, partner, amount (HP or mana a use; 0 for ammo), price (gold a use) }. The cap is a bound on a bad answer, well over the catalogue's rows (49 with the rune ladder): a row cut here would lose its price. */
 const STORE_ROWS_MAX = 256;
 function storeRowOf(b) {
@@ -277,6 +280,9 @@ export function liveHpOf(cs, unit, serverMax) {
   const maxHp = Number.isFinite(serverMax) && serverMax > 0 ? serverMax : r.maxHp;
   return { hp: Math.min(r.hp, maxHp), maxHp };
 }
+
+/** Is blow `ev` a skill (H5): a named ability, or a cast. Here, not in hunt-view/clip-hook.js, so the target frame reads it without the clips. */
+export const isSkill = (ev) => !!ev && (ev.type === 'cast' || (typeof ev.ability === 'string' && ev.ability !== 'basic'));
 
 /**
  * A HUNT UNIT'S HERO AS THE SCREEN PLAYS IT NOW: { mana, manaMax, shield, eating, drinking, aggro } at the instant shown, from the running
@@ -440,8 +446,8 @@ function suppliesOf(sup, price) {
   };
 }
 
-/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour), or null. */
-const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h } : null);
+/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour; `supply_h`, its supplies an hour; `deep`, the deepest Danger step: 1643), or null. */
+const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, supplyH: int(b.supply_h), deep: int(b.deep) } : null);
 
 /**
  * `hunt_bests` (hr_hunt_bests_view): THIS hero's best XP per hour and best balance per hour on each
@@ -511,6 +517,11 @@ export function analyzerOf(cs) {
   const a = section(cs, 'hunt_analyzer');
   return analyzerFrom(cs, a);
 }
+/** What the party's kills dropped this hunt, every hero's share, as the server counts it ({ item: n }, one record until the next save), or null. */
+export const lootCountsOf = (cs) => (partyFind(cs) || {}).loot || null;
+/** ...and the gold those kills paid, or null. */
+export const coinsCountOf = (cs) => num((partyFind(cs) || {}).coins);
+const partyFind = (cs) => { const a = section(cs, 'hunt_analyzer'); return (a && [a.party, a.hero].find((v) => isObj(v) && isObj(v.loot))) || null; };
 
 /** The same reading of one analyzer answer `a` (the section's shape: hr_hunt_analyzer_of), here an earlier session's that the server
     sent on request (src/session/past-hunt.js, the hunt a yard took over). Null when it is not one. */

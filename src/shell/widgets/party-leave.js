@@ -28,9 +28,10 @@
 import { setLeaveTogether } from '../../session/party-intents.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { runIntent } from '../intent-words.js';
-import { text, attr, prop } from '../../render/paint.js';
+import { text, attr, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runFallWords } from '../../hunt-view/summary-model.js';
+import { EVENT_OVER } from '../../session/world-boss-sections.js';
 
 const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
 /** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...), on its party's ground `hunt`: a
@@ -43,6 +44,7 @@ export function seatEndWords(why, hunt, by = null) {
   if (why === 'gold_out') return t('party.seat_gold');
   /* a full bag sends only that hero home (src/data/hunt-sessions.js ENDS_ALONE): the rest read why, under either rule */
   if (why === 'bag_full') return t('party.seat_bag');
+  if (why === EVENT_OVER) return t('summary.end_event');
   return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');
 }
 
@@ -59,7 +61,7 @@ export function ruleView(r) {
 /** The switch's skeleton (built once, inside the board or the Party window's tab). */
 export function ruleHtml() {
   return '<div class="hp-rule" hidden><p class="hs-note hp-rule-label"></p>'
-    + '<span class="hh-segs hp-rule-picks" role="group">'
+    + '<span class="hh-segs hp-rule-picks" role="group"><small class="hp-rule-by" hidden></small>'
     + '<button type="button" class="hh-seg" data-hs-act="rule-hunt-on" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
     + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>'
     + '<button type="button" class="hh-tool hp-leave-own" data-hs-act="leave-own" hidden></button>';
@@ -101,15 +103,22 @@ export function leaveOwnAct(ctx, cs, sc, repaint, action) {
   return true;
 }
 
+/** Does the hidden Leave press keep its row, so the second-last hero home does not pull the panel up? Not under the new HUD while the hunt bar's
+ *  press stands in for it (`covered`), an empty gap over Leave Party (hunting review H67). Pure. */
+export const keepsRow = (iron, covered, hunting, own) => !(iron && covered) && hunting && own > 1;
+
 /** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
-    intent is in flight. */
-export function patchRule(el, v, pending) {
+    intent is in flight; `says`: the new HUD's own words for it, `by`: who set it, for a reader who can't (its one answer then stands without presses). */
+export function patchRule(el, v, pending, says = null, by = '') {
   const box = el.querySelector('.hp-rule');
   prop(box, 'hidden', !v.show);
-  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });
+  const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));
   text(el.querySelector('.hp-rule-label'), label);
   attr(box, 'title', t('party.rule_tip'));
-  attr(el.querySelector('.hp-rule-picks'), 'aria-label', t('away.line_falls'));
+  cls(box, 'is-read', !!by);
+  prop(el.querySelector('.hp-rule-by'), 'hidden', !by);
+  text(el.querySelector('.hp-rule-by'), by);
+  attr(el.querySelector('.hp-rule-picks'), 'aria-label', label);
   const off = !v.show || !v.isLeader || pending;
   for (const [act, on] of [['rule-hunt-on', v.show && !v.together], ['rule-all-home', v.show && v.together]]) {
     const b = el.querySelector('[data-hs-act="' + act + '"]');

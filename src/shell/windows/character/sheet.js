@@ -35,10 +35,12 @@ const VITALS = Object.freeze([['hp', t('sheet.max_health')], ['mana', t('sheet.m
 const VITALS_MORE = Object.freeze([['regen', t('sheet.regeneration')], ['speed', t('sheet.speed')], ['cap', t('sheet.bag_space')]]);
 const VITAL_TIPS = Object.freeze({ regen: t('sheet.health_and_mana_recovery_every_hero'), speed: t('sheet.walking_speed_in_tiles_a_second'), cap: t('sheet.spaces_in_the_bag') });
 const COMBAT = Object.freeze([['damage', t('sheet.damage')], ['accuracy', t('sheet.hit_chance')], ['defence', t('sheet.defense')], ['physical', t('sheet.physical_protection')], ['elemental', t('sheet.elemental_protection')]]);
-const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')]]);
-/* What each line means and what it is measured against, for its tooltip. The two protections are what the hero's armor, cape and food really
-   keep off it on a hunting ground (src/core/hunt/amount.js protectionPct). */
+const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')], ['damage_halls', t('sheet.damage_halls')]]);
+/* What each line means and what it is measured against, for its tooltip. The damage and the two protections are a hunting ground's
+   (src/core/hunt/amount.js damageRange, protectionPct); the halls, the Tower and the Catacombs keep the old damage, a line of its own. */
 const COMBAT_TIPS = Object.freeze({
+  damage: t('sheet.damage_tip'),
+  damage_halls: t('sheet.damage_halls_tip'),
   accuracy: t('sheet.chance_to_hit_a_target_with_no_armor'),
   defence: t('sheet.monsters_miss_more_source_defense'),
   physical: t('sheet.physical_protection_tip'),
@@ -107,7 +109,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   const lf = lv && lv.xpPct !== null ? lv.xpPct : 0;
   style(lvEl.querySelector('.hw-skill-fill'), 'width', (Math.round(lf * 1000) / 10) + '%');
   attr(lvEl.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(lf * 100));
-  text(lvEl.querySelector('.hw-cs-lvxp'), lv ? t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }) : '');
+  text(lvEl.querySelector('.hw-cs-lvxp'), !lv ? '' : t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }));
   /* Vitals: max HP and max mana, the engine's regeneration and walk speed, the bag's spaces, the stamina pool. */
   line(root, '[data-vital="hp"]', hv.hpMax !== null ? whole(hv.hpMax) : null);
   line(root, '[data-vital="mana"]', hv.manaMax !== null ? whole(hv.manaMax) : null);
@@ -118,6 +120,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   combatLedger.patch(root, ctx);
   /* The engine's numbers, only while its sheet is fresh. */
   line(root, '[data-combat="damage"]', c && c.damage ? c.damage.min + '–' + c.damage.max : null);
+  line(root, '[data-combat="damage_halls"]', c && c.damageHalls ? c.damageHalls.min + '–' + c.damageHalls.max : null);
   line(root, '[data-combat="accuracy"]', c && c.accuracyPct !== null ? dec(c.accuracyPct) + '%' : null);
   line(root, '[data-combat="crit"]', c && c.critPct !== null ? dec(c.critPct) + '%' : null);
   line(root, '[data-combat="defence"]', c && c.defence !== null ? whole(c.defence) : null);

@@ -55,9 +55,9 @@ export const fuelPerActiveDay = Math.floor((FIRE_REFERENCE_DAY.fuel * HEARTHRISE
 export const FIRE_WORDS = Object.freeze({
   title: 'Hearthrise',
   marks: 'Fire: {marks} / 5',
-  lights: 'Lights {start}: +{pct}% Level XP',
+  lights: 'Lights in {start}: +{pct}% Level XP',
   next: 'Next mark: {need} more fuel',
   full: 'Full. +25% Level XP when it lights',
   explain: 'Every bit of fuel burned here grows the fire. The bigger it is when the Hearthrise lights, the more Level XP everyone earns.',
-  lit: 'The Hearthrise is lit. +{pct}% Level XP until {end}.',
+  lit: 'The Hearthrise is lit. +{pct}% Level XP. Ends in {end}.',
 });

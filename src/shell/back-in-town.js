@@ -48,10 +48,10 @@ import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { storeWords } from './intent-words.js';
 import { spareOf } from './loot-for.js';
-import { nextBuyOf } from './next-buy.js';
+import { nextBuyOf, worthIt } from './next-buy.js';
+import { outfitHeroes, outfitPlan, outfitWords } from './party-outfit.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { THE_PATH } from '../data/the-path.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
@@ -100,10 +100,7 @@ function pressPays(bag, first, terms) {
 const lessSpent = (store, spent) => (store && spent > 0 ? { ...store, left: Math.max(0, store.left - spent) } : store);
 /** @typedef {Map<string, number>} Bids  item id to the shop's bid (gold per unit) */
 
-
-/* THE PATH'S OWN LINE for the first Level 5 (src/data/the-path.js first_level_5, designer D-1): the end card says it word for word when it is
-   that moment, the Mill Cellar outgrown with the recruits ready; any later outgrown ground with the press still waiting says the summary's line. */
-const FIRST_LEVEL_5 = THE_PATH.find((r) => r.id === 'first_level_5');
+/* THE RECRUIT ROW says the recruits' Level as a fact (critic iron-play P1-4: the Path's two sentences stood under it); the Path's line stays the coach's. */
 
 /* THE RECRUITS this account's one hero has earned (Tyler RD-Q6 a; the server's `recruits` section, recruit-sections.js), with the outgrown
    ground's name: { name, ground, count, level, first }, or null when the server offers no press ready now. */
@@ -126,7 +123,7 @@ function crewOf(cs) {
  * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
- *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
+ *           buy?: {title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
@@ -152,7 +149,7 @@ export function townSteps(o) {
   const out = [];
   const add = (step) => {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
-    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));
+    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));
   };
   /* work: out of stamina and idle, a job in town, FIRST and the gold press, ahead of the chores (an outgrown ground's rule, audit 2026-11-19 L2:
      with Hunt again spent, the chores' gold row lay under the sticky foot; the local world at 1440x900, 2026-12-21: a fourth row is under the fold) */
@@ -169,7 +166,7 @@ export function townSteps(o) {
   if (ties.length) {
     out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
       words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
-      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
+      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag', slot: ties[0].slot } });
   }
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth
@@ -195,10 +192,11 @@ export function townSteps(o) {
   /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
      already names; one sale's worth, the press sells on like Sell */
   const spare = (o && o.spare && Array.isArray(o.spare.lines) ? o.spare.lines : []).filter((l) => !marked.has(l.item) && bids && bids.has(l.item));
-  const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity))), 0);
-  add({ id: 'spare', count: spare.length, title: t('summary.spare_n', { count: spare.length, total: gold(spareWorth) }),
+  const sold = (l) => Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
+  const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
+  add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
-    lines: spare, gold: spareWorth });
+    lines: spare, gold: spareWorth, pieces: spare.map((l) => ({ id: l.item, bid: bids.get(l.item) })) });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
      the plan for up to ALWAYS_PER_PRESS of them. Never before the plans are read. */
   const want = rules ? ((o && o.sold) || []).filter((id) => rules.loot[id] !== 'sell' && !isStartKit(id)) : [];
@@ -226,41 +224,38 @@ export function townSteps(o) {
   const does = Number.isSafeInteger(top) && top > 0 ? t('summary.bless_does', { pct: Math.round(top / 10) + '%' }) : '';
   const price = cost > 0 ? t('summary.bless_cost', { total: gold(cost) }) : t('summary.bless_free', { level: b && b.freeUntil !== null ? b.freeUntil : '' });
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
-    /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
-    doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
-    words: !offer ? '' : [does, price].filter(Boolean).join(' '),
+    /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
+    words: !offer ? '' : price, tip: offer ? does : '',
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */
   const crew = o && Number.isInteger(o.crew) ? o.crew : 1;
   const party = o && o.outgrown && o.party && o.party.count > 0 && crew < 2 ? o.party : null;
   if (party) {
-    const first = FIRST_LEVEL_5 && party.first;
     /* a short title and the line as its words, so the gold press never squeezes a two-sentence title (art review 2026-11-21 #5); the
        Characters press's own glyph, never the Bless shield a step without one borrows (#6) */
     out.push({ id: 'party', count: party.count, done: false, title: t('summary.party_title', { count: party.count }),
-      words: first ? FIRST_LEVEL_5.line.replace('{Name}', party.name)
-        : t('summary.party_line', { name: party.name, ground: party.ground, count: party.count, level: party.level }),
+      words: t('summary.party_line', { level: party.level }),
       verb: t('summary.party_go'), icon: null, glyph: 'navProfile', place: { kind: 'recruits' } });
   }
   /* ground: the step up the Hunts list recommends, after the chores and before the buy; it points, so never the gold press */
   const g = o && o.ground;
   const lv = g && g.row && Array.isArray(g.levels) ? g.levels.filter(Number.isInteger) : [];
   if (lv.length) {
-    const lo = Math.min(...lv), hi = Math.max(...lv);
-    const levels = lo === hi ? t('hunts.level_one', { level: lo }) : t('hunts.levels_range', { lo, hi });
     /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: its Show opened Hunts and Enter, so a lone hero never stood in town
        and Tamsin's wolves, selling and Bless were passed by): `town`, its press stands the hero in town under the coach, whose last town card
        is this ground's Enter (windows/hunt-summary.js aloneThroughTown); `place` stays the ground, its way when the coach has nothing to say */
-    out.push({ id: 'ground', count: 1, done: false, title: t(party ? 'summary.alone_to' : 'summary.ground_up', { ground: g.row.name }), name: g.row.name,
+    /* "Next Hunting Ground" over "The Sewer · Levels 5–19" (owner 2026-12-22): a ground's Levels are advice, so its row names the band, never
+       "recommended for" the heroes' own Levels; a lone hero offered recruits reads the same row, its press "Go" the way on alone */
+    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name, band: g.row.band,
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
-      words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
+      words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
   const buy = o && o.buy;
-  if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
+  if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, what: buy.what || null, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
   const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
@@ -273,6 +268,21 @@ export function townSteps(o) {
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
+/**
+ * THE CARD'S NEXT BUY: this hero's own (next-buy.js), but the party's gear before a House, a room or a look while the Shop's one press covers
+ * two pieces or more (party-outfit.js) and together they are no small change (played 2026-12-23: "Next buy: House (26,000 gp)" while the
+ * Shop held 24 upgrades for the party, each too cheap beside the purse to be named alone).
+ */
+export function buyOf(cs, plan, heroes) {
+  const buy = nextBuyOf(cs, plan), purse = goldOf(cs);
+  if (buy && ['gear', 'weapon', 'perk'].includes(buy.kind) && !buy.short) return buy;
+  const all = outfitPlan(outfitHeroes(cs, heroes), purse);
+  if (!all || !worthIt(purse)({ gold: all.total })) return buy;
+  const name = t(all.names.length > 1 ? 'shop.outfit_party' : 'shop.outfit_one');
+  return { kind: 'outfit', title: t('summary.buy_next', { what: t('summary.what_price', { name, price: gold(all.total) }) }), words: outfitWords(all),
+    icon: all.buys[0].id, place: { kind: 'shop', item: all.buys[0].id } };
+}
+
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
 export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
@@ -280,7 +290,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
@@ -343,4 +353,20 @@ function groundOf(cs, h) {
 export async function depositPlanned(account, cs, lines) {
   const r = await moveStorageMany(account, cs, lines.map((l) => l.item), 'deposit');
   return Object.assign({ moved: r && r.ok ? r.count : 0 }, r || { ok: false, error: 'network' });
+}
+
+/** "Outgrown: {names}": the pieces a spare sale takes, the shop's best price first, `max` named before "and N more" (none: every one). Pure. */
+export function spareWords(s, max = Infinity) {
+  const best = (s.pieces || []).slice().sort((a, b) => b.bid - a.bid);
+  return t('summary.spare_words', { names: listWords(best.map((p) => itemName(p.id)), max) });
+}
+
+/** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing by its price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
+    and Sell Spare Gear with the pieces it sells (final walkthrough 2026-12-22: it sold with no list to review). The key is the question's while it
+    stands; the press after the question goes. The sale names its dearest pieces first (town review 2026-12-23 T147: the wand it sold was the "1 more");
+    the press's tip names them all (windows/report-foot.js). Pure. */
+export function townAsk(s) {
+  if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
+  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.pieces || s.words ? '\n' + (s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words) : '') };
+  return null;
 }

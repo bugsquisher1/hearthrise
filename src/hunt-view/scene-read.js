@@ -1,8 +1,9 @@
 // src/hunt-view/scene-read.js - what the live hunt scene reads from ONE character every frame (split from scene.js,
 // lane/anchor-hygiene-1206, to keep scene.js under its module-size cap). Pure: reads the sections, writes nothing.
 
-import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
-import { partyPeopleOf } from '../session/party-sections.js';
+import { groundLootOf } from './ground-loot.js';
+import { huntOf, partyOf, playedSince, livesOf, selfMemberOf, lootCountsOf, coinsCountOf, sessionModeOfHunt } from '../session/hunt-sections.js';
+import { partyPeopleOf, partyMembershipOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { entranceOf } from './scene-pose.js';
@@ -11,8 +12,10 @@ import { levelOf, wornTitleOf } from '../session/character-sections.js';
 import { fxAlphaOf } from './fx-prefs.js';
 import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
+import { FLASH } from '../data/play-switches.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
+import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
 
@@ -29,6 +32,13 @@ const openHeroes = (cs, peers) => {
   return !cs || all.includes(cs) ? all : all.concat(cs);
 };
 
+/* the open hunt sessions of this party's own heroes: a Trait piece is the account's, found by one of them in its own session */
+function sessionsOf(cs, peers) {
+  const own = huntOf(cs), party = partyMembershipOf(cs);
+  const mates = party ? openHeroes(cs, peers).filter((o) => o !== cs && (partyMembershipOf(o) || {}).id === party.id).map(huntOf) : [];
+  return [own, ...mates].filter((h) => h && !h.ended && typeof h.sessionId === 'string').map((h) => h.sessionId);
+}
+
 /**
  * What the scene reads from ONE character, every frame (the snapshot, never cached).
  * @param {object} cs  a CharacterSession
@@ -40,11 +50,14 @@ export function readHunt(cs, peers) {
   const people = partyPeopleOf(cs);
   const live = livesOf(cs);
   const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
+  const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
+  /* Show Text From (src/data/play-switches.js TEXT_FROM): with Viewed Hero Only, a number shows when it is on the viewed hero or by it */
+  const mine = (u, by) => ((cs && cs.record && cs.record.residue) || {}).textFrom !== 'me' || u === viewed || by === viewed;
   return {
     units: h ? h.units : new Map(),
     heroes,
     people,
-    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
+    viewed, mine, soft: !switchOn(openHeroes(cs, peers), FLASH),   // soft: Flashing Effects off, so a bright effect fades in (scene-fx.js)
     /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
     play: playedSince(cs, 0)?.heroes,
     viewedShield: h ? h.hero.shield : null,
@@ -55,6 +68,9 @@ export function readHunt(cs, peers) {
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
+    loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)
+    seals: findsIn(cs, sessionsOf(cs, peers)),   // ...and its Trait pieces by rarity, each a seal that falls
+    groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
@@ -65,7 +81,8 @@ export function readHunt(cs, peers) {
     level: (levelOf(cs) || {}).level ?? null,
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
     title: wornTitleOf(cs),
-    shown: (type, boss) => floatShown(cs, type, boss ? 'boss' : 'regular'),
+    /* does this type's text show over that target? `u` and `by`: whom it is on and whose it is (none: no hero's in particular) */
+    shown: (type, boss, u, by) => floatShown(cs, type, boss ? 'boss' : 'regular') && (u === undefined || mine(u, by)),
     /* the Monster names switch (src/data/world/monster-names.js): the newest pick any open hero holds, read each frame */
     names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),
     /* the Burning Tower's fire: which pour a monster stands in (towerLookOf) */

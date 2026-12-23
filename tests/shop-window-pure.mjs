@@ -11,7 +11,7 @@
 // ci-run: node tests/shop-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/shop.js src/shell/party-outfit.js src/shell/next-buy.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
+// mutant-anchors: src/shell/windows/shop.js src/shell/party-outfit.js src/shell/next-buy.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js src/shell/time-offer-card.js src/shell/stat-names.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop-iron/shelves.js src/shell/piece-words.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // THE AUDIT (2026-11-29, tools/qa/audit-2026-11-29/RANKED.md R-14). Breaker BR1: a Farming 1 hero's Carrot Seed row said "Requires
@@ -33,8 +33,14 @@
 //         a town good's press names the count and gold the day still buys ("Sell 16 for 96 gp" of 40) and is off with its why once it buys not one;
 //         a good no town job makes sells whole; the question is that same count, and a day another hero spent meanwhile drops it unsent; the
 //         bag's question and its menu's Sell now say the same. The why names the gold left while there is some: a dear stack is cut first
+//   SH-9  THE NEW INTERFACE'S SHELVES (critic 2026-12-21 P2-5): the gear stands as weapons, armor and jewelry; a Rare's line never says "Item Level 0";
+//         a Rare's Sell asks first (the confirmation names it) and sends nothing on the press
+//   SH-11 THE TOWN'S TIP on Extra Hunting Time says it in Services' own words under the new interface (town review T75)
+//   SH-12 WHAT IS PAID FOR GOES ON, a tie with a piece of the bag's or not (v0.3.40 calls it SH-9)
 //   SH-8  ONE PRESS OUTFITS THE PARTY (src/shell/party-outfit.js): each hero's own next pieces, weapons first, inside the purse and the server's
 //         30 calls a minute, each bought by its own hero at the price shown; the first refusal stops it and is the answer
+//   SH-13 the end card names the party's gear before the House, never its small change
+//   SH-14 a Signature's row says what it does
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,7 +54,7 @@ async function pure(base) {
   const fails = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const { shopOf } = await imp('src/session/item-sections.js');
-  const { buyFacts, sellFacts, renderShop, scratchOf } = await imp('src/shell/windows/shop.js');
+  const { buyFacts, sellFacts, renderShop, scratchOf, pieceLine } = await imp('src/shell/windows/shop.js');
   const { confirmFor, confirmWords } = await imp('src/shell/windows/inventory/state.js'), { menuHtml } = await imp('src/shell/windows/inventory/menu.js');
   const { runIntent, refusalText } = await imp('src/shell/intent-words.js');
   const { refusalOf } = await imp('src/session/refusal.js');
@@ -134,7 +140,7 @@ async function pure(base) {
     const bids = { iron_bar: 6, copper_ore: 1, rat_tail: 1 }, inventory = { iron_bar: 40, copper_ore: 1200, rat_tail: 3 };
     const at = (left) => ({ read: (k) => (k === 'now' ? '2026-12-17T10:00:00.000Z' : k === 'shop' ? { offers: [], bids, store: { limit: 12931, left, goods: ['copper_ore', 'iron_bar'] } } : undefined) });
     const says = (left) => { const shop = shopOf(at(left)); return Object.entries(inventory).map(([id, qty]) => { const f = sellFacts({ id, qty }, false, shop); return [f.words, f.off, f.why]; }); };
-    const limit = (n) => (n ? 'Town goods limit: ' + n + ' gp left today' : 'Town goods limit reached today'), got = [says(100), says(5), says(0)];
+    const limit = (n) => (n ? 'Town goods limit: ' + n + ' gp left today' : 'Daily limit on town goods reached'), got = [says(100), says(5), says(0)];
     const want = [[['Sell 16 for 96 gp', false, null], ['Sell 100 for 100 gp', false, null], ['Sell for 3 gp', false, null]],
       [[limit(5), true, limit(5)], ['Sell 5 for 5 gp', false, null], ['Sell for 3 gp', false, null]],
       [[limit(0), true, limit(0)], [limit(0), true, limit(0)], ['Sell for 3 gp', false, null]]];
@@ -214,16 +220,205 @@ async function pure(base) {
   const good = await press(null), cut = await press('gear.iron_sword');
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
+  /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
+  if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
+
+  /* SH-12 WHAT IS PAID FOR GOES ON (played 2026-12-23: 15,000 gp of gloves stayed in the bag beside a rival pair): two capes that trade off leave
+     the slot to the player on a plain Equip upgrades, never after the press that bought one of them */
+  {
+    const { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
+    const skills = { defense: { level: 20, xp: 0 }, melee: { level: 20, xp: 0 }, magic: { level: 20, xp: 0 }, ranged: { level: 20, xp: 0 } }, env = { name: 'Piet', skills, level: { xp: 1, level: 20, into: 0, need: 100 },
+      equipment: { weapon: 'iron_sword', cape: 'woolen_cloak' }, inventory: { grayjaws_ruff: 1, mossback_cloak_focus_1: 1 } };
+    const verbs = [], h = { slot: 0, status: 'ready', record: { residue: {} }, read: (k) => env[k], edgeIntent: async (v, a) => { verbs.push([v, a]); return { ok: true }; } };
+    if (upgradeOf(h).ops.cape || !upgradeOf(h).choices.some((c) => c.slot === 'cape')) fails.push('SH-12 CONTROL: the two capes are no tie: ' + JSON.stringify(upgradeOf(h)));
+    const buy = { slot: 0, at: 'cape', offer: 'equip.mossback', id: 'mossback_cloak_focus_1', gold: 15000 };
+    await O.outfitPress({ account: null, peers: () => [h] }, h, { pending: false, msg: '' }, () => {}, { buys: [buy], total: 15000 });
+    const on = (verbs.find((v) => v[0] === 'equip') || [])[1];
+    if (!on || on.equip.cape !== 'mossback_cloak_focus_1') fails.push('SH-12 the piece paid for was not put on: ' + JSON.stringify(verbs));
+    /* ...and the Shop sells nothing for a slot a free Rare is about to take */
+    env.state = { gold: 1000 }; env.inventory = {}; env.equipment = {}; env.shop = { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }], bids: {} };
+    const free = NB.gearPicksOf(h, { ops: {}, wear: [] }).map((p) => p.id).join(), rare = NB.gearPicksOf(h, { ops: {}, wear: [{ slot: 'gloves', piece: 'r1' }] }).length;
+    if (free !== 'leather_gloves' || rare !== 0) fails.push('SH-12 beside a free Rare for the slot the Shop still sells one: ' + JSON.stringify([free, rare]));
+  }
+
+  /* SH-9 the new interface's shelves group the gear by what it is; a Rare's line says no "Item Level 0"; a Rare's Sell asks before it sells */
+  const { catOf, shelvesOf } = await imp('src/shell/windows/shop-iron/shelves.js');
+  const wares = ['iron_sword', 'bronze_rimmed_shield', 'leather_gloves', 'copper_ring'].map((item) => ({ kind: 'gear', item })).concat(CARROT), rows = shelvesOf(wares);
+  const shelves = wares.map(catOf).concat(rows.map((r) => r.head + ':' + r.offers.map((o) => o.item).join('+')));
+  if (shelves.join() !== 'weapon,armor,armor,jewelry,seed,Level 1 Gear:bronze_rimmed_shield+leather_gloves+copper_ring,Level 10 Gear:iron_sword,Seeds:' + CARROT.item) fails.push('SH-9 the shelves read ' + shelves.join());
+  const rare = { id: 'p1', base: 'leather_body', rarity: 'rare', traits: [], il: 0 };
+  if (/Item Level/.test(pieceLine(rare)) || !/Item Level 60/.test(pieceLine({ ...rare, il: 60 }))) fails.push('SH-9 a Rare\'s line reads ' + JSON.stringify([pieceLine(rare), pieceLine({ ...rare, il: 60 })]));
+  const PID = '22222222-2222-4222-8222-222222222222';
+  const sold = [], rareCs = { slot: 0, read: (k) => (k === 'pieces' ? { pieces: [{ id: PID, base: 'leather_body', slot: 'body', rarity: 'rare', traits: [], il: 0, worn: null, escrow: null, sell: 6465 }], sell_left: 5 } : undefined),
+    edgeIntent: async (verb) => { sold.push(verb); return { ok: true }; } };
+  const nobody = { querySelector: () => null, querySelectorAll: () => [] };
+  try { renderShop.act({ character: rareCs, doc: null, account: { rpc: async (n) => { sold.push(n); return { data: null, error: null }; } } }, nobody, 'sell-piece', { type: 'click' }, { getAttribute: (n) => (n === 'data-piece' ? PID : null) }); } catch { /* the repaint has no window here */ }
+  const asked = scratchOf(rareCs).confirm;
+  if (!asked || asked.piece !== PID || asked.total !== 6465 || sold.length) fails.push('SH-9 a Rare\'s Sell press: asked ' + JSON.stringify(asked) + ', sent ' + JSON.stringify(sold));
+
+  /* SH-10 what a piece is to a hero at the new counter: an upgrade, worn, over its Level, a trade (a sword for a two-handed club frees the off-hand), another
+     role, a step down */
+  const { fitOf } = await imp('src/shell/windows/shop-iron/compare.js');
+  const wearer = (weapon, level) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: { weapon }, inventory: {}, skills: {}, level: { xp: 1, level, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
+  const said = (weapon, id, level = 31) => fitOf(wearer(weapon, level), id).verdict;
+  const fits = [said('bronze_sword', 'iron_sword'), said('iron_sword', 'iron_sword'), said('bronze_sword', 'iron_sword', 3), said('practice_club', 'iron_sword'), said('practice_bow', 'iron_sword'), said('iron_sword', 'bronze_sword')];
+  if (fits.join() !== 'up,worn,no,side,role,down') fails.push('SH-10 the verdicts read ' + fits.join());
+  /* the Shop and Item Details call one piece the same (town review T62: a robe over plate was a Trade-off at the counter, a Downgrade in the bag), Health and all */
+  const V = await imp('src/shell/item-verdicts.js'), { ITEMS } = await imp('src/data/items.js');
+  const dressed = (eq) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: eq, inventory: {}, skills: {}, level: { xp: 1, level: 31, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
+  const SETS = [{ weapon: 'iron_sword', body: 'banded_platebody', pants: 'banded_platelegs' }, { weapon: 'oak_staff', body: 'banded_robe_body' }, { weapon: 'longbow', body: 'leather_body', helmet: 'banded_helm' }];
+  const NAMED = { best: 'best', up: 'upgrade', side: 'tradeoff', down: 'downgrade', role: 'build', no: 'cannot', worn: 'worn', same: 'same' }, parted = [];
+  const { fitsOf } = await imp('src/shell/windows/shop-iron/compare.js'), CROSS = { weapon: 'maple_crossbow', body: 'leather_body', ammo: 'iron_bolts' };
+  const FOUR = [...SETS, CROSS].map((eq, slot) => ({ ...dressed(eq), slot }));
+  let pairs = 0;
+  for (const id of Object.keys(ITEMS).filter((k) => ITEMS[k].slot)) {
+    const own = V.rowsFor(id, FOUR), shop = fitsOf(FOUR, id);
+    shop.forEach((s, i) => { pairs += 1; if (NAMED[s.verdict] !== (own[i].copy ? 'worn' : own[i].verdict)) parted.push(id + ' ' + s.verdict + '/' + own[i].verdict);
+      if (s.verdict !== 'worn' && s.diffs.length && s.diffs.filter((d) => / [+\u2212]\d/.test(d.text)).length !== own[i].changes.filter((c) => c.main).length) parted.push(id + ' shows ' + s.diffs.map((d) => d.text).join()); });
+    if (shop.filter((s) => s.verdict === 'best').length > 1) parted.push(id + ' twice Recommended');
+  }
+  const free = fitOf({ ...dressed(CROSS), slot: 3 }, 'bronze_rimmed_shield');
+  if (free.verdict !== 'up' || free.why) fails.push('SH-10 a shield for the hand a crossbow leaves free reads ' + JSON.stringify([free.verdict, free.why]));
+  /* the Recommended row says its reason only where no other hero gains as much */
+  const said1 = fitsOf(FOUR, 'bronze_boots').find((s) => s.verdict === 'best'), twins = fitsOf([dressed(SETS[0]), { ...dressed(SETS[0]), slot: 1 }], 'bronze_boots');
+  if (said1.say !== 'Largest Max Health gain in the party.' || twins.map((s) => s.verdict + s.say).join() !== 'best,up') fails.push('SH-10 the Recommended row says ' + JSON.stringify([said1.say, twins.map((s) => s.verdict + s.say)]));
+  /* a one-handed weapon for a two-handed one names the hand it leaves empty (gear check G13) */
+  const over = fitOf(dressed({ weapon: 'longbow', body: 'leather_body' }), 'oak_crossbow');
+  if (over.verdict !== 'down' || !over.diffs.some((d) => d.text === 'Offhand Empty' && !d.up)) fails.push('SH-10 a crossbow for a bow reads ' + JSON.stringify([over.verdict, over.diffs]));
+  if (pairs < 2000 || parted.length) fails.push('SH-10 of ' + pairs + ' pieces the Shop and Item Details part on ' + parted.length + ': ' + parted.slice(0, 5).join(', '));
+  /* a Trade-off names what is gained and what is lost, however few numbers its row has room for (three losses read as a mistake) */
+  const { rowHtml } = await imp('src/shell/windows/inventory/iron-item.js'), oneWay = [];
+  let trades = 0;
+  for (const eq of [...SETS, { weapon: 'stone_maul' }, { weapon: 'steel_warhammer' }, { weapon: 'longbow', body: 'leather_body' }]) for (const id of Object.keys(ITEMS)) {
+    const r = ITEMS[id].slot ? V.verdictFor(V.itemOf(id), V.heroFacts(dressed(eq))) : null;
+    if (!r || r.verdict !== 'tradeoff') continue;
+    trades += 1;
+    for (const most of [2, 3]) if (!/is-gain/.test(rowHtml(r, most)) || !/is-loss/.test(rowHtml(r, most))) oneWay.push(id + ' at ' + most);
+  }
+  if (trades < 10 || oneWay.length) fails.push('SH-10 of ' + trades + ' Trade-offs ' + oneWay.length + ' rows name one way only: ' + oneWay.slice(0, 5).join(', '));
+  /* a worn piece is owned (it read "Owned 0" beside the hero wearing it) */
+  const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
+  if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
+  /* the shelves' arrow and Party Upgrades keep one limit: a ring for a bare finger is an upgrade at Level 10 and not worth a mark at 64 */
+  const { upFor } = await imp('src/shell/windows/shop-iron/shelves.js'), at = (level) => ({ ...me, read: (k) => (k === 'level' ? { xp: 1, level, into: 0, need: 100 } : me.read(k)) });
+  if (!upFor([at(10)], 'copper_ring') || upFor([at(64)], 'copper_ring')) fails.push('SH-10 the arrow on a Copper Ring: ' + JSON.stringify([10, 64].map((n) => upFor([at(n)], 'copper_ring'))));
+  /* the counter's line on the upgrades for sale and its first Savings Goal count one purse: the gold over the reserve (T123) */
+  const { restHtml } = await imp('src/shell/windows/shop-iron/counter.js'), ring = [{ offer: 'shop.copper_ring', item: 'copper_ring', kind: 'gear', price: 180 }];
+  const counted = [659, 690].map((purse) => {
+    const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'name' ? 'Hollis' : h.read(k)) };
+    const said = restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: purse, shop: { offers: ring } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    return /Upgrades for Sale (None affordable|None|\d+) /.exec(said)[1] + ', ' + /Copper Ring for Hollis (180 gp|Affordable)/.exec(said)[1];
+  }).join(' | ');
+  if (counted !== 'None affordable, 180 gp | 1, Affordable') fails.push('SH-10 a ring of 180 gp with 159 and 190 to spend reads ' + counted);
+  /* pieces that trade one stat for another are the player's to choose, so no press names them: the line counts the arrows on the shelves, never
+     "None" beside them (T145); a ring for each finger is in one round of Buy and Equip All, not in two */
+  {
+    const { markedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), { gearPicksOf } = await imp('src/shell/next-buy.js'), { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
+    const offersOf = (ids, price) => ids.map((item) => ({ offer: 'shop.' + item, item, kind: 'gear', price }));
+    const heroWith = (offers, equipment) => { const h = at(15); return { ...h, read: (k) => (k === 'shop' ? { offers } : k === 'state' ? { gold: 90000 } : k === 'name' ? 'Hollis' : k === 'equipment' ? { ...h.read(k), ...equipment } : k === 'inventory' ? {} : h.read(k)) }; };
+    const perks = offersOf(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'earrings' && ITEMS[id].jewelPerks && ITEMS[id].reqLv === 15), 500);
+    const cs = heroWith(perks, { earrings: 'copper_studs' }), ctx = { character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} };
+    const line = /Upgrades for Sale (\S+)/.exec(restHtml(ctx, { gold: 90000, shop: { offers: perks } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')), marked = markedOf(ctx, perks).length;
+    if (marked < 2 || gearPicksOf(cs, upgradeOf(cs)).length || !line || line[1] !== String(marked)) fails.push('SH-10 ' + marked + ' of ' + perks.length + ' earrings to choose from carry the arrow and the counter says ' + (line && line[1]));
+    const bare = heroWith(ring, { ring1: null, ring2: null }), fingers = gearPicksOf(bare, upgradeOf(bare)).map((p) => p.slot + ':' + p.id).sort().join();
+    if (fingers !== 'ring1:copper_ring,ring2:copper_ring') fails.push('SH-10 two bare fingers are offered ' + (fingers || 'nothing'));
+  }
+  /* and a ring already in the bag answers first, as it does at the counter: no arrow on the same ring, nor on a weaker one for the one bare finger */
+  const holds = (id, ring1) => { const h = at(10); return { ...h, read: (k) => (k === 'inventory' ? { [id]: 1 } : k === 'equipment' ? { ...h.read(k), ...(ring1 ? { ring1 } : {}) } : h.read(k)) }; };
+  if (upFor([holds('copper_ring')], 'copper_ring')) fails.push('SH-10 the arrow stands on a Copper Ring with one in the bag');
+  if (upFor([holds('banded_signet', 'banded_signet')], 'copper_ring')) fails.push('SH-10 the arrow stands on a Copper Ring with a Banded Signet in the bag for the last bare finger');
+  /* the counter says what a piece is in Item Details' words, its Item Level too */
+  const K = await imp('src/shell/windows/shop-iron/kinds.js'), kinds = ['iron_warhammer', 'banded_platebody', 'bronze_rimmed_shield', 'copper_ring'].map((id) => K.typeWords(id) + ' ' + K.levelOfItem(id));
+  if (kinds.join() !== 'Two-Handed Hammer 20,Heavy Body Armor 30,Shield 1,Ring 1' || K.levelOfItem('bronze_arrow') !== null) fails.push('SH-10 the counter names pieces ' + JSON.stringify(kinds));
+  const { statsHtml } = await imp('src/shell/windows/shop-iron/counter.js');
+  if (!/title="[^"]*only in Halls/.test(statsHtml('banded_sword'))) fails.push('SH-10 the counter\'s Strength does not say where it counts (G9): ' + statsHtml('banded_sword'));
+  const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
+  if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Max Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
+
+  /* SH-11 the town's tip on Extra Hunting Time says it in the words of Services: +2h for its price, and what the House costs, never a "block" */
+  const { offerCardHtml } = await imp('src/shell/time-offer-card.js'), had = globalThis.document, skin = (ui) => ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? ui : null) } });
+  const four = { party: true, heroes: [0, 1, 2, 3].map((slot) => ({ slot, name: 'Hero ' + slot, level: 30, price: 54500, n: 0 })) };
+  const offered = (kind, more) => ({ read: (k) => ({ state: { gold: 900000, gold_v: 1 }, time_blocks: { offer: { kind, choices: [1, 2], threshold: 1000 }, hunt: { available: true, price: 218000, block_ms: 7200000, bought: 0, per_day: 2, ...more } },
+    home: { tier: 0, rooms: [], tiers: [{ offer: 'home.house', name: 'House', tier: 1, need: 0, gold: 26000, items: {}, owned: false }] } })[k] });
+  const words = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  try {
+    globalThis.document = skin('iron');
+    const tip = words(offerCardHtml(offered('hunt')));
+    if (tip !== 'Extra Hunting Time +2h for 218,000 gp The House costs 26,000 gp. Gold also buys extra hunting time each day. Open Services Not Now') fails.push('SH-11 the tip reads "' + tip + '"');
+    const party = words(offerCardHtml(offered('hunt', four)));
+    if (!party.startsWith('Extra Hunting Time +2h per Hero, 218,000 gp Total The House')) fails.push('SH-11 a party\'s tip reads "' + party + '"');
+    /* the House waits on materials too, and the Hall Works' next is dearer: the tip names the House (T137) */
+    const cs = offered('hunt'), home = cs.read('home'), waits = { read: (k) => (k === 'home' ? { ...home, tiers: [{ ...home.tiers[0], gold: 270000, items: { normal_log: 400 } }] } : k === 'hall_works' ? { open: true, next: { price: 573800 } } : cs.read(k)) };
+    const house = words(offerCardHtml(waits));
+    if (!house.includes('The House costs 270,000 gp.')) fails.push('SH-11 with a dearer Hall Work the tip reads "' + house + '"');
+    globalThis.document = skin(null);
+    const live = words(offerCardHtml(offered('hunt')));
+    if (!/Hunting block: \+2h for 218,000 gp Enough gold for the House\./.test(live)) fails.push('SH-11 with the switch off the tip reads "' + live + '"');
+  } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
+
+  /* SH-13 THE PARTY'S GEAR BEFORE THE HOUSE (played 2026-12-23: "Next buy: House (26,000 gp)" at 755,952 gp with 24 upgrades on the shelf, each
+     too cheap beside the purse to be named alone) */
+  {
+    const { buyOf } = await imp('src/shell/back-in-town.js');
+    const offers = [['bronze_helm', 9000], ['bronze_platebody', 9000], ['bronze_boots', 9000], ['bronze_belt', 9000]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
+    const skills = { defense: { level: 10, xp: 0 }, melee: { level: 10, xp: 0 } };
+    const four = (gold) => [0, 1].map((slot) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ name: ['Piet', 'Orla'][slot], skills, level: { xp: 1, level: 10, into: 0, need: 100 },
+      equipment: { weapon: 'practice_sword' }, inventory: {}, state: { gold }, shop: { offers, bids: {} },
+      home: { tier: 0, tiers: [{ offer: 'property.house', tier: 1, name: 'House', need: 0, gold: 26000, items: {}, owned: false }], rooms: [] }, hall_works: { owned: 0, count: 5, open: false, next: null } })[k] }));
+    const at = (gold) => { const p = four(gold); return buyOf(p[0], { ops: {}, wear: [] }, p) || {}; };
+    const rich = at(400000), vast = at(40000000);
+    if (rich.kind !== 'outfit' || rich.title !== 'Next buy: Party Upgrades (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-13 the card names ' + JSON.stringify(rich));
+    if (vast.kind === 'outfit') fails.push('SH-13 small change holds the line at 40,000,000 gp: ' + JSON.stringify(vast));
+  }
+
+  /* SH-14 A SIGNATURE SAYS WHAT IT DOES wherever a find or a fit is listed (played 2026-12-23: Quarry Chain's row named no effect) */
+  {
+    const { ruleWords } = await imp('src/shell/piece-words.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
+    if (!/take 10% less damage/.test(ruleWords(chain)) || ruleWords({ id: 'p2', base: 'iron_belt', traits: [] }) !== '') fails.push('SH-14 the rule reads ' + JSON.stringify(ruleWords(chain)));
+    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p)'], ['src/shell/windows/away.js', 'ruleWords(p)'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p)']];
+    for (const [f, call] of says) if (!readFileSync(join(base, f), 'utf8').includes(call)) fails.push('SH-14 ' + f + ' lists a Signature with no effect');
+  }
 
   return fails;
 }
 
 const MUTANTS = [
+  ['the counter says None beside the shelves\' arrows', 'src/shell/windows/shop-iron/counter.js', "n ? whole(n) : t(marked.length || next ?", "t(next ?"],
+  ['the second bare finger waits for another round', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1", 'qty: 1'],
+  /* SH-11 */
+  ['the tip names a dearer Hall Work over the House', 'src/shell/time-offer-card.js', 'if (inIron() && deed && deed.need <= home.tier && deed.gold <= purse && wp && deed.gold <= wp)', 'if (false)'],
+  ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(!priced", "(false ? t(!priced"],
+  ['the tip never says what the House costs', 'src/shell/time-offer-card.js', "inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) })", "false ? ''"],
+  /* SH-10 */
+  ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],
+  ['a Trade-off beside an empty off-hand names two losses', 'src/shell/windows/inventory/iron-item.js', "if (r.verdict === 'tradeoff' && shown.length === 1", "if (false && shown.length === 1"],
+  ['the counter shows Strength as if it counted everywhere', 'src/shell/windows/shop-iron/counter.js', 'statTip(l.key) ? {', 'false ? {'],
+  ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
+  ['an upgrade the reserve holds back reads Affordable', 'src/shell/windows/shop-iron/counter.js', 'marked.filter((o) => o.price <= free)', 'marked.filter((o) => o.price <= purse)'],
+  ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id, worn[i])'],
+  ['the arrow does not see the bag\'s own pieces', 'src/shell/windows/shop-iron/shelves.js', '...upgradeOf(h).ops }', '}'],
+  ['the arrow stands on a ring the bag holds', 'src/shell/windows/shop-iron/shelves.js', '=> r.id === id && r.qty > 0)', '=> false)'],
+  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
+  ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],
+  ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
+  ['the counter calls a trade another build', 'src/shell/windows/shop-iron/compare.js', "tradeoff: 'side'", "tradeoff: 'role'"],
+  ['the counter hides the empty off-hand', 'src/shell/windows/shop-iron/compare.js', 'if (r.freed) fit', 'if (false) fit'],
+  ['two heroes gain the same and one is said to gain most', 'src/shell/windows/shop-iron/compare.js', 'x.delta >= c.delta', 'x.delta > c.delta'],
+  /* SH-9 */
+  ['the gear stands on one shelf', 'src/shell/windows/shop-iron/shelves.js', 'levelNeeded(o.item) === level), suits', 'true), suits'],
+  ['a Rare reads Item Level 0', 'src/shell/windows/shop.js', "[traitWords(p), levelWords(p)].filter(Boolean)", "[traitWords(p), Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : ''].filter(Boolean)"],
+  ['a Rare sells on one press', 'src/shell/windows/shop.js', "sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;", "sc.confirm = null; if (s && !s.why) sellPiece(ctx.account, cs, s.piece);"],
+  /* SH-12 to SH-14 (v0.3.40's SH-9 to SH-11) */
+  ['a piece paid for stays in the bag beside a rival', 'src/shell/party-outfit.js', '    ops[b.at] = b.id;\n', ''],
+  ['the Shop sells a piece for a slot a free Rare takes', 'src/shell/next-buy.js', '.filter((p) => !taken.has(p.slot))', ''],
+  ['the House is named before the party\'s gear', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (buy) return buy;'],
+  ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
+  ['a Signature names no effect', 'src/shell/piece-words.js', "SIGNATURES[p.signature].tip || ''", "''"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
   ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.add(h);", "got.add(h);"],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });\n    got.set(", "got.set("],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],
@@ -261,5 +456,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-8)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, a Sell stays inside the store\'s day, and a Rare\'s Sell asks first (SH-1 to SH-14)' })
   .then((code) => process.exit(code));

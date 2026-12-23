@@ -4,10 +4,13 @@
 // PURE, from the data rows alone (a new ground or creature shows up here with
 // nothing else to edit). The Hunts window's ground page draws both:
 //   residentsOf(hunt)  every creature the ground spawns, with how common it is:
-//                      its share of the ground's spawn points (src/data/hunt-grounds.js
-//                      pockets' `spawns`, the pack as built). Tyler 10-18: "Hunt card
-//                      and bestiary show roughly how common each is": a word, never
-//                      a percentage (the mix moves with the density pick).
+//                      its share of the kills at the ground's reference depth (src/core/drop-rate.js
+//                      killShares, the rows its drops are written on), or of its spawn points on a
+//                      ground with no depth. Until 2026-12-23 it counted `spawns` alone, two bodies a
+//                      pocket, and named a third of the creatures wrong: the Maze's 18 Quickthorns were
+//                      "uncommon" beside 5 "common" Rosehips, and the Cobalt Beetle waited for "a harder hunt" though
+//                      Depth 1 brings it. Tyler 10-18: "Hunt card and bestiary show roughly how
+//                      common each is": a word, never a percentage (the mix moves with the depth).
 //   scarceSetOf(hunt, worn)  THE GROUND'S GEAR (the loot bands, Tyler 2026-10-23): one
 //                      entry a tier, its armour lines' words in each weight (the hero's worn
 //                      weight first), the slots they cover and the tier's Scarce weapons:
@@ -49,6 +52,9 @@ import { rowsOn, fightersOn, dropMods, signaturesOn } from './ground-fight.js';
 import { castsOf } from '../data/monster-spells.js';
 import { nameOf as spellName } from '../render/source-names.js';
 import { ITEMS } from '../data/items.js';
+import { killShares } from '../core/drop-rate.js';
+import { DANGER_GROUNDS } from '../data/danger.js';
+import { dangerDial } from '../core/hunt/danger.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
 import { lootFitOf } from '../core/prize-fit.js';
 import { weaknessInfo } from '../core/combat.js';
@@ -59,7 +65,7 @@ import { huntName } from '../session/party-sections.js';
 import { isSpentMaterial, isRareRow, isRareItem, isRareOnly } from './bag-model.js';
 import { t } from '../render/player-text.js';
 
-/* How common a creature is, by its share of the ground's spawn points: at least `common` is common,
+/* How common a creature is, by its share of the ground: at least `common` is common,
    under `rare` is rare, between is uncommon (Tyler 10-18: a common majority, some uncommon, one or two rare). */
 export const SHARE_BANDS = Object.freeze({ common: 0.25, rare: 0.10 });
 
@@ -71,21 +77,33 @@ function shareBand(share) {
   return share < SHARE_BANDS.rare ? 'rare' : 'uncommon';
 }
 
+/* Every creature a party meets on ground `g` from Depth 1 (the pull there), or as built on a ground with no depth. */
+function metOn(g) {
+  const row = DANGER_GROUNDS[g.id], n = row ? dangerDial(g, row.floorStep).pull[0] : 0;
+  return new Set(g.pockets.flatMap((p, i) => (row ? pullRows(g, i, n) : p.spawns)).map((s) => s.monster));
+}
+/* Each of those creatures' share of the ground, { id: share }: its kills at the reference depth, else its spawn points as built. */
+function sharesOf(g) {
+  const met = metOn(g), kills = killShares(g);
+  if (kills) return Object.fromEntries(Object.entries(kills).filter(([id]) => met.has(id)));
+  const n = {}, spawns = g.pockets.flatMap((p) => p.spawns);
+  for (const s of spawns) n[s.monster] = (n[s.monster] || 0) + 1 / spawns.length;
+  return n;
+}
+
 /**
- * The ground's creatures, most common first (then lowest Level): [{ id, name, level, boss, points,
- * share, band, casts }]. `casts`: the names of the area spells it casts on this ground (monster-spells.js castsOf over the row the fight plays), so the page warns before the hunt does. [] for a ground the data does not know.
+ * The ground's creatures, most common first (then lowest Level): [{ id, name, level, boss, share,
+ * band, casts }]. `casts`: the names of the area spells it casts on this ground (monster-spells.js castsOf over the row the fight plays), so the page warns before the hunt does. [] for a ground the data does not know.
  */
 export function residentsOf(hunt) {
   const g = groundOf(hunt);
   if (!g) return [];
-  const points = new Map();
-  for (const p of g.pockets) for (const s of p.spawns) points.set(s.monster, (points.get(s.monster) || 0) + 1);
-  const all = Array.from(points.values()).reduce((tt, n) => tt + n, 0), fighters = fightersOn(g);
-  return Array.from(points, ([id, n]) => {
+  const fighters = fightersOn(g);
+  return Object.entries(sharesOf(g)).map(([id, share]) => {
     const m = MONSTERS[id] || {};
-    return { id, name: m.name || id, level: Number.isInteger(m.level) ? shownLevelOf(m) : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
+    return { id, name: m.name || id, level: Number.isInteger(m.level) ? shownLevelOf(m) : null, boss: m.boss === true, share, band: shareBand(share),
       casts: castsOf(fighters[id] || m).map((s) => spellName(s) || s) };
-  }).sort((a, b) => b.points - a.points || (a.level || 0) - (b.level || 0) || (a.name < b.name ? -1 : 1));
+  }).sort((a, b) => b.share - a.share || (a.level || 0) - (b.level || 0) || (a.name < b.name ? -1 : 1));
 }
 
 /* The smallest pull on ground `g` that spawns `id` (the engine's own rows), or 0 if no pull does. */
@@ -95,18 +113,17 @@ function pullThatBrings(g, id) {
   }
   return 0;
 }
-const standsAsBuilt = (g, id) => g.pockets.some((p) => p.spawns.some((s) => s.monster === id));
 
-/** The creatures on a ground only a harder tier's bigger pull brings: [{ id, name, pull }]. [] for none. */
+/** The creatures on a ground that Depth 1's pull never brings, only a deeper one: [{ id, name, pull }]. [] for none. */
 export function bigPullOf(hunt) {
   const g = groundOf(hunt);
   if (!g) return [];
-  const ids = new Set(g.pockets.flatMap((p) => (p.pack || []).map((s) => s.monster)));
-  return [...ids].filter((id) => !standsAsBuilt(g, id)).sort().map((id) => ({ id, name: (MONSTERS[id] || {}).name || id, pull: pullThatBrings(g, id) }));
+  const ids = new Set(g.pockets.flatMap((p) => (p.pack || []).map((s) => s.monster))), here = sharesOf(g);
+  return [...ids].filter((id) => !here[id]).sort().map((id) => ({ id, name: (MONSTERS[id] || {}).name || id, pull: pullThatBrings(g, id) }));
 }
 
 /* THE SUMMONS LINE (Tyler 2026-11-11: "just link the monster fact, don't do the parenthesis", then 'or say "summons" the brook bear'): one plain
-   sentence, every name a link to its facts, no drop list. Normal is the room as built for every group, so only a harder hunt summons one. */
+   sentence, every name a link to its facts, no drop list. No open ground has one today: each brings its whole pack from Depth 1. */
 const SUMMONS = t('hunting.a_harder_hunt_summons') + ' ';
 /** The ground page's line as words: "A harder hunt summons the Brook Bear.", or '' when no creature waits for a harder hunt. */
 export function bigPullLine(hunt) {
@@ -130,10 +147,10 @@ function dropsAt(item) {
   const standing = [], pulled = [];
   for (const g of Object.values(OPEN_GROUNDS)) {
     const here = new Set(g.pockets.flatMap((p) => (p.pack || p.spawns).concat(p.spawns).map((s) => s.monster)));
-    const names = [], pays = rowsOn(g);
+    const names = [], pays = rowsOn(g), lives = sharesOf(g);
     for (const id of here) {
       if (!((pays[id] || {}).drops || []).some((d) => d && d.id === item)) continue;
-      if (standsAsBuilt(g, id)) names.push(MONSTERS[id].name);
+      if (lives[id]) names.push(MONSTERS[id].name);
       else pulled.push({ g, id, pull: pullThatBrings(g, id) });
     }
     if (names.length) standing.push({ g, names });
@@ -176,6 +193,9 @@ export function dropPlaceOf(item) {
   const { standing, best } = dropsAt(item);
   return standing.length ? { kind: 'hunt', hunt: pageOf(standing[0].g) } : best ? { kind: 'monster', id: best.id } : null;
 }
+
+/** The ground dropWhereWords names first, by name; '' for an item no open ground has standing. */
+export function dropGroundName(item) { const [first] = dropsAt(item).standing; return first ? groundName(first.g) : ''; }
 
 /** The hunts whose open grounds `item` drops on from a standing creature, lowest floor first (dropWhereWords' grounds, as hunt ids). */
 export function dropHuntsOf(item) {
@@ -258,14 +278,18 @@ export function materialsOf(hunt, equipment, at = null) { const fits = fitRows(e
  */
 export function lootOf(hunt, equipment, at = null) { return dropTally(hunt, fitRows(equipment), at); }
 
-/* A ground's kill-mix drop rows that `keep` takes, past gear and Rares (their own lists), tallied per item, likeliest first. */
-function dropTally(hunt, keep, at) {
+/** THE GEAR A KILL HERE CAN DROP, one row an item (the new Hunts page's Equipment; scarceSetOf says the same rows a line a tier), in materialsOf's
+    shape and order: the pieces this hero's way wears. */
+export function gearOf(hunt, equipment, at = null) { return dropTally(hunt, fitRows(equipment), at, true); }
+
+/* A ground's kill-mix drop rows that `keep` takes, past Rares (their own list), tallied per item, likeliest first: the gear (`gear`), or all but the gear. */
+function dropTally(hunt, keep, at, gear = false) {
   const g = groundOf(hunt);
   if (!g) return [];
   const mix = killMixOf(g), found = new Map(), pays = rowsOn(g);
   for (const [id, share] of mix) {
     for (const d of (pays[id] || {}).drops || []) {
-      if (!d || !d.id || d.band === 'scarce' || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
+      if (!d || !d.id || (d.band === 'scarce') !== gear || d.lucky === true || d.salvage === true || isRare(d) || !keep(d)) continue;
       if (!found.has(d.id)) found.set(d.id, { id: d.id, name: nameOf(d.id), carriers: [], chance: 0 });
       const e = found.get(d.id);
       e.carriers.push(MONSTERS[id].name);

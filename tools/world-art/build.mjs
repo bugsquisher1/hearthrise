@@ -99,7 +99,7 @@ export function keyFrame(img) {
 /** The lock, then a sidecar's `restyle` (restyle.mjs: whole-pixel repaints on the palette), then a body's `lift` (that many value
     steps up its ramps, lock.mjs liftBody) or a painted floor's `shade` (that many down, shadeGround): the readability steps a
     sidecar declares (ART_DIRECTION section 4), done here so the source stays the drawing. A body's `rim`
-    { steps, into? } then lifts only the ring just inside its outline (lock.mjs rimLight). */
+    { steps, into? } then lifts only the ring just inside its outline (lock.mjs rimLight), or shades it when steps is below zero. */
 export function lockOf(sc, img) {
   const locked = sc.restyle && !restyleProblems(sc.restyle).length ? restyle(lock(img, sc.material), sc.restyle) : lock(img, sc.material);
   const lit = sc.lift ? liftBody(locked, sc.lift) : sc.shade ? shadeGround(locked, sc.shade) : locked;
@@ -205,7 +205,7 @@ export function buildSet(root, set) {
     if (regrade) findings.push(regrade);
     /* a restyle the build cannot read is refused, never half-applied (restyle.mjs) */
     if (sc.restyle) for (const p of restyleProblems(sc.restyle)) findings.push({ rule: 'restyle', id: sc.id, detail: p });
-    if (sc.rim && (!Number.isInteger(sc.rim.steps) || sc.rim.steps < 1 || Object.entries(sc.rim.into || {}).some(([a, to]) => !RAMPS[a] || !RAMPS[[to].flat()[0]]))) findings.push({ rule: 'rim', id: sc.id, detail: 'rim is { steps: a whole number, into?: { ramp: ramp or [ramp, steps] } }' });
+    if (sc.rim && (!Number.isInteger(sc.rim.steps) || sc.rim.steps === 0 || Object.entries(sc.rim.into || {}).some(([a, to]) => !RAMPS[a] || !RAMPS[[to].flat()[0]]))) findings.push({ rule: 'rim', id: sc.id, detail: 'rim is { steps: a whole number but 0, into?: { ramp: ramp or [ramp, steps] } }' });
     if (sc.class === 'terrain') {
       const tiles = {};
       for (const [k, cells] of Object.entries(sc.tiles)) tiles[k] = cells.map(([c, r]) => lockOf(sc, crop(sheet, c * T, r * T, T, T)));
@@ -296,18 +296,26 @@ export function terrainFromAtlas(manifest, pagesOrAtlas, id) {
   return { id, kind: t.kind, cycle: t.cycle, tiles };
 }
 
-/** JSON with every array of scalars (or of scalar arrays) on one line. */
-export function stringifyManifest(v, ind = '') {
-  const flat = (x) => Array.isArray(x) && x.every((e) => e === null || typeof e !== 'object' || (Array.isArray(e) && e.every((q) => q === null || typeof q !== 'object')));
-  if (flat(v)) return JSON.stringify(v);
-  if (v && typeof v === 'object' && !Array.isArray(v)) {
-    const ks = Object.keys(v);
-    if (!ks.length) return '{}';
-    const inner = ind + '  ';
-    return '{\n' + ks.map((k) => inner + JSON.stringify(k) + ': ' + stringifyManifest(v[k], inner)).join(',\n') + '\n' + ind + '}';
+/** A list of rects in runs (art-budget.js MANIFEST): the same rect again, or each one step right of the last. openManifest reads it out. */
+export function packRects(list) {
+  const out = [];
+  for (let i = 0, n = 1; i < list.length; i += n) {
+    const [x, y] = list[i], next = list[i + 1], d = next && next[1] === y ? next[0] - x : null;
+    for (n = 1; d !== null && i + n < list.length && list[i + n][1] === y && list[i + n][0] === x + d * n;) n++;
+    out.push(n === 1 ? [x, y] : d ? [x, y, n, d] : [x, y, n]);
   }
-  if (Array.isArray(v)) return '[' + v.map((e) => stringifyManifest(e, ind)).join(', ') + ']';
-  return JSON.stringify(v);
+  return out;
+}
+const mapRows = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
+const inRuns = (m) => ({ ...m,
+  sprites: mapRows(m.sprites, (s) => ({ ...s, anims: mapRows(s.anims, (a) => ({ ...a, dirs: mapRows(a.dirs, packRects) })) })),
+  terrain: mapRows(m.terrain, (t) => ({ ...t, tiles: mapRows(t.tiles, packRects) })) });
+
+/** A manifest as the site ships it: its rects in runs, no indentation (it was a quarter of these files), one line a sprite and a terrain so a diff still names what moved. */
+export function stringifyManifest(manifest) {
+  const m = inRuns(manifest);
+  const rows = (o) => { const ks = Object.keys(o); return ks.length ? '{\n' + ks.map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}' : '{}'; };
+  return '{\n' + Object.keys(m).map((k) => JSON.stringify(k) + ':' + (k === 'sprites' || k === 'terrain' ? rows(m[k]) : JSON.stringify(m[k]))).join(',\n') + '\n}';
 }
 
 /** Rebuild every set in memory and compare with the tree. */

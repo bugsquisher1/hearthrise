@@ -183,3 +183,5 @@
   .front .notice-crest { width: 72px; }
   .front h1 { font-size: var(--t-h1); }
 }
+
+/* ══ IRON · report-return — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */

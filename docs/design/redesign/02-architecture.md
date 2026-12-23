@@ -159,7 +159,7 @@ This package carries the owner's confirmed requirement of 2026-11-21: gear may u
 | Part | Where it comes from | Random? | Its job |
 |---|---|---|---|
 | **Base** | Drops, with a home the player can learn | No. Fixed by type and tier | The floor. A plain upgrade is better in every way and is worn without asking |
-| **Trait** | Rolled by the server when a Rare piece drops, or when a crafter makes jewelry or a cloak | Yes. Which Trait, and a rank of 1 to 3. A Rare has one. A Very Rare has two, as a second step, once one Trait a piece has been played (section 2c) | A rule that suits some heroes and grounds and not others. This is the decision |
+| **Trait** | Rolled by the server when a Rare piece drops, capes and jewelry included (owner, 2026-12-23) | Yes. Which Trait, and a rank of 1 to 3. A Rare has one. A Very Rare has two, as a second step, once one Trait a piece has been played (section 2c) | A rule that suits some heroes and grounds and not others. This is the decision |
 | **Signature** | Hand-made, on a small set of named pieces, each with one home | No | Changes how one move works. This is the story |
 | **Temper** | A smith, for materials and gold | No | The steady upgrade. It carries up when the piece is replaced |
 | **Imbuement** | Made from monster parts, lasts a set number of hunted hours | No | The piece of the kit you change for the ground |

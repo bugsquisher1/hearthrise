@@ -21,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
@@ -67,9 +68,11 @@ export function patchStance(det, ctx, o) {
   /* QA pass 6: on the ground being hunted, the pick and the depth are the server's NOW (a Bold death notches the open hunt to Steady,
      the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
   /* ...and a leader home while its own heroes hunt on (newcomer audit 2026-12-11 #3): the party's open hunt is what plays now (`o.out`) */
+  /* ...and a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and Steady was lit over Rejoin Party): `o.back`, with no Risk
+     lit where only another account's heroes hunt on, since the server does not say theirs */
   const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
   const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
-  const risk = live ? live.risk : plan;
+  const risk = live ? live.risk : o.back ? null : plan;
   for (const b of box.querySelectorAll('[data-risk]')) {
     attr(b, 'aria-pressed', String(!!risk && risk === b.getAttribute('data-risk')));
     prop(b, 'disabled', !d || o.pending || o.follower);
@@ -84,11 +87,14 @@ export function patchStance(det, ctx, o) {
      climbs no step past the band's top, so there Bold goes no deeper, the server's held step (or the open hunt's) against the ground's own top */
   const top = !!d && (live ? live.step >= DANGER_GROUNDS[o.hunt].topStep : heldAtTop(d, o.hunt));
   for (const b of box.querySelectorAll('[data-risk]')) {
-    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · ');
+    const id = b.getAttribute('data-risk'), words = stanceWords(id, under, top), parts = words.split(' · '), lines = b.querySelectorAll('small');
+    /* the new interface's plates carry their own words (hunt-facts.js riskHtml) */
+    if (!lines.length) continue;
     attr(b, 'aria-label', stanceName(id) + ': ' + words);
-    b.querySelectorAll('small').forEach((e, i) => text(e, parts[i] || ''));
+    lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
+    : uiIron(ctx.doc) ? [live && live.from && live.from !== live.risk ? t('hunts.risk_this', { from: stanceName(live.from), to: stanceName(live.risk) }) : '', later ? t('hunts.risk_plan', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' · ')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
@@ -103,6 +109,13 @@ export function stanceSavedWords(d, risk, out = null) {
   return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
+/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head, and so is "Press again to go."
+    alone, which its press says by its new words: the new page keeps it for a screen reader (hunts-iron.css). */
+export function sayFoot(line, sc) {
+  text(line, sc.msg);
+  attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
+}
+
 /** The ground's own Setup for Go as (the server's pointer), or null. */
 export const goAsOf = (cs, hunt) => groundSetupOf(cs, hunt);
 
@@ -111,7 +124,7 @@ export function planHtml() {
   return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"><span></span><small></small></button>';
 }
 
-/** Its words: "Hunt here next", or, once the plan holds this ground, "Undo next hunt" (pressed: undo), over when ("When you Carry on"). Off until the server's
+/** Its words: "Set as Next Hunt", or, once the plan holds this ground, "✓ Next Hunt" (pressed again: undo); what it does is its tooltip. Off until the server's
     section has come, while a press is out, and while this hero hunts here already (its last hunt is what the Start repeats). */
 export function patchPlan(det, ctx, o) {
   const b = det.querySelector('[data-hs-act="plan-here"]');
@@ -123,9 +136,11 @@ export function patchPlan(det, ctx, o) {
   attr(b, 'data-hunt', o.hunt);
   attr(b, 'aria-pressed', here ? 'true' : 'false');
   cls(b, 'is-on', here);
-  text(b.querySelector('span'), here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
-  /* what the press does, in view: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
-  text(b.querySelector('small'), t(here ? 'hunts.plan_goes' : 'hunts.plan_when'));
+  /* ONE STATE ON THE PRESS (critic audit 2026-12-21 P2-3: "Set as Next Hunt" and "Queued for Next Hunt" stood on it together): the action, or once
+     set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
+  text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
+  text(b.querySelector('small'), '');
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : uiIron(ctx.doc) ? 'hunts.ir_plan_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 
@@ -134,7 +149,7 @@ export function patchPlan(det, ctx, o) {
 export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'stance']);
 
 /** The page's presses for the plan's two lines and the Risk. */
-export function actPlan(ctx, sc, repaint, action, el) {
+export function actPlan(ctx, sc, repaint, action, el, enter) {
   const cs = ctx.character;
   if (action === 'plan-here') {
     const hunt = el.getAttribute('data-hunt');
@@ -143,13 +158,26 @@ export function actPlan(ctx, sc, repaint, action, el) {
     const undo = co.planHunt === hunt;
     if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
-      () => (undo ? t('hunts.plan_undone') : t('hunts.plan_saved', { ground: huntName(hunt) })), cs);
+      () => (undo ? t('hunts.plan_undone') : t(uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
   if (action === 'stance') {
-    const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
-    if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => stanceSavedWords(dangerOf(cs), risk, partyOutOf(ctx.account, cs)), cs);
+    const risk = el.getAttribute('data-risk'), d = dangerOf(cs), iron = uiIron(ctx.doc);
+    if (!d || !STANCE_IDS.includes(risk)) return true;
+    /* A PRESS WHILE A RISK IS BEING SAVED IS KEPT (review 2026-12-23 H71: Bold, then Start Hunt within a third of a second, and the Start was lost without a
+       word): the last Risk pressed is saved after it, and the page's Enter, `sc.saving.enter` its ground, goes once they are. A save refused sends neither. */
+    if (iron && sc.saving) { sc.saving.risk = risk; return true; }
+    if (sc.pending || d.risk === risk) return true;
+    const busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs), held = { risk, enter: null };
+    /* the new page's plates say which Risk is on, so its answer is only when it starts, on the head's own line (sayFoot): no plate moves under the pointer */
+    const said = (to) => (!iron ? stanceSavedWords(dangerOf(cs), to, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
+    const save = (to) => {
+      if (iron) sc.risked = busy;
+      return runIntent(sc, repaint, () => setRisk(ctx.account, cs, to), busy, () => { const words = said(to); if (iron) sc.risked = words; return words; }, cs)
+        .then((r) => (r.ok && held.risk !== to ? save(held.risk) : r));
+    };
+    if (iron) sc.saving = held;
+    save(risk).then((r) => { if (!iron) return; sc.saving = null; repaint(); if (r.ok && held.enter) enter(held.enter); });
     return true;
   }
   if (action === 'go-as') {

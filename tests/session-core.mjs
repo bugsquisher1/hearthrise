@@ -82,7 +82,9 @@
 //   BOOT-ONE a reload joins its heroes' topics FIRST, then ONE hr_boot: each opens on its answer, its join asks nothing, the answer is
 //          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
 //   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
+//   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
+//   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
 //   VIEW-3 only the viewed character streams live (CLAUDE.md §6): in a four-hero party hunt the viewed one asks
@@ -195,6 +197,7 @@ async function load(base) {
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
     PI: await import(u('src/session/party-intents.js')),
+    PH: await import(u('src/session/party-home.js')),
     OV: await import(u('src/session/offer-view.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
@@ -288,6 +291,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
+  /* 1510-1512 (unopened Rares): Open and Auto Open share one ask() in rare-open.js, on the one rule */
+  'src/session/rare-open.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
   'src/session/home-intents.js': { rule: 1 },
   'src/session/training-intents.js': { rule: 5 },
@@ -297,16 +302,17 @@ const ASKVIA_SITES = Object.freeze({
   /* 1263-crowns-book.sql: keeping a store look for Crowns, one askVia on the one rule */
   'src/session/crown-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
-  'src/session/mount-intents.js': { rule: 1 },
+  'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 12 },
+  'src/session/party-intents.js': { rule: 13 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
+  'src/session/storage-chests.js': { rule: 1 },
   /* lane/hunt-equip (1175-hunt-equip.sql): an upgrade put on in a hunt, one askVia on the one rule */
   'src/session/hunt-equip-intents.js': { rule: 1 },
   /* lane/imbue-live (1136-imbue-live.sql lights hr_imbue_apply): an imbuement onto a slot at the shown fee, one askVia on the one rule */
@@ -324,8 +330,11 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule; and a workstation tier's buy (1502) */
-  'src/session/trade-intents.js': { rule: 3 },
+  /* a town job's start, its end (1073-k1-job-slice.sql), an order by amount (1645-work-amounts.sql), a bench tier
+     (1502-work-benches.sql) and a tool's fitting (1693-tool-fittings.sql), one askVia each on the one rule */
+  'src/session/trade-intents.js': { rule: 5 },
+  /* 1687-job-then-train.sql: the skill trained after a job, one askVia on the one rule */
+  'src/session/job-then-intents.js': { rule: 1 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
@@ -345,6 +354,8 @@ const ASKVIA_SITES = Object.freeze({
      the one hero intent among them, founding a clan, re-reads the founding hero after every answer (clan-intents.js found). */
   'src/session/clan-intents.js': { account: 1 },
   'src/social/friend-link.js': { account: 1 },
+  /* 1650-friend-marks.sql: a friend's heroes (a read) and the star or note on a friend, both the account's */
+  'src/social/friend-more.js': { account: 1, read: 1 },
   /* 1326-player-reports.sql: a report is the account's ask (no hero changes) */
   'src/social/player-report.js': { account: 1 },
 });
@@ -382,6 +393,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
+  ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
   ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
   ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],
@@ -415,11 +427,13 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/outfit-intents.js', 'useOutfitBundle', 'hr_outfit_bundle_use', ['sweeps_coat_bundle']],
   ['src/session/weapon-glow-intents.js', 'buyWeaponGlow', 'hr_weapon_glow_buy', ['ember', 1000]],
   ['src/session/weapon-glow-intents.js', 'pickWeaponGlow', 'hr_weapon_glow_pick', ['ember']],
+  ['src/session/mount-intents.js', 'buyMount', 'hr_mount_buy', ['bellstone_ram', 4000]],
   ['src/session/mount-intents.js', 'pickMount', 'hr_mount_pick', ['bellstone_ram']],
   ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 1000]],
   ['src/session/preset-intents.js', 'renameSetup', 'hr_hunt_preset_rename', [0, 'Mill run']],
   ['src/session/title-intents.js', 'buyTitle', 'hr_title_buy', ['ratcatcher', 1500]],
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
+  ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
@@ -441,8 +455,10 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
-  /* a workstation's next tier at the price the server named (1502-work-benches.sql) */
+  ['src/session/trade-intents.js', 'startTradeOrder', 'hr_trade_order_start', ['meal_b0', 100, 0]],
   ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
+  ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
   ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],
@@ -450,6 +466,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'warnPartyGround', 'hr_hunt_party_warn', ['millrace_sewer']],
   ['src/session/party-intents.js', 'disbandParty', 'hr_hunt_party_disband', []],
   ['src/session/party-intents.js', 'inviteOwn', 'hr_hunt_party_invite_own', [1]],
+  ['src/session/party-intents.js', 'cancelInvite', 'hr_hunt_party_invite_cancel', ['11111111-0000-4000-8000-00000000000a']],
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
@@ -467,7 +484,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2258,6 +2275,38 @@ async function rules(M) {
     await PI.startPartyHunt(acc, cs, 'millrace_sewer');
     return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
+  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
+     still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
+     says it is home, then starts the party; a hero on a real hunt is not sent home by it. The server is asked first: with another seat that
+     cannot go (a full bag, played 2026-12-23) the training, paid by the hour, goes on and that seat alone is named. */
+  await t('START-YARD', async () => {
+    const PID = '22222222-3333-4444-5555-777777777777';
+    const party = (self) => ({ id: PID, self_seat: self, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Bram' }] });
+    let yard = { session_id: 'sy', hunt_id: 'training_yard_melee', ended: false }, full = true;
+    const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, party: party(0) }), 1: env(3, { name: 'Bram', party: party(1), hunt: yard }) };
+    const calls = [];
+    const srv = fakeServer(bySlot);
+    const rpc0 = srv.rpc;
+    srv.rpc = async (name, args) => {
+      if (name === 'hr_hunt_leave') { calls.push(name + ':' + args.p_slot); yard = Object.assign({}, yard, { ended: true }); bySlot[1] = env(4, { name: 'Bram', party: party(1), hunt: yard }); return { ok: true, status: 200, closed: false, body: Object.assign({ ok: true }, bySlot[1]) }; }
+      if (name === 'hr_hunt_party_start') {
+        calls.push(name);
+        const seats = [...(full ? [{ seat: 0, name: 'Ada', error: 'bag_full' }] : []), ...(yard.ended ? [] : [{ seat: 1, name: 'Bram', error: 'hunt_open', hunt: yard.hunt_id }])];
+        return { ok: true, status: 200, closed: false, body: seats.length ? { ok: false, error: 'not_ready', seats } : { ok: true, entered: 2 } };
+      }
+      return rpc0(name, args);
+    };
+    const acc = mkAccount(srv);
+    await acc.roster();
+    for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    if (PH.partyOutOf(acc, acc.character(0))) return 'a training seat counts as out hunting: ' + JSON.stringify(PH.partyOutOf(acc, acc.character(0)).own.map((o) => o.slot));
+    const no = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (no.ok || calls.join() !== 'hr_hunt_party_start' || no.seats.map((s) => s.name + ' ' + s.error).join() !== 'Ada bag_full') return 'a Start that cannot go ends the training: ' + calls.join() + ' ' + JSON.stringify(no);
+    full = false; calls.length = 0;
+    const r = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (!r.ok) return 'the Start answered ' + JSON.stringify(r);
+    return calls.join() === 'hr_hunt_party_start,hr_hunt_leave:1,hr_hunt_party_start' || 'the Start sent ' + calls.join() + ' (want the server asked, the yard left, then the Start)';
+  });
   /* VIEW-3 (perf audit 10-23, Tyler: unviewed sessions off the live view; CLAUDE.md §6 "only the viewed character
      streams live; the others keep playing on the server"). Four heroes of one account in one party hunt, slot 0
      viewed: the viewed session asks at most 5 times a minute, an unviewed one makes at most 1 call a minute and never
@@ -2369,7 +2418,8 @@ async function rules(M) {
     const read = await acc.roster();
     /* each hero's look is the World's own sprite (hero-look.js), for its portrait on the list; a slot with no hero has none */
     if (read.map((x) => (x.look ? typeof x.look.sprite : 'none')).join() !== 'string,string,none') return 'the roster looks were ' + JSON.stringify(read.map((x) => x.look));
-    const r = read.map(({ look, ...x }) => x);
+    if (!read[0].said || read[0].said.name !== 'Tester' || read[2].said) return 'the roster row carries ' + JSON.stringify(read.map((x) => x.said));   // the answer hero select reads (roster-visit.js)
+    const r = read.map(({ look, said, ...x }) => x);
     if (JSON.stringify(r) !== JSON.stringify([{ slot: 0, exists: true, unnamed: false, name: 'Tester', level: 9, gold: 1, goldV: 4, doing: 'Hunting in Mill Cellar' },
       { slot: 2, exists: true, unnamed: false, name: null, level: null, gold: 1, goldV: null, doing: null },
       { slot: 3, exists: false, unnamed: true, name: null, level: null, gold: null, goldV: null, doing: null }])) return 'roster was ' + JSON.stringify(r);
@@ -3573,8 +3623,10 @@ async function rules(M) {
    town ticker's burn check the server's Cooking level (retired with the bench, 09 4.17), where they took this build's curves. A new row needs its why here. */
 const CURVE_USE = Object.freeze({
   /* How many yard hours a purse pays (lane/dummy-faster, Tyler 2026-12-20): each hour's fee follows the trained skill's level AT that hour, so
-     the forecast walks the curve from the server's XP. It names no level, gates nothing and is never sent: the server charges each hour. */
-  'src/session/training-sections.js': ['skillLevelFromXp'],
+     the forecast walks the curve from the server's XP. It names no level, gates nothing and is never sent: the server charges each hour.
+     skillXpForLevel (2026-12-22): the hunt bar's time left on a session with a target level, the same forecast to that level's XP; the
+     server ends the session (1648-training-limits.sql), and tests/training-forecast.mjs TF-3 holds the two together. */
+  'src/session/training-sections.js': ['skillLevelFromXp', 'skillXpForLevel'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],
@@ -3595,6 +3647,9 @@ async function viewRules(base) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
+  ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
+  ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
+  ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],
   ['All characters holds the last read\'s stamina (QA pass 10)', 'src/session/party-sections.js', 'staminaMs: s ? s.shownMs : null,', 'staminaMs: s ? s.msLeft : null,'],
   ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'const rests = s.hunting === false && ', 'const rests = '],
@@ -3626,8 +3681,8 @@ const MUTANTS = [
   ['a dropped network is read as a refusal (lane/a-quote-changed)', 'src/session/refusal.js',
     "  return (ans.ok === true || ans.status === 409) && ans.body.error !== 'rate_limited';", "  return ans.body.error !== 'rate_limited';"],
   ['a refused training start keeps the stale fee (lane/a-quote-changed)', 'src/session/training-intents.js',
-    "await quoted(cs, () => account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem() }))();",
-    "await account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem() });"],
+    "await quoted(cs, () => account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem(), ...(o.stop && { p_stop: o.stop }) }))();",
+    "await account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem(), ...(o.stop && { p_stop: o.stop }) });"],
   ['a refused dummy unlock keeps the stale price (lane/a-quote-changed)', 'src/session/training-intents.js',
     "await quoted(cs, () => account.server.rpc('hr_house_dummy_unlock', { p_slot: cs.slot, p_skill: skill, p_price: priceSeen, p_idem: newIdem() }))();",
     "await account.server.rpc('hr_house_dummy_unlock', { p_slot: cs.slot, p_skill: skill, p_price: priceSeen, p_idem: newIdem() });"],
@@ -3727,6 +3782,9 @@ const MUTANTS = [
     "  if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }\n", ''],
   ['OPEN-ORDER the social side starts before the hero\'s opened is told (its stamp-on-open polls again)', 'src/session/account-session.js',
     "    this._emit('opened', slot);\n    if (this.social) this.social.start();\n", "    if (this.social) this.social.start();\n    this._emit('opened', slot);\n"],
+  ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
+  ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
+  ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
     'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',

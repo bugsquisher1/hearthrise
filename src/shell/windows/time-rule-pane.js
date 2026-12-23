@@ -10,9 +10,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { workBlockOf, timeRuleOf } from '../../session/time-sections.js';
 import { goldOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { setTimeRule } from '../../session/time-intents.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
-import { whole, gold, hoursWords } from '../../render/format.js';
+import { whole, gold, dayLeft, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
@@ -74,7 +75,8 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const quote = pane.querySelector('.hw-wblock-quote');
   const ask = pane.querySelector('[data-hs-act="wblock-ask"]');
-  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs) }) : t('work.block_used', { max: whole(q.perDay) }));
+  const left = dayLeft(serverNowOf(cs));
+  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs), left }) : t('work.block_used', { max: whole(q.perDay), left }));
   else {
     text(quote, t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote', { hours: hoursWords(q.blockMs), price: gold(q.price),
       n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) }));

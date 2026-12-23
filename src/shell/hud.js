@@ -66,6 +66,7 @@ export function validateWidgetRows(rows) {
     if (!isObj(r.phone)) throw new Error(where + ': phone must be an object');
     for (const k of Object.keys(r.phone)) if (!PHONE_KEYS.has(k)) throw new Error(where + ': phone.' + k + ' is not overridable');
     if (r.phone.anchor !== undefined && !ANCHOR_RE.test(r.phone.anchor)) throw new Error(where + ': bad phone anchor');
+    if (r.iron !== undefined && !(isObj(r.iron) && ANCHOR_RE.test(r.iron.anchor || '') && Number.isFinite(r.iron.dx) && Number.isFinite(r.iron.dy) && Object.keys(r.iron).length === 3)) throw new Error(where + ': iron is { anchor, dx, dy }');
     if (!isFoldRule(r.folded)) throw new Error(where + ': folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (!isFoldRule(r.phone.folded)) throw new Error(where + ': phone.folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (r.below !== undefined && (!Array.isArray(r.below) || !r.below.every((x) => typeof x === 'string' && x !== r.id))) throw new Error(where + ': below must list other widget ids');
@@ -102,11 +103,12 @@ export function stackBelow(r, above, gap) {
   return top;
 }
 
-/** The row's own layout for a size class: the desktop fields, then the phone block. */
-export function defaultsFor(row, sizeClass) {
+/** The row's own layout for a size class: the desktop fields, then the phone block, or on a desktop with ?ui=iron on the row's `iron` place. */
+export function defaultsFor(row, sizeClass, iron = false) {
   const d = { anchor: row.anchor, dx: row.dx, dy: row.dy, opacity: row.opacity, visible: row.visible, folded: row.folded || false };
   /* the phone's fold is its own (its stack is computed, HS-22): a desktop rule never reaches it */
   if (sizeClass === 'phone') Object.assign(d, { folded: false }, row.phone);
+  else if (iron && row.iron) Object.assign(d, row.iron);
   return d;
 }
 
@@ -441,6 +443,7 @@ export function residueStore(character) {
  * @param {object} o
  * @param {readonly object[]} o.widgets    the rows (src/data/hud-widgets.js)
  * @param {() => string} o.sizeClass       'desktop' | 'phone'
+ * @param {() => boolean} [o.iron]         true with ?ui=iron on: a row's `iron` place is its default
  * @param {{read():object|null, write(v:object):void}} o.store
  * @param {(id: string) => boolean} [o.inHunt]  true while hunt widget `id` belongs on screen (a hunt is running;
  *                                         src/shell/shell.js huntUp keeps the hunt bar until its summary is closed)
@@ -449,7 +452,7 @@ export function residueStore(character) {
  */
 export function createHud(o) {
   const rows = validateWidgetRows(o.widgets);
-  const sizeClass = o.sizeClass;
+  const sizeClass = o.sizeClass, iron = o.iron || (() => false);
   const store = o.store;
   const inHunt = o.inHunt || (() => false);
   const alone = o.alone || (() => false);
@@ -463,7 +466,7 @@ export function createHud(o) {
     const all = store.read();
     const saved = isObj(all) && isObj(all[cls]) ? all[cls] : {};
     layout = new Map();
-    for (const row of rows.values()) layout.set(row.id, mergeEntry(row, defaultsFor(row, cls), saved[row.id]));
+    for (const row of rows.values()) layout.set(row.id, mergeEntry(row, defaultsFor(row, cls, iron()), saved[row.id]));
   }
 
   function save(now = false) {
@@ -474,7 +477,7 @@ export function createHud(o) {
     for (const row of rows.values()) {
       /* a moved widget's place is kept whole: its offsets mean nothing without its corner (a later default never mixes in) */
       const L = layout.get(row.id);
-      const d = Object.assign(isMoved(row.id) ? { anchor: L.anchor, dx: L.dx, dy: L.dy } : {}, diffEntry(L, defaultsFor(row, cls)));
+      const d = Object.assign(isMoved(row.id) ? { anchor: L.anchor, dx: L.dx, dy: L.dy } : {}, diffEntry(L, defaultsFor(row, cls, iron())));
       if (Object.keys(d).length) mine[row.id] = d;
     }
     if (Object.keys(mine).length) next[cls] = mine;
@@ -495,7 +498,7 @@ export function createHud(o) {
   function isMoved(id) {
     const row = rows.get(id);
     if (!row) return false;
-    const L = layout.get(id), d = defaultsFor(row, cls);
+    const L = layout.get(id), d = defaultsFor(row, cls, iron());
     return L.anchor !== d.anchor || L.dx !== d.dx || L.dy !== d.dy;
   }
 
@@ -514,7 +517,7 @@ export function createHud(o) {
   function putBack(id) {
     const row = rows.get(id);
     if (!row) return false;
-    const d = defaultsFor(row, cls);
+    const d = defaultsFor(row, cls, iron());
     return setPlace(id, { anchor: d.anchor, dx: d.dx, dy: d.dy });
   }
 

@@ -1,18 +1,24 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/boss.js — THE WORLD BOSS PANEL'S WORDS (src/shell/windows/world-boss-pane.js), read by t('boss.<key>').
+// src/data/text/boss.js — THE WORLD BOSS PANEL'S WORDS (src/shell/windows/world-boss-pane.js) and the Hunt summary's Event Points, read by t('boss.<key>').
 // {mark} is WORLD_BOSS_MARKS' own size and days (src/data/world-boss.js); every other number is the server's.
 // ════════════════════════════════════════════════════════════════════════
 export const WORLD_BOSS_TEXT = Object.freeze({
   heading: 'World Boss',
   rehearsal: 'Test Event',
-  location: 'Location',
   level: 'Required Level',
-  ends: 'Ends',
-  starts: 'Next Event',
+  ends: 'Ends In',
+  starts: 'Starts In',
   health: 'Boss Health',
   defeated: 'Defeated',
   points: 'Event Points',
+  points_tip: 'Earned each time Mossback falls. A stronger Mossback pays more.',
+  points_end: 'Scoring Ends In',
+  loot: 'Gold and Loot',
+  loot_none: 'None',
+  supplies: 'Supplies',
+  supplies_full: 'Full price',
   rewards: 'Rewards',
+  expire: 'Rewards Expire In',
   no_rewards: 'None in test events',
   at_points: '{n} Points',
   buff_line: Object.freeze({ one: '+{pct}% Damage, 1 day', other: '+{pct}% Damage, {count} days' }),
@@ -22,7 +28,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   claimed: 'Claimed',
   ready: 'Ready',
   active_buff: 'Mossback\'s Mark',
-  active_until: '+{pct}% Damage until {at}',
+  active_until: '+{pct}% Damage for {left}',
   enter: 'Enter',
   claim: 'Claim Rewards',
   entering: 'Entering',
@@ -31,5 +37,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   got_buff: 'Mossback\'s Mark active',
   off_hunting: 'Hunt in progress',
   off_member: 'Party leader only',
-  off_level: 'Level too low',
+  off_training: Object.freeze({ one: '{list} is training. Stop the training first.', other: '{list} are training. Stop their training first.' }),
+  over: 'Event ended',
+  off_level: '{who} is below Level {level}',
 });

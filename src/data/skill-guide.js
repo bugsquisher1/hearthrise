@@ -30,7 +30,7 @@ export const SKILL_GUIDE = Object.freeze({
   smithing: row('uiAnvil', 'Bars, arrowheads, whetstones and tempering salts', 'Smelt, Forge, Grind and Mix jobs in the Work window.'),
   woodcrafting: row('uiHammer', 'Planks, arrows and bolts', 'Saw and Fletch jobs in the Work window.'),
   runecutting: row('uiGem', 'Runes for spells, better than the store’s', 'Cut jobs in the Work window.'),
-  artificing: row('uiRing', 'Imbuements for your gear', 'Imbuement jobs in the Work window.'),
+  artificing: row('uiRing', 'Imbuements for gear', 'Imbuement jobs in the Work window.'),
 });
 
 /* WHAT A TRADE IS, in a sentence where a player first meets it (Tyler 2026-12-19, at "Needs Woodcrafting 11": "what is wood crafting?"): the
@@ -42,7 +42,7 @@ export const TRADE_ABOUT = Object.freeze({
   farming: 'Farming grows the crops for Cooking and drinks. Train it with Pull jobs, where you pull up crops, and on your Farm plots',
   cooking: 'Cooking makes the food that heals you on a hunt and the drinks that restore mana. Train it with Cook, Press and Brew jobs',
   smithing: 'Smithing turns ore into bars, then arrowheads, whetstones and tempering salts. Train it with Smelt, Forge, Grind and Mix jobs',
-  woodcrafting: 'Woodcrafting turns logs into planks, arrows and bolts. Train it with Saw and Fletch jobs',
+  woodcrafting: 'Woodcrafting makes planks, arrows, bolts and brushes. Train it with Saw, Fletch and Bind jobs',
   runecutting: 'Runecutting makes the runes your spells use up. Train it with Cut jobs',
   artificing: 'Artificing makes imbuements, which add a bonus to the gear you wear. Train it with Make jobs, which craft imbuements',
 });

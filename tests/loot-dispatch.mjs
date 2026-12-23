@@ -384,6 +384,8 @@ const ARMS = {
       await db.exec(mig('1531-own-party-stamina.sql'));
       /* 1587-friends-stay-grouped.sql moved the seat clock inside 1531's view, so it is laid after it */
       await db.exec(mig('1587-friends-stay-grouped.sql'));
+      /* 1706-party-invite-cancel.sql added the invitations inside 1587's view, so it is laid after it */
+      await db.exec(mig('1706-party-invite-cancel.sql'));
       /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
          (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
       /* 1575-stamina-to-work.sql patched hr_hunt_resume and three after-hunt bodies after 1186, whose §0 accepts only its own images: 1575's one
@@ -391,12 +393,6 @@ const ARMS = {
       const work = mig('1575-stamina-to-work.sql');
       const loop = /do \$mig\$[\s\S]*?end \$mig\$;/g, patch = (work.match(loop) || []).find((d) => d.includes('t(n, fn, was, now_) order by n loop'));
       if (!patch) return ['HARNESS: 1575-stamina-to-work.sql no longer patches by one list'];
-      /* 1795-party-stamina-to-work.sql wrote hr_hunt_resume whole on 1575's image, so 1575's loop finds none of its own text there: 1575's image goes
-         back first (1186's body and 1575's patch, whose other bodies are already patched and skipped), and 1795 is laid again after 1681 */
-      const resume = bodyIn('1186-keep-going.sql', 'public.hr_hunt_resume(');
-      if (!resume) return ['HARNESS: 1186-keep-going.sql no longer restates hr_hunt_resume'];
-      await db.exec(resume);
-      await db.exec(patch);
       await db.exec(patch.replace('t(n, fn, was, now_) order by n loop', 't(n, fn, now_, was) order by n desc loop').replace(/^\s*continue when strpos.*$/m, ''));
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       /* 1638-early-levels-keep-going-catalogue.generated.sql moved the early grounds' Levels (the Sewer first), and 1186's and 1239's self-checks
@@ -407,10 +403,9 @@ const ARMS = {
         update public.hr_road_grounds set band_lo = 10 where hunt_id = 'wickstead'`);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
-      /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645 */
-      await db.exec(mig('1645-work-amounts.sql'));
-      await db.exec(mig('1681-work-switch-marker.sql'));
-      await db.exec(mig('1795-party-stamina-to-work.sql'));
+      /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
+         1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all */
+      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1689-work-row-each.sql', '1693-tool-fittings.sql']) await db.exec(mig(f));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */
@@ -444,6 +439,8 @@ const ARMS = {
       await db.exec(wants);
       await db.exec(mig('1550-market-trait-filter.sql'));
       await db.exec(mig('1618-hunt-look-ahead.sql'));
+      /* 1705-wanted-top-quantity.sql edits the item page and the Wanted read after 1618 */
+      await db.exec(mig('1705-wanted-top-quantity.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }

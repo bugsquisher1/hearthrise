@@ -46,7 +46,7 @@ export class AskAgain {
     ("Hunting in Mill Cellar", "In town, fishing at the Shrimp Spot": party-sections.js assignmentOf, the
     words the character strip uses), or nulls. Pure. */
 export function heroOf(body) {
-  if (!body || body.ok !== true) return { name: null, level: null, gold: null, goldV: null, doing: null, look: null, recruits: undefined };
+  if (!body || body.ok !== true) return { name: null, level: null, gold: null, goldV: null, doing: null, look: null, recruits: undefined, said: null };
   const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 40) : null;
   const st = body.state && typeof body.state === 'object' ? body.state : {};
   const read = { read: (k) => body[k] };
@@ -58,6 +58,7 @@ export function heroOf(body) {
     doing: doingOf(body),
     /* What the hero wears, the World's own sprite and colors (hero-look.js), for its portrait on the list (UI audit 2026-11-18). */
     look: { sprite: heroSprite(read), base: (outfitOf(read) || {}).base || null },
+    said: body,   // the answer itself, for what only the new hero select reads of it (roster-visit.js)
     /* The recruit press the server offers the account (recruit-sections.js recruitsOf: the same on every hero), null when it said none,
        undefined when the answer carried no word on it: the characters screen points at the press or opens the empty slots (slot-offer.js). */
     recruits: 'recruits' in body ? recruitsOf(read) : undefined };

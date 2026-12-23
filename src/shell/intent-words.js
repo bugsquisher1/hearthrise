@@ -15,12 +15,13 @@ import { ITEMS } from '../data/items.js';
 import { REFUSAL_WORDS, REFUSAL_FAMILIES, REFUSAL_FALLBACK, REFUSAL_VERB_WORDS } from '../data/refusal-words.js';
 import { skillsOf, nameOf, goldOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 import { needOf, needWords } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
-import { listWords, whole, gold } from '../render/format.js';
+import { listWords, whole, gold, dayLeft } from '../render/format.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
-import { setupFullWords } from './setup-words.js';
+import { setupFullWords, setupGearWords } from './setup-words.js';
 import { TITLES } from '../data/titles.js';
 import { sinkRefusal } from './sink-words.js';
 import { t } from '../render/player-text.js';
@@ -52,7 +53,7 @@ export function paysFirst(sc, cs, what, price) {
   return asksFirst(sc, { key: what + price, words: t('controls.pay_ask', { price: gold(price), left: whole(Math.max(0, (purse || 0) - price)) }) });
 }
 /** ...and its button's word: "Need 100,000 gp" when the server's purse can't pay it (`cs` given; the button is then off: purseShort),
-    Sure? while the question stands, else `words`. */
+    Confirm while the question stands, else `words`. */
 export const payWord = (sc, what, price, words, cs) => (cs && purseShort(cs, price) ? needGoldWords(price) : askStands(sc, what + price) ? t('controls.sure') : words);
 /** Is the purse the server last stated under `price`? False while either is unknown (the server judges the press). */
 export function purseShort(cs, price) {
@@ -66,11 +67,12 @@ export const needGoldWords = (price) => t('controls.need_gold', { price: gold(pr
     "(Mirela: Pick an armor weight first) Pick an armor weight first"). Pure. */
 export const withNote = (words, note) => (note && !String(words).includes(note) ? words + ' ' + note : words);
 
-/** The plain-words reason for a refusal code: the verb's own line for it, the code's own line, its family's, else the fallback. */
-export function refusalWords(code, verb) {
+/** The plain-words reason for a refusal code: the verb's own line for it, the code's own line, its family's, else the fallback. A daily limit's
+    line says how long until it resets ({reset}), on the server's clock `nowMs` where the caller has one. */
+export function refusalWords(code, verb, nowMs) {
   const byVerb = typeof verb === 'string' && own(REFUSAL_VERB_WORDS, verb) ? REFUSAL_VERB_WORDS[verb] : null;
-  if (byVerb && typeof code === 'string' && own(byVerb, code)) return byVerb[code];
-  if (typeof code === 'string' && own(REFUSAL_WORDS, code)) return REFUSAL_WORDS[code];
+  const line = byVerb && typeof code === 'string' && own(byVerb, code) ? byVerb[code] : typeof code === 'string' && own(REFUSAL_WORDS, code) ? REFUSAL_WORDS[code] : '';
+  if (line) return line.replace('{reset}', () => dayLeft(nowMs));
   return (typeof code === 'string' && familyWords(code)) || say(REFUSAL_FALLBACK);
 }
 
@@ -154,7 +156,7 @@ export function refusalText(r, cs) {
   const market = marketRefusal(r, cs);
   if (market) return market;
   /* What gold buys in town: the designer's sentences around the server's own numbers (sink-words.js). */
-  const sink = sinkRefusal(r, cs ? nameOf(cs) : null);
+  const sink = sinkRefusal(r, cs ? nameOf(cs) : null, serverNowOf(cs));
   if (sink) return sink;
   /* Combat training: the server's fee, price and the dummy's hero in its labels (training-words.js). */
   const training = trainingRefusal(r);
@@ -168,6 +170,9 @@ export function refusalText(r, cs) {
   /* A job: what stopped its press, or the press it stopped (job-words.js). */
   const job = jobRefusal(r, cs);
   if (job) return job;
+  /* A saved setup's gear: the piece the server named, and where it is (setup-words.js). */
+  const gear = setupGearWords(r, cs);
+  if (gear) return gear;
   /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
   if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
   if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');
@@ -187,13 +192,13 @@ export function refusalText(r, cs) {
   if (r && r.error === 'hearth_busy' && Number.isInteger(r.waitS)) {
     return t('shell.great_hearth_busy_try_again_in_min', { x: Math.max(1, Math.ceil(r.waitS / 60)) });
   }
-  /* A new setup past this hero's limit (hr_setup_locked sends the count; nothing is for sale): "This hero's 5 setup slots are full. Delete one to save a new setup." */
+  /* A new setup past this hero's limit (hr_setup_locked sends the count; nothing is for sale): "Setup Limit Reached (5 / 5)" */
   if (r && r.error === 'setup_locked' && r.figures && Number.isInteger(r.figures.slots)) {
     return setupFullWords(r.figures.slots);
   }
   /* A hero's colors past the row's cap (hr_hero_colors_set sends the number). */
   if (r && r.error === 'colors_limit' && r.figures && Number.isInteger(r.figures.per_day)) {
-    return t('shell.daily_limit_color_changes_resets_at', { perday: r.figures.per_day });
+    return t('shell.daily_limit_color_changes_resets_at', { perday: r.figures.per_day, left: dayLeft(serverNowOf(cs)) });
   }
   /* A title short of its kills (hr_title_buy counts them): "Wolfer takes 5,000 wolves. Marlow has 3,214. Gold can't skip kills." */
   const title = r && typeof r.title === 'string' && own(TITLES, r.title) ? TITLES[r.title] : null;
@@ -207,7 +212,7 @@ export function refusalText(r, cs) {
     return t('shell.takes_has', { x: r.error === 'hallmark_level' ? t('shell.a_hallmark') : t('shell.a_reforge'), bench, need: r.figures.need, cs: (cs && nameOf(cs)) || t('shell.this_hero'), have: r.figures.have });
   }
   if (r && (r.error === 'hallmark_limit' || r.error === 'reforge_limit') && r.figures && Number.isInteger(r.figures.limit)) {
-    return t('shell.daily_limit_resets_at_midnight_utc', { limit: r.figures.limit, x: ' ' + t(r.error === 'hallmark_limit' ? 'shell.hallmarks' : 'shell.reforges') });
+    return t('shell.daily_limit_resets_at_midnight_utc', { limit: r.figures.limit, x: ' ' + t(r.error === 'hallmark_limit' ? 'shell.hallmarks' : 'shell.reforges'), left: dayLeft(serverNowOf(cs)) });
   }
   /* A town action above the server's skill level, its refusal naming the skill and both levels. */
   if (r && r.error === 'level_too_low' && r.skill && Number.isInteger(r.skill.need)) return skillShortWords(r.skill.id, r.skill.need, r.skill.have, r.skill.doing);
@@ -224,7 +229,7 @@ export function refusalText(r, cs) {
   if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return t('shell.not_enough_left', { n: manyName(ITEMS[r.item].n) });
   /* The locked stack that stopped a bulk deposit (hr_bank_move_many names it): "Wolf Pelt is locked. Unlock it first." */
   if (r && r.error === 'item_locked' && r.item && own(ITEMS, r.item)) return t('item.locked_unlock_first', { item: ITEMS[r.item].n });
-  return refusalWords(r && r.error, r && r.verb);
+  return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));
 }
 
 /* The play cap's one code (per account, never per connection: 1183-play-cap-account.sql). */

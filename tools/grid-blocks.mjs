@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -28,7 +29,7 @@ const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 async function sprites() {
   const { ATLAS_SETS } = await imp('src/data/world/atlas-sets.js');
   const out = {};
-  for (const set of ATLAS_SETS) Object.assign(out, JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+  for (const set of ATLAS_SETS) Object.assign(out, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
   return out;
 }
 
@@ -51,11 +52,15 @@ export function blocksText(runs) {
 }
 
 const FIELD = /\n {2}blocks: Object\.freeze\(\[\n[\s\S]*?\n {2}\]\),\n/;
+/* the same field in a pack's grid, which tools/pack/files.mjs writes on one line */
+const PACK_FIELD = /"blocks": \[(?: \[ \d+, \d+, \d+ \],?)* \]/;
+const packBlocks = (runs) => '"blocks": [' + runs.map((r) => ' [ ' + r.join(', ') + ' ]').join(',') + ' ]';
 
 /** A grid's text with `runs` as its blocks (none: the field removed). Throws on a blocks field it did not write. */
 export function withBlocks(text, runs) {
   const field = runs.length ? blocksText(runs) : '';
   if (FIELD.test(text)) return text.replace(FIELD, '\n' + field);
+  if (runs.length && PACK_FIELD.test(text)) return text.replace(PACK_FIELD, packBlocks(runs));
   if (/\bblocks\b/.test(text)) throw new Error('a blocks field this tool did not write');
   if (!field) return text;
   const end = text.lastIndexOf('});');

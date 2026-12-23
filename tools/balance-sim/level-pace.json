@@ -1,7 +1,7 @@
 {
  "schema": "hearthrise.level-pace/1",
- "generated": "2026-12-23T11:22:15.764Z",
- "commit": "877b0e8163",
+ "generated": "2026-12-23T12:39:08.322Z",
+ "commit": "f132e66d03",
  "version": "0.3.38",
  "curve": {
   "first": 210,
@@ -92,8 +92,8 @@
  "ceiling": 168,
  "reference": "median of 8 companies of four (each way's first hero, its three recruits from Level 5), read on the first hero, Level 1 to 168, where the Hunts window recommends, as built (tools/balance-sim plan pace)",
  "styles": [
-  "tank",
   "hammer",
+  "tank",
   "axes",
   "sword",
   "bow",
@@ -237,38 +237,38 @@
   "133": 360139,
   "134": 315355,
   "135": 287520,
-  "136": 826758,
-  "137": 843245,
-  "138": 849225,
-  "139": 837103,
-  "140": 840935,
-  "141": 842883,
-  "142": 836442,
-  "143": 841378,
-  "144": 834704,
-  "145": 825048,
-  "146": 819414,
-  "147": 807373,
-  "148": 811193,
-  "149": 810252,
-  "150": 842758,
-  "151": 738514,
-  "152": 653030,
-  "153": 570536,
-  "154": 500764,
-  "155": 437383,
-  "156": 384254,
-  "157": 880048,
-  "158": 894699,
-  "159": 898870,
-  "160": 902903,
-  "161": 909484,
-  "162": 918201,
-  "163": 904497,
-  "164": 902775,
-  "165": 894661,
-  "166": 886545,
-  "167": 879990
+  "136": 827948,
+  "137": 842238,
+  "138": 846748,
+  "139": 840046,
+  "140": 842097,
+  "141": 849215,
+  "142": 835309,
+  "143": 833109,
+  "144": 832557,
+  "145": 827949,
+  "146": 827330,
+  "147": 820790,
+  "148": 805301,
+  "149": 808715,
+  "150": 849392,
+  "151": 741403,
+  "152": 652070,
+  "153": 569507,
+  "154": 503408,
+  "155": 439922,
+  "156": 385178,
+  "157": 882266,
+  "158": 897442,
+  "159": 901349,
+  "160": 904155,
+  "161": 911809,
+  "162": 918164,
+  "163": 912029,
+  "164": 904674,
+  "165": 896659,
+  "166": 889420,
+  "167": 882606
  },
  "measuredHours": {
   "2": 0,
@@ -283,76 +283,6 @@
   "100": 486.99
  },
  "careers": {
-  "tank": {
-   "party": [
-    "tank",
-    "healer",
-    "bow",
-    "hammer"
-   ],
-   "density": null,
-   "hours": 1325.78,
-   "reached": [
-    168,
-    168,
-    168,
-    168
-   ],
-   "hoursTo": {
-    "2": 0.01,
-    "5": 0.08,
-    "10": 1.94,
-    "15": 7.39,
-    "20": 16.64,
-    "25": 29.32,
-    "30": 44.72,
-    "40": 80.76,
-    "50": 128.72,
-    "100": 488.44
-   },
-   "deaths": 0,
-   "grounds": [
-    "mill_cellar",
-    "millrace_sewer",
-    "meadowbrook_thicket",
-    "wickstead",
-    "mosslight_glade",
-    "bellstone_cut",
-    "coppercap_warrens",
-    "hasks_ford",
-    "the_icehouse",
-    "the_slake",
-    "muster_barrows",
-    "pyre_field",
-    "krells_hold",
-    "ash_gardens",
-    "the_tanyards",
-    "lime_kilns",
-    "sallow_moss",
-    "charwood",
-    "gallowgate"
-   ],
-   "skillsAt": {
-    "10": {
-     "melee": 9,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 10
-    },
-    "25": {
-     "melee": 19,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 23
-    },
-    "49": {
-     "melee": 37,
-     "ranged": 1,
-     "magic": 1,
-     "defense": 51
-    }
-   }
-  },
   "hammer": {
    "party": [
     "hammer",
@@ -361,7 +291,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1331.75,
+   "hours": 1328.94,
    "reached": [
     168,
     168,
@@ -423,6 +353,76 @@
     }
    }
   },
+  "tank": {
+   "party": [
+    "tank",
+    "healer",
+    "bow",
+    "hammer"
+   ],
+   "density": null,
+   "hours": 1325.97,
+   "reached": [
+    168,
+    168,
+    168,
+    168
+   ],
+   "hoursTo": {
+    "2": 0.01,
+    "5": 0.08,
+    "10": 1.94,
+    "15": 7.39,
+    "20": 16.64,
+    "25": 29.32,
+    "30": 44.72,
+    "40": 80.76,
+    "50": 128.72,
+    "100": 488.44
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "millrace_sewer",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "bellstone_cut",
+    "coppercap_warrens",
+    "hasks_ford",
+    "the_icehouse",
+    "the_slake",
+    "muster_barrows",
+    "pyre_field",
+    "krells_hold",
+    "ash_gardens",
+    "the_tanyards",
+    "lime_kilns",
+    "sallow_moss",
+    "charwood",
+    "gallowgate"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 9,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 10
+    },
+    "25": {
+     "melee": 19,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 23
+    },
+    "49": {
+     "melee": 37,
+     "ranged": 1,
+     "magic": 1,
+     "defense": 51
+    }
+   }
+  },
   "axes": {
    "party": [
     "axes",
@@ -431,7 +431,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1354.04,
+   "hours": 1353.94,
    "reached": [
     168,
     168,
@@ -501,7 +501,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1442.02,
+   "hours": 1441.29,
    "reached": [
     168,
     168,
@@ -571,7 +571,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1311.47,
+   "hours": 1311.95,
    "reached": [
     168,
     168,
@@ -641,7 +641,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1312.57,
+   "hours": 1311.95,
    "reached": [
     168,
     168,
@@ -711,7 +711,7 @@
     "hammer"
    ],
    "density": null,
-   "hours": 1320.76,
+   "hours": 1320.95,
    "reached": [
     168,
     168,
@@ -781,7 +781,7 @@
     "bow"
    ],
    "density": null,
-   "hours": 1204.49,
+   "hours": 1203.99,
    "reached": [
     168,
     168,
@@ -1113,38 +1113,38 @@
   },
   "200": {
    "target": 1680.4,
-   "hours": 1687.1,
-   "err": 0.004,
+   "hours": 1686.1,
+   "err": 0.003,
    "measured": null,
-   "before": 2209
+   "before": 2208
   },
   "300": {
    "target": 3070.5,
-   "hours": 2845.9,
+   "hours": 2845,
    "err": -0.073,
    "measured": null,
-   "before": 6418
+   "before": 6416
   },
   "500": {
    "target": 6210.8,
-   "hours": 6855.8,
+   "hours": 6854.8,
    "err": 0.104,
    "measured": null,
-   "before": 25112
+   "before": 25110
   },
   "750": {
    "target": 10472.3,
-   "hours": 14108.1,
+   "hours": 14107.2,
    "err": 0.347,
    "measured": null,
-   "before": 74822
+   "before": 74820
   },
   "1000": {
    "target": 14925.6,
-   "hours": 22397.9,
+   "hours": 22397,
    "err": 0.501,
    "measured": null,
-   "before": 162823
+   "before": 162822
   }
  },
  "death": [

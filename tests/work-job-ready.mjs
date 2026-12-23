@@ -33,8 +33,8 @@ async function pure(base) {
     const job = (endsAt, due) => ({ name: 'Mine Copper Ore', endsAt, due });
     const t0 = 1_000_000;
     const at = (j, now) => { const l = WJ.jobLineOf(j, now); return [l.words.replace(/ /g, ' '), l.collect, l.why, l.shown]; };
-    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore is done in 45 s. The goods go to Storage.', false, "It's not done yet. 45 s left.", false], 'under a minute left');
-    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore is done in 3 m. The goods go to Storage.', false, "It's not done yet. 3 m left.", false], 'minutes left');
+    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore: 45s Remaining', false, "It's not done yet. 45s left.", false], 'under a minute left');
+    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore: 3m Remaining', false, "It's not done yet. 3m left.", false], 'minutes left');
     is('WJ-READY', at(job(t0 - 5000, false), t0), ['Mine Copper Ore: finishing', false, "It's finishing. Collect in a moment.", true], 'past the end, the server not yet');
     is('WJ-READY', at(job(t0 + 5000, true), t0), ['Mine Copper Ore: done', true, null, true], 'the server says done');
     is('WJ-READY', at(null, t0), ['', false, null, false], 'no job');
@@ -44,7 +44,7 @@ async function pure(base) {
 
 const MUTANTS = [
   ['WJ-READY Collect on the screen clock', 'src/shell/windows/work-jobs.js', '  if (job.due) return {', '  if (job.due || now >= job.endsAt) return {'],
-  ['WJ-READY 0 m again', 'src/shell/windows/work-jobs.js', 'export const leftWords = (ms) => (ms < 60000 ?', 'export const leftWords = (ms) => (false ?'],
+  ['WJ-READY 0m again', 'src/shell/windows/work-jobs.js', 'export const leftWords = (ms) => (ms < 60000 ?', 'export const leftWords = (ms) => (false ?'],
   ['WJ-READY a grey Collect stands hours before the end', 'src/shell/windows/work-jobs.js', "why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };", "why: t('work.job_wait_left', { left: leftWords(left) }), shown: true };"],
   ['WJ-READY an off Collect is silent', 'src/shell/windows/work-jobs.js', "why: t('work.job_wait_server'), shown: true };", "why: null, shown: true };"],
 ];

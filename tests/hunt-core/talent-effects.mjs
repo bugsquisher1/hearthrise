@@ -9,7 +9,7 @@
 //   bleed-strength      Deep Wounds, Bleed Out, Quick Rend: each Bleed stack ticks at its own strength
 //   crit-moments        Open Wounds on the Danger scale: the crit chance adds up to a moment, counted on the cooldowns
 //   status-strength     Quick Slam -25% Chill, Pinning Frost's Armor Break, Slowing Frost's wind-up share, Weakening Sickness's Sapped, Cold Ground's patch
-//   reactions           Cold Iron chills a melee attacker 2 s; Taunting Guard and Shield Priest on a taunt; Guarding Challenge casts out
+//   reactions           Cold Iron chills a melee attacker 2 s; a shell and a heal on a taunt (rows of this test's own: no talent uses either); Guarding Challenge casts out
 //                       of turn on a back-row hit; Echoing Challenge's reset on a taunt lost; Lifeline's free heal and its clock;
 //                       Draining Sickness heals the lowest; a reaction never sets off another
 //   cooldown-reset-cap  a cut never passes its cycle's cap, never before now, and a new cast starts a new cycle
@@ -339,18 +339,17 @@ const cases = {
     M.RX.drainReactions(inst, sc);
     const ch = (m.statuses || []).find((s) => s.s === 'chill' && s.src === 1);
     if (!ch || ch.left !== 2000) return 'Cold Iron: ' + JSON.stringify(m.statuses);
-    /* Taunting Guard + Shield Priest: a Challenge that takes two shells the tank 2% x 2 and heals it 3% */
+    /* a taunt's reactions: a Challenge that takes two shells the tank 2% x 2 and heals it 3% (no talent lays either since 2026-12-23) */
     const t = H(M, 1, 11, 3, 'tank', { hp: 100, maxHp: 1000 }), r = H(M, 2, 16, 5, 'ranger');
     const a1 = E(M, 10, 0, 13, 3, 2), a2 = E(M, 11, 0, 13, 4, 2);
     const i2 = fight(M, [t, r, a1, a2], { leader: 1 });
     i2.heroes = { 1: entry(M, ['challenge']) };
-    const hybrid = { ...road('challenge', 'long_hold'), ...road('greater_mend', 'split_mending'), 'border.shield_restoration.town': 'use_greater_mend',
-      'border.shield_restoration.x': 'taunting_guard', 'border.shield_restoration.vow': true };
-    grant(M, t, hybrid, 'shield');
+    grant(M, t, road('challenge', 'long_hold'), 'shield');
+    t.reacts = [{ kind: 'react', id: 'taunt_shell', on: 'taunt', do: 'shield', pm: 20 }, { kind: 'react', id: 'taunt_heal', on: 'taunt', do: 'heal', pm: 30, to: 'self' }];
     const s2 = sc2(M, 12);
     M.targeting.chooseTargets(i2, s2); M.abilities.castAbilities(i2, s2); M.RX.drainReactions(i2, s2);
-    if (t.shield !== 40) return 'Taunting Guard: a shell of ' + t.shield + ' (want 2% x 1000 x 2 taunted)';
-    if (sum(heals(s2, 1)) !== 30) return 'Shield Priest healed ' + sum(heals(s2, 1));
+    if (t.shield !== 40) return 'the taunt laid a shell of ' + t.shield + ' (want 2% x 1000 x 2 taunted)';
+    if (sum(heals(s2, 1)) !== 30) return 'the taunt healed ' + sum(heals(s2, 1));
     /* Guarding Challenge: a back-row ally hit casts the Challenge out of turn, its lane busy */
     const gk = H(M, 1, 11, 3, 'tank'), back = H(M, 2, 13, 3, 'mage'), bm = E(M, 10, 0, 14, 3, 2);
     const i3 = fight(M, [gk, back, bm], { leader: 1 });
@@ -560,22 +559,21 @@ const cases = {
     if (held.length) return 'rules still held: ' + held.join(', ');
     /* every option and every waystone or vow with effects reaches the engine: a mod, a reaction, healing received or a unit rule */
     for (const n of M.TD.TALENT_NODES) {
-      const lists = n.kind === 'crossing' ? [] : [...(n.options || []).map((o) => [o.id, o.effects]), ...(n.effects ? [[null, n.effects]] : [])];
+      const lists = [...(n.options || []).map((o) => [o.id, o.effects]), ...(n.effects ? [[null, n.effects]] : [])];
       for (const [pick, fx] of lists) {
         if (fx.every((e) => e.kind === 'rule')) return n.id + ':' + pick + ' plays nothing';
-        for (const e of fx) if (!['step', 'mod', 'react', 'heal_in', 'unit', 'borrow', 'rule'].includes(e.kind)) return n.id + ' an unknown effect';
+        for (const e of fx) if (!['step', 'mod', 'react', 'heal_in', 'unit', 'rule'].includes(e.kind)) return n.id + ' an unknown effect';
       }
     }
     return null;
   },
-  /* THE REAL SETTLE, BOTH PATHS (CLAUDE.md §4): a tank with Cold Iron, Taunting Guard and Shield Priest and a healer with Lingering
+  /* THE REAL SETTLE, BOTH PATHS (CLAUDE.md §4): a tank with Cold Iron and a healer with Lingering
      Mending, Lasting Circle and Lifeline in a real four; 10-minute and 100-second windows play one hunt, and the pieces fire */
   'real-settle-both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root);
     const four = ['tank', 'ranger', 'mage', 'healer'];
-    const tank = { ...road('challenge', 'long_hold', 'mended'), ...road('greater_mend', 'split_mending'), 'border.shield_restoration.town': 'use_greater_mend',
-      'border.shield_restoration.x': 'taunting_guard', 'border.shield_restoration.vow': true, 'vow.cold_iron': true };
+    const tank = { ...road('challenge', 'long_hold', 'mended'), 'vow.cold_iron': true };
     const heal = { ...road('greater_mend', 'split_mending', 'lingering_mending'), ...road('circle_of_renewal', 'lasting_circle', 'mana_circle'), 'vow.lifeline': true };
     const go = (windowMs, seen) => P.run('muster_barrows', 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904',
       options: () => ({ risk: 'steady', danger: 570 }), roads: (r, i) => (i === 0 ? tank : i === 3 ? heal : null),
@@ -585,17 +583,18 @@ const cases = {
     const closed = go(600000, seen), viewed = go(100000);
     if (sig(closed) !== sig(viewed)) return 'the same builds settled in 10-minute and 100-second windows played two hunts';
     if (!seen.some((e) => e.type === 'status_on' && e.status === 'mending')) return 'no heal was laid over time in the real settle';
-    if (!seen.some((e) => e.type === 'heal' && e.ability === 'challenge_self_heal')) return 'Shield Priest never healed in the real settle';
-    /* the axes' Open Wounds and stronger Bleeds, the same way: a crit count cut by a window is the count it was */
-    const axes = { ...road('rend', 'deep_cuts', 'deep_wounds'), 'vow.open_wounds': true, 'vow.bleed_out': true };
+    /* the axes' Open Wounds and stronger Bleeds, the same way: a crit count cut by a window is the count it was, and a kill
+       heals (the road's last stone) */
+    const axes = { ...road('rend', 'deep_cuts', 'deep_wounds'), 'rend.w4': true, 'vow.open_wounds': true, 'vow.bleed_out': true };
     const leather = Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((k) => [k, 'snakeskin_' + k]));
     const cut = (windowMs, laid) => P.run('muster_barrows', 60, ['tank', 'melee_dps', 'ranger', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904',
       options: () => ({ risk: 'steady', danger: 570 }), roads: (r, i) => (i === 1 ? axes : null),
       equipment: (r, i, L) => (i === 1 ? { weapon: 'mithril_hatchets', ...leather } : P.kitFor(L, r, true)),
-      onWindow: laid ? (out) => { for (const e of out.events || []) if (e && e.type === 'status_on' && e.status === 'bleed') laid.push(e); } : undefined });
+      onWindow: laid ? (out) => { for (const e of out.events || []) if (e && ((e.type === 'status_on' && e.status === 'bleed') || (e.type === 'heal' && e.ability === 'axe_kill_mend'))) laid.push(e); } : undefined });
     const laid = [];
     if (sig(cut(600000, laid)) !== sig(cut(100000))) return 'Open Wounds in 10-minute and 100-second windows played two hunts';
-    if (!laid.length) return 'Open Wounds laid no Bleed in the real settle (no Rend on this bar)';
+    if (!laid.some((e) => e.type === 'heal')) return 'a kill never healed the axes in the real settle';
+    if (!laid.some((e) => e.type === 'status_on')) return 'Open Wounds laid no Bleed in the real settle (no Rend on this bar)';
     return null;
   },
 };
@@ -648,7 +647,7 @@ const mutants = [
   { name: 'a second hit lands at once', case: 'echo-and-carry', edits: [[STS, '  const every = once ? ms : row.everyMs;', '  const every = once ? 100 : row.everyMs;']] },
   { name: 'an overkill carries uncapped', case: 'echo-and-carry', edits: [[RX, ', Math.floor((int(dead && dead.maxHp) * row.capPm) / 1000));', ', 1e9);']] },
   { name: 'an exact amount goes through the chain', case: 'echo-and-carry', edits: [[DM, '  if (ability && ability.exact === true) return landOn(inst, target, source, Math.max(1, Math.floor(amount)), true);\n', '']] },
-  { name: 'Hold Fast holds nothing', case: 'unit-rules', edits: [[TG, '  return inReachOf(inst, k, row).filter((m) => !lockedOn(unitById(inst, m.target)));', '  return inReachOf(inst, k, row);']] },
+  { name: 'Hold Fast holds nothing', case: 'unit-rules', edits: [[TG, '  return inReachOf(inst, k).filter((m) => !lockedOn(unitById(inst, m.target)));', '  return inReachOf(inst, k);']] },
   { name: 'the guard takes no share', case: 'unit-rules', edits: [[DM, '  const g = exact ? null : guardFor(inst, target, source);', '  const g = null;']] },
   { name: 'the full hold is never written', case: 'unit-rules', edits: [[TR, '  if (ch && ch.holdAll) u.tauntFull = true; else if (u.tauntFull !== undefined) delete u.tauntFull;', '  if (u.tauntFull !== undefined) delete u.tauntFull;']] },
   { name: 'a mapped row stays a held rule', case: 'every-option-playable', edits: [['src/data/talents.js', "[mod('spring_tide', { cleanse: 1 })]", "[rule('cleanse')]"]] },

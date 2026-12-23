@@ -6,6 +6,7 @@ import { objectOf } from './plurals.js';
 
 /* name: where a hero is | where a hero goes | where a thing comes from */
 const PLACES = {
+  'Havora': ['w Havorze', 'do Havory', 'z Havory'],
   'Piwnica Młyna': ['w Piwnicy Młyna', 'do Piwnicy Młyna', 'z Piwnicy Młyna'],
   'Skraj Cierni': ['na Skraju Cierni', 'na Skraj Cierni', 'ze Skraju Cierni'],
   'Nora Goblinów': ['w Norze Goblinów', 'do Nory Goblinów', 'z Nory Goblinów'],
@@ -21,6 +22,8 @@ const PLACES = {
   'Zwęglony Las': ['w Zwęglonym Lesie', 'do Zwęglonego Lasu', 'ze Zwęglonego Lasu'],
   'Kobaltowe Sztolnie': ['w Kobaltowych Sztolniach', 'do Kobaltowych Sztolni', 'z Kobaltowych Sztolni'],
   'Szubieniczna Brama': ['przy Szubienicznej Bramie', 'do Szubienicznej Bramy', 'spod Szubienicznej Bramy'],
+  'Głogowy Labirynt': ['w Głogowym Labiryncie', 'do Głogowego Labiryntu', 'z Głogowego Labiryntu'],
+  'Huta Zielonego Ognia': ['w Hucie Zielonego Ognia', 'do Huty Zielonego Ognia', 'z Huty Zielonego Ognia'],
   'Bród Haska': ['przy Brodzie Haska', 'do Brodu Haska', 'z Brodu Haska'],
   'Poręba Hobba': ['na Porębie Hobba', 'na Porębę Hobba', 'z Poręby Hobba'],
   'Twierdza Krella': ['w Twierdzy Krella', 'do Twierdzy Krella', 'z Twierdzy Krella'],
@@ -54,6 +57,9 @@ const PEOPLE = { 'Król Szczurów': 'Króla Szczurów', 'Wódz Miedziany Łeb': 
 /* a monster whose English reads alike for one and for many ("Fordsunk"), beside its count on Tamsin's board */
 const MANY = { 'Topielec z Brodu': 'Topielce z Brodu' };
 
+/* a rarity said of a seal ("pieczęć", feminine): "{rarity:f} pieczęć" */
+const OF_A_SEAL = { 'Rzadki': 'Rzadka', 'Bardzo Rzadki': 'Bardzo Rzadka', 'Unikatowy': 'Unikatowa' };
+
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Whether `name` has its own row for `kase` (the test asks). */
@@ -64,6 +70,7 @@ export const NAMES = Object.freeze([...Object.keys(PLACES), ...Object.keys(PEOPL
 /** `word` in the form `kase` asks for. Pure. */
 export function bend(word, kase) {
   if (kase === 'many') return own(MANY, word) ? MANY[word] : word;
+  if (kase === 'f') return own(OF_A_SEAL, word) ? OF_A_SEAL[word] : word;
   if (kase === 'acc') return own(PEOPLE, word) ? PEOPLE[word] : objectOf(word);
   if (own(PLACES, word)) return PLACES[word][PLACE_FORMS[kase]];
   return word ? LEADS[kase] + word : word;

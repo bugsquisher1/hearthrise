@@ -18,19 +18,19 @@ export const WORK_TEXT = Object.freeze({
   works_give_left_today: 'Give the {gold} left today',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
-  company_trades: 'All your heroes share these trade Levels.',
-  /* {at} the server's next UTC midnight in the player's own clock (src/render/format.js localWhen) */
-  day_left: 'You have {left} of job time left today.',
+  company_trades: 'Trade Levels are account-wide.',
+  /* {left} on the day's reset: how long until the server's next UTC midnight (src/render/format.js dayLeft) */
+  day_left: 'Job Time Left: {left}',
   day_done: 'No job time left today',
-  day_resets: ' Next reset: {at}.',
+  day_resets: ' Resets in {left}',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
   block_quote: 'You\'ve bought {n} of {max} today. Each one costs more than the last.',
   block_quote_short: 'You need {short} more to buy {hours}.',
-  block_used: 'You bought all {max} for today. More at midnight UTC.',
+  block_used: 'Daily Limit Reached ({max}), Resets in {left}',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
-  block_day_ending: 'It\'s too late today to use {hours} more. You can buy again after midnight UTC.',
+  block_day_ending: 'The day ends before {hours} more could be used. Resets in {left}.',
   block_buy: 'Buy +{hours} for {price}',
   block_buy_off: 'Buy job time',
   block_confirm_label: 'Confirm the job time purchase',
@@ -61,8 +61,8 @@ export const WORK_TEXT = Object.freeze({
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
-  job_now: '{name} is done in {left}. The goods go to Storage.',
-  job_now_landed: '{name} is done in {left}. {n} {item} in Storage so far.',
+  job_now: '{name}: {left} Remaining',
+  job_now_landed: '{name}: {left} Remaining. {n} {item} in Storage.',
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',
@@ -73,20 +73,20 @@ export const WORK_TEXT = Object.freeze({
   job_stop: 'Stop',
   /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
   job_collect_tip: 'Ready when the job ends',
-  job_stop_tip: 'End the job early',
+  job_stop_tip: 'Keeps finished items and returns unused ingredients and fees.',
   /* over the Jobs list while this hero could start one (src/shell/job-words.js jobHoldWords) */
   job_holds: '{name} can\'t hunt while this job runs.',
   job_holds_party: 'Your party can\'t hunt while {name} works.',
   /* the three lengths beside the Amount (windows/work-jobs.js spanCount) */
-  job_span_label: 'How long',
+  job_span_label: 'Duration',
   job_span_day: 'All day',
   job_start: 'Start',
   /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
   job_amount: 'Amount',
   /* ...and what it counts, under the box (QA pass 16 A: "143" beside "Makes about 20,878" had no unit): a kit's batches, any other row's times */
   job_amount_batches: 'Amount in batches',
-  job_unit_batches: 'batches',
-  job_unit_times: 'times',
+  job_unit_batches: 'Batches',
+  job_unit_times: 'Times',
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
   job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
@@ -110,7 +110,7 @@ export const WORK_TEXT = Object.freeze({
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'That includes the job time you buy each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Needs {need} of job time (you have {left})',
+  job_time_short: 'Needs {need} of job time ({left} left)',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -124,9 +124,9 @@ export const WORK_TEXT = Object.freeze({
   job_fetched: 'Moved to Storage',
   job_short_item: 'Not enough {item}',
   job_fee: 'Costs {fee}',
-  job_fee_short: 'Costs {fee} (you need {short} more)',
+  job_fee_short: 'Costs {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'A hero does one job at a time. Stop this one first.',
+  jobs_one: 'Stop the current job first.',
   job_day_used: 'No job time left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
@@ -137,7 +137,7 @@ export const WORK_TEXT = Object.freeze({
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage (+{xp} {trade} XP)',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
-  job_last_none: 'Last job: {name} stopped. You got the fee back.',
+  job_last_none: 'Last job: {name} stopped, fee refunded',
   job_last_none_bare: 'Last job: {name} stopped',
   job_last_fine: '{n} Fine',
   job_last_master: '{n} Master',
@@ -161,7 +161,7 @@ export const WORK_TEXT = Object.freeze({
   job_gone: 'Already collected',
   /* the list's own lines over the rows, while its last read was refused or lost (every Start is off until the next one) */
   jobs_fast: 'Too fast, job prices update shortly',
-  jobs_lost: 'I couldn\'t load job prices. I\'m trying again…',
+  jobs_lost: 'Couldn\'t load job prices. Retrying…',
   /* A HERO AT A JOB DOES NOTHING ELSE, AND A HUNTING HERO STARTS NONE (src/shell/job-words.js): what the press says while it is off, and the
      hero's line in the strip and the roster */
   doing: 'Working: {name}',
@@ -173,7 +173,11 @@ export const WORK_TEXT = Object.freeze({
   /* two or more of them, and the press beside the line that stops every job on it (windows/hunts.js): a Stop loses nothing, the goods made stay and
      the rest comes back with its fee (1073 hr_trade_job_close) */
   block_members: '{list} are at jobs. Stop their jobs first.',
-  block_stop: { one: 'Stop job', other: 'Stop {count} jobs' },
+  block_stop: { one: 'Stop Job', other: 'Stop {count} Jobs' },
+  /* the same job once it is finished: nothing is lost, the press puts its goods in Storage (town review: "Stop the job first" on a finished job) */
+  block_job_done: '{name} is finished. Collect the goods before starting a hunt.',
+  block_member_done: '{who} finished {name}. Collect the goods before starting a hunt.',
+  block_collect: { one: 'Collect Goods', other: 'Collect Goods ({count})' },
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
   block_leader: 'Your party leader {who} is at a job ({name}). Leave the party to go alone.',
   block_hunt: 'Leave the hunt first',
@@ -199,10 +203,13 @@ export const WORK_TEXT = Object.freeze({
   bench_tier_5: 'Hearthforged',
   bench_name: '{tier} {bench}',
   bench_speed: '+{pct}% speed',
+  /* the next tier's recipes the account's hunting grounds allow today, beside the ground that opens more (1800-tools-wear-from.sql) */
+  bench_usable: 'Recipes usable now: {n} of {all}',
   bench_buy: 'Buy for {gold}',
   bench_ask: 'Buy the {name} for {gold}?',
   /* the materials stand in the table above it */
   bench_ask_goods: 'Buy the {name} for {gold} and these materials?',
+  bench_gold: 'Gold',
   bench_goods: 'Materials',
   bench_required: 'Required',
   bench_owned: 'Owned',
@@ -212,17 +219,36 @@ export const WORK_TEXT = Object.freeze({
   bench_bought: '{name} bought',
   job_bench: 'Requires {name}',
   tool_left: '{name}, {time} of work left',
+  /* a new company's tools: no job wears them until a hero is there */
+  tool_new: '{name}, no wear until hero Level {level}',
   tool_replaced: '{name} replaced at start for {gold}',
   tool_replaced_n: '{n} {name} replaced at start for {gold}',
   tool_stored: '{name} taken from Storage at start',
   tool_stored_n: '{n} {name} taken from Storage at start',
   tool_mixed: '{stored} from Storage, {bought} {name} bought at start for {gold}',
+  /* the fitting a trade's tool takes (1693-tool-fittings.sql) */
+  fit_label: 'Tool Fitting',
+  fit_none: 'None',
+  fit_option: '{name}: {effect}',
+  fit_success: 'up to +{pct}% success',
+  fit_rate: 'success rate up from {from}% to {to}%',
+  fit_xp: '+{pct}% trade XP',
+  fit_left: '{time} of work left',
+  fit_left_n: '{time} of work left, {n} in Storage',
+  fit_any: 'fittings',
+  fit_out: 'No {name} in Storage',
+  fit_idle: 'Not used on a job that never fails',
+  fit_setting: 'Changing the fitting…',
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
-  why_head: 'Why do this?',
-  why_cost: 'Your cost: {cost} per 100',
-  why_cost_free: 'Your cost: no gold, just job time',
-  why_shop: 'Shop price: {price} per 100',
-  why_bid: 'The shop pays {price} per 100',
-  why_feeds: 'Used for: {list}',
-  why_hunt: '100 covers about {hunt} of hunting',
+  why_head: 'Job Value',
+  why_cost: 'Cost per 100',
+  why_cost_free: 'Job Time Only',
+  why_shop: 'Shop Price per 100',
+  why_bid: 'Shop Pays per 100',
+  why_feeds: 'Used In',
+  why_hunt: 'Hunt Time per 100 Units',
+  /* the running job, picked (work-iron.js patchRun): its time left and what it already put in Storage */
+  ir_left: 'Time Left',
+  ir_stored: 'In Storage',
+  why_use: 'Used For',
 });

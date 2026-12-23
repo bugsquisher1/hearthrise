@@ -139,6 +139,8 @@ export function heroSnapshot(state, c) {
   const skillPlus = (c.eq && c.eq.skillPlus) || null;
   /* THE OWN HEAL (combat.js equipmentStats selfHealPm, the fist line's), the same: a number on the unit, only on a hero that wears one. */
   const selfHealPm = c.eq && c.eq.selfHealPm > 0 ? c.eq.selfHealPm : 0;
+  /* DAMAGE AND HEALING ON WORN GEAR (combat.js equipmentStats mightPm, a Catacombs helmet's), the same (src/core/hunt/amount.js mightSteps). */
+  const mightPm = c.eq && c.eq.mightPm > 0 ? c.eq.mightPm : 0;
   /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there. */
   const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps);
   /* THE SKILL PART (src/core/bands.js, lane/foundations-block): the skill of the style in use, as the Level the reference career reaches it, over
@@ -168,7 +170,7 @@ export function heroSnapshot(state, c) {
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm && temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
-    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };
+    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}) };
 }
 
 /* THE SET A FIGHT IS PRICED BY (Tyler 2026-10-23: runes fuel SPELLS only, caster basics cost mana): the
@@ -432,12 +434,8 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
-        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the moves of another weapon the bar may hold and the build the settle
-           grants at every boundary (combat-sim.js syncUnit). Without them here a borrowed move never read its native blow and no build
-           reached the engine: both only on a hero that has them */
-        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),
-        /* a borrow handed whole with its price (heroSetup `lentPm`, the Lab's seam): only on a hero handed one */
-        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),
+        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js
+           syncUnit), only on a hero that has one */
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
         /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
         ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),
@@ -552,8 +550,8 @@ function shotItemsOf(hero) {
 }
 
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
-   and its own heal (selfHealPm), so its HP climbs in the browser as on the server. */
-const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}),
+   its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm). */
+const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),
   ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 

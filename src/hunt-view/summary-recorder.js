@@ -17,7 +17,7 @@ import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
 import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, withLateLoot, atStart, levelLine, standingLine, trainedIn, runFallWords } from './summary-model.js';
 import { factionOf } from '../session/faction-sections.js';
-import { trainingOf } from '../session/training-sections.js';
+import { trainingOf, levelBefore } from '../session/training-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { levelOf, deathLogOf } from '../session/character-sections.js';
@@ -143,6 +143,13 @@ function fillLoot(cs, id) {
   if (filled) cs.setResidue('huntSummaries', withSummary(summariesOf(cs), filled));
 }
 
+/* ...and a world boss's hunt recorded before his section said how it closed takes its last points and that the event ended it */
+function fillEvent(cs, s) {
+  const card = s.points === null ? null : summariesOf(cs).find((x) => x && x.id === s.id);
+  if (!card || (card.points === s.points && card.reason === s.reason)) return;
+  cs.setResidue('huntSummaries', summariesOf(cs).map((x) => (x === card ? Object.assign({}, x, { points: s.points, reason: s.reason }) : x)));
+}
+
 /* THE HUNT'S START, STAMPED ONCE (UI audit 2026-11-18 #1): the server's Level and skill levels while the session has paid nothing yet
    (summary-model.js atStart), so the end card can say "Level 9 → 10" from two server answers. A session first read mid-hunt is not
    stamped: its card names the Level it ended at and no start. Display state only (residue `huntStart`). */
@@ -173,6 +180,8 @@ export function attach(cs) {
     const s = endedSessionOf(cs);
     if (!s) return;
     if (!s.ended) {
+      /* the last hunt's end is old news once the next one runs (hunting review 2026-12-23 H157: a press on each other hero's card opened its report over the fight) */
+      if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;
       if (a.sid !== s.id) { a.started = a.sid !== null || a.done.size > 0; a.rec.reset(); a.sid = s.id; a.hunt = s.hunt; a.live = null; a.liveSig = ''; }
       const was = startOf(cs);
       if (was && was.s !== s.id) a.prevStart = was.s;
@@ -181,12 +190,13 @@ export function attach(cs) {
     }
     const tr = trainingOf(cs);
     const stop = tr ? tr.lastStop : null;
-    if (a.done.has(s.id)) fillLoot(cs, s.id);
+    if (a.done.has(s.id)) { fillLoot(cs, s.id); fillEvent(cs, s); }
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
-    /* Recorded on an earlier page and NOT CLOSED: it opens again, once a page, until the player closes it (Steam EA fit bar C2; critic audit
-       2026-12-11, phone: the second reload left an empty Summary bar and the card's Recruit your party went with it). A closed one stays closed. */
-    if (summariesOf(cs).some((x) => x.id === s.id)) { if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }
+    /* Recorded on an earlier page and NOT CLOSED: it opens again until the player closes it (Steam EA fit bar C2; critic audit 2026-12-11, phone:
+       the second reload left an empty Summary bar and the card's Recruit your party went with it), but only while it has not been on screen: one
+       already seen keeps its way back (the hunt bar's Report, summaryDone) and stays shut (critic iron-play P2-12: it opened on every load). */
+    if (summariesOf(cs).some((x) => x.id === s.id)) { if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }
     const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };
     const deaths = ex.deaths.map((f) => f.lines.join(' '));
     a.fresh = s.id;
@@ -235,10 +245,19 @@ export function recordPast(cs, id, an) {
   return !!card && cs.setResidue('huntSummaries', withPastSummary(summariesOf(cs), card)) === true;
 }
 
+/* a training session still on, told as its last stop will tell it (summary-model.js trainingCard): the gold its hours took so far and the skill's level before
+   the session's XP and now. Without it the card had no cost beside a panel that named one (hunting review 2026-12-23 H132). */
+function trainedSoFar(cs, s) {
+  const tr = trainingOf(cs), run = tr && tr.run;
+  if (!run) return null;
+  const has = (skillsOf(cs) || {})[run.skill], xp = Math.floor(Number(((s.tally || {}).xp || {})[run.skill]) || 0);
+  return { session: s.id, skill: run.skill, xp, paid: run.where === 'yard' ? run.paid : 0, from: has ? levelBefore(run.skill, has.xp, xp) : null, level: has ? has.level : null };
+}
+
 /**
  * THE HUNT ON NOW, AS ITS CARD (UI audit 2026-11-18: Summary pressed in a hunt showed the hunt before it). The open session read the way
  * its end card will be (buildSummary over the server's analyzer, its Level line from the start stamp), with `live` and the server's start
- * time `since`; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
+ * time `since`, `saved` the moment its numbers were counted; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
  * Null with no hunt open. Display only.
  */
 export function liveSummaryOf(cs) {
@@ -246,8 +265,8 @@ export function liveSummaryOf(cs) {
   if (!s || s.ended) return null;
   const an = analyzerOf(cs);
   const line = levelLine(s.id, startOf(cs), levelOf(cs), skillLevelsOf(cs), trainedIn(s, an));
-  const card = buildSummary(s, an, [], roleIdOf(cs), null, line, factsOf(cs, huntReportOf(cs), s));
-  return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;
+  const card = buildSummary(s, an, [], roleIdOf(cs), trainedSoFar(cs, s), line, factsOf(cs, huntReportOf(cs), s));
+  return card ? Object.assign(card, { live: true, since: s.enteredMs, saved: an ? an.settledMs : null }) : null;
 }
 
 /* How long a summary must have been up for its moment to count when the page is left. */
@@ -269,6 +288,8 @@ export function forgetUnreadSummary(cs) {
 export function summaryDone(cs, sessionId) { const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId); }
 /* the stored card says the player closed it (a reload keeps the way back to an unclosed one, QA pass 8) */
 const closedCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.closed === true);
+/* the stored card says it has been on screen (summarySeen) */
+const seenCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.seen === true);
 
 /** Has the player closed this ended hunt's summary? (Its alert line then has nothing left to say: src/shell/alerts.js.) */
 export function summaryClosedFor(cs, sessionId) { const a = ATTACHED.get(cs); return (!!a && a.closed === sessionId) || closedCard(cs, sessionId); }
@@ -306,8 +327,7 @@ export function summarySeen(cs) {
 export function passEnded(cs, mates) {
   const a = attach(cs), over = (c) => { const h = huntOf(c); return h && h.ended ? h.sessionId : null; };
   const told = over(cs) !== null && (mates || []).some((m) => m !== cs && over(m) !== null && attach(m).shown === over(m));
-  const own = summariesOf(cs).some((x) => x.id === over(cs) && x.seen === true);
-  a.passed = told || own ? over(cs) : null;
+  a.passed = told || seenCard(cs, over(cs)) ? over(cs) : null;
 }
 
 /** True once per freshly ended hunt: the shell opens the window when it is. */

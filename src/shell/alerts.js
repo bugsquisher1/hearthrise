@@ -53,7 +53,8 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
-import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
+import { SOUND_CUE } from '../data/sound-switches.js';
+import { alertsResidueOf as residueOf, alertShown, partsOf } from './alert-prefs.js';
 export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
@@ -62,19 +63,20 @@ import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, boldPickLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { noShotWords } from './hunt-go.js';
+import { noShotAlert } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { jobDoneOf, titleNewsOf, renameNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
-import { pieceNewsOf } from './piece-words.js';
+import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
+import { piecesOf } from '../session/piece-sections.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
 import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
@@ -97,8 +99,7 @@ const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
 /* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
    happened: ids `low:<session>:…` and `lowstam:<session>:…`. Each is the envelope's (CLAUDE.md §6): its words are this read's, it
    goes when the server stops saying it, and its id is forgotten then, so the server saying it again is news again (a friend refills,
-   then runs low once more). The full-game audit's F7, 2026-11-15: "Corwen has 1 min of stamina left. Their hunt ends then, and Ilsa
-   comes home too." stood on screen after the server had stopped saying it, for a hero it held eleven hours for. */
+   then runs low once more). Full-game audit F7, 2026-11-15: a stamina line stood eleven hours after the server stopped saying it. */
 const LIVE = /^(?:low|lowstam):/;
 /* THE HOOK, COUNTED (designer 2026-11-10: "Your hero keeps hunting after you close the game"). Three funnel steps this centre is the one to see,
    sent as the coach's are (observability.js trackOnce: once per scope in a page load, a no-op where nothing sends). Numbers and ids only: a slot,
@@ -124,7 +125,7 @@ function huntGearOf(cs) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, killer) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, stays?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, cache?: boolean, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: t('shell.invites_to_their_party', { from: i.from, name: who(cs) }) }));
@@ -139,7 +140,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
-    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
+    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold, cache: !!p.cache,
       text: t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor),
         cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
   }
@@ -168,7 +169,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...partyEndFold(cs, h),
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log: log || runsOn(cs, home), ...partyEndFold(cs, h),
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
@@ -191,8 +192,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
         text: t('shell.is_out_of', { name: who(cs), item: itemName(l.item) }) });
     }
-    const noShot = noShotWords(cs);
-    if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
+    const noShot = noShotAlert(cs, who(cs));
+    if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, ...noShot });
     /* A friend's stamina, before it sends anyone home: one line a party (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
     out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat, killer));
@@ -202,9 +203,9 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
 
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
-/* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
 /* a field due this moment is still read no sooner than this */
 const CROP_READ_MS = 5000;
+/* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
 const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
 /* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
    Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
@@ -239,8 +240,8 @@ export function createAlertCenter(account, opts) {
   const caughtUp = (cs) => !heardWhenLeft.has(cs.slot) || cs.receivedAt !== heardWhenLeft.get(cs.slot);
   let n = 0;
 
-  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
-  const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
+  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock), as is every line shown as one with it (partsOf) */
+  const faded = (a) => { const ms = a.stays ? 0 : a.fadeMs || (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && partsOf(alerts, a).every((o) => Number.isFinite(o.born) && sinceLoad() - o.born >= ms); };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   /* hidden (leaving hidden, until shown): nothing judged, no stamp renewed; the viewed hero streams on awayAfterMs and was judged early (live v0.3.12) */
@@ -275,7 +276,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch();
+  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch(), notWorn = notWornWatch();
   /* the field's countdown ran out: the hero that read it is read once more, and only that answer says a crop is ready (farm-news.js) */
   /** @type {any} */ let cropTimer = null;
   function awaitCrops(cs) {
@@ -308,7 +309,7 @@ export function createAlertCenter(account, opts) {
        hero): a quiet line was said by its own card, so it is saved as told like a line that was shown */
     if (c.quiet) keepSeenByAll(cs, stored, ids);
     if (c.quiet) return false;
-    if (!alertShown(cs, c.kind)) return false;
+    if (!alertShown(cs, c.kind, account.characters())) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
        standing are not said again */
     /* ...and the hero it was dropped for has seen it too, in its saved list (QA pass 7: "Torva: Died · The rest hunt on" came back on every
@@ -321,12 +322,12 @@ export function createAlertCenter(account, opts) {
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
-    const fadeMs = kind.fadeMs;
+    if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
+    const fadeMs = c.stays ? 0 : c.fadeMs || kind.fadeMs;   // `stays`: a line that waits for its press, whatever its kind (widgets/iron-slayer.js); `fadeMs`: its own time (fallen.js)
     if (fadeMs) {
       const key = alerts[0].key;
-      const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));
-      /* a fade never holds a process open (Node's tests; a browser's timer has no unref) */
-      if (fade && typeof fade.unref === 'function') fade.unref();
+      const fade = /** @type {any} */ (setTimeout(() => { const a = alerts.find((x) => x.key === key), parts = a ? partsOf(alerts, a) : []; if (!a || parts.some((o) => o.born > a.born)) return; for (const o of parts) alerts.splice(alerts.indexOf(o), 1); changed(); }, fadeMs));
+      if (fade && typeof fade.unref === 'function') fade.unref();   // a fade never holds a process open (Node's tests; a browser's timer has no unref)
     }
     /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS), nor the
        away card's, which is told until it is closed (release) */
@@ -450,7 +451,7 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), notWorn(cs)]) if (c) now.push(c);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
     now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN));
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
@@ -484,9 +485,10 @@ export function createAlertCenter(account, opts) {
       const a = alerts[i];
       /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
       if (faded(a) || (a.kind === 'crops' && !crops.standing())) { alerts.splice(i, 1); any = true; continue; }
-      /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
-      /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
+      /* ...and its own line that the rest hunt on goes once they do not (QA pass 12), out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
+      if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
@@ -539,7 +541,7 @@ export function createAlertCenter(account, opts) {
 
   const offAccount = account.subscribe((why, slot) => {
     if (why === 'opening' || why === 'opened') watch(slot);
-    else if (why === 'closed') unwatch(slot);
+    else if (why === 'closed') unwatch(slot); else if (why === 'dressed') { const c = dressedLine(account, slot), cs = account.character(account.viewed); if (c && cs && fire(cs, c)) changed(); }
   });
   for (const cs of account.characters()) watch(cs.slot);
 

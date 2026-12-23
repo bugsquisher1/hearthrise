@@ -107,7 +107,8 @@ const RULES = {
     for (const [a, b, want] of [['steady', 'steady', base], ['bold', 'bold', base], ['bold', 'steady', base + ' Kutz will lead, so everyone will hunt with the same Risk as Kutz: Steady.'],
       ['steady', 'bold', base + ' Kutz will lead, so everyone hunts at Bold Risk, where heroes can die.']]) if (line(a, b) !== want) bad.push(a + '/' + b + ': ' + line(a, b));
     const why = M.O.splitWhy(M.O.splitOf(world([['Pat', 20, GLADE, { role: { id: 'tank', weapon: 'shield' } }], ['Kutz', 22, GLADE, { role: { id: 'healer', weapon: 'staff' } }]]).account));
-    if (!/Pat keeps the monsters busy/.test(why) || !/Kutz heals the whole party/.test(why)) bad.push('the page says ' + why);
+    /* each hero's job in the party's own words (party.split_tank, split_healer; reworded 2026-12-22 by the wording review) */
+    if (!why.includes('Pat holds enemy attention.') || !why.includes('Kutz heals the whole party.')) bad.push('the page says ' + why);
     return !bad.length || bad.join(' | ');
   },
   'OS-PRESS': async (M) => {
@@ -200,8 +201,11 @@ const RULES = {
     if (who(town) !== 'none') bad.push('the press stands after everyone is in');
     const join = world([['A', 5, GLADE], ['B', 9, GLADE], ['C', 30, T1], ['D', 8, null]], { seats: [0, 1] }), rj = await M.O.inviteAll(join.account, FAST);
     if (!rj.ok || join.calls.some((x) => /leave [01]|start/.test(x)) || !join.calls.includes('enter 2 ' + GLADE) || !join.calls.includes('enter 3 ' + GLADE)) bad.push('joining a party that is out sent ' + join.calls.join() + ' ' + JSON.stringify(rj.error));
-    const ask = (a, b) => M.O.boldAsk(M.O.companyOf(world([['A', 5, GLADE, danger(a)], ['B', 9, GLADE, danger(b)]]).account));
+    const ask = (a, b) => M.O.inviteAsk(M.O.companyOf(world([['A', 5, GLADE, danger(a)], ['B', 9, GLADE, danger(b)]]).account));
     if (!/can die/.test(ask('steady', 'bold')) || ask('bold', 'bold') || ask('bold', 'steady')) bad.push('the Bold ask: ' + [ask('steady', 'bold'), ask('bold', 'bold'), ask('bold', 'steady')].join(' / '));
+    /* a hero in paid training is asked about first (played 2026-12-23: Invite all ended it without a word), in town or beside a hunt */
+    const yard = [GLADE, null].map((g) => M.O.inviteAsk(M.O.companyOf(world([['A', 9, g], ['B', 5, 'training_yard_melee']]).account)));
+    if (yard.some((x) => x !== 'B: Stops training. Press “Invite all” again to go.') || M.O.inviteAsk(M.O.companyOf(world([['A', 9, GLADE], ['B', 5, null]]).account))) bad.push('the training ask: ' + yard.join(' / '));
     return !bad.length || bad.join(' | ');
   },
   'OS-PAGE': async (M) => {
@@ -236,6 +240,7 @@ const MUTANTS = [
   ['OS-ALL', OP, 'shut.filter((s) => !sitting.has(s))', 'shut', 'a seated hero not open here keeps the press up'],
   ['OS-ALL', OP, 'const stay = !!p && p.at.anyHunting;', 'const stay = false;', 'the party that is out is brought home for the rest'],
   ['OS-ALL', OP, "riskChange(c) === 'bold' ?", 'false ?', 'a hero goes to Bold unasked'],
+  ['OS-ALL', OP, '[yardWords(c ? c.heroes : []), ', "['', ", 'a hero\'s paid training ends unasked'],
   ['OS-PAGE', OP, 'PRESSED.has(account) ? null : splitOf(account)', 'splitOf(account)', 'the page offers the press twice'],
 ];
 

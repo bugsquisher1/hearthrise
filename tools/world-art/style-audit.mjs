@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, createImage, blit, scaleNearest } from './png.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'art/review/style-audit');
@@ -82,7 +83,7 @@ const placedIn = (id) => {
 const dir = join(ROOT, 'assets/world');
 const rows = [];
 for (const f of readdirSync(dir).filter((x) => /^atlas-.*\.json$/.test(x))) {
-  const a = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+  const a = openManifest(JSON.parse(readFileSync(join(dir, f), 'utf8')));
   const img = decodePNG(readFileSync(join(dir, a.image)));
   for (const [id, s] of Object.entries(a.sprites)) {
     if (s.layer === 'fx' || /^(fx_|hearth_(burn|fire|flare))/.test(id)) continue;

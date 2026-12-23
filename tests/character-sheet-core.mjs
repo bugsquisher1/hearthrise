@@ -7,7 +7,7 @@
 //                                                 a `fixture:` line or a line with no CS id is HARNESS, never a catch
 //                                                 (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/core/progression.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
+// mutant-anchors: src/shell/windows/hunt-log.js src/data/text/character.js src/core/progression.js src/core/hunt/amount.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
 //
 //   CS-X1 ONE XP FORMULA: grantXp pays exactly base × (1 + all + combat on a
 //         combat skill) with the parts xpMultiplierParts answers, and the sheet's
@@ -19,8 +19,18 @@
 //   CS-M1 THE ARMOUR LINES ARE THE FIGHT'S (ruling K7): the sheet's dodge, absorb and ward
 //         are mitigation.js's profile for the worn set at the character's own Level, the
 //         one the settle writes on the hero's unit
+//   CS-D1 THE DEFENSE NUMBER takes a shield and no armor, and the Character window's tooltip says so
+//   CS-B1 THE BESTIARY ROW counts what the Book counts (the creatures of open grounds, this hero's own kills), and every window that asked
+//         while the log was on its way is drawn again with it
 //   CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the
 //         engine's own roll on a regular of its Level as the formula writes one (a foe with no evasion is the rail)
+//   CS-G1 THE DAMAGE IS A HUNTING GROUND'S BLOW (2026-12-23: it read the old formula's 1 to 44 for a hero who lands 14 on average): for every
+//         weapon type, in plain gear and with better armor, jewelry, Temper, a Catacombs helmet, ammo and a meal, `damage` is the least
+//         and the most amount.js blowAmount lands at a monster with no armor on a ground built for the hero's Level, and every one of
+//         those pieces moves it
+//   CS-G2 ...AND `damage_halls` IS THE OLD CHAIN'S (the halls, the Tower, the Catacombs): the most damage.js hurt lands there off the
+//         scale from the top of the hero's old roll, Temper and the helmet counted
+//   CS-G3 TEMPER IS IN THE PROTECTIONS: seated ranks raise both, as a hunt reads them
 //   CS-V1 THE ENGINE VERSION RIDES EVERY PUT: runSheet hands the put the
 //         deployed payload hash (payload-hash.js), and the stamp the server
 //         keeps is md5(inputs || ':' || engine) (hr_character_sheet_stamp)
@@ -34,6 +44,7 @@ import { ROOT } from './_client-harness.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 
 const SHEET = 'supabase/functions/hr-accrue/character-sheet.js';
+const AMOUNT = 'src/core/hunt/amount.js';
 const MIG = 'supabase/migrations/2026-10-25-character-sheet.sql';
 /* hr_character_sheet_inputs and hr_character_sheet_view are RESTATED by the core rebuild (Level XP replaces the
    combat style in the fingerprint): the body that runs is read, and mutated, there. */
@@ -93,6 +104,26 @@ async function rules(root) {
   if (sm.dodge_pct !== want.dodgePm / 10 || sm.absorb_pct !== want.absorbPm / 10 || sm.ward !== want.ward) {
     fails.push('CS-M1 the sheet shows dodge ' + sm.dodge_pct + '% absorb ' + sm.absorb_pct + '% ward ' + sm.ward + ', the settle fights at ' + JSON.stringify(want) + ' (Level 10)');
   }
+  // CS-D1 THE DEFENSE NUMBER: a shield adds to it and armor does not, and the tooltip of the Character window says so (town review T61)
+  const defOf = (equipment) => S.characterSheetOf(Object.assign({}, env, { equipment }), perks, Date.now()).defence;
+  const bare = defOf({}), plate = defOf({ helmet: 'bronze_helm', body: 'mithril_platebody' }), shield = defOf({ offhand: 'ironbound_shield' });
+  if (plate !== bare || !(shield > bare)) fails.push('CS-D1 Defense reads ' + bare + ' bare, ' + plate + ' in plate and ' + shield + ' with a shield: the Character window\'s tooltip says only a shield adds to it');
+  const tip = (await imp('src/data/text/character.js')).CHARACTER_TEXT.tip_defense;
+  if (!/shield/i.test(tip) || !/armor counts toward physical and elemental protection/i.test(tip)) fails.push('CS-D1 the Defense tooltip reads: ' + tip);
+  // CS-B1 THE BESTIARY ROW: the Book's count for this hero, not the server's pair (4/104 beside the Book's 3/99, town review T71)
+  {
+    const { bestiaryOf } = await imp('src/shell/windows/hunt-log.js'), { LISTS } = await imp('src/shell/windows/book-iron/model.js');
+    const cs = { slot: 1, read: (k) => (k === 'character_sheet' ? { bestiary: { slain: 4, total: 104 } } : null) }, drawn = [];
+    const kills = { 0: { carrion_crow: 7 }, 1: { gray_wolf: 9, carrion_crow: 1, walking_vine: 0, lord_krell: 4 } };
+    const ctx = { character: cs, account: { server: { rpc: async () => ({ ok: true, body: { ok: true, kills, found: {} } }) } } };
+    const first = bestiaryOf(ctx, () => drawn.push('first')), pages = LISTS.bestiary().length;
+    bestiaryOf(ctx, () => drawn.push('second'));
+    await new Promise((r) => { setTimeout(r, 5); });
+    const now = bestiaryOf(ctx, () => {});
+    if (!first || first.slain !== null) fails.push('CS-B1 before the server answered the row says ' + JSON.stringify(first));
+    if (!now || now.slain !== 2 || now.total !== pages) fails.push('CS-B1 the row says ' + JSON.stringify(now) + ', the Book 2 of ' + pages);
+    if (drawn.join() !== 'first,second') fails.push('CS-B1 the answer drew ' + (drawn.join() || 'nobody') + ' again, both windows asked');
+  }
   // CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the engine's own roll against a
   // regular of its Level as the formula writes one; a hero whose Melee is the reference hero's at that Level reads the formula's 85%.
   {
@@ -104,6 +135,49 @@ async function rules(root) {
     const want = C.playerCombatRolls({ evasion: TH.evasionFor(STAT_FORMULA.heroHit, L) }, { equipment: {}, items, skills: { melee: XP.skillXpForLevel('melee', Math.round(ref.main)) } }).accuracy;
     if (sc.accuracy_pct !== Math.round(want * 1000) / 10) fails.push('CS-H1 a Level ' + L + ' hero reads ' + sc.accuracy_pct + '% hit chance, its roll on a regular of its Level is ' + want);
     if (!(sc.accuracy_pct > 70 && sc.accuracy_pct < 90)) fails.push('CS-H1 a Level ' + L + ' hero with the career Melee and no gear reads ' + sc.accuracy_pct + '% (a same-Level regular: about 80-85%)');
+  }
+  // CS-G1, CS-G2, CS-G3
+  {
+    const A = await imp('src/core/hunt/amount.js'), DM = await imp('src/core/hunt/damage.js'), D = await imp('src/data/danger.js'), XP = await imp('src/core/xp.js'), C = await imp('src/core/combat.js');
+    /* a ground built for one Level in that Level's gear: the reference sits at the hero's own Level, as the sheet's does */
+    const G = Object.keys(D.DANGER_GROUNDS).find((id) => { const g = D.DANGER_GROUNDS[id]; return g.refLevel >= 120 && g.gearLevel === g.refLevel; });   // (deep enough that 2% is a whole point)
+    if (!G) fails.push('CS-G1 fixture: no ground is built for its own gear\'s Level');
+    const L = D.DANGER_GROUNDS[G].refLevel, skills = Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, { xp: XP.skillXpForLevel(k, L) }]));
+    const instOn = (risk) => ({ world: { risk, units: [] }, ground: { id: G }, monsters: { still: {} }, tier: null });
+    const mon = () => ({ side: 'mon', id: 2, kind: 'still', alive: true, hp: 1e6, statuses: [] });
+    const at = (equipment, o = {}) => {
+      const p = { ...perks, ...(o.temper ? { temperSteps: o.temper } : {}) }, e = { ok: true, state: { level_xp: XP.charXpForLevel(L) }, skills, equipment, buffs: o.buffs || [] };
+      const lo = AC.loadoutOf(equipment, ITEMS), bonus = AC.bonusFor(p, AC.liveBuffHost(() => o.live || []));
+      const snap = AC.heroSnapshot({ skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])), levelXp: XP.charXpForLevel(L) }, { eq: lo.eq, equipment, items: ITEMS, bonus, setBonus: lo.setBonus, profile: lo.profile, temperSteps: o.temper || null });
+      const hero = { ...snap, side: 'hero', id: 1, alive: true, heroLv: L };
+      const lands = (pick) => A.blowAmount(instOn('steady'), { source: hero, target: mon(), mean: (DM.PIPE_TOP + 1) / 2, el: 1000, critMult: C.COMBAT_BALANCE.critMult, rng: { int: pick } });
+      const hall = (n) => DM.hurt(instOn(''), mon(), n, hero, null, { id: 'basic' }, { chance: () => true, int: (a) => a }).dmg;
+      return { s: S.characterSheetOf(e, p, Date.now()), low: lands((a) => a), high: lands((a, b) => b), hall: hall(snap.maxHit) };
+    };
+    /* the line's tip says "Monster armor can reduce it by up to 50%" (src/data/text/sheet.js damage_tip) */
+    const MR = await imp('src/data/monster-roles.js'), armors = Object.values(MR.MONSTER_ROLES).map((r) => r.armor || 0);
+    if (Math.max(...armors) !== 0.5) fails.push('CS-G1 a monster role takes off ' + Math.max(...armors) + ' of a blow, the Damage tip says up to 50%');
+    const check = (what, r) => {
+      if (r.s.damage.min !== r.low || r.s.damage.max !== r.high) fails.push('CS-G1 ' + what + ' reads ' + r.s.damage.min + '-' + r.s.damage.max + ' Damage, its blows on ' + G + ' land ' + r.low + '-' + r.high);
+      if (!r.s.damage_halls || r.s.damage_halls.min !== 1 || r.s.damage_halls.max !== r.hall) fails.push('CS-G2 ' + what + ' reads ' + JSON.stringify(r.s.damage_halls) + ' in the halls, its top blow there lands ' + r.hall);
+      return r;
+    };
+    const WEAPONS = ['dawn_sword', 'dawn_warhammer', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_wand', 'duskwood_staff'];
+    const plain = {}; for (const w of WEAPONS) plain[w] = check('a Level ' + L + ' hero with ' + w, at({ weapon: w })).s;
+    if (new Set(WEAPONS.map((w) => plain[w].damage.max)).size < 4) fails.push('CS-G1 fixture: the weapon types read alike: ' + JSON.stringify(WEAPONS.map((w) => plain[w].damage)));
+    const helm = Object.keys(ITEMS).filter((id) => ITEMS[id].mightPm > 0 && ITEMS[id].armourClass === 'plate').pop();
+    const base = { weapon: 'dawn_sword', helmet: 'dawn_helm' }, one = at(base).s, meal = { type: 'damage', magnitude: 4, from: new Date(Date.now() - 60000).toISOString(), until: new Date(Date.now() + 3600000).toISOString() };
+    const B = await imp('src/core/buffs.js'), live = B.buffQueueFromServer([meal], Date.now());
+    const ranks = Object.fromEntries(['weapon', 'helmet', 'body', 'pants', 'boots', 'gloves', 'shield'].map((k) => [k, 5]));
+    const more = { 'a whole armor set (its critical chance)': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
+      Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
+    for (const [what, [eq, o]] of Object.entries(more)) {
+      if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-G1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
+      const r = check('a hero with ' + what, at(eq, o)).s, was = o && o.temper ? at(eq).s : one;
+      if (!(r.damage.min + r.damage.max > was.damage.min + was.damage.max)) fails.push('CS-G1 ' + what + ' does not move the Damage: ' + JSON.stringify(was.damage) + ' to ' + JSON.stringify(r.damage));
+      if (o && o.temper && !(r.physical_pct > was.physical_pct && r.elemental_pct > was.elemental_pct)) fails.push('CS-G3 Temper leaves the Protections at ' + r.physical_pct + '% and ' + r.elemental_pct + '%');
+      if (o && o.temper && !(r.damage_halls.max > was.damage_halls.max)) fails.push('CS-G2 Temper leaves the halls\' damage at ' + r.damage_halls.max);
+    }
   }
   // CS-I1
   const seen = new Set();
@@ -134,6 +208,9 @@ async function rules(root) {
 }
 
 const MUTANTS = [
+  ['the Bestiary row counts creatures with no page', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
+  ['only the first window that asked is drawn again', 'src/shell/windows/hunt-log.js', 'if (was.tell && !was.log) was.tell.push(repaint);', ''],
+  ['the Defense tooltip counts armor', 'src/data/text/character.js', 'Defense from a shield, added to the Defense skill. Armor counts toward Physical and Elemental Protection.', 'Defense from armor and a shield, added to the Defense skill.'],
   ['grantXp drops the combat part', 'src/core/progression.js', 'const combat = COMBAT_XP_SKILLS.indexOf(skillId) >= 0 ? parts.combat : 0;', 'const combat = 0;'],
   ['the sheet prices its own XP split', SHEET, "perks: round(lasting.all, 4)", "perks: round(lasting.all + now.combat, 4)"],
   ['the sheet reads a key its fingerprint misses', SHEET, "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS);", "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS); void env.enchant;"],
@@ -141,6 +218,12 @@ const MUTANTS = [
   ['the sheet prices armour at Level 1', SHEET, "heroSnapshot({ skills, levelXp }, {", "heroSnapshot({ skills }, {"],
   ['the sheet drops the ward', SHEET, "    ward: mit.ward,", "    ward: 0,"],
   ['the hit chance is priced against a foe with no evasion (every hero reads the rail)', SHEET, "const levelFoe = Object.freeze({ evasion: evasionFor(STAT_FORMULA.heroHit, vit.level) });", "const levelFoe = Object.freeze({});"],
+  ['the Damage is the old formula again', SHEET, "    damage: blow.ground,", "    damage: { min: 1, max: snap.maxHit },"],
+  ['the sheet leaves Temper out', SHEET, ", temperSteps: (perkState && perkState.temperSteps) || null });", " });"],
+  ['the Damage forgets the critical chance', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "(u.ammoSt || 0) + might;"],
+  ['the Damage forgets the ammo', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "strikeSteps(u, { critMult }) + might;"],
+  ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult })", "strikeSteps(u, { critMult })"],
+  ['the halls\' damage forgets Temper', AMOUNT, "ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might)", "ratioAt(might)"],
   ['the put is handed a fixed engine version', SHEET, "const version = o.version || PAYLOAD_SHA256;", "const version = o.version || 'unpacked0';"],
   ['the view ignores the engine', BODIES, "    v_fresh := v_cs.engine_version = v_engine\n      and", "    v_fresh := true\n      and"],
 ];
@@ -149,7 +232,7 @@ async function main() {
   if (!process.argv.includes('--mutate')) {
     const fails = await rules(ROOT);
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'character-sheet-core: ' + fails.length + ' rule(s) RED' : 'character-sheet-core: one XP formula; the sheet reads only what its fingerprint covers; every put carries the engine version');
+    console.log(fails.length ? 'character-sheet-core: ' + fails.length + ' rule(s) RED' : 'character-sheet-core: one XP formula; the sheet reads only what its fingerprint covers; its damage is the fight\'s on hunting grounds and in the halls; every put carries the engine version');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(() => rules(ROOT));
@@ -162,8 +245,7 @@ async function main() {
   for (const [name, file, from, to] of MUTANTS) {
     const dir = mkdtempSync(join(tmpdir(), 'cs-core-'));
     try {
-      for (const d of ['src/core', 'src/data', 'supabase/functions', 'supabase/migrations']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
-      cpSync(join(ROOT, 'src/build-info.js'), join(dir, 'src/build-info.js'));
+      for (const d of ['src', 'supabase/functions', 'supabase/migrations']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
       const text = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
       if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
       writeFileSync(join(dir, file), text.replace(from, to));

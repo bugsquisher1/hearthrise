@@ -30,8 +30,11 @@ import { monsterName, itemName, abilityName, skillName } from '../shell/widgets/
 import { tallyOf, tallyLine } from '../session/tally-sections.js';
 import { t, hasText } from '../render/player-text.js';
 import { runFallWords } from './summary-model.js';
+import { uiIron } from '../render/ui-skin.js';
 
 const LOGS = new WeakMap();
+/* the new UI's one word for a death, its card's (hunting review 2026-12-23, H100) */
+const ironPage = () => typeof document !== 'undefined' && uiIron(document);
 /* the most unit:status pairs the log remembers as said (a long hunt's live units carry a few each; past this it forgets them all) */
 const HELD_MAX = 4096;
 
@@ -161,7 +164,7 @@ export function lineOf(ev, n) {
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));
     case 'death': {
       const who = n.isHero(ev.u) ? a : t('battle.hero');
-      return line('death', n.fall ? n.fall.fell(who) + '.' : t('battle.was_killed_by', { who, monster: monsterName(ev.monster) }));
+      return line('death', n.fall ? n.fall.fell(who) + '.' : ironPage() ? t('summary.rp_slain', { name: who, monster: monsterName(ev.monster) }) : t('battle.was_killed_by', { who, monster: monsterName(ev.monster) }));
     }
     case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? t('battle.rare_drop_for', { a }) + ' ' : t('battle.rare_drop') + ' ') + itemName(ev.item) + '!');
     case 'rare_roll': {
@@ -189,7 +192,7 @@ export function logFor(cs) {
   const lines = [];
   let version = 0;
   const push = (l) => {
-    lines.push(Object.freeze(l));
+    lines.push(Object.freeze(Object.assign(l, { hunt: huntOf(cs)?.sessionId ?? null })));   // the hunt it was said in: the HUD's feed shows this one's only
     if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);
     version++;
   };

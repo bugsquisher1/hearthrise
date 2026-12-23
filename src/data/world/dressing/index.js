@@ -10,10 +10,12 @@ import { dressObjects } from './dress.js';
 import ash_gardens from './ash_gardens.js';
 import bellstone_cut from './bellstone_cut.js';
 import burning_tower from './burning_tower.js';
+import carters_rest from './carters_rest.js';
 import charwood from './charwood.js';
 import cobalt_delvings from './cobalt_delvings.js';
 import coppercap_warrens from './coppercap_warrens.js';
 import gallowgate from './gallowgate.js';
+import greenfire_smelter from './greenfire_smelter.js';
 import hasks_ford from './hasks_ford.js';
 import hobbs_fell from './hobbs_fell.js';
 import krells_hold from './krells_hold.js';
@@ -23,19 +25,22 @@ import mill_cellar from './mill_cellar.js';
 import millrace_sewer from './millrace_sewer.js';
 import mosslight_glade from './mosslight_glade.js';
 import muster_barrows from './muster_barrows.js';
+import ox_road from './ox_road.js';
 import pyre_field from './pyre_field.js';
+import quickthorn_maze from './quickthorn_maze.js';
 import sallow_moss from './sallow_moss.js';
 import the_icehouse from './the_icehouse.js';
 import the_saltings from './the_saltings.js';
 import the_slake from './the_slake.js';
 import the_tanyards from './the_tanyards.js';
 import wickstead from './wickstead.js';
+import wyvern_roost from './wyvern_roost.js';
 
 /** Dressing rows by ground (map) id. */
 export const DRESSING = Object.freeze({
-  ash_gardens, bellstone_cut, burning_tower, charwood, cobalt_delvings, coppercap_warrens, gallowgate, hasks_ford, hobbs_fell, krells_hold, lime_kilns,
-  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, pyre_field, sallow_moss, the_icehouse, the_saltings,
-  the_slake, the_tanyards, wickstead,
+  ash_gardens, bellstone_cut, burning_tower, carters_rest, charwood, cobalt_delvings, coppercap_warrens, gallowgate, greenfire_smelter, hasks_ford, hobbs_fell, krells_hold, lime_kilns,
+  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,
+  the_slake, the_tanyards, wickstead, wyvern_roost,
 });
 
 /** `row` with its dressing laid among its objects (the same row when it has none); `laid` names the pieces it added. */

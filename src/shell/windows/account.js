@@ -16,19 +16,24 @@ import { newIdem } from '../../session/catch-up.js';
 import { attr, prop, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { smallDoor, HOST, hostIn } from './small-iron/door.js';
+
+/* THE NEW INTERFACE'S ACCOUNT (?ui=iron, ./small-iron/account.js): the same fields and said lines, by the same names */
+const IRON = smallDoor(new URL('./small-iron/account.js', import.meta.url).href + new URL(import.meta.url).search);
+const rootIn = (body) => body.querySelector('.ac, .sm-ac');
 
 /* The refusals with words of their own; any other code reads as `other`. */
 const DELETE_SAID = new Set(['password', 'stale_signin', 'rate_limited', 'network', 'gm_account', 'hunt_open']);
 const DATA_SAID = new Set(['export_limit', 'rate_limited', 'network']);
 
 /** The words for a refused deletion's code. Pure. */
-function refusalWords(code) {
+export function refusalWords(code) {
   if (code === 'word') return t('account.refused_word', { word: ACCOUNT_DELETE_WORD });
   return DELETE_SAID.has(code) ? t('account.refused_' + code) : t('account.refused_other');
 }
 
 /** The words for a refused download's code. Pure. */
-function dataWords(code) { return DATA_SAID.has(code) ? t('account.data_' + code) : t('account.data_other'); }
+export function dataWords(code) { return DATA_SAID.has(code) ? t('account.data_' + code) : t('account.data_other'); }
 
 /** The file's name: the day it was made, so two downloads don't overwrite each other's meaning. Pure. */
 function exportFileName(madeAt) {
@@ -37,7 +42,8 @@ function exportFileName(madeAt) {
 }
 
 /** The skeleton (built once). */
-export function renderAccount() {
+export function renderAccount(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="ac" data-data="idle" data-del="edit">'
     + '<section class="ac-part"><h3 class="hs-sub">' + esc(t('account.data_title')) + '</h3>'
     + '<p class="ac-lead">' + esc(t('account.data_what')) + '</p>'
@@ -62,7 +68,12 @@ export function renderAccount() {
 renderAccount.events = ['input'];
 
 renderAccount.patch = function patchAccount(body, ctx) {
-  const root = body.querySelector('.ac');
+  const host = hostIn(body);
+  if (host) {
+    IRON.patch(host, () => renderAccount.patch(body, ctx), (m) => { if (!host.firstElementChild) host.innerHTML = m.accountBody(); m.patchAccountIron(host.firstElementChild, ctx); });
+    return;
+  }
+  const root = rootIn(body);
   if (!root) return;
   const busy = root.getAttribute('data-del') === 'asking';
   const word = root.querySelector('[name="ac-word"]');
@@ -79,8 +90,8 @@ renderAccount.patch = function patchAccount(body, ctx) {
   text(dl, fetching ? t('account.data_busy') : t('account.data_go'));
 };
 
-/* The server's JSON as a file the browser saves. Display only: nothing in it is read back. */
-function save(doc, data) {
+/** The server's JSON as a file the browser saves. Display only: nothing in it is read back. */
+export function save(doc, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = doc.createElement('a');
@@ -93,7 +104,7 @@ function save(doc, data) {
 }
 
 async function download(ctx, body) {
-  const root = body.querySelector('.ac');
+  const root = rootIn(body);
   if (!root || root.getAttribute('data-data') === 'asking' || !ctx.account) return;
   attr(root, 'data-data', 'asking');
   text(root.querySelector('[data-said="data"]'), '');
@@ -107,13 +118,14 @@ async function download(ctx, body) {
 }
 
 async function ask(ctx, body) {
-  const root = body.querySelector('.ac');
+  const root = rootIn(body);
   const word = root.querySelector('[name="ac-word"]');
   const pass = root.querySelector('[name="ac-password"]');
   if (root.getAttribute('data-del') === 'asking' || !ctx.account || !wordTyped(word.value) || !pass.value) return;
   const key = root.getAttribute('data-idem') || newIdem();
   attr(root, 'data-idem', key);
   attr(root, 'data-del', 'asking');
+  attr(root, 'data-refused', null);
   text(root.querySelector('[data-said="delete"]'), '');
   renderAccount.patch(body, ctx);
   let r;
@@ -123,16 +135,18 @@ async function ask(ctx, body) {
      may have been a yes: the retry keeps the key and the password, and the server answers it as the first. */
   if (r.code !== 'network') { attr(root, 'data-idem', null); prop(pass, 'value', ''); }
   attr(root, 'data-del', 'edit');
+  attr(root, 'data-refused', r.code);
   text(root.querySelector('[data-said="delete"]'), refusalWords(r.code));
   if (root.isConnected) renderAccount.patch(body, ctx);
 }
 
 renderAccount.act = function actAccount(ctx, body, action, ev) {
-  const root = body.querySelector('.ac');
+  const root = rootIn(body);
   if (!root) return;
-  if (action === 'type' && ev.type === 'input') {
+  if (IRON.body && IRON.body.actAccountIron(root, action, ev)) { /* the page turned */ }
+  else if (action === 'type' && ev.type === 'input') {
     /* the last refusal's line goes as the player types */
-    if (root.getAttribute('data-del') !== 'asking') text(root.querySelector('[data-said="delete"]'), '');
+    if (root.getAttribute('data-del') !== 'asking') { attr(root, 'data-refused', null); text(root.querySelector('[data-said="delete"]'), ''); }
   } else if (action === 'delete' && ev.type === 'click') {
     ask(ctx, body);
     return;

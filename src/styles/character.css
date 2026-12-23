@@ -31,7 +31,7 @@
 .hw-cs-line { display: none; justify-content: space-between; gap: 8px; min-height: 20px; align-items: baseline; }
 .hw-cs-line.is-on { display: flex; }
 .hw-cs-line dt { font-size: var(--t-micro); color: var(--ink-3); }
-.hw-cs-line dd { margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.hw-cs-line dd { flex: none; margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
 .hw-cs-vitals .hw-cs-line { justify-content: flex-start; flex-wrap: wrap; column-gap: 6px; min-width: 0; }
 /* The skills column wider than the numbers column: its bars and unlocks need the room, the stat values are short. */
 .hw-cs-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 16px; margin-top: 6px; }
@@ -150,7 +150,7 @@
 .hw-tl-body .hw-line.is-current .hw-line-name b { color: var(--gold-2); }
 .hw-tl-body .hw-line-name b { white-space: normal; }
 .hw-tl-body .hw-line-name small { line-height: 1.35; }
-.hw-tl-body .hw-tl-says { color: var(--ink); }
+.hw-tl-body .hw-tl-says { color: var(--ink); white-space: pre-line; }
 .hw-tl-flag { flex: none; font-size: var(--t-micro); color: var(--gold-2); }
 .hw-tl-flag:empty { display: none; }
 .hw-tl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
@@ -181,10 +181,6 @@
 .hw-fx-id { display: flex; flex-direction: column; min-width: 0; }
 .hw-fx-side { font-family: var(--f-label); font-size: var(--t-lead); color: var(--ink); }
 .hw-fx-motto { font-size: var(--t-micro); color: var(--ink-2); }
-/* A side's mark or a piece's icon (bits.js factionIconHtml): the 32 px pixel icon at the screen's one density, never smoothed. */
-.hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
-.hw-fx-mark:empty { display: none; }
-.hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
 .hw-fx-neutral { display: none; }
 .hw-fx-neutral.is-on { display: block; }
 .hw-fx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }

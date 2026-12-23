@@ -26,6 +26,8 @@ async function check(base) {
   const must = (ok, msg) => { if (!ok) errs.push(msg); };
   try { D.validateSettings(); } catch (e) { errs.push(e.message); }
   must(D.SETTINGS.length > 0 && D.SETTINGS.every((r) => r.category && r.help && r.label), 'every row needs a category, a label and a help line');
+  /* A key's name never holds two verbs in a row ("Open Configure Action", text pass 2026-12-23). */
+  must(D.SETTINGS.some((r) => r.id === 'key.configure-action' && r.label === 'Configure Action Window') && !D.SETTINGS.some((r) => /^Open Configure /.test(r.label)), 'a key names its window with two verbs in a row');
   /* Search finds a row by its help text (not its label). */
   const probe = D.SETTINGS.find((r) => r.id === 'panel.analyzer');
   must(probe && !/loot/i.test(probe.label) && M.search(D.SETTINGS, 'gold and loot').some((r) => r.id === probe.id) && !M.search(D.SETTINGS, 'zzqx').length, 'search must find a row by its help text and nothing for nonsense');
@@ -47,17 +49,17 @@ async function check(base) {
     const field = r.bind.store === 'float' ? 'combatText' : r.bind.store === 'hud' ? 'hudLayout' : r.bind.field;
     must(r.bind.store === 'none' || RESIDUE_FIELDS.includes(field), 'row ' + r.id + ' keeps a field that is not in RESIDUE_FIELDS: ' + field);
   }
-  /* THE SESSION-RECORDING SWITCH (2026-11-04): in Settings > Help by its exact words, ON until the player presses it (Tyler: recording stays on
-     for invitees), and one press goes to EVERY open hero, because the residue is per character and the choice is the player's: the newest
+  /* THE SESSION-RECORDING SWITCH (2026-11-04): in Settings > Help by its exact words, OFF until the player presses it (owner 2026-12-22:
+     "Make session recording explicitly opt-in"), and one press goes to EVERY open hero, because the residue is per character and the choice is the player's: the newest
      pick any open hero holds is what counts, so a hero that was closed for a press cannot put its older pick back. */
   const { REPLAY } = await import(u('src/data/privacy.js'));
   const sw = D.SETTINGS.find((r) => r.id === 'help.replay');
-  must(sw && sw.category === 'help' && sw.type === 'toggle' && sw.label === REPLAY.label && sw.label === 'Share session recordings to help fix bugs', 'replay switch: the row is missing from Help or its words changed');
-  must(sw && sw.default === true && REPLAY.defaultOn === true && sw.bind.store === 'switch' && RESIDUE_FIELDS.includes(sw.bind.field), 'replay switch: it must default on and keep its pick in an allowlisted residue field');
+  must(sw && sw.category === 'help' && sw.type === 'toggle' && sw.label === REPLAY.label && sw.label === 'Share Session Recordings', 'replay switch: the row is missing from Help or its words changed');
+  must(sw && sw.default === false && REPLAY.defaultOn === false && sw.bind.store === 'switch' && RESIDUE_FIELDS.includes(sw.bind.field), 'replay switch: it must default off and keep its pick in an allowlisted residue field');
   const heroOf = (residue) => { const h = { record: { residue }, puts: [], setResidue(f, v) { this.puts.push([f, v]); this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; } }; return h; };
   const a = heroOf({}), b = heroOf({});
   const rctx = { character: a, peers: () => [a, b], hud: ctx.hud };
-  must(sw && M.read(rctx, sw) === true, 'replay switch: with no pick anywhere the switch must read on');
+  must(sw && M.read(rctx, sw) === false, 'replay switch: with no pick anywhere the switch must read off');
   must(sw && M.write(rctx, sw, false) && M.read(rctx, sw) === false && a.puts.length === 1 && b.puts.length === 1 && a.puts[0][0] === 'shareReplay'
     && a.puts[0][1].on === false && JSON.stringify(a.puts[0][1]) === JSON.stringify(b.puts[0][1]), 'replay switch: one press must put the same off pick into every open hero');
   const was = a.puts[0][1].at;
@@ -151,9 +153,9 @@ async function check(base) {
     'effects sliders: a reload must read the picks back from the residue, and the hunt as opacities, got ' + JSON.stringify(asAlpha));
   for (const junk of [{ v: 40, at: 1 }, { v: 55, at: 1 }, { v: 110, at: 1 }, { v: 60 }, { v: '60', at: 1 }, 60]) must(sanitizeResidueField('fxMarks', junk) === undefined, 'effects sliders: not a Danger marks pick: ' + JSON.stringify(junk));
   must(JSON.stringify(sanitizeResidueField('fxSelf', { v: 0, at: 3, x: 1 })) === '{"v":0,"at":3}', 'effects sliders: a pick keeps only its value and its stamp');
-  /* The Privacy Policy names the switch by its words and says it is on by default (the page players read must match the row). */
+  /* The Privacy Policy names the switch by its words and says it is off by default (the page players read must match the row). */
   const policy = readFileSync(join(ROOT, 'legal/PRIVACY_POLICY.md'), 'utf8');
-  must(policy.includes('**' + REPLAY.label + '**') && /on by default/i.test(policy) && /Settings/.test(policy), 'replay switch: legal/PRIVACY_POLICY.md must name the switch by its exact words and say it is on by default');
+  must(policy.includes('**' + REPLAY.label + '**') && /off by default/i.test(policy) && /Settings/.test(policy), 'replay switch: legal/PRIVACY_POLICY.md must name the switch by its exact words and say it is off by default');
   /* A server row sends its intent and keeps nothing in residue. */
   const sent = [];
   const srv = { id: 'x.server', category: 'gameplay', label: 'X', help: 'y', type: 'toggle', default: false, scope: 'server', intent: 'setThing', bind: { store: 'none' } };
@@ -172,6 +174,11 @@ async function check(base) {
   const stackRow = D.SETTINGS.find((r) => r.id === 'ui.stackWindows');
   must(stackRow && M.visible(Object.assign({}, ctx, { isPhone: () => false }), stackRow) && !M.visible(Object.assign({}, ctx, { isPhone: () => true }), stackRow),
     'Keep several windows open must show on a desktop and be hidden on a phone, where one sheet shows at a time');
+  /* USE LINES (owner 2026-12-22): offered where the new action bar is drawn, off until the player turns it on */
+  const linesRow = D.SETTINGS.find((r) => r.id === 'ui.useLines');
+  must(JSON.stringify(sanitizeResidueField('useLines', { on: false, at: 7 })) === '{"on":false,"at":7}', 'Use Lines: a pick must round-trip through the residue sanitizer');
+  must(linesRow && linesRow.default === false && linesRow.label === 'Show Food and Drink Thresholds' && M.visible(Object.assign({}, ctx, { iron: () => true }), linesRow) && !M.visible(Object.assign({}, ctx, { iron: () => false }), linesRow) && !M.visible(ctx, linesRow),
+    'Food and drink thresholds must be off by default and offered only with the new action bar');
   must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,sound,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
   /* HELP SAYS HOW THE GAME WORKS (designer 2026-10-22: Help held only "Report a problem", and nothing told a newcomer
      the hero keeps hunting with the game closed). Read-only notes, found by search, the idle promise among them. */
@@ -185,6 +192,7 @@ async function check(base) {
 
 const MUTANTS = [
   { name: 'the several-windows switch offered on a phone', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),", to: '', want: 'hidden on a phone' },
+  { name: 'a key named with two verbs', file: 'src/data/settings.js', from: "/^Configure /.test(w.label) ? w.label + ' Window' : ", to: '', want: 'two verbs in a row' },
   { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'How solid every window and panel looks.'", to: "help: ''", want: 'help' },
   { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },
@@ -194,8 +202,8 @@ const MUTANTS = [
   { name: 'the recording switch writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitch(peersOf(ctx), b.sw, value,', to: 'setSwitch([ctx.character], b.sw, value,', want: 'every open hero' },
   { name: 'an older recording pick beats a newer one', file: 'src/session/player-switch.js', from: 'if (p && (!best || p.at > best.at)) best = p;', to: 'if (p && (!best || p.at < best.at)) best = p;', want: 'newest pick' },
   { name: 'a second press is not stamped after the first', file: 'src/session/player-switch.js', from: 'was ? was.at + 1 : 0) };', to: 'was ? was.at : 0) };', want: 'second press' },
-  { name: 'recording defaults off', file: 'src/data/privacy.js', from: 'defaultOn: true,', to: 'defaultOn: false,', want: 'default on' },
-  { name: 'the recording row loses its words', file: 'src/data/privacy.js', from: "label: 'Share session recordings to help fix bugs'", to: "label: 'Share data'", want: 'its words changed' },
+  { name: 'recording defaults on', file: 'src/data/privacy.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'default off' },
+  { name: 'the recording row loses its words', file: 'src/data/privacy.js', from: "label: 'Share Session Recordings'", to: "label: 'Share data'", want: 'its words changed' },
   { name: 'idle switch off still breathes', file: 'src/world/core/compose.js', from: "if (state.stillIdle === true && o.anim === 'idle' && o.i)", to: 'if (false)', want: 'on frame 0 at any age' },
   { name: 'idle switch off stops walks too', file: 'src/world/core/compose.js', from: "if (state.stillIdle === true && o.anim === 'idle' && o.i)", to: 'if (state.stillIdle === true && o.i)', want: 'leave a walk turning' },
   { name: 'townsfolk stand as stills', file: 'src/world/core/compose.js', from: 'if (!swap && standing.folk[i]) place(', to: 'if (false) place(', want: 'a looping idle must play it on the clock' },
@@ -203,6 +211,8 @@ const MUTANTS = [
   { name: 'the World never reads the idle switch', file: 'src/world/world-boot.js', from: ', stillIdle: idleMotion.still() }, cast));', to: ' }, cast));', want: 'every frame it draws' },
   { name: 'reduced motion is ignored', file: 'src/session/player-switch.js', from: "return reduced === true && typeof sw.reducedOn === 'boolean' ? sw.reducedOn : sw.defaultOn === true;", to: 'return sw.defaultOn === true;', want: 'reduced motion must make the default off' },
   { name: 'the idle pick is not allowlisted', file: 'src/session/residue.js', from: '  idleMotion: sanitizeSwitch,', to: '', want: 'round-trip' },
+  { name: 'the Use Lines pick is not allowlisted', file: 'src/session/residue.js', from: '  useLines: sanitizeSwitch,', to: '', want: 'Use Lines: a pick must round-trip' },
+  { name: 'Use Lines is offered with no rings to draw on', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !!ctx?.iron && ctx.iron(),", to: 'visibleWhen: () => true,', want: 'offered only with the new action bar' },
   { name: 'the names pick is not allowlisted', file: 'src/session/residue.js', from: '  monsterNames: sanitizeSwitch,', to: '', want: 'names switch: a pick must round-trip' },
   { name: 'monster names default on', file: 'src/data/world/monster-names.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'not off by default' },
   { name: 'the hunt reads the viewed hero alone', file: 'src/hunt-view/scene-read.js', from: 'names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),', to: 'names: switchOn([cs], MONSTER_NAMES),', want: 'every open hero' },

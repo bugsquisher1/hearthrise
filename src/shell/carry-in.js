@@ -13,6 +13,7 @@
 //                          `wait`: a shot above the hero's skill. The press still
 //                          carries it (the units only move; the slot wakes at the level,
 //                          designer 2026-11-03), and every line says it can't be shot yet
+//   huntSupplyRows(cs)     Hunt Supplies' list: carryRows, and what the hunt carries with none left in the bag
 //   carryFor(cs, action)   the rows one bar action can use: its own item, or every
 //                          rune its spell's slot ticked
 //   carryWords(row)        "Carry 40 into this hunt"
@@ -37,6 +38,7 @@ import { itemNameFor } from './widgets/bits.js';
 import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* The server's hunt is open and not on its way home: a session, not ended, no Leave or change pending. */
 function running(cs) {
@@ -81,6 +83,16 @@ export function carryRows(cs) {
     .sort((a, b) => Number(b.named) - Number(a.named) || b.have - a.have || (a.id < b.id ? -1 : 1));
 }
 
+/** Hunt Supplies' list (?ui=iron, windows/hunt-prep/loadouts.js): the rows above, and what the hunt carries with none of it in the bag to bring (`max` 0:
+    nothing to press). What the bar names first, then the most carried. On the way home the hunt's own stand alone, none to press. [] in town. */
+export function huntSupplyRows(cs) {
+  const rows = carryRows(cs) || [], bag = bagOf(cs) || [], s = settingsOf(cs), worn = wornOf(cs);
+  const bar = s ? s.slots.filter((sl) => !sl.empty && sl.enabled !== false).map((sl) => sl.action) : [];
+  const only = (huntBagOf(cs) || []).filter((x) => SUPPLIES[x.id] && !rows.some((r) => r.id === x.id))
+    .map((x) => ({ id: x.id, have: (bag.find((b) => b.id === x.id) || {}).qty || 0, inHunt: x.qty, max: 0, named: bar.some((a) => spends(a, x.id, worn)), wait: null }));
+  return rows.concat(only).sort((a, b) => Number(b.named) - Number(a.named) || b.inHunt - a.inHunt || b.have - a.have || (a.id < b.id ? -1 : 1));
+}
+
 /** The rows one bar action can use (its own item, the worn ammo for "loaded", every tier of a rune spell's family), [] when
     none, null as carryRows. */
 export function carryFor(cs, action) {
@@ -98,7 +110,7 @@ export function carryWords(row) {
     `body` (its scratch `sc`: pending and the answer's line). */
 export function askCarry(ctx, body, sc, repaint, row, at) {
   const cs = ctx.character;
-  openFloatMenu(ctx.doc, amountHtml({ title: t('shell.carry_how_many_into_this_hunt', { item: itemNameFor(row.id, 2) }), verb: t('shell.carry'), max: row.max, value: row.max, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: t('shell.carry_how_many_into_this_hunt', { item: itemNameFor(row.id, 2) }), verb: t('shell.carry'), max: row.max, value: row.max, act: 'amt-go', iron: uiIron(ctx.doc) }), at, {
     label: t('shell.carry_how_many'),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');

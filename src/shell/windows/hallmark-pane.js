@@ -16,8 +16,9 @@ import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
 import { hallmarkOf, jewelLevelOf, heldForHallmark } from '../../session/jewelry-sections.js';
 import { hallmarkPiece, reforgePiece } from '../../session/hallmark-intents.js';
 import { goldOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
-import { gold, whole } from '../../render/format.js';
+import { gold, whole, dayLeft } from '../../render/format.js';
 import { itemName } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
 import { whereToGet } from '../item-lore.js';
@@ -40,14 +41,14 @@ const levelShort = (o, lv) => t('jewel.requires', { skill: benchName(o.skill), n
 const goldShort = (o, purse) => t('jewel.gold_short', { gold: gold(o.gold - purse) });
 function blockOf(cs, o, h, purse, lv) {
   if (lv !== null && lv < o.level) return levelShort(o, lv);
-  if (h.today >= h.perDay) return t('jewel.limit_hallmark', { limit: whole(h.perDay) });
+  if (h.today >= h.perDay) return t('jewel.limit_hallmark', { limit: whole(h.perDay), left: dayLeft(serverNowOf(cs)) });
   if (heldForHallmark(cs, o.gem).all < 1) return gemShort(o.gem);
   if (purse !== null && purse < o.gold) return goldShort(o, purse);
   return '';
 }
 function reforgeBlockOf(cs, o, h, purse, lv) {
   if (lv !== null && lv < o.level) return levelShort(o, lv);
-  if (h.reforged >= h.perDay) return t('jewel.limit_reforge', { limit: whole(h.perDay) });
+  if (h.reforged >= h.perDay) return t('jewel.limit_reforge', { limit: whole(h.perDay), left: dayLeft(serverNowOf(cs)) });
   const bars = heldForHallmark(cs, o.metal).all;
   if (bars < o.bars) return t('jewel.bars_short', { bar: itemName(o.metal), need: whole(o.bars), have: whole(bars) });
   if (heldForHallmark(cs, o.gem).all < 1) return gemShort(o.gem);

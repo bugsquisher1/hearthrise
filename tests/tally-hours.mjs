@@ -12,6 +12,7 @@
 //   TH-4  her first task's one time (timePm; QA pass 13: "5 min" over 15 rats that took 9) stands between the quickest and the slowest way of a new hero's own hunt: Level
 //         1, the start kit, the Level not held, the Cellar until it ends itself
 //   TH-5  the daily board's tasks (a four's count, no lone time) take a four no longer than the board's time: one a ground
+//   TH-6  the board never says over twice the time a four takes, to 2 minutes (played 2026-12-23: "about 30 m" stood over 20 wolves a four was through in 9)
 //
 //   node tests/tally-hours.mjs            the guard (11 cells, about 20 s)
 //   node tests/tally-hours.mjs --mutate   planted rows and readings must each turn their own arm red
@@ -36,7 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const ROWS = Object.freeze(['thicket_gray_whelps', 'thicket_gray_wolves', 'thicket_briarcoats', 'wickstead_turncoats', 'glade_poachers']);
 /* the daily board's tasks, counted for a four alone (soloPm null): the longest of each ground's three as first measured, 2026-12-22 */
 export const FOURS = Object.freeze(['wickstead_orchard_boars', 'glade_brook_bears', 'bellstone_bowmen', 'warrens_foremen']);
-export const GRACE_H = 0.1;
+export const GRACE_H = 0.1, LONG_H = 2 / 60;
 const FIRST = 'cellar_giant_rats';
 const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
 const WORLD_FILE = join(tmpdir(), 'hr-tally-hours-world.json');
@@ -63,6 +64,7 @@ export function judge(w, tasks = TALLY_TASKS) {
     const took4 = task.count / kills, says = task.fourPm / 1000;
     lines.push(`  ${String(task.count).padStart(3)} ${task.label.padEnd(16)} a four ${h(took4)} h (board ${says})`);
     if (took4 > says + GRACE_H) red.push(`${arm} ${id}: a four takes ${h(took4)} h, the board says ${says}`);
+    if (says > 2 * took4 + LONG_H) red.push(`TH-6 ${id}: a four takes ${h(took4)} h, the board says ${says}`);
   }
   const first = tasks.find((x) => x.id === FIRST), took = ['quick', 'slow'].map((x) => first.count / w[FIRST + ':' + x]), said = (first.timePm || first.hoursPm) / 1000;
   lines.push(`  ${String(first.count).padStart(3)} ${first.label.padEnd(16)} ${(60 * took[0]).toFixed(1)} to ${(60 * took[1]).toFixed(1)} min (board ${(60 * said).toFixed(0)})`);
@@ -78,6 +80,7 @@ export function mutants(w) {
   const T = 'wickstead_turncoats';
   return [
     ['a party time twice too short', ['TH-2'], judge(w, rows(T, { fourPm: 250 }))],
+    ['the half hour over a four\'s 7 minutes of wolves', ['TH-6'], judge(w, rows('thicket_gray_wolves', { fourPm: 500 }))],
     ['200 wolves', ['TH-2'], judge(w, rows('thicket_gray_wolves', { count: 200 }))],
     ['a four that kills a third as fast', ['TH-2'], judge(plant((m) => { m[T + ':four'] /= 3; }))],
     /* its gold's hours (90, 5.4 min) are inside the 18 rats' own 5.4 to 7.5 min since v0.3.16, so the plant is the old 30 rats' time */

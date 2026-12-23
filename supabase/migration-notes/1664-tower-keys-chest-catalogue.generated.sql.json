@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-zgagy4, 2026-12-23, for v0.3.40; Security S-224): 1581-named-finds-chest-catalogue.generated.sql carried whole. hr_chest_keys: Silver keys start at landing 70 (was 80) and Platinum at 130 (was 140), both families; no chance, haul, price or cap moves, and a key already held opens as before. AFTER 1581. EDGE-ORDER: either."
+}

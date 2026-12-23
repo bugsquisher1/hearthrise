@@ -25,14 +25,14 @@ export const SUMMARY_TEXT = Object.freeze({
   fig_per_hour: '{amount} per hour',
   fig_in: 'in {time}',
   /* The hunt on now (src/hunt-view/summary-recorder.js liveSummaryOf): its card's time line, and its row under Earlier hunts. */
-  live_when: 'In progress, started {time}',
-  live_row: 'In progress',
-  town_head: 'Back in town',
+  live_when: 'Hunting since {time}',
+  live_row: 'Hunting Now',
+  town_head: 'Town Tasks',
   done: 'Done',
   /* The one press of each row: the glossary's words (src/data/text/controls.js: Equip, Sell, Deposit); Bless is the Services tab's own word. */
   bless: 'Bless',
   /* Equip: what Equip upgrades would put on (src/shell/upgrade-plan.js), its words under the count. */
-  equip_n: { one: 'Equip 1 better piece', other: 'Equip {count} better pieces' },
+  equip_n: { one: 'Equip an Upgrade', other: 'Equip Upgrades ({count})' },
   /* THE SLOTS LEFT TO THE PLAYER (back-in-town.js `choose`): pieces that trade off, never picked for them; the press opens the bag */
   choose_n: { one: 'Choose 1 piece', other: 'Choose {count} pieces' },
   choose: 'Choose',
@@ -47,14 +47,16 @@ export const SUMMARY_TEXT = Object.freeze({
   from_bag: 'from the bag',
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
-  for_side: 'Sidegrade for {name}',
-  for_side_trade: 'Sidegrade for {name}: {trade}',
+  for_side: 'Trade-off for {name}',
+  for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: '{name} grows into it',
-  for_weight: 'Not your armor type',
+  for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',
+  /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
+  for_held: '{use}, held by {holder}',
   /* a party's Top loot says whose each find is (loot-for.js topLoot), before its use */
   found_by: 'Found by {name}',
-  cache_found: 'Open it in town and keep one of three finds',
+  cache_found: 'Open in Town: Choose 1 of 3',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',
@@ -69,12 +71,11 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
-  bless_none: 'Not blessed',
-  bless_on: 'Blessed',
+  bless_none: 'Receive a Blessing',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'A Blessing cuts the XP a death costs by {pct}. One death uses it up.',
-  bless_free: 'It\'s free below Level {level}.',
-  bless_cost: 'It costs {total}.',
+  bless_free: 'Free below Level {level}',
+  bless_cost: 'Cost {total}',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */
@@ -115,7 +116,7 @@ export const SUMMARY_TEXT = Object.freeze({
   name_glow: 'Weapon glow',
   glow_words: 'Cosmetic. It shows on any weapon.',
   name_work: 'Hall work',
-  work_words: 'Changes how your hall looks in town',
+  work_words: 'Changes the hall\'s look in town',
   name_ring: 'Key Ring',
   ring_words: 'Keys off the bag',
   buy_refill_words: '+{time} of stamina',
@@ -123,18 +124,16 @@ export const SUMMARY_TEXT = Object.freeze({
   buy_need: 'Need {short} more',
   /* THE NEXT GROUND (src/shell/hunt-list.js nextGroundFrom; audit 2026-11-18 A12: Hunt again kept a hero in the Mill Cellar all night after Level 5):
      the Hunts list's Recommended ground when it is a step up from the one just hunted. {band} its Levels, {levels} the hero's (or the party's) */
-  ground_up: 'Next ground: {ground}',
-  ground_up_words: '{band}, recommended for {levels}',
+  ground_up: 'Next Hunting Ground',
+  ground_up_words: '{ground} · {band}',
   /* ...and after a ground outgrown, the card's gold press (audit 2026-11-19 L2), on the summary's foot and the away card: it opens that ground in Hunts */
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
-     the second press. {name} the hero, {ground} the ground outgrown, {count} the recruits, {level} the Level they arrive at */
-  party_line: { one: '{name} outgrew {ground}. {count} recruit is ready at Level {level}, and the Sewer is best with a party.',
-    other: '{name} outgrew {ground}. {count} recruits are ready at Level {level}, and the Sewer is best with a party.' },
+     the second press. {level} the Level the recruits arrive at (the row's title has their count) */
+  party_line: 'Recruit Starting Level: {level}',
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
-  party_go: 'Recruit your party',
+  party_go: 'Recruit Party',
   /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
-  alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* the Burning Tower's first climb */
@@ -162,7 +161,7 @@ export const SUMMARY_TEXT = Object.freeze({
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
      ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
-  rare_by: '{standing} · {name}',
+  rare_by: '{standing}, found by {name}',
 
   /* WHY THE HUNT ENDED (src/hunt-view/summary-model.js END_WORDS, one per END_ORDER name): labels on the end card. */
   end_died: 'Died',
@@ -186,21 +185,21 @@ export const SUMMARY_TEXT = Object.freeze({
   party_climbing: 'Climbing',
   party_descending: 'Descending',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
-  end_fell_back: 'Fell back',
-  end_fell_at: 'Fell back when {monster} took {name} to {pct}% health',
+  end_fell_back: 'Party Retreated',
+  end_fell_at: 'Retreated when {monster} took {name} to {pct}% health',
   end_boss_felled: 'Boss defeated, new title earned',
   end_party_member_died: 'A party member died',
   end_party_member_left: 'A party member left',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Your hero outgrew this ground at Level {level}, so the hunt ended by itself',
+  end_outgrown: 'You\'ve outgrown this hunting ground.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
   end_ammo_out: 'Ran out of ammo',
   end_runes_out: 'Ran out of runes',
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
-  end_no_kills: 'No kills in {min} min, so try an easier ground',
+  end_no_kills: 'No kills in {min}m, so try an easier ground',
   end_gold_out: 'Down to the gold you wanted to keep',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
@@ -221,11 +220,13 @@ export const SUMMARY_TEXT = Object.freeze({
   end_stamina: 'Ran out of stamina',
   end_hours: 'Hunted the full time',
   /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
-  end_gold_reserve: 'Stopped to keep the Gold Reserve',
+  end_gold_reserve: 'Gold Reserve reached',
   end_target_level: 'Target Level reached',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',
+  /* the world boss's event sent the hunt home (src/session/world-boss-sections.js) */
+  end_event: 'Event ended',
   /* a leave its party's leader made (1124-removed-by.sql: the server names that hero) */
   end_removed: 'Removed by {name}',
   end_changed: 'Moved to another hunt',
@@ -235,7 +236,7 @@ export const SUMMARY_TEXT = Object.freeze({
   forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
   forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
   forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
-  stamina_now: '{why}. You have {left} back now, and you get 1 h of stamina back every hour.',
+  stamina_now: '{why}. Stamina now: {left}. It recovers 1h every hour.',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Your party is hunting somewhere else.',
   again_leader: 'Your party leader picks the hunt.',
@@ -247,4 +248,78 @@ export const SUMMARY_TEXT = Object.freeze({
   /* a called boss room's, whole: its one door is the ground's page */
   again_unsaved: 'This hunt\'s settings weren\'t saved.',
   again_call: 'To fight again, open {ground} in Hunts and press Call out.',
+  /* THE NEW INTERFACE (?ui=iron, UI overhaul lane 3: src/shell/windows/hunt-summary-iron.js, away-iron.js) */
+  ir_title: 'Hunt Report',
+  ir_result: 'Hunt Result',
+  ir_fig_xp: 'XP Gained',
+  ir_fig_gold: 'Net Profit',
+  ir_xp: '{amount} XP',
+  ir_xp_h: '{amount} XP/h',
+  ir_coins: 'Gold Collected +{gold}',
+  ir_supplies: 'Supplies −{gold}',
+  ir_level_up: 'Level Up',
+  ir_level: 'Level {from} → {to}',
+  /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
+  rr_break: 'Break Seal',
+  rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
+  rr_auto: 'Auto-Open Seals',
+  rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
+  rr_opening: 'Opening',
+  rr_worn: 'Equipped',
+  rr_empty: 'Empty',
+  /* the approved report's own groups, presses and rows (src/shell/windows/report-side.js) */
+  rp_done: 'Hunt Complete',
+  rp_depth: 'Depth {depth}',
+  rp_levels: { one: '1 Level Gained', other: '{count} Levels Gained' },
+  rp_party_levels: { one: '1 Party Level Gained', other: '{count} Party Levels Gained' },
+  rp_gold_h: '{gold}/h',
+  rp_kills_h: '{amount} kills/h',
+  rp_seals: 'Seals',
+  /* {rarity} is item.rarity_* */
+  rp_seal: { one: '{rarity} Seal', other: '{rarity} Seal ×{n}' },
+  rp_found_now: 'Found This Hunt',
+  rp_found_before: 'From Earlier Hunts',
+  rp_slain: '{name} was slain by {monster}.',
+  rp_died: '{name} was slain.',
+  rp_xp_lost: 'XP Lost',
+  rp_blessing_used: 'Used, {xp} XP Saved',
+  rp_loot: 'Loot Kept',
+  rp_gone: 'No longer in the inventory',
+  rp_held: 'Held by {name}',
+  rp_highlights: 'Hunt Highlights',
+  /* Hunt Highlights: a creature this hero had never killed before, and the hunt that beat the hero's best (the hero named where the party has several) */
+  rp_first: 'First Kill',
+  rp_best_by: 'Personal Best ({name})',
+  /* one hero's part of the party's damage, healing or damage taken */
+  rp_share: '{pct}% of Party Total',
+  rp_standing: '{side} Standing',
+  rp_spare_for: 'Sell Spare Gear for {total}',
+  rp_next: 'Next Seal',
+  /* the foot under the new UI: Hunt Again's one name, and why it waits; a Rare put on in a hunt goes on at the next save */
+  rp_again: 'Hunt Again',
+  rp_coming: 'Party Returning to Town',
+  rp_tired: 'No Stamina Remaining',
+  rr_coming: 'Equipping',
+  rr_coming_in: 'Equips in {time}',
+  rp_all_kind: 'Open All {rarity} ({count})',
+  rp_all: 'Open All ({count})',
+  rp_tab_res: 'Hunt Results',
+  rp_in_town: 'Deposit in Town',
+  rp_cache: 'Choose 1 of {count} Rewards',
+  rp_effect: 'Signature Effect',
+  rp_more: '{count} More',
+  rp_to_next: '{pct}% to Level {level}',
+  rr_all_accuracy: 'All Accuracy',
+  rr_all_damage: 'All Damage',
+  rr_gained: 'New',
+  rr_lost: 'Lost',
+  rr_item_level: 'Item Level',
+  rr_req: 'Required Level',
+  rr_ground: 'Found In',
+  rr_level: 'Level',
+  rr_from_to: '{from} → {to}',
+  rr_xp: 'XP Gained',
+  rr_gold: 'Net Profit',
+  /* the hero whose roll found the moment's Rare (trait_pieces.found_slot), a label beside the name */
+  ir_found_by: 'Found By',
 });

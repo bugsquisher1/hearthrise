@@ -34,6 +34,7 @@ import { runPureGuard, ROOT } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const MAX_SHARE = 0.25;
 const MIN_PIECES_PER_100 = 1;
@@ -52,10 +53,11 @@ async function pure(base) {
     'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js',
     'src/data/world/dressing/dress.js', 'src/data/world/dressing/index.js'].map(imp));
   const manifests = {};
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES, lights: terrain.LIGHTS, terrains: book.terrains };
-  const hunts = maps.WORLD_MAPS.filter((m) => m.kind === 'hunt');
+  /* a staged ground is read from the day it has dressing rows, so its opening finds nothing new (Quickthorn Maze, 2026-12-23) */
+  const hunts = [...maps.WORLD_MAPS, ...maps.STAGED_MAPS.filter((m) => dressing.DRESSING[m.id]).map(dressing.dressed)].filter((m) => m.kind === 'hunt');
 
   for (const row of hunts) {
     const m = mapc.compileMap(row, tables);
@@ -187,8 +189,8 @@ const MUTANTS = [
   ['a line row skips its steps', 'src/data/world/dressing/dress.js', 'for (let i = 0; i <= n; i += every) {', 'for (let i = 0; i <= n; i += every + 1) {'],
   ['a beneath row lays one tile too high', 'src/data/world/dressing/dress.js', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy;', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy - 1;'],
   ['the map index shows the undressed maps', 'src/data/world/maps/index.js', 'Object.freeze(AUTHORED_MAPS.map(dressed))', 'Object.freeze(AUTHORED_MAPS)'],
-  /* the line carries the Saltings since its dressing joined (lane/v0312-grounds) */
-  ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, pyre_field, sallow_moss, the_icehouse, the_saltings,\n', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, pyre_field, sallow_moss, the_icehouse, the_saltings,\n'],
+  /* the line carries the Saltings since its dressing joined (lane/v0312-grounds), the Ox Road and Quickthorn Maze since theirs (383c9f3abf, dc26189f06) */
+  ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n'],
   ['the floor picks its plain tile for every cell', 'src/world/core/ground-variety.js', '  return h % VARIETY.micro;', '  return 0;'],
 ];
 

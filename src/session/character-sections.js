@@ -10,7 +10,8 @@
 //   character_sheet { level, max_hp, max_mana, bestiary: { slain, total }, fresh,
 //                     combat: <the engine's sheet while fresh, else null>, computed_at }
 //     combat        { role, weapon_type, level, max_hp, max_mana, regen_pct, move_speed,
-//                     damage: { min, max }, accuracy_pct, crit_pct, defence, set,
+//                     damage: { min, max } (on a hunting ground), damage_halls: { min, max } (Halls, the Tower,
+//                     the Catacombs: the old formula), accuracy_pct, crit_pct, defence, set,
 //                     dodge_pct, absorb_pct, ward (the armour's mitigation, ruling K7),
 //                     xp: { perks, buffs, combat } }
 //   outfit          { worn: id | null, base: { head, body, legs, feet } dye indices | {}, owned: [id] }
@@ -44,11 +45,11 @@ function read(cs, key) {
 /* The engine's sheet: every field null unless the server sent a number for it. */
 function combatOf(c) {
   if (!isObj(c)) return null;
-  const d = isObj(c.damage) ? c.damage : {};
+  const range = (d) => (isObj(d) && nat(d.min) !== null && nat(d.max) !== null ? { min: d.min, max: d.max } : null);
   const x = isObj(c.xp) ? c.xp : {};
   return {
     role: id(c.role), weaponType: id(c.weapon_type), moveSpeed: nat(c.move_speed),
-    damage: nat(d.min) !== null && nat(d.max) !== null ? { min: d.min, max: d.max } : null,
+    damage: range(c.damage), damageHalls: range(c.damage_halls),
     accuracyPct: num(c.accuracy_pct), critPct: num(c.crit_pct), defence: int(c.defence), regenPct: num(c.regen_pct),
     physicalPct: num(c.physical_pct), elementalPct: num(c.elemental_pct),
     xp: { perks: num(x.perks), buffs: num(x.buffs), combat: num(x.combat) },
@@ -71,7 +72,8 @@ export function characterSheetOf(cs) {
 /** The server says this account is the Game Master (2027-03-13-gm-tools.sql's `gm` section). Fails safe to false. */
 export function gmOf(cs) { return read(cs, 'gm') === true; }
 
-/** `titles` (2027-02-28-titles.sql): every title with the server's price, the kills it takes and this hero's own count, or null. A row with words the client refuses is not drawn. */
+/** `titles` (2027-02-28-titles.sql): every title with the server's price, the kills it takes and this hero's own count, or null. A row with words the client refuses is not drawn.
+    `slayer`: the server has the Bestiary's Slayer titles too; one is a row here only once this hero holds it (1678-slayer-titles.sql). */
 export function titlesOf(cs) {
   const t = read(cs, 'titles');
   if (!isObj(t) || !Array.isArray(t.rows)) return null;
@@ -80,7 +82,7 @@ export function titlesOf(cs) {
     if (!isObj(r) || !id(r.id) || typeof r.words !== 'string' || !TITLE_WORDS.test(r.words) || nat(r.price) === null || nat(r.kills) === null || nat(r.have) === null) continue;
     rows.push({ id: r.id, words: say(r.words), price: r.price, kills: r.kills, have: r.have, held: r.held === true, worn: r.worn === true });
   }
-  return { rows };
+  return { rows, slayer: t.slayer === true };
 }
 
 /** The words of the title this hero wears ("the Wolfer"), or null. */
@@ -160,10 +162,17 @@ export function outfitOf(cs) {
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /* An XP map { level|skill: xp }: positive whole numbers only. */
 const xpMap = (o) => {
+  /** @type {Record<string, number>} */
   const out = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (/^[a-z_]{1,32}$/.test(k) && nat(v)) out[k] = v;
   return out;
 };
+
+/** How many of `death_log`'s rows are a run's knock-outs (deathLogOf drops them): the server's count of deaths (state.deaths_lifetime) has them too. */
+export function runFallsOf(cs) {
+  const d = read(cs, 'death_log');
+  return Array.isArray(d) ? d.filter((r) => isObj(r) && typeof r.hunt === 'string' && !sessionModeOfHunt(r.hunt).deathLossPm).length : 0;
+}
 
 /** `death_log` (a run ground's rows dropped, above): [{ id, atMs, hunt, session, monster, xp, xpLost, saved, blessings, levelFrom, levelTo }] newest first, or null.
  *  saved: the XP a Blessing kept ({} = it kept nothing), null when no Blessing was used, undefined when the

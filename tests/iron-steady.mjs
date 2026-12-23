@@ -26,7 +26,7 @@
 //   IY-7  a choice Equip Upgrades leaves to the player opens on its pieces: the Tasks list names it, its press opens the Inventory with that slot's list up, and
 //         in the Inventory the button is Choose Upgrade, lit, and opens the same list, each slot's from its top (it was off, its reason in a tooltip; hunting review 2026-12-23 H39)
 //   IY-10 a hero's name over the medallion is whole or not there: hidden while a window lies on it, back when that closes; each kind of Supplies names its switches,
-//         Automation; Tamsin's Tally keeps Reward and its Change at the window's foot while the board scrolls (Fable review 2026-12-23 A2, B3, B5)
+//         Automation; Tamsin's Tally shows nine tasks whole at 1366x768 with Reward over them, and on a lower page ends on a whole row with an arrow for the rest; a picture dropped on the World is not opened (Fable reviews 2026-12-23 A2, B3, B5)
 //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -108,6 +108,9 @@ const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], rec
 const job = (task, hunt, monster, target, gold, band_min, item) => ({ task, hunt, monster, target, gold, party: false, band_min, held: false, pick: { pick: 'piece', item, qty: 1 } });
 const BOARD = [job('cellar_giant_rats', 'mill_cellar', 'rat', 120, 100, 1, 'apprentice_body'), job('thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf', 200, 480, 5, 'apprentice_body'), job('cellar_slimes', 'mill_cellar', 'slime', 30, 90, 1, 'apprentice_body'),
   job('ford_fordsunk', 'hasks_ford', 'fordsunk', 30, 5400, 40, 'apprentice_body'), job('warrens_diggers', 'coppercap_warrens', 'goblin_digger', 30, 5300, 32, 'apprentice_body'), job('glade_poachers', 'mosslight_glade', 'glade_poacher', 60, 920, 16, 'apprentice_body')];
+/* a full board: nine tasks near the hero */
+const NINE = [['cellar_giant_rats', 'mill_cellar', 'rat'], ['thicket_gray_whelps', 'meadowbrook_thicket', 'gray_whelp'], ['thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf'], ['thicket_briarcoats', 'meadowbrook_thicket', 'briarcoat_wolf'], ['wickstead_turncoats', 'wickstead', 'turncoat'],
+  ['glade_poachers', 'mosslight_glade', 'glade_poacher'], ['warrens_goblin_diggers', 'coppercap_warrens', 'goblin_digger'], ['ford_fordsunk', 'hasks_ford', 'fordsunk'], ['slake_mudlarks', 'the_slake', 'mudlark']].map(([task, hunt, foe], i) => job(task, hunt, foe, 10 + i, 1400 + i * 500, 1, 'apprentice_body'));
 /* a Practice Bow worn and four better bows in the bag, one with a Trait of its own: no clear best, so the pick is the player's */
 const BOWS = ['ferrymans_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true'];
 const bows = (e) => {
@@ -455,20 +458,27 @@ async function checks(overrides, shots, opts) {
         const heads = await page.evaluate(() => [...document.querySelectorAll('.hi-supwin.is-open .hi-rules .ik-sec')].map((h) => [h.nextElementSibling && h.nextElementSibling.tagName, h.querySelector('small') ? h.querySelector('small').textContent : '']));
         if (!heads.some((h) => h[0] === 'OL') || heads.some(([list, says]) => (list === 'OL') !== (says === 'Automation'))) fails.push('IY-10 the kinds of Supplies head their switches ' + JSON.stringify(heads));
         await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+        s.answer = { hr_tally_view: () => ({ ok: true, hunting: false, tally: TALLY, board: NINE }) };
+        /* a picture let go over the World, from another window, leaves the game where it is; the chat line still takes text */
+        const drops = await page.evaluate(() => ['#panel-world', '.hs-win.is-home input, .hk-line input, input'].map((q) => { const e = document.querySelector(q); return ['dragover', 'drop'].map((type) => { const ev = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); e.dispatchEvent(ev); return ev.defaultPrevented; }).join(); }));
+        if (drops.join(' ') !== 'true,true false,false') fails.push('IY-10 a drop on the World and on a field is held back: ' + drops.join(' ') + ', want true,true false,false');
         await openWin(page, 'q', 'tally'); await page.waitForTimeout(600);
-        for (const end of [0, 9999]) {
-          const f = await page.evaluate((y) => {
-            const w = document.querySelector('[data-hs-win="tally"]'), b = w && w.querySelector('.hs-win-body'), p = w && w.querySelector('.ht-pick'); if (!p) return null;
-            b.scrollTop = y;
-            const q = p.getBoundingClientRect(), v = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + 20, q.top + q.height / 2);
-            return { runs: b.scrollHeight > b.clientHeight + 40, inside: q.top >= v.top && q.bottom <= v.bottom + 1, gap: Math.round(v.bottom - q.bottom), top: p.contains(hit) };
-          }, end);
-          if (!f || !f.runs) fails.push('IY-10 CONTROL: the Tally\'s board does not scroll: ' + JSON.stringify(f));
-          else if (!f.inside || !f.top || f.gap > (end ? 60 : 24))   /* the Details line stands under it at the end */
-            fails.push('IY-10 Reward is not at the Tally\'s foot ' + (end ? 'scrolled down' : 'at the top') + ': ' + JSON.stringify(f));
+        /* TAMSIN'S BOARD, nine tasks: at 1366x768 every row stands whole with its Take, under Reward; on a lower page it ends on a whole row and an arrow says there are more */
+        const board = () => page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="tally"]'), b = w && w.querySelector('.hs-win-body'), p = w && w.querySelector('.ht-pick'); if (!p) return null;
+          const v = b.getBoundingClientRect(), foot = v.top + b.clientHeight, rows = [...w.querySelectorAll('.ht-list > .ht-row')].map((r) => { const q = r.getBoundingClientRect(), k = r.querySelector('.ht-take'), t = k.getBoundingClientRect(); return { cut: q.top < foot - 1 && q.bottom > foot + 1, in: q.bottom <= foot + 1, hit: k.contains(document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2)) }; });
+          return { rows: rows.length, whole: rows.filter((r) => r.in).length, cut: rows.filter((r) => r.cut).length, covered: rows.filter((r) => r.in && !r.hit).length, over: p.getBoundingClientRect().bottom <= w.querySelector('.ht-board-head').getBoundingClientRect().top + 1,
+            more: b.scrollHeight > b.clientHeight + 2, says: getComputedStyle(w.querySelector('.hw-tally'), '::after').position === 'sticky' };
+        });
+        for (const height of [768, 560]) {
+          await page.setViewportSize({ width: 1366, height }); await page.waitForTimeout(1300);
+          const f = await board(), at = ' at 1366x' + height;
+          if (!f || f.rows !== 9 || (height === 560 && !f.more)) fails.push('IY-10 CONTROL: the Tally' + at + ' ' + JSON.stringify(f));
+          else if (f.cut || f.covered || !f.over || f.more !== f.says || (height === 768 && f.whole !== 9)) fails.push('IY-10 the Tally\'s tasks' + at + ': ' + JSON.stringify(f));
+          await shot(page, 'steady-tally-' + height);
         }
+        await page.setViewportSize(VIEW);
       }
-      await shot(page, 'steady-tally-foot');
       if (errors.length) fails.push('IY-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
@@ -541,7 +551,9 @@ const MUTANTS = [
   ['IY-9 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
   ['IY-10 half a name stands out under a window', 'src/shell/shell.js', 'if (iron) nameUnder(', 'if (false) nameUnder('],
   ['IY-10 a row of switches with no name', 'src/shell/widgets/iron-supplies.js', "rules ? '<div class=\"ik-sec has-switch\">'", "false ? '<div class=\"ik-sec has-switch\">'"],
-  ['IY-10 the reward scrolls away with the board', 'src/styles/iron.css', '.hw-tally .ht-pick { position: sticky;', '.hw-tally .ht-pick { position: static;'],
+  ['IY-10 a picture dropped on the page takes the game\'s place', 'src/shell/shell.js', ' holdDrops(doc);', ''],
+  ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
+  ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],

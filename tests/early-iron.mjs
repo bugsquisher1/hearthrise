@@ -841,6 +841,9 @@ async function stillRule({ fails, open, shot }) {
         return out;
       }, HS);
       if (sent(o.s, 'hr_piece_open').length !== 1 || !(await o.page.$(HS + '.rp-seals [data-hs-act="rare-show"]'))) fails.push('EI-13 Open All opened nothing: ' + (await text(o.page, HS + '.rp-seals')));
+      /* a Very Rare stands in Seals and on the sheet: the old card's framed copy of it ran out under the column's foot (critic 2026-12-23) */
+      const twice = await o.page.evaluate((w) => { const l = document.querySelector(w + '.hsum-finds'); return l && l.children.length ? l.getClientRects().length > 0 : null; }, HS);
+      if (twice !== false) fails.push('EI-13 ' + (twice === null ? 'CONTROL: no big find on the old card' : 'the opened Very Rare is drawn again under the Highlights'));
       if (tops.length !== 1) fails.push('EI-13 Loot Kept moves as Open All opens the Seals: ' + tops.join(', '));
       await shot(o.page, 'early-still');
     }
@@ -1122,6 +1125,7 @@ const MUTANTS = [
   ['EI-6 Travel goes nowhere', 'src/shell/windows/report-next.js', "attr(go, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['EI-6 every lone report is the first hunt', 'src/shell/windows/hunt-summary.js', '&& !!cur && cur.lvFrom === 1', ''],
   ['EI-6 the live report loses its Town Tasks', 'src/shell/windows/hunt-summary-iron.js', 'Object.assign({ list: town.steps }, town)', 'Object.assign({ list: [] }, town)'],
+  ['EI-13 an opened Very Rare is drawn twice', 'src/styles/report.css', '.hsum-h-loot, .hsum-finds, .hsum-rares,', '.hsum-h-loot, .hsum-rares,'],
   ['EI-8 a sale asks nothing', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }', ''],
   ['EI-18 the Gold Reserve is told in the old words', 'src/shell/windows/hunt-summary.js', '(ironOn(ctx) ? reserveEnd(s, floorOf(cs, s)) : s)', '(ironOn(ctx) ? s : s)'],
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],

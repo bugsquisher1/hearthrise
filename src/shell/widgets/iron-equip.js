@@ -11,6 +11,7 @@
 // One it is under the skill for says what it needs where its press would stand. Display and intents only: the server judges both presses.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import '../../data/text/late/details.js';
 import { ITEMS } from '../../data/items.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { ammoPerShot, honeOf } from '../../core/ammo.js';
@@ -69,14 +70,13 @@ export function patchEquip(pane, ctx, n, msg) {
   const hunting = gearLocked(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
   const line = (id, count, under, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
     + givesHtml(id) + '<span class="hi-stock"><b>' + whole(count) + '</b><small>' + t('hud.ir_carried') + '</small></span><span class="hi-eq-end">' + end + '</span></li>';
-  const press = (id) => (hunting && (!shoots || onBar.has(id)) ? '' : IK.btn(t(hunting ? 'ironhud.use' : 'ironhud.equip'), { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': id, 'aria-label': t(hunting ? 'ironhud.use' : 'ironhud.equip') + ': ' + itemName(id) } }));
+  const press = (id) => (hunting && !shoots ? '<small class="hi-eq-need">' + esc(t('details.why_town')) + '</small>' : hunting && onBar.has(id) ? '' : IK.btn(t(hunting ? 'ironhud.use' : 'ironhud.equip'), { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': id, 'aria-label': t(hunting ? 'ironhud.use' : 'ironhud.equip') + ': ' + itemName(id) } }));
   const list = carriedFor(n.role, n.bag, worn, skillsOf(cs)), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
   const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map((r) => line(r.id, r.n, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.short ? '<small class="hi-eq-need">' + esc(needOf(r.id, skillsOf(cs), null).brief) + '</small>' : press(r.id))).join('') + '</ol>'
-      : none(t('ironhud.no_' + p.of)))
-    + (hunting && !shoots && list.length ? none(esc(wearBlock(cs, list[0].id, 'ammo'))) : '');
+      : none(t('ironhud.no_' + p.of)));
   attr(pane, 'aria-label', lastSlotName(p.of));
   text(pane.querySelector('.ik-plate'), lastSlotName(p.of));
   patchBody(pane, ctx, html, msg);
@@ -85,7 +85,7 @@ export function patchEquip(pane, ctx, n, msg) {
 /** The press on an available item: worn in town, on the bar in a hunt. The session's answer, or { ok: false, words } when the server's own sections already refuse it. */
 /* (iron-bar.js actSupplies says a refusal on the window's own line) */
 export async function wearAmmo(cs, id) {
-  if (gearLocked(cs) && shootsItem('ranger', ITEMS[id])) return assignToBar(cs, id);
+  if (gearLocked(cs)) return shootsItem('ranger', ITEMS[id]) ? assignToBar(cs, id) : { ok: false, words: t('details.why_town') };
   const why = wearBlock(cs, id, 'ammo');
   if (why) return { ok: false, words: why };
   return cs.edgeIntent('equip', { equip: { ammo: id } });

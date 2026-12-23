@@ -456,7 +456,7 @@ export const COMBAT = [
     perturb: NP('not-built', 'no hero carries an add-key status yet'),
     ev: 'CONFIRMED (read)' }),
   L('spell.chill', 'spells', 'global', 'Chill', {
-    at: [at('src/data/statuses.js', 'slowPm: 300'), at('src/data/statuses.js', 'tierPermille: Object.freeze([1000, 1167, 1333, 1500, 1667]) })')],
+    at: [at('src/data/statuses.js', "  chill: Object.freeze({ id: 'chill'"), at('src/data/statuses.js', 'tierPermille: Object.freeze([1000, 1167, 1333, 1500, 1667]) })')],
     def: 'a chilled unit\'s swing and windup stretch by 30% x its tier step, 4 s',
     range: 'permille 0..1000',
     touches: 'damage taken from chilled packs (the tank spell Frost Slam)', out: ['takenPerH', 'deathsPer1000h'], f: ['C-STATUS'],
@@ -524,6 +524,30 @@ export const COMBAT = [
     tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps']], testReads: ['STATUSES'],
     perturb: P(),
     ev: 'MEASURED (2026-12-23, four grounds, 1 h Steady, 2 seeds: party XP against the early half of the pair, Butcher’s Cut -3.4% to +5.0%, Red Wager -1.0% to +3.6%)' }),
+  L('spell.late-heavy-statuses', 'spells', 'content', 'The statuses the Hammer\'s and the crossbow\'s late abilities lay: Grudge, Caltrops, Slowed (Caltrops), Poison (Limepot), Dug In', {
+    at: [at('src/data/statuses.js', "  grudge: Object.freeze({ id: 'grudge'"),
+      at('src/data/statuses.js', "  caltrops: Object.freeze({ id: 'caltrops'"),
+      at('src/data/statuses.js', "  hobbled: Object.freeze({ id: 'hobbled'"),
+      at('src/data/statuses.js', "  limed: Object.freeze({ id: 'limed'"),
+      at('src/data/statuses.js', "  dug_in: Object.freeze({ id: 'dug_in'")],
+    def: 'Grudge: castPm 300 on the next Crack Plate for each blow taken, 5 at most, 10 s. Caltrops: blowPm 36 a second for 8 s on the patch, laying Slowed (slowPm 200, 2 s, the Chill\'s key). Poison (Limepot): blowPm 40 at 1..3 a second for 8 s. Dug In: quickPm 1000 and takenPm +250 for 6 s',
+    range: 'permille above 0; maxStacks 1 and up; takenPm above 0 on Dug In (its price)',
+    touches: 'the Hammer\'s and the crossbow\'s damage against the early half of each pair; the blows a hero dug in takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/late-abilities.mjs', 'each does what its row says']], testReads: ['STATUSES', 'statusRow'],
+    perturb: P(),
+    ev: 'MEASURED (2026-12-23, party XP against the early half of the pair: four grounds, 1 h Steady, 2 seeds, each mean within 5%; three grounds, 8 h Bold beside a tank, -3.2% to +5.7%, no more deaths)' }),
+  L('spell.late-guard-statuses', 'spells', 'content', 'The statuses the Sword and Shield\'s and the Staff\'s late abilities lay: Weakened (Shield Bash), Bristle, Thorn Ward, Nettles, Held Breath', {
+    at: [at('src/data/statuses.js', "  bashed: Object.freeze({ id: 'bashed'"),
+      at('src/data/statuses.js', "  bristling: Object.freeze({ id: 'bristling'"),
+      at('src/data/statuses.js', "  thorned: Object.freeze({ id: 'thorned'"),
+      at('src/data/statuses.js', "  nettles: Object.freeze({ id: 'nettles'"),
+      at('src/data/statuses.js', "  held_breath: Object.freeze({ id: 'held_breath'")],
+    def: 'Weakened (Shield Bash): dealtPm -100 for 6 s, the Weakened key. Bristle: what strikes the hero takes blowPm 250 of its blow, 8 s. Thorn Ward: the same at blowPm 60 of the healer\'s, on the ally it shells. Nettles: blowPm 30 a second for 8 s on the patch, 3 stacks. Held Breath: takenPm -350 for 5 s, the party within 8 tiles',
+    range: 'dealtPm and takenPm -999..0; permille above 0 on the blows',
+    touches: 'the damage the hero in front and the party take; what the healer and the tank deal without a swing', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/late-abilities.mjs', 'each does what its row says']], testReads: ['STATUSES', 'statusRow'],
+    perturb: P(),
+    ev: '2026-12-23, the joined copy, party XP against the same four with the early ability of the pair. Eight Steady grounds beside a Mage: Thorn Ward +0.9% to +5.9%, Nettle Field -3.5% to +6.3%, the other six -5.6% to +3.7%; with a Bow in the Mage\'s place -0.8% to +4.6%. Eight hours of Bold on the Muster, the Tanyards and the Roost: Shield Bash -1.0% to -0.8%, Iron Wall +0.6% to +0.7%, Bristle -0.1% to +1.2%, Rime Strike -1.9% to +1.4%, Slow Water 0 to +0.6%, Thorn Ward +1.8% to +2.7%, Nettle Field +1.7% to +5.8%, Held Breath 0; nobody died' }),
 
   /* ── 6. HEALING AND SHIELDING ──────────────────────────────────────────────────────────────────────────────────────────────── */
   L('heal.shares', 'healing-shielding', 'content', 'Heal and shell shares of the blow', {

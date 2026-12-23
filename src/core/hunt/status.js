@@ -68,7 +68,7 @@ export function stackScale(row, source, unit) {
   if (!Number.isInteger(tier) || tier < 1 || tier > row.tierPermille.length) {
     throw new Error('status: rune tier ' + tier + ' is outside 1..' + row.tierPermille.length + ' for ' + row.id);
   }
-  if (!ticks(row)) return row.tierPermille[tier - 1];
+  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];
   return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));
 }
 
@@ -86,6 +86,7 @@ const countOf = (unit, id) => stacksOf(unit).filter((st) => st.s === id).length;
 function strength(row, scale) {
   let n = 0;
   if (ticks(row)) n += tickAmount(row.tick[0] + row.tick[1], scale);
+  if (row.thorns) n += tickAmount(1, scale);
   for (const k of ['takenPm', 'dealtPm', 'armorPm']) if (Number.isInteger(row[k])) n += Math.abs(row[k]);
   if (row.slowPm) n += slowAt(row, scale);
   if (row.healCutPm) n += Math.floor(((row.healCutPm.hero + row.healCutPm.monster) * scale) / 1000);
@@ -131,6 +132,12 @@ function another(unit, st, sc) {
 export function gather(unit, sc) {
   const st = stacksOf(unit).find((s) => s.left > 0 && rowOf(s).gathers === true);
   if (st && unit.alive === true && countOf(unit, st.s) < rowOf(st).maxStacks) another(unit, st, sc);
+}
+
+/** WHAT A BLOW ON `unit` LANDS BACK (statuses.js `thorns`, Bristle and Thorn Ward), one entry a status that stands: { by (the caster's unit id), amount
+    (the mean of its hit, a share of the caster's blow), type, id }. damage.js landHit lands each. Draws nothing. */
+export function thornsOf(unit) {
+  return stacksOf(unit).filter((s) => s.left > 0 && rowOf(s).thorns === true).map((s) => ({ by: s.src, amount: s.scale / 1000, type: rowOf(s).damageType, id: s.s }));
 }
 
 /**

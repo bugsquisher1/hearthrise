@@ -1,6 +1,6 @@
-// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's, Bow's and Sword's four, the Axes', Hammer's and Crossbow's three, owner's yes 2026-12-23;
+// tests/hunt-core/late-abilities.mjs — THE LATE ABILITIES IN THE FIGHT (the Wand's, Bow's, Sword's, Sword and Shield's and Staff's four, the Axes', Hammer's and Crossbow's three, owner's yes 2026-12-23;
 // src/data/abilities.js `pair`, `side`, `sheds`, src/data/statuses.js barbed, smolder, ember_bed, hushed, slipped, measured,
-// deep_wound, wagered, grudge, caltrops, hobbled, limed, dug_in). Run by run-all.mjs.
+// deep_wound, wagered, grudge, caltrops, hobbled, limed, dug_in, bashed, bristling, thorned, nettles, held_breath). Run by run-all.mjs.
 //
 //   one-of-a-pair       a bar that names both of a pair plays the first and never the second, in either order; the first switched off, the second
 //                       plays; every late row stands in one pair with an early row of its weapon type and type
@@ -24,11 +24,21 @@
 //   caltrops            the patch cuts and slows what stands in it each second for 8 s and nothing outside it; the slow wears off, and never adds to a Chill
 //   limepot             each monster it breaks over is Poisoned and stays so wherever it goes, where Firepot's fire stays behind
 //   dug-in              the hero swings twice as fast for 6 s and takes a quarter more; cast at full Health, never while one stands
+//   shield-bash         the monster it hits deals 10% less for 6 s
+//   iron-wall           one heavy shell on the caster alone, over twice Shelter's, and none on the hero beside it
+//   bristle             each blow a monster lands on the hero, into its shell or not, lands a quarter of the hero's own blow back; a tick lands none;
+//                       cast at full Health, never while one stands, over after 8 s
+//   rime-strike         a quarter harder on a Chilled monster
+//   slow-water          it heals as much as Greater Mend and more, over 8 s, none of it at once
+//   thorn-ward          a shell on an ally, and what hits that ally is hurt by the healer
+//   nettle-field        the patch poisons what stands in it each second for 8 s and nothing outside it
+//   held-breath         every hero within 8 tiles takes 35% less for 5 s and is healed nothing; never cast out of a fight nor while it stands
 //   a-name-holds-both   what names the early one works on the later one in its place: a Talent, a "last ability" condition, a Signature's reaction; and
 //                       a bow's bar in a crossbow's hand reads Barbed Arrow as its Precision Shot is read
 //   a-swap-keeps-the-clock  the one put in the other's place in a hunt waits out the other's cooldown, so trading them back and forth casts nothing more
 //   both-paths          the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, one four with the
-//                       Bow's and the Wand's, one with the Sword's and the Axes', one with the Hammer's and the Crossbow's
+//                       Bow's and the Wand's, one with the Sword's and the Axes', one with the Hammer's and the Crossbow's, one with the Sword and Shield's
+//                       and the Staff's
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
@@ -39,10 +49,11 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
 const LATE = Object.freeze({ bow: ['barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away'], wand: ['ember_dart', 'hailfall', 'ember_bed', 'hush'],
   sword: ['press_on', 'rimed_edge', 'half_moon', 'measured_guard'], axe: ['butchers_cut', 'windrow', 'red_wager'],
-  club: ['anvil_drop', 'quake_line', 'grudge'], crossbow: ['caltrops', 'limepot', 'dug_in'] });
+  club: ['anvil_drop', 'quake_line', 'grudge'], crossbow: ['caltrops', 'limepot', 'dug_in'],
+  shield: ['shield_bash', 'iron_wall', 'bristle', 'rime_strike'], staff: ['slow_water', 'thorn_ward', 'nettle_field', 'held_breath'] });
 const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
 const slot = (id, over) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', ...over });
-const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 }, chalked_poison_rune: { loaded: 50 } } });
+const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_ice_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 }, chalked_poison_rune: { loaded: 50 }, chalked_water_rune: { loaded: 50 } } });
 /* `id` cast on the first of `mons` by a caster at (12, 3) */
 const castAt = (M, id, mons, over) => {
   const x = oneHero(M, { role: 'mage', maxHit: 100, ...over }, { range: 7, hs: runes(M) }, mons.map((m) => ({ ...BIG, ...m })));
@@ -285,6 +296,101 @@ const cases = {
     for (let t = 100; t <= 6100; t += 100) M.status.tickStatuses(x.inst, x.sc);
     return wait() === slow && blow() === plain ? null : 'after 6 s it still loads in ' + wait() + ' ms';
   },
+  'shield-bash': (M) => {
+    const x = castAt(M, 'shield_bash', [{ x: 13, y: 3 }], { role: 'tank', hp: 9000, maxHp: 9000 }), m = x.mons[0], blow = () => { const hp = x.h.hp; M.damage.landHit(x.inst, x.sc, m, x.h, 200, null, null); return hp - x.h.hp; };
+    if (!(m.hp < BIG.hp)) return 'Shield Bash hit nothing';
+    const less = blow();
+    for (let t = 100; t <= 6100; t += 100) { x.sc.atMs = t; M.status.tickStatuses(x.inst, x.sc); }
+    const plain = blow();
+    return less === Math.floor((plain * 900) / 1000) ? null : 'a blow of ' + plain + ' lands ' + less + ' after a Shield Bash, want 10% less for 6 s';
+  },
+  'iron-wall': (M) => {
+    const cast = (id) => { const x = beset(M, [{ x: 13, y: 3 }]); x.b.hp = 40; x.k.hp = 40; x.k.x = 11; x.k.y = 3; x.inst.heroes[1].hs = runes(M); M.abilities.fire(x.inst, x.b, { row: M.AD.ABILITIES[id], target: x.b, lines: [] }, x.sc); return [x.b.shield || 0, x.k.shield || 0]; };
+    const wall = cast('iron_wall'), shelter = cast('shelter');
+    if (!(shelter[0] > 0 && shelter[1] > 0)) return 'fixture: Shelter shelled ' + shelter;
+    return wall[0] > 2 * shelter[0] && wall[1] === 0 ? null : 'Iron Wall shelled its caster for ' + wall[0] + ' (Shelter ' + shelter[0] + ') and the hero beside it for ' + wall[1];
+  },
+  bristle: (M) => {
+    const A = M.AD.ABILITIES, x = beset(M, [{ x: 13, y: 3 }]), m = x.ms[0];
+    x.h = Object.assign(x.b, { role: 'tank', hp: 9000, maxHp: 9000 }); x.inst.heroes[1].slots = M.conditions.heroSlots([slot('bristle')], null);
+    const cast = (atMs) => { x.sc.atMs = atMs; x.h.mana = 100; x.h.lanes = {}; M.abilities.castAbilities(x.inst, x.sc); return x.sc.events.filter((e) => e.type === 'cast' && e.ability === 'bristle').length; };
+    const back = (tag) => { const hp = m.hp; M.damage.landHit(x.inst, x.sc, m, x.h, 60, null, tag || null); return hp - m.hp; };
+    x.sc.rng = rngOf(M, 5);
+    if (back() !== 0) return 'with no Bristle a blow hurt the monster';
+    if (cast(0) !== 1 || cast(A.bristle.cdMs) !== 1) return 'Bristle was cast ' + x.sc.events.filter((e) => e.type === 'cast').length + ' times, want once at full Health and not again while it stands';
+    if (back() !== 25) return 'a blow on a hero of maximum hit 100 came back as ' + back() + ', want 25';
+    if (back({ id: 'bleed', dot: true }) !== 0) return 'a tick came back';
+    x.h.shield = 500;
+    if (back() !== 25) return 'a blow into a shell did not come back';
+    x.h.shield = 0; x.sc.events.length = 0; m.hp = 5; back();
+    if (m.alive !== false || !x.sc.events.some((e) => e.type === 'kill' && e.u === 1)) return 'thorns that kill are nobody\'s kill';
+    m.alive = true; m.hp = BIG.hp;
+    for (let t = 100; t <= 8100; t += 100) { x.sc.atMs += 100; M.status.tickStatuses(x.inst, x.sc); }
+    return back() === 0 ? null : 'after 8 s it still hurts what hits the hero';
+  },
+  'rime-strike': (M) => {
+    const hit = (chilled) => {
+      const x = oneHero(M, { role: 'tank', maxHit: 100 }, { hs: runes(M) }, [{ x: 13, y: 3, ...BIG }]), m = x.w.units.find((u) => u.side === 'mon');
+      if (chilled) M.status.applyStatus(x.inst, m, M.status.statusRow('chill'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
+      x.sc.rng = { int: (lo, hi) => hi, chance: () => false };
+      M.abilities.fire(x.inst, x.h, { row: M.AD.ABILITIES.rime_strike, target: m, lines: [] }, x.sc);
+      return x.sc.events.filter((e) => e.type === 'dmg' && e.ability === 'rime_strike')[0].amount;
+    };
+    const plain = hit(false), cold = hit(true);
+    return Math.abs(cold - plain * 1.25) <= 1 ? null : 'Rime Strike lands ' + cold + ' on a Chilled monster and ' + plain + ' on any other, want a quarter more';
+  },
+  'slow-water': (M) => {
+    const mend = (id) => {
+      const x = beset(M, []), hp = () => x.k.hp;
+      Object.assign(x.b, { role: 'healer', maxHit: 100 }); Object.assign(x.k, { hp: 100, maxHp: 90000 }); x.inst.heroes[1].hs = runes(M);
+      x.sc.rng = { int: (lo) => lo, chance: () => false };
+      M.abilities.fire(x.inst, x.b, { row: M.AD.ABILITIES[id], target: x.k, lines: [] }, x.sc);
+      const once = hp() - 100; let last = 0, was = hp();
+      for (let t = 100; t <= 12000; t += 100) { x.sc.atMs = t; M.status.tickStatuses(x.inst, x.sc); if (hp() > was) last = t; was = hp(); }
+      return { once, all: hp() - 100, last };
+    };
+    const slow = mend('slow_water'), great = mend('greater_mend');
+    if (!(great.once > 0) || great.all !== great.once) return 'fixture: Greater Mend healed ' + JSON.stringify(great);
+    return slow.once === 0 && slow.last === 8000 && slow.all > great.all ? null : 'Slow Water healed ' + JSON.stringify(slow) + ' where Greater Mend healed ' + JSON.stringify(great);
+  },
+  'thorn-ward': (M) => {
+    const x = beset(M, [{ x: 13, y: 5, target: 2 }]), m = x.ms[0];
+    Object.assign(x.b, { role: 'healer', maxHit: 1000 }); x.k.hp = 60; x.inst.heroes[1].hs = runes(M);
+    M.abilities.fire(x.inst, x.b, { row: M.AD.ABILITIES.thorn_ward, target: x.k, lines: [] }, x.sc);
+    if (!(x.k.shield > 0) || x.b.shield) return 'Thorn Ward shelled its ally for ' + x.k.shield + ' and its caster for ' + x.b.shield;
+    if (!holds(x.k, 'thorned') || holds(x.b, 'thorned')) return 'the thorns are on the caster';
+    x.sc.events.length = 0;
+    M.damage.landHit(x.inst, x.sc, m, x.k, 20, null, null);
+    const back = x.sc.events.filter((e) => e.type === 'dmg' && e.t === m.id);
+    if (back.length !== 1 || back[0].u !== 1 || back[0].amount !== Math.floor(1000 * M.status.statusRow('thorned').blowPm / 1000)) return 'what hit the ally took ' + JSON.stringify(back) + ', want one hit from the healer';
+    M.damage.landHit(x.inst, x.sc, m, x.b, 20, null, null);
+    return x.sc.events.filter((e) => e.type === 'dmg' && e.t === m.id).length === 1 ? null : 'a blow on the caster came back';
+  },
+  'nettle-field': (M) => {
+    const x = castAt(M, 'nettle_field', [{ x: 15, y: 3 }, { x: 16, y: 4 }, { x: 18, y: 6 }], { role: 'healer' }), row = M.status.statusRow('nettles'), after = x.mons.map((m) => m.hp);
+    let ticks = 0;
+    for (let t = 100; t <= row.durationMs + 3000; t += 100) { x.sc.atMs = t; const was = x.mons[0].hp; M.status.tickStatuses(x.inst, x.sc); if (x.mons[0].hp < was) ticks++; }
+    if (ticks !== 8) return 'the nettles stung ' + ticks + ' times, want 8';
+    return x.mons[1].hp < after[1] && x.mons[2].hp === after[2] ? null : 'the nettles reached ' + JSON.stringify(x.mons.map((m, i) => after[i] - m.hp));
+  },
+  'held-breath': (M) => {
+    const row = M.AD.ABILITIES.held_breath, x = beset(M, [{ x: 13, y: 3 }]), far = hero(M, 3, 12, 14, { hp: 100, maxHp: 100, role: 'mage' });
+    x.w = x.inst.world; x.w.units.push(far); x.inst.heroes[3] = { hs: supplySession(M), range: 5, slots: [] };
+    Object.assign(x.b, { hp: 50, mana: 200, maxMana: 200 }); Object.assign(x.k, { hp: 50 }); x.inst.heroes[1].hs = runes(M);
+    x.inst.heroes[1].slots = M.conditions.heroSlots([slot('held_breath')], null);
+    const casts = () => x.sc.events.filter((e) => e.type === 'cast' && e.ability === 'held_breath').length, turn = (atMs) => { x.sc.atMs = atMs; x.b.mana = 200; x.b.lanes = {}; x.b.cds = {}; M.abilities.castAbilities(x.inst, x.sc); return casts(); };
+    x.w.phase = 'walk'; const was = x.ms[0].alive; x.ms[0].alive = false;
+    if (turn(0) !== 0) return 'cast with no monster in the fight';
+    x.w.phase = 'fight'; x.ms[0].alive = was;
+    if (turn(100) !== 1 || turn(200) !== 1) return 'cast ' + casts() + ' times in a fight, want once and not again while it stands';
+    if (x.b.hp !== 50 || x.k.hp !== 50) return 'it healed the party to ' + [x.b.hp, x.k.hp];
+    if ([x.b, x.k, far].map((u) => holds(u, 'held_breath')).join() !== 'true,true,false') return 'it is held by ' + [x.b, x.k, far].map((u) => holds(u, 'held_breath')) + ', want the two within 8 tiles';
+    x.k.maxHp = x.k.hp = 9000;
+    const blow = () => { const hp = x.k.hp; M.damage.landHit(x.inst, x.sc, x.ms[0], x.k, 200, null, null); return hp - x.k.hp; }, less = blow();
+    for (let t = 100; t <= 5100; t += 100) M.status.tickStatuses(x.inst, x.sc);
+    const plain = blow();
+    return less === Math.floor((plain * 650) / 1000) ? null : 'a blow of ' + plain + ' lands ' + less + ' on a hero that holds its breath, want 35% less for 5 s';
+  },
   'a-name-holds-both': async (M) => {
     const A = M.AD, conds = await of(M, 'src/core/hunt/conditions.js'), T = await of(M, 'src/core/talents.js'), R = await of(M, 'src/core/hunt/reactions.js');
     for (const id of Object.values(LATE).flat()) {
@@ -303,6 +409,32 @@ const cases = {
     x.h.cds = { ember_bed: 9000 };
     return R.readyNow && A.movesNamed('hoarfrost').some((m) => R.readyNow(x.h, m, 100)) && x.h.cds.ember_bed === 100 ? null : 'a reaction that readies Hoarfrost leaves Ember Bed cooling: ' + JSON.stringify(x.h.cds);
   },
+  'a-signature-holds-both': async (M) => {
+    const SG = (await of(M, 'src/data/signatures.js')).SIGNATURES, SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), L = await of(M, 'src/shell/item-lore.js'), A = M.AD.ABILITIES;
+    /* one cast in a fight where every rule could start: a Chilled monster (`hp` 3: one blow from falling) with two beside it, a hero at 30% of its Health,
+       and after it a blow that breaks any shield */
+    const after = (hp, id, sig) => {
+      const row = A[id], x = beset(M, [{ x: 13, y: 3, hp }, { x: 13, y: 4 }, { x: 13, y: 2 }]), late = { ...x.b.cds };
+      Object.assign(x.b, { hp: 3000, maxHp: 10000, mana: 500, maxMana: 500, maxHit: 1000 }); Object.assign(x.k, { hp: 3000, maxHp: 10000, x: 12, y: 5 }); x.inst.heroes[1].hs = runes(M);
+      for (const m of A[id].disciplines.flatMap((d) => Object.values(A).filter((r) => r.disciplines && r.disciplines.includes(d)))) late[m.id] = 60000;
+      x.b.cds = late; x.sc.rng = { int: (lo, hi) => hi, chance: () => false };
+      if (sig) SR.syncSignature(x.b, { wornSignature: sig });
+      for (const m of x.ms) M.status.applyStatus(x.inst, m, M.status.statusRow('chill'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
+      M.abilities.fire(x.inst, x.b, { row, target: row.target === 'self' ? x.b : row.target === 'ally' ? x.k : x.ms[0], lines: [] }, x.sc);
+      RX.drainReactions(x.inst, x.sc); M.damage.landHit(x.inst, x.sc, x.ms[1], x.b, 2900, null, { id: 't', exact: true });
+      for (let t = 0; t <= 1000; t += 100) { x.sc.atMs = t; M.status.tickStatuses(x.inst, x.sc); RX.drainReactions(x.inst, x.sc); }
+      return JSON.stringify(x.inst.world.units.map((u) => [u.id, u.hp, u.shield || 0, u.statuses, Object.entries(u.cds || {}).filter(([k]) => k[0] !== '~')]));
+    };
+    const wrong = [];
+    for (const s of Object.values(SG)) {
+      if (!s.move || s.aura || s.needs) continue;
+      for (const [id, r] of Object.entries(A)) if (r.pair && (M.AD.isMove(id, s.move) || s.reacts.some((x) => x.of && M.AD.isMove(id, x.of)))) {
+        const starts = L.startsRule(s, r), did = [3, BIG.hp].some((hp) => after(hp, id, s.id) !== after(hp, id, null));
+        if (starts !== did) wrong.push(s.id + ' with ' + id + (did ? ' works and is not said' : ' is said to start it and does nothing'));
+      }
+    }
+    return wrong.length ? wrong.join('; ') : null;
+  },
   'a-swap-keeps-the-clock': (M) => {
     const x = castAt(M, 'fireball', [{ x: 15, y: 3 }]), h = x.inst.heroes[x.h.id], row = M.AD.ABILITIES, at = x.sc.atMs, gate = (id, ms) => { x.h.mana = 100; x.h.maxMana = 100; x.h.lanes = {}; return M.abilities.gateOf(x.h, h, row[id], at + ms); };
     M.abilities.fire(x.inst, x.h, { row: row.fireball, target: x.mons[0], lines: [] }, x.sc);
@@ -318,10 +450,11 @@ const cases = {
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
     const sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members }), heals = [own('greater_mend'), own('circle_of_renewal')];
     /* (these on no condition: ten minutes may never bring the hero under its line, or two monsters into one Windrow of a four with no tank) */
-    const always = (id) => own(id, ['slip_away', 'measured_guard', 'windrow', 'quake_line', 'caltrops'].includes(id) ? { conditions: [] } : {});
+    const always = (id) => own(id, ['slip_away', 'measured_guard', 'windrow', 'quake_line', 'caltrops', 'iron_wall', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath'].includes(id) ? { conditions: [] } : {});
     const FOURS = [{ roles: ['ranger', 'mage', 'mage', 'healer'], late: ['bow', 'wand'], hands: {}, moves: [LATE.bow.map(always), LATE.wand.map(always), [own('fireball'), own('frost_lance')], heals] },
       { roles: ['melee_dps', 'melee_dps', 'mage', 'healer'], late: ['sword', 'axe'], hands: { 0: { weapon: 'steel_sword' }, 1: { weapon: 'steel_hatchets' } }, moves: [LATE.sword.map(always), LATE.axe.map(always), [own('fireball'), own('frost_lance')], heals] },
-      { roles: ['melee_dps', 'ranger', 'mage', 'healer'], late: ['club', 'crossbow'], hands: { 0: { weapon: 'steel_warhammer' }, 1: { weapon: 'banded_crossbow', ammo: 'iron_bolts' } }, moves: [[own('crack_plate'), ...LATE.club.map(always)], LATE.crossbow.map(always), [own('fireball'), own('frost_lance')], heals] }];
+      { roles: ['melee_dps', 'ranger', 'mage', 'healer'], late: ['club', 'crossbow'], hands: { 0: { weapon: 'steel_warhammer' }, 1: { weapon: 'banded_crossbow', ammo: 'iron_bolts' } }, moves: [[own('crack_plate'), ...LATE.club.map(always)], LATE.crossbow.map(always), [own('fireball'), own('frost_lance')], heals] },
+      { roles: ['tank', 'melee_dps', 'mage', 'healer'], late: ['shield', 'staff'], hands: { 1: { weapon: 'steel_warhammer' } }, moves: [[own('challenge'), ...LATE.shield.map(always)], [own('crack_plate')], [own('fireball'), own('hoarfrost')], [...LATE.staff.map(always), own('circle_of_renewal')]] }];
     for (const F of FOURS) {
       const go = (windowMs, seen) => P.run(ground, 62, F.roles, { spanMs: 600000, windowMs, secret: '-4611686018427387904',
         bag: () => Object.fromEntries([...['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }]), ['bronze_arrows', { loaded: 5000 }], ['iron_bolts', { loaded: 5000 }]]),
@@ -368,13 +501,27 @@ const mutants = [
   { name: 'no blow is kept', case: 'grudge', edits: [['src/core/hunt/damage.js', " gather(target, sc);", '']] },
   { name: 'a kept blow is spent alone', case: 'grudge', edits: [['src/core/hunt/status.js', 'const spent = st, all = rowOf(spent).gathers === true', 'const spent = st, all = false']] },
   { name: 'blows are kept without end', case: 'grudge', edits: [['src/core/hunt/status.js', ' && countOf(unit, st.s) < rowOf(st).maxStacks) another', ') another']] },
-  { name: 'Grudge waits for a wound', case: 'grudge', edits: [['src/core/hunt/abilities.js', 'const readies = (r) => !!r.castPm || !!r.quickPm;', 'const readies = (r) => !!r.quickPm;']] },
+  { name: 'Grudge waits for a wound', case: 'grudge', edits: [['src/core/hunt/abilities.js', 'const readies = (r) => !!r.castPm || ', 'const readies = (r) => ']] },
   { name: 'caltrops cut and never slow', case: 'caltrops', edits: [['src/data/statuses.js', "damageType: 'physical', lays: 'hobbled'", "damageType: 'physical'"]] },
   { name: 'caltrops slow and never cut', case: 'caltrops', edits: [['src/core/hunt/status.js', 'if (!row.damageType) return;', 'return;']] },
   { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "name: 'Slowed', key: 'chill'", "name: 'Slowed', key: 'caltrops'"]] },
   { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
   { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
   { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },
+  { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, status: 'bashed'", 'hitPm: 450']] },
+  { name: 'Iron Wall shells the party', case: 'iron-wall', edits: [['src/data/abilities.js', "target: 'self', shieldPm: 7000, base: 60,", "target: 'party', radius: 8, shieldPm: 7000, base: 60,"]] },
+  { name: 'nothing that hits a hero is hurt', case: 'bristle', edits: [['src/core/hunt/damage.js', 'for (const th of thornsOf(target)) {', 'for (const th of []) {']] },
+  { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isMonster(source) && Array.isArray(target.statuses)']] },
+  { name: 'Bristle waits for a wound', case: 'bristle', edits: [['src/core/hunt/abilities.js', ' || !!r.thorns;', ';']] },
+  { name: 'Rime Strike lands no harder on a Chilled monster', case: 'rime-strike', edits: [['src/data/abilities.js', "element: 'frost', vsStatus: Object.freeze({ status: 'chill', pm: 1250 }), magicXpMult: 250,", "element: 'frost', magicXpMult: 250,"]] },
+  { name: 'Slow Water heals at once', case: 'slow-water', edits: [['src/data/abilities.js', "healPm: 4400, base: 70, fx: Object.freeze({ hotAll: true, hotMs: 8000 }),", 'healPm: 4400, base: 70,']] },
+  { name: 'the ward has no thorns', case: 'thorn-ward', edits: [['src/core/hunt/abilities.js', 'if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);', '']] },
+  { name: 'the thorns are the ally\'s own', case: 'thorn-ward', edits: [['src/core/hunt/damage.js', 'inst.world.units.find((x) => x.id === th.by) || target', 'target']] },
+  { name: 'the nettles never grow', case: 'nettle-field', edits: [['src/data/abilities.js', ", patch: 'nettles'", '']] },
+  { name: 'Held Breath is cast on an empty field', case: 'held-breath', edits: [['src/core/hunt/abilities.js', 'return mons.length > 0 && !holds(hero, row.allyStatus) ? hero : null;', 'return !holds(hero, row.allyStatus) ? hero : null;']] },
+  { name: 'Bristle says it starts the Ossuary Helm', case: 'a-signature-holds-both', also: ['src'], edits: [['src/data/signatures.js', "of: 'frost_slam', itself: true", "of: 'frost_slam'"]] },
+  { name: 'Held Breath is held over itself', case: 'held-breath', edits: [['src/core/hunt/abilities.js', 'return mons.length > 0 && !holds(hero, row.allyStatus) ? hero : null;', 'return mons.length > 0 ? hero : null;']] },
+  { name: 'a breath held across the map', case: 'held-breath', edits: [['src/data/abilities.js', "target: 'party', radius: 8, allyStatus: 'held_breath'", "target: 'party', radius: 30, allyStatus: 'held_breath'"]] },
   { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
 

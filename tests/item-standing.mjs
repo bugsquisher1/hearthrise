@@ -169,23 +169,23 @@ async function pure(base) {
     const HAND = { shield: { weapon: 'mithril_sword', shield: 'practice_shield' }, sword: { weapon: 'mithril_sword' }, dual_axe: { weapon: 'practice_hatchets' }, club: { weapon: 'mithril_warhammer' },
       ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
     const WORD = { shield: 'Sword and Shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
-    const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward'] };
+    const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter', 'iron_wall'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward', 'thorn_ward'] };
     const mend = { shield: ['stand_fast'], sword: ['reprisal', 'measured_guard'], dual_axe: ['red_harvest', 'red_wager'], club: ['dig_in', 'grudge'], ranged: ['bind_wounds', 'slip_away'], crossbow: ['take_cover', 'dug_in'] };
-    const flame = { shield: ['flame_strike'], sword: ['kindled_edge', 'rimed_edge'] };
+    const flame = { shield: ['flame_strike', 'rime_strike'], sword: ['kindled_edge', 'rimed_edge'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
       lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge'] }],
-      bargemans_pole: ['maple_staff', { restoration: ['greater_mend'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike'], sword: ['cross_cut', 'half_moon'] }],
+      bargemans_pole: ['maple_staff', { restoration: ['greater_mend', 'slow_water'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike', 'shield_bash'], sword: ['cross_cut', 'half_moon'] }],
       burnmasters_tally: ['cobalt_necklace', { destruction: ['fireball', 'hailfall'] }], charred_sabre: ['mithril_sword', flame], ferry_pennies: ['mithril_earrings', mend],
       fleshers_strop: ['mithril_belt', { ranged: ['precision_shot', 'barbed_arrow'], crossbow: ['siege_bolt'] }], grave_guards_mail: ['mithril_platebody', shells],
-      greened_bracers: ['mithril_gauntlets', { restoration: ['green_sickness'] }], hall_fire_wand: ['maple_wand', { destruction: ['fireball', 'hailfall'] }], kobold_idol: ['cobalt_necklace', flame],
-      lamplighters_robe: ['mithril_platebody', { destruction: ['arcane_barrier', 'hush'] }], lock_keepers_chain: ['cobalt_necklace', { restoration: ['spring_tide'] }],
-      pikemans_gauntlets: ['mithril_gauntlets', flame], provosts_longbow: ['maple_bow', { ranged: ['precision_shot', 'barbed_arrow'] }], sallows_wreath: ['mithril_helm', { restoration: ['green_sickness'] }],
+      greened_bracers: ['mithril_gauntlets', { restoration: ['green_sickness', 'nettle_field'] }], hall_fire_wand: ['maple_wand', { destruction: ['fireball', 'hailfall'] }], kobold_idol: ['cobalt_necklace', flame],
+      lamplighters_robe: ['mithril_platebody', { destruction: ['arcane_barrier'] }], lock_keepers_chain: ['cobalt_necklace', { restoration: ['spring_tide', 'held_breath'] }],
+      pikemans_gauntlets: ['mithril_gauntlets', flame], provosts_longbow: ['maple_bow', { ranged: ['precision_shot', 'barbed_arrow'] }], sallows_wreath: ['mithril_helm', { restoration: ['green_sickness', 'nettle_field'] }],
       brewers_apron: ['mithril_platebody', { restoration: ['circle_of_renewal', 'clear_spring'] }], catacomb_shroud: ['mithril_platebody', { destruction: ['hoarfrost', 'ember_bed'] }],
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
-      teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike'], sword: ['lunge', 'press_on'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash', 'butchers_cut'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
+      teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike', 'shield_bash'], sword: ['lunge', 'press_on'], club: ['crack_plate'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
+      troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);

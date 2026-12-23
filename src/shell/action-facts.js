@@ -212,6 +212,9 @@ function blowShareLine(r, pm) {
    hero's largest blow (status.js tickScale), at the tier's step. */
 export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
 
+/** What a thorned status `st` lands on each attacker at the rune `tier`, against the hero's basic attack (statuses.js `thorns`). */
+export const thornPct = (st, tier) => basicPct(st.blowPm, st.tierPermille[Math.max(1, tier || 1) - 1]);
+
 /** The abilities a raised next cast waits for (statuses.js `castOf`), each with the other of its pair: "Harrow or Windrow". */
 export const nextCastName = (st) => listWords(st.castOf.flatMap((id) => [id, pairedWith(id)]).filter(Boolean).map(moveName), 4, 'or');
 
@@ -221,7 +224,7 @@ function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
   if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -248,18 +251,19 @@ export function factsOf(a, ctx) {
     const numbers = [];
     if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
-    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: basicPct(r.healPm, k.pm) }));
+    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
+    if (Number.isInteger(r.healPm)) numbers.push(t(over ? 'bar.effect_heal_blow_over' : 'bar.effect_heal_blow', Object.assign({ pct: basicPct(r.healPm, k.pm) }, over ? { secs: secs(over) } : null)));
     if (r.few) numbers.push(t('bar.effect_few', { pct: (r.few.pm - 1000) / 10, n: r.few.n }));
     if (r.vsStatus) numbers.push(t('bar.effect_vs_status', { pct: (r.vsStatus.pm - 1000) / 10, status: STATUSES[r.vsStatus.status].name }));
     if (r.opens > 0) numbers.push(t('bar.effect_opens', { pct: r.opens / 10 }));
     if (r.again) numbers.push(t('bar.effect_again'));
     if (r.leechPm > 0) numbers.push(t('bar.effect_leech', { pct: r.leechPm / 10 }));
-    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
     if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
-    const self = r.selfStatus ? STATUSES[r.selfStatus] : null;
+    const self = STATUSES[r.selfStatus || r.allyStatus] || null;
     if (self && self.quickPm) numbers.push(t('bar.effect_quick', { pct: self.quickPm / 10, secs: secs(self.durationMs) }));
     if (self && self.takenPm > 0) numbers.push(t('bar.effect_exposed', { pct: heldMorePct(self.takenPm), secs: secs(self.durationMs) }));
     if (self && self.takenPm < 0) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
+    if (self && self.thorns) numbers.push(t('bar.effect_thorns', { pct: thornPct(self, k.version), secs: secs(self.durationMs) }));
     if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
     if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));

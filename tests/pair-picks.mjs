@@ -105,6 +105,13 @@ async function pure(base) {
   ok('PP-6', /Attack Speed \+100% for 6s Damage Taken \+\d+% for 6s/.test(blade('dug_in', 'crossbow')), 'Dug In reads ' + blade('dug_in', 'crossbow'));
   ok('PP-6', /Caltrops 8s Damage per Second \d+% of Basic Attack Enemy Damage −\d+%/.test(blade('caltrops', 'crossbow')), 'Caltrops reads ' + blade('caltrops', 'crossbow'));
   ok('PP-6', /Applies Poison, 8s Damage per Second \d+% of Basic Attack/.test(blade('limepot', 'crossbow')), 'Limepot reads ' + blade('limepot', 'crossbow'));
+  const wall = (id) => facts(id, [], 0, { discipline: 'shield', role: 'tank' }), staff = (id) => facts(id, [], 0, { discipline: 'restoration', role: 'healer' });
+  ok('PP-6', /Applies Weakened, 6s Enemy Damage −10%/.test(wall('shield_bash')), 'Shield Bash reads ' + wall('shield_bash'));
+  ok('PP-6', /Damage to Attackers \d+% of Basic Attack Duration 8s/.test(wall('bristle')), 'Bristle reads ' + wall('bristle'));
+  ok('PP-6', /Damage to Attackers \d+% of Basic Attack/.test(staff('thorn_ward')), 'Thorn Ward reads ' + staff('thorn_ward'));
+  ok('PP-6', /over 8s/.test(staff('slow_water')), 'Slow Water reads ' + staff('slow_water'));
+  ok('PP-6', /Damage Taken −35% for 5s/.test(staff('held_breath')), 'Held Breath reads ' + staff('held_breath'));
+  ok('PP-6', /Nettles 8s Damage per Second \d+% of Basic Attack/.test(staff('nettle_field')), 'Nettle Field reads ' + staff('nettle_field'));
   ok('PP-6', /Applies Barbed, 8s Damage per Second \d+% of Basic Attack Ignores Armor Yes/.test(barb), 'Barbed Arrow reads ' + barb);
 
   /* PP-7 */

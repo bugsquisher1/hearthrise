@@ -51,7 +51,7 @@ import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
-import { applyStatus, deepen, gather, statusRow, spendFlag, spendOnce } from './status.js';
+import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
@@ -336,6 +336,13 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (r.felled) focusBack(source, target);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
   if (r.killed || r.felled) for (const h of inst.world.units) if (h.cds && isHero(h)) for (const k in h.cds) if (k.startsWith(AGAIN) && h.cds[k] === target.id) { h.cds = Object.assign({}, h.cds, { [k.slice(AGAIN.length)]: sc.atMs }); delete h.cds[k]; }
+  /* THORNS (statuses.js `thorns`, Bristle and Thorn Ward): what struck the hero takes each one's hit from the hero who cast it, after the blow, shell or not */
+  if (isHero(target) && target.alive === true && source && isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) {
+    for (const th of thornsOf(target)) {
+      const by = inst.world.units.find((x) => x.id === th.by) || target;
+      if (source.alive === true) landHit(inst, sc, by, source, stepsOn(inst) ? th.amount : Math.max(1, Math.floor(th.amount)), th.type, { id: th.id, dot: true });
+    }
+  }
   /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
   if (r.guard) landHit(inst, sc, source, r.guard.u, r.guard.n, element, { id: 'bodyguard', dot: true, exact: true });
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);

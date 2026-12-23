@@ -744,6 +744,11 @@ const cases = {
     if (w.eff(w.a) !== -40) return 'the cut did not come back with the next Spring Tide: ' + w.eff(w.a);
     w.g.alive = false;
     if (w.eff(w.a) !== 0) return 'the Chain held on after its wearer fell: ' + w.eff(w.a);
+    /* Held Breath stands in Spring Tide's place and its recharge counts the same */
+    const held = play(['greater_mend', 'held_breath']);
+    if (held.eff(held.a) !== 0) return 'the cut held before Held Breath was cast: ' + held.eff(held.a);
+    held.g.cds = { held_breath: 5100 };
+    if (held.eff(held.a) !== -40) return 'with Held Breath recharging a far ally takes ' + held.eff(held.a) + ' (want -40)';
     return null;
   },
   'near-fall-ready': (M) => {
@@ -2019,8 +2024,9 @@ const mutants = [
   { name: 'the Pavise guards only the tank', case: 'taunt-party-guard', edits: [[SG, "{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded'", "{ on: 'taunt', do: 'boon', to: 'self', status: 'guarded'"]] },
   { name: 'a taunt names no monsters', case: 'taunt-armor-break', edits: [[TG, "queueOn(inst, k, 'taunt', { n: took.length, list: took })", "queueOn(inst, k, 'taunt', { n: took.length })"]] },
   { name: 'an ally near its line queues nothing', case: 'near-fall-ready', edits: [[DM, "queueOn(inst, h, 'near_fall', { t: target });", ';']] },
-  { name: 'the Chain holds with Spring Tide ready', case: 'recharge-party-guard', edits: [[SA, "  return own(w.cds, id) && w.cds[id] > int(inst.atMs);", '  return true;']] },
-  { name: 'the Chain works with Spring Tide off the bar', case: 'recharge-party-guard', edits: [[SA, "  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;\n", '']] },
+  { name: 'the Chain holds with Spring Tide ready', case: 'recharge-party-guard', edits: [[SA, "  return names.some((n) => own(w.cds, n) && w.cds[n] > int(inst.atMs));", '  return true;']] },
+  { name: 'the Chain works with Spring Tide off the bar', case: 'recharge-party-guard', edits: [[SA, "  if (!slotsFor(h, 'ability').some((r) => names.includes(r.slot.action.id))) return false;\n", '']] },
+  { name: 'the Chain works with Spring Tide alone, not the ability in its place', case: 'recharge-party-guard', edits: [[SA, 'const names = movesNamed(id);', 'const names = [id];']] },
   { name: 'the Chain covers only its wearer', case: 'recharge-party-guard', edits: [[SA, "a.to === 'party' || w === unit", 'w === unit']] },
   { name: 'the Chain at 8%', case: 'recharge-party-guard', edits: [[SG, "aura: { takenPm: -40, to: 'party', after: 'spring_tide' }", "aura: { takenPm: -80, to: 'party', after: 'spring_tide' }"]] },
   { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },

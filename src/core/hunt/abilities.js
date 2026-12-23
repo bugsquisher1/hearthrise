@@ -163,7 +163,7 @@ function targetFor(inst, hero, h, row, sc, cx) {
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
        blow that covers the hero: that blow is what the stance is for. */
     /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
-    /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast or a quick hand: Grudge, Dug In, the wager): never while one stands */
+    /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
     case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
       return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
@@ -179,6 +179,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
     /* A party HEAL fires while any hero is hurt (it heals those in its radius). A party SHIELD (Shelter) needs a living, wounded hero
        within its radius, the caster too, holding no shell: a party already shelled waits, so no shell is cast for nothing. */
     case 'party': {
+      /* (a status alone, Held Breath: in a fight, never while the caster holds it) */
+      if (row.allyStatus && !heals(row) && !shells(row)) return mons.length > 0 && !holds(hero, row.allyStatus) ? hero : null;
       if (!shells(row)) return allies(inst, hero).some((a) => pct(a) < 100) ? hero : null;
       const r2 = row.radius * row.radius;
       return allies(inst, hero).some((a) => pct(a) < 100 && !(int(a.shield) > 0) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
@@ -478,8 +480,8 @@ function situationPm(inst, u, row, m) {
   return pm;
 }
 
-/* A status that readies its hero's own next hits, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm;
+/* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -581,6 +583,8 @@ function effect(inst, u, row, t, sc, v) {
   /* (a hero that reacts to its own cast keeps the heals it lands, [hero, the heal's amount] in order: heal-rules.js landHeal writes them,
      a reaction's heal 'again' reads them, lane/signatures-batch-5: Brewer's Apron) */
   if (tally) cast.healed = tally.healed;
+  /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
+  const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
   switch (row.target) {
     case 'taunt': challengeFrom(inst, sc, u); break;
     case 'mark':
@@ -621,7 +625,7 @@ function effect(inst, u, row, t, sc, v) {
     case 'self':
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
-      if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+      if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
       /* (the monsters on it turn away once its stance stands, so none picks it again: `sheds`, Slip Away) */
       if (row.sheds) shedFrom(inst, sc, u);
@@ -631,6 +635,8 @@ function effect(inst, u, row, t, sc, v) {
        through heal-rules.js landShell (its per-target output, a heal of it) */
     case 'ally':
       if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
+      /* (a ward that also lays a status: `allyStatus`, Thorn Ward) */
+      if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);
       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
       to = t;
       offerShield(sc, u, t, amount().shield);
@@ -643,6 +649,8 @@ function effect(inst, u, row, t, sc, v) {
         if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;
         to = a;
         if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); continue; }
+        if (row.allyStatus) lay(row.allyStatus, a);
+        if (!shells(row)) continue;
         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
         offerShield(sc, u, a, amount().shield);
       }

@@ -92,6 +92,7 @@ export const BAR_TEXT = Object.freeze({
   effect_blow_enemy_hits_el: 'Target: {hits} × {pct}% of basic attack damage as {element}',
   /* a heal or a shell reads the same; a weapon's own recovery heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
   effect_heal_blow: 'Heals for {pct}% of basic attack damage',
+  effect_heal_blow_over: 'Heals for {pct}% of basic attack damage over {secs}s',
   effect_heal_hp: 'Heals {pct}% of your max HP',
   effect_shield_blow: 'Shield: {pct}% of basic attack damage',
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
@@ -114,9 +115,10 @@ export const BAR_TEXT = Object.freeze({
   effect_guard_hits: 'Next {n} hits taken deal {pct}% less damage, for up to {secs}s',
   effect_next: 'Next {action} within {secs}s: +{pct}% damage',
   effect_cost_health: 'Costs {pct}% of max health',
-  effect_gathers: 'Each hit taken adds {pct}% to it, up to {max}%',
+  effect_gathers: 'Each hit taken increases its damage by {pct}%, up to {max}%',
+  effect_thorns: 'Attackers take {pct}% of basic attack damage per hit for {secs}s',
   effect_quick: 'Basic attacks {pct}% faster for {secs}s',
-  effect_exposed: 'Damage taken increased by {pct}% for {secs}s',
+  effect_exposed: 'Hero takes {pct}% more damage for {secs}s',
   effect_patch_slows: 'Enemies on it deal {pct}% less damage',
   effect_deepens: 'Each hit by this hero adds a stack of {status}, up to {n}',
   effect_cleanse: 'Removes harmful effects',

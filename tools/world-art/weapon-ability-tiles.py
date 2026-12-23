@@ -416,6 +416,102 @@ def dug_in(im):
     for x, y in ((3, 24), (12, 24), (21, 24), (-1, 20), (8, 20), (17, 20)):
         b = layer(); art(b, B, x, y, {'s': 'd8c49a', 'S': 'b89a68', 'd': '7a5c3a'}); put(im, outline(b))
     s = layer(); line(s, 4, 6, 7, 6, 'ffd75a'); line(s, 4, 9, 8, 9, 'ffd75a'); line(s, 4, 12, 7, 12, 'ffd75a'); put(im, s)
+# ── THE SWORD AND SHIELD'S AND THE STAFF'S LATE FOUR EACH (2026-12-23) ──
+HEATER = ["sssssssssss", "sLllllgggds", "sLlllgggdds", "sLlllgggdds", "sLlllgggdds", "sLlllgggdds", ".sLllgggds.", ".sLllgggds.", "..sLlggds..", "...sLgds...", "....sss...."]
+def tri(im, a, b, c, light, dark):
+    # a spike from the base a-b to the point c, its near side light
+    side = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    for x in range(32):
+        for y in range(32):
+            r = (x, y); d = [side(a, b, r), side(b, c, r), side(c, a, r)]
+            if all(v >= -0.6 for v in d) or all(v <= 0.6 for v in d): dot(im, x, y, light if side(m, c, r) <= 0 else dark)
+PLATE = {'s': '8a5a2c', 'L': 'eef3f6', 'l': 'a9b6c0', 'g': '7c8a96', 'd': '4a5662'}
+@icon
+def shield_bash(im):
+    b = layer()
+    for r, c in ((9, 'f07a18'), (6.5, 'ffc83c'), (3.5, 'fff3b0')):
+        for x in range(32):
+            for y in range(32):
+                dx, dy = x - 20, y - 15; q = math.hypot(dx, dy) * 1.12
+                if q <= r * (0.72 + 0.28 * abs(math.cos(4 * math.atan2(dy, dx)))): dot(b, x, y, c)
+    put(im, outline(b)); l = layer(); art(l, HEATER, 6, 11, PLATE)
+    dot(l, 11, 15, 'ffd75a'); dot(l, 11, 16, 'ffd75a'); dot(l, 10, 16, 'e0a030'); dot(l, 12, 16, 'e0a030'); put(im, outline(l))
+    v = layer()
+    for y, n in ((13, 2), (17, 2), (21, 3)): line(v, 3, y, 3 + n - 1, y, 'dbe6ee')
+    put(im, v); sparks(im, ((27, 7), (28, 21), (22, 25), (14, 6)), 'ffd75a')
+@icon
+def iron_wall(im):
+    T = ["wllllllll", "lLgggggdk", "lLgyygggd", "lLgggggdd", "lLgggggdd", "lLgdddgdd", "lLgdkdgdd", "lLgdddgdd", "lLgggggdd", "lLgggggdd", "lLgggggdd", "lLgyygggd", "lLgggggdk", "ddddddddk"]
+    C = {'w': 'ffffff', 'l': 'b8c4cd', 'L': 'dbe6ee', 'g': '7c8a96', 'd': '4a5662', 'k': '2c353e', 'y': 'e0a030'}
+    for x, y in ((3, 6), (20, 6), (11, 9)):
+        l = layer(); art(l, T, x, y, C); art(l, T[1:], x, y + 5, C); put(im, outline(l))
+    g = layer(); line(g, 3, 28, 28, 28, '5e4428'); put(im, g)
+@icon
+def bristle(im):
+    s = layer()
+    for a in range(0, 360, 45):
+        at = lambda r, off: (15.5 + r * math.cos(math.radians(a + off)), 15.5 + r * math.sin(math.radians(a + off)))
+        tri(s, at(7.5, -17), at(7.5, 17), at(12.8, 0), 'eef3f6', '7c8a96')
+    put(im, outline(s)); d = layer()
+    for x in range(32):
+        for y in range(32):
+            q = math.hypot(x - 15.5, y - 15.5)
+            if q <= 8.3: dot(d, x, y, '8a5a2c' if q > 6.9 else 'e0a030' if q < 2.2 else 'b3122a' if (x < 16) == (y < 16) else '7a0a1e')
+    dot(d, 14, 14, 'fff3b0'); dot(d, 11, 11, 'ff8a7a'); dot(d, 12, 10, 'ff8a7a'); put(im, outline(d))
+@icon
+def rime_strike(im):
+    c = layer()
+    for x, y, h, w in ((22, 3, 12, 4), (16, 5, 10, 3), (26, 10, 9, 3), (11, 9, 7, 2)):
+        for i in range(h):
+            half = w * min(i + 1, h - i) / h
+            for k in range(-round(half), round(half) + 1): dot(c, x + k, y + i, 'e9fbff' if k < 0 else 'a6e4ff' if k == 0 else '4fa8e0')
+    put(im, outline(c)); b = layer()
+    for k, c in enumerate(('dff3ff', 'ffffff', 'a9b6c0', '7c8a96')): line(b, 11 + k, 19 + k // 2, 22 + k, 8 + k // 2, c, 2)
+    line(b, 8, 17, 15, 24, 'e0a030', 2); line(b, 5, 26, 10, 21, '6b3f1c', 2); dot(b, 4, 27, 'ffd75a'); dot(b, 5, 27, 'e0a030'); dot(b, 4, 26, 'e0a030')
+    put(im, outline(b)); sparks(im, ((6, 7), (8, 12), (19, 25), (24, 22), (28, 25), (15, 27)), 'dff3ff')
+@icon
+def slow_water(im):
+    l = layer(); line(l, 8, 4, 23, 4, 'ffd75a'); line(l, 8, 5, 23, 5, 'c47a22'); line(l, 8, 26, 23, 26, 'ffd75a'); line(l, 8, 27, 23, 27, 'c47a22')
+    for i in range(10):
+        w = 6 - max(0, i - 2) * 0.8
+        for k in range(-round(w), round(w) + 1):
+            e = abs(k) >= round(w) - 0.5
+            dot(l, 15.5 + k, 6 + i, 'dbe6ee' if e else '2f7fd0' if i > 4 else 'dff3ff' if i == 4 else '56687a'); dot(l, 15.5 + k, 25 - i, 'dbe6ee' if e else '2f7fd0' if i < 5 else 'dff3ff' if i == 5 else '56687a')
+    line(l, 15, 15, 15, 20, '6cc0ff'); line(l, 12, 23, 17, 23, '6cc0ff'); line(l, 13, 12, 14, 12, '6cc0ff')
+    put(im, outline(l)); plus(im, 25, 20); plus(im, 6, 11)
+@icon
+def thorn_ward(im):
+    l = layer(); art(l, ["yyyyyyyyyyyy", "yLlllgggggdo", "yLllllggggdo", "yLlllgggggdo", "yLllgggggddo", "yLllgggggddo", ".yLlggggddo.", ".yLlggggddo.", "..yLlggddo..", "...yLgddo...", "....yddo....", ".....yo....."], 10, 10, {'y': 'ffd75a', 'o': 'c47a22', 'L': '8fe07a', 'l': '4fb83c', 'g': '2f8a30', 'd': '1c5a24'}); put(im, outline(l))
+    v = layer()
+    for t in range(0, 361, 4):
+        r = 11.5 + 0.9 * math.sin(math.radians(6 * t)); x, y = 15.5 + r * math.cos(math.radians(t)), 15.5 + r * math.sin(math.radians(t)); dot(v, round(x), round(y), '6b4a2a')
+        dot(v, round(15.5 + (r - 1) * math.cos(math.radians(t))), round(15.5 + (r - 1) * math.sin(math.radians(t))), '9a6c3c')
+    for t in range(15, 360, 36):
+        for r in (13, 14): dot(v, round(15.5 + r * math.cos(math.radians(t))), round(15.5 + r * math.sin(math.radians(t))), 'f3e2c0')
+    put(im, outline(v))
+@icon
+def nettle_field(im):
+    g = layer()
+    for x in range(3, 29): dot(g, x, 26, '566a3a'); dot(g, x, 27, '3f5030'); dot(g, x, 28, '2c3a22')
+    put(im, g)
+    # three toothed leaves standing out of the ground, the middle one in front, each with a pale vein and its stinging hairs
+    N = {'l': '8fe07a', 'g': '4fb83c', 'd': '1f7a34', 'v': 'c8f0a0'}
+    LEAF = ["......v......", ".....lvg.....", "....llvgg....", "...llgvggd...", "..l.lgvgd.d..", "...llgvggd...", "..llggvggdd..", ".lllggvgggdd.", "ll.lggvggd.dd", "..lllgvggddd.",
+        ".llllgvgggdd.", "lllgggvggggdd", "ll.lggvggd.dd", "..llggvggdd..", "...lggvggd...", "....lgvgd....", ".....gvd.....", "......v......"]
+    SMALL = ["....v....", "...lvg...", "..llvgd..", ".l.lvg.d.", "..lgvgd..", ".llgvggd.", "ll.gvg.dd", ".llgvggd.", "..lgvgd..", "...gvd...", "....v...."]
+    for a, x, y in ((SMALL, 2, 12), (SMALL, 21, 12), (LEAF, 9, 5)):
+        l = layer(); c = x + len(a[0]) // 2; line(l, c, y + len(a) - 1, c, 26, '2f8a30'); art(l, a, x, y, N)
+        for q in range(5, len(a) - 2, 4):
+            for h in (-1, 1): line(l, c + h, y + q, c + 3 * h, y + q - 2, 'a8e88c')
+        put(im, outline(l))
+    sparks(im, ((7, 8), (24, 8), (5, 10), (26, 10), (9, 5), (22, 5), (4, 24), (27, 24)), 'f4ffd8')
+@icon
+def held_breath(im):
+    h = layer(); arc(h, 15.5, 15.5, 12, 0, 360, '6cc0ff'); arc(h, 15.5, 15.5, 11, 200, 290, 'ffffff'); arc(h, 15.5, 15.5, 11, 20, 110, '2f7fd0'); put(im, h); l = layer()
+    art(l, ["....hhhhhh....", "..hhhhhhhhhh..", ".hhhhhhhhhhhh.", ".hhfffffffohh.", ".hffffffffooh.", ".fbbbffffbbbo.", ".ffffffffffoo.", "fkkkffoffkkkoo", "ffffffoofffooo", "fRRffffffoRRoo", "fRRRffkkfRRRoo", ".fRRffffffRoo.", "..ffffffoooo..", "....oooooo...."], 9, 8,
+        {'h': '6b3f1c', 'f': 'f0c090', 'o': 'c88a5a', 'k': '3a2010', 'b': '4a2a12', 'R': 'e88a70'})
+    put(im, outline(l)); sparks(im, ((5, 5), (26, 6), (27, 25), (4, 25)), 'dff3ff')
 names = list(S)
 for n in names:
     im = frame(); S[n](im); im.save(f'{OUT}/{n}.png')

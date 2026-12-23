@@ -20,19 +20,15 @@
 
 -- ── §1 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
 do $mig$
-declare f record; r record; v_def text; v_md5 text; v_pre text;
+declare f record; r record; v_def text; v_md5 text;
 begin
-  -- hr_party_invite_core has two bases: 1684's (the contact picks, its place in the chain) and the body before 1684 (alt), which a replay of
-  -- the carry-on files lays again without 1684 (tests/carry-on.mjs CO-APPLY). The same lines splice either; each comes out as its own reviewed md5.
   for f in select * from (values
-    ('public.hr_party_seat_own(uuid,integer,integer)', '586e5ba2ca97bddd64e0e7372aec3c0e', 'ddf3c8989c5234ecbf4355cf3641aebd', null, null),
-    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '0b0c53f1da35d6dcc3702cd5929e243d', '46e548ab28708ff3efd574e0cfc95e9f',
-     '30e065b396f501abe1419ba798e50dbc', '20e50137304952d494be11c6a8ae465a'),
-    ('public.hr_hunt_party_leave(integer,uuid)', 'd1022ba9ddb57929df55a54148616df6', '596eac3e164745e8075db687e37a811e', null, null)) q(sig, pre, post, alt_pre, alt_post) loop
+    ('public.hr_party_seat_own(uuid,integer,integer)', '586e5ba2ca97bddd64e0e7372aec3c0e', 'ddf3c8989c5234ecbf4355cf3641aebd'),
+    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '0b0c53f1da35d6dcc3702cd5929e243d', '46e548ab28708ff3efd574e0cfc95e9f'),
+    ('public.hr_hunt_party_leave(integer,uuid)', 'd1022ba9ddb57929df55a54148616df6', '596eac3e164745e8075db687e37a811e')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    continue when v_md5 = f.post or v_md5 = f.alt_post;   -- a second apply changes nothing
-    v_pre := v_md5;
-    if v_md5 is distinct from f.pre and v_md5 is distinct from f.alt_pre then raise exception 'PARTY-CLOSED: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
+    continue when v_md5 = f.post;   -- a second apply changes nothing
+    if v_md5 is distinct from f.pre then raise exception 'PARTY-CLOSED: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
     for r in select * from (values
       ('public.hr_party_seat_own(uuid,integer,integer)',
        $o$    select * into v_p from public.hunt_parties where id = v_pid for update;
@@ -69,8 +65,7 @@ $n$)) q(sig, was, now) where q.sig = f.sig loop
     end loop;
     execute v_def;
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    if v_md5 is distinct from (case when v_pre = f.alt_pre then f.alt_post else f.post end) then
-      raise exception 'PARTY-CLOSED: % came out as %, not the body reviewed', f.sig, v_md5; end if;
+    if v_md5 is distinct from f.post then raise exception 'PARTY-CLOSED: % came out as %, not the body reviewed', f.sig, v_md5; end if;
   end loop;
 end $mig$;
 

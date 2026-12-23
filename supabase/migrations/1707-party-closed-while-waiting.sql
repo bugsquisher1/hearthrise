@@ -15,7 +15,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 -- splices: public.hr_party_seat_own(uuid,integer,integer)
--- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)   (pinned on 1684-*'s body since the contact picks joined, 2026-12-23)
+-- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)
 -- splices: public.hr_hunt_party_leave(integer,uuid)
 
 -- ── §1 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──

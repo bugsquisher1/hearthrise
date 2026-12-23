@@ -43,6 +43,12 @@ const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 56
 /* The narrowest the docked card stands beside a bar that clips its column (its title, its lines and its foot's two presses still fit). */
 export const COACH_NARROW = 232;
 
+/* ?ui=iron: the docked card is as wide as its column where no bar crosses it (at 260 px its third line was cut under the Party's details); null keeps its own width. */
+export function coachColumn(left, cw, col, bars, gap) {
+  const w = col.length ? Math.floor(Math.max(...col.map((q) => q.left + q.width)) - left) : 0;
+  return w > cw && !bars.some((q) => q.left < left + w + gap && q.left + q.width > left) ? w : null;
+}
+
 /** THE CARD BESIDE THE BAR (?ui=iron; final play-through 2026-12-22 s14: at 1366 the combat controls raised the action bar, whose frame
  *  reaches 9 px into the left column, and the card left the column for a strip across the field): the width the card docked at `left`,
  *  `cw` wide, takes to end one gap before the bars `bars` that cross it, or null when it needs no narrowing or that would be under
@@ -330,7 +336,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity, narrow = null;
+    let at = null, tight = false, strip = Infinity, narrow = null, wide = null;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -350,9 +356,12 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
       let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
         : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
-      let bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      const iron = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer'), home = barsAtHome();
+      wide = iron ? coachColumn(left, cw, col, home, gap) : null;
+      cw = wide ?? cw;
+      let bars = home.filter((q) => q.left < left + cw && q.left + q.width > left);
       /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
-      narrow = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer') ? coachBeside(left, cw, bars, gap) : null;
+      narrow = iron ? coachBeside(left, cw, bars, gap) : null;
       if (narrow !== null) { cw = narrow; bars = []; }
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
@@ -366,7 +375,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
-    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && narrow !== null ? narrow + 'px' : '';
+    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && (narrow ?? wide) !== null ? (narrow ?? wide) + 'px' : '';
     if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);

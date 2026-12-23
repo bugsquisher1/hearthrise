@@ -68,7 +68,7 @@ import { IRONHUD as plIron } from '../src/data/text/pl-PL/ironhud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
-import { coachBeside } from '../src/shell/hud-room.js';
+import { coachBeside, coachColumn } from '../src/shell/hud-room.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
@@ -135,7 +135,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -202,6 +202,8 @@ export function check(M) {
   /* IH-12 */
   const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
   ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12) === 316, 'the card is not as wide as the Party above it: ' + M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12));
+  ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(335)], 12) === null && M.coachColumn(14, 260, [{ left: 14, width: 240 }], [], 12) === null, 'the card widens against the bar, or to less than its own width');
   ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
   ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
   /* IH-13 */
@@ -328,6 +330,8 @@ const MUTANTS = [
   ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
   ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
   ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
+  ['IH-12', 'the docked card keeps 260 px under a wider column', { coachColumn: () => null }],
+  ['IH-12', 'the docked card widens into the bar', { coachColumn: (l, cw, col) => col[0].width }],
   ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
   ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],

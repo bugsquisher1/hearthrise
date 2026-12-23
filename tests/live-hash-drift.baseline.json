@@ -25,9 +25,9 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 42841,
+  "replay_ms": 59148,
   "counts": {
-    "tracked_names": 1533,
+    "tracked_names": 1534,
     "entries": 1331
   },
   "functions": [
@@ -14218,6 +14218,7 @@
       ],
       "touched_by": [
         "1074-setup-pieces.sql",
+        "1794-setup-keeps-gear.sql",
         "2026-10-25-hunt-presets.sql",
         "2026-12-05-hunt-setup-per-ground.sql",
         "2027-05-04-setup-swap-mid-hunt.sql"
@@ -14229,11 +14230,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f57315e5753bee241bba6ca6bbbe0fd6",
-        "norm_len": 10824,
+        "md5": "df7b16e568057a80d25e515d7dda0dda",
+        "norm_len": 11105,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1074-setup-pieces.sql, 1794-setup-keeps-gear.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1794-setup-keeps-gear.sql."
     },
     {
       "sig": "hr_hunt_preset_delete(p_slot integer, p_preset integer, p_idem uuid)",
@@ -23300,6 +23302,25 @@
       "agree": true
     },
     {
+      "sig": "hr_setup_arm(p_gear jsonb)",
+      "name": "hr_setup_arm",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1794-setup-keeps-gear.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4211a2bac1d13b8a04aab24389ad2b93",
+        "norm_len": 935,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1794-setup-keeps-gear.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1794-setup-keeps-gear.sql."
+    },
+    {
       "sig": "hr_setup_fights_as(p_user uuid, p_slot integer, p_gear jsonb)",
       "name": "hr_setup_fights_as",
       "tracked_by": [
@@ -23332,6 +23353,7 @@
       ],
       "touched_by": [
         "1074-setup-pieces.sql",
+        "1794-setup-keeps-gear.sql",
         "2026-12-05-hunt-setup-per-ground.sql",
         "2027-05-04-setup-swap-mid-hunt.sql"
       ],
@@ -23342,11 +23364,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5f1e042099bd1c892b9f6e3fcffea3b2",
-        "norm_len": 647,
+        "md5": "23119c6eeaa10ada244755b2634a86c0",
+        "norm_len": 524,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1074-setup-pieces.sql, 1794-setup-keeps-gear.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1794-setup-keeps-gear.sql."
     },
     {
       "sig": "hr_setup_gear_owner()",
@@ -23375,10 +23398,12 @@
       "sig": "hr_setup_gear_write(p_user uuid, p_slot integer)",
       "name": "hr_setup_gear_write",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1074-setup-pieces.sql"
+        "1074-setup-pieces.sql",
+        "1794-setup-keeps-gear.sql"
       ],
       "live": {
         "md5": "13b4f9d3f1df313a63b72f3ccaabe315",
@@ -23387,11 +23412,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "13b4f9d3f1df313a63b72f3ccaabe315",
-        "norm_len": 1250,
+        "md5": "07b05897216bf180ade4719fe3bc1bdb",
+        "norm_len": 1502,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1074-setup-pieces.sql, 1794-setup-keeps-gear.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1794-setup-keeps-gear.sql."
     },
     {
       "sig": "hr_setup_locked(p_user uuid, p_slot integer, p_preset integer)",
@@ -23435,28 +23461,6 @@
       "replay": {
         "md5": "e1bf63306cc33be312666e3c3e97c434",
         "norm_len": 460,
-        "source": "computed-from-replay"
-      },
-      "agree": true
-    },
-    {
-      "sig": "hr_setup_piece_follow()",
-      "name": "hr_setup_piece_follow",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "1074-setup-pieces.sql"
-      ],
-      "live": {
-        "md5": "511059177b750268bdb3a6f92501b4db",
-        "norm_len": 679,
-        "measured": "2026-12-23",
-        "source": "measured-live"
-      },
-      "replay": {
-        "md5": "511059177b750268bdb3a6f92501b4db",
-        "norm_len": 679,
         "source": "computed-from-replay"
       },
       "agree": true

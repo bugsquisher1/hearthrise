@@ -1,0 +1,1987 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5a44bd5c61..253c9b77ff 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,42 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
+ heading, followed by short, player-friendly text (not commit-log style).
+ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
+ 
++## v0.3.40 — 2026-12-23 (Gold by Depth)
++
++**Tamsin's daily tasks.** Tamsin has nine new tasks, for Wickstead, Mosslight Glade, Bellstone Cut and the Coppercap Warrens. Her board changes every day at 00:00 UTC. Some tasks also pay a cache from their hunting ground, up to one a day for each hero. Opening it costs gold, and you choose one of the three items inside. You can now take a task during a hunt. Kills made before you take it do not count.
++
++**Mosslight Glade Weekend.** From Friday, January 8 to Monday, January 11, 12:00 UTC on both days, every roll for a Rare, a Very Rare or a Signature in Mosslight Glade is 25% more likely. Gold, XP and other loot stay the same.
++
++**Very Rares on every hunting ground.** A Very Rare can now drop on every hunting ground, from Level 1. It has two Traits. Rares drop as often as before.
++
++**Gold rises with Depth.** Going one Depth deeper no longer lowers the gold a kill pays. At the Depth a party returns to, The Slake pays 30 to 40% more gold per hour, Mosslight Glade 11 to 31%, Charwood 17 to 19% and Wickstead 11 to 17%. Coppercap Warrens pays up to 15% more and Hask's Ford up to 12%. Meadowbrook Thicket pays 3% less from Level 10. Other grounds change by 6% or less. The first hour at shallow Depths can pay up to 11% less.
++
++**Meadowbrook Thicket pays more at Levels 8 and 9.** A party earns about 20% more Level XP and gold there at Level 8, and 7 to 10% more at Level 9.
++
++**Borrowed abilities are gone from Talents.** No Talent gives a hero an ability from another weapon type anymore. Points spent on those Talents are returned for free, and those Talents are taken out of saved Talent plans. A borrowed ability left on an action bar is locked and shows the weapon it requires.
++
++**Closer starting Distance.** A healer now starts at Distance 3 (it was 5) and a Mage at Distance 4 (it was 6). This also applies to existing heroes whose Distance was never changed in Combat Rules. A Distance that was set there stays as it is.
++
++**Culvert Bats keep their target.** In the Sewer, a Culvert Bat now stays on the hero it is attacking, and Challenge holds it. Culvert Bats used to change targets about every 5 seconds. A party of four at Levels 5 to 9 earns up to 5% less Level XP and gold in the Sewer than before.
++
++**Private messages are kept for 30 days.** A private message that has not been answered now waits at sign-in for up to 30 days, not 24 hours. Opening a conversation shows its latest messages, and scrolling up shows the earlier ones from the last 30 days.
++
++**Next Steps tips stay away after Got It.** A goal closed with Got It is not suggested again, on any hero of the account. It used to come back after every hunt. House decorations are now the last suggestion on the list, not one of the first.
++
++**Bag space on the Hunt Summary.** When a hero's bag is nearly full (80 kinds of items or more), the Hunt Summary now offers Deposit Materials and Expand Bag. Deposit Materials moves Work materials to Storage. Expand Bag shows its price and asks before it spends gold.
++
++**Jewelry perks show their numbers.** A perk on jewelry is now shown as a name and a value. A ring with Surge, for example, can show Chance per Ability 6.7% and Damage, Healing and Shields +50%. No perk has changed.
++
++**Tower swords.** Swords from the Burning Tower now carry Pruning Cut instead of Worrier, also the ones already owned.
++
++**Sell Spare Gear goes by item Level.** One True cut piece no longer makes Sell Spare Gear sell every plain piece of its Level.
++
++**While you were away.** A hero sent back to its job after a hunt now shows the job and its time left, not "In town." The card also names gear waiting for a hero and a Burning Tower climb.
++
++**Clearer wording on every screen.** About 1,200 labels, buttons, tips and messages were rewritten in English, Portuguese and Polish. They are shorter, and the same thing has the same name on every screen.
++
++**Fixes.** The Bold warning says that a death can drop a hero below a hunting ground's lowest Level. A named find such as a Wasp Sting always shows on the Hunt Summary. A hunting ground's page lists the creatures Depth 1 brings and names common and uncommon creatures by how often they are met. Equip Upgrades offers better Rare weapons. A hero who outgrows the Mill Cellar in a party ends the hunt the same way whether the page is open or closed. The Great Hearth's flames end in a point. Chat opens on Global for a party of your own heroes. A phone page uses its whole height once scrolled.
++
+ ## v0.3.39 — 2026-12-23 (Training Without Limits)
+ 
+ **New Levels for the first grounds.** The Sewer is now for Levels 5 to 9 (it was 5 to 19), Meadowbrook Thicket for 8 to 14 (it was 5 to 15) and Wickstead for 12 to 18 (it was 10 to 18). A hero above a ground's Levels earns less Level XP and gold there.
+diff --git a/src/build-info.js b/src/build-info.js
+index 78562a76a4..ade9ba1e31 100644
+--- a/src/build-info.js
++++ b/src/build-info.js
+@@ -10,8 +10,8 @@
+ // ============================================================
+ 
+ export const BUILD = Object.freeze({
+-  version:   '0.3.39',   // semver: patch per release, minor per milestone, 1.0.0 = full release
+-  cache:     '0.3.39',   // = version: the ?v= on asset URLs built at run time
++  version:   '0.3.40',   // semver: patch per release, minor per milestone, 1.0.0 = full release
++  cache:     '0.3.40',   // = version: the ?v= on asset URLs built at run time
+   channel:   'beta',                // 'dev' | 'beta' | 'live'
+   date: '2026-12-23',         // build date
+   // Set this to your latest commit SHA after each push if you want
+diff --git a/src/hunt-view/scene.js b/src/hunt-view/scene.js
+index 2ec6f9e3ca..2919c5c47f 100644
+--- a/src/hunt-view/scene.js
++++ b/src/hunt-view/scene.js
+@@ -92,7 +92,7 @@ const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (c
+  *   read      readHunt(cs) (scene-read.js), re-read every event and frame so any advance() caller stages on the snapshot as it is now
+  */
+ export function createHuntScene(o) {
+-  const tl = o.timeline, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15
++  const { timeline: tl, read: readNow, falls: falling } = o, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15; no closure below reads `o`: its `wear` reaches the pane that made it
+   const keys = new Set();
+   let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
+   const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX)
+@@ -108,7 +108,7 @@ export function createHuntScene(o) {
+   let drawnAt = null;
+   const standing = new Set();
+   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
+-  const fresh = () => roster(o.read());
++  const fresh = () => roster(readNow());
+   let read = fresh();
+ 
+   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
+@@ -270,7 +270,7 @@ export function createHuntScene(o) {
+         if (falls && dead.has(ev.t)) return true;
+         if (falls) dead.set(ev.t, start);
+         if (!isHero(ev.t)) {
+-          const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
++          const iron = !!(falling && falling()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
+           const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
+           if (spot) fx.push(...dropsOf([...lootFall.seal(), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
+           else if (loot.length) {
+@@ -597,4 +597,4 @@ export function createHuntScene(o) {
+ }
+ 
+ /* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
+-export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, wear: o.wear, falls: o.falls, read: () => readHunt(cs, o.peers) }));
++export const { liveSceneOf, endLiveScene } = liveScenes((cs, { book, wear, falls, peers }) => createHuntScene({ timeline: cs.timeline, book, wear, falls, read: () => readHunt(cs, peers) }));
+diff --git a/src/shell/hud-room.js b/src/shell/hud-room.js
+index c5aeaa4e53..be72223029 100644
+--- a/src/shell/hud-room.js
++++ b/src/shell/hud-room.js
+@@ -236,7 +236,10 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
+       const L = hud.layoutOf(idOf(e)), moved = hud.isMoved(idOf(e));
+       if (L.anchor === BOTTOM_BAR || (!moved && (L.anchor[0] !== 't' || L.anchor[1] === 'c'))) continue;
+       const q = rel(e);
+-      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));
++      /* ?ui=iron: the open Chat is a floor for a panel a window pushed aside (shell.js is-beside): in town the Inventory moves the Tasks list over
++         the Chat, and its last rows stood under the messages (first half hour 2026-12-23). A Chat pulled up so far that no list would fit is none. */
++      const chat = e.matches('.is-beside') && layer.querySelector('[data-hs-win="chat"]'), c = chat && rel(chat);
++      take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, c && c.top > q.top + DOCK_CAP_MIN_PX ? [...bars, c] : bars, height, gap));
+     }
+     for (const [el, r] of room) setRoom(el, r);
+     holdSeats(phone);
+diff --git a/src/shell/next-buy.js b/src/shell/next-buy.js
+index 3db5370a97..8131c988bf 100644
+--- a/src/shell/next-buy.js
++++ b/src/shell/next-buy.js
+@@ -227,15 +227,15 @@ function findPiece(o) {
+   for (const slot of open) {
+     const worn = eq[slot] ? ITEMS[eq[slot]] : null, jewel = !ARMOUR_SLOTS.includes(slot);
+     const pool = jewel ? jewels().get(slot) : piecesFor(slot, w).filter((id) => weightFits(worn, ITEMS[id], o.chosen));
+-    const found = pool.filter((id) => fitsLevel(ITEMS[id], level))
+-      .map((id) => ({ id, it: ITEMS[id], where: wherePlaces(id)[0] || null })).filter((x) => x.where && x.where.place);
+-    const now = found.filter((x) => meets(x.it, o.skills, level)).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+-    const later = found.filter((x) => !meets(x.it, o.skills, level)).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+-    const p = now[0] || later[0];
++    const found = pool.filter((id) => fitsLevel(ITEMS[id], level)).map((id) => ({ id, it: ITEMS[id], now: meets(ITEMS[id], o.skills, level), where: null }));
++    const now = found.filter((x) => x.now).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
++    const later = found.filter((x) => !x.now).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
++    /* best first, and only down to the first one with a place: a drop's words read every ground's table, 15 ms for a shelf of them on each second the report stood open (12-23) */
++    const p = now.concat(later).find((x) => { x.where = wherePlaces(x.id)[0] || null; return !!x.where && !!x.where.place; });
+     if (!p) continue;
+     const label = ((EQUIP_SLOT_META[slot] || {}).label || slot).replace(/ \d$/, '').toLowerCase();
+     const kind = jewel ? label : t('summary.find_kind', { weight: t('summary.weight_' + w), slot: label });
+-    return { kind: 'find', title: t(now[0] ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
++    return { kind: 'find', title: t(p.now ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
+       words: p.where.words, icon: p.id, place: p.where.place };
+   }
+   return null;
+diff --git a/src/shell/widgets/action-bar.js b/src/shell/widgets/action-bar.js
+index ec629847ee..45f3f1858c 100644
+--- a/src/shell/widgets/action-bar.js
++++ b/src/shell/widgets/action-bar.js
+@@ -81,13 +81,12 @@ function watchCasts(ctx) {
+   if (w) return w;
+   const at = new Map();
+   const tl = cs && cs.timeline;
+-  const clock = ctx.now;   // the clock alone, never the ctx
+   if (tl && typeof tl.subscribe === 'function') tl.subscribe((ev) => {
+     const h = huntOf(cs);
+     const ate = ev && (ev.type === 'eat' || ev.type === 'drink');   // food and drink share one cooldown (the new bar's Supplies)
+     if (!ev || !(ate || (ev.type === 'cast' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;
+     const c = typeof tl.clientAt === 'function' ? tl.clientAt(ev.atMs) : null;
+-    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : clock());
++    at.set(ate ? 'supply' : ev.ability, Number.isFinite(c) ? c : performance.now());   // never ctx.now: it is a closure of the shell's own scope, and keeps the whole HUD
+   });
+   const out = { at };
+   if (cs) CASTS.set(cs, out);
+diff --git a/src/shell/widgets/iron-embers.js b/src/shell/widgets/iron-embers.js
+new file mode 100644
+index 0000000000..03634b4322
+--- /dev/null
++++ b/src/shell/widgets/iron-embers.js
+@@ -0,0 +1,56 @@
++// ════════════════════════════════════════════════════════════════════════
++// src/shell/widgets/iron-embers.js — THE NEW INTERFACE'S SMALL FIRES MOVE AT THEIR OWN PACE.
++//
++// A CSS animation that never ends restyles and repaints the page on every frame of the screen, also one that shows twelve pictures in 1.8 s.
++// Six of them stand in a hunt (the medallion's hearth, the windows' coals and glow, a ring that asks for a press): 60 restyles a second and
++// about 15% of the page's work (2026-12-23). So each one is held, and its clock is moved only when its next picture is due: a steps() fire at
++// its own frame, a slow breath BREATH_MS apart. A quick smooth one (a row being sent, a loading bar) keeps every frame. The sheets alone say
++// what a fire looks like; under prefers-reduced-motion they start none. tests/iron-steady.mjs IY-11, tests/perf-budget.mjs PB-QUIET.
++// ════════════════════════════════════════════════════════════════════════
++const LOOK_MS = 50;       // how often the clocks are looked at: no picture of ours is shorter
++const BREATH_MS = 150;    // a slow breath's next shade: a hundredth of its light, too little to see it step
++const SLOW_MS = 2000;     // a smooth animation this long or longer is a breath
++const STEPS = /^steps\((\d+)/;
++
++/** How long one picture of an animation lasts, in ms; 0: it is not held (it ends by itself, or it is quick and smooth). Pure.
++ * @param {{duration: number, iterations: number}} timing @param {{computedOffset: number, easing: string}[]} frames its keyframes, first to last */
++export function pictureMs(timing, frames) {
++  if (timing.iterations !== Infinity || !(timing.duration > 0)) return 0;
++  let least = Infinity;
++  for (let i = 0; i + 1 < frames.length; i++) {
++    const n = STEPS.exec(frames[i].easing), span = timing.duration * (frames[i + 1].computedOffset - frames[i].computedOffset);
++    if (!n) return timing.duration >= SLOW_MS ? BREATH_MS : 0;
++    if (span > 0) least = Math.min(least, span / Number(n[1]));
++  }
++  return least < Infinity ? Math.max(LOOK_MS, least) : 0;
++}
++
++/** Hold every endless animation of `doc`, now and as it starts, and move each at its own pace. Once a document. */
++export function paceFires(doc) {
++  const win = doc.defaultView, held = new Map();   // Animation -> { ms, from, t0, at }
++  let timer = null;
++  const turn = () => {
++    if (doc.hidden) return;
++    const now = win.performance.now();
++    for (const [a, f] of held) {
++      const at = Math.floor((now - f.t0) / f.ms);
++      if (at === f.at) continue;
++      f.at = at;
++      a.currentTime = f.from + (at + 0.5) * f.ms;   // the middle of its picture: an edge can round to the one before
++    }
++  };
++  const hold = (a) => {
++    if (!a.animationName || held.has(a) || !a.effect) return;
++    const ms = pictureMs(a.effect.getTiming(), a.effect.getKeyframes());
++    if (!ms) return;
++    a.pause();
++    held.set(a, { ms, from: Math.floor((a.currentTime || 0) / ms) * ms, t0: win.performance.now(), at: 0 });
++    a.addEventListener('cancel', () => { held.delete(a); if (!held.size) { win.clearInterval(timer); timer = null; } });
++    if (timer === null) timer = win.setInterval(turn, LOOK_MS);
++  };
++  if (typeof doc.getAnimations !== 'function') return;
++  doc.addEventListener('animationstart', (e) => { for (const a of e.target.getAnimations({ subtree: true })) hold(a); }, true);
++  for (const a of doc.getAnimations()) hold(a);
++}
++
++if (typeof document !== 'undefined' && document.defaultView) paceFires(document);
+diff --git a/src/shell/widgets/iron-hud.js b/src/shell/widgets/iron-hud.js
+index b8870be2c1..af4cee4056 100644
+--- a/src/shell/widgets/iron-hud.js
++++ b/src/shell/widgets/iron-hud.js
+@@ -1,5 +1,6 @@
+ // src/shell/widgets/iron-hud.js — THE NEW HUD'S PIECES IN ONE FILE (?ui=iron), fetched by ./iron-door.js and by nothing else.
+ export { ironBarHtml, patchIronBar, actIronBar, closePop, mayDrop } from './iron-bar.js';
++import './iron-embers.js';
+ export { barSays } from './iron-coach.js';
+ export { patchStaminaRow } from './iron-stamina.js';
+ export { ironMemberHtml, patchIronMember, actHero, settingsKeyHtml, settingsHtml, patchSettings } from './iron-party.js';
+diff --git a/src/shell/widgets/iron-tasks.js b/src/shell/widgets/iron-tasks.js
+index e2f9c03573..71d6ac2195 100644
+--- a/src/shell/widgets/iron-tasks.js
++++ b/src/shell/widgets/iron-tasks.js
+@@ -204,7 +204,8 @@ function roomFor(el, box, doc) {
+   const world = el.parentElement.getBoundingClientRect(), dock = doc.querySelector('.hi-dock'), an = doc.querySelector('.hs-widget.is-analyzer .hi-analyzer');
+   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
+   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
+-  style(box, 'max-height', Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px');
++  /* --hs-room (hud-room.js): pushed aside by a window it ends above the open Chat */
++  style(box, 'max-height', 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
+ }
+ 
+ /** Patch the list in place. */
+@@ -264,7 +265,7 @@ export function patchIronTasks(el, ctx) {
+   prop(box.querySelector('footer'), 'hidden', ask && !cache);
+   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
+   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
+-  const key = [view.all, box.style.maxHeight, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
++  const key = [view.all, box.style.maxHeight, el.style.cssText, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+   if (sc.fitKey === key) suggest(sc.fit);
+   else {
+     let n = most;
+diff --git a/src/shell/windows/boss-door.js b/src/shell/windows/boss-door.js
+index 5871e1a18b..0944aee9fb 100644
+--- a/src/shell/windows/boss-door.js
++++ b/src/shell/windows/boss-door.js
+@@ -3,7 +3,7 @@
+ //
+ // Call out (./boss-call-pane.js) and the keyed hall (./boss-hall-pane.js) stand on three grounds' pages and no other, so the Hunts window asks
+ // for them here and a first town never carries them; the world boss's (./world-boss-pane.js) comes with the first `world_boss` section. Until a panel has come its place says so. Same names and arguments as the panes'.
+-// Under the new interface the two are one page of Preparation (./boss-iron.js): it holds both panels' presses, and which page is up is kept here.
++// Under the new interface the two are one page of Preparation (./boss-iron.js): it holds both panels' presses and which page is up.
+ // ════════════════════════════════════════════════════════════════════════
+ import { prop, text } from '../../render/paint.js';
+ import { uiIron } from '../../render/ui-skin.js';
+@@ -12,13 +12,15 @@ import { lazySheet } from '../lazy-sheet.js';
+ import { callFromGround } from '../../data/boss-calls.js';
+ import { hallFromGround } from '../../data/boss-halls.js';
+ 
+-const call = bodyLoader(new URL('./boss-call-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+-const hall = bodyLoader(new URL('./boss-hall-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
++/* the panels' one sheet */
++const sheet = lazySheet(new URL('../../styles/boss-panels.css', import.meta.url).href + new URL(import.meta.url).search, 'boss-panels');
++const call = bodyLoader(new URL('./boss-call-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', sheet);
++const hall = bodyLoader(new URL('./boss-hall-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', sheet);
+ 
+ const iron = bodyLoader(new URL('./boss-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+   lazySheet(new URL('../../styles/boss-iron.css', import.meta.url).href + new URL(import.meta.url).search, 'boss-iron'));
+ 
+-const event = bodyLoader(new URL('./world-boss-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
++const event = bodyLoader(new URL('./world-boss-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', sheet);
+ 
+ /* A panel's place on the page, hidden for a ground that has none. */
+ const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-on" role="status"></p></div>';
+@@ -40,15 +42,11 @@ function drawn(det, ctx, host, on, door, html) {
+   return el;
+ }
+ 
+-/* Which page of Preparation is up, a hero and a ground: 'hunt' until its boss is picked. */
+-const SIDES = new WeakMap();
+-const sidesOf = (cs) => { let m = SIDES.get(cs); if (!m) { m = {}; SIDES.set(cs, m); } return m; };
+-
+ /** Both panels for ground `v.hunt`, or under the new interface its boss's page. `v`: { hunt, party, now, pending, other, tab, out, job }. */
+ export function patchBoss(det, ctx, v) {
+   const calls = !!callFromGround(v.hunt), halls = !!hallFromGround(v.hunt);
+   if (uiIron(ctx.doc)) {
+-    if (iron.body) iron.body.patchBossPage(det, ctx, { ...v, side: sidesOf(ctx.character)[v.hunt] || 'hunt' });
++    if (iron.body) iron.body.patchBossPage(det, ctx, v);
+     else if (calls || halls) iron.load(() => ctx.refresh('hunts'));
+     return;
+   }
+@@ -56,14 +54,6 @@ export function patchBoss(det, ctx, v) {
+   if (at) call.body.patchCall(at, ctx, v);
+   if (door) hall.body.patchHall(door, ctx, v);
+ }
+-/* the boss page's own two presses: Hunt or the boss, and a hero's Loadouts (the hero it names first comes on screen) */
+-function actPage(ctx, action, repaint, el, hunt) {
+-  if (action === 'boss-side') { sidesOf(ctx.character)[hunt] = el.getAttribute('data-side') === 'boss' ? 'boss' : 'hunt'; repaint(); return true; }
+-  if (action !== 'boss-loadout') return false;
+-  const slot = Number(el.getAttribute('data-slot'));
+-  if (slot === ctx.account.viewed) ctx.wm.open('hunt-prep'); else ctx.goTo(slot, 'hunt-prep');
+-  return true;
+-}
+ 
+ /** The world boss over the list, there only while the server sends one (its panel reads the section, session/world-boss.js, which comes with it). */
+ export function patchWorldBoss(root, ctx, v) {
+@@ -74,10 +64,9 @@ export function patchWorldBoss(root, ctx, v) {
+ /** The panels' presses; false for any other (and before a panel has come, when it has none). `hunt`: the ground whose page is up. */
+ const callPane = () => iron.body || call.body, hallPane = () => iron.body || hall.body;
+ export function actCall(ctx, action, repaint, run, el, hunt) {
+-  if (actPage(ctx, action, repaint, el, hunt)) return true;
+   const pane = callPane();
+   if (!pane) return false;
+-  return pane.actCall(ctx, action, repaint, run, el);
++  return pane.actCall(ctx, action, repaint, run, el, hunt);
+ }
+ export function actHall(ctx, action, repaint, run, el) {
+   const pane = hallPane();
+diff --git a/src/shell/windows/boss-iron.js b/src/shell/windows/boss-iron.js
+index 1b97e67082..c5c8321a1e 100644
+--- a/src/shell/windows/boss-iron.js
++++ b/src/shell/windows/boss-iron.js
+@@ -50,14 +50,25 @@ import { head, slotWord } from './hunt-loot.js';
+ import { lossRows, patchPenalty, penaltyHtml } from './hunt-facts.js';
+ import { hover, tipCard, tipLine, tipRow } from './depth-bits.js';
+ import { riskState } from './room-risk.js';
+-import { asksCall, lostWith, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
++import { actCall as pressCall, asksCall, lostWith, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
+ import { keyDropper, readOf as readHall, weakFoods } from './boss-hall-pane.js';
+ import { mountRoom, roomFit } from './boss-room.js';
+ 
+-export { actCall, callRefusal } from './boss-call-pane.js';
++export { callRefusal } from './boss-call-pane.js';
+ export { actHall, hallRefusal } from './boss-hall-pane.js';
+ 
+-const w = (k, v) => t('bossfight.' + k, v);
++/* Which page of Preparation is up, a hero and a ground: 'hunt' until its boss is picked. */
++const SIDES = new WeakMap();
++const sidesOf = (cs) => { let m = SIDES.get(cs); if (!m) { m = {}; SIDES.set(cs, m); } return m; };
++
++/** Call Out's presses, with the page's own two: Hunt or the boss of ground `hunt`, and a hero's Loadouts (the hero it names first comes on screen). */
++export function actCall(ctx, action, repaint, run, el, hunt) {
++  if (action === 'boss-side') { sidesOf(ctx.character)[hunt] = el.getAttribute('data-side') === 'boss' ? 'boss' : 'hunt'; repaint(); return true; }
++  if (action !== 'boss-loadout') return pressCall(ctx, action, repaint, run, el);
++  const slot = Number(el.getAttribute('data-slot'));
++  if (slot === ctx.account.viewed) ctx.wm.open('hunt-prep'); else ctx.goTo(slot, 'hunt-prep');
++  return true;
++}
+ const kills = (risk) => !!risk && RISKS[risk].breakOff === false;
+ 
+ /* ── THE FIGHT, from the game's own rows ── */
+@@ -98,16 +109,16 @@ function tipsOn(det, more) {
+ 
+ /* ── THE PAGE'S SKELETON ── */
+ const plate = (side, inner) => '<button type="button" class="bf-side" data-hs-act="boss-side" data-side="' + side + '" aria-pressed="false">' + inner + '</button>';
+-const switchHtml = () => '<div class="bf-switch" role="group" aria-label="' + esc(w('pages')) + '" hidden>' + plate('hunt', '<span>' + esc(w('hunt')) + '</span>') + plate('boss', '<img alt="" width="32" height="28"><span></span>') + '</div>';
++const switchHtml = () => '<div class="bf-switch" role="group" aria-label="' + esc(t('bossfight.pages')) + '" hidden>' + plate('hunt', '<span>' + esc(t('bossfight.hunt')) + '</span>') + plate('boss', '<img alt="" width="32" height="28"><span></span>') + '</div>';
+ const figure = (k) => '<div class="bf-fig" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-key" hidden></i><span class="bf-l"></span><b></b><small></small></div>';
+ const pageHtml = () => '<section class="bf-page" hidden><div class="bf-room" aria-hidden="true"><canvas></canvas></div><div class="bf-name"><h4></h4><span></span></div><div class="bf-marks"></div>'
+   + '<div class="bf-figs">' + figure('a') + figure('b') + figure('c') + '</div>'
+-  + '<div class="bf-slide" hidden><button type="button" class="hh-tool" data-step="-1" aria-label="' + esc(w('fewer')) + '">−</button><input type="range" min="1" max="1" step="1" value="1" data-hs-act="call-fights" aria-label="' + esc(BOSS_CALL_WORDS.series.pick) + '">'
+-  + '<button type="button" class="hh-tool" data-step="1" aria-label="' + esc(w('more')) + '">+</button><button type="button" class="hh-tool" data-step="max">' + esc(w('max')) + '</button></div>'
++  + '<div class="bf-slide" hidden><button type="button" class="hh-tool" data-step="-1" aria-label="' + esc(t('bossfight.fewer')) + '">−</button><input type="range" min="1" max="1" step="1" value="1" data-hs-act="call-fights" aria-label="' + esc(BOSS_CALL_WORDS.series.pick) + '">'
++  + '<button type="button" class="hh-tool" data-step="1" aria-label="' + esc(t('bossfight.more')) + '">+</button><button type="button" class="hh-tool" data-step="max">' + esc(t('bossfight.max')) + '</button></div>'
+   + '<section class="bf-owed" hidden><div class="hl-sec"></div><ul class="bf-wins"></ul></section>'
+   + '<section class="bf-needs" hidden>' + head(t('depth.needs')) + '<ul class="hi-lines"></ul></section><section class="bf-drops"></section><section class="bf-advice"></section></section>';
+ const riskPlate = (id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="room-risk" data-risk="' + id + '" data-bf="risk-' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
+-  + esc(kills(id) ? w('short_bold') : w('short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
++  + esc(kills(id) ? t('bossfight.short_bold') : t('bossfight.short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
+ const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head">' + IK.sec('', { attrs: { role: 'heading', 'aria-level': 4 } })
+   + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+   + penaltyHtml(true) + '<p class="hw-stance-note" role="status"></p><div class="hf-risks" role="group">' + STANCE_IDS.map(riskPlate).join('') + '</div>'
+@@ -149,20 +160,20 @@ function stepsOn(box) {
+ }
+ 
+ /* ── WHAT THE BOSS DOES: one column a health mark ── */
+-const markHtml = (at, k, lines) => '<div class="bf-mark" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-hp" style="--at:' + at / 100 + '"></i><span>' + esc(w('hp', { pct: at })) + '</span>'
++const markHtml = (at, k, lines) => '<div class="bf-mark" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-hp" style="--at:' + at / 100 + '"></i><span>' + esc(t('bossfight.hp', { pct: at })) + '</span>'
+   + lines.map(([words, sub]) => '<b' + (sub ? ' class="is-sub"' : '') + '>' + esc(words) + '</b>').join('') + '</div>';
+ const waveName = (x) => (x.n > 1 ? x.n + ' ' + manyName(monsterName(x.id), x.n) : monsterName(x.id));
+ function marksHtml(F) {
+   return markHtml(100, 'full', F.spells.map((s) => [s.n]))
+-    + markHtml(F.at.adds, 'adds', [...F.waves.map((x) => [waveName(x)]), [F.guard ? w('shielded', { pct: F.guard }) : w('attack_others'), true]])
+-    + markHtml(F.at.rage, 'rage', [[w('enraged')], [w('more_damage', { pct: F.rage }), true], ...(F.haste ? [[w('twice', { spell: spellOf(F, F.haste.id).n }), true]] : [])]);
++    + markHtml(F.at.adds, 'adds', [...F.waves.map((x) => [waveName(x)]), [F.guard ? t('bossfight.shielded', { pct: F.guard }) : t('bossfight.attack_others'), true]])
++    + markHtml(F.at.rage, 'rage', [[t('bossfight.enraged')], [t('bossfight.more_damage', { pct: F.rage }), true], ...(F.haste ? [[t('bossfight.twice', { spell: spellOf(F, F.haste.id).n }), true]] : [])]);
+ }
+-const every = (ms) => w('every', { time: secondsWords(ms / 1000) });
++const every = (ms) => t('bossfight.every', { time: secondsWords(ms / 1000) });
+ const markTips = (F) => ({
+-  full: () => tipCard(w('attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + tipRow(w('hits'), w('shape_' + s.shape)) + tipRow(w('damage'), t('monster.el_' + (s.element || 'physical')))).join('')),
+-  adds: () => tipCard(w('summon_at', { pct: F.at.adds }), F.name, F.waves.map((x) => tipRow(waveName(x), t('hunting.level', { level: x.level }))).join('')
+-    + tipLine(w('adds_rule') + (F.guard ? ' ' + w('shield_rule', { boss: F.said, pct: F.guard }) : ''))),
+-  rage: () => tipCard(w('enraged_at', { pct: F.at.rage }), F.name, tipRow(w('damage'), '+' + F.rage + '%') + (F.haste ? tipRow(spellOf(F, F.haste.id).n, every(spellOf(F, F.haste.id).cdMs / F.haste.times)) : '')),
++  full: () => tipCard(t('bossfight.attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + tipRow(t('bossfight.hits'), t('bossfight.shape_' + s.shape)) + tipRow(t('bossfight.damage'), t('monster.el_' + (s.element || 'physical')))).join('')),
++  adds: () => tipCard(t('bossfight.summon_at', { pct: F.at.adds }), F.name, F.waves.map((x) => tipRow(waveName(x), t('hunting.level', { level: x.level }))).join('')
++    + tipLine(t('bossfight.adds_rule') + (F.guard ? ' ' + t('bossfight.shield_rule', { boss: F.said, pct: F.guard }) : ''))),
++  rage: () => tipCard(t('bossfight.enraged_at', { pct: F.at.rage }), F.name, tipRow(t('bossfight.damage'), '+' + F.rage + '%') + (F.haste ? tipRow(spellOf(F, F.haste.id).n, every(spellOf(F, F.haste.id).cdMs / F.haste.times)) : '')),
+ });
+ 
+ /* ── THE THREE FIGURES ── */
+@@ -183,23 +194,23 @@ function noFood(cs) {
+ }
+ /** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, risk, q, weak (boss-hall-pane.js weakFoods) }. */
+ export function needsOf(v) {
+-  const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + w(k);
++  const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, words) => who + ' · ' + words;
+   const kit = (s) => ({ act: 'boss-loadout', slot: s.cs.slot, words: t('hunts.edit_loadouts') }), d = q && q.danger;
+   if (F.kind === 'call' && d) {
+-    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: w('under'), hot: true, say: low.length === 1 ? w('under_who', { name: low[0].name, level: d.lowest }) : w('under_say', { level: d.lowest }) }); }
++    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: t('bossfight.under'), hot: true, say: low.length === 1 ? t('bossfight.under_who', { name: low[0].name, level: d.lowest }) : t('bossfight.under_say', { level: d.lowest }) }); }
+     const bare = d.noFood > 0 ? own.filter((s) => noFood(s.cs)).slice(0, d.noFood) : [], more = d.noFood - bare.length;
+-    for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, 'no_food'), say: w('no_food_say'), hot: true, ...kit(s) });
+-    if (more > 0) out.push({ key: 'food', head: w('no_food'), say: w('no_food_count', { count: more }), hot: true });
+-    if (!d.tank) out.push({ key: 'tank', head: w('no_tank'), say: w('no_tank_say') });
+-    if (!d.healer) out.push({ key: 'healer', head: w('no_healer'), say: w('no_healer_say') });
++    for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, t('bossfight.no_food')), say: t('bossfight.no_food_say'), hot: true, ...kit(s) });
++    if (more > 0) out.push({ key: 'food', head: t('bossfight.no_food'), say: t('bossfight.no_food_count', { count: more }), hot: true });
++    if (!d.tank) out.push({ key: 'tank', head: t('bossfight.no_tank'), say: t('bossfight.no_tank_say') });
++    if (!d.healer) out.push({ key: 'healer', head: t('bossfight.no_healer'), say: t('bossfight.no_healer_say') });
+   }
+   for (const x of v.weak || []) {
+     const s = own.find((y) => y.cs === x.cs);
+-    if (s) out.push({ key: 'weak:' + s.key, head: named(s.name, 'weak_food'), say: w('weak_food_say', { food: storeName(x.weak.food), heal: whole(x.weak.heal), hp: whole(x.hpMax) }), hot: true, ...kit(s) });
++    if (s) out.push({ key: 'weak:' + s.key, head: named(s.name, t('bossfight.weak_food')), say: t('bossfight.weak_food_say', { food: storeName(x.weak.food), heal: whole(x.weak.heal), hp: whole(x.hpMax) }), hot: true, ...kit(s) });
+   }
+   if (kills(risk)) {
+     const bare = own.filter((s) => { const b = blessingsOf(s.cs); return !!b && b.tiers.length > 0 && !(b.permille > 0); });
+-    if (bare.length) out.push({ key: 'bless', head: named(listWords(bare.map((s) => s.name), 4), 'unblessed'), say: w('unblessed_say'), hot: true, act: 'hunt-bless', words: t('hunts.f_blessings') });
++    if (bare.length) out.push({ key: 'bless', head: named(listWords(bare.map((s) => s.name), 4), t('bossfight.unblessed')), say: t('bossfight.unblessed_say'), hot: true, act: 'hunt-bless', words: t('hunts.f_blessings') });
+   }
+   return out.sort((a, b) => Number(!!b.hot) - Number(!!a.hot));
+ }
+@@ -226,15 +237,15 @@ export function callDrops(F, said) {
+   return list.map((d) => { const cuts = landShares(d.id), row = F.drops.find((x) => x.id === d.id); return { ...d, only: d.id === own, rare: !!row && isRareRow(row), cuts: cuts.length > 1 ? cuts : [] }; }).sort((a, b) => rank(b) - rank(a));
+ }
+ /* under one in a hundred a chance reads "1 in 667", as on the Loot tab (hunt-loot.js oddsWords) */
+-const odds = (p) => (p >= 1 ? w('every_win') : p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
+-const kindOf = (id) => { const it = ITEMS[id]; return it && it.slot ? w('gear', { slot: slotWord(it.slot), level: it.reqLv || 1 }) : kindWords(id); };
++const odds = (p) => (p >= 1 ? t('bossfight.every_win') : p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
++const kindOf = (id) => { const it = ITEMS[id]; return it && it.slot ? t('bossfight.gear', { slot: slotWord(it.slot), level: it.reqLv || 1 }) : kindWords(id); };
+ /* a drop's card: what it is, what it gives, its chance here, and what it asks of the hero on screen that they lack */
+ const itemTip = (cs, id, more) => tipCard(itemName(id), kindOf(id), (ITEMS[id] && ITEMS[id].slot ? statLines(id).map((l) => tipRow(l.label, l.text)).join('') : '') + more + (rowNeed(cs, id) ? tipLine(rowNeed(cs, id)) : ''));
+ const sock = (ctx, id) => '<span class="ik-sock">' + itemIconHtml(ctx.glyphs, id) + '</span>';
+ const dropHtml = (ctx, d) => '<li class="hl-item' + (d.rare ? ' is-rare' : '') + '" data-item="' + esc(d.id) + '" data-bf="item-' + esc(d.id) + '" tabindex="0">' + sock(ctx, d.id) + '<span><b>' + esc(itemName(d.id)) + '</b><small>' + esc(odds(d.p))
+-  + (d.only || d.cuts.length ? ' <i>' + esc(d.only ? w('call_only') : w('versions', { n: d.cuts.length })) + '</i>' : '') + '</small></span></li>';
+-const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(w('per_win'), odds(d.p)) + d.cuts.map(([id, share]) => tipRow(itemName(id), odds(d.p * share / 1000))).join('')
+-  + (d.p < 1 && n > 1 ? tipRow(w('in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
++  + (d.only || d.cuts.length ? ' <i>' + esc(d.only ? t('bossfight.call_only') : t('bossfight.versions', { n: d.cuts.length })) + '</i>' : '') + '</small></span></li>';
++const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(t('bossfight.per_win'), odds(d.p)) + d.cuts.map(([id, share]) => tipRow(itemName(id), odds(d.p * share / 1000))).join('')
++  + (d.p < 1 && n > 1 ? tipRow(t('bossfight.in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
+ 
+ /* the hall's pieces, weapons first: a few letters under each socket, the whole name in its tooltip */
+ const PRIZE_ORDER = Object.freeze(['dawn_warhammer', 'dawn_sword', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet', 'banded_legguards', 'krells_tollgate']);
+@@ -243,7 +254,7 @@ export function prizesOf(F, hero) {
+   const all = prizeSlices(F.drops, false), sure = prizeSlices(F.drops, true, hero ? prizeFitOf(F.drops, hero) : null), place = (id) => { const i = PRIZE_ORDER.indexOf(id); return i < 0 ? PRIZE_ORDER.length : i; };
+   return all.map((d, i) => ({ id: d.id, p: d.ch, first: sure[i].ch })).sort((a, b) => place(a.id) - place(b.id));
+ }
+-const capOf = (id) => (hasText('bossfight.cap_' + id) ? w('cap_' + id) : itemName(id));
++const capOf = (id) => (hasText('bossfight.cap_' + id) ? t('bossfight.cap_' + id) : itemName(id));
+ const prizeHtml = (ctx, d) => '<li class="bf-prize" data-item="' + esc(d.id) + '" data-bf="item-' + esc(d.id) + '" tabindex="0">' + sock(ctx, d.id) + '<small>' + esc(capOf(d.id)) + '</small></li>';
+ 
+ /* ── CALL OUT ── */
+@@ -259,7 +270,7 @@ function callSide(det, ctx, F, read, v) {
+   const known = seats.filter((s) => Number.isInteger(s.staminaMs)), low = known.reduce((a, s) => (!a || s.staminaMs < a.staminaMs ? s : a), null);
+   prop(page.querySelector('.bf-figs'), 'hidden', owed); prop(page.querySelector('.bf-slide'), 'hidden', owed); prop(page.querySelector('.bf-owed'), 'hidden', !owed);
+   if (owed) {
+-    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(w('wins', { boss: F.name })) + '</div><small>' + esc(w('wins_from')) + '</small>');
++    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(t('bossfight.wins', { boss: F.name })) + '</div><small>' + esc(t('bossfight.wins_from')) + '</small>');
+     rows(page.querySelector('.bf-wins'), seats, {
+       key: (s) => s.key,
+       build: () => element(ctx.doc, '<li>' + faceHtml() + '<div><b></b><span></span></div><i class="bf-won"></i></li>'),
+@@ -267,41 +278,41 @@ function callSide(det, ctx, F, read, v) {
+         const got = Math.min(have(s), wins.need), done = got >= wins.need;
+         patchFace(li.querySelector('.hi-face'), ctx, s.cs, s.look);
+         text(li.querySelector('b'), s.name);
+-        text(li.querySelector('div > span'), (done ? '✓ ' : '') + w('of', { n: got, of: wins.need }));
++        text(li.querySelector('div > span'), (done ? '✓ ' : '') + t('bossfight.of', { n: got, of: wins.need }));
+         attr(li, 'data-tone', done ? 'ok' : null);
+         li.querySelector('.bf-won').style.setProperty('--at', 100 * got / wins.need + '%');
+       },
+     });
+   } else {
+-    figures(det, [[w('fights'), String(n), q ? w('up_to', { n: top }) : ''], [w('stamina'), need === null ? DASH : fightTime(need), low ? w('has', { name: low.name, time: staminaWords(low.staminaMs) }) : ''], [w('limit'), limit, w('each_fight')]], {
+-      a: () => tipCard(w('fights'), w('fights_sub'), (q ? tipRow(w('most_now'), whole(q.covers)) : '') + tipRow(w('ends_early'), w('ends_stamina')) + tipRow('', w(kills(v.risk) ? 'ends_dies' : 'ends_falls'))),
+-      b: () => tipCard(w('stamina'), w('count', { count: n, n }), tipRow(w('each_fight'), fightTime(each)) + known.map((s) => tipRow(s.name, staminaWords(s.staminaMs))).join('')),
++    figures(det, [[t('bossfight.fights'), String(n), q ? t('bossfight.up_to', { n: top }) : ''], [t('bossfight.stamina'), need === null ? DASH : fightTime(need), low ? t('bossfight.has', { name: low.name, time: staminaWords(low.staminaMs) }) : ''], [t('bossfight.limit'), limit, t('bossfight.each_fight')]], {
++      a: () => tipCard(t('bossfight.fights'), t('bossfight.fights_sub'), (q ? tipRow(t('bossfight.most_now'), whole(q.covers)) : '') + tipRow(t('bossfight.ends_early'), t('bossfight.ends_stamina')) + tipRow('', t(kills(v.risk) ? 'bossfight.ends_dies' : 'bossfight.ends_falls'))),
++      b: () => tipCard(t('bossfight.stamina'), t('bossfight.count', { count: n, n }), tipRow(t('bossfight.each_fight'), fightTime(each)) + known.map((s) => tipRow(s.name, staminaWords(s.staminaMs))).join('')),
+       c: null,
+     });
+     const range = page.querySelector('.bf-slide input');
+     attr(range, 'max', String(top));
+     if (range.value !== String(n)) range.value = String(n);
+-    attr(range, 'aria-valuetext', w('count', { count: n, n }));
++    attr(range, 'aria-valuetext', t('bossfight.count', { count: n, n }));
+     range.style.setProperty('--f', String(top > 1 ? (n - 1) / (top - 1) : 0));
+     const off = !q || !read.open;
+     prop(range, 'disabled', off);
+     for (const b of page.querySelectorAll('[data-step]')) prop(b, 'disabled', off || (b.getAttribute('data-step') === '-1' ? n <= 1 : n >= top));
+   }
+   const list = callDrops(F, q && q.drops);
+-  markup(page.querySelector('.bf-drops'), head(w('drops'), w('no_pay')) + '<ul class="hl-grid">' + list.map((d) => dropHtml(ctx, d)).join('') + '</ul>');
++  markup(page.querySelector('.bf-drops'), head(t('bossfight.drops'), t('bossfight.no_pay')) + '<ul class="hl-grid">' + list.map((d) => dropHtml(ctx, d)).join('') + '</ul>');
+   tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => callTip(ctx.character, d, owed ? 1 : n)])));
+-  return { n, cost: [w('count', { count: n, n }), need === null ? '' : w('for_stamina', { time: fightTime(need) }) + (fee > 0 ? ' · ' + gold(fee) : '')], wins, owed };
++  return { n, cost: [t('bossfight.count', { count: n, n }), need === null ? '' : t('bossfight.for_stamina', { time: fightTime(need) }) + (fee > 0 ? ' · ' + gold(fee) : '')], wins, owed };
+ }
+ 
+ /* why Call Out is off, beside it; '' while it can be pressed */
+ const WHY = Object.freeze({
+-  call_leader: () => w('leader'), call_stamina: (q) => w('need_stamina', { time: fightTime(q.staminaMs) }), insufficient_gold: (q) => w('need_gold', { gold: gold(q.price) }),
+-  party_stamina: (q) => (q.who ? w('need_stamina_who', { name: q.who, time: fightTime(q.staminaMs) }) : w('need_stamina', { time: fightTime(q.staminaMs) })),
+-  party_gold: (q) => (q.who ? w('need_gold_who', { name: q.who, gold: gold(q.price) }) : w('need_gold', { gold: gold(q.price) })),
++  call_leader: () => t('bossfight.leader'), call_stamina: (q) => t('bossfight.need_stamina', { time: fightTime(q.staminaMs) }), insufficient_gold: (q) => t('bossfight.need_gold', { gold: gold(q.price) }),
++  party_stamina: (q) => (q.who ? t('bossfight.need_stamina_who', { name: q.who, time: fightTime(q.staminaMs) }) : t('bossfight.need_stamina', { time: fightTime(q.staminaMs) })),
++  party_gold: (q) => (q.who ? t('bossfight.need_gold_who', { name: q.who, gold: gold(q.price) }) : t('bossfight.need_gold', { gold: gold(q.price) })),
+ });
+ /* what holds any boss's door: a hunt, a job, another's lead */
+-const held = (v) => (v.now ? w('in_town') : v.out ? w('party_out') : v.job ? v.job : v.party && !v.party.isLeader ? w('leader') : '');
+-const callWhy = (F, { q, sc }, v, side) => held(v) || (side.owed ? w('need_wins', { n: side.wins.need, boss: F.name }) : !q ? (sc.asking ? t('controls.loading') : w('not_now')) : q.available ? '' : Object.hasOwn(WHY, q.why) ? WHY[q.why](q) : w('not_now'));
++const held = (v) => (v.now ? t('bossfight.in_town') : v.out ? t('bossfight.party_out') : v.job ? v.job : v.party && !v.party.isLeader ? t('bossfight.leader') : '');
++const callWhy = (F, { q, sc }, v, side) => held(v) || (side.owed ? t('bossfight.need_wins', { n: side.wins.need, boss: F.name }) : !q ? (sc.asking ? t('controls.loading') : t('bossfight.not_now')) : q.available ? '' : Object.hasOwn(WHY, q.why) ? WHY[q.why](q) : t('bossfight.not_now'));
+ 
+ /* ── BOSS HALL ── */
+ function hallSide(det, ctx, F, read, v) {
+@@ -309,45 +320,45 @@ function hallSide(det, ctx, F, read, v) {
+   for (const [k, on] of [['.bf-figs', true], ['.bf-slide', false], ['.bf-owed', false]]) prop(page.querySelector(k), 'hidden', !on);
+   const of = st ? st.seats || 1 : 0, left = st ? (st.left === null ? Number(!st.taken) : st.left) : 0, now = serverNowOf(ctx.character), wait = st && st.nextAtMs !== null && Number.isFinite(now) && st.nextAtMs > now ? timeLeft(st.nextAtMs - now) : '';
+   const any = chance(Math.round(prizeChance(F.drops) * 100) / 100), first = !!st && st.first, icon = page.querySelector('.bf-key');
+-  figures(det, [[key, whole(keys || (seatKey ? 1 : 0)), seatKey ? w('key_held', { name: seatKey.name || BOSS_HALL_WORDS.someHero }) : has ? w('key_uses') : dropper ? w('key_from', { name: dropper.name }) : '', has ? '' : 'warn'],
+-    [w('loot'), st ? w('of', { n: left, of }) : DASH, !st ? '' : left > 0 ? w('loot_today') : wait ? w('loot_resets', { time: wait }) : '', st && !left ? 'warn' : ''], [w('chance'), any, first ? w('first') : w('each_roll')]], {
+-    a: () => tipCard(key, w('key_opens', { hall: name }), (dropper ? tipRow(t('depth.dropped_by'), dropper.name) : '') + tipRow(w('key_used'), w('key_used_say')) + tipLine(w('key_any'))),
+-    b: () => tipCard(w('loot'), w('loot_sub'), seats.filter((s) => s.cs).map((s) => { const x = hallStateOf(s.cs, hall.id); return x ? tipRow(s.name, w(x.taken ? 'loot_claimed' : 'loot_ready')) : ''; }).join('') + tipLine(w('loot_rule'))),
+-    c: () => tipCard(w('chance'), F.name, tipRow(w('each_roll'), any) + (first ? tipRow(w('first_win'), w('first_win_say')) : '') + tipRow(w('xp_gold'), w('every_win'))),
++  figures(det, [[key, whole(keys || (seatKey ? 1 : 0)), seatKey ? t('bossfight.key_held', { name: seatKey.name || BOSS_HALL_WORDS.someHero }) : has ? t('bossfight.key_uses') : dropper ? t('bossfight.key_from', { name: dropper.name }) : '', has ? '' : 'warn'],
++    [t('bossfight.loot'), st ? t('bossfight.of', { n: left, of }) : DASH, !st ? '' : left > 0 ? t('bossfight.loot_today') : wait ? t('bossfight.loot_resets', { time: wait }) : '', st && !left ? 'warn' : ''], [t('bossfight.chance'), any, first ? t('bossfight.first') : t('bossfight.each_roll')]], {
++    a: () => tipCard(key, t('bossfight.key_opens', { hall: name }), (dropper ? tipRow(t('depth.dropped_by'), dropper.name) : '') + tipRow(t('bossfight.key_used'), t('bossfight.key_used_say')) + tipLine(t('bossfight.key_any'))),
++    b: () => tipCard(t('bossfight.loot'), t('bossfight.loot_sub'), seats.filter((s) => s.cs).map((s) => { const x = hallStateOf(s.cs, hall.id); return x ? tipRow(s.name, t(x.taken ? 'bossfight.loot_claimed' : 'bossfight.loot_ready')) : ''; }).join('') + tipLine(t('bossfight.loot_rule'))),
++    c: () => tipCard(t('bossfight.chance'), F.name, tipRow(t('bossfight.each_roll'), any) + (first ? tipRow(t('bossfight.first_win'), t('bossfight.first_win_say')) : '') + tipRow(t('bossfight.xp_gold'), t('bossfight.every_win'))),
+   });
+   markup(icon, itemIconHtml(ctx.glyphs, hall.key));
+   cls(icon, 'is-none', !has);
+   const lead = seats.find((s) => s.cs === ctx.character), list = prizesOf(F, first ? { equipment: equipmentOf(ctx.character), level: lead ? lead.level : null } : null);
+-  markup(page.querySelector('.bf-drops'), head(w('drops'), w('a_day')) + '<ul class="bf-prizes">' + list.map((d) => prizeHtml(ctx, d)).join('') + '</ul>');
+-  tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => itemTip(ctx.character, d.id, tipRow(w('per_roll'), chance(d.p)) + (first ? tipRow(w('first_win'), chance(d.first)) : ''))])));
++  markup(page.querySelector('.bf-drops'), head(t('bossfight.drops'), t('bossfight.a_day')) + '<ul class="bf-prizes">' + list.map((d) => prizeHtml(ctx, d)).join('') + '</ul>');
++  tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => itemTip(ctx.character, d.id, tipRow(t('bossfight.per_roll'), chance(d.p)) + (first ? tipRow(t('bossfight.first_win'), chance(d.first)) : ''))])));
+   const a = HALL_ADVICE[hall.id], foods = [...new Set(seats.filter((s) => Number.isInteger(s.level)).map((s) => storeName(hallFood(hall, s.level))))];
+-  markup(page.querySelector('.bf-advice'), head(w('strategy')) + (a ? IK.row(w('eat'), w('under_hp', { pct: a.eat })) + IK.row(ABILITIES.circle_of_renewal.n, w('heroes_under', { count: a.circle.heroes, pct: a.circle.under }))
+-    + IK.row(ABILITIES.greater_mend.n, w('heroes_under', { count: 1, pct: a.mend })) + (a.party ? IK.row(w('party'), w('party_say')) : '') : '')
+-    + (foods.length ? IK.row(w('food'), listWords(foods)) : '') + IK.row(w('limit'), shortTime(BOSS_HALL_RULES.limitMs)));
+-  return { cost: [w('for_item', { item: key }), w('win_or_lose')], has, key, name, none: !!st && left === 0 };
++  markup(page.querySelector('.bf-advice'), head(t('bossfight.strategy')) + (a ? IK.row(t('bossfight.eat'), t('bossfight.under_hp', { pct: a.eat })) + IK.row(ABILITIES.circle_of_renewal.n, t('bossfight.heroes_under', { count: a.circle.heroes, pct: a.circle.under }))
++    + IK.row(ABILITIES.greater_mend.n, t('bossfight.heroes_under', { count: 1, pct: a.mend })) + (a.party ? IK.row(t('bossfight.party'), t('bossfight.party_say')) : '') : '')
++    + (foods.length ? IK.row(t('bossfight.food'), listWords(foods)) : '') + IK.row(t('bossfight.limit'), shortTime(BOSS_HALL_RULES.limitMs)));
++  return { cost: [t('bossfight.for_item', { item: key }), t('bossfight.win_or_lose')], has, key, name, none: !!st && left === 0 };
+ }
+ 
+ /* ── THE FOOT: the room's own Risk, what Bold costs, and one press ── */
+ const riskTip = (det, F, id) => {
+-  const r = RISKS[id], hp = (pm) => w('hp', { pct: Math.floor(pm / 10) });
+-  return tipCard(stanceName(id), w('risk_' + F.kind), tipLine(w('about_' + id))
++  const r = RISKS[id], hp = (pm) => t('bossfight.hp', { pct: Math.floor(pm / 10) });
++  return tipCard(stanceName(id), t('bossfight.risk_' + F.kind), tipLine(t('bossfight.about_' + id))
+     + (kills(id) ? lossRows(det, true) : tipRow(t('depth.retreats_below'), hp(r.fallPm)) + tipRow(t('depth.tank_retreats'), hp(r.fallPm * HOLDER.linePm / 1000)) + tipRow(t('depth.death_risk'), t('depth.risk_none')))
+-    + tipLine(w('apart', { boss: F.said })));
++    + tipLine(t('bossfight.apart', { boss: F.said })));
+ };
+ function askWords(F, side, bold, lost) {
+-  if (F.kind === 'call') return bold && lost ? w('ask_lost_bold') : w(bold ? 'ask_bold' : 'ask_lost', { boss: F.said });
+-  return [w('ask_hall', { hall: side.name, item: side.key }), side.none ? w('ask_no_loot') : '', bold ? w('ask_dies') : ''].filter(Boolean).join(' ');
++  if (F.kind === 'call') return bold && lost ? t('bossfight.ask_lost_bold') : t(bold ? 'bossfight.ask_bold' : 'bossfight.ask_lost', { boss: F.said });
++  return [t('bossfight.ask_hall', { hall: side.name, item: side.key }), side.none ? t('bossfight.ask_no_loot') : '', bold ? t('bossfight.ask_dies') : ''].filter(Boolean).join(' ');
+ }
+ function patchFoot(det, ctx, F, read, v, side) {
+   const foot = det.querySelector('.bf-foot'), sc = read.sc, bold = kills(v.risk), hall = F.kind === 'hall', r = riskState(ctx, { room: F.room, sc, party: v.party, off: v.pending });
+   attr(foot, 'data-kind', F.kind);
+-  text(foot.querySelector('.ik-sec'), w('risk_' + F.kind));
+-  attr(foot.querySelector('.hf-risks'), 'aria-label', w('risk_' + F.kind));
++  text(foot.querySelector('.ik-sec'), t('bossfight.risk_' + F.kind));
++  attr(foot.querySelector('.hf-risks'), 'aria-label', t('bossfight.risk_' + F.kind));
+   for (const b of foot.querySelectorAll('[data-risk]')) { attr(b, 'aria-pressed', String(v.risk === b.getAttribute('data-risk'))); prop(b, 'disabled', r.off); }
+   text(foot.querySelector('.hw-stance-note'), r.said);
+   patchPenalty(det, foot.querySelector('.hf-pen'), bold);
+   tipsOn(det, Object.fromEntries(STANCE_IDS.map((id) => ['risk-' + id, () => riskTip(det, F, id)])));
+-  const why = hall ? held(v) || (side.has ? '' : w('need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostWith(read.q, F.row);
++  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostWith(read.q, F.row);
+   const go = foot.querySelector('.bf-go'), no = foot.querySelector('.bf-no'), cost = foot.querySelector('.bf-cost');
+   text(foot.querySelector('.bf-ask'), asking ? askWords(F, side, bold, lost) : '');
+   cls(foot, 'is-asking', asking);
+@@ -372,26 +383,26 @@ function patchRoom(det, ctx, F, hunt, seats) {
+ }
+ 
+ /**
+- * Write the boss's half of Preparation for ground `v.hunt`. `v`: { hunt, party, now, pending, other, tab, side ('hunt' | 'boss'), out (the leader's party still on a
++ * Write the boss's half of Preparation for ground `v.hunt`. `v`: { hunt, party, now, pending, other, tab, out (the leader's party still on a
+  * hunt), job (what a job in the party holds it with, or '') }. The page's own rows stand under `is-boss` (boss-iron.css), so it is said on the page `det` itself.
+  */
+ export function patchBossPage(det, ctx, v) {
+   const F = fightOn(v.hunt), here = v.tab === 'prepare';
+   mount(det);
+-  const plates = det.querySelector('.bf-switch'), page = det.querySelector('.bf-page'), foot = det.querySelector('.bf-foot'), on = here && !!F && v.side === 'boss';
++  const plates = det.querySelector('.bf-switch'), page = det.querySelector('.bf-page'), foot = det.querySelector('.bf-foot'), on = here && !!F && sidesOf(ctx.character)[v.hunt] === 'boss';
+   prop(plates, 'hidden', !here || !F); prop(page, 'hidden', !on); prop(foot, 'hidden', !on);
+   if (det.classList.contains('is-boss') !== on) { cls(det, 'is-boss', on); det.querySelector('.hw-hd-page').scrollTop = 0; }
+   if (!here || !F) return;
+   for (const b of plates.children) attr(b, 'aria-pressed', String((b.getAttribute('data-side') === 'boss') === on));
+   const face = plates.querySelector('img'), src = 'assets/icons-bundle/pixel/heads/' + (F.kind === 'call' ? F.row.of : F.boss) + '.png';
+   if (face.getAttribute('src') !== src) face.setAttribute('src', src);
+-  text(plates.lastElementChild.lastElementChild, F.kind === 'call' ? w('call') : BOSS_HALL_WORDS.heading);
++  text(plates.lastElementChild.lastElementChild, F.kind === 'call' ? t('bossfight.call') : BOSS_HALL_WORDS.heading);
+   /* the server's quote is asked for as Preparation opens, so the boss's page has its numbers when its plate is pressed */
+   const read = F.kind === 'call' ? readCall(ctx, { ...v, shown: true }) : readHall(ctx, v, F.row);
+   if (!on) return;
+   const seats = stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name), all = { ...v, seats, risk: riskState(ctx, { room: F.room, sc: read.sc, party: v.party }).risk };
+   text(page.querySelector('.bf-name > h4'), F.name);
+-  text(page.querySelector('.bf-name > span'), w('level', { level: F.level }));
++  text(page.querySelector('.bf-name > span'), t('bossfight.level', { level: F.level }));
+   markup(page.querySelector('.bf-marks'), marksHtml(F));
+   tipsOn(det, markTips(F));
+   prop(page.querySelector('.bf-key'), 'hidden', F.kind !== 'hall');
+diff --git a/src/shell/windows/inventory/item-acts.js b/src/shell/windows/inventory/item-acts.js
+index 5ba7798a60..033fc5087e 100644
+--- a/src/shell/windows/inventory/item-acts.js
++++ b/src/shell/windows/inventory/item-acts.js
+@@ -33,7 +33,7 @@ import { MENU } from './menu.js';
+ import { pieceSlotOf } from './doll.js';
+ import { hideTip } from '../item-tip.js';
+ import { offerForSale } from '../market-door.js';
+-import { subjectOf, afterIt, huntHold } from './item-facts.js';
++import { subjectOf, afterIt, huntHold, HANDED } from './item-facts.js';
+ import { friendSeats } from './item-presses.js';
+ import { tw } from './iron-words.js';
+ import { actAtStore } from './store-side.js';
+@@ -74,7 +74,7 @@ export function actItem(ctx, action, ev, el, repaint) {
+   if (action === 'it-close') { open(sc, {}); repaint(); return true; }
+   const sub = subjectOf(st);
+   if (!sub || el.disabled) return false;
+-  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub); sc.ask = null; } return false; }
++  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub, action === 'm-give' ? HANDED : null); sc.ask = null; } return false; }
+   if (sc.pending) return true;
+   const D = itemDoors, send = (fn, busy, done, at) => speak(st, repaint, fn, busy, done, at);
+   switch (action) {
+@@ -218,6 +218,6 @@ function sayYes(st, sub, repaint, send) {
+   }
+   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
+   if (!seat) { repaint(); return; }
+-  afterIt(st, sub);
++  afterIt(st, sub, HANDED);
+   send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => tw('bag.piece_given_to', { name: seat.name }), null);
+ }
+diff --git a/src/shell/windows/inventory/item-facts.js b/src/shell/windows/inventory/item-facts.js
+index 441194896a..9a9c370243 100644
+--- a/src/shell/windows/inventory/item-facts.js
++++ b/src/shell/windows/inventory/item-facts.js
+@@ -60,6 +60,10 @@ export function subjectOf(st) {
+   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
+ }
+ 
++/** Handed to another hero or a friend: afterIt's `worn` for no slot in view, so the window shuts. A neighbor picked in its place set its own press, often
++    Equip, under the hand that had just pressed Give (new-player review 2026-12-23). */
++export const HANDED = Object.freeze({ slot: null });
++
+ /** Before an action that takes `sub` out of the bag: what is picked once it is gone. A piece put on is followed, never swapped for its neighbor (H79:
+     the window read as if the neighbor had been put on): `worn` { slot } is where it goes, the slot null on a hero not in view. */
+ export function afterIt(st, sub, worn = null) {
+diff --git a/src/shell/windows/monster-index.js b/src/shell/windows/monster-index.js
+index 93457414e7..14b72e9828 100644
+--- a/src/shell/windows/monster-index.js
++++ b/src/shell/windows/monster-index.js
+@@ -7,7 +7,7 @@
+ // what the hero has slain, the server's own `character_sheet.bestiary` (no per-creature count exists, so none is drawn).
+ // DISPLAY ONLY: catalogue rows, no intent, no residue.
+ // ════════════════════════════════════════════════════════════════════════
+-import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
++import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
+ import { OPEN_GROUNDS } from '../../data/hunt-grounds.js';
+ import { huntName } from '../../session/party-sections.js';
+ import { characterSheetOf } from '../../session/character-sections.js';
+@@ -27,7 +27,7 @@ export function bestiaryIndex() {
+   const out = [];
+   for (const g of Object.values(OPEN_GROUNDS)) {
+     const ids = new Set(residentsOf(g.hunt).map((r) => r.id).concat(bigPullOf(g.hunt).map((r) => r.id)));
+-    const monsters = [...ids].filter(isMet).map((id) => { const m = MONSTERS[id] || {}; return { id, name: m.name || id, level: monsterLevelOf(m), boss: m.boss === true }; })
++    const monsters = [...ids].filter(isMet).map((id) => { const m = MONSTERS[id] || {}; return { id, name: m.name || id, level: shownLevelOf(m), boss: m.boss === true }; })
+       .sort((a, b) => a.level - b.level || (a.name < b.name ? -1 : 1));
+     if (monsters.length) out.push({ hunt: g.hunt, name: huntName(g.hunt), band: shownBand(g.hunt), monsters });
+   }
+diff --git a/src/shell/windows/report-side.js b/src/shell/windows/report-side.js
+index 9f05184ed9..c06374da4c 100644
+--- a/src/shell/windows/report-side.js
++++ b/src/shell/windows/report-side.js
+@@ -26,7 +26,7 @@ import { dressFoot, patchFoot } from './report-foot.js';
+ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
+ import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
+ import { cacheGroundOf } from '../../data/ground-caches.js';
+-import { wearerOf, wornBy, itemSays } from './report-wear.js';
++import { wearerOf, wornBy, giverOf, itemSays } from './report-wear.js';
+ import { pieceName, standingWord } from '../piece-words.js';
+ import { sideName, spanWords as standingWords } from '../faction-words.js';
+ import { causeParts } from '../hunt-report.js';
+@@ -39,6 +39,7 @@ import { runsOn } from '../party-end-lines.js';
+ import { trainFigures } from './report-ends.js';
+ import { kindOf } from './report-kind.js';
+ import '../../data/text/late/early.js';
++import '../../data/text/late/details.js';
+ import '../../data/text/late/boss.js';
+ 
+ const LOOT_SOCKETS = 12, SHELF = 6;
+@@ -65,7 +66,7 @@ export function dressReport(root, ctx) {
+   const deaths = sec('rp-deaths', t('sheet.deaths'));
+   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'));
+   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
+-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
++  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-give" hidden>' + t('details.give_yes') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
+   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
+   net.append(make('<div class="rp-rows"></div>'));
+   const facts = sec('rp-facts', t('early.nx_stats'));
+@@ -84,14 +85,14 @@ export function dressReport(root, ctx) {
+ export function netOf(card) { const k = goldKeptOf(card); return fin(card.balance) ? card.balance : k ? k.net : fin(card.gold) ? card.gold : null; }
+ 
+ /** HUNT HIGHLIGHTS as [label, value, tone] rows: each hero's Personal Best this hunt set (the server's `hunt_bests.latest`; the hero is named where the
+- *  party's differ), the creatures killed for the first time, each once and no more than the column holds, in one order whoever is on screen, and the standing earned. */
++ *  party's differ), the creatures killed for the first time (a boss before the rest), each once and no more than the column holds, in one order whoever is on screen, and the standing earned. */
+ export function highlightsOf(cur, cards, heroes) {
+   if (!cur) return [];
+   const set = heroes.map((o) => [nameOf(o), (huntBestsOf(o) || {}).latest, cards.get(o.slot)]).filter(([, l, c]) => l && c && idsOf(c).includes(l.session));
+   /* a party's heroes earn the same XP, so a best they all set is one line */
+   const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
+   const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
+-  const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
++  const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss)).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
+   return [...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+ }
+ 
+@@ -232,7 +233,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, new
+   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
+   /* ── Loot Kept ── */
+   const sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
+-  const holds = (r) => r.slots.map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
++  const holds = (r) => [...r.slots, ...(st.given.get(r.it) || [])].map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
+   const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
+   /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
+   const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
+@@ -255,16 +256,18 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, new
+   const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });
+   cls(act, 'is-away', side !== 'loot');   // the sheet is on a Rare: its own presses stand under it, and this line keeps its room
+   text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
+-  /* an upgrade goes on from here, for the hero who holds it; Deposit is for the rest (T103) */
++  /* an upgrade goes on from here, for the hero who holds it, or into the bag of the hero it is for; Deposit is for the rest (T103) */
+   const on = pick && !cur.live ? wearerOf(mine, pick.it) : null, worn = pick && here && !cur.live && !mine.length ? wornBy(heroes, pick.it) : null;
+-  st.wear = on;
++  st.wear = on; st.give = here && !on && !box && !cur.live && pick ? giverOf(mine, heroes, pick.to) : null;
+   text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
+   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
+   /* a piece for one hero in another's bag: Equip needs it in that hero's own, so the line says who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
+   text(act.querySelector('.rp-held'), pick && !box && !on && !cur.live ? holderOf(pick) : '');
+   cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));
+   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
+-  prop(stow, 'hidden', !here || !!on || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
++  const give = act.querySelector('[data-hs-act="rare-give"]');
++  prop(give, 'hidden', !st.give); prop(give, 'disabled', st.pending || sc.pending); attr(give, 'aria-label', st.give ? t('bag.piece_give_to', { name: pick.to }) : null);
++  prop(stow, 'hidden', !here || !!on || !!st.give || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
+   st.stow = mine;
+   /* ── Net Profit and what else is worth a line ── */
+   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
+diff --git a/src/shell/windows/report-stage.js b/src/shell/windows/report-stage.js
+index 5583b75d4b..e4402832bd 100644
+--- a/src/shell/windows/report-stage.js
++++ b/src/shell/windows/report-stage.js
+@@ -25,7 +25,7 @@ import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piec
+ import { storePieces } from '../../session/piece-intents.js';
+ import { openRare, setAutoOpen } from '../../session/rare-open.js';
+ import { huntName } from '../../session/party-sections.js';
+-import { moveStorageMany } from '../../session/storage-intents.js';
++import { moveStorageMany, giveItem } from '../../session/storage-intents.js';
+ import { expandItemSlot } from '../../data/gathering.js';
+ import { itemName, itemIconHtml } from '../widgets/bits.js';
+ import { statLines } from '../bag-model.js';
+@@ -75,7 +75,7 @@ const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open window
+ const stageOf = (ctx) => {
+   const key = ctx.account || ctx.character;
+   let s = STAGES.get(key);
+-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
++  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, given: new Map(), lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+   return s;
+ };
+ const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
+@@ -498,6 +498,12 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc =
+       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
+     return true;
+   }
++  if (action === 'rare-give') {
++    /* one of the piece, into its hero's bag; the shelf then counts it there, and Equip is next */
++    const g = st.give, it = st.loot;
++    if (g && it && !st.pending) runIntent(foot, repaint, async () => { const r = await giveItem(ctx.account, g.from, it, 1, g.hero); if (r.ok) st.given.set(it, [...(st.given.get(it) || []), g.hero.slot]); return r; }, t('bag.giving'), () => t('bag.iv_given_to', { name: nameOf(g.hero) || '' }), g.from);
++    return true;
++  }
+   if (action === 'rare-don') {
+     const w = st.wear;
+     if (w && !st.pending) runIntent(foot, repaint, () => wearFind(w.hero, w.ops), t('bag.equipping'), () => '', w.hero);
+diff --git a/src/shell/windows/report-wear.js b/src/shell/windows/report-wear.js
+index b48b9c8cb7..6b8ddf3a32 100644
+--- a/src/shell/windows/report-wear.js
++++ b/src/shell/windows/report-wear.js
+@@ -3,13 +3,15 @@
+ // heroes whose own bag holds it; the press is the Inventory's one `equip` intent, and its bar follows.
+ //   wearerOf(holders, item)     { hero, ops } the first of them it is an upgrade for now, or null
+ //   wornBy(heroes, item)        the hero wearing it, or null
++//   giverOf(holders, heroes, to)  { from, hero } one who holds it and the hero named `to` whose upgrade it is, both in town, or null
+ //   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
+ //   wearFind(hero, ops)         the press
+ import { judgeFor } from '../loot-for.js';
+ import { equipOps, handsDropped } from '../bag-model.js';
+ import { wearBlock } from '../gear-gate.js';
+ import { tidyBarAfterSwap } from '../bar-assign.js';
+-import { bagOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
++import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
++import { huntOf } from '../../session/hunt-sections.js';
+ import { rowsFor } from '../item-verdicts.js';
+ import { ITEMS } from '../../data/items.js';
+ import { t } from '../../render/player-text.js';
+@@ -27,6 +29,13 @@ export function wearerOf(holders, item) {
+ 
+ export const wornBy = (heroes, item) => heroes.find((h) => Object.values(equipmentOf(h) || {}).includes(item)) || null;
+ 
++/* An upgrade in another hero's bag offered Deposit alone, and the way to its hero was the Inventory's (new-player review 2026-12-23). */
++export function giverOf(holders, heroes, to) {
++  const hero = to ? heroes.find((h) => nameOf(h) === to) : null, home = (h) => { const x = huntOf(h); return !x || x.ended; };
++  const from = hero && home(hero) && !holders.includes(hero) ? holders.find(home) : null;
++  return from ? { from, hero } : null;
++}
++
+ /** @returns {string} */
+ export function itemSays(heroes, item) {
+   const it = ITEMS[item];
+diff --git a/src/shell/windows/talents/iron.js b/src/shell/windows/talents/iron.js
+index 34181b2055..8aa85b6cae 100644
+--- a/src/shell/windows/talents/iron.js
++++ b/src/shell/windows/talents/iron.js
+@@ -14,6 +14,7 @@
+ import { nameKey } from '../../inline-name.js';
+ import '../../../data/text/late/roads.js';
+ import '../../../data/text/late/talents.js';
++import { ABILITIES } from '../../../data/abilities.js';
+ import { COUNTRY_ROADS, NODE_INDEX } from '../../../data/talents.js';
+ import { roleName } from '../../role-name.js';
+ import { attr, rows, text, cls, prop, element } from '../../../render/paint.js';
+@@ -90,11 +91,14 @@ function show(sc, id, pick = null) {
+ }
+ 
+ // ── THE TOP ─────────────────────────────────────────────────────────────
++/** The points that work with the weapon `c`: an ability counts for every weapon that casts it, so a club hero's Power Strike, learned on the Sword's
++ *  map, is Club's too (first half hour 2026-12-23: it read "Sword 4, Club 0"). */
++const serves = (id, c) => { const m = NODE_INDEX[id].move; return m ? ABILITIES[m].disciplines.includes(c) : countryAt(id) === c; };
++const pointsFor = (v, c) => Object.entries(v.nodes).reduce((n, [id, x]) => n + (NODE_INDEX[id] && serves(id, c) ? (typeof x === 'number' ? x : 1) : 0), 0);
+ /* the weapons the tabs offer: the hero's own and those the path visits, or every one */
+ function tabsHtml(v, sc) {
+   const mine = [...new Set([v.disc].concat(sharedOf(v, v.disc).map(countryOf)).filter((c) => c && COUNTRY_ROADS[c]))], list = mine.concat((sc.all ? Object.keys(COUNTRY_ROADS) : [sc.view]).filter((c) => !mine.includes(c)));
+-  const count = (c) => Object.entries(v.nodes).reduce((n, [id, x]) => n + (countryAt(id) === c ? (typeof x === 'number' ? x : 1) : 0), 0);
+-  return IK.tabs(list.map((c) => IK.tab(countryName(c), { act: 'itl-view', on: c === sc.view, n: sc.all ? null : whole(count(c)), attrs: { 'data-country': c } })).join(''))
++  return IK.tabs(list.map((c) => IK.tab(countryName(c), { act: 'itl-view', on: c === sc.view, n: sc.all ? null : whole(pointsFor(v, c)), attrs: { 'data-country': c } })).join(''))
+     + (v.disc ? '<button type="button" class="itl-more" data-hs-act="itl-all" aria-pressed="' + sc.all + '"><i aria-hidden="true"></i>' + esc(t('roads.all_weapons')) + '</button>' : '');
+ }
+ const leftOf = (cs) => { const tl = talentsOf(cs, null, 'party'); return tl ? Math.max(0, tl.left) : 0; };
+diff --git a/src/shell/windows/town-iron/trophies.js b/src/shell/windows/town-iron/trophies.js
+index 04805e8f2f..5a8cb69076 100644
+--- a/src/shell/windows/town-iron/trophies.js
++++ b/src/shell/windows/town-iron/trophies.js
+@@ -6,7 +6,7 @@
+ //                              has answered. Kills count for each hero apart, as the Bestiary's ranks do: a party's four are never added together
+ //   wallHtml / paintWall       the counter's panel: all of them on an oak wall, each a link to its page in the Bestiary; ./trophy-art.js draws the wood and the frames
+ // ════════════════════════════════════════════════════════════════════════
+-import { MONSTERS, monsterLevelOf } from '../../../data/monsters.js';
++import { MONSTERS, shownLevelOf } from '../../../data/monsters.js';
+ import { MASTERY, masteryRank } from '../../../data/mastery.js';
+ import { escapeHtml as esc } from '../../../utils/dom.js';
+ import { huntLog, mostKills } from '../hunt-log.js';
+@@ -18,7 +18,7 @@ import { trophyPicture, oak } from './trophy-art.js';
+ 
+ /** The account's trophies; `again` runs once a new answer is in. */
+ export function trophiesOf(ctx, again) {
+-  return [...mostKills(ctx, huntLog(ctx, again))].filter(([id, o]) => MONSTERS[id] && masteryRank(id, o.kills) >= MASTERY.length && isMet(id)).map(([id, o]) => ({ id, ...o, level: monsterLevelOf(MONSTERS[id]) }))
++  return [...mostKills(ctx, huntLog(ctx, again))].filter(([id, o]) => MONSTERS[id] && masteryRank(id, o.kills) >= MASTERY.length && isMet(id)).map(([id, o]) => ({ id, ...o, level: shownLevelOf(MONSTERS[id]) }))
+     .sort((a, b) => b.level - a.level || b.kills - a.kills);
+ }
+ 
+diff --git a/src/shell/windows/work-iron/order.js b/src/shell/windows/work-iron/order.js
+index 7396e66bea..93dbc6de7e 100644
+--- a/src/shell/windows/work-iron/order.js
++++ b/src/shell/windows/work-iron/order.js
+@@ -8,7 +8,7 @@
+ //                    amount, Fewer and More by a lot; a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
+ //                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
+ //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
+-//                    that makes it. An order the server quotes open is never drawn short
++//                    that makes it, or Move to Storage when another hero in town holds enough. An order the server quotes open is never drawn short
+ //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
+ //   train after      "Train After This Job" and the skill (1687-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
+ //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
+@@ -29,13 +29,13 @@ import { serverNowOf } from '../../../session/hunt-sections.js';
+ import { rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
+ import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
+ import { runIntent, sayOff } from '../../intent-words.js';
+-import { shutWords, feeShort } from '../../job-words.js';
++import { shutWords, feeShort, holderOf } from '../../job-words.js';
+ import { withNeed } from '../../gear-gate.js';
+ import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+ import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
+ import { nameOf, roleOf } from '../../../session/item-sections.js';
+ import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
+-import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
++import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
+ import { TOOL_ITEMS, benchArt } from './benches.js';
+ import { jobThenOf } from '../../../session/job-then-sections.js';
+ import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
+@@ -330,12 +330,14 @@ export function patchBoard(board, ctx, st, view, r, v) {
+   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
+   const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
+   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
+-  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut;
+-  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0] || r.face, 2) })
++  const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
++  /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
++  const holder = lack ? holderOf(ctx.peers ? ctx.peers() : null, cs, { item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }) : null;
++  text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lack || Object.keys(r.inputs || {})[0] || r.face, 2) }) + (holder ? ' ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) }) : '')
+     : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
+   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
+   cls(supEl, 'is-short', shortNow || cut);
+-  markup(supEl.querySelector('.wk-go'), maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
++  markup(supEl.querySelector('.wk-go'), holder ? IK.btn(t('work.job_fetch'), { act: 'tjob-fetch', off: !!sc.pending, attrs: { 'data-slot': holder.slot, 'data-item': holder.item } }) : maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');
+   prop(supEl, 'hidden', !hasLine);
+   /* the last job's result, on its own row */
+   const last = st.list.last && st.list.last.recipe === r.id ? lastLineOf(v.job, st.list.last, st.list.rows) : '';
+@@ -448,6 +450,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
+   if (action === 'wamt-step') { view.asked = null; pick(ctx, cs, r, f, f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10), repaint); repaint(); return true; }
+   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
+   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */
++  if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }
+   if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }
+   if (action === 'confirm-no' && view.ask && view.ask.kind === 'stop') { view.ask = null; repaint(); return true; }
+   if ((action === 'confirm-yes' && view.ask && view.ask.kind === 'stop') || action === 'tjob-collect') {
+diff --git a/src/shell/windows/work-jobs.js b/src/shell/windows/work-jobs.js
+index 5d561d9f09..2fc138375f 100644
+--- a/src/shell/windows/work-jobs.js
++++ b/src/shell/windows/work-jobs.js
+@@ -538,6 +538,16 @@ export function holdTyped(ctx, el, sc) {
+   if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
+ }
+ 
++/** The press on a stack another hero holds: that hero's own deposit, on their session; then this hero's record is read, so its quotes are asked on the new Storage. */
++export function fetchHeld(ctx, cs, sc, el, repaint) {
++  const from = ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
++  if (from && item) runIntent(sc, repaint, async () => {
++    const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
++    if (r && r.ok) { await cs.resync(); askAgain(cs); }
++    return r;
++  }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
++}
++
+ /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
+ export function actJobsPane(ctx, action, el, sc, repaint) {
+   const cs = ctx.character;
+@@ -572,17 +582,7 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
+     repaint();
+     return true;
+   }
+-  if (action === 'tjob-fetch') {
+-    /* the holder's own deposit, on its own session; then this hero's record is read, so its quotes are asked on the new Storage */
+-    const from = ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
+-    if (!from || !item) return true;
+-    runIntent(sc, repaint, async () => {
+-      const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
+-      if (r && r.ok) { await cs.resync(); askAgain(cs); }
+-      return r;
+-    }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
+-    return true;
+-  }
++  if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }
+   if (action === 'tjob-collect') {
+     if (!s.job) return true;
+     sc.ended = s.job.id;
+diff --git a/src/styles/boss-panels.css b/src/styles/boss-panels.css
+new file mode 100644
+index 0000000000..fa6fd20275
+--- /dev/null
++++ b/src/styles/boss-panels.css
+@@ -0,0 +1,46 @@
++/* ════════════════════════════════════════════════════════════════════════
++   src/styles/boss-panels.css — THE BOSSES ON THE HUNTS WINDOW: a world boss over the list (windows/world-boss-pane.js, there only while his
++   event is open to the account: three short rows, so the grounds keep their room) and Call Out on a ground's page (windows/boss-call-pane.js;
++   a hall's panel wears its line and its press). Loaded with the first of those panels (windows/boss-door.js), never with a first town. Under the
++   new interface hunts-iron.css dresses the world boss's rows and boss-iron.css the page.
++   ════════════════════════════════════════════════════════════════════════ */
++.hw-boss { margin: 0 2px 8px; padding: 2px 0 8px; border-bottom: 2px solid var(--steel-sep); }
++.hw-boss-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
++.hw-boss-name { margin: 0; color: var(--ink); font-size: var(--t-body); }
++.hw-boss-kind, .hw-boss-why { color: var(--ink-2); font-size: var(--t-micro); }
++.hw-boss-kind { margin-right: auto; }
++.hw-boss-after { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
++.hw-boss-after[hidden] { display: none; }
++.hw-boss-go { display: contents; }
++.hw-boss-rows { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0; }
++.hw-boss-rows > div { display: flex; gap: 6px; font-size: var(--t-small); }
++.hw-boss-rows dt { color: var(--ink-2); }
++.hw-boss-rows dd { margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
++.hw-boss-bar.hw-skill-bar { height: 8px; margin: 2px 0 6px; }
++.hw-boss-bar[hidden] { display: none; }
++.hw-boss-marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 20px; margin: 0; padding: 0; list-style: none; font-size: var(--t-small); }
++.hw-boss-marks:empty { display: none; }
++.hw-boss-marks li { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 8px; color: var(--ink-2); }
++.hw-boss-marks b { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
++.hw-boss-marks span { order: 1; flex: 1 0 100%; }
++.hw-boss-marks small { font-size: var(--t-micro); }
++.hw-boss-marks .is-ready, .hw-boss-marks .is-ready b { color: var(--ink); }
++
++/* Call out on a ground's page (boss-call-pane.js): the press, then its warning in the confirmation's well. */
++:is(.hw-hd-call, .hw-call-press, .hw-call-facts > li, .hw-call-drops-h)[hidden], :is(.hw-call-line, .hw-call-drops, .hw-call-danger):empty { display: none; }
++.hw-call-line { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
++.hw-call-press { min-height: 36px; padding: 0 10px; }
++/* THE SERIES (boss-call-pane.js): the slider that picks how many fights in a row, its count beside it, then what a fight costs as a short list.
++   The track and its gold plate are the windows' one slider (shell.css). */
++.hw-call-pick { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--t-micro); color: var(--ink-2); }
++.hw-call-pick input[type="range"] { flex: 1; min-width: 80px; }
++.hw-call-count { min-width: 76px; text-align: right; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
++.hw-call-facts { margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.5; }
++.hw-call-f-total { color: var(--ink); font-weight: 700; }
++/* WHAT A WIN CAN DROP (the server's list, each row its odds) and THE DANGER lines, above the press (audit F24) */
++.hw-call-drops-h { margin: 0 0 2px; font-size: var(--t-micro); font-weight: 700; color: var(--ink); }
++.hw-call-drops { margin: 0 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 12px; font-size: var(--t-micro); color: var(--ink-2); }
++.hw-call-drop { display: flex; justify-content: space-between; gap: 8px; break-inside: avoid; line-height: 1.5; }
++.hw-call-drop b { font-weight: 400; color: var(--ink); }
++.hw-call-drop span { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
++.hw-call-danger { margin: 0 0 6px; padding: 0; list-style: none; }
+diff --git a/src/styles/windows.css b/src/styles/windows.css
+index 7611e00d2d..cd3451cc54 100644
+--- a/src/styles/windows.css
++++ b/src/styles/windows.css
+@@ -516,28 +516,6 @@
+ .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+ .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+ .hw-hunts-now { margin: 0 2px 4px; }
+-/* The world boss over the list (world-boss-pane.js), there only while his event is open to the account: three short rows, so the grounds keep their room. */
+-.hw-boss { margin: 0 2px 8px; padding: 2px 0 8px; border-bottom: 2px solid var(--steel-sep); }
+-.hw-boss-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+-.hw-boss-name { margin: 0; color: var(--ink); font-size: var(--t-body); }
+-.hw-boss-kind, .hw-boss-why { color: var(--ink-2); font-size: var(--t-micro); }
+-.hw-boss-kind { margin-right: auto; }
+-.hw-boss-after { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
+-.hw-boss-after[hidden] { display: none; }
+-.hw-boss-go { display: contents; }
+-.hw-boss-rows { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0; }
+-.hw-boss-rows > div { display: flex; gap: 6px; font-size: var(--t-small); }
+-.hw-boss-rows dt { color: var(--ink-2); }
+-.hw-boss-rows dd { margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+-.hw-boss-bar.hw-skill-bar { height: 8px; margin: 2px 0 6px; }
+-.hw-boss-bar[hidden] { display: none; }
+-.hw-boss-marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 20px; margin: 0; padding: 0; list-style: none; font-size: var(--t-small); }
+-.hw-boss-marks:empty { display: none; }
+-.hw-boss-marks li { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 8px; color: var(--ink-2); }
+-.hw-boss-marks b { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+-.hw-boss-marks span { order: 1; flex: 1 0 100%; }
+-.hw-boss-marks small { font-size: var(--t-micro); }
+-.hw-boss-marks .is-ready, .hw-boss-marks .is-ready b { color: var(--ink); }
+ .hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 298px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 10px; }
+ /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
+ .hw-hunt-list { min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--fill-1); border: 2px solid var(--steel-edge); }
+@@ -718,29 +696,6 @@
+ .hw-bring-none:empty { display: none; }
+ /* The one primary at the page's foot, below its scroller (never over the page); the server's answer beside it.
+    Solid at any window opacity: it is the press that matters most. Enter goes somewhere: a dark arrow follows it. */
+-/* Call out on a ground's page (boss-call-pane.js): the press, then its warning in the confirmation's well. */
+-.hw-hd-call[hidden] { display: none; }
+-.hw-call-line { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
+-.hw-call-line:empty { display: none; }
+-.hw-call-press { min-height: 36px; padding: 0 10px; }
+-.hw-call-press[hidden] { display: none; }
+-/* THE SERIES (boss-call-pane.js): the slider that picks how many fights in a row, its count beside it, then what a fight costs as a short list.
+-   The track and its gold plate are the windows' one slider (shell.css). */
+-.hw-call-pick { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--t-micro); color: var(--ink-2); }
+-.hw-call-pick input[type="range"] { flex: 1; min-width: 80px; }
+-.hw-call-count { min-width: 76px; text-align: right; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+-.hw-call-facts { margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.5; }
+-.hw-call-facts li[hidden] { display: none; }
+-.hw-call-f-total { color: var(--ink); font-weight: 700; }
+-/* WHAT A WIN CAN DROP (the server's list, each row its odds) and THE DANGER lines, above the press (audit F24) */
+-.hw-call-drops-h { margin: 0 0 2px; font-size: var(--t-micro); font-weight: 700; color: var(--ink); }
+-.hw-call-drops-h[hidden] { display: none; }
+-.hw-call-drops { margin: 0 0 6px; padding: 0; list-style: none; columns: 2; column-gap: 12px; font-size: var(--t-micro); color: var(--ink-2); }
+-.hw-call-drops:empty, .hw-call-danger:empty { display: none; }
+-.hw-call-drop { display: flex; justify-content: space-between; gap: 8px; break-inside: avoid; line-height: 1.5; }
+-.hw-call-drop b { font-weight: 400; color: var(--ink); }
+-.hw-call-drop span { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+-.hw-call-danger { margin: 0 0 6px; padding: 0; list-style: none; }
+ .hw-risk-l { font-size: var(--t-micro); color: var(--ink); }
+ .hw-room-die { margin: 0 0 6px; }
+ .hw-room-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+diff --git a/src/world/world-boot.js b/src/world/world-boot.js
+index 8dc8c44123..5cb8b04e83 100644
+--- a/src/world/world-boot.js
++++ b/src/world/world-boot.js
+@@ -97,6 +97,8 @@ const WALK_KEYS = Object.freeze({
+    keyBelongsToField). Presses: the shell's windows sit inside the stage, so the World
+    acts only on a press whose target IS its canvas, never one on a window or widget. */
+ const LONG_PRESS_MS = 500;
++/* made out here: a live scene outlives the pane that opened it (live-scene.js), and an arrow made in the pane keeps the whole pane, shell and all */
++const fallsOn = (doc) => () => uiIron(doc);
+ const onWorld = (e) => !!(e && e.target && e.target.classList && e.target.classList.contains('world-canvas'));
+ 
+ /** The fight as the view holds it, for a fight with no live `hunt` section (no swing beats arrive). */
+@@ -296,7 +298,7 @@ export async function bootWorld(panel, opts) {
+   function liveState(sc) {
+     const tl = character.timeline;
+     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
+-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
++    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
+     const now = character.now();
+     /* the live view's engine runs to now first (src/session/live-link.js) */
+     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);
+diff --git a/sw.js b/sw.js
+index 9e1c4881cc..92f27ced3d 100644
+--- a/sw.js
++++ b/sw.js
+@@ -34,6 +34,7 @@ const SELF = new URL(self.location.href).pathname;
+ const RELEASE_KEY = new URL('release-stamp', self.location.href).href;
+ const FILL_AT_ONCE = 6;          // the fill runs behind a page the player is using
+ const STORE_PATIENCE_MS = 8000;  // hung, not busy: on a busy disk the network path is slower still (it reads and writes the same disk)
++const HUNG_REST_MS = 60000;      // after one wait that long, how long the network alone answers: a load is rounds deep, and each round waited again
+ 
+ /* ONE DEPLOY STAMPS ITS FILES OVER A FEW SECONDS. A file stamped this long before its own page's stamp came from an older deploy: a CDN
+    or origin answered a new version with old bytes in the minutes around a release. The browser's own ten-minute copy of such a file
+@@ -127,9 +128,10 @@ self.addEventListener('message', (event) => {
+   if (keepList) event.waitUntil(keepAll(keepList).catch(() => {}));
+ });
+ 
++let restUntil = 0;
+ function inTime(asked) {
+   let timer;
+-  const late = new Promise((resolve) => { timer = setTimeout(resolve, STORE_PATIENCE_MS, null); });
++  const late = new Promise((resolve) => { timer = setTimeout(() => { restUntil = Date.now() + HUNG_REST_MS; resolve(null); }, STORE_PATIENCE_MS); });
+   return Promise.race([asked, late]).finally(() => clearTimeout(timer));
+ }
+ 
+@@ -137,7 +139,7 @@ async function answer(event) {
+   const req = event.request;
+   let cache = null;
+   let missing = false;   // the storage answered that it does not hold this file: the only time there is something to keep
+-  try {
++  if (Date.now() >= restUntil) try {
+     cache = await inTime(openCache());
+     const hit = cache && await inTime(cache.match(req, { ignoreVary: true }));
+     if (hit) return hit;
+diff --git a/tests/account-privacy-client.mjs b/tests/account-privacy-client.mjs
+index 1c4c7e6050..091269de29 100644
+--- a/tests/account-privacy-client.mjs
++++ b/tests/account-privacy-client.mjs
+@@ -7,10 +7,11 @@
+ //   node tests/account-privacy-client.mjs --shots <dir>   the checks, and a picture of each screen (desktop and 922x423) in <dir>
+ //   node tests/account-privacy-client.mjs --mutate        every planted defect must turn a NAMED check RED (tests/_mutant-verdict.mjs)
+ //
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-21 | Account privacy client (play.html)
+ // ci-run: node tests/account-privacy-client.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
+-// mutant-anchors: src/shell/windows/account.js src/session/account-privacy.js src/session/server.js src/app/boot.js src/app/account-leaving.js src/data/settings.js
++// mutant-anchors: src/shell/windows/account.js src/session/account-privacy.js src/session/server.js src/app/boot.js src/app/account-leaving.js src/data/settings.js src/shell/windows/settings-iron/account.js
+ //
+ // play.html in a real Chromium with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), the character in town.
+ //   APC-1  Settings, Account lists Download my data and Delete account, and each opens the Account window
+@@ -24,12 +25,13 @@
+ //   APC-7  nothing on the page threw
+ //   APC-8  on the phone sheet (922x423) Delete my account can be reached
+ //   APC-9  past its 7 days, with the purge begun, Keep is refused purge_started: the card says so in plain words and offers no Keep
++//   APC-10 in the new interface: Download, a refused deletion, the deletion and Keep, from its own Settings page (played 2026-12-23, tested by nothing)
+ // ════════════════════════════════════════════════════════════════════════
+ import { chromium } from 'playwright';
+ import { launchOptions } from './_chrome.mjs';
+ import { readFile, mkdir } from 'node:fs/promises';
+ import { join } from 'node:path';
+-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
++import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
+ import { pinFonts } from './_test-fonts.mjs';
+ import { pressBar } from './_bar.mjs';
+ import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+@@ -49,7 +51,7 @@ const shot = async (pg, name) => { if (SHOTS) await pg.screenshot({ path: join(S
+ 
+ /* play.html at `viewport`, signed in and in town. The stub answers the three account verbs from `io` and records each ask; once
+    io.leaving is set, every other Data-API call gets the door's 403 hr_account_leaving, as 1322's hr_access_check answers it. */
+-async function openGame(browser, port, viewport, io, fails) {
++async function openGame(browser, port, viewport, io, fails, look = '') {
+   const ctx = await browser.newContext({ viewport, acceptDownloads: true });
+   const pg = await ctx.newPage();
+   pg.on('pageerror', (e) => io.errors.push(e.message));
+@@ -75,11 +77,8 @@ async function openGame(browser, port, viewport, io, fails) {
+     }
+     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' });
+   });
+-  await pg.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
+-  await wait(pg, () => document.querySelector('form[data-auth="sign-in"]'));
+-  await pg.fill('input[name=email]', 'qa@example.test');
+-  await pg.fill('input[name=password]', 'not-a-real-password');
+-  await pg.click('.auth-submit');
++  await pg.goto('http://127.0.0.1:' + port + '/play.html' + look, { waitUntil: 'load' });
++  await signIn(pg);
+   if (io.leaving) {   /* an account already set to be deleted signs in to the way back */
+     if (!(await wait(pg, () => document.querySelector('[data-account-leaving]')))) { fails.push('APC-9 a leaving account\'s sign-in did not land on the way back'); return null; }
+     return { ctx, pg };
+@@ -161,6 +160,46 @@ async function startedChecks(browser, port, fails) {
+   await ctx.close();
+ }
+ 
++/* APC-10: the same in the new interface, whose Settings keeps Account & Privacy on a page of its own (src/shell/windows/settings-iron/account.js). */
++async function ironChecks(browser, port, fails) {
++  const io = { answers: { hr_account_export: [{ status: 200, body: EXPORT }], hr_account_keep: [{ status: 200, body: { ok: true } }],
++    hr_account_delete_request: [{ status: 200, body: { ok: false, error: 'hunt_open', slots: [0] } }, { status: 200, body: { ok: true, purge_at: PURGE } }] }, asked: [], errors: [], leaving: false };
++  const g = await openGame(browser, port, { width: 1366, height: 768 }, io, fails, '?ui=iron');
++  if (!g) return;
++  const { ctx, pg } = g, S = '[data-hs-win="settings"] ', sent = (n) => io.asked.filter((a) => a.name === n);
++  const said = (id) => pg.evaluate((q) => { const e = document.querySelector(q); return e ? e.textContent : null; }, S + '[data-said="' + id + '"]');
++  const off = () => pg.evaluate((q) => document.querySelector(q).disabled, S + '[data-hs-act="acc-delete"]');
++  await pressBar(pg, 'settings');
++  if (!(await wait(pg, (q) => document.querySelector(q), S + '[data-hs-act="cat"][data-cat="account"]'))) { fails.push('APC-10 the new Settings has no Account page'); await ctx.close(); return; }
++  await pg.click(S + '[data-hs-act="cat"][data-cat="account"]');
++  const dl = pg.waitForEvent('download', { timeout: 8000 }).catch(() => null);
++  await pg.click(S + '[data-hs-act="acc-export"]');
++  const file = await dl, path = file && await file.path(), got = path ? JSON.parse(await readFile(path, 'utf8')) : null;
++  if (JSON.stringify(got) !== JSON.stringify(EXPORT)) fails.push('APC-10 Download saved ' + JSON.stringify(got).slice(0, 80) + ', want the server\'s answer');
++  await pg.click(S + '[data-hs-act="acc-ask"]');
++  await pg.fill(S + '[name="acc-password"]', 'pw');
++  if (!(await off())) fails.push('APC-10 Delete Account is on before the word is typed');
++  await pg.fill(S + '[name="acc-word"]', 'DELETE');
++  await shot(pg, 'account-iron-delete');
++  await pg.evaluate(() => localStorage.removeItem('sb-stub-auth-token'));
++  await pg.click(S + '[data-hs-act="acc-delete"]');
++  if (!(await wait(pg, (q) => /Nothing was deleted/.test((document.querySelector(q) || {}).textContent), S + '[data-said="delete"]'))) fails.push('APC-10 a refused deletion reads ' + JSON.stringify(await said('delete')));
++  if (!(await pg.evaluate(() => localStorage.getItem('sb-stub-auth-token')))) fails.push('APC-10 the request went without signing in again with the password');
++  await pg.fill(S + '[name="acc-password"]', 'pw');
++  await pg.click(S + '[data-hs-act="acc-delete"]');
++  if (!(await wait(pg, () => document.querySelector('[data-account-leaving] [data-leaving="keep"]')))) fails.push('APC-10 the yes did not turn the page into the way back');
++  else {
++    await shot(pg, 'account-iron-leaving');
++    await pg.click('[data-leaving="keep"]');
++    if (!(await wait(pg, () => !document.querySelector('[data-account-leaving]'), null, 15000))) fails.push('APC-10 Keep did not bring the game back');
++  }
++  const asks = sent('hr_account_delete_request');
++  if (asks.length !== 2 || new Set(asks.map((a) => a.body.p_idem)).size !== 2 || asks.some((a) => a.body.p_confirm !== 'DELETE')) fails.push('APC-10 the deletion was asked ' + JSON.stringify(asks));
++  if (sent('hr_account_export').length !== 1 || sent('hr_account_keep').length !== 1) fails.push('APC-10 the download or Keep was not asked once');
++  if (io.errors.length) fails.push('APC-7 page errors (new interface): ' + io.errors.slice(0, 2).join(' | '));
++  await ctx.close();
++}
++
+ async function checks(overrides) {
+   const fails = [];
+   if (SHOTS) await mkdir(SHOTS, { recursive: true });
+@@ -273,6 +312,7 @@ async function checks(overrides) {
+ 
+     await phoneChecks(browser, port, fails);
+     await startedChecks(browser, port, fails);
++    await ironChecks(browser, port, fails);
+   } finally {
+     await browser.close();
+     server.close();
+@@ -281,6 +321,9 @@ async function checks(overrides) {
+ }
+ 
+ const MUTANTS = [
++  ['the new Settings deletes before the word', 'src/shell/windows/settings-iron/account.js', "!ctx.account || !wordTyped(typed(page, 'acc-word')) ||", '!ctx.account ||'],
++  ['the new Settings sends a refused key again', 'src/shell/windows/settings-iron/account.js', "if (r.code !== 'network') { v.idem = '';", "if (r.code !== 'network') {"],
++  ['the new Settings saves no file', 'src/shell/windows/settings-iron/account.js', 'if (r.ok) save(ctx.doc, r.data); v.said', 'v.said'],
+   ['Settings has no Delete account', 'src/data/settings.js', "id: 'account.delete', category: 'account',", "id: 'account.delete', category: 'help',"],
+   ['Delete is on before the word', 'src/shell/windows/account.js', "|| !wordTyped(word.value) || !pass.value);", '|| !pass.value);'],
+   ['the download saves nothing', 'src/shell/windows/account.js', '  if (r.ok) save(ctx.doc, r.data);', ''],
+diff --git a/tests/boss-iron.mjs b/tests/boss-iron.mjs
+index 893960b1e9..e6e7519896 100644
+--- a/tests/boss-iron.mjs
++++ b/tests/boss-iron.mjs
+@@ -297,16 +297,16 @@ const MUTANTS = [
+   ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
+   ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
+   ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
+-  ['BI-2 Preparation opens on the boss', DOOR, "|| 'hunt'", "|| 'boss'"],
++  ['BI-2 Preparation opens on the boss', IRON, "sidesOf(ctx.character)[v.hunt] === 'boss'", "sidesOf(ctx.character)[v.hunt] !== 'hunt'"],
+   ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
+   ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
+   ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
+   ['BI-4 Bold goes unasked', 'src/shell/windows/boss-call-pane.js', 'roomRiskKills(riskOfRoom(', '!roomRiskKills(riskOfRoom('],
+   ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
+   ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
+-  ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : w('need_item', { item: side.key }))", "''"],
+-  ['BI-8 a hunt does not hold the door', IRON, "const held = (v) => (v.now ? w('in_town') :", 'const held = (v) => ('],
+-  ['BI-9 no answer reads as loading for good', IRON, "(sc.asking ? t('controls.loading') : w('not_now'))", "t('controls.loading')"],
++  ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
++  ['BI-8 a hunt does not hold the door', IRON, "const held = (v) => (v.now ? t('bossfight.in_town') :", 'const held = (v) => ('],
++  ['BI-9 no answer reads as loading for good', IRON, "(sc.asking ? t('controls.loading') : t('bossfight.not_now'))", "t('controls.loading')"],
+   ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
+   ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],
+   ['pure: BI-7 a called boss reads his pay Level', 'src/data/monsters.js', 'level: 16, shownLevel: 10,', 'level: 16,'],
+diff --git a/tests/early-iron.mjs b/tests/early-iron.mjs
+index 4e2d77ce3d..59dfcd562d 100644
+--- a/tests/early-iron.mjs
++++ b/tests/early-iron.mjs
+@@ -44,6 +44,7 @@
+ //         again it folds back; at 1366x768 the Seal leads as ever
+ //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
+ // Exit: 0 green · 1 a rule failed · 2 harness error.
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
+ // ci-run: node tests/early-iron.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
+@@ -984,7 +985,7 @@ async function upgradeRule({ fails, open, shot }) {
+   }
+   if (o.errors.length) fails.push('EI-15 console errors: ' + o.errors.slice(0, 2).join(' | '));
+   await o.ctx.close();
+-  /* ...and one for another hero, in this one's bag: Deposit is the press, so the line under it says who holds it (hunting review H135); names of twenty letters whole */
++  /* ...and one for another hero, in this one's bag: the line under it says who holds it, and the press gives it over (hunting review H135); names of twenty letters whole */
+   /* ...and beside a short one, whose own line takes no second row, the line that names the holder is the only one that needs the room */
+   for (const taker of ['Maximilian Thornfiel', 'Jory']) {
+     const holder = 'Wolframbartholomewed', two = clone([TWO[0], TWO[1]]);
+@@ -1000,10 +1001,21 @@ async function upgradeRule({ fails, open, shot }) {
+       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
+       const got = await read();
+       await shot(p.page, 'early-held-' + taker.length);
+-      if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Deposit' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
++      if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Give' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
+       await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
+       const tail = await read();
+       if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
++      if (tail.press !== 'Deposit') fails.push('EI-15 beside it a rat tail offers ' + tail.press);
++      /* pressed, one of it goes into the bag of the hero it is for, whose Equip is next (new-player review 2026-12-23) */
++      await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
++      p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
++      if (await p.page.isVisible(act + ' [data-hs-act="rare-give"]')) await p.page.click(act + ' [data-hs-act="rare-give"]');
++      await until(() => sent(p.s, 'hr_item_give').length > 0);
++      const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
++      if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Give sent ' + gave.join(' '));
++      await wait(p.page, (q) => { const b = document.querySelector(q + ' [data-hs-act="rare-don"]'); return !!b && b.getClientRects().length > 0; }, act, 6000);
++      const now = await read();
++      if (now.says !== 'Upgrade for ' + taker || now.press !== 'Equip') fails.push('EI-15 given, it reads ' + JSON.stringify(now));
+     }
+     if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
+     await p.ctx.close();
+@@ -1072,8 +1084,10 @@ const MUTANTS = [
+   ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', "pick && !box && !on && !cur.live ? holderOf(pick) : ''", "''"],
+   ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));", "cls(sec2, 'is-held', false);"],
+   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
+-  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
+-  ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async', 'runIntent(st, repaint, async'],
++  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-side.js', 'cur.live && pick ? giverOf(mine, heroes, pick.to) : null', 'cur.live && pick ? null : null'],
++  ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
++  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || (", "'hidden', !here || !!st.give || ("],
++  ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async () => { let r', 'runIntent(st, repaint, async () => { let r'],
+   ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
+   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],
+   ['EI-15 a trade-off\'s line is cut off', 'src/styles/report.css', 'display: block; overflow-wrap: anywhere;', 'display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
+diff --git a/tests/field-contrast.mjs b/tests/field-contrast.mjs
+index 2a210f8590..86a8f7a841 100644
+--- a/tests/field-contrast.mjs
++++ b/tests/field-contrast.mjs
+@@ -6,6 +6,7 @@
+ //   node tests/field-contrast.mjs                          the rules
+ //   node tests/field-contrast.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (tests/_mutant-verdict.mjs)
+ //
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-59 | Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
+ // ci-run: node tests/field-contrast.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
+diff --git a/tests/fight-explains.mjs b/tests/fight-explains.mjs
+index 1bd1851048..d55b65bd5b 100644
+--- a/tests/fight-explains.mjs
++++ b/tests/fight-explains.mjs
+@@ -6,6 +6,7 @@
+ //   node tests/fight-explains.mjs --mutate      every planted defect must turn its rule red
+ //   node tests/fight-explains.mjs --shots <dir> also writes 1366x657 and 844x390 pictures
+ //
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-60 | The fight screen explains itself
+ // ci-run: node tests/fight-explains.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
+diff --git a/tests/hero-colors-world.mjs b/tests/hero-colors-world.mjs
+index 2497661afd..3641490e2e 100644
+--- a/tests/hero-colors-world.mjs
++++ b/tests/hero-colors-world.mjs
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env node
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-63 | A hero's colors, played (play.html, two accounts on the replayed chain)
+ // ci-run: node tests/hero-colors-world.mjs
+ // ════════════════════════════════════════════════════════════════════════
+diff --git a/tests/hunt-summary.mjs b/tests/hunt-summary.mjs
+index f6377410db..ef3c8de769 100644
+--- a/tests/hunt-summary.mjs
++++ b/tests/hunt-summary.mjs
+@@ -2045,7 +2045,7 @@ const MUTANTS = [
+   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
+   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "r.kind !== 'refill')" },
+   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "!r.waits)" },
+-  { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
++  { test: 'T5', file: NEXT, from: 'const p = now.concat(later).find(', to: 'const p = later.concat(now).find(' },
+   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)) : []);", to: '&& false) : []);' },
+   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },
+   { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id)' },
+diff --git a/tests/iron-hud.mjs b/tests/iron-hud.mjs
+index c72c5be857..f4a32978d5 100644
+--- a/tests/iron-hud.mjs
++++ b/tests/iron-hud.mjs
+@@ -42,6 +42,8 @@
+ //         Shrouded Pauper with 11 Health read Level 166 in Room 6); with the floor not known yet it says none
+ //   IH-28 a hero hunting alone wears no crown and no Targeted; a party's leader and its targeted hero do (town review 2026-12-23)
+ //   IH-29 a creature's Bleed is the stacks the server's events say, for that creature: up to five, gone as it ends or falls, none carried into the next hunt (owner 2026-12-23)
++//   IH-30 the frame over a fight reads the Level the creature's page reads, on every open ground and in every Call Out, and so does the Bestiary's
++//         list (new-player review 2026-12-23: the Rat King read Level 25 in a fight and Level 10 on Hunts)
+ //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
+ // Exit: 0 green · 1 a check failed · 2 harness error.
+ // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
+@@ -63,7 +65,11 @@ import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-targe
+ import { bleedOn } from '../src/shell/widgets/iron-bleed.js';
+ import { levelWords } from '../src/shell/widgets/iron-boss.js';
+ import { seatSeen } from '../src/shell/widgets/party-panel.js';
+-import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
++import { MONSTERS, monsterLevelOf, shownLevelOf } from '../src/data/monsters.js';
++import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
++import { BOSS_CALLS } from '../src/data/boss-calls.js';
++import { residentsOf } from '../src/shell/hunt-ground-facts.js';
++import { bestiaryIndex } from '../src/shell/windows/monster-index.js';
+ import { TOWER_RULES } from '../src/data/tower.js';
+ import { taskKills } from '../src/shell/hud-predict.js';
+ import { tipHtml } from '../src/shell/windows/item-tip.js';
+@@ -150,7 +156,7 @@ function underIron(run) {
+   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
+ }
+ 
+-const REAL = { bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
++const REAL = { bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+ 
+ export function check(M) {
+   const reds = [];
+@@ -351,6 +357,13 @@ export function check(M) {
+   ev29('status_off', 190); tell29({ type: 'death', u: 101 }); said29.push(on29());
+   ev29('status_on', 190, { stacks: 3 }); sid29 = 's2'; ev29('status_on', 101, { stacks: 1 }); said29.push(on29());
+   ok('IH-29', said29.join(' ') === '0,0,0 2,1,2 5,1,5 0,0,0 0,1,0', 'the Rat King, a rat and "the Rat King" by name bleed ' + said29.join(' '));
++  /* IH-30 */
++  const cs30 = on27('mill_cellar', 0), frame30 = (id) => Number((/\d+$/.exec(M.levelWords(MONSTERS[id], cs30)) || [])[0]), wrong30 = [];
++  const met30 = Object.values(OPEN_GROUNDS).flatMap((g) => residentsOf(g.hunt)).filter((m) => Number.isInteger(m.level));
++  for (const m of met30) if (frame30(m.id) !== m.level) wrong30.push(m.name + ' ' + frame30(m.id) + ', its ground says ' + m.level);
++  for (const c of Object.values(BOSS_CALLS)) if (frame30(c.monster) !== shownLevelOf(MONSTERS[c.of])) wrong30.push('called, ' + c.Boss + ' ' + frame30(c.monster) + ', its page says ' + shownLevelOf(MONSTERS[c.of]));
++  for (const m of M.bestiaryIndex().flatMap((g) => g.monsters)) if (m.level !== shownLevelOf(MONSTERS[m.id])) wrong30.push('in the Bestiary, ' + m.name + ' ' + m.level);
++  ok('IH-30', met30.length > 60 && frame30('rat_king') === 10 && frame30('drain_rat_called') === frame30('drain_rat') && !wrong30.length, 'the frame reads ' + (wrong30.slice(0, 4).join('; ') || met30.length + ' creatures, the Rat King ' + frame30('rat_king')));
+   /* IH-22 */
+   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
+   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
+@@ -434,6 +447,8 @@ const MUTANTS = [
+   ['IH-27', 'the frame reads the creature\'s own row', { levelWords: (row) => levelWords(row, null) }],
+   ['IH-27', 'a boss reads the Level he pays by', { levelWords: (row, cs) => levelWords({ ...row, shownLevel: undefined }, cs) }],
+   ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
++  ['IH-30', 'the frame reads the Level the fight uses', { levelWords: (row, cs) => levelWords(row && { ...row, shownLevel: undefined }, cs) }],
++  ['IH-30', 'the Bestiary\'s list reads the Level the fight uses', { bestiaryIndex: () => bestiaryIndex().map((g) => ({ ...g, monsters: g.monsters.map((m) => ({ ...m, level: monsterLevelOf(MONSTERS[m.id]) })) })) }],
+   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
+   ['IH-29', 'every creature shows the worst Bleed on the field', { bleedOn: (cs) => Math.max(bleedOn(cs, 190), bleedOn(cs, 101)) }],
+   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
+@@ -459,5 +474,5 @@ if (process.argv.includes('--selftest')) {
+   process.exit(bad ? 1 : 0);
+ }
+ for (const r of reds) console.log('✗ ' + r);
+-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-29 hold');
++if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-30 hold');
+ process.exit(reds.length ? 1 : 0);
+diff --git a/tests/iron-item-look.mjs b/tests/iron-item-look.mjs
+index 7f6251c5b3..e7de707c76 100644
+--- a/tests/iron-item-look.mjs
++++ b/tests/iron-item-look.mjs
+@@ -33,6 +33,7 @@
+ //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
+ //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
+ //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
++//   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
+ //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list with its price; with none held there is no Imbue.
+ //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
+ // Exit: 0 green · 1 a rule failed · 2 harness error.
+@@ -265,6 +266,25 @@ async function checks(overrides, shots, opts) {
+       }
+       await two.ctx.close();
+     }
++    if (runs('IL-22')) {
++      const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
++      if (!up || !(await openBag(page))) fails.push('IL-22 CONTROL: the Inventory did not open');
++      else {
++        await go(page, B + '.hw-pocket[data-item="iron_helm"]');
++        const give = B + '.it-first [data-hs-act="m-give"]:not([disabled])';
++        if (!(await page.$(give))) fails.push('IL-22 CONTROL: no hero to give the helmet to');
++        else {
++          s.answer = Object.assign({}, s.answer, { hr_item_give: () => { s.env.inventory = Object.fromEntries(Object.entries(s.env.inventory).filter(([k]) => k !== 'iron_helm')); return { ok: true, qty: 1 }; } });
++          await page.click(give);
++          if (!(await wait(page, (b) => !document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'), B, 6000))) fails.push('IL-22 CONTROL: the helmet stayed in the bag');
++          await page.waitForTimeout(500);
++          await shot(page, 'item-given');
++          const on = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\n/g, ' · ').slice(0, 90) : ''; }, B);
++          if (on) fails.push('IL-22 after Give the window stands on ' + on);
++        }
++      }
++      await ctx.close();
++    }
+     if (runs('IL-12')) {
+       const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.pieces.pieces[0].base = 'iron_helm'; e.pieces.pieces.push({ ...e.pieces.pieces[0], id: RARE.replaceAll('4', '5'), base: 'shortbow', slot: 'weapon' }); } });
+       if (!up || !(await openBag(page))) fails.push('IL-12 CONTROL: the hunt\'s Inventory did not open');
+@@ -506,6 +526,7 @@ async function checks(overrides, shots, opts) {
+ 
+ const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
+ const MUTANTS = [
++  ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
+   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
+   ['IL-21 Imbue shows with none held', INV + 'item-presses.js', 'return !!id && imbueSlotOf(id) === slot; });', 'return false; }) || !!imbueSectionOf(cs);'],
+   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
+diff --git a/tests/iron-steady.mjs b/tests/iron-steady.mjs
+index ef817aa313..0590d4127b 100644
+--- a/tests/iron-steady.mjs
++++ b/tests/iron-steady.mjs
+@@ -29,17 +29,20 @@
+ //         Automation; Tamsin's Tally shows nine tasks whole at 1366x768 with Reward over them, and on a lower page ends on a whole row with an arrow for the rest; a picture dropped on the World is not opened (Fable reviews 2026-12-23 A2, B3, B5)
+ //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
+ //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
++//   IY-11 a small fire moves at its own pace, not the screen's: left alone, in town and in a hunt, the page restyles itself at most PACE.most times a second (it was 60
++//         and over), and the medallion's hearth still turns through its pictures; what ends by itself, and a quick smooth motion, keep every frame (iron-embers.js)
+ // Exit: 0 green · 1 a rule failed · 2 harness error.
+ // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+ // ci-run: node tests/iron-steady.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
+-// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js
++// mutant-anchors: src/shell/widgets/iron-embers.js src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js
+ // ════════════════════════════════════════════════════════════════════════
+ import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
+ import { tradeJobsFixture, UID } from './_client-harness.mjs';
+ import { readFileSync } from 'node:fs';
+ import { coachWords } from '../src/shell/key-words.js';
+ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
++import { pictureMs } from '../src/shell/widgets/iron-embers.js';
+ 
+ const VIEW = { width: 1366, height: 768 }, B = '[data-hs-win="inventory"] ', R = '[data-hs-win="hunt-summary"] ', C = 'cache_mosslight_glade';
+ const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+@@ -66,11 +69,17 @@ const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glad
+ const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item]'); }, B);
+ const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
+ 
++/* IY-11: measured 11 to 18 a second with the fires held, 60 to 86 without */
++const PACE = { settleMs: 9000, watchMs: 3000, most: 32 };
++
+ function pure() {
+   const bad = [], card = { id: 'loot_rules', text: 'today', textIn: 'today in' }, say = (c, ...a) => coachWords(c, ...a).text;
+   if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
+   if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
+   if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
++  const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
++  const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
++  if (held !== '150,150,0,0,600,50') bad.push('IY-11 the pace of a twelve-picture fire, a breath, a quick motion, one that ends, a beat and a fast fire: ' + held);
+   /* the first hunt's card names the new Hunts window's press, Start Hunt (copy-tonight QA #1: it said Enter), and today's says Enter */
+   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
+   if (!/Start Hunt/.test(say(cellar, false, false, true)) || !/Start Hunt/.test(say(inCellar, true, false, true)) || /Enter/.test(say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
+@@ -482,6 +491,22 @@ async function checks(overrides, shots, opts) {
+       if (errors.length) fails.push('IY-10 console errors: ' + errors.slice(0, 2).join(' | '));
+       await ctx.close();
+     }
++    if (runs('IY-11')) for (const where of ['town', 'hunt']) {
++      const o = await open({ viewport: VIEW, before: iron, mutateEnv: where === 'town' ? town : undefined }), p = o.page;
++      if (!o.up || !(await wait(p, () => !!document.querySelector('.hi-hearth')?.getClientRects().length, null, 9000))) { fails.push('IY-11 no medallion in ' + where); await o.ctx.close(); continue; }
++      await p.waitForTimeout(PACE.settleMs);   // the row of slots low on supplies pulses four times, then rests
++      const cdp = await o.ctx.newCDPSession(p);
++      await cdp.send('Performance.enable');
++      const restyles = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount').value, from = await restyles();
++      await p.waitForTimeout(PACE.watchMs);
++      const each = Math.round((await restyles() - from) / PACE.watchMs * 1000);
++      if (each > PACE.most) fails.push('IY-11 in ' + where + ' a page nobody touches restyles ' + each + ' times a second, want ' + PACE.most + ' at most');
++      const seen = await p.evaluate(async (ms) => { const at = new Set(), h = document.querySelector('.hi-hearth'), end = performance.now() + ms;
++        while (performance.now() < end) { at.add(getComputedStyle(h).backgroundPositionX); await new Promise((r) => setTimeout(r, 40)); }
++        return at.size; }, 2000);
++      if (seen < 10) fails.push('IY-11 in ' + where + ' the hearth shows ' + seen + ' of its twelve pictures in two seconds');
++      await o.ctx.close();
++    }
+     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
+       const { ctx, page, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { if (id === 'chat') town(e); below(e); } });
+       const see = () => page.evaluate((other) => {
+@@ -554,6 +579,8 @@ const MUTANTS = [
+   ['IY-10 a picture dropped on the page takes the game\'s place', 'src/shell/shell.js', ' holdDrops(doc);', ''],
+   ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
+   ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
++  ['IY-11 the small fires run with the screen', 'src/shell/widgets/iron-embers.js', '    a.pause();\n', ''],
++  ['IY-11 a held fire stands still', 'src/shell/widgets/iron-embers.js', 'if (at === f.at) continue;', 'continue;'],
+   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
+   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
+   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
+@@ -563,5 +590,5 @@ const MUTANTS = [
+ /* today's Configure Action keeps no copy, so its own answer lets it close too: with that answer planted as "ask" for a window with no copy (the new one always
+    has one), only the switch lets today's window close */
+ const COMPANION = { 'IY-5 the live UI asks': ['src/shell/bar-draft.js', 's.ask = !!h && !!h.send &&', 's.ask = !h || !!h.send &&'] };
+-const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
++const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top; the small fires move at their own pace', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
+ process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));
+diff --git a/tests/iron-top.mjs b/tests/iron-top.mjs
+index 35a1276191..883db8b039 100644
+--- a/tests/iron-top.mjs
++++ b/tests/iron-top.mjs
+@@ -503,6 +503,19 @@ async function listRule({ fails, open, shot }) {
+   const read = () => o.page.$eval('.hk-tasks', (e) => { const body = e.querySelector('.hk-tasks-body'), end = body.getBoundingClientRect().bottom, task = [...e.querySelectorAll('.hk-group.is-held li')].filter((l) => l.offsetHeight).map((l) => l.getBoundingClientRect().bottom);
+     return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
+   const short = await read();
++  /* the Inventory pushes the list over the open Chat: it ends above the messages, and scrolls (first half hour 2026-12-23: the Rat King's row lay under them) */
++  await o.page.keyboard.press('Enter');
++  await o.page.waitForTimeout(500);
++  await o.page.click('.hs-launchers [data-hs-open="inventory"]');
++  await o.page.waitForTimeout(900);
++  await shot(o.page, 'tasks-chat-town');
++  const b = await boxes(o.page, { tasks: '.hk-tasks', chat: '[data-hs-win="chat"]', bag: '[data-hs-win="inventory"]' }), beside = await read();
++  if (!b.tasks || !b.chat || !b.bag || b.tasks.r > b.bag.l || b.tasks.l > b.chat.r) fails.push('IT-10 CONTROL: the list does not stand over the Chat beside the Inventory: ' + JSON.stringify(b));
++  else if (b.tasks.b > b.chat.t || !beside.task) fails.push('IT-10 beside the Inventory the list runs under the Chat: ' + JSON.stringify([b.tasks, b.chat, beside]));
++  await o.page.click('[data-hs-win="inventory"] [data-hs-close]');
++  await o.page.waitForTimeout(500);
++  const back = await read();
++  if (back.rows.length !== short.rows.length) fails.push('IT-10 back at its place the list stays short: ' + JSON.stringify(back));
+   await o.page.setViewportSize({ width: 1920, height: 1080 });
+   await o.page.waitForTimeout(700);
+   const tall = await read();
+@@ -1144,6 +1157,7 @@ const MUTANTS = [
+   ['IT-1 Invite All takes a hero\'s name', 'src/styles/iron-top.css', 'flex: none; width: min-content; align-self: stretch;', 'flex: none; align-self: stretch;'],
+   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', ".ht-leave-q { font-style: normal; visibility: hidden; }", ".is-leave:not([data-sure]) > .ht-leave-q { display: none; }"],
+   ['IT-10 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
++  ['IT-10 the list runs on under the Chat', 'src/shell/hud-room.js', '[...bars, c] : bars', 'bars : bars'],
+   ['IT-10 a tall screen holds suggestions back', 'src/shell/widgets/iron-tasks.js', 'let n = most;', 'let n = Math.min(most, 2);'],
+   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
+   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
+diff --git a/tests/live-events-window.mjs b/tests/live-events-window.mjs
+index 5ec1387d19..8dd6863dfa 100644
+--- a/tests/live-events-window.mjs
++++ b/tests/live-events-window.mjs
+@@ -7,7 +7,7 @@
+ //   node tests/live-events-window.mjs            the rules
+ //   node tests/live-events-window.mjs --mutate   every planted defect must turn a rule RED (--mutant=<part of a name>)
+ //
+-// mutant-anchors: src/session/boss-quote.js src/session/boss-intents.js src/shell/live-events-view.js src/shell/widgets/event-plate.js src/shell/windows/boss-call-pane.js src/shell/hud.js src/data/settings.js src/session/world-boss.js src/shell/windows/world-boss-pane.js src/shell/windows/hunt-detail.js src/styles/windows.css
++// mutant-anchors: src/session/boss-quote.js src/session/boss-intents.js src/shell/live-events-view.js src/shell/widgets/event-plate.js src/shell/windows/boss-call-pane.js src/shell/hud.js src/data/settings.js src/session/world-boss.js src/shell/windows/world-boss-pane.js src/shell/windows/hunt-detail.js src/styles/windows.css src/styles/boss-panels.css
+ //
+ // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), in UTC and en-US so the times read one way.
+ // The stub server states `now` (2026-11-18 18:00 UTC, a Wednesday) and the `live_events` section hr_live_events_view would
+@@ -482,7 +482,7 @@ const MUTANTS = [
+   { name: 'the event over, his health still stands there', file: 'src/shell/windows/world-boss-pane.js', from: 'left !== null && !away && !gone ?', to: 'left !== null && !away ?', want: /LW-POND away with 1/ },
+   { name: 'driven off, nothing says the points stay open', file: 'src/shell/windows/world-boss-pane.js', from: "    fell ? { id: 'until',", to: "    false ? { id: 'until',", want: /LW-POND after he is driven off/ },
+   { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,\n", to: '', want: /LW-POND his facts/ },
+-  { name: 'his facts stand one under another again', file: 'src/styles/windows.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
++  { name: 'his facts stand one under another again', file: 'src/styles/boss-panels.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
+   { name: 'on a phone his panel leaves the grounds no room', file: 'src/styles/windows.css', from: '.hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) { display: block; overflow-y: auto; }', to: '', want: /LW-POND on a phone/ },
+   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
+   { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "return ctx.hud.rows().filter((row) => !row.section || ", to: 'return ctx.hud.rows().filter((row) => true || ', want: /LW-OFF/ },
+diff --git a/tests/perf-budget.mjs b/tests/perf-budget.mjs
+index 89ad24a222..3beb9671e0 100644
+--- a/tests/perf-budget.mjs
++++ b/tests/perf-budget.mjs
+@@ -119,6 +119,8 @@ const BUDGET = Object.freeze({
+   townRecalcPerS: 40,      // ...and style recalcs a second: measured 0.3-19; a write a frame is 60
+   leakNodesPerAct: 60,     // PB-LEAK: DOM nodes left after a forced GC per hero switch or bag open (the live page's own small growth apart from it)
+   leakListenersPerAct: 2,  // ...and listeners
++  leakHeldNodes: 3200,     // ...and all the page holds in a hunt with two heroes seen: measured 2230-2470 in both interfaces; 4490 with each hero's
++                           // first screen kept whole by the scene it opened (scene.js `o`, 12-23)
+   huntAsksPerMin: 9,       // PB-REQ, a hunt in view (party of two, a switch and a storm in it): measured 7.5; v0.2.79 10.5
+   townAsksPerMin: 20,      // ...and the still town after it: measured 16.2-17.5 (a read every 6 s, a parked hero's keepalive, the poll)
+   pollPerMin: 3,           // hr_social_poll, one request every 30 s (two in a 30 s bucket at a window's edge)
+@@ -236,8 +238,10 @@ const MUTANTS = [
+   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
+     '    cs._dropChannel();\n    return null;', '    cs._dropChannel();\n    if (cs._viewed) setTimeout(() => cs.hello(), 5000);\n    return null;', /^hidden: the page asked the server 1 time/, 'scenario', 2, 40000],
+   ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
+-    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const at = new Map();\n  const tl = cs && cs.timeline;\n  const clock = ctx.now;   // the clock alone, never the ctx\n',
+-    '  if (ctx.__casts) return ctx.__casts;\n  const at = new Map();\n  ctx.__casts = { at };\n  const tl = cs && cs.timeline;\n  const clock = () => ctx.now();\n', /^leak/, 'leak'],
++    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const at = new Map();\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    const ate = ev && (ev.type === \'eat\' || ev.type === \'drink\');   // food and drink share one cooldown (the new bar\'s Supplies)\n    if (!ev || !(ate || (ev.type === \'cast\' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;\n    const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null;\n    at.set(ate ? \'supply\' : ev.ability, Number.isFinite(c) ? c : performance.now());',
++    '  if (ctx.__casts) return ctx.__casts;\n  const at = new Map();\n  ctx.__casts = { at };\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    const ate = ev && (ev.type === \'eat\' || ev.type === \'drink\');   // food and drink share one cooldown (the new bar\'s Supplies)\n    if (!ev || !(ate || (ev.type === \'cast\' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;\n    const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null;\n    at.set(ate ? \'supply\' : ev.ability, Number.isFinite(c) ? c : ctx.now());', /^leak/, 'leak'],
++  ['a hero\'s live scene keeps the pane that opened it (12-23: two whole screens held, 4,490 nodes for 2,250)', 'src/hunt-view/scene.js',
++    'roster(readNow())', 'roster(o.read())', /^leak: the page holds/, 'leak'],
+   ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
+     '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
+ ];
+@@ -301,7 +305,7 @@ const INIT = `(() => {
+     const q = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
+     P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null]);
+   }, 250);
+-  setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-line').length]), 2000);
++  setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-log.is-combat .hc-line').length]), 2000);
+ })();`;
+ 
+ /* ── the scripted server ── */
+@@ -678,6 +682,10 @@ async function leakRule(extra) {
+     const cdp = await ctx.newCDPSession(page);
+     await cdp.send('Performance.enable');
+     const count = async () => {
++      /* The page remembers the control pressed last (window-focus.js HAND, press-ack.js first, item-tip.js), and in the new interface a hero is switched by a
++         portrait that goes with its screen. A press on a button of no screen first, so what is counted is what a player's next press would not free. */
++      await page.evaluate(() => { const b = document.body.appendChild(document.createElement('button'));
++        for (const type of ['pointerdown', 'pointerup', 'click']) b.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 1, clientY: 1 })); b.remove(); });
+       for (let i = 0; i < 3; i++) { await cdp.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(150); }
+       const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+       return { nodes: m.Nodes, listeners: m.JSEventListeners };
+@@ -687,7 +695,7 @@ async function leakRule(extra) {
+     await page.click('[data-app="play"][data-slot="0"]');
+     await page.waitForFunction(() => !!document.querySelector('.char-tab[data-slot="1"]') && !!document.querySelector('.hs-launchers'));
+     await page.waitForTimeout(6000);
+-    const tab = (s) => page.click('.char-tab[data-slot="' + s + '"]');
++    const tab = (s) => showHero(page, s);
+     const hop = async (s) => { await tab(s); await page.waitForTimeout(900); };
+     const bag = async () => { await page.click('[data-hs-open="inventory"]'); await page.waitForTimeout(350); await page.click('[data-hs-open="inventory"]'); await page.waitForTimeout(350); };
+     await hop(1); await hop(0); await bag();
+@@ -704,11 +712,15 @@ async function leakRule(extra) {
+     for (let i = 0; i < 10; i++) await hop(i % 2 ? 0 : 1);
+     const c2 = await count();
+     per('hero switch in a hunt', c1, c2, 10);
++    if (!(c2.nodes <= BUDGET.leakHeldNodes)) fails.push(`leak: the page holds ${c2.nodes} DOM nodes in a hunt with two heroes seen (budget ${BUDGET.leakHeldNodes}: an old screen is kept)`);
+     if (errors.length) fails.push('leak: page errors: ' + errors.slice(0, 3).join(' | '));
+     return fails;
+   } finally { srv.close(); await browser.close(); server.close(); }
+ }
+ 
++/* A hero comes on screen by its tab; the new interface puts the tabs away in a hunt, and there the press is on the hero's portrait in the Party. */
++const showHero = (page, slot) => page.click(['.char-tab', '.hp-portrait[data-app="open-hero"]'].map((c) => c + '[data-slot="' + slot + '"]:visible').join(', '));
++
+ /* ── one run ── */
+ async function scenario(o) {
+   const pw = await import('playwright');
+@@ -782,7 +794,7 @@ async function scenario(o) {
+     if (cdp && o.profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
+     const t0 = Date.now();
+     const at = async (ms) => { const d = t0 + ms - Date.now(); if (d > 0) await page.waitForTimeout(d); };
+-    const tab = (slot) => page.click('.char-tab[data-slot="' + slot + '"]').catch((e) => errors.push('switch: ' + pressWhy(e)));
++    const tab = (slot) => showHero(page, slot).catch((e) => errors.push('switch: ' + pressWhy(e)));
+     await at(D * 0.15); await page.evaluate(() => window.__perf.mark('switch B')); await tab(1);
+     await at(D * 0.25); await page.evaluate(() => window.__perf.mark('switch A')); await tab(0); if (!phone) await showLog(); await showAnalyzer();
+     await at(D * 0.35); await page.evaluate(() => window.__perf.mark('storm')); srv.S.storm = true;
+diff --git a/tests/phone-touch.mjs b/tests/phone-touch.mjs
+index e351a6ed9e..2090bd6d6f 100644
+--- a/tests/phone-touch.mjs
++++ b/tests/phone-touch.mjs
+@@ -14,6 +14,7 @@
+ // TWO SHARDS (lane/ci-inpage-shard, 2026-11-28). In in-page-40 the plain run took 5.8 min, then --mutate a 5.8 min clean control
+ // and 156 mutants in 20.2 (each on its own pages, BLOCKS_OF): 34.7 of the job's 45 on run 46132371081. Half the mutants stay
+ // beside the plain run, about 25 min; the other half have a job of their own, about 19 min, x2 = 39.
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-40 | Phone touch, the rules and mutants shard 1 of 2 (play.html)
+ // ci-run: node tests/phone-touch.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2
+diff --git a/tests/rare-open-client.mjs b/tests/rare-open-client.mjs
+index fe7aaca009..d2b36909a6 100644
+--- a/tests/rare-open-client.mjs
++++ b/tests/rare-open-client.mjs
+@@ -151,7 +151,7 @@ async function pure(base) {
+   /* the figure over the party's XP is the party's, one hero's is not called that (Fable review 2026-12-23 A3) */
+   is('RC-6 the hourly XP says whose it is', [rates([half])[0], rates([half, half])[0]], ['2,000 XP/h', '4,000 Party XP/h']);
+   is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 Party XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
+-  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
++  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['drain_rat'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
+   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
+   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
+   const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
+@@ -163,6 +163,8 @@ async function pure(base) {
+   is('RC-6 ...and before an everyday upgrade', LF.topLoot([geared(1, 'Nell', { weapon: 'practice_sword' })], [['bronze_helm', 1], ...boss], [], 'Nell', 1).map((r) => r.it), ['kingsgrate', 'bronze_helm', 'bones', 'copper_ore']);
+   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
+   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
++  /* six kinds killed for the first time and room for four: the Rat King was the one left out (2026-12-23) */
++  is('RC-6 a boss leads the first kills', D.highlightsOf({}, new Map([[0, { first: ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'rat_king'] }]]), []).map((x) => x[1])[0], D.highlightsOf({}, new Map([[0, { first: ['rat_king'] }]]), [])[0][1]);
+   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
+   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
+   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
+@@ -317,6 +319,7 @@ const MUTANTS = [
+   ['RC-6 a boss\'s drop stands after every trade-off (H171)', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : ', 'f && f.verdict in RANK ? RANK[f.verdict] : at !== null && isRareOnly(it) ? 2.5 : '],
+   ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? -0.5 : ', 'isRareOnly(it) ? -0.5 : '],
+   ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
++  ['RC-6 a boss killed for the first time is left out', RD, '.sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss))', ''],
+   ['RC-6 one short part takes the rates away (H176)', 'src/shell/windows/report-side.js', 'rated = list.some(has);', 'rated = list.every(has);'],
+   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
+   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
+diff --git a/tests/return-load.mjs b/tests/return-load.mjs
+index 0042f29ae2..e3f087fb49 100644
+--- a/tests/return-load.mjs
++++ b/tests/return-load.mjs
+@@ -36,7 +36,7 @@
+ //   RL-6  `?reset-sw=1` wipes every cache and the worker, reloads once, leaves the URL clean; that tab stays clean, a new tab registers again
+ //   RL-7  a worker or a cache that is not this site's is wiped, as ever
+ //   RL-8  THE BRAKE: a release with WORKER_ON = false wipes a player who holds the worker, and none comes back
+-//   RL-9  A FAILURE IS THE NETWORK'S TURN: storage that refuses or never answers, the form still comes; a 404 is never kept; a 503 on a file
++//   RL-9  A FAILURE IS THE NETWORK'S TURN: storage that refuses or never answers, the form still comes, the wait paid once a load; a 404 is never kept; a 503 on a file
+ //         is not kept and the page's own retry brings it back
+ //   RL-10 the loading shell's Reload press, with a worker in the way, starts clean
+ //   RL-11 old bytes under a new version (a CDN answering late around a deploy) are not kept, and are once the right ones answer
+@@ -446,13 +446,16 @@ const RULES = {
+       ['storage that refuses', "self.addEventListener('activate', () => { setTimeout(() => { Cache.prototype.match = () => Promise.reject(new Error('planted')); }, 0); });\n"],
+       ['storage that never answers', "self.addEventListener('activate', () => { setTimeout(() => { Cache.prototype.match = () => new Promise(() => {}); }, 0); });\n"],
+     ];
+-    for (const [what, workerPrefix] of breaks) {
++    breaks.push(['storage that never answers, in the new interface', breaks[1][1], '?ui=iron']);
++    for (const [what, workerPrefix, look] of breaks) {
+       const { page, s } = await open({ workerPrefix });
+       await s.visit(page);
+       if (!(await workerAt(page, REAL))) return what + ': no worker';
+       await expiry();
+-      const from = s.log.length;
+-      if (!(await s.visit(page))) return what + ': no sign-in form, the page is blank';
++      const from = s.log.length, at = Date.now();
++      if (!(await s.visit(page, look))) return what + ': no sign-in form, the page is blank';
++      /* the wait is paid once: a load is rounds deep, and the new interface's sign-in was blank for over 45 s with one wait a round (2026-12-23) */
++      if (Date.now() - at > 30000) return what + ': the sign-in form took ' + Math.round((Date.now() - at) / 1000) + ' s';
+       if (!versioned(s.log.slice(from)).filter((r) => r.path !== BRAKE).length) return what + ': nothing went to the network, so this measured nothing';
+       await s.close();
+     }
+@@ -574,8 +577,8 @@ async function checks(overrides, only) {
+       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */
+       page.on('console', (m) => { if (m.type() === 'error' && !/ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION|Failed to load resource|Failed to fetch/.test(m.text())) errors.push(m.text()); });
+       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+-      s.visit = async (p) => {
+-        await p.goto(s.base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
++      s.visit = async (p, look = '') => {
++        await p.goto(s.base + '/play.html' + look, { waitUntil: 'commit', timeout: 60000 });
+         return p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false);
+       };
+       opened.push({ s, other, ctx });
+@@ -622,6 +625,7 @@ const MUTANTS = [
+   ['the brake does nothing (RL-8)', KILL_FILE, 'var allowed = WORKER_ON && location.origin === WORKER_ORIGIN;', 'var allowed = location.origin === WORKER_ORIGIN;'],
+   ['storage trouble blanks the page (RL-9)', WORKER_FILE, "catch (e) { /* storage trouble: the network's turn */ }", 'catch (e) { throw e; }'],
+   ['a storage that never answers blanks the page (RL-9)', WORKER_FILE, 'return Promise.race([asked, late]).finally(() => clearTimeout(timer));', 'return asked;'],
++  ['every round of a load waits for a storage that hangs (RL-9)', WORKER_FILE, 'if (Date.now() >= restUntil) try {', 'try {'],
+   ['an error status is kept (RL-9)', WORKER_FILE, "if (res.status !== 200 || res.type !== 'basic' || res.redirected) return;", "if (res.type !== 'basic' || res.redirected) return;"],
+   ['a file fetched past the cache is never kept (RL-9)', WORKER_FILE, 'if (missing) event.waitUntil(keep(cache, req, res.clone()).catch(() => {}));', ''],
+   ['the press does not start clean (RL-10)', 'src/platform/load-shell.js', "if (worker) win.location.search = (win.location.search ? win.location.search + '&' : '?') + 'reset-sw=1'; else win.location.reload();", 'win.location.reload();'],
+diff --git a/tests/say-why.mjs b/tests/say-why.mjs
+index 8d629f7d2d..b25e4470a3 100644
+--- a/tests/say-why.mjs
++++ b/tests/say-why.mjs
+@@ -272,7 +272,7 @@ export const REASONS = Object.freeze({
+   ],
+   /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
+   'src/shell/windows/boss-iron.js': [
+-    { cond: 'n <= 1 : n >= top', words: "q ? w('up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
++    { cond: 'n <= 1 : n >= top', words: "q ? t('bossfight.up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
+     { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
+     { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
+   ],
+diff --git a/tests/talents-iron.mjs b/tests/talents-iron.mjs
+index fe96ed3b38..e0a588683c 100644
+--- a/tests/talents-iron.mjs
++++ b/tests/talents-iron.mjs
+@@ -40,8 +40,8 @@ const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+ const PRICE = 8315;
+ const COACH = { coach: { read: ['talent_point'], taught: [] } };
+ const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+-/** The first `n` talents of the sword's suggested path. */
+-const build = (n) => { const o = {}; for (const [id, p] of suggestedOrder('sword', 'party')) { if (Object.keys(o).length >= n) break; if (id !== 'hearth') o[id] = typeof p === 'string' ? p : true; } return o; };
++/** The first `n` talents of a weapon's suggested path. */
++const build = (n, disc = 'sword') => { const o = {}; for (const [id, p] of suggestedOrder(disc, 'party')) { if (Object.keys(o).length >= n) break; if (id !== 'hearth') o[id] = typeof p === 'string' ? p : true; } return o; };
+ const hero = (level, nodes, { town = true, talents = {}, weapon = 'mithril_sword' } = {}) => (e) => {
+   if (town) { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); }
+   e.now = new Date().toISOString();
+@@ -148,6 +148,11 @@ async function checks(overrides, shots, opts) {
+         if (!/Damage \+\d/.test(sum) || /Rank Bonus/i.test(sum)) fails.push('TI-2 Active Bonuses says ' + sum.slice(0, 300));
+       }
+       await ctx.close();
++      /* Power Strike is learned on the Sword's map and cast with a club too: a club hero's four points are Club's (2026-12-23) */
++      const c = await start({ mutateEnv: hero(8, build(4, 'club'), { weapon: 'practice_club' }) });
++      const tabs = c.up && (await opened(c.page)) ? await said(c.page, '.itl-tabs') : 'nothing: the window did not open';
++      if (!/Club ?4/i.test(tabs)) fails.push('TI-2 a club hero with four points in Power Strike reads: ' + tabs);
++      await c.ctx.close();
+     }
+     if (runs('TI-9')) {
+       const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+@@ -300,6 +305,7 @@ async function checks(overrides, shots, opts) {
+ 
+ const DIR = 'src/shell/windows/talents/';
+ const MUTANTS = [
++  ['TI-2 a club hero\'s points count for the Sword alone', DIR + 'iron.js', 'return m ? ABILITIES[m].disciplines.includes(c) : countryAt(id) === c;', 'return countryAt(id) === c;'],
+   ['TI-9 a card stands across the window from its line', 'src/shell/windows/item-tip.js', 'fitsLeft && !nearRight ?', 'fitsLeft ?'],
+   ['TI-1 a small laptop opens on the row over the picked talent', DIR + 'iron.js', 'box && box.height ?', 'false ?'],
+   ['TI-0 a talent loses its sentence', 'src/render/talent-lines.js', 'export function talentLines(', 'export function talentLines() { return { gain: [], cost: [] }; }\nfunction unread('],
+diff --git a/tests/town-iron.mjs b/tests/town-iron.mjs
+index 751ef80291..47b34e37d1 100644
+--- a/tests/town-iron.mjs
++++ b/tests/town-iron.mjs
+@@ -327,8 +327,8 @@ async function checks(overrides, shots, opts) {
+   });
+ }
+ 
+-/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth */
+-const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, rat: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
++/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth, and hangs by the Level 10 his page shows, under a Level 19 */
++const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, glade_poacher: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
+ const WALL = (q) => { const c = document.querySelector(q + '.ti-canvas canvas'); return Array.from(c.getContext('2d').getImageData(139, 0, 30, c.height).data).join(); };
+ async function trophyRules(open, shot, fails) {
+   const walls = await Promise.all([['held', KILLED], ['new', { ok: true, kills: { 0: { rat: 14 } }, found: {} }], ['unsaid', null]].map(async ([kind, log]) => {
+@@ -348,7 +348,7 @@ async function trophyRules(open, shot, fails) {
+       wall = await page.evaluate(WALL, w('house'));
+       const names = await page.$$eval(w('house') + '.ti-trophies > span', (all) => all.map((e) => e.getAttribute('data-id') + (e.querySelector('canvas') ? '' : ' undrawn') + (e.innerText.trim() ? '' : ' unnamed')));
+       await shot(page, 'town-iron-trophies');
+-      if (names.join() !== 'rat_king,rat') fails.push('TI-7 the trophies read ' + names.join());
++      if (names.join() !== 'glade_poacher,rat_king') fails.push('TI-7 the trophies read ' + names.join());
+       await page.hover(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
+       const tip = await wait(page, () => { const e = document.querySelector('.hw-tip.is-on'); return !!e && /Rat King/.test(e.textContent); }, null, 4000) ? await page.evaluate(() => document.querySelector('.hw-tip.is-on').innerText.replace(/\s+/g, ' ')) : '';
+       if (!/Hero \S+ Kills 2,000/i.test(tip)) fails.push('TI-7 a trophy names no hero: ' + tip);
+@@ -380,6 +380,7 @@ const MUTANTS = [
+   ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
+   ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
+   ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
++  ['TI-7 a trophy hangs by a Level no page shows', 'src/shell/windows/town-iron/trophies.js', 'level: shownLevelOf(MONSTERS[id])', 'level: MONSTERS[id].level'],
+   ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
+   ['TI-8 a label stands against its value', 'src/styles/windows.css', '.hw-row { display: flex; justify-content: space-between;', '.hw-row {'],
+   ['TI-8 a line\'s two facts run together', 'src/styles/windows.css', '.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }', '.hw-estate .hw-line-name small { white-space: normal; }'],
+diff --git a/tests/window-rules.mjs b/tests/window-rules.mjs
+index a862b195c9..9285e7c7bf 100644
+--- a/tests/window-rules.mjs
++++ b/tests/window-rules.mjs
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env node
++// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+ // ci-step: in-page-63 | Window rules - every window opened, read and pressed, on a desktop and a phone
+ // ci-run: node tests/window-rules.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
+diff --git a/tests/work-iron.mjs b/tests/work-iron.mjs
+index 832e8f8411..e3985da41b 100644
+--- a/tests/work-iron.mjs
++++ b/tests/work-iron.mjs
+@@ -30,6 +30,8 @@
+ //         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
+ //   WK-13 the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23: 3 of 9 jobs at 1366x768)
+ //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
++//   WK-14 another hero in town holds the missing material: the short line says who and how many, and Move to Storage deposits that hero's stack
++//         once; with it in Storage the job can start (today's Work screen has the same press)
+ // Exit: 0 green · 1 a rule failed · 2 harness error.
+ // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
+ // ci-run: node tests/work-iron.mjs
+@@ -262,6 +264,33 @@ async function checks(overrides, shots, opts) {
+       }
+       await ctx.close();
+     }
++    if (runs('WK-14')) {
++      let moved = false;
++      const { ctx, page, up, s } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { account(e); e.skill_inputs = { from: ['bag', 'storage'] }; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Aldric', 1: 'Berta' }, each: (e, slot) => {
++        if (slot === 1 && !moved) e.inventory = { turnip: 240 };
++        if (!moved) return;
++        e.bank = { turnip: 240 };
++        const j = e.trade_jobs.recipes.find((x) => x.id === 'meal_b1'), one = e.trade_jobs.recipes.find((x) => x.id === 'meal_b0');
++        j.quote = Object.assign({}, one.quote, { count: 1, made: 240 }); j.order = Object.assign({}, one.order, { amount: 240, max: 240, needs: { shrimp: 240, turnip: 240 } }); delete j.each;
++      } });
++      if (!up || !(await openWork(page))) fails.push('WK-14 the Work window did not open');
++      else {
++        s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; }, hr_trade_job_quotes: () => { const e = s.next(0); return { ok: true, version: e.version, at: e.now, recipes: e.trade_jobs.recipes, last: null, work: WORK }; } };
++        await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
++        await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
++        const read = () => page.$eval(W + '.wk-board', (b) => ({ line: b.querySelector('.wk-supply').hidden ? '' : b.querySelector('.wk-supply-w').textContent, press: [...b.querySelectorAll('.wk-go button')].map((e) => e.textContent).join(), start: !b.querySelector('.wk-start').disabled }));
++        const was = await read();
++        await shot(page, 'work-iron-held');
++        if (!/Turnip.*Berta holds 240$/.test(was.line) || was.press !== 'Move to Storage' || was.start) fails.push('WK-14 with 240 Turnips in Berta\'s bag the board reads ' + JSON.stringify(was));
++        else {
++          await click(page, '[data-hs-act="tjob-fetch"]', 100);
++          const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.wk-start', 6000), sent = asked(s, 'hr_bank_move_many'), now = await read();
++          if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"turnip","dir":"deposit"}]') fails.push('WK-14 the press sent ' + JSON.stringify(sent) + ', want Berta\'s Turnips to Storage, once');
++          if (!ok || now.press || /holds/.test(now.line)) fails.push('WK-14 with the Turnips in Storage the board reads ' + JSON.stringify(now));
++        }
++      }
++      await ctx.close();
++    }
+     if (runs('WK-13')) {
+       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
+         account(e);
+@@ -508,7 +537,10 @@ const MUTANTS = [
+     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
+     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],
+     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
+-    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lackOf(st, r, need) || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
++    ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
++    ['WK-14 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],
++    ['WK-14 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
++    ['WK-14 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
+     ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
+     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],

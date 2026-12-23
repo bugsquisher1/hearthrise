@@ -1,0 +1,726 @@
+From 2c20cbf1936a3067742de48dbf36cbb3ecbeb2d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:04:56 +0000
+Subject: [PATCH] LANE DONE: food, potions, ammunition and runes cost nothing
+ in Mossback's room (S-270, for v0.3.42)
+
+`freeSupplies` on his ground row; the engine reads it off the ground on every span, never from a row, a setting or an intent. No migration: an hr-accrue deploy and the page. His switch stays off.
+exit 0: consumables (free-room-takes-nothing, 7 mutants), abilities, world-boss-db (WB-FREE), settle-properties, iron-hud IH-29, live-events-window, edge-bundle (+366, by its tool), window-rules, typecheck-ratchet, plain-words, read-receipts, layering, client-module-size, mutant-anchors; local-world smoke green in 70 s, bump-version --check.
+Coordinator's call 2026-12-23 14:44Z. Safety GO on S-270 the same day.
+Rejoined onto v0.3.40 f1ee128bf9: its iron-hud check is IH-31 there, the engine ceiling re-raised (+1067), the town load +81 B.
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Te4pTwzVXNkEnoodxpLGPS
+---
+ docs/design/redesign/13-security-list.md |  1 +
+ src/core/action-rules.js                 | 15 ++++---
+ src/core/combat-sim.js                   |  2 +
+ src/data/text/boss.js                    |  2 +-
+ src/data/text/pl-PL/boss.js              |  2 +-
+ src/data/text/pt-BR/boss.js              |  2 +-
+ src/data/world-boss.js                   |  3 ++
+ src/shell/bar-draft.js                   | 10 ++++-
+ src/shell/cast-facts.js                  |  2 +-
+ src/shell/low-supply.js                  |  4 +-
+ src/shell/slot-waits.js                  |  6 +--
+ src/shell/widgets/action-bar.js          |  4 +-
+ src/shell/widgets/iron-bar.js            |  6 +--
+ src/shell/widgets/iron-supplies.js       |  2 +-
+ src/shell/widgets/vitals-hub.js          |  5 ++-
+ src/shell/windows/world-boss-pane.js     |  4 +-
+ tests/boot-path.baseline.jsonl           |  1 +
+ tests/edge-bundle.baseline.json          |  5 +++
+ tests/hunt-core/abilities.mjs            |  2 +-
+ tests/hunt-core/consumables.mjs          | 50 +++++++++++++++++++++++-
+ tests/hunt-sessions-settle.mjs           |  6 +--
+ tests/iron-hud.mjs                       | 22 ++++++++++-
+ tests/live-events-window.mjs             |  6 +--
+ tests/settle-properties.mjs              |  2 +-
+ tests/world-boss-db.mjs                  | 20 +++++++++-
+ 25 files changed, 146 insertions(+), 38 deletions(-)
+
+diff --git a/docs/design/redesign/13-security-list.md b/docs/design/redesign/13-security-list.md
+index c28642e7ec..d47051c407 100644
+--- a/docs/design/redesign/13-security-list.md
++++ b/docs/design/redesign/13-security-list.md
+@@ -262,6 +262,7 @@ From `node tools/release-plan.mjs` on 2026-11-22, refreshed by lane/ro-release-o
+ | S-256 | WHEN MOSSBACK'S EVENT CLOSES, THE HERO GOES ON TO ITS OWN CHOICE (claude/project-thread-ha7qcs, 2026-12-23, for v0.3.40; follows S-183 and S-251; NUMBER: S-256): `1801-world-boss-after.sql` | S-183's start (gold and goods with nobody pressing) now also after the event closes his room | A Leave pressed on purpose that starts a job, a start paid twice, a companion's end in the last seconds | Only `hr_world_boss_hunts.home_at` opens the choice; a Leave pressed first has none and waits in town; the gold cap, the goods, the doors and the one start a hunt are 1575's, untouched | The file's §2; `tests/world-boss-db.mjs` WB-AFTER, with the browser open and closed, and its 4 mutants |
+ | S-249 | A SAVED LOADOUT KEEPS ITS GEAR (claude/project-thread-mamddo, 2026-12-23; for v0.3.40 or later): `1794-setup-keeps-gear.sql` | No gold, item, XP or price. Which gear a hero's own saved loadout names, and when it is written: by Save, when a hunt opens or ends, and when a town Use leaves it, and only while the worn set fights as the loadout does. An equip in town writes none (it wrote the loadout in use, so a second loadout saved over new gear lost the first one's). ENGINE (`hr-accrue`): the company's Start passes no piece of a hero to another that a saved loadout of the first wears (`upgrade-pick.js` `loadoutNeeds`): fewer lines, no new one. No new verb, argument, grant or column | (1) A loadout that names a piece it no longer holds, two loadouts that name one Rare, or a Use that doubles a unit. (2) Another account's loadout written by a party's Start or a settle. (3) A hunt that opens in a loadout's gear in place of the worn set, or a bar of another weapon type. (4) A Save, a Use and a hunt's end at once. (5) Hunts opened and closed to run up cost | (1) A loadout is configuration: `hr_apply` still proves every item and piece as it goes on (bag, owner, escrow, worn elsewhere, slot, Level), `missing_item`, `piece_gone` and `piece_worn` refuse before anything moves, the loadout being left included (one subtransaction). (2) The trigger writes the session's own hero (`new.user_id, new.slot`), one row. (3) No start door is restated: each switches only to a loadout that is not in use. (4) Every writer of the row holds the hero first (`hr_hunt_lock`, or the settle's own lock), then the session, then the loadout. (5) One read and at most one update at an open and an end, nothing a settle; an equip in town writes one row fewer. Proof: the file's self-check (16 steps), `setup-slots` SS-KEEPS-TOWN, -DOORS (Enter, Hunt Again, the company's Start, a friend's Start, the training after a job), -DEATH-CLOSED and -VIEWED, SS-SWAP-GEAR, `piece-verbs-db` PV-5 (one Rare in two loadouts), `carry-on` CO-DRESS (the company's Start), with mutants. TRUE CONCURRENCY: `loadout-race` on PostgreSQL 17, both orders of every pair and a storm of them, 860 rounds of 8 presses with the file and 860 without: no unit doubled or lost, the Rare one row, no torn loadout. FOUND, NOT THIS FILE'S: `hr_apply` takes its rate row before the hero's lock, a verb that calls it while it holds that lock takes them the other way, so two presses in one instant can end one of them (40P01, whole), with or without this file. STAGED, NOT APPLIED |
+ | S-268 | ONE WAND BACK TO THE PLAYER A BUG TOOK IT FROM (claude/project-thread-tlf1nx, 2026-12-23; the owner's own yes that day, the one exception to "player state is never fabricated"; on its own, any time): `1824-return-lamplighters-wand.sql`, then `1825-tell-lamplighters-wand.sql` | One lamplighters_wand into one account's Storage and one journal row; no gold, price, function, grant or table. The sale it undoes: ledger row 655844, Sell Spare Gear, 2026-12-20. 1825 sends that player one private message from the owner's hero, by the game's own verb, once the wand is there | (1) A second one, by a second apply or two at once: the journal row names the sale and is looked for under the account's Storage lock, as every Storage writer takes it; eight runs at once on PostgreSQL 16 paid one. (2) Someone else's account: the sale's row is matched on its id, instant, intent and contents, and no account is named. (3) A later apply after the journal is pruned: the sale's row goes before the return's, and without it the file does nothing. (4) The next request of this kind: nothing here takes an argument, so another return is another file and another yes. (5) A message in a player's name that the player did not send: the owner chose this one, words and sender, on a card; the file takes no text, no sender and no target, and is sent once by a fixed key | Proof: ten checks on the replayed server (full bag, a second and a third run, taken out and run again, a pruned journal, a row that is not the sale), eight runs at once on PostgreSQL 16, and the sale's row read on the live journal the same day: one match, no wand held, none returned. STAGED, NOT APPLIED |
++| S-270 | SUPPLIES COST NOTHING IN MOSSBACK'S ROOM (claude/project-thread-ha7qcs, 2026-12-23; the coordinator's call, for v0.3.42; follows S-173 to S-176; NUMBER: S-270; no migration, an hr-accrue deploy and the page) | On the one ground row that says `freeSupplies` (`src/data/world-boss.js`) the engine takes no gold, nothing off the hunt bag, and tallies nothing, so `hr_hunt_apply` has nothing to price or journal. He pays no gold or loot; a Level 25 four lost 52,876 gp there in 11 h 37 min | (1) Another ground made free. (2) The flag forged by a client, or left on a hero for its next hunt. (3) Bought there free, spent or sold elsewhere. (4) The best food for nothing makes his points or XP run away. (5) An empty purse hunts where it could not | (1) and (2) `hs.free` is set from the ground row on every span, for every member, and is never stored, read from the database or taken from an intent. (3) A free use is spent on the spot: no item, no sheaf (`carry`) and no gold comes out; own supplies leave as they came. (4) Salted Shark and Emberfruit Cordial against Salted Shrimp and Turnip Juice, Levels 13, 29 and 60: Steady 982 to 1,102 points an hour against 982 to 1,033, Bold 1,044 to 1,196 against 931 to 1,118, XP within 5%. (5) Meant: stamina and the event's end still end it | `tests/hunt-core/consumables.mjs` free-room-takes-nothing (watched, closed, 7 mutants); `tests/world-boss-db.mjs` WB-FREE on the replayed database, both doors, and its mutant (the same 45 minutes charged 2,521 gp, 223 meals and 104 rows); `tests/iron-hud.mjs` IH-29 |
+ 
+ ## 3. Staged, once held, now in this release's plan
+ 
+diff --git a/src/core/action-rules.js b/src/core/action-rules.js
+index 97d1d1872d..72dbc35269 100644
+--- a/src/core/action-rules.js
++++ b/src/core/action-rules.js
+@@ -78,8 +78,11 @@ export function basicOf(hs, id) {
+     Arrow stack, a whetstone — never holds a rune's store back. Every store path
+     asks this: food, drink, a rune, a shot, and the out-of-supply end test. */
+ export function storeAllowed(hs) {
+-  return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');
++  return !!hs && (hs.free === true || hs.supplySource === 'store' || hs.onEmpty === 'switch');
+ }
++/* FREE SUPPLIES (the ground's `freeSupplies`, src/data/world-boss.js; `hs.free`, set by combat-sim.js from the ground, never stored): a use resolves as
++   on any hunt, the hero's own first and then the store, and takes nothing: no gold, nothing off the bag, nothing in the tally, so the
++   settle has nothing to price and no hunt there ends gold_out. */
+ /* THE SHEAF (econ.charge-sheaf; supply-basics.js CHARGE_SHEAF, the server's basics `sheaf`): one buy of a store row gives `sheaf` uses.
+    The unspent ride the session (`hs.carry`, row -> count: hunt_session_tally.carry, read in and proposed back), so a settle cut never
+    moves a buy. A carried use is free and spent first; `bought` counts buys (1097-charge-sheaf.sql proves the carry). */
+@@ -99,7 +102,7 @@ export function usePrices(hs, id, n) {
+   if (!b) return out;
+   let held = carriedOf(hs, id);
+   for (let i = 0; i < Math.max(0, int(n, 0)); i++) {
+-    if (held > 0) { held -= 1; out.push(0); } else { held = sheafLeft(b); out.push(b.price); }
++    if (held > 0) { held -= 1; out.push(0); } else { held = sheafLeft(b); out.push(hs.free === true ? 0 : b.price); }
+   }
+   return out;
+ }
+@@ -121,6 +124,7 @@ export function buyFromShop(hs, id, n) {
+   const b = basicOf(hs, id);
+   const want = Math.max(0, int(n, 0));
+   if (!b || want <= 0) return 0;
++  if (hs.free === true) return want;
+   let got = 0, buys = 0;
+   for (; got < want; got++) {
+     const held = carriedOf(hs, id);
+@@ -177,7 +181,7 @@ export function sellToCover(hs, need) {
+ }
+ /** Can the purse (with the floor kept, and the loot it could sell) pay `price`? */
+ export function canAfford(hs, price) {
+-  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;
++  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;
+ }
+ 
+ /* ── THE ONE SUPPLY RESOLVER (architecture contracts §1.2 / S5; HUNT_SCREEN_SPEC
+@@ -217,7 +221,7 @@ export function resolveLine(hs, want, store, buys = false) {
+     if (!storeAllowed(hs)) return { why: 'store_off' };
+     /* a carried use (THE SHEAF) is free */
+     if (carriedOf(hs, want) > 0) return { id: want, source: 'store', price: 0 };
+-    return canAfford(hs, b.price) ? { id: want, source: 'store', price: b.price } : { why: 'gold_short', id: want };
++    return canAfford(hs, b.price) ? { id: want, source: 'store', price: hs.free === true ? 0 : b.price } : { why: 'gold_short', id: want };
+   }
+   if (leftOf(hs, want) > 0) return { id: want, source: 'own', price: 0 };
+   if (store === null) return { why: 'none' };
+@@ -234,7 +238,7 @@ export function storeLine(hs, want, store) {
+   if (!shot) return { why: 'none' };
+   /* a carried use (THE SHEAF) is free */
+   if (carriedOf(hs, shot.id) > 0) return { id: shot.id, source: 'store', price: 0 };
+-  return canAfford(hs, shot.price) ? { id: shot.id, source: 'store', price: shot.price } : { why: 'gold_short', id: shot.id };
++  return canAfford(hs, shot.price) ? { id: shot.id, source: 'store', price: hs.free === true ? 0 : shot.price } : { why: 'gold_short', id: shot.id };
+ }
+ /** Spend ONE use of a resolved line; true when it was paid for (own or store).
+     An own use leaves the bag here — the one door every carried supply leaves
+@@ -244,6 +248,7 @@ export function takeLine(hs, line, atMs) {
+   if (line.source !== 'own') return buyFromShop(hs, line.id, 1) === 1;
+   const l = bagLine(hs, line.id);
+   if (!l || !(int(l.left, 0) > 0)) return false;
++  if (hs.free === true) return true;
+   l.left = int(l.left, 0) - 1;
+   hs.tally.supplies[line.id] = (hs.tally.supplies[line.id] || 0) + 1;
+   if (l.left === 0 && Array.isArray(hs._events)) hs._events.push({ type: 'slot_dry', atMs, item: line.id });
+diff --git a/src/core/combat-sim.js b/src/core/combat-sim.js
+index 6813e21e2f..47cf5db37b 100644
+--- a/src/core/combat-sim.js
++++ b/src/core/combat-sim.js
+@@ -353,6 +353,8 @@ export function simulateHuntInstance(inst, ctx) {
+      2027-04-24-boss-call-series.sql): no pool is drained or proposed here, so none can end a fight; the same for every member, never stored.
+      THE SERIES IS THE SERVER'S: this span plays one fight, his kill ends it `boss_felled`, and the settle starts the next or ends the series. */
+   if (call) for (const m of members) m.hs.staminaMs = null;
++  /* A GROUND WHOSE SUPPLIES ARE FREE (the world boss's room): read off the ground on every span, so no setting and no row can say it (action-rules.js FREE SUPPLIES). */
++  for (const m of members) m.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;
+   if (room) {
+     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
+     for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }
+diff --git a/src/data/text/boss.js b/src/data/text/boss.js
+index 19d34daf49..a29d5d36a0 100644
+--- a/src/data/text/boss.js
++++ b/src/data/text/boss.js
+@@ -16,7 +16,7 @@ export const WORLD_BOSS_TEXT = Object.freeze({
+   loot: 'Gold and Loot',
+   loot_none: 'None',
+   supplies: 'Supplies',
+-  supplies_full: 'Full price',
++  supplies_free: 'Free',
+   rewards: 'Rewards',
+   expire: 'Rewards Expire In',
+   no_rewards: 'None in test events',
+diff --git a/src/data/text/pl-PL/boss.js b/src/data/text/pl-PL/boss.js
+index cb632c2faf..2ca6d1255f 100644
+--- a/src/data/text/pl-PL/boss.js
++++ b/src/data/text/pl-PL/boss.js
+@@ -13,7 +13,7 @@ export const WORLD_BOSS = {
+   loot: 'Złoto i łupy',
+   loot_none: 'Brak',
+   supplies: 'Zapasy',
+-  supplies_full: 'Pełna cena',
++  supplies_free: 'Za darmo',
+   rewards: 'Nagrody',
+   expire: 'Nagrody przepadną za',
+   no_rewards: 'Brak w wydarzeniach testowych',
+diff --git a/src/data/text/pt-BR/boss.js b/src/data/text/pt-BR/boss.js
+index 8330205752..6e3926f4d5 100644
+--- a/src/data/text/pt-BR/boss.js
++++ b/src/data/text/pt-BR/boss.js
+@@ -13,7 +13,7 @@ export const WORLD_BOSS = {
+   loot: 'Ouro e Espólios',
+   loot_none: 'Nenhum',
+   supplies: 'Suprimentos',
+-  supplies_full: 'Preço cheio',
++  supplies_free: 'Grátis',
+   rewards: 'Recompensas',
+   expire: 'Recompensas Expiram em',
+   no_rewards: 'Nenhuma em eventos de teste',
+diff --git a/src/data/world-boss.js b/src/data/world-boss.js
+index c26efa0204..0034c124d5 100644
+--- a/src/data/world-boss.js
++++ b/src/data/world-boss.js
+@@ -48,6 +48,9 @@ export const WORLD_BOSS_GROUNDS = freeze({
+     pockets: freeze([freeze({ room: freeze([40, 1, 57, 8]), spawns: rows([WORLD_BOSS.monster, 50, 4]),
+       adds: rows(['mossback_poacher', 44, 3], ['mossback_poacher', 56, 6]) })]),
+     route: freeze([0]), respawnMs: 15000, pullDist: 1.5, groupFit: 'both',
++    /* food, drink, ammunition and runes cost nothing in his room and none leaves the bag: he pays no gold, so a party on its own supplies lost about 4,500 gp
++       an hour there (played 2026-12-23) while the Glade paid it 40,000 (src/core/action-rules.js FREE SUPPLIES) */
++    freeSupplies: true,
+   }),
+ });
+ export const WORLD_BOSS_HUNTS = freeze([freeze({
+diff --git a/src/shell/bar-draft.js b/src/shell/bar-draft.js
+index f660d3a302..c35dd938e7 100644
+--- a/src/shell/bar-draft.js
++++ b/src/shell/bar-draft.js
+@@ -19,7 +19,8 @@ import { isRune } from '../data/supplies.js';
+ import { runeTierOf, versionLevel } from '../data/runes.js';
+ import { ITEMS } from '../data/items.js';
+ import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
+-import { settingsOf, wireSlot } from '../session/hunt-sections.js';
++import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
++import { groundOfHunt } from '../data/hunt-grounds.js';
+ import { ABILITIES, abilitySkill } from '../data/abilities.js';
+ import { refusalWords } from './intent-words.js';
+ import { skillName } from './widgets/bits.js';
+@@ -186,6 +187,13 @@ export function storeOf(a, rows) {
+   return b ? row(b) : null;
+ }
+ 
++/** THE SETTINGS AS THE HUNT ON SCREEN SPENDS THEM: in a room whose supplies are free (world-boss.js `freeSupplies`, the engine's `hs.free`) the store
++    serves whatever the hero saved and its rows cost nothing, so no tag, tooltip or warning names gold; anywhere else, settingsOf. Never sent. */
++export function settingsInHunt(cs) {
++  const set = settingsOf(cs), h = set && huntOf(cs), g = h && !h.ended ? groundOfHunt(h.huntId) : null;
++  return g && g.freeSupplies === true ? { ...set, free: true, supplySource: 'store', store: set.store.map((r) => ({ ...r, price: 0 })) } : set;
++}
++
+ /* A store row's name (a label only: every number is the server's row). */
+ export function storeName(id) {
+   return BASIC_INDEX[id] ? BASIC_INDEX[id].n : String(id).replace(/_/g, ' ');
+diff --git a/src/shell/cast-facts.js b/src/shell/cast-facts.js
+index 3af042dfae..244d60985f 100644
+--- a/src/shell/cast-facts.js
++++ b/src/shell/cast-facts.js
+@@ -34,7 +34,7 @@ const STORE_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
+ const qtyOf = (bag, id) => (bag || []).reduce((n, l) => (l && l.id === id ? n + (Number(l.qty) || 0) : n), 0);
+ /* May the store supply now (action-rules.js storeAllowed)? With no settings read (a catalogue list), the default: yes. */
+ const storeOn = (set) => !set || set.supplySource === 'store' || set.onEmpty === 'switch';
+-const priced = (r) => !!r && Number.isInteger(r.price) && r.price > 0;
++const priced = (r) => !!r && Number.isInteger(r.price) && r.price >= 0;   // 0 in a room whose supplies are free (bar-draft.js settingsInHunt)
+ 
+ /**
+  * THE CAST `a` (an ability slot's action, its `store` the store rune it names) MAKES FOR THIS HERO:
+diff --git a/src/shell/low-supply.js b/src/shell/low-supply.js
+index 0a8a89af2b..1ffda748f9 100644
+--- a/src/shell/low-supply.js
++++ b/src/shell/low-supply.js
+@@ -1,7 +1,7 @@
+ /* LOW SUPPLY: which bar supplies a hunting hero has run out of, as the alert centre (src/shell/alerts.js) says them. Pure: reads only the
+    character's sections, writes nothing. Split from alerts.js (client-module-size). */
+ import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
+-import { settingsOf } from '../session/hunt-sections.js';
++import { settingsInHunt } from './bar-draft.js';
+ import { carriedOf } from '../session/item-sections.js';
+ 
+ /* Which kind a consume slot's ONE item is ('food' | 'drink'; null = neither). */
+@@ -12,7 +12,7 @@ export function lowItems(cs, hero) {
+   /* What the hero carries now: a hunt's supplies are in its hunt bag, not the bag (carriedOf). */
+   const bag = carriedOf(cs);
+   if (!bag) return [];
+-  const s = settingsOf(cs);
++  const s = settingsInHunt(cs);
+   /* The store pays per use unless the hero opted into "own stock, end the hunt": running out is no event. */
+   const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';
+   /* A drink restores mana: a hero the server gives no mana pool never needs one. */
+diff --git a/src/shell/slot-waits.js b/src/shell/slot-waits.js
+index ae8159c691..24928b51ea 100644
+--- a/src/shell/slot-waits.js
++++ b/src/shell/slot-waits.js
+@@ -18,9 +18,9 @@
+ // ════════════════════════════════════════════════════════════════════════
+ import { METRICS } from '../data/condition-metrics.js';
+ import { areaTopOf } from '../core/hunt/conditions.js';
+-import { huntOf, settingsOf, partyOf } from '../session/hunt-sections.js';
++import { huntOf, partyOf } from '../session/hunt-sections.js';
+ import { carriedOf, equipmentOf, skillsOf } from '../session/item-sections.js';
+-import { conditionWords } from './bar-draft.js';
++import { conditionWords, settingsInHunt } from './bar-draft.js';
+ import { reasonOf, holdingReason, aloneReason, aloneNote } from './action-facts.js';
+ import { carryRows } from './carry-in.js';
+ import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
+@@ -110,7 +110,7 @@ export function whyFacts(cs) {
+   const v = heroVitalsOf(cs);
+   return {
+     /* the hero's mana is the one its orb shows (heroVitalsOf), so a slot never says "not enough" beside a full orb */
+-    set: settingsOf(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
++    set: settingsInHunt(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
+     party: p ? p.members.length : 1,
+     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
+     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,
+diff --git a/src/shell/widgets/action-bar.js b/src/shell/widgets/action-bar.js
+index ec629847ee..9d70bbbe69 100644
+--- a/src/shell/widgets/action-bar.js
++++ b/src/shell/widgets/action-bar.js
+@@ -40,7 +40,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
+ import { actionIconHtml } from './bits.js';
+ import { hubHtml, patchHub, spendable } from './vitals-hub.js';
+ import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
+-import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
++import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin, settingsInHunt } from '../bar-draft.js';
+ import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
+ import { whyFacts, slotWhy } from '../slot-waits.js';
+ import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
+@@ -213,7 +213,7 @@ function factsNow(cs) {
+ 
+ /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */
+ function tipHtml(i, ctx) {
+-  const set = settingsOf(ctx.character);
++  const set = settingsInHunt(ctx.character);
+   const s = set && set.slots[i];
+   if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
+   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
+diff --git a/src/shell/widgets/iron-bar.js b/src/shell/widgets/iron-bar.js
+index a6a2d8a9e6..e2ac500143 100644
+--- a/src/shell/widgets/iron-bar.js
++++ b/src/shell/widgets/iron-bar.js
+@@ -28,7 +28,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
+ import { RISKS, HOLDER } from '../../data/danger.js';
+ import { USE_LINES } from '../../data/hunt-hud.js';
+ import { heroVitalsOf } from '../../session/character-sections.js';
+-import { huntOf, huntBagOf, staminaOf, settingsOf, analyzerOf } from '../../session/hunt-sections.js';
++import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
+ import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
+ import { riskOn } from '../../session/danger-sections.js';
+ import { switchOn } from '../../session/player-switch.js';
+@@ -37,7 +37,7 @@ import { foldOpen, setFold } from '../hud-folds.js';
+ import { roleName } from '../role-name.js';
+ import { slotWhy } from '../slot-waits.js';
+ import { castOf } from '../cast-facts.js';
+-import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
++import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
+ import { actionName } from '../action-facts.js';
+ import { refusalWords } from '../intent-words.js';
+ import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
+@@ -154,7 +154,7 @@ function patchGroups(el, n, two) {
+  * Patch everything the bar draws. `b`: action-bar.js's own reading of the bar: { slots, conflicts, facts (slot-waits.js), casts, now }.
+  */
+ export function patchIronBar(el, ctx, b) {
+-  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsOf(cs), role = set ? set.role : null;
++  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsInHunt(cs), role = set ? set.role : null;
+   const v = vitalsNow(cs, heroVitalsOf(cs));   // display only (../hud-predict.js)
+   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
+   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');
+diff --git a/src/shell/widgets/iron-supplies.js b/src/shell/widgets/iron-supplies.js
+index c99e44634d..fb7dff8214 100644
+--- a/src/shell/widgets/iron-supplies.js
++++ b/src/shell/widgets/iron-supplies.js
+@@ -131,7 +131,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
+     const n = ((bag || []).find((r) => r.id === worn) || { qty: 0 }).qty;
+     if (n > 0) next = { slot: null, sl: null, on: true, some: true, hone: true, id: worn, n, price: null, sheaf: 1 };
+   }
+-  const low = !!next && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
++  const low = !!next && !set.free && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
+   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
+   return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed };
+ }
+diff --git a/src/shell/widgets/vitals-hub.js b/src/shell/widgets/vitals-hub.js
+index a2deb3c5ea..d952221a6e 100644
+--- a/src/shell/widgets/vitals-hub.js
++++ b/src/shell/widgets/vitals-hub.js
+@@ -27,10 +27,11 @@
+ // ════════════════════════════════════════════════════════════════════════
+ import { CONSUMABLES, ownVersionOf } from '../../data/consumables.js';
+ import { heroVitalsOf } from '../../session/character-sections.js';
+-import { huntOf, huntBagOf, staminaOf, settingsOf, slotStock } from '../../session/hunt-sections.js';
++import { huntOf, huntBagOf, staminaOf, slotStock } from '../../session/hunt-sections.js';
+ import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
+ import { shootsItem } from '../../data/hunt-roles.js';
+ import { shotPlan, mainShot } from '../ammo-plan.js';
++import { settingsInHunt } from '../bar-draft.js';
+ import { sheafOfStore } from '../../data/supply-basics.js';
+ import { text, attr, cls } from '../../render/paint.js';
+ import { whole, gold, hoursMinutes } from '../../render/format.js';
+@@ -150,7 +151,7 @@ export function patchHub(el, ctx) {
+   attr(el.querySelector('.hb-medal'), 'title', level === null ? t('hud.level') : xp === null ? t('hud.level') + ' ' + level
+     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
+   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
+-  const set = settingsOf(cs);
++  const set = settingsInHunt(cs);
+   const food = foodOf(spendable(cs, carriedNow(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
+   const sock = el.querySelector('.hb-socket.is-food');
+   const ico = sock.querySelector('.hb-socket-ico');
+diff --git a/src/shell/windows/world-boss-pane.js b/src/shell/windows/world-boss-pane.js
+index e54e65f281..24a982149d 100644
+--- a/src/shell/windows/world-boss-pane.js
++++ b/src/shell/windows/world-boss-pane.js
+@@ -67,8 +67,8 @@ function factsOf(cs, b, ref) {
+     fell ? { id: 'until', l: t('boss.points_end'), v: timeLeft(b.endsMs - ref) } : null,
+     gone && b.due > 0 && b.nextMs !== null ? { id: 'expire', l: t('boss.expire'), v: timeLeft(b.nextMs - ref) } : null,
+     !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
+-    /* his room pays nothing back for them (played 2026-12-23: a Level 25 four spent 52,876 gp in 11 h 37 min and nothing had said so) */
+-    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,
++    /* played 2026-12-23: a Level 25 four spent 52,876 gp in 11 h 37 min in a room that pays no gold. His room asks nothing for them now (world-boss.js `freeSupplies`) */
++    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_free') } : null,
+     b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, left: timeLeft(b.buffMs - ref) }) } : null,
+   ].filter(Boolean);
+ }
+diff --git a/tests/boot-path.baseline.jsonl b/tests/boot-path.baseline.jsonl
+index 662fdc65e6..f91f3ca6bb 100644
+--- a/tests/boot-path.baseline.jsonl
++++ b/tests/boot-path.baseline.jsonl
+@@ -450,3 +450,4 @@
+ {"id":"3b434a2b","on":"2026-12-23","move":{"town":{"gzipBytes":1875}},"why":"v0.3.40's last join: the bag relief beside the guided first steps on the Hunt Report, the Bleed mark's drop in the World (canvas-backend.js) and a dropped picture held off the page (drag-types.js), all on the town stage"}
+ {"id":"b3c0e2ad","on":"2026-12-23","move":{"town":{"gzipBytes":197}},"why":"the half-screen HUD (town review T158, T159): shell-hud.js markSlim, window-fit.js and hud-room.js read one mark, four rows in hud-widgets.js say where they stand; its sheet stays off the first load"}
+ {"id":"00550d97","on":"2026-12-23","move":{"town":{"gzipBytes":119}},"why":"A Got It on Next Steps is remembered for the account and a hall work comes last: the repeating house tip (tens of bytes, the set stood 1 byte under)"}
++{"id":"1efc918a","on":"2026-12-23","move":{"town":{"gzipBytes":109}},"why":"free supplies in the world boss's room: the bar, the cost line and the low-supply notice read them (settingsInHunt)"}
+diff --git a/tests/edge-bundle.baseline.json b/tests/edge-bundle.baseline.json
+index ff25bc6e76..5e72e611e0 100644
+--- a/tests/edge-bundle.baseline.json
++++ b/tests/edge-bundle.baseline.json
+@@ -1498,6 +1498,11 @@
+         "bytes": 4253214,
+         "on": "2026-12-23",
+         "why": "the Culvert Bat keeps the hero it is on: monsters.js keepsTarget and its one reader in monster-roles.js"
++      },
++      {
++        "bytes": 4254281,
++        "on": "2026-12-23",
++        "why": "free supplies in the world boss's room (hs.free in action-rules.js, one line in combat-sim.js, the ground's freeSupplies)"
+       }
+     ]
+   }
+diff --git a/tests/hunt-core/abilities.mjs b/tests/hunt-core/abilities.mjs
+index a48d75604a..52edebfe88 100644
+--- a/tests/hunt-core/abilities.mjs
++++ b/tests/hunt-core/abilities.mjs
+@@ -1381,7 +1381,7 @@ const mutants = [
+   { name: 'a sized version is read as the row', case: 'version-output-scales-numbers',
+     edits: [['src/data/abilities.js', '  if (Number.isInteger(mana)) return { mana, outPm: versionStep(n), ...(row.versionsFull ? { full: row.versionsFull[n - 1] } : {}) };', '  return { mana: row ? row.mana : 0, outPm: 1000 };']] },
+   { name: 'the store is shut while another ammo line has uses (the starter-kit lock)', case: 'store-rune-beside-the-starter-kit',
+-    edits: [['src/core/action-rules.js', "  return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');",
++    edits: [['src/core/action-rules.js', "  return !!hs && (hs.free === true || hs.supplySource === 'store' || hs.onEmpty === 'switch');",
+       "  return !!hs && (hs.supplySource === 'store' || (hs.onEmpty === 'switch' && !Object.keys(hs.bag || {}).some((id) => kindOf(id) === 'ammo' && leftOf(hs, id) > 0)));"]] },
+   { name: 'a basic shot spends or buys a rune (8 g a shot)', case: 'basic-shot-never-buys-a-rune',
+     edits: [['src/core/hunt/abilities.js', "  return isRune(itemRow(h, id)) ? { why: 'none' } : shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);", "  return shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id);"]] },
+diff --git a/tests/hunt-core/consumables.mjs b/tests/hunt-core/consumables.mjs
+index 5d5814d7be..1af7f6940e 100644
+--- a/tests/hunt-core/consumables.mjs
++++ b/tests/hunt-core/consumables.mjs
+@@ -1,7 +1,7 @@
+ // tests/hunt-core/consumables.mjs — src/core/hunt/consumables.js + src/data/consumables.js
+ // (spec §3.4; parity CO-01..CO-08; the one resolver src/core/action-rules.js resolveLine). Run by run-all.mjs.
+ import { suiteH4, oneHero, steps, supplySession, STORE_FOOD, STORE_DRINK } from './fixtures/h4.js';
+-import { spanFixture, runSpan, member, T0 } from './fixtures/h1.js';
++import { spanFixture, runSpan, member, groundRow, T0 } from './fixtures/h1.js';
+ 
+ const consume = (M) => (inst, sc) => M.consumables.consume(inst, sc);
+ const eats = (sc) => sc.events.filter((e) => e.type === 'eat');
+@@ -380,6 +380,40 @@ const cases = {
+     }
+     return JSON.stringify(a) === JSON.stringify(b) ? null : 'attended ate ' + JSON.stringify(a) + ', away ' + JSON.stringify(b);
+   },
++  /* A ROOM WHOSE SUPPLIES ARE FREE (the ground's `freeSupplies`, Mossback's: src/data/world-boss.js): a hero with two shrimps and one with none, neither with
++     a coin, both set to End the Hunt, eat as they would anywhere; nothing leaves the bag, the purse or the tally and neither is sent home, a minute of
++     watched or of closed play. The same minute on the same ground without it spends the shrimps and ends the other for want of food. */
++  'free-room-takes-nothing': (M) => {
++    const run = (free, away) => {
++      const slots = () => M.conditions.heroSlots([{ action: { type: 'consume', id: STORE_FOOD }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 90 }], join: 'and' }], null);
++      const own = member(M, 'a', { unitId: 1, seat: 0, hp: 30, maxHp: 300, bag: { cooked_shrimp: { loaded: 2 } } }), none = member(M, 'b', { unitId: 2, seat: 1, hp: 30, maxHp: 300, bag: {} });
++      for (const m of [own, none]) { m.hs.basics = supplySession(M).basics; m.hs.purse = 0; m.hs.goldFloor = 1000; m.hs.supplySource = 'mine'; m.hs.onEmpty = 'end'; m.hero.slots = slots(); }
++      const fx = spanFixture(M, 11, { spanMs: 60000, members: [own, none], ground: groundRow(free ? { freeSupplies: true } : {}) });
++      for (const u of fx.inst.world.units) if (u.side === 'hero') u.hp = 30;
++      if (away) fx.ctx.away = true;
++      const out = JSON.parse(runSpan(M, fx, away ? [] : Array.from({ length: 29 }, (_, i) => T0 + (i + 1) * 2000)));
++      const ate = (u) => out.events.filter((e) => e.type === 'eat' && e.u === u);
++      return { a: ate(1).length, b: ate(2).length, gold: out.events.reduce((n, e) => n + (e.type === 'eat' ? e.gold : 0), 0), left: own.hs.bag.cooked_shrimp.left, purse: own.hs.purse + none.hs.purse,
++        tally: out.members.map((m) => [m.tally.supplies, m.tally.bought]), ended: out.members.map((m) => m.ended) };
++    };
++    for (const away of [false, true]) {
++      const r = run(true, away), at = away ? 'closed: ' : 'watched: ';
++      if (r.a < 3 || r.b < 3) return at + 'they ate ' + r.a + ' and ' + r.b + ' times';
++      if (r.gold !== 0 || r.purse !== 0 || r.left !== 2 || JSON.stringify(r.tally) !== '[[{},{}],[{},{}]]') return at + 'the room took something: ' + JSON.stringify(r);
++      if (r.ended.some(Boolean)) return at + 'a hero was sent home: ' + JSON.stringify(r.ended);
++      const c = run(false, away);
++      if (c.a !== 2 || c.left !== 0 || c.b !== 0 || !c.ended.some(Boolean)) return at + 'any other room gave its supplies away: ' + JSON.stringify(c);
++    }
++    /* a shot and a cast's volley cost what a meal does, and a store buy there opens no sheaf to carry out */
++    const hs = supplySession(M, { purse: 0, supplySource: 'mine', onEmpty: 'end' });
++    const shot = M.SB.BASIC_SUPPLIES.find((b) => b.kind === 'ammo' && !/_rune$/.test(b.id));
++    hs.basics = { [shot.id]: { kind: 'ammo', price: 2, heals: 0, mana: 0, partner: shot.partner } };
++    if (M.AR.resolveLine(hs, shot.partner, undefined).id) return 'an empty purse shot a store arrow';
++    hs.free = true;
++    const l = M.AR.resolveLine(hs, shot.partner, undefined);
++    if (l.id !== shot.id || l.price !== 0 || !M.AR.takeLine(hs, l, 0) || M.AR.usePrices(hs, shot.id, 3).join() !== '0,0,0' || hs.purse !== 0 || JSON.stringify([hs.carry, hs.tally.bought]) !== '[{},{}]') return 'a free shot: ' + JSON.stringify([l, hs.carry, hs.tally.bought]);
++    return null;
++  },
+   /* Persisted: an over-time half survives a settle cut (encode/decode between sub-steps). */
+   'over-time-survives-a-cut': (M) => {
+     const run = (cut) => {
+@@ -445,6 +479,20 @@ const mutants = [
+       "    if (!storeAllowed(hs)) return { why: 'store_off' };\n    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };"]] },
+   { name: 'span: a store slot buys while the hero carries its own version', case: 'span-own-first-attended-and-away',
+     edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n", '']] },
++  { name: 'the free room charges like any other', case: 'free-room-takes-nothing',
++    edits: [['src/core/combat-sim.js', 'm.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;', 'm.hs.free = false;']] },
++  { name: 'every room is free', case: 'free-room-takes-nothing',
++    edits: [['src/core/combat-sim.js', 'm.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;', 'm.hs.free = true;']] },
++  { name: 'the free room takes the hero\'s own food', case: 'free-room-takes-nothing',
++    edits: [['src/core/action-rules.js', "  if (hs.free === true) return true;\n  l.left", '  l.left']] },
++  { name: 'the free room buys from the purse', case: 'free-room-takes-nothing',
++    edits: [['src/core/action-rules.js', '  if (hs.free === true) return want;\n', '']] },
++  { name: 'the free room keeps the hero\'s own-stock-only setting', case: 'free-room-takes-nothing',
++    edits: [['src/core/action-rules.js', "(hs.free === true || hs.supplySource === 'store'", "(hs.supplySource === 'store'"]] },
++  { name: 'the free room still names a price', case: 'free-room-takes-nothing',
++    edits: [['src/core/action-rules.js', 'price: hs.free === true ? 0 : b.price } :', 'price: b.price } :']] },
++  { name: 'the free room asks what the purse can pay', case: 'free-room-takes-nothing',
++    edits: [['src/core/action-rules.js', '  return hs.free === true || Math.max(0, int(hs.purse, 0))', '  return Math.max(0, int(hs.purse, 0))']] },
+   { name: 'the last slot is tried first', case: 'slot-one-first',
+     edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot(inst, u, h, row.slot, atMs);', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot(inst, u, h, row.slot, atMs);']] },
+   { name: 'a store use is free', case: 'configured-store-slot',
+diff --git a/tests/hunt-sessions-settle.mjs b/tests/hunt-sessions-settle.mjs
+index 74255ee485..45a72a6466 100644
+--- a/tests/hunt-sessions-settle.mjs
++++ b/tests/hunt-sessions-settle.mjs
+@@ -7141,18 +7141,18 @@ const MUTANTS = [
+   { arm: 'STAMINA', name: '[C2 reads no pool] the settle reads no pool', file: join(FN, 'hunt-settle.js'),
+     from: '    staminaMs: num(h.stamina_ms),', to: '    staminaMs: null,' },
+   { arm: 'SUPPLY-RULE', name: '[C2 shop never buys] the store never sells', file: 'src/core/action-rules.js',
+-    from: "    return canAfford(hs, b.price) ? { id: want, source: 'store', price: b.price } : { why: 'gold_short', id: want };", to: "    return { why: 'none' };" },
++    from: "    return canAfford(hs, b.price) ? { id: want, source: 'store', price: hs.free === true ? 0 : b.price } : { why: 'gold_short', id: want };", to: "    return { why: 'none' };" },
+   { arm: 'SUPPLY-RULE', name: '[C2 shop heal by partner] a store food restores its crafted partner\'s amount', file: 'src/core/action-rules.js',
+     from: "    return b ? Math.max(0, int(b.kind === 'mana' ? b.mana : b.heals, 0)) : 0;", to: "    return b ? (CONSUMABLES[b.partner] ? CONSUMABLES[b.partner].amount : 0) : 0;" },
+   { arm: 'SUPPLY-RULE', name: '[C2 DEEPWATERS-S2] an own food restores one less than its item', file: 'src/core/action-rules.js',
+     from: "  return c && c.source === 'own' ? c.amount : 0;", to: "  return c && c.source === 'own' ? c.amount - 1 : 0;" },
+   { arm: 'SUPPLY-RULE', name: 'the store is open under the hero\'s end', file: 'src/core/action-rules.js',
+-    from: "  return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');", to: '  return !!hs;' },
++    from: "  return !!hs && (hs.free === true || hs.supplySource === 'store' || hs.onEmpty === 'switch');", to: '  return !!hs;' },
+   { arm: 'SUPPLY-RULE', name: 'the default goes back to end (a hunt stops for lack of stock)', file: 'src/data/hunt-sessions.js',
+     from: "export const ON_EMPTY = Object.freeze({ modes: Object.freeze(['switch', 'end']), default: 'switch' });",
+     to: "export const ON_EMPTY = Object.freeze({ modes: Object.freeze(['switch', 'end']), default: 'end' });" },
+   { arm: 'SUPPLY-RULE', name: '[C2 dry purse] a purse short of the price buys anyway', file: 'src/core/action-rules.js',
+-    from: '  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
++    from: '  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
+   { arm: 'SUPPLY-RULE', name: '[C2 floor] the floor is ignored', file: 'src/core/action-rules.js',
+     from: 'export function floorOf(hs) { return Math.max(0, int(hs && hs.goldFloor, GOLD_FLOOR.default)); }', to: 'export function floorOf() { return 0; }' },
+   { arm: 'SUPPLY-RULE', name: '[C2 cover dearest first] sell-to-cover sells the dearest loot first', file: 'src/core/action-rules.js',
+diff --git a/tests/iron-hud.mjs b/tests/iron-hud.mjs
+index 51fcf03b32..4972bee759 100644
+--- a/tests/iron-hud.mjs
++++ b/tests/iron-hud.mjs
+@@ -44,6 +44,8 @@
+ //   IH-29 a creature's Bleed is the stacks the server's events say, for that creature: up to five, gone as it ends or falls, none carried into the next hunt (owner 2026-12-23)
+ //   IH-30 the frame over a fight reads the Level the creature's page reads, on every open ground and in every Call Out, and so does the Bestiary's
+ //         list (new-player review 2026-12-23: the Rat King read Level 25 in a fight and Level 10 on Hunts)
++//   IH-31 in a room whose supplies are free (Mossback's, coordinator 2026-12-23) a socket, a cost line and the low-supply notice ask nothing: the shop's food
++//         is 0 gp with the store on whatever the hero saved, its own ten are not low; on any other ground, and once the hunt is over, the shop's price stands
+ //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
+ // Exit: 0 green · 1 a check failed · 2 harness error.
+ // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
+@@ -93,6 +95,10 @@ import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-gr
+ import { rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
+ import { unmetOf } from '../src/shell/widgets/iron-waits.js';
+ import { supplyPlan, offersOf, splitOf, lastSlotOf } from '../src/shell/widgets/iron-supplies.js';
++import { settingsOf } from '../src/session/hunt-sections.js';
++import { settingsInHunt } from '../src/shell/bar-draft.js';
++import { costLine } from '../src/shell/cast-facts.js';
++import { lowItems } from '../src/shell/low-supply.js';
+ import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
+ import { fitsSlot, carriedFor } from '../src/shell/widgets/iron-equip.js';
+ import { HUNT_ROLES } from '../src/data/hunt-roles.js';
+@@ -156,7 +162,7 @@ function underIron(run) {
+   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
+ }
+ 
+-const REAL = { bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
++const REAL = { settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+ 
+ export function check(M) {
+   const reds = [];
+@@ -361,6 +367,15 @@ export function check(M) {
+   for (const c of Object.values(BOSS_CALLS)) if (frame30(c.monster) !== shownLevelOf(MONSTERS[c.of])) wrong30.push('called, ' + c.Boss + ' ' + frame30(c.monster) + ', its page says ' + shownLevelOf(MONSTERS[c.of]));
+   for (const m of M.bestiaryIndex().flatMap((g) => g.monsters)) if (m.level !== shownLevelOf(MONSTERS[m.id])) wrong30.push('in the Bestiary, ' + m.name + ' ' + m.level);
+   ok('IH-30', met30.length > 60 && frame30('rat_king') === 10 && frame30('drain_rat_called') === frame30('drain_rat') && !wrong30.length, 'the frame reads ' + (wrong30.slice(0, 4).join('; ') || met30.length + ' creatures, the Rat King ' + frame30('rat_king')));
++  /* IH-31 */
++  const saved = { preset: 0, presets: [], role: 'tank', supply_source: 'mine', on_empty: 'end', store: [{ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 72, price: 3 }],
++    slots: [use('salted_shrimp', 60), use('cooked_shrimp', 60)] };
++  const in31 = (hunt_id, ended = false) => ({ read: (k) => (k === 'hunt_settings' ? saved : k === 'hunt' ? { ...HUNT21, hunt_id, ended } : k === 'inventory' ? {} : null) });
++  const says31 = (cs, n) => { const set = M.settingsInHunt(cs), p = M.supplyPlan('food', [0], set, { count: () => 0 }), own = M.supplyPlan('food', [1], set, { count: () => n });
++    return [p.next && p.next.price, own.low, M.costLine({ type: 'consume', id: 'salted_shrimp' }, { bag: [], store: set.store, set }), M.lowItems(cs, { manaMax: 50 }).length].join(); };
++  const free31 = says31(in31('mill_pond'), 5), paid31 = says31(in31('mill_cellar'), 5), over31 = says31(in31('mill_pond', true), 5);
++  ok('IH-31', free31 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free31);
++  ok('IH-31', paid31.startsWith(',true,Cost: 1 Salted Shrimp') && !paid31.includes('(0 g)') && paid31.endsWith(',2') && over31 === paid31, 'elsewhere it reads ' + paid31 + ', after his hunt ' + over31);
+   /* IH-22 */
+   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
+   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
+@@ -448,6 +463,9 @@ const MUTANTS = [
+   ['IH-30', 'the Bestiary\'s list reads the Level the fight uses', { bestiaryIndex: () => bestiaryIndex().map((g) => ({ ...g, monsters: g.monsters.map((m) => ({ ...m, level: monsterLevelOf(MONSTERS[m.id]) })) })) }],
+   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
+   ['IH-29', 'every creature shows the worst Bleed on the field', { bleedOn: (cs) => Math.max(bleedOn(cs, 190), bleedOn(cs, 101)) }],
++  ['IH-31', 'his room names the shop\'s price', { settingsInHunt: settingsOf }],
++  ['IH-31', 'every room is free', { settingsInHunt: (cs) => settingsInHunt({ read: (k) => (k === 'hunt' ? { ...cs.read(k), hunt_id: 'mill_pond', ended: false } : cs.read(k)) }) }],
++  ['IH-31', 'ten left of a food nothing takes is low', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, free: false }, o) }],
+   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
+   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
+   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
+@@ -471,5 +489,5 @@ if (process.argv.includes('--selftest')) {
+   process.exit(bad ? 1 : 0);
+ }
+ for (const r of reds) console.log('✗ ' + r);
+-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-30 hold');
++if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-31 hold');
+ process.exit(reds.length ? 1 : 0);
+diff --git a/tests/live-events-window.mjs b/tests/live-events-window.mjs
+index 5ec1387d19..dfbfffe3f3 100644
+--- a/tests/live-events-window.mjs
++++ b/tests/live-events-window.mjs
+@@ -306,7 +306,7 @@ async function checks(overrides) {
+       await wait(page, () => document.querySelector('.hw-boss-rows > div'));
+       await page.waitForTimeout(300);
+       const r = await pond(page);
+-      const facts = { 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None', Supplies: 'Full price' };
++      const facts = { 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None', Supplies: 'Free' };
+       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts)) fails.push('LW-POND his facts read ' + JSON.stringify(r && r.facts));
+       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
+       if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned each time Mossback falls. A stronger Mossback pays more.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
+@@ -343,7 +343,7 @@ async function checks(overrides) {
+       /* driven off with days left: he still falls and pays, so nothing here reads as over, and until when is said; a hero under his Level is told */
+       const { ctx, page } = await open([BOSS()], QUOTE({}), 12, POND({ pool: { size: 12000, left: 0, fell: true } }), { width: 1366, height: 768 });
+       await hunts(page);
+-      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478', 'Scoring Ends In': '2d 12h', 'Gold and Loot': 'None', Supplies: 'Full price' };
++      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478', 'Scoring Ends In': '2d 12h', 'Gold and Loot': 'None', Supplies: 'Free' };
+       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts) || r.bar || r.enter !== 'Enter') fails.push('LW-POND after he is driven off his panel reads ' + JSON.stringify(r));
+       if (!r || !/ is below Level 13$/.test(String(r.why)) || r.after !== null) fails.push('LW-POND a Level 12 hero at his door reads ' + JSON.stringify(r && [r.why, r.after]));
+       await ctx.close();
+@@ -481,7 +481,7 @@ const MUTANTS = [
+   { name: 'the choice for after the hunt is off his panel', file: 'src/shell/windows/world-boss-pane.js', from: 'c = on ? afterChoices(cs) : null;', to: 'c = null;', want: /LW-AFTER the choice beside Enter/ },
+   { name: 'the event over, his health still stands there', file: 'src/shell/windows/world-boss-pane.js', from: 'left !== null && !away && !gone ?', to: 'left !== null && !away ?', want: /LW-POND away with 1/ },
+   { name: 'driven off, nothing says the points stay open', file: 'src/shell/windows/world-boss-pane.js', from: "    fell ? { id: 'until',", to: "    false ? { id: 'until',", want: /LW-POND after he is driven off/ },
+-  { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,\n", to: '', want: /LW-POND his facts/ },
++  { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_free') } : null,\n", to: '', want: /LW-POND his facts/ },
+   { name: 'his facts stand one under another again', file: 'src/styles/windows.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
+   { name: 'on a phone his panel leaves the grounds no room', file: 'src/styles/windows.css', from: '.hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) { display: block; overflow-y: auto; }', to: '', want: /LW-POND on a phone/ },
+   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
+diff --git a/tests/settle-properties.mjs b/tests/settle-properties.mjs
+index dcbb879274..07baddba1c 100644
+--- a/tests/settle-properties.mjs
++++ b/tests/settle-properties.mjs
+@@ -749,7 +749,7 @@ const ENGINE_MUTANTS = [
+   { name: 'a certain end (a death, gold out, a rule) is stamped at the window end, not the hero\'s next swing', file: 'src/core/combat-sim.js',
+     from: '    const when = (m) => (at === null ? m.hs.nextSwingAtMs : at);', to: '    const when = (m) => (at === null ? toMs : at);' },
+   { name: 'the store sells past the purse (and the floor)', file: 'src/core/action-rules.js',
+-    from: '  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
++    from: '  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
+   /* KNOWN-F1 planted back: a survivor's unset settings read the party the read handed in (an ended partner counts until the
+      next settle drops it), not the party standing in the world at the boundary */
+   { name: 'KNOWN-F1: the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',
+diff --git a/tests/world-boss-db.mjs b/tests/world-boss-db.mjs
+index c6fa6cc802..dc6edb1bcc 100644
+--- a/tests/world-boss-db.mjs
++++ b/tests/world-boss-db.mjs
+@@ -19,6 +19,7 @@
+ //             and nobody else sees him
+ //   WB-POOL   two accounts, each its own four on the real engine: one hunts with the browser closed (the tick), one watches (the edge's settle). Each earns its
+ //             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
++//   WB-FREE   neither hunt costs its party a coin or a meal: the purse, the hunt bags and the journal's supply rows stand where they were (`freeSupplies`, src/data/world-boss.js)
+ //   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
+ //   WB-LATE   points after the fall still count to the account's marks and move no second fall
+ //   WB-REPORT each hunt keeps what it earned (1796-world-boss-hunt-points.sql, played 2026-12-23: the Hunt Report named no points and an event that ended read
+@@ -42,6 +43,7 @@ import { normalisePerkState, permanentBonus } from '../src/core/perks.js';
+ import { huntOf } from '../src/session/hunt-sections.js';
+ import { endedSessionOf } from '../src/hunt-view/summary-model.js';
+ import { afterDoneWords } from '../src/shell/hunt-after.js';
++import { huntGroundOf } from '../src/core/hunt-ground.js';
+ import { jobRecipes } from '../src/core/trades.js';
+ 
+ const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
+@@ -50,6 +52,7 @@ const ROOM = WORLD_BOSS.hunt;
+ const FROM = 'mosslight_glade';
+ const SPAN = 90000;                                    // one closed settle's window
+ const [A, B, C] = ['0a', '0b', '0c'].map((n) => '00000000-0000-4000-8000-0000001562' + n);
++let GROUNDS;                                           // a planted fault's room: hunt-settle.js's own seam, undefined on the real one
+ const NAMES = { [A]: 'Aldor', [B]: 'Brena', [C]: 'Corin' };
+ /* a four in Level 40 steel: tank, melee, ranger, healer */
+ const PLATE = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword' });
+@@ -132,10 +135,10 @@ async function hunt(db, M, uid, door, fromMs, minutes, after = null) {
+     if (door === 'closed') {
+       await db.query('delete from public.hunt_tick_lease');
+       const hunts = (await q(db, 'select id, slot from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [uid])).map((s) => ({ user_id: uid, slot: s.slot, session_id: s.id }));
+-      const r = (await M.TK.runTick({ exec, atMs: at, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
++      const r = (await M.TK.runTick({ exec, atMs: at, grounds: GROUNDS, body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: SPAN, hunts } })).body;
+       if (!r.hunts || r.hunts.settled < 1) throw new Error('harness: the tick settled nothing: ' + JSON.stringify(r.hunts || r).slice(0, 300));
+     } else {
+-      const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
++      const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0, grounds: GROUNDS });
+       if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
+     }
+     if (after) await after();
+@@ -252,9 +255,16 @@ async function poolArm(boot) {
+   if (await num(db, 'select count(*) from public.hr_world_boss_windows') !== 1) bad.push('WB-POOL two accounts opened more than one pool');
+   const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
+   await backdate(db, A, from); await backdate(db, B, from);
++  /* WB-FREE: what a party holds before and after its hunt in his room, and every supply the database priced or took from it */
++  const holds = async (u) => ({ gold: await num(db, 'select gold from public.account_wallet where user_id = $1', [u]),
++    bag: await num(db, 'select coalesce(sum(b.qty_left), 0) from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id join public.hr_hunt_supplies p on p.item_id = b.item_id where h.user_id = $1', [u]),
++    billed: await num(db, "select count(*) from public.player_ledger where user_id = $1 and intent in ('supply_own', 'supply_buy')", [u]) });
++  const took = async (u, was, how) => { const now = await holds(u); if (!(was.bag > 0) || !same(now, was)) bad.push('WB-FREE ' + how + ' his room moved ' + JSON.stringify(was) + ' to ' + JSON.stringify(now)); };
++  const heldA = await holds(A), heldB = await holds(B);
+   const milli = async (u) => num(db, 'select coalesce((select milli from public.hr_world_boss_shares where user_id = $1), 0)', [u]);
+   const kept = [];
+   await hunt(db, M, A, 'closed', from, 45, async () => { kept.push(await milli(A)); });
++  await took(A, heldA, 'with the browser closed');
+   await one(db, 'select public.hr_world_boss_tick()');
+   const pool = async () => (await q(db, 'select size, dealt, fell_at from public.hr_world_boss_windows'))[0];
+   const a1 = await milli(A);
+@@ -267,6 +277,7 @@ async function poolArm(boot) {
+   await one(db, 'select public.hr_world_boss_tick()');
+   if ((await pool()).fell_at) bad.push('WB-POOL he fell with health left');
+   await hunt(db, M, B, 'viewed', from, 45);
++  await took(B, heldB, 'watched');
+   const b1 = await milli(B);
+   if (!(b1 > 0)) return [...bad, 'WB-POOL 45 minutes watched earned no points'];
+   if (await milli(A) !== a1) bad.push('WB-POOL the second account\'s falls moved the first\'s points');
+@@ -485,7 +496,10 @@ async function afterArm(boot) {
+ const ARMS = { door: doorArm, pool: poolArm, report: reportArm, after: afterArm };
+ 
+ const F = (n, a) => 'public.' + n + '(' + a + ')';
++/* his room as the engine reads it, but charging for supplies as any other does */
++const PRICED = () => { const g = huntGroundOf(ROOM); return { [ROOM]: { ...g, ground: { ...g.ground, freeSupplies: false } } }; };
+ const MUTANTS = [
++  { name: 'his room charges for supplies', arm: 'pool', grounds: PRICED, want: /WB-FREE/ },
+   { name: 'the switch is not asked', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: 'or not public.hr_feature_on(r.switch_id, p_user) then', repl: 'then', want: /WB-OFF/ },
+   { name: 'a named account gets the real event', arm: 'door', fn: F('hr_world_boss_window', 'uuid,timestamptz'), find: "and f.scope = 'everyone')", repl: "and f.scope <> 'off')", want: /WB-TEST/ },
+   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.world_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /WB-DOOR/ },
+@@ -526,12 +540,14 @@ async function main() {
+     for (const m of list) {
+       const boot = async () => {
+         const b = await bootReplay();
++        if (m.grounds) return b;
+         const def = String(await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
+         if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
+         await b.db.exec(def.replace(m.find, () => m.repl));
+         return b;
+       };
+       let got = [];
++      GROUNDS = m.grounds ? m.grounds() : undefined;
+       try { got = await ARMS[m.arm](boot); } catch (e) { if (/HARNESS/.test(String(e.message))) throw e; got = ['WB-THREW ' + String(e && e.message).slice(0, 200)]; }
+       await closeReplays();
+       const hit = got.some((p) => m.want.test(p));
+-- 
+2.43.0
+

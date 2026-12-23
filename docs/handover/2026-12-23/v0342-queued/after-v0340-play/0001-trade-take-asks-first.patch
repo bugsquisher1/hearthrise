@@ -1,0 +1,223 @@
+From e44920048bb8912329c744ca8f4827650c9f336b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:10:42 +0000
+Subject: [PATCH 1/2] feat(market): Take on a trade offer shows the total and
+ asks first, as Buy does
+
+One press paid the whole offer and the row said only the price each. The press now reads "Buy 120 for 4,200 gp", asks, and pays on the second press; Cancel ends it, and so does closing the window. Today's UI and ?ui=iron.
+Tests: player-offers PO-ASK (+3 planted defects), confirm-press, market-window, iron-market: exit 0.
+For the release after v0.3.40. Played with a returning four in both UIs.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Te4pTtwhmS2B4RjcWpt4rs
+---
+ src/shell/windows/market/iron-offers.js |  6 ++-
+ src/shell/windows/market/offers.js      | 36 ++++++++++++++---
+ tests/confirm-press.mjs                 |  2 +
+ tests/player-offers.mjs                 | 52 +++++++++++++++++++++++++
+ 4 files changed, 90 insertions(+), 6 deletions(-)
+
+diff --git a/src/shell/windows/market/iron-offers.js b/src/shell/windows/market/iron-offers.js
+index c1003eecd1..a90951faa6 100644
+--- a/src/shell/windows/market/iron-offers.js
++++ b/src/shell/windows/market/iron-offers.js
+@@ -15,6 +15,7 @@ import { OFFER_NAME_MAX } from '../../../session/offer-intents.js';
+ import { feeOf, netLotOf } from '../../market-model.js';
+ import { offersView, readNamed, readItem, cancelAsked } from './state.js';
+ import { listTerms } from './iron-sell.js';
++import { takeAsked } from './offers.js';
+ import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, closedRow, lostRows, purseRows } from './iron-parts.js';
+ 
+ const heads = (first) => [[first], [t('market.how_many'), 'r'], [t('market.price_each'), 'r'], [t('market.mi_expires'), 'r'], [t('market.mi_total'), 'r is-acct']];
+@@ -62,9 +63,12 @@ export function patchOfferSheet(v) {
+   patchHead(sheet, itemName(o.item), t(inn ? 'market.mi_offer_from' : 'market.mi_offer_to', { name: o.who }));
+   patchMarket(sheet, v, o.item, page, null);
+   const facts = [[t('market.how_many'), whole(o.qty)], [t('market.price_each'), gp(o.each), 'gold'], [t('market.mi_expires'), leftShort(o.expiresAt, now)]], data = { listing: o.id };
++  /* Accept asks first (offers.js of-take): the line under the sheet names the total, the press answers it, and Cancel stands where Decline was */
++  const asked = inn && takeAsked(sc, o);
+   const held = ['take', 'decline', 'cancel'].some((k) => sc.offers.keys.has(k + ':' + o.id)) && !sc.pending;
+   if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, needRow(cs, o.item), ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
+-    back: { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending }, go: { act: 'of-take', data, label: t('market.mi_accept'), off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
++    back: asked ? { act: 'of-keep', data, label: t('controls.cancel') } : { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending },
++    go: { act: 'of-take', data, label: t(asked ? 'market.mi_confirm' : 'market.mi_accept'), sel: asked, off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
+   else {
+     const asked = cancelAsked(sc, o.id), r = sc.rules, net = r ? netLotOf(r, o.qty, o.each) - feeOf(r, o.qty, o.each) : 0;
+     patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, [t('market.ir_fee'), t('market.mi_no_refund')]], label: t('market.mi_net'), amount: gp(Math.max(0, net)),
+diff --git a/src/shell/windows/market/offers.js b/src/shell/windows/market/offers.js
+index fafc3cd6af..d5425a8217 100644
+--- a/src/shell/windows/market/offers.js
++++ b/src/shell/windows/market/offers.js
+@@ -3,7 +3,8 @@
+ //
+ // An offer is a listing from Storage that only the named player sees and can take (1092-market-reserved.sql; 13-market.md 2.10
+ // "list for a friend": one book, no second trade window). The tab holds three things, each the server's word:
+-//   Offers for you   each with Take (the market's own buy, into Storage, at the offer's price) and Decline (back to its maker)
++//   Offers for you   each with Take (the market's own buy, into Storage, at the offer's price; it names the total and asks first, as Buy does)
++//                    and Decline (back to its maker)
+ //   Your offers      each with Cancel (the market's own cancel, back to Storage)
+ //   Make an offer    a Storage stack, how many, the price each and a player's name, with the fee and the cut before the press
+ // Names are the server's (hr_offer_view). The typed name only asks the server who it is. Every press is off until the server has
+@@ -18,10 +19,12 @@ import { bankOf, goldOf } from '../../../session/item-sections.js';
+ import { sendOffer, declineOffer, OFFER_NAME_MAX } from '../../../session/offer-intents.js';
+ import { marketBuy, marketCancel } from '../../../session/market-intents.js';
+ import { marketKey, answerLost } from '../../../session/market-gesture.js';
+-import { feeOf, leftWords } from '../../market-model.js';
++import { feeOf, leftWords, goldWords } from '../../market-model.js';
+ import { refusalText } from '../../intent-words.js';
++import { asksFirst, askStands, dropAsk } from '../../armed-ask.js';
+ import { readNamed, rereadAll, cancelKey, cancelAsks, cancelWord, holdGesture, dropGesture, offersView } from './state.js';
+ import { t } from '../../../render/player-text.js';
++import { uiIron } from '../../../render/ui-skin.js';
+ import { mw } from './iron-words.js';
+ 
+ const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
+@@ -52,6 +55,18 @@ function said(r, cs) {
+   return refusalText(r, cs);
+ }
+ 
++/* TAKE ASKS FIRST (played 2026-12-23: one press paid the whole offer, and the row said only the price each; Buy asks). The question names this
++   offer at this count and price, so one that moved is asked anew; a lost answer's retry was confirmed already. Under ?ui=iron the sheet beside it
++   says what is left, live, while the hunt pays in: the question does not say it a second time, as it stood when asked. */
++const takeKey = (o) => 'take:' + o.id + ':' + o.qty + ':' + o.each;
++/** Is this offer's Take asked, its words still on the line? */
++export const takeAsked = (sc, o) => askStands(sc, takeKey(o));
++function takeAsks(sc, cs, o, sheet) {
++  if (sc.offers.keys.has('take:' + o.id)) return false;
++  const purse = sheet ? null : goldOf(cs), total = o.qty * o.each, words = { count: whole(o.qty), name: itemNameFor(o.item, o.qty), price: goldWords(total) };
++  return asksFirst(sc, { key: takeKey(o), words: purse === null ? t('shop.market_buy_ask', words) : t('shop.market_buy_ask_left', { ...words, left: goldWords(Math.max(0, purse - total)) }) });
++}
++
+ /* Why Offer is off, from the form and the server's summary of the stack (its floor, ceiling and listable rule); '' when it may go. */
+ function formWhy(f, have, s) {
+   if (!f.item || !have) return t('shop.offer_pick');
+@@ -76,7 +91,8 @@ function patchRows(v, list, sel, mine) {
+       + esc(itemName(o.item)) + '</b><small></small></span>'
+       + (mine ? '<button type="button" class="hh-tool" data-hs-act="of-cancel" data-listing="' + esc(o.id) + '">' + esc(t('controls.cancel')) + '</button>'
+         : '<button type="button" class="hh-tool is-primary" data-hs-act="of-take" data-listing="' + esc(o.id) + '">' + esc(t('controls.take')) + '</button>'
+-          + '<button type="button" class="hh-tool" data-hs-act="of-decline" data-listing="' + esc(o.id) + '">' + esc(t('controls.decline')) + '</button>')
++          + '<button type="button" class="hh-tool" data-hs-act="of-decline" data-listing="' + esc(o.id) + '">' + esc(t('controls.decline')) + '</button>'
++          + '<button type="button" class="hh-tool" data-hs-act="of-keep" hidden>' + esc(t('controls.cancel')) + '</button>')
+       + '</li>'),
+     patch: (li, o) => {
+       const words = { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) };
+@@ -93,7 +109,11 @@ function patchRows(v, list, sel, mine) {
+       text(li.querySelector('small'), withNeed(cs, o.item, short ? t('shop.offer_in_row_short', { ...words, need: whole(o.qty * o.each) }) : t('shop.offer_in_row', words)));
+       prop(take, 'disabled', v.off || !!short);
+       attr(take, 'data-off-why', v.offWhy || short || null);
+-      prop(li.querySelector('[data-hs-act="of-decline"]'), 'disabled', sc.pending);
++      const asked = takeAsked(sc, o), decline = li.querySelector('[data-hs-act="of-decline"]');
++      text(take, asked ? t('shop.market_buy_confirm', { count: whole(o.qty), price: goldWords(o.qty * o.each) }) : t('market.buy_for', { qty: whole(o.qty), total: goldWords(o.qty * o.each) }));
++      prop(decline, 'disabled', sc.pending);
++      prop(decline, 'hidden', asked);
++      prop(li.querySelector('[data-hs-act="of-keep"]'), 'hidden', !asked);
+     },
+   });
+ }
+@@ -225,7 +245,13 @@ export function actOffers(o, action, ev, el) {
+   if (ev.type !== 'click') return false;
+   if (action === 'of-send') { if (!sc.pending && !el.disabled && f.item) runSend(o); return true; }
+   const id = el.getAttribute('data-listing');
+-  if (action === 'of-take') { if (!sc.pending && !el.disabled && id) runRow(o, 'take', id); return true; }
++  if (action === 'of-take') {
++    if (sc.pending || el.disabled || !id) return true;
++    const view = offersView(o.ctx.account), row = view ? view.forYou.find((x) => x.id === id) : null;
++    if (row && takeAsks(sc, o.cs, row, uiIron(o.ctx.doc))) repaint(); else runRow(o, 'take', id);
++    return true;
++  }
++  if (action === 'of-keep') { dropAsk(sc); repaint(); return true; }
+   if (action === 'of-decline') { if (!sc.pending && !el.disabled && id) runRow(o, 'decline', id); return true; }
+   if (action === 'of-cancel') {
+     if (sc.pending || el.disabled || !id) return true;
+diff --git a/tests/confirm-press.mjs b/tests/confirm-press.mjs
+index ef8b1ae22a..e2612f6c99 100644
+--- a/tests/confirm-press.mjs
++++ b/tests/confirm-press.mjs
+@@ -74,6 +74,8 @@ const HELD_BY = Object.freeze({
+   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
+   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
+   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
++  /* Trade's Take asks before it pays, on the same scratch */
++  'src/shell/windows/market/offers.js': 'src/shell/windows/market/state.js',
+   /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */
+   'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
+   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
+diff --git a/tests/player-offers.mjs b/tests/player-offers.mjs
+index 30f7ad7986..1de4d98780 100644
+--- a/tests/player-offers.mjs
++++ b/tests/player-offers.mjs
+@@ -35,6 +35,9 @@
+ //              reservation changed or cleared under the table
+ //   PO-PANEL   the Trade tab's presses (src/shell/windows/market/offers.js actOffers) on the real session layer: Offer sends what
+ //              the form holds; an answer lost on the way back keeps its key, so the second press is replayed (one listing)
++//   PO-ASK     Take asks first, as Buy does (played 2026-12-23: one press paid the whole offer, and the row said only the price each): the
++//              first press moves nothing and names the total, the second takes it; Cancel, or an offer that moved, asks anew; a lost
++//              answer's retry does not ask twice
+ //   PO-SURFACE the grants: the three verbs the signed-in player's only, on the client baseline; the one body nobody's
+ //   PO-ORACLE  a key decided for B, resent with the seller's read budget spent, answers B's name, B's other hero, B's account id, a name
+ //              nobody has and a stranger's id ALIKE and moves nothing (1129-press-keys-hold.sql; the pre-EA Security review 2026-12-04
+@@ -118,6 +121,12 @@ const MUTANTS = {
+     patches: [['src/session/offer-intents.js', '    if (cs.status !== \'closed\') await cs.load(b);\n', '']] },
+   panel_new_key_each_press: { why: 'a press after a lost answer sends a NEW key, so the server lists the offer twice',
+     patches: [['src/shell/windows/market/offers.js', '  const g = f.gesture || holdGesture(f, {', '  const g = holdGesture(f, {']] },
++  take_pays_at_one_press: { why: 'Take pays the whole offer at its first press, the total never said',
++    patches: [['src/shell/windows/market/offers.js', "    if (row && takeAsks(sc, o.cs, row, uiIron(o.ctx.doc))) repaint(); else runRow(o, 'take', id);", "    runRow(o, 'take', id);"]] },
++  take_asks_for_another_count: { why: 'an offer that moved after the question is taken on the old answer (the total asked is not the total paid)',
++    patches: [['src/shell/windows/market/offers.js', "const takeKey = (o) => 'take:' + o.id + ':' + o.qty + ':' + o.each;", "const takeKey = (o) => 'take:' + o.id;"]] },
++  take_retry_asks_again: { why: 'the retry of a lost answer asks again instead of sending the press it already confirmed',
++    patches: [['src/shell/windows/market/offers.js', "  if (sc.offers.keys.has('take:' + o.id)) return false;\n", '']] },
+   decided_key_resolves_name_free: { why: 'a decided key resolves the name typed with no read token (F2): a spent budget tells which names are the recipient\'s heroes',
+     patches: [['supabase/migrations/' + HOLD, '    if v_read then v_for := public.hr_social_resolve(v_to); end if;\n    if not v_read or v_for = v_was then\n',
+       '    v_for := public.hr_social_resolve(v_to);\n    if v_for = v_was then\n']] },
+@@ -501,6 +510,49 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
+     ok(await store(A) === 37, 'PO-PANEL: the offer did not take exactly 3 from Storage');
+   });
+ 
++  // ══ PO-ASK ════════════════════════════════════════════════════════════
++  await leg('PO-ASK', async () => {
++    await stock();
++    const { itemNameFor } = await import(pathToFileURL(join(ROOT, 'src/shell/widgets/bits.js')).href);
++    const sc = st.marketScratch(pB.cs);
++    const o = { ctx: { account: pB.account, refresh() {}, character: pB.cs }, cs: pB.cs, sc, repaint() {} };
++    let id = null;
++    const press = async (act) => {
++      pane.actOffers(o, act, { type: 'click' }, { disabled: false, getAttribute: () => id });
++      await until(() => !sc.pending);
++      await until(() => sc.busy.size === 0);
++    };
++    const left = async () => Number((await one('select coalesce(sum(qty), 0)::int n from public.market_listings where id = $1', [id])).n);
++    const send = async (n) => {
++      const r = await offer(pA, { qty: n, to: NAMEB });
++      id = r && r.ok ? r.body.listed.listing_id : null;
++      await oi.readOffers(pB.account, pB.cs);
++    };
++    const asks = (n) => tx.t('shop.market_buy_ask', { count: String(n), name: itemNameFor(ITEM, n), price: tx.t('market.gold', { n: (n * FLOOR).toLocaleString('en-US') }) });
++    await send(4);
++    const g0 = await purse(B);
++    await press('of-take');
++    ok(await left() === 4 && await purse(B) === g0, `PO-ASK: the first press on Take left ${await left()} of 4 and paid ${g0 - await purse(B)}`);
++    ok(sc.msg === asks(4), `PO-ASK: the first press said ${brief(sc.msg)}, not the total`);
++    await press('of-keep');
++    ok(sc.msg === '' && !pane.takeAsked(sc, { id, qty: 4, each: FLOOR }), 'PO-ASK: Cancel left the question up');
++    await press('of-take');
++    ok(await left() === 4, 'PO-ASK: after Cancel one press takes the offer');
++    await mi.marketBuy(pB.account, pB.cs, { listing: id, qty: 1, maxEach: FLOOR, deliver: 'storage', key: uuid() });   // one of them taken on another device
++    await oi.readOffers(pB.account, pB.cs);
++    ok(await left() === 3, `PO-ASK: the fixture's own buy left ${await left()} of 4`);
++    const g1 = await purse(B);
++    await press('of-take');
++    ok(await left() === 3 && await purse(B) === g1 && sc.msg === asks(3), `PO-ASK: an offer that moved was not asked anew (left ${await left()}, said ${brief(sc.msg)})`);
++    const real = pB.cs.edgeIntent;
++    pB.cs.edgeIntent = async () => { pB.cs.edgeIntent = real; return { ok: false, status: 0, error: 'network' }; };
++    await press('of-take');   // confirmed; the answer is lost
++    ok(sc.msg === tx.t('shop.offer_lost') && await left() === 3, `PO-ASK: a lost answer said ${brief(sc.msg)}`);
++    await press('of-take');
++    ok(await left() === 0 && await purse(B) === g1 - 3 * FLOOR, `PO-ASK: the retry left ${await left()} and paid ${g1 - await purse(B)}, not ${3 * FLOOR}`);
++    ok(sc.msg === tx.t('shop.offer_taken', { qty: '3', item: itemNameFor(ITEM, 3), name: await nameOf(A) }), `PO-ASK: the take said ${brief(sc.msg)}`);
++  });
++
+   // ══ PO-SURFACE ════════════════════════════════════════════════════════
+   await leg('PO-SURFACE', async () => {
+     for (const sig of ['hr_offer_send(integer,uuid,text,bigint,bigint,text)', 'hr_offer_decline(integer,uuid,uuid)', 'hr_offer_view(integer)']) {
+-- 
+2.43.0
+

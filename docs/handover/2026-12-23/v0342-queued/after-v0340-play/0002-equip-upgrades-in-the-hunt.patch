@@ -1,0 +1,1160 @@
+From 9881d07344dc050e24208969cab3e557d478bb14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:20:46 +0000
+Subject: [PATCH 2/2] LANE DONE: the return card and Welcome Back equip
+ upgrades during the hunt, so the party keeps its Depth
+
+Equip Upgrades sends one hr_hunt_equip a hero and nobody leaves. A piece a hunt refuses is named, and going back in for it is the player's pick, with its Depth cost said first. Today's UI and ?ui=iron. Client only. For the release after v0.3.40.
+Exit 0: needs-you (+--mutate 53/53), early-iron EI-22 (+6/6), carry-on, confirm-press, say-why, return-card, hunt-summary, hunt-report, alpha-windows-return, hud-reachable, small-iron, iron-steady, iron-languages, iron-market, window-rules, plain-words, read-receipts, typecheck, layering, module-preload, module size, build-site --check, bump --check, local-world smoke.
+Played: a returning four at Level 36, both UIs, 6 pieces on, same hunt, Depth 20.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Te4pTtwhmS2B4RjcWpt4rs
+---
+ src/data/text/away.js                    |   4 +
+ src/data/text/early.js                   |   1 +
+ src/data/text/pl-PL/away.js              |   4 +
+ src/data/text/pl-PL/early.js             |   1 +
+ src/data/text/pt-BR/away.js              |   4 +
+ src/data/text/pt-BR/early.js             |   1 +
+ src/shell/hunt-upgrades.js               |  58 +++++++++++
+ src/shell/intent-words.js                |   2 +-
+ src/shell/needs-you.js                   |  27 +++--
+ src/shell/needs-you/gear-choice.js       |  74 +++++++++----
+ src/shell/needs-you/press.js             |  81 +++++++++++++++
+ src/shell/windows/away.js                |  55 +---------
+ src/shell/windows/hunt-summary.js        |   6 +-
+ src/shell/windows/report-foot.js         |  15 +--
+ src/shell/windows/report-gear.js         |  45 ++++++++
+ src/shell/windows/report-stage.js        |   3 +-
+ src/styles/report.css                    |   1 +
+ src/styles/summary.css                   |   2 +
+ tests/carry-on.mjs                       |  45 +++++++-
+ tests/confirm-press.mjs                  |   4 +-
+ tests/early-iron.mjs                     |  49 ++++++++-
+ tests/needs-you.mjs                      | 126 +++++++++++++++++------
+ tests/qa13-words.mjs                     |   6 +-
+ tests/read-receipts/upgrades-in-hunt.txt |   2 +
+ tests/say-why.mjs                        |   7 ++
+ 25 files changed, 492 insertions(+), 131 deletions(-)
+ create mode 100644 src/shell/hunt-upgrades.js
+ create mode 100644 src/shell/needs-you/press.js
+ create mode 100644 src/shell/windows/report-gear.js
+ create mode 100644 tests/read-receipts/upgrades-in-hunt.txt
+
+diff --git a/src/data/text/away.js b/src/data/text/away.js
+index 5d2a1649d6..2a12cf621e 100644
+--- a/src/data/text/away.js
++++ b/src/data/text/away.js
+@@ -338,6 +338,10 @@ export const AWAY_TEXT = Object.freeze({
+   needs_gear: { one: '{count} hero has better gear in the bag.', other: '{count} heroes have better gear in their bags.' },
+   needs_gear_choose: 'Choose',
+   needs_gear_hunting: { one: '{count} hero is hunting with better gear in the bag.', other: '{count} heroes are hunting with better gear in their bags.' },
++  needs_gear_held: '{items} can\'t be equipped during a hunt.',
++  needs_gear_lower: 'Returning to the hunt can reduce its Depth.',
++  needs_equipped: { one: '{count} upgrade will be equipped within a minute.', other: '{count} upgrades will be equipped within a minute.' },
++  needs_equip: 'Equip upgrades',
+   needs_regear: 'Equip upgrades and go back in',
+   /* ...while it runs: {s} the seconds to the server's leave instant */
+   regear_busy: 'Coming home…',
+diff --git a/src/data/text/early.js b/src/data/text/early.js
+index baecf71631..5f938c830d 100644
+--- a/src/data/text/early.js
++++ b/src/data/text/early.js
+@@ -126,6 +126,7 @@ export const EARLY_TEXT = Object.freeze({
+   wb_leave: 'Leave Hunt',
+   wb_leave_ask: 'Leave the hunt and return to town?',
+   wb_leaving: 'Leaving the hunt…',
++  wb_regear: 'Equip and Go Back In',
+   wb_town: 'Return to Town',
+   hunt_supplies: 'Hunt Supplies',
+ 
+diff --git a/src/data/text/pl-PL/away.js b/src/data/text/pl-PL/away.js
+index 10e656aefb..c1d431787b 100644
+--- a/src/data/text/pl-PL/away.js
++++ b/src/data/text/pl-PL/away.js
+@@ -239,6 +239,10 @@ export const AWAY = {
+   needs_gear: '{count} [bohater ma|bohaterów ma|bohaterów ma] w torbie lepszy sprzęt.',
+   needs_gear_choose: 'Wybierz',
+   needs_gear_hunting: '{count} [bohater poluje|bohaterów poluje|bohaterów poluje], a lepszy sprzęt leży w torbie.',
++  needs_gear_held: 'Podczas polowania nie można założyć: {items}.',
++  needs_gear_lower: 'Powrót na polowanie może zmniejszyć Głębię.',
++  needs_equipped: 'W ciągu minuty zostaną założone lepsze przedmioty: {count}.',
++  needs_equip: 'Załóż ulepszenia',
+   needs_regear: 'Załóż ulepszenia i wróć',
+   regear_busy: 'Powrót do domu…',
+   regear_in: 'Powrót do miasta za {s} s. Nie zamykaj tej strony.',
+diff --git a/src/data/text/pl-PL/early.js b/src/data/text/pl-PL/early.js
+index e5ef37b187..a91ce5e3e7 100644
+--- a/src/data/text/pl-PL/early.js
++++ b/src/data/text/pl-PL/early.js
+@@ -115,6 +115,7 @@ export const EARLY = {
+   wb_leave: 'Opuść polowanie',
+   wb_leave_ask: 'Opuścić polowanie i wrócić do miasta?',
+   wb_leaving: 'Opuszczanie polowania…',
++  wb_regear: 'Załóż i wróć na polowanie',
+   wb_town: 'Wróć do miasta',
+   hunt_supplies: 'Zapasy na polowanie',
+ 
+diff --git a/src/data/text/pt-BR/away.js b/src/data/text/pt-BR/away.js
+index 7d69f0b70c..1137551386 100644
+--- a/src/data/text/pt-BR/away.js
++++ b/src/data/text/pt-BR/away.js
+@@ -234,6 +234,10 @@ export const AWAY = {
+   needs_gear: { one: '{count} herói tem equipamento melhor na bolsa.', other: '{count} heróis têm equipamento melhor na bolsa.' },
+   needs_gear_choose: 'Escolher',
+   needs_gear_hunting: { one: '{count} herói está caçando com equipamento melhor na bolsa.', other: '{count} heróis estão caçando com equipamento melhor na bolsa.' },
++  needs_gear_held: 'Não dá para equipar {items} durante uma caçada.',
++  needs_gear_lower: 'Voltar para a caçada pode diminuir a Profundidade.',
++  needs_equipped: { one: '{count} melhoria será equipada em até um minuto.', other: '{count} melhorias serão equipadas em até um minuto.' },
++  needs_equip: 'Equipar melhorias',
+   needs_regear: 'Equipar melhorias e voltar',
+   regear_busy: 'Voltando para casa…',
+   regear_in: 'De volta à cidade em {s} s. Deixe esta página aberta.',
+diff --git a/src/data/text/pt-BR/early.js b/src/data/text/pt-BR/early.js
+index e96a353d1a..ec3cff9121 100644
+--- a/src/data/text/pt-BR/early.js
++++ b/src/data/text/pt-BR/early.js
+@@ -116,6 +116,7 @@ export const EARLY = {
+   wb_leave: 'Sair da Caçada',
+   wb_leave_ask: 'Sair da caçada e voltar à cidade?',
+   wb_leaving: 'Saindo da caçada…',
++  wb_regear: 'Equipar e Voltar à Caçada',
+   wb_town: 'Voltar à Cidade',
+   hunt_supplies: 'Suprimentos da Caçada',
+ 
+diff --git a/src/shell/hunt-upgrades.js b/src/shell/hunt-upgrades.js
+new file mode 100644
+index 0000000000..d958748475
+--- /dev/null
++++ b/src/shell/hunt-upgrades.js
+@@ -0,0 +1,58 @@
++// ════════════════════════════════════════════════════════════════════════
++// src/shell/hunt-upgrades.js — THE PARTY'S UPGRADES WITHOUT LEAVING THE HUNT (the return card's press; needs-you/gear-choice.js its row).
++//
++// Played 2026-12-23: four heroes came back to better gear in their bags, the card's one press took them all out of the hunt to put it on, and
++// the next hunt started Depths higher up. The hunt's own rules let most pieces on while it runs (hr_hunt_equip, gear-gate.js huntPlan), so the
++// card sends that. A piece those rules refuse is named, and going out for it stays the player's own press.
++//
++//   upgradesIn(cs, taken)        one hero's upgrades: { ops, now, held } (`now` picks go on in the hunt, `held` wait for town). A free Rare is
++//                                the account's, so one given to a hero (`taken`) is not offered to the next. Pure
++//   huntUpgradesOf(peers)        that for every hero of `peers`, in order: [{ cs, ops, now, held }], heroes with nothing better left out. Pure
++//   depthAtStake(goers)          can "go back in" cost Depth: a goer hunts deeper than its ground opens. All of them gone, the next hunt starts
++//                                DANGER.startMargin steps up; some gone, the rest fight on short and fall back (played 2026-12-23: the tank and the
++//                                healer went for boots and the two left behind fell from Depth 20 to 10). Pure
++//   equipInHunt(account, slots)  the press: one hr_hunt_equip a hero, its plan read again just before. { on, stop }: the pieces that went on, and
++//                                the first refusal
++// ════════════════════════════════════════════════════════════════════════
++import { DANGER_GROUNDS, openStepOf } from '../data/danger.js';
++import { dangerOf, depthOf } from '../session/danger-sections.js';
++import { answerLost } from '../session/market-gesture.js';
++import { huntEquip } from '../session/hunt-equip-intents.js';
++import { upgradePlan } from './upgrade-plan.js';
++import { wearInput } from './widgets/upgrade-line.js';
++import { huntGear, huntPlan, huntPendingSlots } from './gear-gate.js';
++
++const keyOf = (p) => p.slot + ':' + (p.piece || p.id);
++
++export function upgradesIn(cs, taken = new Set()) {
++  const hero = wearInput(cs), plan = upgradePlan(Object.assign({}, hero, { free: hero.free.filter((p) => !taken.has(p.id)) }));
++  const cut = huntPlan(cs, plan), on = new Set(cut.picks.map(keyOf)), coming = new Set(huntPendingSlots(cs));
++  for (const p of cut.picks) if (p.piece) taken.add(p.piece);
++  /* a slot whose piece is still on its way is judged once it is on */
++  return { ops: cut.ops, now: cut.picks, held: plan.picks.filter((p) => !on.has(keyOf(p)) && !coming.has(p.slot)) };
++}
++
++export function huntUpgradesOf(peers) {
++  const taken = new Set();
++  return peers.map((cs) => Object.assign({ cs }, upgradesIn(cs, taken))).filter((u) => u.now.length || u.held.length);
++}
++
++export const depthAtStake = (goers) => goers.some((cs) => {
++  const d = dangerOf(cs), at = d && d.playing, g = at ? DANGER_GROUNDS[at.hunt] : null, now = g ? depthOf(at.hunt, at.step) : null, first = g ? depthOf(at.hunt, openStepOf(g)) : null;
++  return !!now && !!first && now.depth > first.depth;
++});
++
++export async function equipInHunt(account, slots) {
++  const taken = new Set();
++  let on = 0, stop = /** @type {{ ok: false, error: string } | null} */ (null);
++  for (const cs of slots.map((s) => account.character(s))) {
++    if (!cs || cs.status === 'closed' || !huntGear(cs)) continue;
++    const { ops, now } = upgradesIn(cs, taken);
++    if (!now.length) continue;
++    const r = await huntEquip(account, cs, Object.assign({}, ops));
++    if (r.ok === true) { on += now.length; continue; }
++    if (answerLost(r)) return { on, stop: stop || r };
++    stop = stop || r;
++  }
++  return { on, stop };
++}
+diff --git a/src/shell/intent-words.js b/src/shell/intent-words.js
+index 9497102a72..2ef76f9d79 100644
+--- a/src/shell/intent-words.js
++++ b/src/shell/intent-words.js
+@@ -291,7 +291,7 @@ export function sayOff(sc, repaint, words) {
+ /* AN ANSWER IS NEWS, NOT A FACT (QA 2026-11-04: "Put on 3 pieces." and "You stopped mining the Copper Rock." still stood when
+    the window was reopened hours later). The line leaves on its own unless something newer has replaced it. */
+ export const ANSWER_STANDS_MS = ASK_STANDS_MS;
+-function answerAges(sc, repaint) {
++export function answerAges(sc, repaint) {
+   const said = sc.msg;
+   if (!said) return;
+   /* a number in the browser; under node (the pure tests) a handle that must not hold the process open */
+diff --git a/src/shell/needs-you.js b/src/shell/needs-you.js
+index c5e650d8d4..9bca099481 100644
+--- a/src/shell/needs-you.js
++++ b/src/shell/needs-you.js
+@@ -58,6 +58,19 @@ export function pressHeld(row, held) {
+   return !!row && !!row.go && Number.isInteger(row.slot) && Array.isArray(held) && held.includes(row.go + ':' + row.slot);
+ }
+ 
++/* one press of a row: hidden without words; while a press is out (`st.pending`) every one is off and the one pressed (`st.go`, any when not
++   said) says what it is doing */
++function patchDoor(b, d, st, held) {
++  const pending = !!(st && st.pending), mine = pending && (!st.go || (!!d && st.go === d.go));
++  text(b, !d ? '' : mine ? st.busy || t('heroes.sending') : !pending && st && st.armed && d.go === 'regear' ? st.armed : d.label || '');
++  prop(b, 'hidden', !d || !d.label || pressHeld(d, held));
++  prop(b, 'disabled', pending || !!(d && d.off));
++  attr(b, 'data-go', (d && d.go) || null);
++  attr(b, 'data-slot', d && Number.isInteger(d.slot) ? String(d.slot) : null);
++  attr(b, 'data-hunt', (d && d.hunt) || null);
++  attr(b, 'data-slots', d && Array.isArray(d.slots) ? d.slots.join(',') : null);
++}
++
+ /** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js);
+     `st.ranked`: the rows already read this pass (rankNeeds), so no provider is asked twice. */
+ export function patchNeeds(el, ctx, st) {
+@@ -68,17 +81,15 @@ export function patchNeeds(el, ctx, st) {
+   rows(el.querySelector('.haway-needs-list'), shown, {
+     key: (r) => r.kind,
+     build: () => element(ctx.doc, '<li class="haway-need"><span class="haway-need-text"></span>'
++      + '<span class="haway-need-note"></span><button type="button" class="hh-tool" data-hs-act="away-need"></button>'
+       + '<button type="button" class="hh-tool" data-hs-act="away-need"></button></li>'),
+     patch: (li, r) => {
+       text(li.querySelector('.haway-need-text'), r.text);
+-      const b = li.querySelector('[data-hs-act="away-need"]');
+-      text(b, pending ? st.busy || t('heroes.sending') : st && st.armed && r.go === 'regear' ? st.armed : r.label || '');
+-      prop(b, 'hidden', !r.label || pressHeld(r, held));
+-      prop(b, 'disabled', pending);
+-      attr(b, 'data-go', r.go || null);
+-      attr(b, 'data-slot', Number.isInteger(r.slot) ? String(r.slot) : null);
+-      attr(b, 'data-hunt', r.hunt || null);
+-      attr(b, 'data-slots', Array.isArray(r.slots) ? r.slots.join(',') : null);
++      text(li.querySelector('.haway-need-note'), r.note || '');
++      /* a row with a second way through (`also`: { label, go, slot, slots }) says both, side by side */
++      const [first, second] = li.querySelectorAll('[data-hs-act="away-need"]');
++      patchDoor(first, r, st, held);
++      patchDoor(second, r.also || null, st, held);
+     },
+   });
+   const m = el.querySelector('.haway-needs-more');
+diff --git a/src/shell/needs-you/gear-choice.js b/src/shell/needs-you/gear-choice.js
+index 6335b692e9..94fd5f1a6a 100644
+--- a/src/shell/needs-you/gear-choice.js
++++ b/src/shell/needs-you/gear-choice.js
+@@ -3,17 +3,23 @@
+ // In town: "Wear upgrades" is off and better gear waits, or a trade-off waits that the line never wears (upgrade-plan.js `choices`):
+ // "Better gear is waiting for {n} heroes." and "Choose" (that hero's Inventory, where the doll and Equip upgrades are). With the line on,
+ // plain upgrades go on at the next Start by themselves (the server's pick) and only a trade-off is a row.
+-// A RARE IS NEVER PUT ON BY A START OR BY THE PRESS BELOW (the server's wear takes plain gear only), so a hero with one in its plan is
+-// "Choose" too: its Inventory puts it on, in a hunt as well (played 2026-12-23: the press took a tank out of its hunt and back for a ring
+-// that stayed in the bag, and the row still asked).
+-// OUT HUNTING (D-2 rule 8): nothing changes inside a running hunt, so a visiting player gets ONE press for heroes out hunting with plain
+-// upgrades in their bags: "Equip upgrades and go back in" (carry-on-intents.js regear: leave, the server dresses them, the Start sends them
+-// back). Never for a boss room, a training session or a Tower run (rule 9: their one door is their own). Read from each hero's own envelope
+-// (upgrade-line.js upgradeOf, the core's pick over it).
++// A RARE IS NEVER PUT ON BY A START (the server's wear takes plain gear only), so a hero in town with one in its plan is "Choose" too.
++// OUT HUNTING (played 2026-12-23): the press puts on what the hunt lets on while it runs, a Rare too, so nobody leaves and the party keeps its
++// Depth ("Equip upgrades", ../hunt-upgrades.js). A piece the hunt's rules refuse is named, and the player picks: "Equip upgrades and go back
++// in" (carry-on-intents.js regear: leave, the server dresses them, the Start sends them back; the row says when that can cost Depth), or for a
++// Rare, which that Start leaves in the bag, the hero's Inventory. Never for a boss room, a training session or a Tower run (rule 9: their one
++// door is their own), nor for a hero already on its way home. Read from each hero's own envelope (upgrade-line.js, the core's pick over it).
+ // ════════════════════════════════════════════════════════════════════════
+ import { t } from '../../render/player-text.js';
+-import { huntOf } from '../../session/hunt-sections.js';
++import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+ import { upgradeOf } from '../widgets/upgrade-line.js';
++import { huntUpgradesOf, depthAtStake } from '../hunt-upgrades.js';
++import { huntGear } from '../gear-gate.js';
++import { huntEquipOf } from '../../session/hunt-equip-sections.js';
++import { pieceName } from '../piece-words.js';
++import { freePiecesOf } from '../../session/piece-sections.js';
++import { listWords } from '../../render/format.js';
++import { itemName } from '../widgets/bits.js';
+ import { roomOfHunt } from '../../data/boss-halls.js';
+ import { trainingOf } from '../../data/training.js';
+ import { runRulesOf } from '../../data/tower.js';
+@@ -21,22 +27,50 @@ import { runRulesOf } from '../../data/tower.js';
+ /* A hunt the Start can send a hero back to by its plan: never a boss room, a training session or a run (the away card's own rule). */
+ const regearable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainingOf(hunt) && !runRulesOf(hunt);
+ 
++const leaving = (cs) => typeof cs.leaveCountdown === 'function' && !!cs.leaveCountdown();
++const plain = (p) => !p.piece;
++const nameIn = (cs, p) => (p.piece ? pieceName(freePiecesOf(cs).find((x) => x.id === p.piece) || { base: p.id }) : itemName(p.id));
++const choose = (list) => ({ text: t('away.needs_gear', { count: list.length }), label: t('away.needs_gear_choose'), go: 'bag', slot: list[0].slot });
++const press = (label, go, slots) => ({ label, go, slot: slots[0], slots });
++
++const slotsOf = (list) => list.map((u) => u.cs.slot);
++/* a piece put on in the hunt that has not landed yet: by its own instant, for a hero off screen is not told of the landing */
++const putting = (cs) => { const now = serverNowOf(cs) ?? Date.now(); return huntEquipOf(cs).some((p) => p.landsAtMs > now); };
++const outOf = (cs) => { const h = huntOf(cs); return h && !h.ended ? h : null; };
++
++/** THE HEROES OUT HUNTING WITH SOMETHING BETTER IN THE BAG, null for none: `count` of them, the slots of those who can put a piece on now (`now`), of those with
++    one still on its way (`coming`), of those a Start would dress (`town`) and of those the hunt keeps a piece from (`held`), that said (`note`, at
++    most `most` names), and what going back in for it can cost (`lower`, '' for nothing). */
++export function gearOutHunting(peers, most = 2) {
++  const out = peers.filter((cs) => { const h = outOf(cs); return !!h && regearable(h.huntId) && huntGear(cs) && !leaving(cs); }), ups = huntUpgradesOf(out);
++  if (!ups.length) return null;
++  const held = ups.filter((u) => u.held.length), town = held.filter((u) => u.held.some(plain));
++  return { count: ups.length, now: slotsOf(ups.filter((u) => u.now.length)), coming: out.filter(putting).map((cs) => cs.slot), town: slotsOf(town), held: slotsOf(held),
++    note: held.length ? t('away.needs_gear_held', { items: listWords(held.flatMap((u) => u.held.map((p) => nameIn(u.cs, p))), most) }) : '',
++    lower: town.length && depthAtStake(town.map((u) => u.cs)) ? t('away.needs_gear_lower') : '' };
++}
++
++/* their row: what goes on now, and the press for what waits (`also`). The first keeps its place, off, until its pieces are on: the press that takes a
++   hero out never slides under the pointer that just pressed the other. */
++function huntRow(peers) {
++  const g = gearOutHunting(peers);
++  if (!g) return null;
++  const doors = [
++    g.now.length ? press(t('away.needs_equip'), 'equip_hunt', g.now) : g.coming.length ? Object.assign(press(t('bag.equipping'), 'equip_hunt', g.coming), { off: true }) : null,
++    g.town.length ? press(t('away.needs_regear'), 'regear', g.town) : g.held.length ? press(t('away.needs_gear_choose'), 'bag', g.held) : null,
++  ].filter(Boolean);
++  return Object.assign({ text: t('away.needs_gear_hunting', { count: g.count }), note: [g.note, g.lower].filter(Boolean).join('\n'), also: doors[1] || null }, doors[0]);
++}
++
+ export default Object.freeze({
+   kind: 'gear_choice',
+   rowOf(ctx) {
+-    const waiting = [], hunting = [], rares = [];
++    const waiting = [];
+     for (const cs of ctx.peers()) {
+-      const h = huntOf(cs);
+-      const plan = upgradeOf(cs), plain = plan.picks.some((p) => !p.piece), rare = plan.picks.some((p) => p.piece);
+-      if (h && !h.ended) { if (regearable(h.huntId)) { if (plain) hunting.push(cs); else if (rare) rares.push(cs); } continue; }
+-      if ((!ctx.wearOn && plain) || rare || plan.choices.length) waiting.push(cs);
+-    }
+-    const choose = (list) => ({ text: t('away.needs_gear', { count: list.length }), label: t('away.needs_gear_choose'), go: 'bag', slot: list[0].slot });
+-    if (waiting.length) return choose(waiting);
+-    if (hunting.length) {
+-      return { text: t('away.needs_gear_hunting', { count: hunting.length }), label: t('away.needs_regear'), go: 'regear', slot: hunting[0].slot,
+-        slots: hunting.map((cs) => cs.slot) };
++      if (outOf(cs)) continue;
++      const plan = upgradeOf(cs);
++      if ((!ctx.wearOn && plan.picks.some(plain)) || plan.picks.some((p) => p.piece) || plan.choices.length) waiting.push(cs);
+     }
+-    return rares.length ? choose(rares) : null;
++    return waiting.length ? choose(waiting) : huntRow(ctx.peers());
+   },
+ });
+diff --git a/src/shell/needs-you/press.js b/src/shell/needs-you/press.js
+new file mode 100644
+index 0000000000..5763f35388
+--- /dev/null
++++ b/src/shell/needs-you/press.js
+@@ -0,0 +1,81 @@
++// ════════════════════════════════════════════════════════════════════════
++// src/shell/needs-you/press.js — THE NEEDS YOU PRESSES THAT STAY ON THE RETURN CARD, and what the card says while one is out.
++//
++//   needNow(ctx, st)                      the block's state for ../needs-you.js patchNeeds: { pending, go, busy, msg, armed }
++//   pressNeed(ctx, go, slots, repaint, o) true when `go` is one of these: `bless_all`, `equip_hunt`, `regear`; false: the row opens a window
++//   regearWords(st, heroes)               what "Equip upgrades and go back in" is doing, and by when
++//   regearAsk(ctx, slots, lower)          what that press asks first, or null; `lower`: what it costs, where the window has not said it yet
++// The Hunt Report headed Welcome Back presses the same two (windows/report-gear.js), on its own line: `st` its scratch, `o` { st, lower }.
++// ════════════════════════════════════════════════════════════════════════
++import { t } from '../../render/player-text.js';
++import { huntOf } from '../../session/hunt-sections.js';
++import { regear } from '../../session/carry-on-intents.js';
++import { equipInHunt } from '../hunt-upgrades.js';
++import { huntSwapWords } from '../gear-gate.js';
++import { refusalWords, answerAges } from '../intent-words.js';
++import { blessEveryHero, heroesToBless } from '../bless-all.js';
++import { groupAskOf, goerOf } from '../go-ask.js';
++import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
++
++/* the card's state, one a card: the press out (`go`, its heroes' `slots`), what it says while it runs (`busy`) and its answer (`msg`) */
++const NEED = new WeakMap();
++const needStateOf = (ctx) => { let s = NEED.get(ctx); if (!s) { s = holdAsks('away', { pending: false, msg: '' }); NEED.set(ctx, s); } return s; };
++
++/** WHILE IT RUNS, what it is doing and by when (QA pass 13: "Sending…" for 35 s): the heroes come home at the server's leave instants, the last of them
++    counted down, then they are dressed and go (`st.home`: home once this press, so the new hunt is not another way home). `st`: the press's state. */
++export function regearWords(st, heroes) {
++  const out = st.home ? [] : heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
++  if (!out.length) { st.home = true; return { busy: t('away.regear_going'), msg: t('away.regear_dress') }; }
++  const s = Math.max(0, ...out.map((h) => (h.leaveCountdown() || {}).s || 0));
++  return { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') };
++}
++
++export function needNow(ctx, st = needStateOf(ctx)) {
++  /* `armed`: what "Equip upgrades and go back in" reads while its question stands */
++  return Object.assign({}, st, { armed: askUp(st) ? t('controls.enter_anyway') : '' },
++    st.pending && st.go === 'regear' ? regearWords(st, st.slots.map((slot) => ctx.account.character(slot))) : {});
++}
++
++/* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
++export function regearAsk(ctx, slots, lower = '') {
++  const ask = groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
++  return lower || ask ? { key: 'regear:' + (ask ? ask.key : ''), words: [lower, ask ? ask.words : ''].filter(Boolean).join(' ') } : null;
++}
++
++/* Each press: `run` its intents and answer in words, `busy` its button's words while they are out, `ask` what it asks first. */
++const PRESSES = Object.freeze({
++  /* Bless all: the Services tab's own routine over every hero, only while each Blessing is free */
++  bless_all: {
++    async run(ctx) {
++      const r = await blessEveryHero(heroesToBless(ctx.peers(), null).filter((h) => h.left.every((x) => x.price === 0)).map((h) => h.cs), null);
++      return r.ok ? t('away.needs_blessed', { count: r.heroes }) : refusalWords(r.error);
++    },
++  },
++  /* Equip upgrades: the heroes stay out, so it asks nothing; how many pieces go on, and why one did not */
++  equip_hunt: {
++    busy: () => t('bag.equipping'),
++    async run(ctx, slots) {
++      const r = await equipInHunt(ctx.account, slots);
++      return [r.on ? t('away.needs_equipped', { count: r.on }) : '', r.stop ? huntSwapWords(r.stop) || refusalWords(r.stop.error) : ''].filter(Boolean).join(' ');
++    },
++  },
++  /* Equip upgrades and go back in: asks what Enter asks (../go-ask.js), once */
++  regear: {
++    ask: regearAsk,
++    async run(ctx, slots) {
++      const r = await regear(ctx.account, ctx.character || ctx.peers()[0], slots);
++      return r && r.ok ? (r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none')) : refusalWords(r && r.error);
++    },
++  },
++});
++
++export function pressNeed(ctx, go, slots, repaint, { st = needStateOf(ctx), lower = '' } = {}) {
++  const p = Object.prototype.hasOwnProperty.call(PRESSES, go) ? PRESSES[go] : null;
++  if (!p) return false;
++  if (st.pending || !ctx.account || (go !== 'bless_all' && !slots.length)) return true;
++  if (asksFirst(st, p.ask ? p.ask(ctx, slots, lower) : null)) { repaint(); return true; }
++  Object.assign(st, { pending: true, msg: '', go, slots, home: false, busy: p.busy ? p.busy() : '' });
++  repaint();
++  p.run(ctx, slots).catch(() => refusalWords('network')).then((said) => { Object.assign(st, { pending: false, msg: said, go: '', slots: [], busy: '' }); repaint(); answerAges(st, repaint); });
++  return true;
++}
+diff --git a/src/shell/windows/away.js b/src/shell/windows/away.js
+index 2923278eab..2ea84fc31b 100644
+--- a/src/shell/windows/away.js
++++ b/src/shell/windows/away.js
+@@ -31,7 +31,6 @@ import { goldFig } from '../result-block.js';
+ import { withNeed } from '../gear-gate.js';
+ import { awayNowOf, ONE_SPAN_MS } from '../away-recap.js';
+ import { deathWords, blessingsMissing, deathPopupOf, seeLastDeath } from '../death-popup.js';
+-import { blessEveryHero, heroesToBless } from '../bless-all.js';
+ import { deathLogOf } from '../../session/character-sections.js';
+ import { huntOf } from '../../session/hunt-sections.js';
+ import { openJobOf } from '../../session/trade-sections.js';
+@@ -49,13 +48,13 @@ import { catacombOf } from '../../session/catacomb-sections.js';
+ import { roomsCleared } from '../../hunt-view/summary-model.js';
+ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPressOf } from '../carry-on.js';
+ import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
+-import { regear } from '../../session/carry-on-intents.js';
++import { needNow, pressNeed } from '../needs-you/press.js';
+ import { piecesFoundIn } from '../../session/piece-sections.js';
+ import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
+ import { flameHuntOf } from '../../session/flame-sections.js';
+ import { workName, loadWorksBody, lastWork } from './house-works.js';
+ import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
+-import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
++import { goAskOf } from '../go-ask.js';
+ import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, rested } from '../away-party.js';
+ import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
+ import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
+@@ -274,7 +273,7 @@ renderAway.patch = function patchAway(body, ctx) {
+     attr(el, 'data-alert', a.key);
+     prop(el, 'disabled', !!a.pending);
+   };
+-  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needStateOf(ctx), { held }, { ranked }, regearArmed(ctx), regearNow(ctx)));
++  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needNow(ctx), { held }, { ranked }));
+   /* THE RESULTS (../away-party.js): how long (the party's, one head), what ended, the tables, the best find, can they hunt now */
+   const one = oneSpanOf(list);
+   text(root.querySelector('.haway-gone'), awayFor(one));
+@@ -390,9 +389,6 @@ renderAway.patch = function patchAway(body, ctx) {
+ };
+ renderAway.title = ironAwayTitle;   // the window's name under the new interface ("Hunt Summary"); null keeps the row's
+ 
+-/* THE NEEDS YOU PRESS THAT STAYS ON THE CARD (regear): its state for this card, and the press. */
+-const NEED = new WeakMap();
+-const needStateOf = (ctx) => { let s = NEED.get(ctx); if (!s) { s = holdAsks('away', { pending: false, msg: '' }); NEED.set(ctx, s); } return s; };
+ /* A HERO'S OWN PRESSES ASK WHAT ENTER ASKS (QA pass 10 F3, ../go-ask.js): its Hunt again on its own row, Equip upgrades and go back in on the card's
+    line, each said once and answered by the next press while the words stand. */
+ const AGAIN = new WeakMap();
+@@ -403,46 +399,6 @@ function againAsked(ctx, a) {
+   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+   return asksFirst(againAsks(ctx), ask && { key: ask.key + a.key, words: ask.words }, a.key);
+ }
+-/* what its press reads while its ask stands (../needs-you.js `armed`) */
+-const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
+-/* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
+-const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
+-/** WHILE IT RUNS, what it is doing and by when (QA pass 13: "Sending…" for 35 s): the heroes come home at the server's leave instants, the last of them
+-    counted down, then they are dressed and go (`st.home`: home once this press, so the new hunt is not another way home). `st`: the press's state. */
+-export function regearWords(st, heroes) {
+-  const out = st.home ? [] : heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
+-  if (!out.length) { st.home = true; return { busy: t('away.regear_going'), msg: t('away.regear_dress') }; }
+-  const s = Math.max(0, ...out.map((h) => (h.leaveCountdown() || {}).s || 0));
+-  return { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') };
+-}
+-const regearNow = (ctx) => { const st = needStateOf(ctx); return st.pending && st.slots ? regearWords(st, st.slots.map((slot) => ctx.account.character(slot))) : {}; };
+-async function regearPress(ctx, body, slots) {
+-  const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
+-  if (st.pending || !cs || !ctx.account || !slots.length) return;
+-  if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
+-  st.pending = true; st.msg = ''; st.slots = slots; st.home = false;
+-  renderAway.patch(body, ctx);
+-  let r;
+-  try { r = await regear(ctx.account, cs, slots); } catch (e) { r = { ok: false, error: 'network' }; }
+-  st.pending = false;
+-  st.msg = r && r.ok ? (r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none')) : refusalWords(r && r.error);
+-  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
+-}
+-
+-/* BLESS ALL FROM THE CARD (needs-you/unblessed.js): the Services tab's own routine over every hero, only while each Blessing is free. */
+-async function blessPress(ctx, body) {
+-  const st = needStateOf(ctx);
+-  if (st.pending) return;
+-  st.pending = true; st.msg = '';
+-  renderAway.patch(body, ctx);
+-  let r;
+-  try { r = await blessEveryHero(heroesToBless(ctx.peers(), null).filter((h) => h.left.every((x) => x.price === 0)).map((h) => h.cs), null); }
+-  catch (e) { r = { ok: false, error: 'network' }; }
+-  st.pending = false;
+-  st.msg = r.ok ? t('away.needs_blessed', { count: r.heroes }) : refusalWords(r.error);
+-  if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
+-}
+-
+ /* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
+    card's lines stand in its flow under their press (summary.css), never stuck over it; the paint that writes the pressed row's line (a question at
+    once, else the server's answer) moves the body just enough to show it whole above the foot. The one press answers under itself. */
+@@ -504,9 +460,8 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
+   /* a Needs you row's press: the window that decides it, the hero it names first (another hero's is shown first, as the hero rows do) */
+   if (action === 'away-need') {
+     const go = el.getAttribute('data-go');
+-    /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
+-    if (go === 'bless_all') { blessPress(ctx, body); return true; }
+-    if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
++    /* a press that stays on the card (../needs-you/press.js): Bless all, Equip upgrades, Equip upgrades and go back in */
++    if (pressNeed(ctx, go, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number), () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); })) return true;
+     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
+     return true;
+   }
+diff --git a/src/shell/windows/hunt-summary.js b/src/shell/windows/hunt-summary.js
+index 294568e794..90359c4379 100644
+--- a/src/shell/windows/hunt-summary.js
++++ b/src/shell/windows/hunt-summary.js
+@@ -71,7 +71,7 @@ import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, p
+ /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
+ /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
+ const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
+-const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
++const blessAsked = (sc) => !!sc.asked && /^(bless|spare|regear):|^leave$/.test(sc.asked.key);   // or the report's foot's own: Leave Hunt, Equip and Go Back In
+ 
+ /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
+ const againOffWords = (cur) => {
+@@ -350,7 +350,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
+     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
+     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
+     const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
+-    if (blessAsked(sc) && sc.asked.key !== 'leave' && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
++    if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
+     patchTown(root, ctx, sc, town);
+     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
+     patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+@@ -390,7 +390,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
+     } else prop(go, 'hidden', !!cur.live || !!way || follows);
+     /* the hunt on now has no Hunt again: it is the hunt */
+     if (cur.live) againWhy = '';
+-    for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"])')) prop(b, 'disabled', sc.pending);
++    for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);
+     prop(root.querySelector('[data-hs-act="expand"]'), 'hidden', !bagFull(cs));
+   }
+   /* THE ANSWER IS THE PRESS'S (party panel 2026-11-03: "Setting out." still up with the hero home from that hunt): a hunt that opens or ends makes it old. */
+diff --git a/src/shell/windows/report-foot.js b/src/shell/windows/report-foot.js
+index 97708a3437..1e611c89c4 100644
+--- a/src/shell/windows/report-foot.js
++++ b/src/shell/windows/report-foot.js
+@@ -3,7 +3,7 @@
+ //
+ //   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), the Risk Hunt Again plays, and why it is off. The line that
+ //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
+-//   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
++//   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, on a return Equip Upgrades (./report-gear.js), Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
+ //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
+ //                stands nowhere another press closes the report. With the hero's bag full those two stand in Return to Town's place, Open Inventory the main
+ //                one, until there is room: the server keeps that hero home (1205-full-bag-stays-home.sql).
+@@ -21,13 +21,14 @@ import { staminaOf } from '../../session/hunt-sections.js';
+ import { askStands, askUp } from '../armed-ask.js';
+ import { townAsk, spareWords } from '../back-in-town.js';
+ import { kindOf } from './report-kind.js';
++import { gearFact, gearPress, patchGear } from './report-gear.js';
+ 
+ /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
+ export function dressFoot(root, make) {
+   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
+-  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
++  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span>' + gearFact() + '</p>'));
+   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
+-  again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
++  again.before(make(gearPress()), make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
+   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
+   /* a climb's own two (hunt-summary.js) close the row, the chest its keys open last */
+   for (const act of ['tower-climb', 'tower']) { const b = actions.querySelector('[data-hs-act="' + act + '"]'); b.classList.remove('is-link'); actions.append(b); }
+@@ -41,11 +42,14 @@ export function dressFoot(root, make) {
+ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes }) {
+   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
+   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
++  const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
++  patchGear(root, ctx, !!ret && live && !run, sc);
+   cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
+-  prop(purse, 'hidden', !now || first || least === null);
++  const says = now && !first && least !== null;
++  prop(purse, 'hidden', !says && q('.rp-unfit').hidden); prop(q('.rp-stam'), 'hidden', !says);
+   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
+   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
+-  prop(q('.rp-risk'), 'hidden', live || !risk); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
++  prop(q('.rp-risk'), 'hidden', live || !risk || !says); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
+   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
+   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
+   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
+@@ -54,7 +58,6 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
+   const room = now && !live ? bagRoomOf(ctx.character) : null, full = !!room && room.used >= room.cap;
+   const bag = q('.hsum-actions > [data-hs-act="bag"]');
+   cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
+-  const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
+   prop(q('.rp-on'), 'hidden', !live || run);
+   const leave = q('.rp-leave');
+   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
+diff --git a/src/shell/windows/report-gear.js b/src/shell/windows/report-gear.js
+new file mode 100644
+index 0000000000..f6c5a74894
+--- /dev/null
++++ b/src/shell/windows/report-gear.js
+@@ -0,0 +1,45 @@
++// ════════════════════════════════════════════════════════════════════════
++// src/shell/windows/report-gear.js — UPGRADES IN THE BAGS, ON THE REPORT A RETURN OPENS (?ui=iron; the return card's own row, ../needs-you/gear-choice.js).
++//
++// Welcome Back is this window there (../return-report.js), so what the return card offers a party still out stands in its foot: Equip Upgrades puts on what
++// the hunt allows while it runs, and nobody leaves. A piece the hunt refuses is named among the facts. Once only such pieces are left the press is Equip
++// and Go Back In, which asks first when that can lower the Depth; a Rare is equipped in town, from the Inventory.
++//
++//   gearFact · gearPress                  their markup, for ./report-foot.js
++//   patchGear(root, ctx, on, sc)          paint both; `on`: a return to a hunt still running, `sc` the card's scratch
++//   actGear(ctx, action, sc, repaint)     the press; true when it was this one
++// ════════════════════════════════════════════════════════════════════════
++import { text, prop } from '../../render/paint.js';
++import { t } from '../../render/player-text.js';
++import { gearOutHunting } from '../needs-you/gear-choice.js';
++import { needNow, pressNeed, regearAsk } from '../needs-you/press.js';
++import { askStands } from '../armed-ask.js';
++
++export const gearFact = () => '<span class="rp-unfit" hidden></span>';
++export const gearPress = () => '<button type="button" class="hh-tool rp-gear" data-hs-act="rare-gear" hidden></button>';
++
++/* the one press that stands: what goes on now before what has to wait, and off while that is on its way, so the press that leaves the hunt never takes its
++   place under the pointer */
++const pressOf = (g) => (!g ? null : g.now.length || g.coming.length ? { go: 'equip_hunt', slots: g.now, off: !g.now.length, lower: '' } : g.town.length ? { go: 'regear', slots: g.town, lower: g.lower } : null);
++
++function wordsOf(ctx, p, sc) {
++  if (p.go === 'equip_hunt') return t(p.off ? 'bag.equipping' : 'widgets.equip_upgrades');
++  const ask = regearAsk(ctx, p.slots, p.lower), up = !!ask && askStands(sc, ask.key);
++  return t(!up ? 'early.wb_regear' : regearAsk(ctx, p.slots) ? 'controls.enter_anyway' : 'controls.sure');
++}
++
++export function patchGear(root, ctx, on, sc) {
++  const b = root.querySelector('.rp-gear'), fact = root.querySelector('.rp-unfit'), out = needNow(ctx, sc), mine = out.pending && !!out.go;
++  if (mine) sc.msg = out.msg;   // the way home counts down on the card's line, second by second
++  const g = on ? gearOutHunting(ctx.peers(), 1) : null, p = pressOf(g);
++  prop(fact, 'hidden', !g || !g.note); text(fact, g ? g.note : '');
++  prop(b, 'hidden', !p && !mine); prop(b, 'disabled', !!sc.pending || !!(p && p.off));
++  text(b, mine ? out.busy : p ? wordsOf(ctx, p, sc) : '');
++}
++
++export function actGear(ctx, action, sc, repaint) {
++  if (action !== 'rare-gear') return false;
++  const p = pressOf(gearOutHunting(ctx.peers()));
++  if (p && !p.off) pressNeed(ctx, p.go, p.slots, repaint, { st: sc, lower: p.lower });
++  return true;
++}
+diff --git a/src/shell/windows/report-stage.js b/src/shell/windows/report-stage.js
+index d081841f78..6f76ba535e 100644
+--- a/src/shell/windows/report-stage.js
++++ b/src/shell/windows/report-stage.js
+@@ -54,6 +54,7 @@ import { spriteOf as roleSprite, wayWord } from './recruit.js';
+ import { recruitsOf } from '../../session/recruit-sections.js';
+ import { tallyOf } from '../../session/tally-sections.js';
+ import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
++import { actGear } from './report-gear.js';
+ import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
+ export { historyOf } from './report-cards.js';
+ import { patchDetails } from './report-details.js';
+@@ -431,7 +432,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc =
+   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
+   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
+   if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); st.lootLed = null; repaint(); return true; }
+-  if (actSide(ctx, foot, action, repaint)) return true;
++  if (actSide(ctx, foot, action, repaint) || actGear(ctx, action, foot, repaint)) return true;
+   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
+   if (action === 'rare-auto') {
+     const sec = piecesOf(cs), waits = unopenedOf(cs).map((p) => p.id);
+diff --git a/src/styles/report.css b/src/styles/report.css
+index 0f032fe2d9..6e6d35ab88 100644
+--- a/src/styles/report.css
++++ b/src/styles/report.css
+@@ -304,6 +304,7 @@
+ :root[data-ui="iron"] .rp-purse[hidden] { display: none; }
+ :root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
+ :root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
++:root[data-ui="iron"] .rp-purse > .rp-unfit { flex: 1 0 100%; }   /* a return's piece the hunt keeps off: its own line under the figures */
+ 
+ /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
+ :root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
+diff --git a/src/styles/summary.css b/src/styles/summary.css
+index 5f99424f1d..f5c8bc1cda 100644
+--- a/src/styles/summary.css
++++ b/src/styles/summary.css
+@@ -208,6 +208,8 @@
+ .haway-needs-list { margin: 0; padding: 0; list-style: none; }
+ .haway-need { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+ .haway-need .hh-tool { min-height: 32px; }
++.haway-need-note { flex: 1 0 100%; white-space: pre-line; color: var(--ink-2); }
++.haway-need-note:empty { display: none; }
+ .haway-needs-more { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+ 
+ /* The death popup (src/shell/windows/death.js): a centred modal read top to bottom, the cost set apart, the
+diff --git a/tests/carry-on.mjs b/tests/carry-on.mjs
+index ce1abf9278..3793477198 100644
+--- a/tests/carry-on.mjs
++++ b/tests/carry-on.mjs
+@@ -64,6 +64,8 @@
+ //              the one press for that hero only; the press leaves (the lap passes with the world tick between the page's reads), the server
+ //              dresses it (company_wear) and the Start sends it back to the same ground; the other hero's hunt never moves; the page sends
+ //              exactly leave, wear, plan, Start
++//   CO-EQUIP  "EQUIP UPGRADES" ON THE RETURN CARD (played 2026-12-23): two of a party of four hold a Platebody the hunt lets on; the card's press
++//              sends one hr_hunt_equip a hero and nothing else, the pieces go on in the hunt, and the four are still in the one they were in
+ //   CO-REGEAR-PARTY  THE PRESS FOR TWO OF A PARTY OF FOUR (QA pass 16 B, P1: "2 heroes sent out", two more stood in town): under the leader's
+ //              "All come home" (unsaid or said) and under "The rest hunt on" alike the two's Leave is theirs alone (lane/leave-one-hero):
+ //              the other two never leave and the two rejoin their hunt, dressed. Then THE BROWSER CLOSED: the next settles
+@@ -1253,7 +1255,8 @@ async function regearArm(db, M) {
+     const { server, list, account } = await clientOf(db, A, [0, 1]);
+     const needs = N.rankNeeds(N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }));
+     const row = needs.shown.find((r) => r.kind === 'gear_choice');
+-    if (!row || row.go !== 'regear' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades and go back in') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
++    /* the hunt lets a Platebody on, so the card's own press is CO-EQUIP's; this one is for what the hunt refuses (tests/needs-you.mjs NY-REGEAR) */
++    if (!row || row.go !== 'equip_hunt' || !Array.isArray(row.slots) || !row.slots.includes(0) || row.label !== 'Equip upgrades') return bad.concat('CO-REGEAR the card offers ' + JSON.stringify(needs.shown));
+     /* THE PRESS: hero 0 leaves; its hunt ends at the next lap with the browser's pause between reads (here the world tick, the lap passed);
+        then the server dresses it and the Start sends it back. Hero 1 is never touched. */
+     const calls0 = server.calls.length;
+@@ -1278,6 +1281,41 @@ async function regearArm(db, M) {
+   });
+ }
+ 
++/* ── CO-EQUIP: "Equip upgrades" on the return card, a party of four that stays in its hunt (played 2026-12-23) ── */
++async function equipArm(db, M) {
++  return H.inTx(db, async () => {
++    const bad = [];
++    const N = await imp('src/shell/needs-you.js'), P = await imp('src/shell/needs-you/press.js');
++    const party = await companyOut(db, M, 300);
++    await db.query(`delete from public.player_equipment where user_id = $1 and slot in (1, 2) and equip_slot = 'body'`, [A]);
++    for (const s of [1, 2]) await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, 'bronze_platebody', 1) on conflict (user_id, slot, item_id) do update set qty = 1`, [A, s]);
++    await settleNow(db, M);
++    const { server, list, ctx } = await clientOf(db, A, [0, 1, 2, 3]);
++    const rowOf = () => N.needsRowsOf({ peers: () => list, plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
++    const row = rowOf();
++    if (!row || row.go !== 'equip_hunt' || ![1, 2].every((s) => row.slots.includes(s)) || row.also) return ['CO-EQUIP the card offers ' + JSON.stringify(row)];
++    /* THE PRESS, as the card sends it */
++    const calls0 = server.calls.length;
++    let painted = 0;
++    if (P.pressNeed(ctx, row.go, row.slots, () => { painted++; }) !== true) bad.push('CO-EQUIP the card does not take the press');
++    for (let i = 0; i < 600 && P.needNow(ctx).pending; i++) await new Promise((res) => setTimeout(res, 10));
++    const sent = server.calls.slice(calls0).filter(([n]) => n !== 'hr_load').map(([n, a]) => (n === 'hr-accrue' ? 'edge:' + a.verb : n));
++    if (!sent.length || sent.some((n) => n !== 'hr_hunt_equip') || sent.length !== row.slots.length) bad.push('CO-EQUIP the page sent ' + JSON.stringify(sent));
++    if (!/^\d+ upgrades will be equipped within a minute\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
++    if (rowOf()) bad.push('CO-EQUIP the row still asks: ' + JSON.stringify(rowOf()));
++    /* THE BROWSER CLOSED: the pieces go on in the hunt, and the four are still in the one they were in */
++    await shift(db, 60);
++    await settleNow(db, M);
++    const open = await openOf(db, A);
++    if (open.length !== 4 || open.some((o) => o.instance_id !== party)) bad.push('CO-EQUIP the open hunts are ' + JSON.stringify(open.map((o) => [o.slot, o.instance_id === party])) + ' (ends ' + await endsOf(db, A) + ')');
++    for (const s of [1, 2]) {
++      const body = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'body'`, [A, s]);
++      if (body !== 'bronze_platebody') bad.push(`CO-EQUIP hero ${s} hunts in ${body}`);
++    }
++    return bad;
++  });
++}
++
+ /* ── CO-REGEAR-PARTY: the press for two of a party of four (QA pass 16 B, P1: "2 heroes sent out", two more stood in town) ── */
+ async function regearPartyArm(db, M) {
+   const bad = [];
+@@ -1604,6 +1642,7 @@ async function shift(db, secs) {
+   await db.query(`update public.player_state ps set ${back('stamina_at')}, ${back('party_leave_together_from')} where user_id = any ($1)`, [[A, B]]);
+   await db.query(`update public.hunt_sessions set ${['entered_at', 'hunt_from', 'settled_to', 'next_swing_at', 'leave_at', 'ended_at', 'carry_at'].map(back).join(', ')} where user_id = any ($1)`, [[A, B]]);
+   await db.query(`update public.hunt_bag_pending set ${back('lands_at')} where user_id = any ($1)`, [[A, B]]);
++  await db.query(`update public.hunt_equip_pending set ${back('lands_at')} where user_id = any ($1)`, [[A, B]]);
+ }
+ const settleNow = async (db, M, uid = A) => tickUntilHome(db, M, uid, { toMs: await nowMs(db) });
+ /* Four of the account's heroes in one party led by slot 0, out on the Thicket for `secs` seconds of the engine's hunting. */
+@@ -2137,7 +2176,7 @@ async function safeArm(db, M) {
+ }
+ 
+ const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
+-  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
++  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, equiphunt: equipArm, controls: controlsArm,
+   pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm, friends: friendsArm, safe: safeArm };
+ 
+ /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
+@@ -2301,6 +2340,8 @@ const MUTANTS = [
+     find: '  if v_p.lead_pin_user is not null and exists', replace: '  if false and exists' },
+   { name: 'the role order drifts from ROLE_ORDER', arm: 'lead', want: /^CO-LEAD hr_role_rank/, fn: 'public.hr_role_rank(text)',
+     find: "array['tank', 'melee_dps', 'ranger', 'mage', 'healer']", replace: "array['melee_dps', 'tank', 'ranger', 'mage', 'healer']" },
++  { name: 'the card\'s Equip upgrades takes the heroes out of the hunt', arm: 'equiphunt', want: /^CO-EQUIP/, src: ['src/shell/needs-you/press.js',
++    '      const r = await equipInHunt(ctx.account, slots);', '      const went = await regear(ctx.account, ctx.character, slots), r = { on: went.ok ? slots.length : 0, stop: went.ok ? null : went };'] },
+   { name: 'the visiting press never leaves (the hunt is never over)', arm: 'regear', want: /^CO-REGEAR/, src: ['src/session/carry-on-intents.js',
+     '    const r = await h.leaveHunt();', '    const r = { ok: true };'] },
+   { name: 'the visiting press goes back in undressed', arm: 'regear', want: /^CO-REGEAR (hero 0 went back|the page sent)/, src: ['src/session/carry-on-intents.js',
+diff --git a/tests/confirm-press.mjs b/tests/confirm-press.mjs
+index e2612f6c99..b0d2ba057b 100644
+--- a/tests/confirm-press.mjs
++++ b/tests/confirm-press.mjs
+@@ -10,7 +10,7 @@
+ // ci-run: node tests/confirm-press.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
+ //
+-// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js
++// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js src/shell/needs-you/press.js
+ //
+ // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
+ //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
+@@ -935,7 +935,7 @@ const MUTANTS = [
+   ['CP-AWAY the away line is a line in the alerts too', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
+   ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
+   ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],
+-  ['CP-AWAY Equip upgrades goes unasked', 'src/shell/windows/away.js', 'if (asksFirst(st, regearAsk(ctx, slots))) {', 'if (false) {'],
++  ['CP-AWAY Equip upgrades goes unasked', 'src/shell/needs-you/press.js', '    ask: regearAsk,\n', ''],
+   ['CP-TWICE a double-click answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
+   ['CP-TWICE a held key answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!(e.detail > 1)) first ='],
+   ['CP-GO the first press goes', 'src/shell/armed-ask.js', '  armAsk(sc, ask.key, ask.words, at);\n  return true;', '  armAsk(sc, ask.key, ask.words, at);\n  return false;'],
+diff --git a/tests/early-iron.mjs b/tests/early-iron.mjs
+index 3d6c8e9947..a5ee533101 100644
+--- a/tests/early-iron.mjs
++++ b/tests/early-iron.mjs
+@@ -39,12 +39,13 @@
+ //   EI-20 under an open Rare the name of the piece each hero wears stands whole, the verdicts on one line, and the window no taller for it
+ //   EI-21 a hero with a bow and no ammunition (review A12): one sentence, and Select Ammo, which shows that hero and opens Configure Action on its ammunition;
+ //         the line waits for an answer and goes once the hero can shoot
++//   EI-22 upgrades on a return to a hunt still running: Equip Upgrades on the foot, nobody leaves; what the hunt refuses is named, and Equip and Go Back In asks first
+ //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
+ // Exit: 0 green · 1 a rule failed · 2 harness error.
+ // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
+ // ci-run: node tests/early-iron.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
+-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js
++// mutant-anchors: src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js
+ // ════════════════════════════════════════════════════════════════════════
+ import { readFile } from 'node:fs/promises';
+ import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
+@@ -851,6 +852,44 @@ async function askRule({ fails, open }) {
+   await o.ctx.close();
+ }
+ 
++/* EI-22 UPGRADES WITHOUT LEAVING THE HUNT (played 2026-12-23): Welcome Back is this report, so the return card's press stands in its foot. It puts on what the hunt
++   allows and nobody leaves; what the hunt refuses is named; the press that leaves for it comes only once the rest is on, and asks first at a Depth to lose */
++async function gearRule({ fails, open, shot }) {
++  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => {
++    Object.assign(e, { equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
++      danger: { risk: 'steady', held: { mill_cellar: 150 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 0, step: 150, cool: 0 } } });
++    delete e.party;
++  }, residue: { awaySeen: { s: '5d1c0f2e-0000-4000-8000-000000000001', at: 1760702400000 - 7200000, lv: 7, xp: 0 } } });
++  o.s.answer = { hr_hunt_equip: () => { const e = o.s.env; e.hunt_equip = { pending: [{ equip_slot: 'ring1', item: 'copper_ring', piece: null, lands_at_ms: Date.parse(e.now) + 40000 }] }; return { ok: true }; } };
++  const foot = () => o.page.evaluate((w) => { const q = (s) => document.querySelector(w + s), said = (e) => (e && e.getClientRects().length ? e.innerText.trim() : ''), b = q('.rp-gear');
++    return [said(b) + (b && b.disabled ? ' off' : ''), said(q('.rp-unfit')), said(q('.hsum-foot .hh-intent-msg'))].join(' | '); }, HS);
++  const reads = async (what, want) => { let got = ''; for (let i = 0; i < 40 && (got = await foot()) !== want; i++) await o.page.waitForTimeout(100); if (got !== want) fails.push('EI-22 ' + what + ' reads ' + got); };
++  const press = () => o.page.click(HS + '.rp-gear', { timeout: 4000 }).catch((e) => fails.push('EI-22 the press: ' + String(e).slice(0, 120)));
++  const no = "Leather Body can't be equipped during a hunt.", left = () => sent(o.s, 'hr_hunt_leave').length;
++  if (!o.up || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, HS + '.rp-gear', 12000))) fails.push('EI-22 a return with upgrades in the bag offers no press');
++  else {
++    await reads('Welcome Back', 'Equip Upgrades | ' + no + ' | ');
++    await shot(o.page, 'early-gear');
++    await press();
++    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute.');
++    const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
++    if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-22 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
++    Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'bronze_sword', body: 'bronze_platebody', ring1: 'copper_ring' } });
++    await pushEnvelope(o.page, o.s);
++    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute.');
++    await o.page.waitForTimeout(500);
++    await press();
++    await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');
++    if (left()) fails.push('EI-22 one press left the hunt');
++    await o.page.waitForTimeout(700);
++    await press();
++    if (!(await until(() => left() > 0)) || left() !== 1) fails.push('EI-22 its Confirm sent ' + left() + ' leaves');
++    if (!/^Coming home… off \|  \| \S/.test(await foot())) fails.push('EI-22 on the way home the foot reads ' + (await foot()));
++  }
++  if (o.errors.length) fails.push('EI-22 console errors: ' + o.errors.slice(0, 2).join(' | '));
++  await o.ctx.close();
++}
++
+ /* EI-15 AN UPGRADE GOES ON FROM THE REPORT (town review 2026-12-23 T103): "Upgrade for Ada Thorn" stood over a lone Deposit, whose press put the upgrade away */
+ async function upgradeRule({ fails, open, shot }) {
+   const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', does = (q) => drawn(o.page, act + ' [data-hs-act="' + q + '"]');
+@@ -955,7 +994,7 @@ async function dryRule({ fails, open, shot }) {
+ 
+ async function checks(overrides, shots, opts) {
+   return pageRun(overrides, shots, opts, null, async (k) => {
+-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule]]) if (k.runs(id)) await rule(k);
++    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', gearRule]]) if (k.runs(id)) await rule(k);
+   });
+ }
+ 
+@@ -1042,6 +1081,12 @@ const MUTANTS = [
+   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
+   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
+   ['EI-9 the hat on its way is not said', 'src/shell/windows/report-stage.js', "t(coming ? 'summary.rr_coming' : 'summary.rr_worn')", "t('summary.rr_worn')"],
++  ['EI-22 a return keeps its upgrades to itself', 'src/shell/windows/report-gear.js', "prop(b, 'hidden', !p && !mine);", "prop(b, 'hidden', true);"],
++  ['EI-22 the hunt is left for what it lets on', 'src/shell/windows/report-gear.js', "g.now.length || g.coming.length ? {", 'false ? {'],
++  ['EI-22 the way out stands under the pointer at once', 'src/shell/windows/report-gear.js', 'g.now.length || g.coming.length', 'g.now.length'],
++  ['EI-22 the way out asks nothing', 'src/shell/windows/report-gear.js', "slots: g.town, lower: g.lower }", "slots: g.town, lower: '' }"],
++  ['EI-22 its question is taken down at once', 'src/shell/windows/hunt-summary.js', '(bless|spare|regear):', '(bless|spare):'],
++  ['EI-22 the way home is not told', 'src/shell/windows/report-gear.js', 'if (mine) sc.msg = out.msg;', ''],
+   ['EI-8 the question moves the presses', 'src/shell/windows/report-foot.js', "style(spare, 'min-width', spare.offsetWidth + 'px');", ''],
+ ];
+ 
+diff --git a/tests/needs-you.mjs b/tests/needs-you.mjs
+index 4a2e2a4e04..45f02bce25 100644
+--- a/tests/needs-you.mjs
++++ b/tests/needs-you.mjs
+@@ -6,7 +6,7 @@
+ //   node tests/needs-you.mjs            the guard (pure Node: the real modules over the alpha envelope, no browser, no database)
+ //   node tests/needs-you.mjs --mutate   every planted defect must turn its arm red
+ //
+-// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js src/shell/needs-you/under-level.js
++// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/hunt-upgrades.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js src/shell/needs-you/under-level.js
+ // ci-step: client-guards | Needs you on the return card - three at most, ranked, one row a kind, providers by kind
+ // ci-run: node tests/needs-you.mjs
+ // ci-run: node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
+@@ -17,9 +17,10 @@
+ //              data's order, one a kind (the provider's first), and "{n} more" counts the rest
+ //   NY-NEAR    the hunt report's Near death (FB-7, GR-66) is a row last in the costs band: the lowest fall named first, in the house's
+ //              voice for its blow, "Change the plan"; a Close hunt, a death and a running hunt are none; three close calls are Near death
+-//   NY-REGEAR  a hero OUT HUNTING with a plain upgrade in its bag: the row is the visiting press, "Equip upgrades and go back in", for that
+-//              hero (D-2 rule 8); never for a boss room (rule 9); a hero in town waiting on a choice goes first; a Rare, which that press
+-//              leaves in the bag, reads "Choose" on that hero's Inventory instead, and so does one in town with "Wear upgrades" on
++//   NY-REGEAR  a hero OUT HUNTING with better gear the hunt lets on: "Equip upgrades", which never leaves (played 2026-12-23), a Rare too; a
++//              piece the hunt's rules refuse is named and going out for it is the second press, "Equip upgrades and go back in", said to cost
++//              Depth only when it does; never for a boss room (rule 9) or a hero on its way home; a hero in town waiting on a choice goes first
++//   NY-EQUIP   that press: one hr_hunt_equip a hero and nothing else, the account's one Rare to one of them; a refusal stops only its hero
+ //   NY-HEROES  the real providers over four heroes' envelopes (one outgrown, one died with no Blessing on, one with better gear in its bag,
+ //              one the server's plan refuses for a full bag): the card shows outgrown, cannot start, death, in that order, and one more;
+ //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
+@@ -51,7 +52,7 @@ async function load(root) {
+   const u = (p) => pathToFileURL(join(root, p)).href;
+   return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')), TU: await import(u('src/session/tutorial-sections.js')),
+     CS: await import(u('src/session/character-sections.js')), DP: await import(u('src/shell/death-popup.js')), HR: await import(u('src/hunt-view/hunt-report.js')),
+-    RS: await import(u('src/session/report-sections.js')), W: await import(u('src/shell/hunt-report.js')) };
++    RS: await import(u('src/session/report-sections.js')), W: await import(u('src/shell/hunt-report.js')), U: await import(u('src/shell/hunt-upgrades.js')) };
+ }
+ 
+ /* A hero as the session reads it: the alpha envelope with its hunt ended for `reason`, its name, and any extra sections. */
+@@ -218,37 +219,87 @@ ARMS['NY-NEAR'] = async (X) => {
+   return out;
+ };
+ 
+-/* NY-REGEAR: a hero OUT HUNTING with a plain upgrade in its bag (nothing changes inside a hunt, D-2 rule 7): the row's press is the visiting
+-   player's "Equip upgrades and go back in" for that hero; never for a boss room (rule 9); a hero in town waiting on a choice goes first. */
++/* A hero out hunting: the alpha envelope with its own gear, and what else the case needs. */
++function outOn(slot, hunt, extra = {}) {
++  const env = Object.assign(clone(FIXTURE), extra);
++  env.hunt = Object.assign({}, env.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, env.hunt.session || {}, { end_reason: null }) });
++  return { slot, status: 'open', read: (k) => env[k], env };
++}
++const RARE_ID = 'aaaaaaaa-0000-4000-8000-000000000111';
++const RARE = { sell_left: 9, pieces: [{ id: RARE_ID, base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null,
++  found_at: '2026-11-21T10:00:00Z', worn: null, listed: null }] };
++/* worn plate and chosen medium at Tamsin's: the leather body is the upgrade, and taking the plate off lowers max Health, which a hunt refuses */
++const MEDIUM = { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] };
++const heldBack = (slot, bag, extra = {}) => outOn(slot, 'bellstone_cut', Object.assign({ equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: bag, tally: MEDIUM }, extra));
++const deepAt = (step) => ({ danger: { risk: 'steady', held: { bellstone_cut: step }, playing: { hunt: 'bellstone_cut', from: 'steady', risk: 'steady', start: 100, step, cool: 0 } } });
++
++/* NY-REGEAR (played 2026-12-23: the card's one press took four heroes out of their hunt for gear the hunt itself lets on, and the next hunt
++   started Depths higher up): what goes on in the hunt is put on there; what cannot is named, and going out for it is the player's own press. */
+ ARMS['NY-REGEAR'] = async (X) => {
+   const out = [];
+   const { BOSS_CALLS } = await import(pathToFileURL(join(ROOT, 'src/data/boss-calls.js')).href);
+   const room = Object.values(BOSS_CALLS)[0].hunt;
+-  const out0 = (slot, hunt) => {
+-    const env = clone(FIXTURE);
+-    env.name = 'Wren';
+-    env.equipment = {};
+-    env.inventory = Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 });
+-    env.hunt = Object.assign({}, env.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, env.hunt.session || {}, { end_reason: null }) });
+-    return { slot, status: 'open', read: (k) => env[k] };
++  const gearRow = (peers, wearOn = true) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn }).find((r) => r.kind === 'gear_choice');
++  const is = (what, r, want) => {
++    const got = r ? { text: r.text, note: r.note || '', go: r.go, label: r.label, slots: r.slots || [r.slot], also: r.also ? r.also.go + ' ' + r.also.slots.join() : '' } : null;
++    if (JSON.stringify(got) !== JSON.stringify(want)) out.push(what + ' reads ' + JSON.stringify(got));
+   };
+-  const r1 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar')], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
+-  if (!r1 || r1.go !== 'regear' || r1.label !== 'Equip upgrades and go back in' || JSON.stringify(r1.slots) !== '[2]' || r1.text !== '1 hero is hunting with better gear in the bag.') out.push('a hero out hunting reads ' + JSON.stringify(r1));
+-  const r2 = X.N.needsRowsOf({ peers: () => [out0(2, room)], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
+-  if (r2) out.push('a boss room offers the press: ' + JSON.stringify(r2));
++  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip upgrades' }, leave = 'Equip upgrades and go back in';
++  const plate = (slot, hunt = 'mill_cellar') => outOn(slot, hunt, { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 }) });
++  is('a hero out hunting', gearRow([plate(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
++  if (gearRow([plate(2, room)])) out.push('a boss room offers the press');
++  if (gearRow([Object.assign(plate(2), { leaveCountdown: () => ({ s: 20 }) })])) out.push('a hero on its way home is offered the press');
+   const town = hero(1, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) });
+-  const r3 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar'), town], plan: null, wearOn: false }).find((r) => r.kind === 'gear_choice');
++  const r3 = gearRow([plate(2), town], false);
+   if (!r3 || r3.go !== 'bag' || r3.slot !== 1) out.push('a hero in town waiting on gear does not go first: ' + JSON.stringify(r3));
+-  /* A RARE ALONE (played 2026-12-23: the press took the tank out of its hunt and back, the ring stayed in the bag and the row still asked) */
+-  const withRare = (h) => { const inner = h.read; return Object.assign({}, h, { read: (k) => (k === 'equipment' || k === 'inventory' ? FIXTURE[k] : k === 'pieces'
+-    ? { sell_left: 9, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-000000000111', base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: 1, worn: null, escrow: null, sell: 100 }] } : inner(k)) }); };
+-  const gearRow = (peers, wearOn) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn }).find((r) => r.kind === 'gear_choice');
+-  const r4 = gearRow([withRare(out0(2, 'mill_cellar'))], true);
+-  if (!r4 || r4.go !== 'bag' || r4.slot !== 2 || r4.label !== 'Choose' || r4.text !== '1 hero has better gear in the bag.') out.push('a hunting hero with only a Rare to put on reads ' + JSON.stringify(r4));
+-  const r5 = gearRow([withRare(out0(2, 'mill_cellar')), out0(3, 'mill_cellar')], true);
+-  if (!r5 || r5.go !== 'regear' || JSON.stringify(r5.slots) !== '[3]') out.push('the press names a hero it puts nothing on: ' + JSON.stringify(r5));
+-  const r6 = gearRow([withRare(hero(1, 'Bryn', 'stamina'))], true);
++  /* A RARE goes on in a hunt (1490-hunt-equip-pieces.sql), the account's one to one hero; in town no Start puts it on, so it is said */
++  const rare = (slot, extra) => outOn(slot, 'mill_cellar', Object.assign({ pieces: RARE }, extra));
++  is('a hunting hero with only a Rare to put on', gearRow([rare(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
++  is('two heroes over the account\'s one Rare', gearRow([rare(2), rare(3)]), { text: one, note: '', ...stay, slots: [2], also: '' });
++  const r6 = gearRow([hero(1, 'Bryn', 'stamina', { pieces: RARE })]);
+   if (!r6 || r6.go !== 'bag' || r6.slot !== 1) out.push('a Rare no Start puts on is not said in town: ' + JSON.stringify(r6));
++  /* WHAT THE HUNT REFUSES: named, and the way out for it is the player's to press */
++  const no = "Leather Body can't be equipped during a hunt.", lower = '\nReturning to the hunt can reduce its Depth.';
++  is('a piece the hunt refuses, alone', gearRow([heldBack(0, { leather_body: 1 })]), { text: one, note: no, go: 'regear', label: leave, slots: [0], also: '' });
++  is('...at a Depth to lose', gearRow([heldBack(0, { leather_body: 1 }, deepAt(150))]), { text: one, note: no + lower, go: 'regear', label: leave, slots: [0], also: '' });
++  is('...at Depth 1', gearRow([heldBack(0, { leather_body: 1 }, deepAt(80))]), { text: one, note: no, go: 'regear', label: leave, slots: [0], also: '' });
++  is('one that goes on and one that does not', gearRow([plate(2), heldBack(3, { leather_body: 1 })]), { text: two, note: no, ...stay, slots: [2], also: 'regear 3' });
++  /* two of four gone, and the two left hunting fell from Depth 20 to 10 (played 2026-12-23): it is said with the rest still out, too */
++  const party = (cs, seat) => { cs.env.party = { id: 'aaaaaaaa-0000-4000-8000-000000000222', hunt: 'bellstone_cut', self_seat: seat, leader_seat: 0, max: 4, members: [0, 1].map((x) => ({ seat: x, name: 'Hero ' + x, hunting: true })) }; return cs; };
++  const pair = () => [party(heldBack(0, { leather_body: 1 }, deepAt(150)), 0), party(heldBack(1, {}, deepAt(150)), 1)];
++  is('one of a party still hunting', gearRow(pair()), { text: one, note: no + lower, go: 'regear', label: leave, slots: [0], also: '' });
++  /* PIECES ON THEIR WAY: the first press keeps its place, off, until they land, so the press that takes a hero out never slides under the pointer */
++  const going = (left) => heldBack(0, { leather_body: 1 }, { hunt_equip: { pending: [{ equip_slot: 'helmet', item: 'bronze_helm', piece: null, lands_at_ms: Date.now() + left }] } });
++  const r7 = gearRow([going(30000)]), r8 = gearRow([going(-1000)]);
++  if (!r7 || r7.go !== 'equip_hunt' || r7.off !== true || r7.label !== 'Equipping…' || !r7.also || r7.also.go !== 'regear') out.push('with a piece on its way the row reads ' + JSON.stringify(r7));
++  if (!r8 || r8.go !== 'regear' || r8.also) out.push('with that piece landed the row reads ' + JSON.stringify(r8));
++  /* the pieces go on together: the legs' plate makes up for the body's */
++  is('a body and legs that go on together', gearRow([heldBack(0, { leather_body: 1, bronze_platelegs: 1 })]), { text: one, note: '', ...stay, slots: [0], also: '' });
++  return out;
++};
++
++ARMS['NY-EQUIP'] = async (X) => {
++  const out = [];
++  const plate = (slot, extra) => outOn(slot, 'mill_cellar', Object.assign({ equipment: {}, inventory: { bronze_platebody: 1, bronze_helm: 1 } }, extra));
++  const run = async (heroes, answer) => {
++    const sent = [], loads = [];
++    for (const cs of heroes) cs.load = async (b) => { loads.push([cs.slot, !!b]); };
++    const account = { character: (s) => heroes.find((h) => h.slot === s) || null, server: { rpc: async (n, a) => { sent.push([n, a.p_slot, a.p_ops]); return answer(a.p_slot); } } };
++    return { r: await X.U.equipInHunt(account, heroes.map((h) => h.slot)), sent, loads };
++  };
++  const yes = () => ({ ok: true, status: 200, body: { ok: true } });
++  const a = await run([plate(0), plate(2)], yes), both = { body: 'bronze_platebody', helmet: 'bronze_helm' };
++  const ops = (x) => x.sent.map(([n, s, o]) => n + ' ' + s + ' ' + Object.keys(o).sort().map((k) => k + '=' + (o[k] && o[k].piece ? 'rare' : o[k])).join());
++  const want = [0, 2].map((s) => 'hr_hunt_equip ' + s + ' ' + Object.keys(both).sort().map((k) => k + '=' + both[k]).join());
++  if (JSON.stringify(ops(a)) !== JSON.stringify(want) || a.r.on !== 4 || a.r.stop) out.push('the press sent ' + JSON.stringify(ops(a)) + ' and answered ' + JSON.stringify(a.r));
++  /* one Rare, two heroes it suits: the first gets it, the second its own plain one */
++  const b = await run([plate(0, { pieces: RARE, inventory: {} }), plate(2, { pieces: RARE, inventory: { bronze_platebody: 1 } })], yes);
++  if (JSON.stringify(ops(b)) !== '["hr_hunt_equip 0 body=rare","hr_hunt_equip 2 body=bronze_platebody"]') out.push('one Rare went to ' + JSON.stringify(ops(b)));
++  /* a refusal is its hero's alone; a lost answer stops the press */
++  const c = await run([plate(0), plate(2)], (s) => (s === 0 ? { ok: true, status: 200, body: { ok: false, error: 'hunt_leaving' } } : yes()));
++  if (c.sent.length !== 2 || c.r.on !== 2 || !c.r.stop || c.r.stop.error !== 'hunt_leaving') out.push('after a refusal: ' + JSON.stringify([ops(c), c.r]));
++  const d = await run([plate(0), plate(2)], () => ({ ok: false, status: 0, error: 'network' }));
++  if (d.sent.length !== 1 || d.r.on !== 0 || !d.r.stop) out.push('after a lost answer: ' + JSON.stringify([ops(d), d.r]));
+   return out;
+ };
+ 
+@@ -279,7 +330,7 @@ ARMS['NY-HELD'] = async (X) => {
+   if (!X.N.pressHeld(row, ['ground:0'])) out.push('the row keeps a press the card already carries for Tess');
+   if (X.N.pressHeld(row, ['ground:1']) || X.N.pressHeld(row, ['again:0']) || X.N.pressHeld(row, []) || X.N.pressHeld(row, undefined)) out.push('a press the card does not carry is dropped');
+   const away = readFileSync(join(ROOT, 'src/shell/windows/away.js'), 'utf8');
+-  if (!/needStateOf\(ctx\), \{ held \}/.test(away)) out.push('the return card does not hand patchNeeds the moves its hero blocks carry');
++  if (!/needNow\(ctx\), \{ held/.test(away)) out.push('the return card does not hand patchNeeds the moves its hero blocks carry');
+   return out;
+ };
+ 
+@@ -408,13 +459,22 @@ const MUTANTS = [
+   ['the recruits row shows before the press is ready', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', '      if (!o || !o.ready) continue;\n', '      if (!o) continue;\n'],
+   ['the recruits row opens nothing', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', "go: 'recruits', slot: cs.slot", 'slot: cs.slot'],
+   ['the visiting press is offered for a boss room', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '!!hunt && !roomOfHunt(hunt) && ', '!!hunt && '],
+-  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'if (plain) hunting.push(cs); else ', ''],
+-  ['the visiting press takes a hero out for a Rare it never puts on', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'plain = plan.picks.some((p) => !p.piece)', 'plain = plan.picks.length > 0'],
+-  ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| rare || plan', '|| plan'],
++  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'huntGear(cs) && !leaving(cs); })', 'false; })'],
++  ['a hero on its way home is offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', ' && !leaving(cs); })', '; })'],
++  ['the press leaves the hunt for gear the hunt lets on', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', "'equip_hunt', g.now)", "'regear', g.now)"],
++  ['a piece the hunt refuses is never said', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', "held: plan.picks.filter((p) => !on.has(keyOf(p)) && !coming.has(p.slot))", 'held: []'],
++  ['the way back is said to cost Depth at Depth 1', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', 'now.depth > first.depth', 'now.depth >= first.depth'],
++  ['the press that leaves the hunt slides under the pointer', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'g.coming.length ?', 'false ?'],
++  ['a landed piece keeps the press off', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'p.landsAtMs > now', 'p.landsAtMs > 0'],
++  ['one Rare is offered to two heroes', 'NY-REGEAR', 'src/shell/hunt-upgrades.js', '  for (const p of cut.picks) if (p.piece) taken.add(p.piece);\n', ''],
++  ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| plan.picks.some((p) => p.piece) || plan', '|| plan'],
++  ['the press sends one Rare for two heroes', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', 'const { ops, now } = upgradesIn(cs, taken);', 'const { ops, now } = upgradesIn(cs);'],
++  ['one refusal stops every hero', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };', '    return { on, stop: r };'],
++  ['a lost answer sends the rest', 'NY-EQUIP', 'src/shell/hunt-upgrades.js', '    if (answerLost(r)) return { on, stop: stop || r };\n', ''],
+   ['the rows lose the data\'s order', 'NY-RANK', 'src/shell/needs-you.js', '  const all = [...byKind.values()].sort((a, b) => RANK.get(a.kind) - RANK.get(b.kind));', '  const all = [...byKind.values()];'],
+   ['four rows show', 'NY-RANK', 'src/shell/needs-you.js', 'return { shown: all.slice(0, shown), more: Math.max(0, all.length - shown) };', 'return { shown: all.slice(0, shown + 1), more: Math.max(0, all.length - shown - 1) };'],
+   ['a kind shows twice', 'NY-RANK', 'src/shell/needs-you.js', " || byKind.has(r.kind)) continue;\n    byKind.set(r.kind, r);", ") continue;\n    byKind.set(r.kind + byKind.size, Object.assign({}, r));"],
+-  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plain) || ', 'if (plain || '],
++  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plan', 'if ((plan'],
+   ['a death with a Blessing missing is not a row', 'NY-HEROES', 'src/shell/needs-you/death.js', "h.endReason !== 'died' || blessingsMissing(cs) !== true", "h.endReason !== 'died' || blessingsMissing(cs) !== false"],
+   ['an ending may run a hunt', 'NY-DATA', 'src/data/hunt-after.js', "    if (/hunt/.test(c.runs)) out.push(c.id + ': an ending may not start a hunt');\n", ''],
+   ['four shown by the data', 'NY-DATA', 'src/data/hunt-after.js', 'export const NEEDS_SHOWN = 3;', 'export const NEEDS_SHOWN = 4;'],
+diff --git a/tests/qa13-words.mjs b/tests/qa13-words.mjs
+index b7e33baa29..8f5fa69bfd 100644
+--- a/tests/qa13-words.mjs
++++ b/tests/qa13-words.mjs
+@@ -182,7 +182,7 @@ async function pure(base) {
+   }
+ 
+   { // QX-REGEAR
+-    const W = await imp('src/shell/windows/away.js');
++    const W = await imp('src/shell/needs-you/press.js');
+     const out = (s) => ({ read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: false, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => (s === null ? null : { phase: 'counting', s }) });
+     const home = { read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: true, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => null };
+     const st = {};
+@@ -242,8 +242,8 @@ const MUTANTS = [
+   ['QX-ROOM a lost fight reads no find', 'src/shell/windows/hunt-summary.js', "cur.reason !== 'boss_felled' || ", ''],
+   ['QX-POPUP the popup opens over the card that tells it', 'src/shell/death-popup.js', 'if (!d || told ||', 'if (!d ||'],
+   ['QX-POPUP any away card silences a death', 'src/shell/death-popup.js', ' && a.facts.deathSession === d.session)', ')'],
+-  ['QX-REGEAR no countdown', 'src/shell/windows/away.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],
+-  ['QX-REGEAR back out reads coming home', 'src/shell/windows/away.js', 'st.home ? [] : heroes', 'heroes'],
++  ['QX-REGEAR no countdown', 'src/shell/needs-you/press.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],
++  ['QX-REGEAR back out reads coming home', 'src/shell/needs-you/press.js', 'st.home ? [] : heroes', 'heroes'],
+   ['QX-CRIER a paid hero is called to the board', 'src/session/crier-facts.js', ' && tally.recent.length === 0', ''],
+   ['QX-WORDS one fight counts itself', 'src/hunt-view/boss-loss.js', 'c.fight > 1 ? S.done.other :', 'true ? S.done.other :'],
+   ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', t('satchel.necklace'),", "['necklace', 'Amulet',"],
+diff --git a/tests/read-receipts/upgrades-in-hunt.txt b/tests/read-receipts/upgrades-in-hunt.txt
+new file mode 100644
+index 0000000000..69913c0f59
+--- /dev/null
++++ b/tests/read-receipts/upgrades-in-hunt.txt
+@@ -0,0 +1,2 @@
++# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
++1ciX7JBI KxI-9EEW LoWutrel T-TVHDRf Zzm3hfHe _coZU5b_ b3D8BrI1 fyIJbkJ- hv1gZDi5 ljil1028 sT4J7U9F tE8_x1N_ ugAoxYzU vP2g5cnN
+diff --git a/tests/say-why.mjs b/tests/say-why.mjs
+index 997d57f6f0..b3e63ce132 100644
+--- a/tests/say-why.mjs
++++ b/tests/say-why.mjs
+@@ -200,6 +200,13 @@ export const REASONS = Object.freeze({
+   'src/shell/windows/report-stage.js': [
+     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
+   ],
++  /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
++  'src/shell/needs-you.js': [
++    { cond: 'd.off', words: "pending && st && st.armed && d.go === 'regear' ? st.armed : d.label", where: 'Equip upgrades on the return card while pieces are on their way: the press itself reads "Equipping…" (gear-choice.js)' },
++  ],
++  'src/shell/windows/report-gear.js': [
++    { cond: 'p.off', words: "t(p.off ? 'bag.equipping'", where: 'Equip Upgrades on Welcome Back while pieces are on their way: the press itself reads "Equipping…"' },
++  ],
+   /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
+   'src/shell/widgets/iron-fallen.js': [
+     { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
+-- 
+2.43.0
+

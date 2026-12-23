@@ -1,0 +1,886 @@
+From beaa2a9e56d83899f1582fedc4687ecc8f2a58f8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:44:06 +0000
+Subject: [PATCH] LANE DONE: a Rat King beaten through Call Out counts for
+ Tamsin's task (owner 2026-12-23, S-274, for v0.3.42, both UIs)
+
+1943 STAGED: hr_boss_call_step moves the task in the statement block that counts a paid win; new owner-only hr_tally_called_win. No XP, coin or price moves. The count shows beside the fight slider and during the fight.
+exit 0: boss-call-db (tally, series, doors, verb, forged, reuse, again, again2, owed, free; 6 new mutants), tally-window-pure (+ --mutate 24/24), tally-window, boss-call-window (+ BW-12's mutant), schema-drift --write (one new function), migration-names, apply-order-honesty, release-plan, account-privacy, edge-bundle, build-site --check, window-rules, plain-words, read-receipts (a fresh reader), lang-pack, iron-hud, local-world smoke.
+Played with a four in both UIs, watched and closed. Safety GO on S-274. Rejoined onto v0.3.40 f1ee128bf9 (town load +69 B).
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Te4pTwzVXNkEnoodxpLGPS
+---
+ docs/design/ARCHITECTURE_CONTRACTS.md         |   4 +-
+ docs/design/redesign/13-security-list.md      |   1 +
+ src/data/boss-calls.js                        |  17 +-
+ src/data/tally-tasks.js                       |   1 +
+ src/data/text/pl-PL/data/boss-calls.js        |   1 +
+ src/data/text/pt-BR/data/boss-calls.js        |   1 +
+ src/session/tally-sections.js                 |  19 +-
+ src/shell/widgets/hunt-topbar.js              |  11 +-
+ src/shell/widgets/iron-tasks.js               |   6 +-
+ src/shell/widgets/tally-hud.js                |   6 +-
+ src/shell/windows/boss-call-pane.js           |   7 +-
+ src/shell/windows/tally.js                    |   7 +-
+ .../1943-tally-called-wins.sql.json           |   3 +
+ .../migrations/1943-tally-called-wins.sql     | 215 ++++++++++++++++++
+ tests/boot-path.baseline.jsonl                |   1 +
+ tests/boss-call-db.mjs                        |  75 +++++-
+ tests/boss-call-window.mjs                    |  19 ++
+ tests/read-receipts/call-out-counts.txt       |   2 +
+ tests/schema-drift.baseline.json              |   5 +-
+ tests/tally-window-pure.mjs                   |  25 +-
+ tests/tally-window.mjs                        |   2 +-
+ 21 files changed, 388 insertions(+), 40 deletions(-)
+ create mode 100644 supabase/migration-notes/1943-tally-called-wins.sql.json
+ create mode 100644 supabase/migrations/1943-tally-called-wins.sql
+ create mode 100644 tests/read-receipts/call-out-counts.txt
+
+diff --git a/docs/design/ARCHITECTURE_CONTRACTS.md b/docs/design/ARCHITECTURE_CONTRACTS.md
+index 56ce507118..d04d07ef51 100644
+--- a/docs/design/ARCHITECTURE_CONTRACTS.md
++++ b/docs/design/ARCHITECTURE_CONTRACTS.md
+@@ -154,7 +154,7 @@ Systems Engineer, 2026-10-15. Design only; no code changed. Read at `origin/main
+ **21. Tamsin's tally: kill tasks (designer 2026-10-23, Tyler "build it"; `2026-12-23-tally-tasks.sql` + `2026-12-23-tally-catalogue.generated.sql`, proof `tests/tally-tasks.mjs`)**
+ - (a) `src/data/tally-tasks.js` `TALLY_TASKS` / `TALLY_RULES` → `tools/gen-tally-tasks.mjs` → `hr_tally_config` (held 3, paid 3 a UTC day, weights, her slot order), `hr_tally_tasks` (UPSERTED: held rows point at them), `hr_tally_materials`, and `hr_tally_pieces`, DERIVED: every Scarce armour row of the ground's monsters, with weight, slot and tier.
+ - (b) Per hero `(user_id, slot)`, FK `player_state` cascade, own-read RLS, no client write: `hero_tally` (weight, slot order), `hero_tally_tasks` (place 1..3 = the held cap; `kills <= target`; `done_at` null exactly while `kills < target`; `keep`; `wait` bag_full), `hero_tally_given` (each piece once, ever), `hero_tally_claims` (APPEND-ONLY, UNIQUE `(hero, UTC day, ordinal 1..3)` = the per-day cap). Client verbs, own hero only (auth.uid() + p_slot, no target argument), house verb shape (identity → slot → input refused → idem replay → `hr_rpc_gate` → `hr_hunt_lock` → state → write → decision in `player_intents`): `hr_tally_view(p_slot)` (read, bucket hunt_read), `hr_tally_accept(p_slot, p_task, p_weight, p_idem)` (in town only), `hr_tally_drop(p_slot, p_task, p_idem)`, `hr_tally_set(p_slot, p_task, p_keep, p_weight, p_order, p_idem)`, `hr_tally_collect(p_slot, p_idem)` (in town: be paid what is done and due). Errors: not_signed_in, bad_slot, bad_idem, rate_limited, no_character, unknown_task, bad_weight, bad_order, bad_arguments, tally_in_town, tally_pays_in_town, already_held, tally_full, weight_needed, not_held, intent_mismatch.
+-- (b2) THE COUNT is the settle's: `hr_hunt_apply_instance` step (4c) calls `hr_tally_count` for EVERY member with that member's own combat-journal meta (`km` = kills by monster from the engine's countKill, which credits every hero standing in the world; `sum(km) <= meta.kills`, the kills the settle's kill bound already proved; a larger sum is a forgery, refused `bad_kills`). Only tasks on the session's own ground move, capped at their target. THE PAYMENT (`hr_tally_claim`) runs in the same step for a member whose session the settle ended (any end: back in town), and in `hr_tally_collect`: under the character lock, done tasks earliest first while today's claims < the cap; per task one claim row, the given-row, the bag (+qty; a new stack needs room, else `wait` bag_full and nothing moves), `hr_purse_move` (the ACCOUNT purse, locked last), one `player_ledger` row (kind hunt, intent `tally_pay:<task>`, gold_kind `tally`, session-stamped in a settle, `gold_in`/`qty_in` stamped); then keep → taken again (count 0, today's catalogue target) else the place frees; the hero's version moves. Her pick: the next piece of the ground in the hero's weight, in the hero's slot order (tier highest first), that she has not given and the hero neither carries nor wears; after every piece the task's materials in turn.
++- (b2) THE COUNT is the settle's: `hr_hunt_apply_instance` step (4c) calls `hr_tally_count` for EVERY member with that member's own combat-journal meta (`km` = kills by monster from the engine's countKill, which credits every hero standing in the world; `sum(km) <= meta.kills`, the kills the settle's kill bound already proved; a larger sum is a forgery, refused `bad_kills`). Only tasks on the session's own ground move, capped at their target; a called room is the one exception, and never through this count: each win `hr_boss_call_step` proves moves the task on the boss the call copies by one (`hr_tally_called_win`, 1943-tally-called-wins.sql), taken before he fell, his adds never. THE PAYMENT (`hr_tally_claim`) runs in the same step for a member whose session the settle ended (any end: back in town), and in `hr_tally_collect`: under the character lock, done tasks earliest first while today's claims < the cap; per task one claim row, the given-row, the bag (+qty; a new stack needs room, else `wait` bag_full and nothing moves), `hr_purse_move` (the ACCOUNT purse, locked last), one `player_ledger` row (kind hunt, intent `tally_pay:<task>`, gold_kind `tally`, session-stamped in a settle, `gold_in`/`qty_in` stamped); then keep → taken again (count 0, today's catalogue target) else the place frees; the hero's version moves. Her pick: the next piece of the ground in the hero's weight, in the hero's slot order (tier highest first), that she has not given and the hero neither carries nor wears; after every piece the task's materials in turn.
+ - (c) Section `tally` (`hr_state_sections` → `hr_state_of`): `{held: [{place, task, hunt, monster, kills, target, keep, done, done_at, wait}], paid_today, per_day, held_max, weight, order, recent: [{claim, at, task, gold, item, qty, pick}] (24 h), day_ends_at}`; her board is `hr_tally_view`'s answer (a read, never the record).
+ - (d) `src/session/tally-sections.js` (pure reader, replaced per envelope) + `tally-intents.js`; the Tally window (`src/shell/windows/tally.js`, launcher Q, also Tamsin's tap in town: `stations.js` TAP_OPENS `window`), the HUD widget `tally`, the hunt list's "Gray Wolves 112/200" line, the combat log's `tally` line (a task newly done in an envelope), and ONE alert per claim (`alerts.js` kind `tally`, keyed by the claim id).
+ - (e) `tests/tally-tasks.mjs` TT-1..TT-12 (both doors, a party, the play: take → hunt → home → paid → reload) with 16 planted defects plus 5 bodies the migration's §8 refuses; `tests/envelope-contract.mjs` `tally`; `tools/gen-tally-tasks.mjs --selftest`. Not provable locally: two overlapping transactions (PGlite is one backend; the lock order is the house order). No edge change: the engine already sends every member's kills by monster.
+@@ -225,7 +225,7 @@ THE PLAYER'S LIMITS (`1709-training-limits.sql`, 2026-12-22; full contract in it
+ - **Intent.** `hr_boss_call(p_slot, p_call, p_fights, p_price, p_idem)`. `p_price` is one fight's fee as the player saw it, compared with the server's quote (`quote_changed`); nothing prices from it. Every seat pays the FIRST fight (its own stamina, its own account's fee) or nobody enters: the caller's through one `hr_apply` on the caller's key, each other seat's by `hr_purse_move` with its own ledger row, all in one transaction, so a replay answers once and charges once. Refusals: `bad_fights`, `quote_changed`, `call_leader`, `call_stamina`, `insufficient_gold`, `party_stamina`, `party_gold` (the last two name the seat from the server's own row), and every refusal of a hunt's start.
+ - **The settle.** Before any member lands, `hr_hunt_apply_instance` plans the room's next step ONCE (`hr_boss_call_plan`, under every member's character and purse lock; the GUC `hr.boss_plan`, that transaction only): `next` when every hero proposes `boss_felled` on the window's own instant, fights are left and every hero can pay (its pool holds a fight's stamina; its purse, less this window's store bills and the account's fees, stays at or over its own "Keep at least"); else `stop` naming who can't (`gold_out` ahead of `stamina`); else nothing (someone did not win, the last fight). `hr_hunt_settle_session` HOLDS a won fight's end while a plan stands; `hr_boss_call_step` then proves the win from the window's own kill, both ways (a `boss_felled` with no kill: `end_not_proven`; a kill that ends nothing: `called_pays`), counts it, and either charges this hero the next fight and moves the session to it, or closes the session (the plan's reason for a hero who can't pay; `party_member_left` for everyone else, so `hr_hunt_view`'s `end_by` names that hero and what it ran out of). On `next` the instance drops its world and each session's record of the fight, so the next fight starts in a fresh room on the same instant. A fight's limit is proved and owed from `fight_from`, and `hr_hunt_member_read` hands the engine `hunt_from_ms = fight_from`.
+ - **Stamina.** A called room's time neither drains nor rests the pool: each window writes the pool as it stood at the window's start, stamped at its end, and ignores what the engine proposed. A fight is charged as it starts, by the server.
+-- **What it pays.** `hr_boss_call_pays` (an allowlist): the window his kill fell in may carry `items`, each an id of his kill bound at most its count, with their `ev:loot:` stats and `rare_drops`. Every other window: the clock, HP, a death. Never XP or coin. So a compromised engine gets at most one table roll a PAID fight, and a paid fight costs every hero stamina whatever the engine says.
++- **What it pays.** `hr_boss_call_pays` (an allowlist): the window his kill fell in may carry `items`, each an id of his kill bound at most its count, with their `ev:loot:` stats and `rare_drops`. Every other window: the clock, HP, a death. Never XP or coin. Beside it, the win is one kill of him on the hero's own Tally task (1943-tally-called-wins.sql), in the statement that counts the win. So a compromised engine gets at most one table roll a PAID fight, and a paid fight costs every hero stamina whatever the engine says.
+ - **Envelope.** `hr_hunt_view` adds `call { fights, fight, won, fee, stamina_ms, paid_gold, paid_stamina_ms }` to a session that has a series (no other hunt gains a key). `hr_boss_call_view` quotes one fight's price, the slider's top, what the room covers now and `totals` (the bill of every count): the pane reads the picked count's entry and never multiplies (`tests/boss-call-window.mjs` BW-2 quotes totals that are not price x count).
+ - **What a win earns and what the room risks (audit F24, 2026-11-15).** The quote also carries `drops` (`[{item, ppm}]`: the called boss's table in its order, odds in parts per million, read from `hr_boss_calls.drops`, a generated column the catalogue's own self-check ties to his kill bound) and `danger { boss_level, under, lowest, tank, healer, no_food }`: his Level (`hr_boss_calls.boss_level`, generated), how many seats are under it and the lowest (`hr_char_level` of each seat's own `level_xp`), whether a tank and a healer stand in the room (`hr_hunt_role_of`, the worn set's role), and how many seats' active bar holds a slot and no enabled food (a bar that holds nothing runs the start kit's and is not counted). The page lists the drops and writes one line a danger above the press and above the slider; it reads neither from `src/data` (BW-9 quotes odds the data does not hold). The danger is a READ: it gates nothing and no verb looks at it. It never names Challenge.
+ - **Proof.** `tests/boss-call-db.mjs` (the verb, a forged count or fee, one fight and a series on both doors, a loss, stamina and gold running out, the second fight's limit, forged windows on his kill's own window; `--mutate`), `tests/boss-call.mjs` (the engine: BC-STAMINA, the drop door both ways), `tests/boss-call-window.mjs` (the slider in a real Chromium). The migration's §6 executes the same properties inside the apply.
+diff --git a/docs/design/redesign/13-security-list.md b/docs/design/redesign/13-security-list.md
+index d47051c407..177f8350be 100644
+--- a/docs/design/redesign/13-security-list.md
++++ b/docs/design/redesign/13-security-list.md
+@@ -263,6 +263,7 @@ From `node tools/release-plan.mjs` on 2026-11-22, refreshed by lane/ro-release-o
+ | S-249 | A SAVED LOADOUT KEEPS ITS GEAR (claude/project-thread-mamddo, 2026-12-23; for v0.3.40 or later): `1794-setup-keeps-gear.sql` | No gold, item, XP or price. Which gear a hero's own saved loadout names, and when it is written: by Save, when a hunt opens or ends, and when a town Use leaves it, and only while the worn set fights as the loadout does. An equip in town writes none (it wrote the loadout in use, so a second loadout saved over new gear lost the first one's). ENGINE (`hr-accrue`): the company's Start passes no piece of a hero to another that a saved loadout of the first wears (`upgrade-pick.js` `loadoutNeeds`): fewer lines, no new one. No new verb, argument, grant or column | (1) A loadout that names a piece it no longer holds, two loadouts that name one Rare, or a Use that doubles a unit. (2) Another account's loadout written by a party's Start or a settle. (3) A hunt that opens in a loadout's gear in place of the worn set, or a bar of another weapon type. (4) A Save, a Use and a hunt's end at once. (5) Hunts opened and closed to run up cost | (1) A loadout is configuration: `hr_apply` still proves every item and piece as it goes on (bag, owner, escrow, worn elsewhere, slot, Level), `missing_item`, `piece_gone` and `piece_worn` refuse before anything moves, the loadout being left included (one subtransaction). (2) The trigger writes the session's own hero (`new.user_id, new.slot`), one row. (3) No start door is restated: each switches only to a loadout that is not in use. (4) Every writer of the row holds the hero first (`hr_hunt_lock`, or the settle's own lock), then the session, then the loadout. (5) One read and at most one update at an open and an end, nothing a settle; an equip in town writes one row fewer. Proof: the file's self-check (16 steps), `setup-slots` SS-KEEPS-TOWN, -DOORS (Enter, Hunt Again, the company's Start, a friend's Start, the training after a job), -DEATH-CLOSED and -VIEWED, SS-SWAP-GEAR, `piece-verbs-db` PV-5 (one Rare in two loadouts), `carry-on` CO-DRESS (the company's Start), with mutants. TRUE CONCURRENCY: `loadout-race` on PostgreSQL 17, both orders of every pair and a storm of them, 860 rounds of 8 presses with the file and 860 without: no unit doubled or lost, the Rare one row, no torn loadout. FOUND, NOT THIS FILE'S: `hr_apply` takes its rate row before the hero's lock, a verb that calls it while it holds that lock takes them the other way, so two presses in one instant can end one of them (40P01, whole), with or without this file. STAGED, NOT APPLIED |
+ | S-268 | ONE WAND BACK TO THE PLAYER A BUG TOOK IT FROM (claude/project-thread-tlf1nx, 2026-12-23; the owner's own yes that day, the one exception to "player state is never fabricated"; on its own, any time): `1824-return-lamplighters-wand.sql`, then `1825-tell-lamplighters-wand.sql` | One lamplighters_wand into one account's Storage and one journal row; no gold, price, function, grant or table. The sale it undoes: ledger row 655844, Sell Spare Gear, 2026-12-20. 1825 sends that player one private message from the owner's hero, by the game's own verb, once the wand is there | (1) A second one, by a second apply or two at once: the journal row names the sale and is looked for under the account's Storage lock, as every Storage writer takes it; eight runs at once on PostgreSQL 16 paid one. (2) Someone else's account: the sale's row is matched on its id, instant, intent and contents, and no account is named. (3) A later apply after the journal is pruned: the sale's row goes before the return's, and without it the file does nothing. (4) The next request of this kind: nothing here takes an argument, so another return is another file and another yes. (5) A message in a player's name that the player did not send: the owner chose this one, words and sender, on a card; the file takes no text, no sender and no target, and is sent once by a fixed key | Proof: ten checks on the replayed server (full bag, a second and a third run, taken out and run again, a pruned journal, a row that is not the sale), eight runs at once on PostgreSQL 16, and the sale's row read on the live journal the same day: one match, no wand held, none returned. STAGED, NOT APPLIED |
+ | S-270 | SUPPLIES COST NOTHING IN MOSSBACK'S ROOM (claude/project-thread-ha7qcs, 2026-12-23; the coordinator's call, for v0.3.42; follows S-173 to S-176; NUMBER: S-270; no migration, an hr-accrue deploy and the page) | On the one ground row that says `freeSupplies` (`src/data/world-boss.js`) the engine takes no gold, nothing off the hunt bag, and tallies nothing, so `hr_hunt_apply` has nothing to price or journal. He pays no gold or loot; a Level 25 four lost 52,876 gp there in 11 h 37 min | (1) Another ground made free. (2) The flag forged by a client, or left on a hero for its next hunt. (3) Bought there free, spent or sold elsewhere. (4) The best food for nothing makes his points or XP run away. (5) An empty purse hunts where it could not | (1) and (2) `hs.free` is set from the ground row on every span, for every member, and is never stored, read from the database or taken from an intent. (3) A free use is spent on the spot: no item, no sheaf (`carry`) and no gold comes out; own supplies leave as they came. (4) Salted Shark and Emberfruit Cordial against Salted Shrimp and Turnip Juice, Levels 13, 29 and 60: Steady 982 to 1,102 points an hour against 982 to 1,033, Bold 1,044 to 1,196 against 931 to 1,118, XP within 5%. (5) Meant: stamina and the event's end still end it | `tests/hunt-core/consumables.mjs` free-room-takes-nothing (watched, closed, 7 mutants); `tests/world-boss-db.mjs` WB-FREE on the replayed database, both doors, and its mutant (the same 45 minutes charged 2,521 gp, 223 meals and 104 rows); `tests/iron-hud.mjs` IH-29 |
++| S-274 | A BOSS BEATEN THROUGH CALL OUT COUNTS FOR TAMSIN'S TASK ON HIM (claude/project-thread-ha7qcs, 2026-12-23, for v0.3.42; the owner's own words that day; NUMBER: S-274): `1943-tally-called-wins.sql` | Her Rat King task (4,600 gp and her pick a hero, three pays a UTC day) can now be finished in his own room: 5 won fights, 10 minutes of stamina, where the Sewer takes a four about an hour. No new pay, price, verb, argument, grant to a client or column | (1) One win counted twice: a retry, a replayed key, two settles at once, a fight that fells a hero on the same swing. (2) A count with no win, or no paid fight: a loss, the time limit, his adds, a forged window. (3) A win from before the task was taken, or by a hero who does not hold it. (4) A task paid twice, or past three a day | (1) `hr_boss_call_step` moves the task in the block that counts the win, inside the member's settle: a replayed key returns before it, a refused settle takes both back. (2) The win is proved from the window's own kill of the call's monster, and `hunt_sessions_call_ck` holds wins at or under fights paid. (3) The task's own row, by user and slot, open, and taken before this hunt or before he fell. (4) `hr_tally_claim` untouched: it pays when the hunt ends. `hr_tally_called_win` runs for its owner only | The file's §3; `tests/boss-call-db.mjs` BD-TALLY, with the hunt viewed and with the page closed, alone, in a party and in a series, and its 6 mutants |
+ 
+ ## 3. Staged, once held, now in this release's plan
+ 
+diff --git a/src/data/boss-calls.js b/src/data/boss-calls.js
+index 1ba1c80aa4..c6dc747fe4 100644
+--- a/src/data/boss-calls.js
++++ b/src/data/boss-calls.js
+@@ -20,18 +20,18 @@
+ // his own `fight.staminaMs` and `fight.fee` as it starts, win or lose; the time in the room drains nothing more. The series ends
+ // at its count, on a death, at a fight's limit, when a hero's stamina or gold can't pay the next fight, or on a leave. NO DAILY
+ // CAP: stamina is the limit (Tyler 2026-11-14).
+-// WHO DECIDES WHAT: the engine plays ONE fight (src/core/combat-sim.js: his kill ends it `boss_felled`, a death or the limit ends it);
++// WHO DECIDES WHAT: the engine plays ONE fight (src/core/combat-sim.js: his kill, a death or the limit ends it);
+ // the SERVER owns the series. When every hero in the room won and fights are left, the settle charges each hero the next fight
+ // (the fee as the server quoted it at the press, kept for the whole series) and starts it on the same instant, or ends the series:
+ // `stamina` or `gold_out` for a hero who can't pay it, `party_member_left` for everyone else (the card names that hero and why). The
+ // engine never counts a fight.
+-// THE PRICE (designer 2026-11-14, the real settle, 3 seeds x 2 h a cell): on the Sewer a four meets the Rat King every 2.6
+-// stamina minutes a hero, a pair every 4.6; on the Warrens a four meets Chief Coppercap every 3.1, a pair every 5.1. A call
+-// fight costs 2 and 2.5: cheaper a boss kill, while the ground keeps its coin, its Level XP and its other drops, so the ground
+-// stays the better all-round hour. NO GOLD (Tyler 2026-11-20, call 22-8): `fee` is 0, a call is never a roll bought with gold.
+-// THE DROP DOOR IS OPEN (BOSS_CALL_RULES.dropsLive): it opened with the server half that allows a win's window its items
+-// (hr_boss_call_pays), holds every win to a paid fight (hunt_sessions' CHECK: wins never pass the fights paid) and proves the win
+-// from the window's own kill. tests/boss-call.mjs still plays the door shut.
++// THE PRICE (designer 2026-11-14, the real settle): a four met the Rat King every 2.6 stamina minutes a hero (every 11 on
++// 2026-12-23) and Chief Coppercap every 3.1. A call fight costs 2 and 2.5: cheaper a boss kill, while the ground keeps its coin,
++// its Level XP and its other drops, so it stays the better all-round hour. NO GOLD (Tyler 2026-11-20): `fee` is 0, so a call is
++// never a roll bought with gold.
++// THE DROP DOOR IS OPEN (BOSS_CALL_RULES.dropsLive): the server allows a win's window its items (hr_boss_call_pays), holds wins to
++// the fights paid (hunt_sessions' CHECK) and proves a win from the window's own kill. tests/boss-call.mjs still plays the door shut.
++// HER TASKS (Tyler 2026-12-23): a win is one kill on Tamsin's task for boss `of`, for every hero there (1943-tally-called-wins.sql).
+ //
+ // Postgres reads this table as hr_boss_calls (tools/gen-hunt-sessions.mjs). Fees are the designer's; a row moves them.
+ //
+@@ -131,6 +131,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
+     costFree: 'Cost: no gold',
+     drops: 'Drops on a win',
+     none: 'No XP or coin',
++    task: 'Hunting Task: {task}',
+     limit: 'Time limit: {minutes}m a fight',
+     total: 'Total: {stamina}m of stamina, {gold} gp',
+     totalFree: 'Total: {stamina}m of stamina',
+diff --git a/src/data/tally-tasks.js b/src/data/tally-tasks.js
+index f4769624cc..0b89b347c0 100644
+--- a/src/data/tally-tasks.js
++++ b/src/data/tally-tasks.js
+@@ -21,6 +21,7 @@
+ //     one task per ground + monster
+ //   · the SERVER counts kills inside the hunt settle, watched or browser closed,
+ //     for every hero in the instance; never the client
++//   · a boss beaten through Call Out counts, his adds don't (1943-tally-called-wins.sql)
+ //   · paid in the settle that brings the hero back to town (or when the hero
+ //     visits her in town): gold into the account purse, the pick into the bag
+ //   · at most TALLY_RULES.paidPerDay paid per hero per server (UTC) day; one
+diff --git a/src/data/text/pl-PL/data/boss-calls.js b/src/data/text/pl-PL/data/boss-calls.js
+index 017a6e8634..f141e6ce7a 100644
+--- a/src/data/text/pl-PL/data/boss-calls.js
++++ b/src/data/text/pl-PL/data/boss-calls.js
+@@ -25,6 +25,7 @@ export const BOSS_CALLS = {
+   'Affordable now: none': 'Starczy teraz na: nic',
+   'Affordable now: # fight': 'Starczy teraz na: # walkę',
+   'Affordable now: {covers} fights': 'Starczy teraz na: {covers} [walkę|walki|walk]',
++  'Hunting Task: {task}': 'Zlecenie łowieckie: {task}',
+   'Heroes: {heroes}. Stamina cost applies to each hero.': 'Bohaterowie: {heroes}. Wigor płacony za każdego bohatera.',
+   'Ends on a death, or when stamina runs out': 'Kończy się po śmierci albo gdy skończy się wigor',
+   'Ends when the party retreats or stamina runs out': 'Kończy się po odwrocie albo gdy skończy się wigor',
+diff --git a/src/data/text/pt-BR/data/boss-calls.js b/src/data/text/pt-BR/data/boss-calls.js
+index 37fdc9d165..5585ed4197 100644
+--- a/src/data/text/pt-BR/data/boss-calls.js
++++ b/src/data/text/pt-BR/data/boss-calls.js
+@@ -24,6 +24,7 @@ export const BOSS_CALLS = {
+   'Affordable now: none': 'Dá para pagar agora: nenhuma',
+   'Affordable now: # fight': 'Dá para pagar agora: # luta',
+   'Affordable now: {covers} fights': 'Dá para pagar agora: {covers} lutas',
++  'Hunting Task: {task}': 'Tarefa de Caça: {task}',
+   'Heroes: {heroes}. Stamina cost applies to each hero.': 'Heróis: {heroes}. O Vigor é pago por herói.',
+   'Ends on a death, or when stamina runs out': 'Termina com uma morte, ou quando o Vigor acaba',
+   'Ends when the party retreats or stamina runs out': 'Termina com um recuo, ou quando o Vigor acaba',
+diff --git a/src/session/tally-sections.js b/src/session/tally-sections.js
+index c87ce62630..5717a4da94 100644
+--- a/src/session/tally-sections.js
++++ b/src/session/tally-sections.js
+@@ -13,6 +13,7 @@
+ // Tally control stays off (fail safe).
+ // ════════════════════════════════════════════════════════════════════════
+ import { tallyTask } from '../data/tally-tasks.js';
++import { callOfHunt } from '../data/boss-calls.js';
+ import { t } from '../data/player-text.js';
+ import { say } from '../data/lang.js';
+ import { namedMany } from '../data/plurals.js';
+@@ -68,16 +69,24 @@ export function parseTally(raw) {
+   return out;
+ }
+ 
+-/** The held tasks on one hunt ground (the hunt cards and the HUD during that hunt). */
++/** Does held task `x` count in hunt `hunt`? On its own ground, and in the Call Out room of its boss: each fight won there is one kill of him
++    (1943-tally-called-wins.sql). Pure. */
++export function countsIn(x, hunt) {
++  const call = callOfHunt(hunt);
++  return x.hunt === hunt || (!!call && call.from === x.hunt && call.of === x.monster);
++}
++
++/** The held tasks that count in one hunt (the hunt cards and the HUD during that hunt). */
+ export function heldOn(tally, hunt) {
+-  return tally ? tally.held.filter((h) => h.hunt === hunt) : [];
++  return tally ? tally.held.filter((x) => countsIn(x, hunt)) : [];
+ }
+ 
++/** A task's label opening a line ("The Rat King"), or its id. Pure. */
++export const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
++
+ /** "Gray Wolves 112/200" — the board's label of the task, the server's count. */
+ export function tallyLine(h) {
+-  const row = h ? tallyTask(h.task) : null;
+-  const label = row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : t('link.tally');
+-  return label + ' ' + h.kills + '/' + h.target;
++  return (tallyTask(h.task) ? labelOf(h.task) : t('link.tally')) + ' ' + h.kills + '/' + h.target;
+ }
+ 
+ /** What counts toward a task, as a label: its monster alone, not the ground's every kill (blind playtest 2026-10-31: "Every
+diff --git a/src/shell/widgets/hunt-topbar.js b/src/shell/widgets/hunt-topbar.js
+index d16c74f938..ae49495342 100644
+--- a/src/shell/widgets/hunt-topbar.js
++++ b/src/shell/widgets/hunt-topbar.js
+@@ -27,7 +27,7 @@ import { keylessOn } from '../key-words.js';
+ import { levelOf } from '../../session/character-sections.js';
+ import { escapeHtml as esc } from '../../utils/dom.js';
+ import { tipOf } from '../../render/gloss.js';
+-import { tallyOf } from '../../session/tally-sections.js';
++import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
+ import { tallyTask } from '../../data/tally-tasks.js';
+ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
+ import { taskKills } from '../hud-predict.js';
+@@ -257,11 +257,10 @@ export function depthMark(cs, hunt) {
+ /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
+     kills on screen since that save (hud-predict.js; it stood still 90 s beside a Kills line that rose), one short of done until the server says done. */
+ export function taskLine(cs, hunt) {
+-  const tl = hunt ? tallyOf(cs) : null;
+-  const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
+-  const row = x ? tallyTask(x.task) : null;
+-  if (!x || !row) return '';
+-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
++  const on = heldOn(tallyOf(cs), hunt), x = on.find((r) => !r.done) || on[0];
++  if (!x || !tallyTask(x.task)) return '';
++  const label = labelOf(x.task);
++  return x.done ? t('hud.task_done', { label }) : t('hud.task_line', { label, n: taskKills(cs, x), of: x.target });
+ }
+ 
+ /**
+diff --git a/src/shell/widgets/iron-tasks.js b/src/shell/widgets/iron-tasks.js
+index e2f9c03573..83f962848c 100644
+--- a/src/shell/widgets/iron-tasks.js
++++ b/src/shell/widgets/iron-tasks.js
+@@ -13,7 +13,7 @@
+ // Every number is the server's (tally-sections.js tallyOf); nothing here gates or counts. Fetched by ./iron-door.js.
+ // ════════════════════════════════════════════════════════════════════════
+ import '../../data/text/late/tasks.js';
+-import { tallyOf, resetWords } from '../../session/tally-sections.js';
++import { tallyOf, resetWords, countsIn, heldOn } from '../../session/tally-sections.js';
+ import { tallyTask } from '../../data/tally-tasks.js';
+ import { headPathFor } from '../../data/monster-art.js';
+ import { EQUIP_SLOT_META } from '../../data/gathering.js';
+@@ -146,7 +146,7 @@ export function tasksIconHtml(ctx) {
+   const cs = ctx.character, tally = tallyOf(cs);
+   if (!tally) return '';
+   const n = view.open ? 0 : unseenOf(tally, seenOf(cs)).length, h = huntingOf(cs);
+-  const here = h ? tally.held.find((x) => x.hunt === h.huntId) : null;
++  const here = h ? heldOn(tally, h.huntId)[0] : null;
+   const word = esc(n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'));
+   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
+     + (n ? '<b class="hk-n">' + n + '</b>' : '')
+@@ -248,7 +248,7 @@ export function patchIronTasks(el, ctx) {
+   text(paidOf.querySelector('b'), Math.min(tally.paidToday, tally.perDay) + ' / ' + tally.perDay);
+   attr(paidOf, 'title', left ? t('tasks.claimed_tip', { left }) : null);
+   rows(heldBox.querySelector('ul'), tally.held, { key: (x) => x.task, build: make, patch: (li, x) => {
+-    const task = tallyTask(x.task), kills = taskKills(cs, x), here = !h || x.hunt === h.huntId;
++    const task = tallyTask(x.task), kills = taskKills(cs, x), here = !h || countsIn(x, h.huntId);
+     patchRow(li, { icon: faceHtml(x.monster), title: nameOfTask(x.task), words: waitLabel(tally, x, !!h) || (h && here ? '' : huntName(x.hunt)), end: kills + ' / ' + x.target,
+       pct: Math.floor(100 * kills / x.target), tip: task && task.gold ? t('tasks.pays', { gold: gold(task.gold) }) : null });
+     cls(li, 'is-off', !here && !x.done);
+diff --git a/src/shell/widgets/tally-hud.js b/src/shell/widgets/tally-hud.js
+index e643629c02..7b73778233 100644
+--- a/src/shell/widgets/tally-hud.js
++++ b/src/shell/widgets/tally-hud.js
+@@ -10,7 +10,7 @@
+ // title and fold to it (src/shell/widget-move.js, Tyler 2026-10-25). Built once,
+ // patched in place.
+ // ════════════════════════════════════════════════════════════════════════
+-import { tallyOf, tallyLine, waitWords } from '../../session/tally-sections.js';
++import { tallyOf, tallyLine, waitWords, countsIn } from '../../session/tally-sections.js';
+ import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+ import { huntName } from '../../session/party-sections.js';
+ import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
+@@ -20,7 +20,7 @@ import { ironHud, drawnHud } from './iron-door.js';
+ 
+ /** The one held task the hunt bar already says (hunt-topbar.js taskLine): one task, on the ground being hunted, still counting. Pure. */
+ export function tallyInBar(held, h) {
+-  return !!h && !h.ended && held.length === 1 && held[0].hunt === h.huntId && !held[0].done;
++  return !!h && !h.ended && held.length === 1 && countsIn(held[0], h.huntId) && !held[0].done;
+ }
+ 
+ /** The skeleton (built once). Its title opens her window on a press and drags the widget on a drag. */
+@@ -54,7 +54,7 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
+     key: (x) => x.task,
+     build: () => element(ctx.doc, '<li class="hs-tally-row"><span></span><span class="ht-stick" aria-hidden="true"><i></i></span><small class="hs-tally-wait"></small></li>'),
+     patch: (li, x) => {
+-      const elsewhere = hunting && !x.done && x.hunt !== h.huntId;
++      const elsewhere = hunting && !x.done && !countsIn(x, h.huntId);
+       text(li.querySelector('span'), tallyLine(x) + (x.done ? ' ' + t('hud.tally_done_row') : elsewhere ? ' ' + t('hud.tally_not_here_row') : ''));
+       attr(li, 'title', elsewhere ? t('hud.tally_counts_in', { ground: huntName(x.hunt) }) : null);
+       /* A done task says how it gets paid (lane/b-first-hour: "200/200 · Done" never said to come home): back in town,
+diff --git a/src/shell/windows/boss-call-pane.js b/src/shell/windows/boss-call-pane.js
+index d7b0e9cd64..cda2392c66 100644
+--- a/src/shell/windows/boss-call-pane.js
++++ b/src/shell/windows/boss-call-pane.js
+@@ -25,6 +25,7 @@ import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
+ import { callOut } from '../../session/boss-intents.js';
+ import { readCall } from '../../session/boss-quote.js';
+ import { callGateOf } from '../../session/gate-sections.js';
++import { tallyOf, tallyLine, heldOn } from '../../session/tally-sections.js';
+ import { holdAsks } from '../armed-ask.js';
+ import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
+ import { t } from '../../render/player-text.js';
+@@ -127,7 +128,7 @@ export function callHtml() {
+     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
+     + '<input type="range" class="hw-call-n" min="1" max="1" step="1" value="1" data-hs-act="call-fights">'
+     + '<b class="hw-call-count"></b></label>'
+-    + '<ul class="hw-call-facts"><li class="hw-call-f-stamina"></li><li class="hw-call-f-cost"></li><li class="hw-call-f-limit"></li><li class="hw-call-f-pay"></li>'
++    + '<ul class="hw-call-facts"><li class="hw-call-f-stamina"></li><li class="hw-call-f-cost"></li><li class="hw-call-f-limit"></li><li class="hw-call-f-pay"></li><li class="hw-call-f-task" hidden></li>'
+     + '<li class="hw-call-f-total"></li><li class="hw-call-f-covers"></li><li class="hw-call-f-heroes" hidden></li><li class="hw-call-f-ends"></li></ul>'
+     + '<div class="hw-confirm-do"><button type="button" class="hw-primary is-on" data-hs-act="call-go"></button>'
+     + '<button type="button" class="hh-tool" data-hs-act="call-no"></button></div></div></section>';
+@@ -208,6 +209,10 @@ export function patchCall(det, ctx, at) {
+     text(warn.querySelector('.hw-call-f-cost'), callWords(free ? S.costFree : S.cost, call, bill));
+     text(warn.querySelector('.hw-call-f-limit'), callWords(S.limit, call, bill));
+     text(warn.querySelector('.hw-call-f-pay'), S.drops + '. ' + S.none + '.');
++    /* Tamsin's task on him, the server's count: a win adds one to it (1943-tally-called-wins.sql), so the count to pick is in sight */
++    const task = heldOn(tallyOf(cs), call.hunt).find((x) => !x.done), taskLi = warn.querySelector('.hw-call-f-task');
++    prop(taskLi, 'hidden', !task);
++    text(taskLi, task ? putIn(S.task, { task: tallyLine(task) }) : '');
+     text(warn.querySelector('.hw-call-f-total'), callWords(bill.gold === 0 ? S.totalFree : S.total, call, bill));
+     text(warn.querySelector('.hw-call-f-covers'), callWords(q.covers === 0 ? S.covers.none : q.covers === 1 ? S.covers.one : S.covers.other, call, bill));
+     const heroes = warn.querySelector('.hw-call-f-heroes');
+diff --git a/src/shell/windows/tally.js b/src/shell/windows/tally.js
+index d078590909..0c2d64d02e 100644
+--- a/src/shell/windows/tally.js
++++ b/src/shell/windows/tally.js
+@@ -20,7 +20,7 @@
+ // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
+ // intent is in flight; the window changes only from the re-read envelope and her next answer.
+ // ════════════════════════════════════════════════════════════════════════
+-import { tallyOf, pickWords, countsWords, resetWords } from '../../session/tally-sections.js';
++import { tallyOf, pickWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
+ import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
+ import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
+ import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
+@@ -62,7 +62,6 @@ const lower = (s) => s.toLowerCase();
+ const weightWord = (w) => t('tally.weight_' + w);
+ const slotWord = (s) => (TALLY_RULES.slotOrder.includes(s) ? t('tally.slot_' + s) : s);
+ const countWord = (n) => (n >= 1 && n <= 3 ? t('tally.count_' + n) : whole(n));
+-const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
+ /* "120 Giant Rats"; one named creature reads "The Rat King, 5 times". */
+ const titleOf = (task, n) => { const row = tallyTask(task); return row && /^(the|[oa]s?) /.test(row.label) ? t('town.times', { task: labelOf(task), n: whole(n) }) : t('tally.task_count', { n: whole(n), task: labelOf(task) }); };
+ /* Her pay for a task, named: "a Bronze Platebody", "4 Slime Gel"; the piece alone for a board row's name line. */
+@@ -272,8 +271,8 @@ function patchEntry(li, h, st) {
+   patchFace(li, h.monster, st);
+   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
+   text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
+-  const here = st.hunting && st.huntId === h.hunt;
+-  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
++  const here = st.hunting && countsIn(h, st.huntId);
++  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(st.huntId) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
+   const keep = li.querySelector('[data-hs-act="keep"]');
+   text(keep.nextElementSibling, t('tally.keep'));
+   attr(keep.parentElement, 'title', t('tally.keep_why'));
+diff --git a/supabase/migration-notes/1943-tally-called-wins.sql.json b/supabase/migration-notes/1943-tally-called-wins.sql.json
+new file mode 100644
+index 0000000000..a713520d46
+--- /dev/null
++++ b/supabase/migration-notes/1943-tally-called-wins.sql.json
+@@ -0,0 +1,3 @@
++{
++  "note": "STAGED, NOT APPLIED (2026-12-23, claude/project-thread-ha7qcs, for v0.3.42; Security S-274): a boss beaten through Call Out counts for Tamsin's task on him, once a won fight. hr_boss_call_step written whole on 2027-04-24-boss-call-series.sql's image, md5 pinned; one new owner-only function, hr_tally_called_win. After 1555-tally-daily-board.sql. EDGE-ORDER: either (no edge change). Client either order."
++}
+diff --git a/supabase/migrations/1943-tally-called-wins.sql b/supabase/migrations/1943-tally-called-wins.sql
+new file mode 100644
+index 0000000000..0ae0ffb2f3
+--- /dev/null
++++ b/supabase/migrations/1943-tally-called-wins.sql
+@@ -0,0 +1,215 @@
++-- ════════════════════════════════════════════════════════════════════════
++-- supabase/migrations/1943-tally-called-wins.sql — A BOSS BEATEN THROUGH CALL OUT COUNTS FOR TAMSIN'S TASK
++--   (claude/project-thread-ha7qcs, 2026-12-23, for v0.3.42; the owner, on a player's message the same day: a Rat King beaten through
++--   Call Out did not move her task, "just an oversight and should be corrected").
++--
++-- STATUS: supabase/migration-notes/1943-tally-called-wins.sql.json (STAGED until the Coordinator applies it).
++-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-274 (her task pays gold, a piece and on some days a sealed cache).
++-- ORDER: after 1555-tally-daily-board.sql. hr_boss_call_step is written whole on 2027-04-24-boss-call-series.sql's image, pinned in §0.
++--
++-- THE RULE. A won Call Out fight adds one to the task a hero in that fight holds for that boss: the task whose ground is the call's
++--   (hr_boss_calls.from_hunt) and whose monster is the boss it copies (boss_id). Every fight of a series, with the game open or closed.
++--   His adds, a loss and the time limit add nothing. Nothing else a call pays or refuses moves: no XP, no coin, no Bestiary kill.
++-- WHY HERE. hr_boss_call_step is the one place a win is proved from its window's own kill and counted (call_won + 1, held at or under the
++--   fights paid by hunt_sessions_call_ck). The task moves in the same statement block, so it moves once a win, never without a paid fight,
++--   and a refused settle takes both back.
++-- WHEN IT WAS TAKEN. As hr_tally_count has it: a task taken before this hunt always counts, one taken during it (taken_in) only for a win after
++--   the take. The instant he fell is the window's end on the session, never the clock of the settle, which runs seconds later.
++-- PAY is where it was: hr_tally_claim, when the hunt has ended, inside the day's three.
++-- COST. One update by key on a won fight. Nothing on any other settle.
++-- EDGE: none. CLIENT: either order (an older page shows the count and calls the task "not here" while the fight runs).
++-- REVERSIBLE: restate hr_boss_call_step from 2027-04-24-boss-call-series.sql §2, then drop hr_tally_called_win.
++-- ════════════════════════════════════════════════════════════════════════
++
++-- ── §0 THE PIN ───────────────────────────────────────────────────────────────
++do $mig$
++declare v_md5 text;
++begin
++  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hero_tally_tasks' and column_name = 'taken_in') then
++    raise exception 'PRECONDITION: apply 1555-tally-daily-board.sql first'; end if;
++  if (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'hr_boss_calls' and column_name in ('from_hunt', 'boss_id')) <> 2 then
++    raise exception 'PRECONDITION: hr_boss_calls names no ground or no boss'; end if;
++  select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)');
++  if v_md5 is null or v_md5 not in ('48a24dc0368e0809e7818c9490c499d1', 'b7d3efdf9bfe0e870e056009f57a479b') then
++    raise exception 'PIN: hr_boss_call_step is neither 2027-04-24''s image nor this file''s (md5 %): another file moved it; re-derive §2', v_md5; end if;
++end $mig$;
++
++-- ── §1 THE TASK'S HALF ───────────────────────────────────────────────────────
++-- One won fight of call p_call, for one hero: its open task on that boss, unless it was taken in this session after he fell. Answers how many tasks moved (0 or 1:
++-- hr_tally_tasks holds one task a monster on a ground, and a hero holds a task once).
++create or replace function public.hr_tally_called_win(p_user uuid, p_slot integer, p_session uuid, p_call text, p_at timestamptz)
++returns integer language plpgsql security definer set search_path = public, pg_catalog as $fn$
++declare v_n integer;
++begin
++  -- TALLY-CALLED (1943-tally-called-wins.sql)
++  update public.hero_tally_tasks t
++     set kills = t.kills + 1, done_at = case when t.kills + 1 >= t.target then now() end
++    from public.hr_boss_calls b join public.hr_tally_tasks c on c.hunt_id = b.from_hunt and c.monster_id = b.boss_id
++   where b.call_id = p_call and t.user_id = p_user and t.slot = p_slot and t.task_id = c.task_id
++     and t.done_at is null and (t.taken_in is distinct from p_session or t.taken_at <= p_at);
++  get diagnostics v_n = row_count;
++  return v_n;
++end $fn$;
++
++-- ── §2 THE WIN ───────────────────────────────────────────────────────────────
++CREATE OR REPLACE FUNCTION public.hr_boss_call_step(p_user uuid, p_slot integer, p_session uuid, p_delta jsonb, p_h jsonb)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ SECURITY DEFINER
++ SET search_path TO 'public', 'pg_catalog'
++AS $function$
++declare
++  v_s public.hunt_sessions%rowtype; v_c public.hr_boss_calls%rowtype; v_plan jsonb; v_won boolean; v_end text; v_held text;
++  v_why text; v_at timestamptz; v_g bigint;
++begin
++  select * into v_s from public.hunt_sessions where id = p_session;
++  select * into v_c from public.hr_boss_calls where hunt_id = v_s.hunt_id;
++  if not found then return p_h; end if;
++  v_end := p_h->>'ended'; v_held := p_h->>'held';
++  v_won := exists (select 1 from jsonb_array_elements(case when jsonb_typeof(p_delta->'progress') = 'array' then p_delta->'progress' else '[]'::jsonb end) o
++                    where o.value->>'kind' = 'stat' and o.value->>'key' = 'ev:kill_monster:' || v_c.monster_id);
++  -- THE WIN IS PROVEN FROM THE WINDOW'S OWN KILL, BOTH WAYS: his kill ends the fight in the same settle (`died` for a hero the same swing took),
++  -- and a fight that ends `boss_felled` carries his kill. So a win's drops are one fight's, and a fight can't be called won without them.
++  if v_won and coalesce(v_held, v_end) is distinct from 'boss_felled' and v_end is distinct from 'died' then
++    perform public.hr_reject('called_pays', jsonb_build_object('hunt', v_s.hunt_id, 'what', 'kill_without_end')); end if;
++  if coalesce(v_held, v_end) = 'boss_felled' and not v_won then
++    perform public.hr_reject('end_not_proven', jsonb_build_object('reason', 'boss_felled')); end if;
++  -- EVERY WIN IS A PAID FIGHT'S: counted here, held by hunt_sessions_call_ck (call_won <= call_fight).
++  if v_won and v_s.call_fights is not null then
++    update public.hunt_sessions set call_won = call_won + 1 where id = p_session;
++    -- TALLY-CALLED (1943-tally-called-wins.sql): the same win is one kill of him on this hero's held task, at the instant he fell.
++    perform public.hr_tally_called_win(p_user, p_slot, p_session, v_c.call_id, coalesce(v_s.ended_at, v_s.settled_to));
++  end if;
++  if v_held is distinct from 'boss_felled' then return p_h; end if;
++  v_plan := nullif(current_setting('hr.boss_plan', true), '')::jsonb;
++  if v_plan is null or v_s.call_fights is null then perform public.hr_reject('session_moved', jsonb_build_object('why', 'boss_plan')); end if;
++  v_at := (v_plan->>'at')::timestamptz;
++  if (v_plan->>'next')::boolean then
++    -- THE NEXT FIGHT, CHARGED AS IT STARTS, win or lose: this hero's stamina and this hero's fee, the price the server quoted at the press.
++    update public.player_state set stamina_ms = stamina_ms - v_s.call_stamina_ms, stamina_at = v_at
++     where user_id = p_user and slot = p_slot and stamina_ms >= v_s.call_stamina_ms;
++    if not found then perform public.hr_reject('session_moved', jsonb_build_object('why', 'boss_stamina')); end if;
++    if v_s.call_fee > 0 then
++      v_g := public.hr_purse_move(p_user, -v_s.call_fee, 0);
++      if v_g is null then perform public.hr_reject('gold_short', jsonb_build_object('why', 'boss_call', 'fee', v_s.call_fee)); end if;
++    else
++      v_g := public.hr_purse_of(p_user);
++    end if;
++    -- A PURCHASE (kind shop; the session in meta, never session_id: a session-stamped row folds into the hunt's own coins).
++    insert into public.player_ledger (user_id, slot, kind, intent, gold, meta, purse, gold_kind)
++      values (p_user, p_slot, 'shop', 'boss_call:' || v_c.call_id || ':fight', nullif(-v_s.call_fee, 0),
++              jsonb_build_object('reason', 'boss_call', 'call', v_c.call_id, 'hunt', v_s.hunt_id, 'fight', v_s.call_fight + 1, 'fights', v_s.call_fights,
++                                 'fee', v_s.call_fee, 'stamina_ms', v_s.call_stamina_ms, 'session', p_session),
++              v_g, 'shop');
++    update public.hunt_sessions
++       set call_fight = call_fight + 1, fight_from = v_at, settled_to = v_at, next_swing_at = v_at, version = version + 1
++     where id = p_session and call_fight = v_s.call_fight and ended_at is null;
++    if not found then perform public.hr_reject('session_moved', jsonb_build_object('why', 'boss_fight')); end if;
++    -- (The record of the fight just won is cleared by hr_hunt_apply_instance once every member has landed: this member's own tally write,
++    -- which carries that record, runs after this step.)
++    return (p_h - 'held') || jsonb_build_object('fight', jsonb_build_object('n', v_s.call_fight + 1, 'of', v_s.call_fights,
++                                                                           'fee', v_s.call_fee, 'stamina_ms', v_s.call_stamina_ms));
++  end if;
++  -- THE SERIES ENDS HERE, on the win: a hero who can't pay the next fight ends for that reason (`gold_out`, `stamina`); everyone else comes home
++  -- with it (`party_member_left`: hr_hunt_view's end_by names that hero and what it ran out of, so the card says why the fights stopped).
++  v_why := coalesce(v_plan->'stop'->>(p_user::text || ':' || p_slot::text), 'party_member_left');
++  perform public.hr_hunt_close(p_session, v_why, v_at, true);
++  return (p_h - 'held') || jsonb_build_object('ended', v_why);
++end $function$;
++
++do $grants$
++declare v_role text; v_fn text;
++begin
++  foreach v_fn in array array['public.hr_tally_called_win(uuid,integer,uuid,text,timestamptz)', 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)'] loop
++    execute format('revoke all on function %s from public', v_fn);
++    foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
++      if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on function %s from %I', v_fn, v_role); end if;
++    end loop;
++  end loop;
++end $grants$;
++
++-- ── §3 SELF-CHECK, rolled back whole: one hero, her Rat King task and a series of three ──
++do $chk$
++declare
++  c_u constant uuid := '000000c0-0000-4000-a000-00000019430a';
++  v_c public.hr_boss_calls%rowtype; v_t public.hr_tally_tasks%rowtype; v jsonb; v_h jsonb; v_role text; v_fn text; v_sid uuid; v_inst uuid; v_at timestamptz;
++  v_mem jsonb; v_kill jsonb; v_win jsonb; v_ok boolean; v_n int; v_led int; v_raised boolean := false;
++begin
++  -- (a) the shape: nobody but the settle's owner runs either
++  foreach v_fn in array array['public.hr_tally_called_win(uuid,integer,uuid,text,timestamptz)', 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)'] loop
++    foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
++      if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_fn, 'execute') then
++        raise exception 'tally-called §3(a): % can execute %', v_role, v_fn; end if;
++    end loop;
++  end loop;
++  select * into v_c from public.hr_boss_calls where call_id = 'rat_king';
++  select c.* into v_t from public.hr_tally_tasks c where c.hunt_id = v_c.from_hunt and c.monster_id = v_c.boss_id;
++  if v_t.task_id is null then raise exception 'tally-called §3(a): no task for the Rat King'; end if;
++  v_kill := jsonb_build_object('kind', 'stat', 'key', 'ev:kill_monster:' || v_c.monster_id, 'period', '', 'add', 1);
++  v_win := jsonb_build_object('progress', jsonb_build_array(v_kill));
++  begin
++    update public.hr_hunt_config set enabled = true where id;
++    insert into auth.users (id) values (c_u) on conflict (id) do nothing;
++    insert into public.hr_access_allowlist (user_id, note) values (c_u, 'tally-called §3 probe') on conflict (user_id) do nothing;
++    perform set_config('request.jwt.claim.sub', c_u::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
++    v := public.hr_create_character(0);
++    if coalesce(v->>'ok', '') <> 'true' then raise exception 'tally-called §3-harness: no hero: %', v; end if;
++    insert into public.player_progress (user_id, slot, kind, key, period_key, value) values (c_u, 0, 'stat', 'ev:kill_monster:' || v_c.boss_id, '', v_c.wins)
++      on conflict (user_id, slot, kind, key, period_key) do update set value = excluded.value;
++    delete from public.hero_tally_tasks where user_id = c_u and slot = 0;
++    insert into public.hero_tally_tasks (user_id, slot, place, task_id, target, kills) values (c_u, 0, 1, v_t.task_id, v_t.target, v_t.target - 2);
++    v := public.hr_boss_call(0, 'rat_king', 3, v_c.fight_fee, gen_random_uuid());
++    if coalesce(v->>'ok', '') <> 'true' then raise exception 'tally-called §3-harness: the call answered %', v - 'boss_call'; end if;
++    perform set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
++    select h.id, h.instance_id, h.hunt_from + interval '40 seconds' into v_sid, v_inst, v_at from public.hunt_sessions h where h.user_id = c_u and h.slot = 0 and h.ended_at is null;
++    -- (b) what is no win moves nothing: a refused one takes its count back with it
++    v_ok := false;
++    begin perform public.hr_boss_call_step(c_u, 0, v_sid, v_win, '{"ok":true,"ended":null}'::jsonb);
++    exception when sqlstate 'HR000' then v_ok := sqlerrm = 'called_pays'; end;
++    if not v_ok then raise exception 'tally-called §3(b): a kill that ended nothing was taken'; end if;
++    perform public.hr_boss_call_step(c_u, 0, v_sid, '{"progress":[]}'::jsonb, '{"ok":true,"ended":"boss_time"}'::jsonb);
++    perform public.hr_boss_call_step(c_u, 0, v_sid, '{"progress":[]}'::jsonb, '{"ok":true,"ended":"died"}'::jsonb);
++    if (select kills from public.hero_tally_tasks where user_id = c_u and slot = 0) <> v_t.target - 2 then raise exception 'tally-called §3(b): a fight nobody won counted'; end if;
++    -- (c) the first win: one, and the next fight is paid before another can count
++    update public.hunt_sessions set settled_to = v_at where id = v_sid;
++    v_mem := jsonb_build_array(jsonb_build_object('user', c_u, 'slot', 0, 'session', v_sid, 'hunt', jsonb_build_object('ended', jsonb_build_object('reason', 'boss_felled', 'at', v_at))));
++    perform set_config('hr.boss_plan', public.hr_boss_call_plan(v_inst, v_mem, v_at)::text, true);
++    v_h := public.hr_boss_call_step(c_u, 0, v_sid, v_win, '{"ok":true,"held":"boss_felled"}'::jsonb);
++    if (v_h->'fight'->>'n')::int is distinct from 2 or (select kills from public.hero_tally_tasks where user_id = c_u and slot = 0) <> v_t.target - 1
++       or (select call_won from public.hunt_sessions where id = v_sid) <> 1 then
++      raise exception 'tally-called §3(c): the first win answered %, her task reads %', v_h, (select to_jsonb(t) from public.hero_tally_tasks t where t.user_id = c_u); end if;
++    -- (d) a win past the fights paid is refused by the session's own CHECK, and her task stands where it stood
++    v_ok := false;
++    update public.hunt_sessions set call_won = call_fight where id = v_sid;
++    begin perform public.hr_boss_call_step(c_u, 0, v_sid, v_win, '{"ok":true,"held":"boss_felled"}'::jsonb);
++    exception when check_violation then v_ok := true; end;
++    if not v_ok or (select kills from public.hero_tally_tasks where user_id = c_u and slot = 0) <> v_t.target - 1 then raise exception 'tally-called §3(d): a win nobody paid for counted'; end if;
++    update public.hunt_sessions set call_won = 1 where id = v_sid;
++    -- (e) a task taken in this hunt after he fell waits for the next win
++    update public.hero_tally_tasks set taken_in = v_sid, taken_at = v_at + interval '1 second' where user_id = c_u and slot = 0;
++    if public.hr_tally_called_win(c_u, 0, v_sid, 'rat_king', v_at) <> 0 or public.hr_tally_called_win(c_u, 0, v_sid, 'chief_coppercap', v_at + interval '1 minute') <> 0 then
++      raise exception 'tally-called §3(e): a win before the take, or of another boss, counted'; end if;
++    -- (f) the next win finishes it, a third adds nothing, and the pay is the claim's: once, inside the day's count
++    v_at := v_at + interval '40 seconds';
++    update public.hunt_sessions set settled_to = v_at where id = v_sid;
++    v_mem := jsonb_build_array(jsonb_build_object('user', c_u, 'slot', 0, 'session', v_sid, 'hunt', jsonb_build_object('ended', jsonb_build_object('reason', 'boss_felled', 'at', v_at))));
++    perform set_config('hr.boss_plan', public.hr_boss_call_plan(v_inst, v_mem, v_at)::text, true);
++    v_h := public.hr_boss_call_step(c_u, 0, v_sid, v_win, '{"ok":true,"held":"boss_felled"}'::jsonb);
++    if not exists (select 1 from public.hero_tally_tasks t where t.user_id = c_u and t.kills = t.target and t.done_at is not null) then raise exception 'tally-called §3(f): the last win left %', (select to_jsonb(t) from public.hero_tally_tasks t where t.user_id = c_u); end if;
++    if public.hr_tally_called_win(c_u, 0, v_sid, 'rat_king', v_at + interval '1 minute') <> 0 then raise exception 'tally-called §3(f): a finished task took another win'; end if;
++    perform set_config('hr.boss_plan', '', true);
++    perform public.hr_hunt_close(v_sid, 'left', v_at + interval '1 minute', true);
++    perform public.hr_tally_claim(c_u, 0, v_sid);
++    perform public.hr_tally_claim(c_u, 0, v_sid);
++    select count(*), coalesce(sum(l.gold), 0) into v_n, v_led from public.player_ledger l where l.user_id = c_u and l.intent = 'tally_pay:' || v_t.task_id;
++    if v_n <> 1 or v_led <> v_t.gold then raise exception 'tally-called §3(f): her task paid % rows, % gp', v_n, v_led; end if;
++    raise exception 'HR_PROBE_ROLLBACK';
++  exception when others then
++    if sqlerrm <> 'HR_PROBE_ROLLBACK' then raise; end if;
++    v_raised := true;
++  end;
++  if not v_raised then raise exception 'tally-called §3: the probe did not roll back'; end if;
++  if exists (select 1 from public.player_state where user_id = c_u) then raise exception 'tally-called §3: LEAKED a probe row'; end if;
++  perform set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true), set_config('hr.boss_plan', '', true);
++  perform public.hr_assert_grant_hygiene(true);
++end $chk$;
+diff --git a/tests/boot-path.baseline.jsonl b/tests/boot-path.baseline.jsonl
+index f91f3ca6bb..b51dac9d85 100644
+--- a/tests/boot-path.baseline.jsonl
++++ b/tests/boot-path.baseline.jsonl
+@@ -451,3 +451,4 @@
+ {"id":"b3c0e2ad","on":"2026-12-23","move":{"town":{"gzipBytes":197}},"why":"the half-screen HUD (town review T158, T159): shell-hud.js markSlim, window-fit.js and hud-room.js read one mark, four rows in hud-widgets.js say where they stand; its sheet stays off the first load"}
+ {"id":"00550d97","on":"2026-12-23","move":{"town":{"gzipBytes":119}},"why":"A Got It on Next Steps is remembered for the account and a hall work comes last: the repeating house tip (tens of bytes, the set stood 1 byte under)"}
+ {"id":"1efc918a","on":"2026-12-23","move":{"town":{"gzipBytes":109}},"why":"free supplies in the world boss's room: the bar, the cost line and the low-supply notice read them (settingsInHunt)"}
++{"id":"51330125","on":"2026-12-23","move":{"town":{"gzipBytes":69}},"why":"a won Call Out counts for its boss's task: the bar and the task list read the called room (countsIn)"}
+diff --git a/tests/boss-call-db.mjs b/tests/boss-call-db.mjs
+index 73ef0546ae..0db1748696 100644
+--- a/tests/boss-call-db.mjs
++++ b/tests/boss-call-db.mjs
+@@ -6,7 +6,7 @@
+ //   node tests/boss-call-db.mjs            the guard
+ //   node tests/boss-call-db.mjs --mutate   every planted defect must turn it red
+ //
+-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql
++// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1943-tally-called-wins.sql
+ //
+ // TYLER'S RULING, 2026-11-14 ("BOSS CALL = option B with your adjustments"): a slider to fight the called boss N times in a row, on the one engine; each fight
+ // costs stamina plus a small gold fee; no daily cap (stamina is the limit); pays only his drops, only on a win. This guard plays it on both doors.
+@@ -33,6 +33,10 @@
+ //   BD-BOTH    one fight: the kill, a death (by his blows, and with his spells on), the limit, each with the browser closed (the tick) and the hunt viewed
+ //              (index.ts's settle): the same end on the same instant, no hunt left open; a hero ALONE, the kill and a death, on both doors the same
+ //   BD-PAID    after each: no XP, no coin; loot only on the kill and only off his table; every seat's purse down its own fee and store bill; no Bestiary row
++//   BD-TALLY   (1943-tally-called-wins.sql, Tyler 2026-12-23) Tamsin's Rat King task takes ONE from each won fight, for every hero in the room who holds
++//              it, through both doors, alone and in a party, each fight of a series; a death, a fall back and the limit add nothing. A series that finishes
++//              it is paid once, as the hunt ends, and its later wins add nothing; a task taken after he fell waits for the next win; a kill of his in
++//              the Sewer still counts one
+ //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
+ //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
+ //   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
+@@ -415,6 +419,11 @@ async function fightToEnd(db, M, door, uids, room, anchorMs, { fights = 1, stop
+                          from public.hunt_sessions h join public.hunt_session_tally t on t.session_id = h.id where h.instance_id = $1 and h.hunt_id = $2 order by h.seat`, [room, KING.hunt]));
+ }
+ 
++/* HER RAT KING TASK (BD-TALLY), `kills` done of its catalogue count, taken at `atMs` in the hero's open hunt, or in town with none: a millisecond
++   into the first fight in the series arm, so a win read against the last save's clock instead of the instant he fell counts nothing. */
++const holdKing = (db, uids, atMs, kills = 0) => db.query(`insert into public.hero_tally_tasks (user_id, slot, place, task_id, target, kills, taken_at, taken_in)
++    select u, 0, 1, c.task_id, c.target, $4::int, to_timestamp($3::double precision / 1000), (select h.id from public.hunt_sessions h where h.user_id = u and h.slot = 0 and h.ended_at is null) from unnest($1::uuid[]) u, public.hr_tally_tasks c where c.monster_id = $2`, [uids, KING.of, atMs, kills]);
++const kingTask = async (db, uid) => { const r = await one(db, 'select kills from public.hero_tally_tasks where user_id = $1 and slot = 0', [uid]); return r === null || r === undefined ? null : Number(r); };
+ const JOBS = [
+   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], row: null },
+   /* A DEATH BY HIS BLOWS: one hero falls and the other's hunt ends with it. His spells are off this row for the arm, because a cast
+@@ -470,6 +479,7 @@ async function bothDoors(door, boot) {
+     const inv0 = await bagOf(db, uids);
+     const sheet0 = await q(db, 'select public.hr_character_sheet_view(u, 0)->$2 as b from unnest($1::uuid[]) u', [uids, 'bestiary']);
+     await pickRisk(db, uids[0], job.risk);
++    await holdKing(db, uids, anchorMs + 1);
+     const made = await call(db, uids[0], 1, FEE);
+     if (made.ok !== true) { bad.push(`BD-BOTH ${door} ${job.name}: the call answered ${JSON.stringify(made)}`); continue; }
+     /* the room's instance: the party's, or a lone hero's own session (a solo session is its own instance) */
+@@ -505,6 +515,15 @@ async function bothDoors(door, boot) {
+     const got1 = gained(inv0, inv1);
+     ends[job.name] = got.map((g) => g.end_reason + '@' + new Date(g.ended_at).toISOString()).concat(recs.map((r) => JSON.stringify(r.fight)), [JSON.stringify(got1)]);
+     if (job.want[0] === 'boss_time' && !got.every((g) => new Date(g.ended_at).getTime() === anchorMs + BOSS_CALL_RULES.limitMs)) bad.push(`BD-BOTH ${door} the limit ended at ${got.map((g) => g.ended_at)}`);
++    /* BD-TALLY: one for every hero of a room that felled him, none for any other end; and CONTROL, the same row counts his own kill on his ground
++       (a lone hero of this test never hunted there) */
++    for (const [i, uid] of uids.entries()) if (await kingTask(db, uid) !== (felled ? 1 : 0)) bad.push(`BD-TALLY ${door} ${job.name}: seat ${i}'s task reads ${await kingTask(db, uid)}, want ${felled ? 1 : 0}`);
++    if (felled && !lone) {
++      const ground = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 limit 1', [uids[0], KING.from]);
++      if (!ground) throw new Error('harness: no hunt on ' + KING.from);
++      await db.query('select public.hr_tally_count($1::uuid, 0, $2::uuid, $3::jsonb)', [uids[0], ground, JSON.stringify({ kills: 1, km: { [KING.of]: 1 } })]);
++      if (await kingTask(db, uids[0]) !== 2) bad.push(`BD-TALLY ${door} ${job.name}: a kill of his in the Sewer left her task at ${await kingTask(db, uids[0])}, want 2`);
++    }
+     /* BD-PAID: never XP, coin or a kill in the tally; loot only on the kill, only off his table, at most one of a row; the bag gains exactly it */
+     for (const g of got) {
+       if (Number(g.coins) !== 0 || Number(g.kills) !== 0 || Object.entries(g.xp || {}).some(([, n]) => Number(n) > 0)) bad.push(`BD-PAID ${door} ${job.name}: the tally reads ${JSON.stringify({ c: g.coins, k: g.kills, x: g.xp })}`);
+@@ -611,6 +630,7 @@ async function seriesDoors(door, boot) {
+     await pickRisk(db, uids[0], job.risk);
+     const made = await call(db, uids[0], job.fights, FEE);
+     if (made.ok !== true) { bad.push(`${tag}: the call answered ${JSON.stringify({ ...made, boss_call: null })}`); continue; }
++    await holdKing(db, uids, anchorMs + 1);
+     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
+     /* the pool after the press: the arrival's reading, less the first fight (it never moves again but by a fight) */
+     const pool1 = [];
+@@ -662,6 +682,7 @@ async function seriesDoors(door, boot) {
+       /* the title's counter: once a win this hero stood in */
+       const n = Number(await one(db, `select coalesce(max(value), 0) from public.player_progress where user_id = $1 and slot = 0 and kind = 'stat' and period_key = '' and key = 'ev:kill_monster:' || $2`, [uid, KING.monster]));
+       if (n !== job.won) bad.push(`${tag}: seat ${i}'s counter reads ${n}, want ${job.won}`);
++      if (await kingTask(db, uid) !== job.won) bad.push(`BD-TALLY ${tag}: seat ${i}'s task reads ${await kingTask(db, uid)}, want ${job.won}`);
+       const seen = await one(db, `select public.hr_hunt_view($1::uuid)->'call'`, [g.id]);
+       if (!seen || seen.fights !== job.fights || seen.fight !== job.paid[i] || seen.won !== job.won || seen.paid_gold !== job.paid[i] * FEE || seen.paid_stamina_ms !== job.paid[i] * STAM) bad.push(`${tag}: seat ${i}'s view reads ${JSON.stringify(seen)}`);
+       if (Number(g.coins) !== 0 || Number(g.kills) !== 0 || Object.entries(g.xp || {}).some(([, x]) => Number(x) > 0)) bad.push(`${tag}: seat ${i}'s tally reads ${JSON.stringify({ c: g.coins, k: g.kills, x: g.xp })}`);
+@@ -917,7 +938,50 @@ async function forged(boot) {
+   return bad;
+ }
+ 
++/* BD-TALLY, THE PAY: a series of three won with two left to do. The task finishes on the second win, the third adds nothing, and one payment lands as the
++   hunt ends: her gold, once, on one claim. A lone hero whose task was taken after the last of its wins keeps it at nothing. */
++async function tallyDoors(door, boot) {
++  const bad = [], { db } = await boot();
++  await H.pinDice(db);
++  const M = await H.loadEdge(H.ROOT);
++  await db.query('update public.hr_hunt_config set enabled = true where id');
++  const row = EM[KING.monster], ADD = EM[ADD_ID], keep = { hp: row.hp, atk: row.atk, aim: row.aim, spells: row.spells }, keepAdd = { hp: ADD.hp, atk: ADD.atk, aim: ADD.aim };
++  const task = (await q(db, 'select task_id, target, gold::int as gold from public.hr_tally_tasks where monster_id = $1', [KING.of]))[0];
++  const anchorMs = Date.UTC(2026, 9, 25, 12, 0, 0);
++  /* Both takes carry one clock, an hour past the fights: only where it was taken tells them apart. */
++  const play = async (uid, name, inTown, kills) => {
++    await solo(db, M, uid, { name });
++    if (inTown) await holdKing(db, [uid], anchorMs + 3600000, kills);
++    const made = await call(db, uid, 3, FEE);
++    if (made.ok !== true) throw new Error('harness: the call answered ' + JSON.stringify({ ...made, boss_call: null }));
++    const room = await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and ended_at is null', [uid]);
++    await backdate(db, room, anchorMs);
++    if (!inTown) await holdKing(db, [uid], anchorMs + 3600000, kills);
++    const got = await fightToEnd(db, M, door, [uid], room, anchorMs, { fights: 3 });
++    if (got.length !== 1 || got[0].call_won !== 3) throw new Error('harness: the series reads ' + JSON.stringify(got.map((g) => [g.end_reason, g.call_won])));
++  };
++  for (const inst of [row, PM[KING.monster]]) Object.assign(inst, SOFT);
++  for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, SOFT_ADD);
++  try {
++    const [done, late] = [UIDS[36], UIDS[37]];
++    await play(done, 'Tala', true, task.target - 2);
++    const paid = await q(db, `select gold, gold_in from public.player_ledger where user_id = $1 and intent = 'tally_pay:' || $2`, [done, task.task_id]);
++    const claims = await q(db, 'select ordinal, kills, gold from public.hero_tally_claims where user_id = $1', [done]);
++    if (paid.length !== 1 || Number(paid[0].gold) !== task.gold) bad.push(`BD-TALLY ${door}: the finished task paid ${JSON.stringify(paid)}, want one row of ${task.gold}`);
++    if (claims.length !== 1 || claims[0].ordinal !== 1 || claims[0].kills !== task.target) bad.push(`BD-TALLY ${door}: the finished task's claims read ${JSON.stringify(claims)}`);
++    if (await kingTask(db, done) !== null) bad.push(`BD-TALLY ${door}: a paid task is still held, at ${await kingTask(db, done)}`);
++    if (await purse(db, done) !== 200000 - 3 * FEE + task.gold) bad.push(`BD-TALLY ${door}: the purse reads ${await purse(db, done)}, want ${200000 - 3 * FEE + task.gold}`);
++    await play(late, 'Talb', false, 0);
++    if (await kingTask(db, late) !== 0) bad.push(`BD-TALLY ${door}: a task taken after he fell reads ${await kingTask(db, late)}, want 0`);
++  } finally {
++    for (const inst of [row, PM[KING.monster]]) Object.assign(inst, keep);
++    for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, keepAdd);
++  }
++  return bad;
++}
++
+ const ARMS = {
++  tally: async (boot) => [...await tallyDoors('fire', boot), ...await tallyDoors('viewed', boot)],
+   verb: async (boot) => { const { db } = await boot(); await H.pinDice(db); const M = await H.loadEdge(H.ROOT); await db.query('update public.hr_hunt_config set enabled = true where id'); return verbArms(db, M); },
+   forged,
+   reuse: async (boot) => {
+@@ -941,7 +1005,7 @@ const ARMS = {
+ const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
+   settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', best: 'public.hr_bestiary_of(uuid,integer)', closed: 'public.hr_boss_call_closed()', felled: 'public.hr_boss_call_felled()',
+   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
+-  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
++  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', tally: 'public.hr_tally_called_win(uuid,integer,uuid,text,timestamp with time zone)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
+ const MUTANTS = [
+   /* BD-REUSE (QA pass 12): 1117's freeze as it landed first wrote the room's Risk ahead of clearing the ground's (hunt_instances_room_risk_ck) */
+   { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
+@@ -1004,6 +1068,13 @@ const MUTANTS = [
+   { name: 'the series never ends at its count', fn: FN.plan, find: 'where h.id is null or h.call_fights is null or h.call_fight >= h.call_fights) then return null; end if;', repl: 'where h.id is null or h.call_fights is null) then return null; end if;', arm: 'series', want: /BD-SERIES|THREW/ },
+   { name: 'the series stops after one fight', fn: FN.settle, find: "elsif v_end = 'boss_felled' and nullif(current_setting('hr.boss_plan', true), '') is not null", repl: "elsif false and nullif(current_setting('hr.boss_plan', true), '') is not null", arm: 'series', want: /BD-SERIES/ },
+   { name: 'a win is not counted', fn: FN.step, find: 'update public.hunt_sessions set call_won = call_won + 1 where id = p_session;', repl: 'null;', arm: 'series', want: /BD-SERIES/ },
++  /* ── HER TASK (1943-tally-called-wins.sql) ── */
++  { name: 'a called win leaves her task where it was', fn: FN.step, find: 'perform public.hr_tally_called_win(p_user, p_slot, p_session, v_c.call_id, coalesce(v_s.ended_at, v_s.settled_to));', repl: 'null;', arm: 'tally', want: /BD-TALLY/ },
++  { name: 'every window in the room counts for her task', fn: FN.step, find: "v_end := p_h->>'ended'; v_held := p_h->>'held';", repl: "v_end := p_h->>'ended'; v_held := p_h->>'held'; perform public.hr_tally_called_win(p_user, p_slot, p_session, v_c.call_id, coalesce(v_s.ended_at, v_s.settled_to));", arm: 'doors', want: /BD-TALLY/ },
++  { name: 'a win is read against the start of its fight', fn: FN.step, find: 'coalesce(v_s.ended_at, v_s.settled_to));', repl: 'v_s.fight_from);', arm: 'series', want: /BD-TALLY/ },
++  { name: 'a task taken in town waits on the clock', fn: FN.tally, find: 't.taken_in is distinct from p_session or ', repl: '', arm: 'tally', want: /BD-TALLY/ },
++  { name: 'a win before the take counts', fn: FN.tally, find: ' and (t.taken_in is distinct from p_session or t.taken_at <= p_at)', repl: '', arm: 'tally', want: /BD-TALLY/ },
++  { name: 'only the leader\'s task counts', fn: FN.tally, find: 't.user_id = p_user and', repl: "t.user_id = p_user and p_user = (select p.leader_user from public.hunt_parties p join public.hunt_party_members m on m.party_id = p.id where m.user_id = p_user) and", arm: 'doors', want: /BD-TALLY/ },
+   { name: 'stamina never stops the series', fn: FN.plan, find: "if public.hr_stamina_of(v_m.user_id, v_m.slot, v_m.settled_to) < v_m.call_stamina_ms then v_short := 'stamina'; end if;", repl: '', arm: 'series', want: /BD-STAM|THREW/ },
+   { name: 'gold never stops the series', fn: FN.plan, find: "if coalesce(v_p, 0) - v_b - v_f < v_floor then v_short := 'gold_out'; end if;", repl: '', arm: 'series', want: /BD-GOLD|THREW/ },
+   { name: 'the series spends the hero\'s "Keep at least"', fn: FN.plan, find: "v_floor := greatest(0, coalesce((public.hr_hunt_supply_of(v_m.user_id, v_m.slot, v_m.preset)->>'gold_floor')::bigint, 0));", repl: 'v_floor := 0;', arm: 'series', want: /BD-GOLD/ },
+diff --git a/tests/boss-call-window.mjs b/tests/boss-call-window.mjs
+index a71fc0b033..f7042d85f2 100644
+--- a/tests/boss-call-window.mjs
++++ b/tests/boss-call-window.mjs
+@@ -32,6 +32,8 @@
+ //         count "Rat King wins: 2/10", the press off and nothing sent; after a reload, before any quote, the count from the envelope's
+ //         entry_gates; a seat one short is named ("Tessaly: Rat King wins 9/10"); the envelope's shut gate holds the press off over an older
+ //         quote; every win earned turns it on; call_wins and party_wins refusals say their numbers and that nothing was charged
++//   BW-12 TAMSIN'S TASK ON HIM (Tyler 2026-12-23): the hero's own open task and its count beside the slider ("Hunting Task: The Rat King 2/5"); none held, or
++//         done, no line
+ //   BW-9  WHAT A WIN EARNS AND WHAT THE ROOM RISKS (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): the section lists what a
+ //         win can drop from the SERVER'S projection (its rows, its order, its odds: the quote here names odds the data does not hold), above the press;
+ //         a weak party (a hero under his Level, no tank, no healer, a bar with no food) reads a line for each before the slider and beside it, and no
+@@ -249,6 +251,21 @@ async function checks(overrides) {
+       if (heroes !== 'Heroes: 2. Stamina cost applies to each hero.') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
+       await ctx.close();
+     }
++    /* BW-12: TAMSIN'S TASK ON HIM (Tyler 2026-12-23: a boss beaten through Call Out counts): the hero's own open task, the server's count, beside the slider;
++       a hero who holds none, or one already done, reads no line */
++    {
++      const king = (kills, done) => ({ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills, target: 5, keep: false, done, done_at: done ? '2025-10-17T10:00:00.000Z' : null, wait: null });
++      const rats = { place: 2, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 4, target: 18, keep: false, done: false, done_at: null, wait: null };
++      for (const [held, want] of [[[rats, king(2, false)], 'Hunting Task: The Rat King 2/5'], [[king(5, true)], null], [[rats], null]]) {
++        const { ctx, page, errors } = await open({ ...PARTY(0), tally: { held, paid_today: 0, per_day: 3, held_max: 3, weight: 'light', order: [], recent: [], day_ends_at: null } }, QUOTE({}));
++        await press(page, '[data-hs-act="call-warn"]', 'BW-12');
++        await page.waitForTimeout(150);
++        const line = await shown(page, '.hw-call-f-task') ? await txt(page, '.hw-call-f-task') : null;
++        if (line !== want) fails.push('BW-12 with ' + held.map((h) => h.task + ' ' + h.kills).join(' and ') + ' the slider reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(want));
++        if (errors.length) fails.push('BW-12 console errors: ' + errors.join(' | ').slice(0, 300));
++        await ctx.close();
++      }
++    }
+     /* BW-11: NATURAL WINS BEFORE THE CALL (2027-05-05-entry-gates.sql; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before
+        you can call them out"). Every number is the server's: the quote's `wins`, or before a quote and after a reload the envelope's entry_gates. */
+     {
+@@ -551,6 +568,8 @@ async function checks(overrides) {
+ }
+ 
+ const MUTANTS = [
++  /* BW-12 Tamsin's task on him (1943-tally-called-wins.sql) */
++  { name: 'task: a finished task still asks for wins', file: 'src/shell/windows/boss-call-pane.js', from: '.find((x) => !x.done), taskLi', to: '[0], taskLi', want: /BW-12/ },
+   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */
+   { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !!q && q.available && !v.now && !v.pending;', want: /BW-11/ },
+   { name: 'wins: the wins still owed are never drawn', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-wins'), v.now ? [] :", to: "rows(box.querySelector('.hw-call-wins'), v.now || true ? [] :", want: /BW-11/ },
+diff --git a/tests/read-receipts/call-out-counts.txt b/tests/read-receipts/call-out-counts.txt
+new file mode 100644
+index 0000000000..12b26b45d7
+--- /dev/null
++++ b/tests/read-receipts/call-out-counts.txt
+@@ -0,0 +1,2 @@
++# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
++eekI2hOT n83K0tGj y2bzf-KY
+diff --git a/tests/schema-drift.baseline.json b/tests/schema-drift.baseline.json
+index e7d4417bb4..ea8ed7de71 100644
+--- a/tests/schema-drift.baseline.json
++++ b/tests/schema-drift.baseline.json
+@@ -7,10 +7,10 @@
+   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
+  ],
+  "generated": "2026-12-23",
+- "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
++ "digest": "71c82239d0fa1bede1eca9e57ad3aa5cd6fcd0dac296f95cbd1fe4912e44bb05",
+  "counts": {
+   "relations": 475,
+-  "functions": 1336,
++  "functions": 1337,
+   "policies": 127,
+   "indexes": 700,
+   "triggers": 174,
+@@ -1548,6 +1548,7 @@
+    "hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)",
+    "hr_tally_blocker(p_user uuid, p_slot integer, p_task text, p_weight text, p_hunting boolean)",
+    "hr_tally_board(p_on boolean, p_day integer)",
++   "hr_tally_called_win(p_user uuid, p_slot integer, p_session uuid, p_call text, p_at timestamp with time zone)",
+    "hr_tally_claim(p_user uuid, p_slot integer, p_session uuid)",
+    "hr_tally_claims_immutable()",
+    "hr_tally_collect(p_slot integer, p_idem uuid)",
+diff --git a/tests/tally-window-pure.mjs b/tests/tally-window-pure.mjs
+index a30ac36f93..4498dfea30 100644
+--- a/tests/tally-window-pure.mjs
++++ b/tests/tally-window-pure.mjs
+@@ -107,7 +107,8 @@ async function modulesOf(base) {
+   const imp = (p) => import(pathToFileURL(join(base, p)).href);
+   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
+     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
+-    TP: await imp('src/session/town-poll.js'), L: await imp('src/data/lang.js') };
++    TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
++    IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
+ }
+ /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
+ const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
+@@ -296,6 +297,21 @@ async function pure(base) {
+     if (!answer || !answer.ok || !/^Board's full of work/.test(said)) fails.push('TW-24 once the first task went with the Cellar she says ' + JSON.stringify(said));
+   }
+ 
++  { // TW-28 (Tyler 2026-12-23): in the Call Out room of a task's boss each fight won counts for it, so the hunt bar, the Tally and the new UI's strip say so there; a
++    //       task on another monster of his ground, or on another ground, does not count in the room
++    const held = [{ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills: 2, target: 5, keep: false, done: false, done_at: null, wait: null },
++      { place: 2, task: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', kills: 3, target: 30, keep: false, done: false, done_at: null, wait: null }];
++    const [king, digger] = held.map((h) => M.TS.parseTally(Object.assign(clone(TALLY), { held: [h] })).held[0]);
++    const inHunt = (rows, huntId) => characterOf({ tally: Object.assign(clone(TALLY), { held: rows }), hunt: Object.assign(clone(BASE_ENV.hunt), { hunt_id: huntId, ended: null }) });
++    const counts = ['millrace_sewer', 'millrace_sewer_called', 'coppercap_warrens_called', 'mill_cellar'].map((h) => [M.TS.countsIn(king, h), M.TS.countsIn(digger, h)]);
++    if (JSON.stringify(counts) !== '[[true,false],[true,false],[false,false],[false,false]]') fails.push('TW-28 what counts where reads ' + JSON.stringify(counts));
++    const bar = M.BAR.taskLine(inHunt(held, 'millrace_sewer_called'), 'millrace_sewer_called');
++    if (bar !== 'The Rat King 2 of 5') fails.push('TW-28 the bar of his room reads ' + JSON.stringify(bar));
++    if (M.TH.tallyInBar([king], { huntId: 'millrace_sewer_called', ended: null }) !== true || M.TH.tallyInBar([digger], { huntId: 'coppercap_warrens_called', ended: null }) !== false) fails.push('TW-28 the Tally says the bar\'s task again, or hides one the room does not count');
++    const strip = [[held[0], 'millrace_sewer_called'], [held[1], 'coppercap_warrens_called']].map(([row, h]) => /hk-strip"[^>]*><i style="width:(\d+)%/.exec(M.IT.tasksIconHtml({ character: inHunt([row], h) })));
++    if (!strip[0] || strip[0][1] !== '40' || strip[1]) fails.push('TW-28 the new UI\'s strip reads ' + JSON.stringify(strip.map((x) => x && x[1])));
++  }
++
+   { // TW-7 FAIL SAFE: with no tally section nothing is read, so nothing is drawn or taken, and she says nothing
+     const none = M.TS.tallyOf(characterOf({ tally: null }));
+     if (none !== null) fails.push('TW-7 tallies were invented: ' + JSON.stringify(none));
+@@ -315,7 +331,7 @@ const MUTANTS = [
+   ['a CSS content draws a separator again', 'src/styles/windows.css', '.hw-hunt-sep { font-weight: 400; color: var(--ink-3); }', ".hw-hunt-sep { font-weight: 400; color: var(--ink-3); }\n.hw-hunt-fit:not(:empty)::before { content: ' · '; }"],
+   /* TW-1, TW-6, TW-3: the marks, the HUD line, Take's body */
+   ['the marks cut a stroke ahead of the count', 'src/shell/windows/tally.js', "Math.floor((kills / target) * marks)", "Math.ceil((kills / target) * marks)"],
+-  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', "return label + ' ' + h.kills + '/' + h.target;", "return label + ' ' + (h.kills + 1) + '/' + h.target;"],
++  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', ": t('link.tally')) + ' ' + h.kills + '/' + h.target;", ": t('link.tally')) + ' ' + (h.kills + 1) + '/' + h.target;"],
+   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
+   /* TW-13 a first visit (fresh-account play 11-13) */
+   ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');", "  if (!tally.weight) return suggest ? suggest.words : t('tally.no_weight');"],
+@@ -338,10 +354,13 @@ const MUTANTS = [
+   ['every page asks in the reset\'s first second', 'src/session/town-poll.js', '% DAY_SPREAD_MS) return false;', '* 0) return false;'],
+   ['a hero in a hunt is read again at the reset', 'src/session/town-poll.js', '  if (h && !h.ended) return false;\n', ''],
+   ['an ended day is read four times a second', 'src/session/town-poll.js', 'now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)', 'now - a.at < 0'],
++  /* TW-28: the Call Out room */
++  ['a called fight reads as counting for nothing', 'src/session/tally-sections.js', '(!!call && call.from === x.hunt && call.of === x.monster)', 'false'],
++  ['every task on his ground counts in his room', 'src/session/tally-sections.js', ' && call.of === x.monster', ''],
+   /* TW-7: fail safe */
+   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
+ ];
+ 
+ runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
+-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-17, TW-7)' })
++  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-28, TW-17, TW-7)' })
+   .then((code) => process.exit(code));
+diff --git a/tests/tally-window.mjs b/tests/tally-window.mjs
+index 97b61f124d..95ff4ca05e 100644
+--- a/tests/tally-window.mjs
++++ b/tests/tally-window.mjs
+@@ -1163,7 +1163,7 @@ const MUTANTS = [
+   ['a row\'s ground and its Level run together in text', 'src/styles/windows.css', '.ht-row-go, .ht-row-lvl { display: block; }\n', ''],
+   ['held tasks stay on her board', 'src/shell/windows/tally.js', 'const open = board.filter((r) => !r.held);', 'const open = board;'],
+   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
+-  ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && st.huntId === h.hunt;", "const here = st.hunting;"],
++  ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && countsIn(h, st.huntId);", "const here = st.hunting;"],
+   ['the visit is sent on every repaint', 'src/shell/windows/tally.js', '  if (due.length && sc.collected !== key && !sc.pending && ctx.account) {', '  if (due.length && !sc.pending && ctx.account) {'],
+   ['a refusal reads as a generic line', 'src/shell/windows/tally.js', "  const run = (send, busy, done) => runIntent(sc, repaint, send, busy, (r) => { sc.stale = true; return done(r); }, cs);", "  const run = (send, busy, done) => runIntent(sc, repaint, async () => { const r = await send(); if (!r.ok) r.error = 'refused'; return r; }, busy, (r) => { sc.stale = true; return done(r); }, cs);"],
+   ['Enter from her link leaves her window over the hunt (TW-16b, QA audit 2026-11-18 N12)', 'src/shell/windows/hunts.js', " if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay();", ''],
+-- 
+2.43.0
+

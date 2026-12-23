@@ -27,6 +27,10 @@
 //   IH-15 a supply shows the rule the engine uses next, and is low at ten or fewer: amber with a backup, red without
 //   IH-16 the use lines stand where the food, the drink and the fall back really happen, on the channel they belong to
 //   IH-17 a percent's press goes to the next five, never past 5 or 95
+//   IH-18 Add Supply offers every food carried or sold that has no rule, each with what it restores and its count or price, carried first; half of
+//         it lands at once and the rest over six seconds (owner 2026-12-22: "no idea how much any of this heals for")
+//   IH-19 the Equipment slot offers only what the weapon uses, never food (owner 2026-12-22: "clicked equipment, and it took me to fish")
+//   IH-20 the Supplies window's presses change a copy of the bar, never the bar
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -59,7 +63,9 @@ import { coachBeside } from '../src/shell/hud-room.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
-import { supplyPlan, stepPct } from '../src/shell/widgets/iron-supplies.js';
+import { supplyPlan, offersOf, splitOf } from '../src/shell/widgets/iron-supplies.js';
+import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
+import { fitsSlot, carriedFor } from '../src/shell/widgets/iron-equip.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
 
@@ -111,7 +117,7 @@ const cast = (id) => ({ action: { type: 'ability', id }, conditions: [], join: '
 const BAR = [cast('challenge'), use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), use('turnip_juice', 30), { empty: true }, { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [], join: 'and' }, { empty: true }];
 const SET = { slots: BAR, store: [{ id: 'salted_shrimp', price: 3 }], supplySource: 'store', onEmpty: 'switch', role: 'melee' };
 
-const REAL = { barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -232,6 +238,24 @@ export function check(M) {
   /* IH-17 */
   ok('IH-17', M.stepPct(60, 1) === 65 && M.stepPct(60, -1) === 55 && M.stepPct(62, 1) === 65 && M.stepPct(62, -1) === 60, '62% goes to ' + M.stepPct(62, -1) + ' and ' + M.stepPct(62, 1));
   ok('IH-17', M.stepPct(95, 1) === 95 && M.stepPct(5, -1) === 5, 'the percent leaves 5 to 95');
+  /* IH-18 */
+  const carried = [{ id: 'cooked_trout', qty: 9 }, { id: 'cooked_shark', qty: 2 }], shop = [{ id: 'salted_shrimp', amount: 72, price: 3 }, { id: 'salted_shark', amount: 396, price: 44 }, { id: 'thin_turnip_juice', amount: 72, price: 6 }];
+  const off = M.offersOf('food', { ...SET, store: shop }, carried);
+  ok('IH-18', off.map((o) => o.id).join() === 'cooked_trout,cooked_shark,salted_shark', 'Add Supply offers ' + off.map((o) => o.id));
+  ok('IH-18', off.every((o) => o.amount > 0 && (o.price === null) === (o.n > 0)), 'an offer has no amount, or neither a price nor a count: ' + JSON.stringify(off));
+  ok('IH-18', JSON.stringify(M.splitOf(97)) === '{"now":48,"rest":49}', '97 Health splits into ' + JSON.stringify(M.splitOf(97)));
+  /* IH-19 */
+  const bag19 = [{ id: 'iron_arrows', qty: 40 }, { id: 'steel_whetstone', qty: 5 }, { id: 'iron_whetstone', qty: 5 }, { id: 'cooked_shrimp', qty: 9 }, { id: 'chalked_fire_rune', qty: 9 }], at9 = { melee: { level: 9 }, ranged: { level: 9 } };
+  const fit = (role) => M.carriedFor(role, bag19, null, at9).map((x) => x.id + (x.short ? '!' : '')).join();
+  ok('IH-19', fit('tank') === 'iron_whetstone,steel_whetstone!' && fit('ranger') === 'iron_arrows' && fit('mage') === '', 'the Equipment slot offers a tank ' + fit('tank') + ', a ranger ' + fit('ranger') + ' and a mage ' + fit('mage'));
+  ok('IH-19', M.carriedFor('tank', bag19, 'iron_whetstone', at9).every((x) => x.id !== 'iron_whetstone'), 'the worn whetstone is offered again');
+  const hone = M.supplyPlan('ammo', [], { ...SET, slots: [], role: 'tank' }, { count: () => 0, worn: 'iron_whetstone', bag: bag19, skills: at9 }).next;
+  ok('IH-19', !!hone && hone.id === 'iron_whetstone' && hone.n === 5, 'a worn whetstone does not stand in its socket: ' + JSON.stringify(hone));
+  /* IH-20 */
+  const wire = [use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), null, null], ids20 = (b) => b && b.map((w) => (w ? w.action.id : '-')).join();
+  ok('IH-20', ids20(M.withPress(wire, 'down', 0, [0, 2])) === 'salted_shrimp,power_strike,cooked_shrimp,-,-' && ids20(wire).startsWith('cooked_shrimp'), 'Use Later answers ' + ids20(M.withPress(wire, 'down', 0, [0, 2])) + ', or it changed the bar it was given');
+  ok('IH-20', M.withPress(wire, 'more', 0, [0, 2])[0].conditions[0].value === 65 && wire[0].conditions[0].value === 60 && M.withPress(wire, 'toggle', 2, [0, 2])[2].enabled === false && M.withPress(wire, 'remove', 2, [0, 2])[2] === null, 'a press does not do what it says to the copy alone');
+  ok('IH-20', ids20(M.withSupply(wire, 'salted_shark', [0, 2])) === 'cooked_shrimp,power_strike,salted_shrimp,salted_shark,-' && M.withSupply(wire.map((w) => w || cast('stagger')), 'salted_shark', [0, 2]) === null, 'a shop food is not put after the last rule, or a full bar takes it');
   /* IH-7 */
   const own = Object.keys(M.words.en).filter((k) => /^(ir|ground)_/.test(k));
   ok('IH-7', own.length > 100, 'only ' + own.length + ' of the HUD\'s own words');
@@ -280,6 +304,13 @@ const MUTANTS = [
   ['IH-16', 'the line lies on the other ring', { linePixels: (at, l, p) => linePixels(at, !l, p) }],
   ['IH-16', 'the line is measured from the top', { linePixels: (at, l, p) => linePixels(1 - at, l, p) }],
   ['IH-17', 'the percent runs past its ends', { stepPct: (v, by) => v + by * 5 }],
+  ['IH-18', 'an offer lost what it restores', { offersOf: (...a) => offersOf(...a).map((o) => ({ ...o, amount: null })) }],
+  ['IH-18', 'the shop stands before the bag', { offersOf: (...a) => offersOf(...a).reverse() }],
+  ['IH-18', 'all of it lands at once', { splitOf: (n) => ({ now: n, rest: 0 }) }],
+  ['IH-19', 'the Equipment slot offers food', { carriedFor: (role, bag, worn) => bag.filter((r) => r.id !== worn).map((r) => ({ ...r, short: null })) }],
+  ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],
+  ['IH-20', 'a press changes the bar itself', { withPress: (b, ...a) => { const o = withPress(b, ...a); if (o) o.forEach((w, i) => { b[i] = w; }); return o; } }],
+  ['IH-20', 'a full bar takes a supply', { withSupply: (b, ...a) => withSupply(b, ...a) || b }],
   ['IH-7', 'a language lost a word', { words: { en, pt, pl: { ...pl, ir_gold: undefined } } }],
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
@@ -296,5 +327,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-17 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-20 hold');
 process.exit(reds.length ? 1 : 0);

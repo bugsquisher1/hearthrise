@@ -25,6 +25,10 @@ import { skillName } from '../widgets/bits.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
+
+/* THE NEW INTERFACE'S CLAN (?ui=iron, ./clan-iron.js) */
+const IRON = socialDoor(new URL('./clan-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const STATE = new WeakMap();
 const stateOf = (body) => {
@@ -62,7 +66,8 @@ export function memberLine(m) {
   return parts.filter(Boolean).join(' · ');
 }
 
-export function renderClan() {
+export function renderClan(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="hcl">'
     + '<section class="hcl-none">'
     + '<h3 class="hs-sub">' + esc(t('clan.none_title')) + '</h3><p class="hcl-explain">' + esc(t('clan.none_explain')) + '</p>'
@@ -126,6 +131,8 @@ renderClan.patch = function patchClan(body, ctx) {
   if (!ctx.account) return;
   const words = wordsOf(ctx.account), now = nowOf(ctx);
   if (rosterDue(st, words, now)) { const timed = st.read && words === st.words; st.read = true; load(ctx, body, st, timed, true); }
+  const host = hostIn(body);
+  if (host) { IRON.patch(host, () => renderClan.patch(body, ctx), (iron) => iron.patchIron(host, ctx, st)); return; }
   const r = st.roster;
   const mine = !!(r && r.clan);
   cls(body.querySelector('.hcl-none'), 'is-on', !!r && !mine);
@@ -273,7 +280,7 @@ function patchAbsent(body, st, r) {
   prop(b, 'disabled', st.pending);
 }
 
-renderClan.events = Object.freeze(['keydown']);
+renderClan.events = Object.freeze(['keydown', 'input', 'mouseover', 'mouseout']);
 
 /* One ask: the window waits, then reads the roster again (every number on screen is the server's), then says the answer. */
 async function settle(ctx, body, st, p, done) {
@@ -288,7 +295,8 @@ async function settle(ctx, body, st, p, done) {
 }
 
 renderClan.act = function actClan(ctx, body, action, ev, el) {
-  const st = stateOf(body);
+  const st = stateOf(body), host = hostIn(body);
+  if (host) return !!ctx.account && !!IRON.body && IRON.body.actIron(ctx, host, st, action, ev, el, () => renderClan.patch(body, ctx), (p, done) => settle(ctx, body, st, p, done));
   if (!ctx.account || st.pending) return false;
   const field = (sel) => body.querySelector(sel);
   const search = () => { st.query = field('.hcl-q').value.trim(); settle(ctx, body, st, Promise.resolve({ ok: true }), ''); };

@@ -14,5 +14,6 @@ export const WINDOWS = {
   help_skills: 'Zacznij pracę albo przejrzyj profesje.',
   help_prep: 'Wybierz zestaw i kliknij Użyj przed polowaniem.',
   key_to: 'do',
+  profile: 'Profil postaci',
   help_configure: 'Wybierz, co robi to miejsce, a potem kiedy ma zadziałać.',
 };

@@ -7,11 +7,14 @@
 // town) — the server tells only accepted friends, and hides a character whose
 // presence is quiet.
 //   friends()   [{ id, name, slot, online, doing: { kind: 'hunting'|'working'|'town', hunt, trade?, by? } | null }]
-//   incoming()  [{ id, name, slot }]  asks made to this account
+//               and what 1650-friend-marks.sql adds, each undefined while the server doesn't send it: seenMin (minutes since the player was
+//               last online; null: not said), favorite, note (this account's own, null: none), clan ({ name, tag }, null: none, or hidden)
+//   incoming()  [{ id, name, slot, level, role }]  asks made to this account
 //   outgoing()  [{ id, name, slot }]  asks this account made
 // A person is an ACCOUNT named by its current character (the hero on screen):
 // `slot` is that hero, `doing` is what that hero does.
 //   isFriend(id) / asked(id)
+//   marked(id, b)  this account's star and note on a friend, as the server just answered them (./friend-more.js asks)
 //   request(target) / answer(id, accept) / remove(id): ONE rpc each; the list
 //               moves only when the next hr_social_state says so (the
 //               SocialSession re-reads after every answer)
@@ -44,6 +47,21 @@ function doingOf(d) {
   return null;
 }
 
+const ID = /^[a-z0-9_]{1,40}$/;
+const idOf = (v) => (typeof v === 'string' && ID.test(v) ? v : null);
+/** The most a friend's note holds (hr_friend_mark's own limit). */
+export const NOTE_MAX = 90;
+
+const markOf = (f) => ({ favorite: typeof f.favorite === 'boolean' ? f.favorite : undefined, note: typeof f.note === 'string' ? f.note.slice(0, NOTE_MAX) || null : f.note === null ? null : undefined });
+/** A clan's name and tag beside a player: null for none, undefined when the server doesn't say. */
+export const clanOf = (c) => (c === null ? null : isObj(c) && typeof c.name === 'string' && c.name ? { name: c.name.slice(0, 24), tag: typeof c.tag === 'string' ? c.tag.slice(0, 8) : '' } : undefined);
+
+function friendOf(f) {
+  const p = personOf(f);
+  return p && Object.assign(p, { online: f.online === true, doing: doingOf(f.doing), seenMin: Number.isInteger(f.seen_min) && f.seen_min >= 0 ? f.seen_min : null,
+    clan: clanOf(f.clan) }, markOf(f));
+}
+
 export class FriendStore {
   /** @param {{ account: object, reread: () => Promise<any> }} o */
   constructor(o) {
@@ -58,11 +76,8 @@ export class FriendStore {
   /** The server's answer (hr_social_state) replaces the lists whole. */
   apply(b) {
     const list = (v) => (Array.isArray(v) ? v.slice(0, 250).map(personOf).filter(Boolean) : []);
-    this._friends = Array.isArray(b.friends) ? b.friends.slice(0, 250).map((f) => {
-      const p = personOf(f);
-      return p && Object.assign(p, { online: f.online === true, doing: doingOf(f.doing) });
-    }).filter(Boolean) : [];
-    this._in = list(b.incoming);
+    this._friends = Array.isArray(b.friends) ? b.friends.slice(0, 250).map(friendOf).filter(Boolean) : [];
+    this._in = (Array.isArray(b.incoming) ? b.incoming.slice(0, 250) : []).map((f) => { const p = personOf(f); return p && Object.assign(p, { level: Number.isInteger(f.level) ? f.level : null, role: idOf(f.role) }); }).filter(Boolean);
     this._out = list(b.outgoing);
     this.read = true;
   }
@@ -90,5 +105,6 @@ export class FriendStore {
     return this._settled('friend_request', () => this._account.server.rpc('hr_friend_request', { p_target: tt }));
   }
   answer(id, accept) { return this._settled('friend_answer', () => this._account.server.rpc('hr_friend_answer', { p_target: String(id), p_accept: accept === true })); }
+  marked(id, b) { this._friends = this._friends.map((f) => (f.id === id ? Object.assign({}, f, markOf(b)) : f)); }
   remove(id) { return this._settled('friend_remove', () => this._account.server.rpc('hr_friend_remove', { p_target: String(id) })); }
 }

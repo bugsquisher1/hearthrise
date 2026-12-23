@@ -17,6 +17,7 @@
 //   TI-5  the items: Buy asks first (Cancel sends nothing, the yes sends one purchase at the price shown), the switch and Open send one intent each, the
 //         day's limit and a short purse turn Buy off and say why
 //   TI-6  why Start is off is said: hunting, under its Level, no gold, the dummy in use
+//   TI-11  it opens on the equipped weapon's skill: Start trains Magic for a staff, Ranged for a bow, Melee for a sword
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
 //   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
 //   TI-9  with no connection, Stop Training on the bar says nothing was sent (a trainee is on no hunt), and the connection's line covers neither the bar
@@ -308,6 +309,17 @@ async function checks(overrides, shots, opts) {
       if (busy.ready && !/Last Session Melee, Target Level Reached$/.test(facts || '') && !(await said(busy.page, '.tr-why'))) fails.push('TI-6 the last session reads ' + JSON.stringify(facts));
       await busy.ctx.close();
     }
+    if (runs('TI-11')) for (const [weapon, skill] of [['oak_staff', 'magic'], ['longbow', 'ranged'], ['iron_sword', 'melee']]) {
+      const { ctx, page, s, ready } = await on({ ...ITEMS, limits: true, max: null, env: (e) => { e.equipment = { ...e.equipment, weapon }; } });
+      if (!ready) fails.push('TI-11 CONTROL: the window did not open with ' + weapon);
+      else {
+        await act(page, 'train-start');
+        await page.waitForTimeout(400);
+        const b = sent(s, 'hr_training_start').map((x) => x.body && x.body.p_skill);
+        if (b.join() !== skill) fails.push('TI-11 Start with ' + weapon + ' equipped trains ' + JSON.stringify(b));
+      }
+      await ctx.close();
+    }
     if (runs('TI-7')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account({ ...ITEMS, limits: true }) });
       let there = false;
@@ -338,6 +350,7 @@ const MUTANTS = [
   ['TI-9 a trainee is told of a hunt', 'src/shell/widgets/hunt-topbar.js', 'noAnswer(r) || train ? refusalText(r)', 'noAnswer(r) ? refusalText(r)'],
   ['TI-9 the line lies on the training bar', 'src/styles/iron-hud.css', '> .conn-line { top: 117px; }', '> .conn-line { }'],
   ['TI-9 the line lies on the answer', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],
+  ['TI-11 every hero opens on Melee', 'src/shell/windows/training.js', "  s.own = weaponSkill(cs);\n", ''],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 

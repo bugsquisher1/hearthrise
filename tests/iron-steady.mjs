@@ -24,7 +24,7 @@
 //         is one line; Add Supply is a page in it with every offer in sight and its foot where it was; Unsaved Changes stands from the first change with Discard
 //         beside Save, and the X and every Escape answer (Save takes the focus) and keep it; Save sends the bar once (hunting review 2026-12-23 H24, H43, H63)
 //   IY-7  a choice Equip Upgrades leaves to the player opens on its pieces: the Tasks list names it, its press opens the Inventory with that slot's list up, and
-//         in the Inventory the button is Choose Upgrade, lit, and opens the same list (it was off, its reason in a tooltip; hunting review 2026-12-23 H39)
+//         in the Inventory the button is Choose Upgrade, lit, and opens the same list, each slot's from its top (it was off, its reason in a tooltip; hunting review 2026-12-23 H39)
 //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -373,6 +373,12 @@ async function checks(overrides, shots, opts) {
             await go(page, B + '.hw-upgrade button');
             const c = await page.evaluate(PIECES, B);
             if (c.list !== BOWS.join()) fails.push('IY-7 Choose Upgrade opens ' + JSON.stringify(c));
+            /* the last list left scrolled down: the next slot's starts at its best piece, and the same slot's is left where the hand put it (H164) */
+            const L = B + '.iv-slot', at = () => page.$eval(L, (e) => Math.round(e.scrollTop));
+            await page.$eval(L, (e) => { e.style.paddingBottom = '900px'; e.scrollTop = 240; });
+            const held = await at();
+            await go(page, B + '[data-hs-act="slot"][data-slot="helmet"]');
+            if (held !== 240 || (await at()) !== 0) fails.push('IY-7 the next slot\'s list opens ' + (await at()) + ' px down, the last one held at ' + held);
           }
         }
       }
@@ -473,6 +479,7 @@ const MUTANTS = [
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
+  ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],
   ['IY-9 Add Supply shows a part of its offers', 'src/styles/iron-hud.css', 'max-height: calc(var(--hi-room, 300px) + 24px);', 'max-height: 200px;'],

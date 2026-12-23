@@ -21,7 +21,7 @@ import '../../data/text/late/sinks.js';
 import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor, YARD_LOOK_HOURS } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
-import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
+import { equipmentOf, goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -32,6 +32,7 @@ import { jobBlock } from '../job-words.js';
 import { skillWord, timeWords } from '../training-words.js';
 import { trainingLeftOf } from '../training-now.js';
 import { TRAINING_GEAR } from '../../data/training.js';
+import { ITEMS } from '../../data/items.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
 import { holdAsks } from '../armed-ask.js';
@@ -54,12 +55,18 @@ const SCRATCH = new WeakMap();
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
   if (!s) { s = holdAsks('training', { skill: null, where: 'yard', pending: false, msg: '', ask: null }, { ask: null }); SCRATCH.set(cs, s); }
+  s.own = weaponSkill(cs);
   return s;
 };
+/* The skill the equipped weapon trains: the window opens on it, so a healer's Start never pays for Melee (played 2026-12-23). */
+function weaponSkill(cs) {
+  const w = ITEMS[(equipmentOf(cs) || {}).weapon];
+  return w && ['ranged', 'magic'].includes(w.weaponType) ? w.weaponType : null;
+}
 
-/** The skill on the picker: the one picked here, else the first the server trains. Pure. */
+/** The skill on the picker: the one picked here, else the equipped weapon's (`own`), else the first the server trains. Pure. */
 export function skillPicked(sc, tr) {
-  return sc.skill && tr.skills.includes(sc.skill) ? sc.skill : tr.skills[0] || null;
+  return [sc.skill, sc.own].find((k) => k && tr.skills.includes(k)) || tr.skills[0] || null;
 }
 
 /** Where it trains: the house only while the dummy holds the picked skill. Pure. */

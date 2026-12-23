@@ -334,4 +334,5 @@
 :root[data-ui="iron"] .rp-rest > li > b { color: var(--k-value); }
 :root[data-ui="iron"] .rp-rest > li > span { text-align: right; }
 :root[data-ui="iron"] .is-run-on .hsum-actions > [data-hs-act="tower-climb"] { display: none; }   /* no Descend Again while another hero of the party is still in there */
-:root[data-ui="iron"] .is-told:not(.is-first) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */
+:root[data-ui="iron"] .is-told:not(.is-first, .is-full) .hsum-actions > [data-hs-act="bag"] { display: none; }   /* the launchers open the Inventory */
+:root[data-ui="iron"] .is-full .hsum-actions > .rp-spare:not([hidden]) ~ [data-hs-act="expand"] { display: none; }   /* no room for five; Storage has it */

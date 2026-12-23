@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') followLanguage(window);
 export { AccountSession } from '../session/account-session.js';
 export { createPressKeys } from '../session/press-keys.js';
 export { createTabBus } from '../session/tab-bus.js';
-export { FRAME_EVENT } from '../session/character-session.js';
+export { channelFor } from './channel-for.js';
 export { reconnectDelay } from '../session/frame-channel.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';

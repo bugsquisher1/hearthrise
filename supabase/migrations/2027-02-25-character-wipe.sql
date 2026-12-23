@@ -177,6 +177,8 @@ declare
     /* the company's kit-trade jobs, its trade XP on the jobs' table and its Fine and Master goods (1073-k1-job-slice.sql): earned by heroes
        the wipe clears; trade_jobs keys on player_state, so it goes in the same TRUNCATE */
     'trade_jobs', 'company_trade_xp', 'company_stock',
+    /* what a hero's finished job handed over to training (1687-job-then-train.sql): of jobs the wipe clears */
+    'trade_job_then',
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */
@@ -231,7 +233,7 @@ declare
     /* Tamsin's tier book (2027-04-08-tally-worn.generated.sql): the gear tier of every item worn in her slots, a catalogue */
     'hr_tally_tiers',
     'hr_town_maps', 'hr_town_stands', 'hr_town_station_hosts', 'hr_town_stations', 'hr_traits', 'hr_unlock_offers', 'hr_unlocks', 'hr_wipe_log',
-    'hr_world_notice_rules', 'hr_xp_table', 'hunt_world_shape_move', 'leaderboard_meta', 'maintenance_alerts', 'maintenance_log',
+    'hr_world_notice_rules', 'hr_xp_table', 'hunt_world_shape_move', 'leaderboard_meta', 'maintenance_alerts', 'maintenance_log', 'piece_depth_move',
     'hr_account_deletion_log', 'hr_sink_rules', 'hr_titles', 'hr_town_works', 'hr_boss_calls',
     /* crafted jewelry's catalogues (2027-03-14-jewelry-catalogue.generated.sql): the Hallmark step, its day limit, the graded rows' ceilings */
     'hr_hallmark_offers', 'hr_hallmark_rule', 'hr_market_ceilings',

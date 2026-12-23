@@ -3,6 +3,7 @@
 // tools/qa/fastforward/serve.mjs — A LOCAL WORLD WITH A FAST-FORWARD DOOR, FOR PLAYTESTS PAST THE FIRST HOURS (2026-12-06).
 //
 //   node tools/qa/fastforward/serve.mjs --port 8801        the game at http://127.0.0.1:8801/play.html, the door at http://127.0.0.1:8802
+//   ... --token-ttl 120                                  sign-ins run out after 120 s, so an expired login or a sleeping tab is played in minutes
 //
 // tools/qa/local-world.mjs's `serve` (the real play.html, the real hr-accrue engine, the replayed chain in PGlite, nothing leaves the
 // machine) plus a control door on port+1 that only this process's in-memory database hears:
@@ -60,7 +61,8 @@ export function kitFor(way, level) {
   return [...new Set(out)];
 }
 
-const world = await openWorld({ port: PORT, tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, liveCalendar: true });
+const world = await openWorld({ port: PORT, tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, liveCalendar: true,
+  tokenTtlS: args.includes('--token-ttl') ? Number(args[args.indexOf('--token-ttl') + 1]) : undefined });   // a sign-in that runs out after N seconds, pushes and all
 const q = async (s, p = []) => (await world.db.query(s, p)).rows;
 const heroOf = async (name) => {
   const r = await q(`select user_id, slot from public.character_names where lower(name) = lower($1)`, [name]);

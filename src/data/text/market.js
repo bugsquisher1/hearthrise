@@ -203,7 +203,6 @@ export const MARKET_TEXT = Object.freeze({
   mi_no_goods: 'No Items',
   mi_no_goods_pick: 'No Tradeable Items',
   mi_pick_item: 'Select an Item',
-  mi_latest: 'Latest Prices',
   mi_ammo: 'Ammo & Runes',
   mi_sort_most: 'Most for Sale',
   mi_sort_recent: 'Recently Sold',

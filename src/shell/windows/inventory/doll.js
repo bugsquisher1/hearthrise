@@ -393,7 +393,8 @@ export function pieceSuitWords(suit, sellGold, away) {
 }
 
 /** The hero a free Rare's row names and its "Equip on" press dresses, or null: under the new screens the one Item Details calls Recommended, so the two never
-    disagree (review 2026-12-23 H76); on today's, the one piece-suits.js picks. */
+    disagree (review 2026-12-23 H76); on today's, the one piece-suits.js picks. `slot`: the equip slot it goes to, where it is told.
+    @returns {{cs: any, name: string, mine: boolean, slot?: string}|null} */
 export function suitOf(st, p) {
   const heroes = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs];
   return ironOn() ? bestHero(p, heroes, st.cs) : pieceGoesOn(heroes, p, st.cs);

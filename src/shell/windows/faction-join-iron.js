@@ -17,13 +17,12 @@ import { t } from '../../render/player-text.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { faceOf, pieceName, said, serverNowOf, sideMotto, sideName } from '../faction-words.js';
 import { pieceOffered } from './character/faction.js';
-import { span } from './character/iron-parts.js';
+import { time } from './character/iron-parts.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { keepingFocus, paintScene, saidHtml } from './town-iron/frame.js';
 import { campParty, drawCamp, partyLook } from './town-iron/camp.js';
 
 const DAY = 86400000;
-const time = (ms) => (ms < 60000 ? '0h' : span(ms));
 const days = (ms) => t('character.days', { count: Math.max(1, Math.round(ms / DAY)) });
 const rewardsOf = (f, side) => f.pieces.filter((p) => p.side === side && pieceOffered(p));
 const press = (html) => '<div class="ti-side-do">' + html + '</div>';
@@ -52,7 +51,7 @@ function middleHtml(f, sc, now) {
   const rows = IK.row(t('character.cost'), t('character.free')) + IK.row(t('annex.joins'), t('estate.every_hero'))
     + (known ? IK.row(t('character.commitment'), days(f.cooldownMs))
       + IK.row(t('character.change'), t('annex.of_hunting', { time: time(f.swapNeedMs) }), { cls: 'is-hint', attrs: { 'data-hs-act': 'fx-tip', 'data-tip': 'change' } }) : '')
-    + (sc.ask ? '' : IK.row(t('annex.combat_bonus'), t('character.blessing_none')));
+    + (sc.ask ? '' : IK.row(t('annex.combat_bonus'), t('estate.none')));
   return (sc.ask ? head(t('factions.confirm_join', { side: sideName(sc.ask) })) : asks) + rows + saidHtml(sc.msg)
     + press(sc.ask ? IK.btn(t('controls.cancel'), { act: 'fx-join-back', off: sc.pending }) + IK.btn(t('character.join'), { act: 'fx-join-confirm', primary: true, off: sc.pending })
       : IK.btn(t('coach.offer_not_now'), { act: 'fx-not-now', off: sc.pending, attrs: { 'data-tip': 'later' } }));

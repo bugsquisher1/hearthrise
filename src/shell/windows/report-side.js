@@ -32,6 +32,7 @@ import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
 import { heroesOf } from '../away-party.js';
+import { leadPlays } from '../go-ask.js';
 import '../../data/text/late/early.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
@@ -103,7 +104,7 @@ export function lootKept(cards, order = [], told = null) {
     const row = byItem.get(it) || { it, n: 0, use: [], slots: [] };
     row.n += n; row.slots.push(slot); byItem.set(it, row);
   }
-  for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
+  for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, n: 0, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
   for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); }
   return [...byItem.values()].filter((r) => r.n > 0);
 }
@@ -184,8 +185,9 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
       factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
     } });
-  const plays = cur && cur.live && falls.length && d && d.from && d.risk && d.from !== d.risk ? d : null;
-  factRow(deaths.querySelector('.rp-after'), doc, plays ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
+  /* the running hunt's Risk after a death: the server's playing hunt, never the report's Depth, which knows only where it stands now */
+  const plays = cur && cur.live && falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null, fell = !!plays && !!plays.from && plays.from !== plays.risk;
+  factRow(deaths.querySelector('.rp-after'), doc, fell ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
   /* ── the heroes this hunt does not name ── */
   const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()]) : [];
   prop(others, 'hidden', !rest.length);

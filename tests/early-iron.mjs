@@ -27,6 +27,7 @@
 //         one press closes a running hunt's report: Continue Hunting, never Close beside it
 //   EI-10 a Cache opened from the report (H84): the Cache window on the hero who holds one, named, counting every own hero's; Next Cache goes on to the next
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
+//   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
@@ -535,13 +536,34 @@ async function sealRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* EI-12 A DEATH ON THE RUNNING REPORT: whose it was, and the Risk it lowered, as the death card says it (the line was written and never once shown) */
+async function fellRule({ fails, open, shot }) {
+  const env = slainWorld(), W = '[data-hs-win="death"] ';
+  env[0].death_log = [Object.assign({}, env[1].death_log[0], { session: env[0].hunt.session_id })];   // the hero on screen fell and went back in
+  env[0].hunt.session = Object.assign({}, env[0].hunt.session, { tally: { report: { close: 1 } } });
+  const o = await open({ ...VIEW, before: twoHeroes(env) });
+  await wait(o.page, (w) => !!document.querySelector(w), W, 3000);
+  const x = await o.page.$(W + '[data-hs-close]');
+  if (x) await x.click();
+  if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-12 the report did not open');
+  else {
+    await o.page.waitForTimeout(400);
+    const say = await text(o.page, HS + '.rp-deaths');
+    if (!/Aldric/.test(say) || !/Risk Bold → Steady/.test(say)) fails.push('EI-12 the running report leaves out the death or the Risk it lowered: ' + say);
+    await shot(o.page, 'early-fell');
+  }
+  if (o.errors.length) fails.push('EI-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
   ['EI-11 a report first opened on an empty hunt never picks a Seal (H89)', 'src/shell/windows/report-stage.js', 'if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {', 'if (st.pick === undefined || gone) {'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || live)", "'hidden', !home.hidden)"],
   ['EI-10 the next Cache is looked for in one bag', 'src/shell/windows/cache.js', 'all = slotFor(shell) === null ? [cs] : heroes', 'all = [cs]'],

@@ -98,8 +98,8 @@ export function recordOf(ctx, again) {
   const cs = ctx.character, log = cs ? huntLog(ctx, again) : null, mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}, lv = cs ? levelOf(cs) : null, story = chronicleOf(cs), titles = cs ? titlesOf(cs) : null;
   const kills = (id) => mine[id] || 0;
   return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
-    level: lv ? lv.level : null, titles: titles ? titles.rows : [], story };
+    level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, story };
 }
 
 /** Everything of the record a page shows, as one string: the open page is drawn again when it changes. */
-export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held]), r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);
+export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held]), r.slayer, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);

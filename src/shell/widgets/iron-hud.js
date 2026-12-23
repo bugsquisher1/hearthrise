@@ -3,8 +3,9 @@ export { ironBarHtml, patchIronBar, actIronBar, closePop, mayDrop } from './iron
 export { barSays } from './iron-coach.js';
 export { patchStaminaRow } from './iron-stamina.js';
 export { ironMemberHtml, patchIronMember, actHero } from './iron-party.js';
-export { fallenHtml, patchFallenCards, notFallen, rejoinIronAsk } from './iron-fallen.js';
+export { fallenHtml, patchFallenCards, notFallen, rejoinIronAsk, wayBackHtml, patchWayBack, actWayBack } from './iron-fallen.js';
 export { targetHtml, patchTarget } from './iron-target.js';
+export { bossHtml, patchBoss } from './iron-boss.js';
 export { ironFeedHtml, patchIronFeed, actIronFeed } from './iron-feed.js';
 export { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
 export { depthHtml, glowDepth, openDepthGuide } from './depth-glow.js';

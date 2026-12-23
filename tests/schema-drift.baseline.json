@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "ab8943b93c5fb6622b8d380c6bada47ff1cc1d35381cc032ea7d4360abef1020",
+ "digest": "6f65c8d86ad7a630f8da90bf30f40a3f3f7442f7bb23080d8e7ef54bcb0d3c82",
  "counts": {
   "relations": 470,
   "functions": 1320,
@@ -15,7 +15,7 @@
   "indexes": 692,
   "triggers": 173,
   "constraints": 2233,
-  "columns": 2829,
+  "columns": 2830,
   "rls": 432,
   "event_triggers": 1
  },
@@ -6824,6 +6824,7 @@
    "hr_titles.monsters text[] NOT NULL",
    "hr_titles.ord integer NOT NULL",
    "hr_titles.price bigint NOT NULL",
+   "hr_titles.slayer boolean NOT NULL",
    "hr_titles.title_id text NOT NULL",
    "hr_titles.words text NOT NULL",
    "hr_tower_first_gold.gold bigint NOT NULL",

@@ -13,6 +13,8 @@
 import { text, prop, cls, attr, style } from '../../render/paint.js';
 import { gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/early.js';
+import '../../data/text/late/ironhud.js';
 import { nameOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { askStands } from '../armed-ask.js';

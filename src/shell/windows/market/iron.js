@@ -96,7 +96,7 @@ const TOOLS = Object.freeze({
 });
 function patchTools(v, leaf, view) {
   const { root, cs, sc, ctx } = v, host = root.querySelector('.mk-tools');
-  if (view.tools !== leaf) { view.tools = leaf; host.innerHTML = TOOLS[leaf] ? TOOLS[leaf]() + IK.btn(t(leaf === 'offers' ? 'controls.refresh' : 'market.mi_latest'), { act: 'refresh' }) : ''; }
+  if (view.tools !== leaf) { view.tools = leaf; host.innerHTML = TOOLS[leaf] ? TOOLS[leaf]() + IK.btn(t('controls.refresh'), { act: 'refresh' }) : ''; }
   prop(host, 'hidden', !TOOLS[leaf]);
   const drops = leaf === 'goods' ? [sortDrop(cs)] : leaf === 'rares' ? raresDrops(sc) : [], at = host.querySelector('.mk-drops');
   if (at) markup(at, drops.map((d) => '<button type="button" class="hh-tool mk-drop" data-hs-act="mi-drop" data-drop="' + d.id + '" aria-haspopup="listbox">' + esc(d.short || d.label) + '</button>').join(''));

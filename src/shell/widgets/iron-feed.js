@@ -3,7 +3,8 @@
 // the World's bottom left where Chat, small, stood (chat-peek.js, whose widget this is), and the press that opens Chat.
 //
 //   Loot     this hunt's items, a line an item, the newest found at the foot, with the count and value the Hunt Analyzer has (the server's
-//            totals and the played-ahead share the Analyzer shows). Ground Loot picks which drops fall in the World (ground-loot.js)
+//            totals and the played-ahead share the Analyzer shows), and over them the gold, which gives way first where room is short. "No Loot
+//            Yet" stands only while the hunt has paid neither. Ground Loot picks which drops fall in the World (ground-loot.js)
 //   Combat   the combat log's newest lines of this hunt (combat-log.js); a press on them opens the whole log in Chat
 //   Chat     opens the see-through Chat (../windows/chat-iron.js) over the feed, or shuts it; its number is every room's unread
 //
@@ -38,9 +39,12 @@ function lootLines(cs) {
   if (!a) return [];
   let seen = SEEN.get(cs);
   if (!seen) SEEN.set(cs, seen = new Map());
-  const loot = heroNow(cs, a.hero).loot || [], by = new Map(loot.map((l) => [l.item, l]));
-  return lootOrder(seen, loot).slice(-FEED_LINES).map((id) => by.get(id));
+  const now = heroNow(cs, a.hero), loot = now.loot || [], by = new Map(loot.map((l) => [l.item, l]));
+  return withGold(lootOrder(seen, loot).map((id) => by.get(id)), now.gold);
 }
+
+/** The loot's lines, oldest first: the hunt's `coins` over its newest `items` (the line with no item), FEED_LINES in all. Pure. */
+export const withGold = (items, coins) => (coins > 0 ? [{ item: '', count: 1, value: coins }] : []).concat(items.slice(coins > 0 ? 1 - FEED_LINES : -FEED_LINES));
 
 /** The combat lines the feed shows, the newest first: this hunt's (`session`), as many as fit. Pure. */
 export const feedLines = (lines, session) => lines.filter((l) => l.hunt === session).slice(-FEED_LINES).reverse();
@@ -83,8 +87,8 @@ export function patchIronFeed(el, ctx, ground) {
   if (tab === 'loot') {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
-      build: (l) => element(ctx.doc, '<li>' + itemIconHtml(ctx.glyphs, l.item) + '<span></span><small></small><b></b></li>'),
-      patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', itemName(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
+      build: (l) => element(ctx.doc, '<li>' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
+      patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('.hi-feed-n'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
     const pick = box.querySelector('.hi-feed-ground button');
     text(pick, t('hud.ground_' + ground.of(cs)));

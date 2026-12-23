@@ -199,6 +199,7 @@ export const IRONHUD = {
   now_working: 'Pracuje',
   now_training: 'Trenuje',
   now_hunting: 'Poluje',
+  party_out: 'Drużyna poluje: {ground}',
   rejoin: 'Wróć do drużyny',
   rejoin_anyway: 'Wróć mimo to',
   rejoin_gap: '{name}: {count} [Poziom|Poziomy|Poziomów] poniżej zalecanego minimum.',

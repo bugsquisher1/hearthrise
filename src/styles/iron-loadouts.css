@@ -95,6 +95,7 @@
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost { position: absolute; left: 0; top: 0; z-index: 5; width: var(--ld-cell); height: var(--ld-cell); overflow: hidden; background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; box-shadow: 0 6px 12px var(--k-void); pointer-events: none; }
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 :root[data-ui="iron"] .ld-edits { position: absolute; right: 0; top: calc(var(--ld-gap) - 2px); display: flex; gap: 12px; }
+:root[data-ui="iron"]:lang(pt) .ld-edits { gap: 8px; }
 /* a healer's last group is named for two things (Support and Offense): there the edits stand over the group before it */
 :root[data-ui="iron"] .ld-barwrap.is-named-long > .ld-edits { right: calc(5 * var(--ld-cell) + 32px); }
 :root[data-ui="iron"] .ld-edits > .hh-tool { min-width: 0; min-height: 0; height: 18px; padding: 0; }

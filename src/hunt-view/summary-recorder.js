@@ -23,6 +23,7 @@ import { trainingOf as trainedBy } from '../data/training.js';
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
+import { skillLevelFromXp } from '../core/xp.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
@@ -236,10 +237,19 @@ export function recordPast(cs, id, an) {
   return !!card && cs.setResidue('huntSummaries', withPastSummary(summariesOf(cs), card)) === true;
 }
 
+/* a training session still on, told as its last stop will tell it (summary-model.js trainingCard): the gold its hours took so far and the skill's level before
+   the session's XP and now. Without it the card had no cost beside a panel that named one (hunting review 2026-12-23 H132). */
+function trainedSoFar(cs, s) {
+  const tr = trainingOf(cs), run = tr && tr.run;
+  if (!run) return null;
+  const has = (skillsOf(cs) || {})[run.skill], xp = Math.floor(Number(((s.tally || {}).xp || {})[run.skill]) || 0);
+  return { session: s.id, skill: run.skill, xp, paid: run.where === 'yard' ? run.paid : 0, from: has ? skillLevelFromXp(run.skill, Math.max(0, has.xp - xp)) : null, level: has ? has.level : null };
+}
+
 /**
  * THE HUNT ON NOW, AS ITS CARD (UI audit 2026-11-18: Summary pressed in a hunt showed the hunt before it). The open session read the way
  * its end card will be (buildSummary over the server's analyzer, its Level line from the start stamp), with `live` and the server's start
- * time `since`; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
+ * time `since`, `saved` the moment its numbers were counted; never stored, and replaced by every envelope. Its falls are the window's "Just now" lines (liveDeaths), not the card's.
  * Null with no hunt open. Display only.
  */
 export function liveSummaryOf(cs) {
@@ -247,8 +257,8 @@ export function liveSummaryOf(cs) {
   if (!s || s.ended) return null;
   const an = analyzerOf(cs);
   const line = levelLine(s.id, startOf(cs), levelOf(cs), skillLevelsOf(cs), trainedIn(s, an));
-  const card = buildSummary(s, an, [], roleIdOf(cs), null, line, factsOf(cs, huntReportOf(cs), s));
-  return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;
+  const card = buildSummary(s, an, [], roleIdOf(cs), trainedSoFar(cs, s), line, factsOf(cs, huntReportOf(cs), s));
+  return card ? Object.assign(card, { live: true, since: s.enteredMs, saved: an ? an.settledMs : null }) : null;
 }
 
 /* How long a summary must have been up for its moment to count when the page is left. */

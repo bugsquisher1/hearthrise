@@ -9,6 +9,7 @@
 export const CREW_TEXT = Object.freeze({
   you: 'You',
   level: 'Level',
+  lv: 'Lv.',
   level_n: 'Level {n}',
   stamina: 'Stamina',
   in_town: 'In {town}',
@@ -32,6 +33,7 @@ export const CREW_TEXT = Object.freeze({
   st_bag: 'Bag Full',
   st_supplies: 'Out of Supplies',
   st_home: 'Returned to Town',
+  st_town: 'In {town}',
   /* THE CAMP */
   in_party: 'Heroes in Party',
   leader_tip: 'Chooses the hunting ground and Risk for the party.',
@@ -41,6 +43,7 @@ export const CREW_TEXT = Object.freeze({
   recruit_go: 'Recruit Heroes',
   unlocks: 'Unlocks at Level {n}',
   leaves_when: 'Leaves When {name} Joins',
+  room_made: 'Party full. Your newest heroes leave when a player joins.',
   promote: 'Promote to Leader',
   promote_ask: 'Promote {name} to Party Leader?',
   lead_now: '{name} was promoted to Party Leader.',

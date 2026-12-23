@@ -14,15 +14,15 @@ export const SETGUIDE_TEXT = Object.freeze({
   /* Offline Hunting */
   top_away: 'Offline Hunting',
   top_away_1: 'Hunts continue while the game is closed.',
-  top_away_2: 'A hunt ends when stamina runs out, a hero dies, gold for supplies runs out, or the party leaves.',
+  top_away_2: 'A hero\'s hunt ends when stamina runs out, the hero dies, gold for supplies runs out, or the party leaves.',
 
   /* Stamina */
   top_stamina: 'Stamina',
   top_stamina_1: 'Hunting uses 1 minute of stamina per minute. Stamina recovers at the same rate outside hunts, including offline.',
   top_stamina_r1: 'Maximum',
   top_stamina_v1: '{max}h ({premium}h with Premium)',
-  top_stamina_r2: 'Hunting Block',
-  top_stamina_v2: '+{block}h, up to {blocks} per day',
+  top_stamina_r2: 'Extra Hunting Time',
+  top_stamina_v2: '+{block}h, up to {blocks} times per day',
 
   /* Depth and Risk */
   top_depth: 'Depth and Risk',
@@ -59,7 +59,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_food: 'Food and Drinks',
   top_food_1: 'Food restores health. Drinks restore mana.',
   top_food_2: 'Carried supplies are used first. When they run out, more can be bought automatically with gold. The hunt ends when gold runs out.',
-  top_food_3: 'Raw fish and meat must be cooked at Work before use.',
+  top_food_3: 'Raw fish and meat must be cooked in Work before use.',
 
   /* Action Bar */
   top_bar: 'Action Bar',
@@ -73,9 +73,9 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_loot_2: 'Set an item to Sell or Deposit once. Apply Loot Rules then sells and deposits every such item in town.',
   top_loot_3: 'Hunting grounds drop caches. Open one in town and choose 1 of 3 rewards.',
   top_loot_r1: 'Sell All Junk',
-  top_loot_v1: 'Sells all junk items',
+  top_loot_v1: 'Sells items with no other use',
   top_loot_r2: 'Outgrown Gear',
-  top_loot_v2: 'Sold from the Shop, never equipped or Rare items',
+  top_loot_v2: 'Sold to the Shop, except equipped and Rare items',
 
   /* Gold */
   top_gold: 'Gold',
@@ -122,7 +122,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_training: 'Training',
   top_training_1: 'Training raises one combat skill in exchange for gold. It uses no stamina or supplies and gives no Level XP, gold or loot.',
   top_training_2: 'The fee is charged at the start of each hour and rises with skill level. Training continues while offline.',
-  top_training_3: 'Training items double XP. Their hours count down only while training that skill and do not expire.',
+  top_training_3: 'A training item doubles XP in one skill. Its hours count down only while that skill is trained and do not expire.',
   top_training_r1: 'Required Level',
   top_training_r2: 'Melee, Ranged and Magic',
   top_training_v2: '{trainXp} XP/h',
@@ -146,7 +146,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Hearth Chest */
   top_chest: 'Hearth Chest',
-  top_chest_1: 'Keys from the Tower open the chest for a chance at a weapon. Catacomb keys give a chance at armor.',
+  top_chest_1: 'Tower Keys open the chest for a chance at a weapon. Catacomb Keys give a chance at armor.',
   top_chest_2: 'Final Chance is Base Chance × Hearth\'s Warmth × Cinder Boost, up to 100%.',
   top_chest_3: 'Hearth\'s Warmth starts at ×1 and gains {warmStep} with each chest that has no equipment, up to ×{warmCap}. A find resets it.',
   top_chest_r1: 'Base Chance',
@@ -154,11 +154,11 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_chest_r2: 'Cinder Boost',
   top_chest_v2: '×{b1}, ×{b2} or ×{b3}',
   top_chest_r3: 'Weekly Limit',
-  top_chest_v3: '{towerWeek} Tower keys and {crypts} Catacomb keys',
+  top_chest_v3: '{towerWeek} Tower Keys and {crypts} Catacomb Keys',
 
   /* Recruits */
   top_recruits: 'Recruits',
-  top_recruits_1: 'Each account starts with one hero. Recruits join at Level {recruitAt}: {recruitN}.',
+  top_recruits_1: 'Each account starts with one hero. {recruitN} more can be recruited at Level {recruitAt}.',
   top_recruits_2: 'All {heroes} heroes play at once and join the party automatically.',
 
   /* Death */
@@ -166,7 +166,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_death_1: 'Heroes can only die on Bold. On Careful and Steady, the party retreats before a death.',
   top_death_2: 'Death ends that hero\'s hunt and returns the hero to the Great Hearth. A hero can lose a Level, but never drops below Level 1.',
   top_death_r1: 'XP Loss on Death',
-  top_death_v1: '{lossPct}% of total XP, up to {lossHours}h of hunting',
+  top_death_v1: '{lossPct}% of total XP, at most {lossHours}h of hunting XP',
   top_death_r2: 'Blessing',
   top_death_v2: 'XP and skill loss −{blessPct}%, consumed on death',
   top_death_r3: 'Blessing Price',

@@ -297,12 +297,17 @@ const END_CHECKS = Object.freeze({
      left (abilities.js firstUsable: `runesOut`, the spell's id); like goldOut, a flag of this span, never stored. */
   runes_out: (hs) => typeof hs.runesOut === 'string' && hs.runesOut.length > 0,
   gold_out: (hs) => hs.goldOut === true,
+  /* THE TRAINING LIMITS' GOLD RESERVE: the server's alone (hr_training_hour), since only it knows the purse at an hour's first instant. */
+  gold_reserve: () => false,
   /* THE BAG'S LAST SPACE (src/data/hunt-sessions.js bag_full; member.js addItem): a drop took it or found none; like goldOut, a flag of
      this span, never stored. */
   bag_full: (hs) => hs.bagFull === true,
   /* A stop rule met (conditions.js checkStopRules); like goldOut, a flag of this span, never stored. */
   rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,
   stamina: (hs) => hs.staminaMs !== null && hs.staminaMs !== undefined && !(Number(hs.staminaMs) > 0),
+  /* THE TRAINING LIMITS' TARGET LEVEL: the trained skill stands at the session's stopLevel at this boundary (src/core/hunt/training.js
+     trainingReads); a working value of the span, never stored. */
+  target_level: (hs) => hs.levelMet === true,
   hours: (hs, t) => Number(hs.hoursLimit) > 0 && t - hs.huntFromMs >= Number(hs.hoursLimit) * 3600000,
   /* CALL OUT: the fight's limit, the one instant combat-sim.js sets on every member from the party's first swing. */
   boss_time: (hs, t) => at(hs.callEndsAtMs, t),
@@ -487,6 +492,8 @@ export function newHuntSession(o) {
        its end sends nobody home (Coordinator ruling 2026-10-23; combat-sim.js cascadeFrom). */
     kicked: s.kicked === true,
     hoursLimit: s.hoursLimit === null || s.hoursLimit === undefined ? null : int(s.hoursLimit, null),
+    /* A TRAINING SESSION'S TARGET LEVEL (the server's read, hr_hunt_member_read stop_level), or null; no other hunt has one. */
+    stopLevel: Number.isInteger(s.stopLevel) && s.stopLevel >= 1 ? s.stopLevel : null,
     /* THE STORE: the server's catalogue (the bar's slots choose the row), the
        purse it is paid from, and "a buy failed". */
     basics,

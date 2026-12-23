@@ -90,7 +90,7 @@ async function checks(overrides, shots, opts) {
         if (r.chests.join('|') !== 'Starter 2 / 100|Millrace 2 / 2|Spare Gear 1 / 30|Ironbanded +50' || r.cut || r.rows < 3 || r.items !== 2 || !r.grow || r.lap > 0 || r.out || r.over) fails.push('ST-1 the window' + at + ' reads ' + JSON.stringify(r));
         await go(page, W + '[data-chest="ironbanded_strongbox"]');
         await shot(page, 'storage-iron-next-' + viewport.width);
-        await page.keyboard.press('t');
+        await page.click(W + '[data-hs-close="storage"]');   // its X: T, which opened both, shuts both (tests/iron-top.mjs IT-16)
         const back = await wait(page, (b) => { const d = document.querySelector(b + '.hw-doll'), w = document.querySelector(b.trim()); return !!d && d.getClientRects().length > 0 && !document.querySelector(b + '.iv-store:not([hidden])') && w.getBoundingClientRect().left >= 0 && w.getBoundingClientRect().right <= innerWidth; }, B, 3000);
         if (!back) fails.push('ST-1 Storage closed, the Inventory did not get its Equipment back' + at);
       }

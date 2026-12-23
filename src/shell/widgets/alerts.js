@@ -76,6 +76,9 @@ const SHARE_WORDS = Object.freeze({
   cancelled: '', card_failed: t('widgets.card_failed'),
 });
 
+/** A line whose Trait ranks stay with their names: "Sluice Rush" and a lone "I" under it read as two things (hunting review 2026-12-23, H124). Pure. */
+export const rankKept = (s) => String(s).replace(/ (?=(?:I{1,3}|IV|VI{0,3}|IX)(?:$|[ .,)]))/g, '\u00a0');
+
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
    shell (another hero on screen) holds none. The server restarts the hero alone, on the ground of the hunt that ended. */
 const ASKS = new WeakMap();
@@ -199,7 +202,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
       if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
-      else text(line, withNote(a.text, msg));
+      else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
       prop(go, 'hidden', hidden);

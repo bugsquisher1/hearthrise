@@ -45,7 +45,8 @@ export const pageHtml = (down) => '<div class="bt-cols">' + shaftHtml() + '<div 
 /* PERSONAL BEST, PARTY CHECKPOINT, NEXT MILESTONE */
 function plates(p) {
   const last = p.starts.length ? p.starts[p.starts.length - 1] : null, more = p.next <= p.top;
-  const one = (id, head, value, sub) => '<div class="bt-pl" data-plate="' + id + '" data-hs-act="bt-tip" data-k="' + id + '"><span>' + esc(head) + '</span><b>' + esc(value) + '</b><em>' + esc(sub) + '</em></div>';
+  /* `data-long`: a value of ten letters or more (Polish "Komnata 26") takes the smaller face, so its number is never cut */
+  const one = (id, head, value, sub) => '<div class="bt-pl" data-plate="' + id + '"' + (value.length > 9 ? ' data-long' : '') + ' data-hs-act="bt-tip" data-k="' + id + '"><span>' + esc(head) + '</span><b>' + esc(value) + '</b><em>' + esc(sub) + '</em></div>';
   return one('best', t('ascent.best'), p.best ? p.w.at(p.best) : t('ascent.none_yet'), p.rank ? t('ascent.ranked', { name: p.name, rank: p.rank }) : p.name)
     + one('checkpoint', p.party ? t('ascent.checkpoint_party') : t('ascent.checkpoint'), last ? p.w.at(last) : t('ascent.none_yet'), last === null ? '' : p.party ? p.w.partyStarts(last + 1) : p.w.starts(last + 1))
     + (more ? one('next', t('ascent.milestone'), p.w.at(p.next), p.w.left(p.next - p.best)) : '');
@@ -165,7 +166,7 @@ export function patchPage(pane, ctx, p, sc, heroes) {
   return (k) => {
     const [kind, id] = k.split(':'), f = Number(id);
     if (kind === 'best') return { name: t('ascent.best'), lines: [p.w.bestTip(p.name)] };
-    if (kind === 'checkpoint') return { name: p.party ? t('ascent.checkpoint_party') : t('ascent.checkpoint'), lines: [p.party ? p.w.checkpointTip() : p.w.bestTip(p.name)] };
+    if (kind === 'checkpoint') return { name: p.party ? t('ascent.checkpoint_party') : t('ascent.checkpoint'), lines: [p.party ? p.w.checkpointTip() : p.w.checkpointSolo(p.name)] };
     if (kind === 'next') return { name: t('ascent.milestone'), lines: [p.w.nextTip(p.name)] };
     if (kind === 'gold') return { name: gold(p.gold(p.next)), lines: [p.goldTip(p.next)] };
     if (kind === 'start') return { name: p.w.startAt(p.next + 1), lines: [p.w.startTip(p.next)] };

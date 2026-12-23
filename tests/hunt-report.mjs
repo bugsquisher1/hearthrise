@@ -379,7 +379,7 @@ const ARMS = {
     const analyzer = (kills, xp) => ({ hunt_ms: 600000, hero: view(kills, xp, 40, 3), party: view(kills, 4 * xp, 160, 12), session: { id: 's7', hunt: MUSTER, settled_to: NOW } });
     const seats = [0, 1].map((n) => ({ seat: n, name: 'Hero ' + n, level: 9, weapon: 'shield', hunting: true, unit: n + 1, hp: 100, hp_max: 100, away: false }));
     const hero = (slot, kills, xp) => { const s = { now: NOW, party: { id: PID, hunt: MUSTER, max: 4, leader_seat: 0, self_seat: slot, members: seats }, hunt_analyzer: analyzer(kills, xp) }; return { slot, read: (k) => s[k], serverNow: () => Date.parse(NOW), record: { residue: {} } }; };
-    const lead = hero(0, 20, 900), mate = hero(1, 7, 300), card = (kills, xp, ms, more) => Object.assign({ hunt: MUSTER, kills, xp, gold: 10, ms, live: true }, more);
+    const lead = hero(0, 20, 900), mate = hero(1, 7, 300), card = (kills, xp, ms, more) => Object.assign({ hunt: MUSTER, kills, xp, gold: 10, ms, live: true, saved: 1000000 + ms }, more);
     const cur = card(20, 900, 600000), cards = new Map([[0, cur], [1, card(7, 300, 200000)]]);
     const say = (peers, c = cur, l = cards) => { const r = RL.toldOf({ character: lead, peers: () => peers }, c, l); return r.list.map((x) => [x.kills, x.xp, x.gold].join('/')).join(' ') + ' ' + (r.loot ? r.loot.map((x) => x.item + x.count).join() : 'cards'); };
     const got = { all: say([lead, mate]), friend: say([lead]), over: say([lead, mate], card(20, 900, 600000, { live: false })) };
@@ -387,6 +387,22 @@ const ARMS = {
     for (const k of Object.keys(want)) if (got[k] !== want[k]) out.push('the totals of ' + k + ' read ' + got[k] + ', want ' + want[k]);
     const even = [RL.evenOf(cards), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 560000)]])), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 20000, { live: false })]]))];
     if (even.join() !== 'false,true,true') out.push('a share of the party shows for ' + even.join() + ', want only saves of one moment (one who fell is not behind)');
+    /* H138: a hero who went back in with Rejoin Party is hours behind the one who stayed; the moment of the save is what counts, never the length of the hunt */
+    const back = [600000, 200000].map((at) => RL.evenOf(new Map([[0, cur], [1, card(348, 9000, 8100000, { saved: 1000000 + at })]])));
+    if (back.join() !== 'true,false') out.push('beside a hero who stayed hours longer the saves are one moment\'s: ' + back.join());
+    if ([RL.counted(card(0, 0, 9000)), RL.counted(card(0, 0, 9000, { healed: 4 })), RL.counted(card(0, 0, 9000, { live: false }))].join() !== 'false,true,true') out.push('a hero before its first save counts as told (T108)');
+    /* WITH A FRIEND ALONG (hunting review 2026-12-23 H128, H129): a third seat is another account's. Each own hero counts what the kills since the save paid it, a hero left
+       on an old save is read once for each save of the hero on screen, and no hero has a part "of Party Total" */
+    const HL = await import(pathToFileURL(join(X.ROOT, 'src/hunt-view/hud-ledger.js')).href), asked = [];
+    const three = seats.concat({ seat: 2, name: 'Friend', level: 9, weapon: 'shield', hunting: true, unit: 3, hp: 100, hp_max: 100, away: false });
+    const sat = (h, live) => { const r = h.read; return Object.assign({}, h, { read: (k) => (k === 'party' ? Object.assign({}, r(k), { members: three }) : r(k)), load: () => { asked.push(h.slot); return Promise.resolve(true); } }, live); };
+    const gains = { lx: 50, kills: { rat: 2 }, coin: {} }, seen = sat(lead, { liveLink: { engine: { gainsSince: () => ({ figures: () => HL.gainsFigures(gains) }) } } }), other = sat(mate, null);
+    const ctx = (peers) => ({ character: seen, peers: () => peers }), even2 = new Map([[0, cur], [1, card(7, 300, 590000)]]), both = RL.toldOf(ctx([seen, other]), cur, even2).list.map((x) => x.kills + '/' + x.xp).join(' ');
+    if (both !== '22/950 9/350') out.push('with a friend along the two heroes read ' + both + ', want 22/950 9/350');
+    for (const l of [cards, cards, even2, new Map([[0, card(24, 990, 690000)], [1, card(348, 9000, 8100000, { saved: 1200000 })]])]) RL.readMates(ctx([seen, other]), cur, l);
+    RL.readMates({ character: lead, peers: () => [lead, mate] }, cur, cards);
+    if (asked.join() !== '1,1') out.push('a hero on an old save was read for ' + (asked.join() || 'nothing') + ', want once for each of two saves');
+    if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
     return out;
   },
   /* HR-DETAILS (?ui=iron; hunting review 2026-12-23 H48: "Safe", "Never under 25% health", then "The party fell back 5 times ... took Una to 4% health") */
@@ -529,6 +545,11 @@ const MUTANTS = [
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length;', '.length > 0;'],
+  ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
+  ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
+  ['a hero on an old save is never read (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'o.load().catch', 'Promise.resolve().catch'],
+  ['a hero on an old save is read at every paint', 'HR-LIVE', 'src/shell/windows/report-live.js', ' || READ.get(o) === key', ''],
+  ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx)', 'evenOf(cards)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];

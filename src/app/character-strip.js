@@ -186,6 +186,7 @@ function patchAlly(li, m, glyphs) {
   const doing = m.hunting ? t('heroes.strip_ally_hunting') : t('heroes.strip_ally_town');
   text(li.querySelector('.char-tab-doing'), m.level === null ? doing : t('heroes.strip_level_doing', { level: m.level, doing: lowerFirst(doing) }));
   attr(li.querySelector('.char-ally'), 'title', t('heroes.strip_ally_title', { name: m.name }));
+  attr(li, 'data-level', m.level === null ? null : String(m.level));
   patchLead(li, m.leader, glyphs);
 }
 

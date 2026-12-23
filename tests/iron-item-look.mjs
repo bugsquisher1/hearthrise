@@ -18,12 +18,14 @@
 //   IL-10 an alert never lies over Item Details at 1366 x 768: it waits, and is back once the item closes (T63)
 //   IL-11 beside Storage at 1366 x 768 the bag keeps its four rows on every page of its own: Key Ring and Loot Rules froze the game (T79)
 //   IL-12 a Rare put on in a hunt: Item Details shuts and the Inventory's own line says it is on its way; never the next item with that line in it (H79)
+//   IL-13 a worn plate body: "Equipped" stands whole in Compare All Stats, and its Attributes say the Max Health its weight gives; a Level 1 Rare
+//         says Item Level 1; a weaker Whetstone than the one loaded reads as a Downgrade by the damage it gives up, and a rune has no comparison (H94 to H97, G1, G3)
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
-// mutant-anchors: src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js
+// mutant-anchors: src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
 
@@ -254,6 +256,36 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-13')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody', ammo: 'mithril_whetstone' };
+        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 }); } });
+      const at = ' at ' + viewport.width + ': ', said = () => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }, B);
+      if (!up || !(await openBag(page))) fails.push('IL-13 CONTROL: the Inventory did not open' + at);
+      else {
+        await go(page, B + '.hw-doll [data-slot="body"]');
+        const body = await said();
+        await shot(page, 'item-' + viewport.width + '-worn-body');
+        if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
+        await go(page, B + '[data-hs-act="it-wide"]');
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        await shot(page, 'item-' + viewport.width + '-worn-body-all');
+        if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
+        if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));
+        await go(page, B + '[data-piece="' + RARE + '"]');
+        const boots = await said();
+        await shot(page, 'item-' + viewport.width + '-rare-one');
+        if (!/Item Level 1 /i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
+        await go(page, B + '.hw-pocket[data-item="iron_whetstone"]');
+        const stone = await said();
+        await shot(page, 'item-' + viewport.width + '-whetstone');
+        if (!/Damage \+1\.4%.*Damage −2\.9% Downgrade/i.test(stone)) fails.push('IL-13 a weaker Whetstone\'s row' + at + stone);
+        await go(page, B + '.hw-pocket[data-item="chalked_fire_rune"]');
+        const rune = await said();
+        await shot(page, 'item-' + viewport.width + '-rune');
+        if (!/Rune/i.test(rune) || /Cannot Equip|No Matching Weapon|Equipment Comparison/i.test(rune)) fails.push('IL-13 a rune is compared as gear' + at + rune);
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -277,6 +309,11 @@ const MUTANTS = [
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
+  ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
+  ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],
+  ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],
+  ['IL-13 a Whetstone is an Upgrade with no numbers', 'src/shell/item-verdicts.js', '.filter((c) => c.delta);\n    return judge(row);', ".filter((c) => c.delta);\n    row.verdict = 'upgrade';\n    return row;"],
+  ['IL-13 a rune is compared as gear', INV + 'item-facts.js', ' && !isRune(ITEMS[id]);', ';'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

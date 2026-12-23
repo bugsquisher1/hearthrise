@@ -18,7 +18,7 @@ export const PARTY = {
   lead_words: 'Przywódca drużyny: {name}',
   kick_ask: 'Usunąć z drużyny? {name}',
   leave_ask: 'Opuścić drużynę?',
-  kicked: 'Usunięto z drużyny: {name}',
+  kicked: 'Usunięto z drużyny: {name}.',
   lead_pin: 'Prowadź',
   lead_unpin: 'Zresetuj przywódcę',
   lead_pinned: 'Drużyna ma nowego przywódcę',

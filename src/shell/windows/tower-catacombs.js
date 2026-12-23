@@ -22,7 +22,7 @@
 import { catacombOf, wingRow, keyForDoor, nextKeyDoor } from '../../session/catacomb-sections.js';
 import { startDescent } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
-import { goingOwn } from '../go-ask.js';
+import { goingOwn, starterOf } from '../go-ask.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -72,7 +72,7 @@ export function descentBlock(cs, cat, w, door, peers) {
   if (job) return job;
   /* a party descends together on its leader's press (hr_catacomb_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
-  if (party && !party.isLeader) return t('tower.off_leader');
+  if (party && !starterOf(cs, peers)) return t('tower.off_leader');
   /* THE DOOR'S LEVEL: the section's gate, this hero's and every seat's (`ok`); none from the server is locked, never guessed open */
   if (!cat.gate) return t('tower.off_checking');
   if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });
@@ -346,7 +346,8 @@ export function actCatacomb(ctx, cs, sc, action, ev, el, repaint) {
   if (sc.pending || !ctx.account) return true;
   const door = doorPicked(sc, w);
   if (descentBlock(cs, cat, w, door, ctx.peers())) { repaint(); return true; }
-  runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startDescent(ctx.account, cs, w.wing, door)), t('catacomb.busy_start'),
+  const by = starterOf(cs, ctx.peers());
+  runIntent(sc, repaint, () => wearForStart(ctx.account, by, goingOwn(ctx.peers(), by, partyMembershipOf(by), false)).then(() => startDescent(ctx.account, by, w.wing, door)), t('catacomb.busy_start'),
     () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
   return true;
 }

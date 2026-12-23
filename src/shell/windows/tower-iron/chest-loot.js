@@ -79,7 +79,8 @@ export function lootFootHtml(one, sc) {
 export function saysOf(p, k, kind) {
   const f = p.finds[0];
   if (!f) {
-    const b = (k && boostRow(k, p.stokes)) || { n: 0, pm: 1000, cost: 0 };
+    /* the next chest with no Cinders added, the page's own number: the boost just used may not be affordable again (review T94) */
+    const b = { n: 0, pm: 1000, cost: 0 };
     return { cold: true, small: t('hearthchest.none_' + kind), big: t('hearthchest.warm_to', { x: mult(warmthPm(p.to)) }), under: k ? t('hearthchest.next_chance', { pct: pct(chancePpm(k, p.to, b)) }) : '' };
   }
   const more = p.finds.length > 1 ? t('hearthchest.also', { name: p.finds[1].name }) : '';

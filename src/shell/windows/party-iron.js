@@ -44,7 +44,7 @@ import { classLineOf, leadPressOf, nextStep } from './party-roster.js';
 import { fullWords } from './party.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
-import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
+import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
 const SEATS = 4;
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
@@ -101,7 +101,7 @@ function stateOf(m, offline) {
     return { words: climb ? climb.seat : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
   }
   if (offline) return { words: t(m.away ? 'crew.st_away' : 'crew.st_offline'), tone: '' };
-  if (!m.hunting) return { words: inTown(), tone: '' };
+  if (!m.hunting) return { words: t('crew.st_town', { town: TOWN_NAME }), tone: '' };
   return { words: t(m.eating ? 'crew.st_eating' : m.drinking ? 'crew.st_drinking' : 'crew.st_hunting'), tone: 'live' };
 }
 
@@ -198,10 +198,11 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
     return;
   }
   const lead = c.p && s.seat === c.r.leaderSeat && c.seats.length > 1;
-  /* a name with no room beside the Level has its line to itself: the Level of every seat goes to the one under it, before the role (T33, T59) */
-  const long = longName(s.name, 12), under = c.seats.some((x) => x.name.length > (c.p && x.seat === c.r.leaderSeat ? 6 : 9)), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>';
+  /* a name with no room beside the Level has its line to itself: the Level of every seat goes to the one under it, before the role (T33, T59).
+     The state stands whole: a role with no room beside it is left to the figure's card, never cut (iron-social.css .so-seat-i) */
+  const long = longName(s.name, 12), under = c.seats.some((x) => x.name.length > (c.p && x.seat === c.r.leaderSeat ? 6 : 9)), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t(under ? 'crew.lv' : 'crew.level')) + '</i>' + s.level + '</span>';
   draw(head, '<b class="so-seat-n' + long + '"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
-    + (under ? '' : level) + '</b><span class="so-seat-r"><span>' + (under ? level + ' ' : '') + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
+    + (under ? '' : level) + '</b><span class="so-seat-r"><span class="so-seat-i">' + (under ? level + ' ' : '') + '<span>' + esc(roleName(s.role)) + '</span></span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
   draw(bars, meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
   const tag = open.leaves.get(s.name), press = tag ? null : seatPress(ctx, cs, c, s, sc);
   draw(acts, tag ? '<span class="so-goes">' + esc(tag) + '</span>' : press ? press.html : '');
@@ -301,7 +302,7 @@ export function patchIron(root, ctx, sc, tab) {
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
   const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
   draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
-  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs));
+  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs, t('crew.room_made')));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
     draw($('.so-letters'), inv.length ? inv.slice(0, 2).map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');

@@ -23,7 +23,7 @@ import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sect
 import { TOWER_FIRST_GOLD } from '../../data/tower.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
-import { goingOwn } from '../go-ask.js';
+import { goingOwn, starterOf } from '../go-ask.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
@@ -99,7 +99,7 @@ export function enterBlock(cs, tw, landing, peers) {
   if (job) return job;
   /* a party climbs together on its leader's press (hr_tower_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
-  if (party && !party.isLeader) return t('tower.off_leader');
+  if (party && !starterOf(cs, peers)) return t('tower.off_leader');
   /* THE DOOR'S LEVEL (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the server's gate, this hero's and every seat's (`ok`). Enter waits for
      it: a gate not read yet is locked, never guessed open */
   const gate = towerGateOf(cs);
@@ -390,8 +390,9 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (action === 'tower-enter') {
     const landing = landingPicked(sc, tw);
     if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
+    const by = starterOf(cs, ctx.peers());
     /* the door's "Wear upgrades" line is kept: the climbing own heroes are dressed first (carry-on-intents.js wearForStart) */
-    runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startClimb(ctx.account, cs, landing)), t('tower.busy_start'),
+    runIntent(sc, repaint, () => wearForStart(ctx.account, by, goingOwn(ctx.peers(), by, partyMembershipOf(by), false)).then(() => startClimb(ctx.account, by, landing)), t('tower.busy_start'),
       () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
     return true;
   }

@@ -81,6 +81,12 @@ const RULES = {
   'FH-WORDS': async (M) => {
     const a = world(), line = M.F.deathLine(a.tyler, 'Tyler', { huntId: SEWER, sessionId: sid(1) }, true);
     if (line.text !== 'Tyler was killed by Sump Slime in The Sewer. Back in town.' || line.button !== 'Rejoin party') return JSON.stringify(line);
+    /* the new UI's death card says "was slain by": its Chat line too (hunting review H100) */
+    const was = globalThis.document;
+    /** @type {any} */ (globalThis).document = { documentElement: { getAttribute: () => 'iron' } };
+    const iron = M.F.deathLine(a.tyler, 'Tyler', { huntId: SEWER, sessionId: sid(1) }, true).text;
+    if (was === undefined) delete /** @type {any} */ (globalThis).document; else globalThis.document = was;
+    if (iron !== 'Tyler was slain by Sump Slime in The Sewer. Back in town.') return 'under the new UI: ' + iron;
     a.tyler.sections.hunt_settings = { preset: 0, supply_source: 'mine', on_empty: 'end', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }, ...Array(19).fill(null)] };
     const row = M.F.fallenOf(a.account, a.tyler)[0] || {};
     if (row.how !== 'Killed by Sump Slime' || row.why !== 'Out of Cooked Shrimp') return 'the panel says ' + JSON.stringify([row.how, row.why]);
@@ -168,7 +174,8 @@ const RULES = {
 
 const MUTANTS = [
   ['FH-CARD', 'src/shell/death-popup.js', "if (showing && !d && showing.cs !== cs", 'if (false'],
-  ['FH-WORDS', 'src/shell/fallen.js', "monster ? t('death.title_by'", "false ? t('death.title_by'"],
+  ['FH-WORDS', 'src/shell/fallen.js', "monster ? t(byWord()", "false ? t(byWord()"],
+  ['FH-WORDS', 'src/shell/fallen.js', "uiIron(document) ? 'death.slain_by'", "uiIron(document) ? 'death.title_by'"],
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
   ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],
   ['FH-LIST', 'src/shell/widgets/party-panel.js', ' && !fallenOf(account, cs).length', ''],

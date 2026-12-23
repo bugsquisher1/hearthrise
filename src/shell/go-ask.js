@@ -25,7 +25,7 @@
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
-import { dryWords } from './hunt-go.js';
+import { emptyWords, tiredWords } from './hunt-go.js';
 import { trainsNow } from './training-words.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
@@ -146,7 +146,7 @@ function saidFirst(ask, words, tag, hunt) {
   if (!words) return ask;
   return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: words + ' ' + ask.words }) : { key: hunt + ':' + tag, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
 }
-/* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, its supplies out and the Gold Reserve reached, is said before anything else. */
+/* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and the Gold Reserve reached, is said before anything else. */
 const withDry = (ask, dry, hunt) => saidFirst(ask, dry, 'dry', hunt);
 /* `o.yard` (yardWords): a party's Start takes a seat out of its training, and nothing said so (played 2026-12-23). */
 const withYard = (ask, yard, hunt) => saidFirst(ask, yard, 'yard:' + yard, hunt);
@@ -288,8 +288,9 @@ export function friendsLeftOf(plan) {
     (`without`, so the armed press reads "Go without Annika" as a leader's Start does). */
 export function carryAskOf(account, plan) {
   const going = (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt);
-  /* ...and one that starts with nothing to eat and no gold to buy it, each on its own ground (played 2026-12-23: the four's own Hunt Again went unasked) */
-  const dry = ironPage() ? going.map((h) => dryWords([account.character(h.slot)].filter(Boolean), h.hunt)).find(Boolean) : '';
+  /* ...and each that starts with no Stamina, or nothing to eat and no gold to buy it, on its own ground (played 2026-12-23: the four's own Hunt Again went unasked) */
+  const own = going.map((h) => ({ cs: account.character(h.slot), hunt: h.hunt })).filter((h) => ironPage() && h.cs);
+  const dry = [tiredWords(own.map((h) => h.cs)), own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)].filter(Boolean).join(' ');
   const ask = withDry(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), dry, 'go');
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;

@@ -109,7 +109,7 @@ function askOf(st, sc, sales) {
     return s && !s.why && s.price === c.total ? { q: t('stall.sell_ask', { item: pieceName(s.piece), price: gold(c.total) }), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') } : null;
   }
   if (saleMoved(c, st.items, st.shop ? st.shop.bids : new Map(), st.shop ? st.shop.store : null)) return null;
-  const q = c.spare ? t('stall.spare_ask', { count: c.lines.length, price: gold(c.total) }) : c.junk ? t('stall.junk_ask', { count: c.lines.length, price: gold(c.total) })
+  const q = c.spare ? t('stall.spare_ask', { count: c.lines.reduce((n, l) => n + l.qty, 0), price: gold(c.total) }) : c.junk ? t('stall.junk_ask', { count: c.lines.length, price: gold(c.total) })
     : t('stall.sell_ask', { item: itemName(c.lines[0].item) + (c.lines[0].qty > 1 ? ' ×' + whole(c.lines[0].qty) : ''), price: gold(c.total) });
   return { q, note: c.spare ? spareNames(c.lines) : '', yes: t('stall.sell') };
 }

@@ -75,6 +75,8 @@ try {
   await open();
   const text = () => p.page.evaluate((w) => document.querySelector(w).innerText + ' ' + [...document.querySelectorAll(w + ' [title]')].map((e) => e.title).join(' '), WIN);
   const count = () => p.page.evaluate((w) => [...document.querySelectorAll(w + ' .rr-kind')].reduce((n, b) => n + Number(b.querySelector('.ik-q').textContent || 1), 0), WIN);
+  /* the report stands before the seals the server named have reached it */
+  for (let i = 0; i < 40 && (await count()) !== 3; i++) await p.page.waitForTimeout(250);
   step('RW-2 a stack a rarity, three waiting', (await count()) === 3, await count());
   const said = await p.page.evaluate(() => document.body.innerText);
   step('RW-2 ...and nothing on the page names one', !/Bronze Platelegs|Leather Boots|Bronze Sword/i.test((await text()) + said), said);

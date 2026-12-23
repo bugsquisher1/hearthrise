@@ -175,6 +175,9 @@ function runeRows(k, store) {
     : IK.row(t('ironhud.auto_buy'), t('ironhud.price_uses', { price: gold(rune.price), n: sheafOfStore(store.find((r) => r.id === rune.id)) })));
 }
 
+/** A loadout's name in the new interface: one nobody has named (the server's "Preset 2") is "Loadout 2", as the window that lists them says. */
+export const loadoutName = (name) => { const m = /^Preset (\d+)$/.exec(name); return m ? t('ironhud.loadout_n', { n: Number(m[1]) }) : name; };
+
 /** What a cast lands and what it takes, as rows. `live`: the hunt's own numbers, or null with no fight to read (the Loadouts window,
     ../windows/hunt-prep/loadout-bar.js); `store`: the shop's rows for the rune it spends, or null to leave the rune out. */
 export function slotNumbers(k, live, store) {

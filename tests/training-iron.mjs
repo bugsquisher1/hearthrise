@@ -17,14 +17,17 @@
 //   TI-5  the items: Buy asks first (Cancel sends nothing, the yes sends one purchase at the price shown), the switch and Open send one intent each, the
 //         day's limit and a short purse turn Buy off and say why
 //   TI-6  why Start is off is said: hunting, under its Level, no gold, the dummy in use
+//   TI-11  it opens on the equipped weapon's skill: Start trains Magic for a staff, Ranged for a bow, Melee for a sword
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
 //   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
+//   TI-9  with no connection, Stop Training on the bar says nothing was sent (a trainee is on no hunt), and the connection's line covers neither the bar
+//         nor that answer, with a window open and without (connection sweep 2026-12-23)
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Training under the new interface - the press in view, the limits sent as shown, items ask first
 // ci-run: node tests/training-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-feed.js src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css src/styles/iron-hud.css
+// mutant-anchors: src/shell/widgets/hunt-topbar.js src/shell/widgets/iron-feed.js src/shell/windows/training-iron.js src/shell/windows/training-iron/plan.js src/shell/windows/training-iron/results.js src/shell/windows/training-iron/items.js src/shell/windows/training.js src/styles/iron-training.css src/styles/iron-hud.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
@@ -201,6 +204,24 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('TI-9')) {
+      const { ctx, page, ready } = await on({ ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: null, reserve: 100000 }) });
+      const at = () => page.evaluate(() => { const b = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }, l = b('body > .conn-line'), bar = b('.ht-bar .hi-slat'), own = b('.ht-bar > .hh-intent-msg');
+        return { words: document.querySelector('.ht-bar > .hh-intent-msg').textContent, on: [['the bar', bar], ['its answer', own]].filter(([, r]) => l && r && l.top < r.bottom && r.top < l.bottom).map(([n]) => n).join(), line: !!l, bar: !!bar }; });
+      await page.route(/hr_hunt_leave/, (r) => r.abort('internetdisconnected'));
+      await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }); dispatchEvent(new Event('offline')); });
+      await wait(page, () => !!document.querySelector('body > .conn-line:not([hidden])'), null, 4000);
+      const open = await at();
+      await page.evaluate(() => document.querySelector('.ht-bar [data-hs-act="leave"]').click());
+      await wait(page, () => !!document.querySelector('.ht-bar > .hh-intent-msg').textContent, null, 4000);
+      const said = await at();
+      await page.click('[data-hs-win="training"] [data-hs-close]'); await wait(page, () => !document.querySelector('[data-hs-win="training"]'), null, 4000);
+      const shut = await at();
+      if (!ready || !open.line || !open.bar || !said.words) fails.push('TI-9 CONTROL: no line, no bar or no answer: ' + JSON.stringify({ ready, open, said }));
+      if (said.words && !/^You're offline\. Nothing was sent\.$/.test(said.words)) fails.push('TI-9 Stop Training with no connection answers ' + said.words);
+      for (const [n, v] of [['with the window open', open], ['with its answer', said], ['with no window', shut]]) if (v.on) fails.push('TI-9 the connection\'s line lies on ' + v.on + ' ' + n);
+      await ctx.close();
+    }
     if (runs('TI-5')) {
       const bag = [{ item: 'training_sword_12h', hours: 12, bound: false, qty: 1 }];
       const { ctx, page, s, ready } = await on({ bag });
@@ -261,7 +282,7 @@ async function checks(overrides, shots, opts) {
         await act(busy.page, 'where', '[data-where="house"]');
         await busy.page.waitForTimeout(200);
         const why = await said(busy.page, '.tr-why');
-        if (why !== 'Brannoc is using the Home Dummy.') fails.push('TI-6 with the dummy in use it says ' + JSON.stringify(why));
+        if (why !== 'Brannoc is using the House Dummy.') fails.push('TI-6 with the dummy in use it says ' + JSON.stringify(why));
       } else fails.push('TI-6 CONTROL: the window did not open');
       /* a session its limit ended is named as that */
       busy.s.env.training = section({ limits: true, max: null, last: { reason: 'target_level', skill: 'melee', at: iso(Date.now() - H), session: 'x', xp: 5, paid: 5, level: 24, from: 23 } });
@@ -269,6 +290,17 @@ async function checks(overrides, shots, opts) {
       const facts = await said(busy.page, '.tr-facts');
       if (busy.ready && !/Last Session Melee, Target Level Reached$/.test(facts || '') && !(await said(busy.page, '.tr-why'))) fails.push('TI-6 the last session reads ' + JSON.stringify(facts));
       await busy.ctx.close();
+    }
+    if (runs('TI-11')) for (const [weapon, skill] of [['oak_staff', 'magic'], ['longbow', 'ranged'], ['iron_sword', 'melee']]) {
+      const { ctx, page, s, ready } = await on({ ...ITEMS, limits: true, max: null, env: (e) => { e.equipment = { ...e.equipment, weapon }; } });
+      if (!ready) fails.push('TI-11 CONTROL: the window did not open with ' + weapon);
+      else {
+        await act(page, 'train-start');
+        await page.waitForTimeout(400);
+        const b = sent(s, 'hr_training_start').map((x) => x.body && x.body.p_skill);
+        if (b.join() !== skill) fails.push('TI-11 Start with ' + weapon + ' equipped trains ' + JSON.stringify(b));
+      }
+      await ctx.close();
     }
     if (runs('TI-7')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account({ ...ITEMS, limits: true }) });
@@ -295,6 +327,10 @@ const MUTANTS = [
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],
   ['TI-6 a hero in a party is told to leave it', 'src/shell/windows/training.js', "  const q = quoteFor(tr, skill);\n  if (!skill", "  if (cs.read('party')) return { why: 'closed' };\n  const q = quoteFor(tr, skill);\n  if (!skill"],
   ['TI-6 Start is on under its Level', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],
+  ['TI-9 a trainee is told of a hunt', 'src/shell/widgets/hunt-topbar.js', 'noAnswer(r) || train ? refusalText(r)', 'noAnswer(r) ? refusalText(r)'],
+  ['TI-9 the line lies on the training bar', 'src/styles/iron-hud.css', '> .conn-line { top: 117px; }', '> .conn-line { }'],
+  ['TI-9 the line lies on the answer', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],
+  ['TI-11 every hero opens on Melee', 'src/shell/windows/training.js', "  s.own = weaponSkill(cs);\n", ''],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 

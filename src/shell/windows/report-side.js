@@ -26,7 +26,7 @@ import { toldOf } from './report-live.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
-import { wearerOf, wornBy } from './report-wear.js';
+import { wearerOf, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -138,7 +138,8 @@ export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
   const sum = (read) => sumOf(list, read), many = cards.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
   const ups = sumOf(cards, (c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
-  const xp = sum((c) => c.xp), xpH = rated ? sum((c) => c.xpH) : null, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
+  /* the rate is of the number over it, a death's loss taken off both (review 2026-12-23 H160: "Net XP Gained −730,069" over "406,673 XP/h") */
+  const xp = sum((c) => c.xp), gained = rated ? sum((c) => c.xpH) : null, xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
@@ -205,7 +206,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     patch: (li, x) => {
       const by = x.monster && MONSTERS[x.monster] ? MONSTERS[x.monster].name : '';
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
-      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
+      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('hunts.f_none')]]);
     } });
   /* the running hunt's Risk after a death: the server's playing hunt, never the report's Depth, which knows only where it stands now */
   const plays = cur && cur.live && falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null, fell = !!plays && !!plays.from && plays.from !== plays.risk;
@@ -240,7 +241,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   /* an upgrade goes on from here, for the hero who holds it; Deposit is for the rest (T103) */
   const on = pick && !cur.live ? wearerOf(mine, pick.it) : null, worn = pick && here && !cur.live && !mine.length ? wornBy(heroes, pick.it) : null;
   st.wear = on;
-  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || ''));
+  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   prop(stow, 'hidden', !here || !!on || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
@@ -253,8 +254,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
-  /* ── while the recruits stand where the hero's results were, the two figures those said ── */
-  const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
+  /* ── while the recruits stand where the hero's results were, the figures those said (H165: a healer's Healing Done too) ── */
+  const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.healed', cur.healed || null], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
   prop(facts, 'hidden', !two.length);
   factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
   patchFoot(root, ctx, { cur, newest, first, end, way, ret, town, sc, risk, heroes });

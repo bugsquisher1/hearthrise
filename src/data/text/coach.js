@@ -229,7 +229,7 @@ export const COACH_TEXT = Object.freeze({
   next_load_shot: 'Load Arrows',
   next_tamsin_owes: 'Collect from Tamsin',
   next_talent_point: 'Spend Talent Points',
-  next_stamina_low: 'Buy a Hunting Block',
+  next_stamina_low: 'Buy Extra Hunting Time',
   next_first_eat: 'Cook More Food',
   next_first_drink: 'Brew Drinks',
   next_job_due: 'Collect Job Rewards',

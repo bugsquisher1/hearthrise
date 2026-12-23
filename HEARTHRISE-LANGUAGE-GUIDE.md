@@ -151,7 +151,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 |---|---|---|
 | Party Returned, Party Retreated | Returned Together, Party Fell Back | |
 | Gold Collected | Gold Looted, Coins | coins from kills |
-| XP Earned, XP Lost, Net XP Gained | XP Gained | Net only after a death |
+| XP Gained, XP Lost, Net XP Gained | XP Earned | Net only after a death; the Analyzer and every report say the same |
 | Loot Value, Supply Cost, Net Profit | Profit | |
 | 6 Party Levels Gained | 6 Levels Gained | summed over heroes |
 | Levels Gained, Skills Advanced, Best XP/h, Personal Best | | |
@@ -224,7 +224,7 @@ Name a branch for what its choices share instead of repeating "Choose 1 of 3". K
 | Owned: 2,190 | Held 2,190 | |
 | 2,190 Available | Up to 2,190 · Turnips held | |
 | Duration | Takes, Trains For | |
-| XP Earned | Earnings | |
+| XP Gained | Earnings | |
 | Crafting Cost, Shop Value, Gold Saved | Worth, Saves, Profit | avoided cost is never "profit" |
 | Duration before a job starts, Time Remaining once it runs | Completion Time 4:15 PM, Ready At | a length, never a clock time (owner, 2026-12-22 19:36 UTC) |
 | Work Time Remaining | Work Day | |
@@ -605,7 +605,7 @@ The owner approved the screens. The corrections below come from checking their l
 |---|---|---|
 | Training Session (No Time Limit) | Session (Max 12h), Session (No Time Limit) | Session is never alone. Until the no-limit change ships, the live game stops at 12 hours |
 | Gold Runs Out In 6d 11h | Gold Lasts, Gold Covers 5h of 12h | The same label before and during training |
-| Ends: When Stopped | Session Length: 12h | The Home Dummy, which has no fee |
+| Ends: When Stopped | Session Length: 12h | The House Dummy, which has no fee |
 
 ## 16. Check before you hand over a screen
 

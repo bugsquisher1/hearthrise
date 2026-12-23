@@ -25,7 +25,7 @@ export const CHESTS = {
   requires: 'Requer',
   price: 'Preço',
   gold_left: 'Ouro Após a Compra',
-  gold_needed: 'Ouro Necessário',
+  gold_needed: 'Ouro que Falta',
   grow: 'Ampliar Depósito (+{n}) — {price}',
   grow_ask: 'Adicionar {n} espaços ao Depósito por {price}?',
   grow_used: 'Usado: {item}',

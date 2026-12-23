@@ -24,7 +24,7 @@ export const YARD_TEXT = Object.freeze({
   span_over: 'Over {d}d',
   /* THE SKILL AND THE PLACE */
   yard: 'Training Yard',
-  home: 'Home Dummy',
+  home: 'House Dummy',
   fee_h: '{gold} gp/h',
   free: 'Free',
   shut: 'Closed',
@@ -156,7 +156,7 @@ export const YARD_TEXT = Object.freeze({
   why_job: '{name} is working. Stop the job to train now.',
   why_level: 'Requires Level {level}.',
   why_closed: 'The Training Yard is closed.',
-  why_busy: '{who} is using the Home Dummy.',
+  why_busy: '{who} is using the House Dummy.',
   why_short: 'Need {need} more gp. The first hour costs {fee} gp.',
   why_reserve: 'The first hour would leave less gold than the Gold Reserve.',
 });

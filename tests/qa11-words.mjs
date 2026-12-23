@@ -126,13 +126,13 @@ async function pure(base) {
       /* the daily board's tasks are counted for a four alone (owner 2026-12-12: nothing is tuned on a lone hero): a party reads its time, a hero alone its Level */
       if (t.daily) {
         const party = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
-        if (t.soloPm !== null || !(t.fourPm > 0 && t.fourPm <= 1000) || !/^Level \d+$/.test(words) || !/^Level \d+, about [\d.]+[hm]$/.test(party)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([t.soloPm, t.fourPm, words, party]));
+        if (t.soloPm !== null || !(t.fourPm > 0 && t.fourPm <= 1000) || !/^Level \d+$/.test(words) || !/^Level \d+, about (?:\d+h(?: \d+m)?|\d+m)$/.test(party)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([t.soloPm, t.fourPm, words, party]));
         continue;
       }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       /* one time a row, the one for how the hero plays now (Tyler 2026-12-19) */
       const four = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
-      if (!/^Level \d+, about [\d.]+[hm]$/.test(words) || !/^Level \d+, about [\d.]+[hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
+      if (!/^Level \d+, about (?:\d+h(?: \d+m)?|\d+m)$/.test(words) || !/^Level \d+, about (?:\d+h(?: \d+m)?|\d+m)$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
     }
     const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
     if (wolves !== 'Level 5, about 45m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));

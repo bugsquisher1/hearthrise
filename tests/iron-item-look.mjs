@@ -11,7 +11,8 @@
 //   IL-3  a Rare: its Trait's name on its own line in the rarity's color, the effect under it; its name in the display lettering; each verdict framed
 //   IL-4  a right-click: the menu is the new interface's, no label stands twice, none is today's sentence case, and a shut Market is one line; Item Details
 //         says it once too
-//   IL-5  the hover card: Loot Rule, never Loot Plan; no sentence on what the weight does; no heading with nothing under it; one name per stat
+//   IL-5  the hover card: Loot Rule, never Loot Plan; no sentence on what the weight does; no heading with nothing under it; one name per stat; a stack's
+//         description in Item Details ends as a sentence, as on its card (hunting review 2026-12-23 H172)
 //   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
 //   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
 //   IL-9  a name of 20 letters stands whole in every press of Item Details, and breaks no word of Compare All Stats' first column (T40)
@@ -133,6 +134,12 @@ async function checks(overrides, shots, opts) {
         if (cards.helm && !/Loot Rule\s*Deposit/.test(cards.helm.words)) fails.push('IL-5 the card names no Loot Rule' + at);
         if (cards.helm && !(/Heavy Armor, Tier/.test(cards.helm.words) && /Defense\s*\+/.test(cards.helm.words) && !/Heavy Armor\s*\+|\+\d+ Heavy Armor/.test(cards.helm.words))) fails.push('IL-5 a helmet\'s Defense has another name' + at + ': ' + cards.helm.words.replace(/\n/g, ' · '));
         if (cards.staff && !/Magic Strength/.test(cards.staff.words)) fails.push('IL-5 a staff\'s card has no Magic Strength' + at + ': ' + cards.staff.words.replace(/\n/g, ' · '));
+      }
+      if (runs('IL-5')) {
+        const stack = await page.evaluate((b) => { const p = [...document.querySelectorAll(b + '.hw-pocket[data-item]')].find((e) => /^(rat_tail|bones|copper_ore|trout|bread|shrimp|cooked_shrimp)$/.test(e.getAttribute('data-item'))); return p ? p.getAttribute('data-item') : null; }, B);
+        if (stack) await go(page, B + '.hw-pocket[data-item="' + stack + '"]');
+        const lore = stack && await wait(page, (b) => !!document.querySelector(b + '.it-lore'), B, 4000) ? await page.$eval(B + '.it-lore', (e) => e.textContent) : null;
+        if (!lore) fails.push('IL-5 CONTROL: no description on the stack ' + stack + at); else if (!/[^.][.!?]$/.test(lore)) fails.push('IL-5 the description ends without its period' + at + ': ' + lore);
       }
       if (errors.length) fails.push('IL-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -398,6 +405,7 @@ const MUTANTS = [
   ['IL-5 the card keeps today\'s weight sentence', 'src/shell/windows/item-tip.js', 'const wt = iron ? null : pieceWords(id)', 'const wt = pieceWords(id)'],
   ['IL-5 a staff\'s number says where it counts', 'src/shell/iron-stats.js', ", magicStrB: 'bag.iv_magic_str'", ''],
   ['IL-5 a helmet\'s Defense by its weight\'s word', 'src/shell/iron-stats.js', "defB: 'satchel.defense', ", ''],
+  ['IL-5 a description ends without its period (H172)', INV + 'iron-item.js', "/[.!?]$/.test(words) ? words : words + '.'", 'words'],
   ['IL-7 Chat stays drawn under Item Details', SHEET, ':not(:focus-within) { opacity: 0; pointer-events: none; }', ':not(:focus-within) { }'],
   ['IL-7 Link in Chat leaves Item Details open', INV + 'actions.js', "if (body.querySelector('.iv-item.is-lapping'))", 'if (false)'],
   ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],

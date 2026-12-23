@@ -15,6 +15,8 @@
 //   EW-7  no page error, nothing left the machine
 //   EW-8  at 1366x768 in English, Portuguese and Polish, a refusal standing: every word and press of Create Account and of hero creation (each
 //         weapon) is whole inside its window, the note beside Enter on one line, nothing has to be scrolled to, and the sound's press is clear of it
+//   EW-9  on a small laptop's page (1366x641, 1280x593) in the three languages, Sign In and Create Account stand whole under the tagline's two lines;
+//         with a refusal standing the two lines are whole or gone, never half behind the window
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -60,6 +62,24 @@ try {
     if (sound.left < win.right && sound.top < win.bottom) out.push('the sound lies over it');
     return out;
   });
+  /* the tagline and the window on a short page: what one covers of the other, what the page cuts */
+  const SMALL = [[1366, 641], [1280, 593]];
+  const small = async (at, mayGo) => {
+    for (const [width, height] of SMALL) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);   // the window is seated again once its size is known
+      for (const c of await cut()) short9.push(at + ' ' + height + ': ' + c);
+      const r = await page.evaluate(() => {
+        const box = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; }, tag = document.querySelector('.id-tag');
+        return { gone: getComputedStyle(tag).visibility === 'hidden', lines: [...tag.children].map(box), plate: box(document.querySelector('.id-win .ik-plate')), win: box(document.querySelector('.id-win')) };
+      });
+      if (r.win.bottom > height || r.plate.top < 0) short9.push(at + ' ' + height + ': the page cuts the window');
+      if (r.gone ? !mayGo : r.lines[0].top < 0 || r.lines[1].bottom > r.plate.top) short9.push(at + ' ' + height + ': the tagline is ' + (r.gone ? 'gone' : 'covered'));
+      await shot('small-' + at.replace(/ /g, '-') + '-' + height);
+    }
+    await page.setViewportSize({ width: 1366, height: 768 });
+  };
+  const short9 = [];
   const heroes = async () => (await world.db.query('select c.name, c.slot from public.character_names c')).rows;
 
   await page.goto(world.url + '?ui=iron', { waitUntil: 'load' });
@@ -78,13 +98,17 @@ try {
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {
     await read(lang);
     await screen('sign-in');
+    await small(lang + ' sign-in', false);
     await page.click('[data-id-go="create"]');
     await screen('create');
+    await small(lang + ' account', false);
     await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
     await says();
+    await small(lang + ' refused', true);
     for (const c of await cut()) lost8.push(lang + ' account: ' + c);
     await shot('create-account-' + lang);
   }
+  step('EW-9 the tagline is whole over the window on a small laptop', !short9.length, short9.join(' | '));
   await form({ confirm: PASSWORD });
   await page.waitForSelector('[data-id-resend]');
   step('EW-2 the confirmation email names the address', (await page.innerText('.id-win')).includes(MAIL));

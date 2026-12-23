@@ -91,7 +91,7 @@ function factsHtml(st, sub, mine) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
     const rows = effectsOf(id, st.level), words = flavourOf(id);
-    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(words) + '</p>' : '');
+    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
   }
   const own = statsOf(id), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id) : new Map(), ammo = it.slot === 'ammo';
   const keys = [...new Set([...own.keys(), ...(ammo ? [] : was.keys())])];

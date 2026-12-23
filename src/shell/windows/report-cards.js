@@ -6,7 +6,7 @@
 // to, summed, the Level from the first to the last, and every death, each still under its own session (`parts`). Pure over the stored cards.
 //
 //   cardsOf(ctx, cur, mates)  slot -> card, the hero on screen's first   ·   joinCards(main, list)  a hero's cards as one
-//   partsOf(card)  the cards behind it   ·   idsOf(card)  their sessions   ·   depthOf(cur, cards)  the hunt's Depth facts   ·   depthSaid(d, live)  the one its header names   ·   deathsOf(cs, card)  its deaths, each with its killer
+//   partsOf(card)  the cards behind it   ·   idsOf(card)  their sessions   ·   sessionsOf(ctx, cur, cards)  the whole hunt's   ·   depthOf(cur, cards)  the hunt's Depth facts   ·   depthSaid(d, live)  the one its header names   ·   deathsOf(cs, card)  its deaths, each with its killer
 //   findsOf(ctx, cards, { loot, rares, newest })  the finds and Rares of a hunt with a joined card, the earlier session's too
 // ════════════════════════════════════════════════════════════════════════
 import { deathLogOf } from '../../session/character-sections.js';
@@ -87,6 +87,13 @@ export function cardsOf(ctx, cur, mates) {
   out.set(cs.slot, join(cs, cur));
   for (const { o } of open) if (!out.has(o.slot)) out.set(o.slot, join(o, null));
   return out;
+}
+
+/** Every session of the hunt a report tells, in lower case as a Rare names its own: its cards', and those the player's other heroes hunt on in since
+    (hunting review 2026-12-23 H161: what they found after the leader fell read "From Earlier Hunts" on an account's first hunt). */
+export function sessionsOf(ctx, cur, cards) {
+  const on = cur && !cur.live ? ctx.peers().map(liveSummaryOf).filter((c) => c && sameHunt(c, cur)) : [];
+  return new Set([...cards.values()].flatMap(idsOf).concat(on.map((c) => c.id)).map((id) => String(id).toLowerCase()));
 }
 
 /** The report's loot rows and Rares ({ loot, rares }, hunt-summary.js's own) as they are, or read again where a hero has more than one card (the finds

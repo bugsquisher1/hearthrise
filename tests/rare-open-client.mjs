@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/windows/report-wear.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -116,8 +116,8 @@ async function pure(base) {
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
   const row = (label, text) => ({ label, text });
-  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
-  is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
+  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee Accuracy', '+1'), row('Ranged Accuracy', '+1'), row('Magic Accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
+  is('RC-4 different ones stay', G.foldStyles([row('Melee Accuracy', '+1'), row('Ranged Accuracy', '+2'), row('Magic Accuracy', '+1')]).length, 3);
 
   const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });
   is('RC-5 stored is not free', [S.storedPiecesOf(kept).map((p) => p.id), S.freePiecesOf(kept).map((p) => p.id)], [[ID(1)], [ID(2), ID(3)]]);
@@ -142,12 +142,19 @@ async function pure(base) {
   is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
   /* one order whoever is on screen (town review 2026-12-23: First Kill and Loot Kept came in another order each time the report opened) */
   const LF = await load('src/shell/loot-for.js'), found = [[['rat_tail', 3]], [['bat_wing', 2]]], from = (at) => LF.topLoot([], found[at], [{ hero: { slot: 1 - at }, name: 'b', loot: found[1 - at] }], 'a', at).map((r) => r.it);
+  /* H160: "Net XP Gained −730,069" stood over "406,673 XP/h", the rate before the death */
+  const netOf = (xp, lost) => D.figures([{ ms: 3600000 * 3, xp, xpH: xp / 3, kills: 9, balance: 0, balanceH: 0 }], lost).figs.find((f) => f[0] === 'xp').slice(2);
+  is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
   const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
   is('RC-6 Loot Kept is every kind found', D.lootKept(new Map([[0, { loot: kept10 }]]), all).map((r) => [r.it, r.n]), ten);
   is('RC-6 every kind kept is judged for the heroes', all.map((r) => r.it), ten.map((r) => r[0]));
+  /* H171: the boss's own shield stood 22nd of 26 kinds, after 130 Bones, and its line was empty where Item Details said "Trade-off" for the tank */
+  const boss = [['bones', 130], ['copper_ore', 3], ['kingsgrate', 1]], RW = await load('src/shell/windows/report-wear.js'), geared = (slot, name, equipment) => Object.assign(hero({}, { name, equipment, inventory: { kingsgrate: 1 } }), { slot });
+  is('RC-6 a boss\'s drop stands before the materials', [LF.topLoot([], boss, [], 'a', 0).map((r) => r.it), LF.topLoot([], boss).map((r) => r.it)], [['kingsgrate', 'bones', 'copper_ore'], ['bones', 'copper_ore', 'kingsgrate']]);
+  is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
@@ -189,9 +196,13 @@ async function pure(base) {
   is('RC-12 ...but never over the player\'s own press', look([shut(3)], [here], true), ID(8));
   /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
      lets go of the Rares opened on the last one's */
-  const mineNow = new Map([[0, { id: SID }]]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
+  const mineNow = new Set([SID.toLowerCase()]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
   is('RC-10 the count stands as they open', [G.foundIn([shut(3), shut(4)], mineNow, []), G.foundIn([shut(4)], mineNow, [rareOf(3)]), G.foundIn([], mineNow, [rareOf(3), rareOf(4)])], [2, 2, 2]);
   is('RC-10 an older hunt\'s Seal is not this one\'s', G.foundIn([{ ...shut(3), session: 'eeeeeeee-0000-4000-8000-000000000001' }], mineNow, []), 0);
+  /* H161 (hunting review 2026-12-23): the leader fell and the rest hunted on, and their four Seals read "From Earlier Hunts" on an account's first hunt */
+  const T0 = Date.parse('2026-12-23T07:00:00.000Z'), onAt = (slot, id, hunt, from) => Object.assign(hero({}, { hunt: { hunt_id: hunt, session: { id, hunt, entered_at: new Date(from).toISOString() } } }), { slot });
+  const led = { id: SID, hunt: 'mill_cellar', at: T0 + 3600000, ms: 3600000 }, others = [onAt(1, 'EEEEEEEE-0000-4000-8000-00000000000a', 'mill_cellar', T0), onAt(2, 'eeeeeeee-0000-4000-8000-00000000000b', 'wickstead', T0), onAt(3, 'eeeeeeee-0000-4000-8000-00000000000c', 'mill_cellar', T0 + 3700000)];
+  is('RC-10 what the others find after a fall is the same hunt\'s', [...C.sessionsOf({ peers: () => others }, led, new Map([[0, led]]))], [SID.toLowerCase(), 'eeeeeeee-0000-4000-8000-00000000000a']);
   /* ...a hunt still on counts the Rares every own hero found, opened or not: Open All turned 4 into 1 */
   const mateSid = 'eeeeeeee-0000-4000-8000-000000000002', mate = hero({}, { name: 'Maela', pieces: { pieces: [{ ...raw(5, 'iron_helm', 'helmet'), found_by: 1, session: mateSid }], sell_left: 60, give_left: 5 } });
   mate.slot = 1;
@@ -280,6 +291,8 @@ const MUTANTS = [
   ['RC-4 a Trait nobody can use is a gain', RS, 'list.filter((tr) => tr.used).map(', 'list.map('],
   ['RC-4 a worn Rare is Recommended to another', RS, "placed && row.verdict === 'best' ? 'upgrade' : row.verdict", 'row.verdict'],
   ['RC-4 the sheet drops what it gives', RS, 'list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room)', 'list.slice(0, room)'],
+  ['RC-10 the others\' Seals after a fall are an earlier hunt\'s (H161)', 'src/shell/windows/report-cards.js', '.concat(on.map((c) => c.id))', ''],
+  ['RC-6 a net loss stands over the rate before it (H160)', RD, 'gained && lost > 0 ?', 'false ?'],
   ['RC-10 an opened Seal leaves the count', RS, 'new Set(rares.map((x) => x.p.id).concat(', 'new Set([].concat('],
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
@@ -288,6 +301,9 @@ const MUTANTS = [
   ['RC-6 Loot Kept is a top list', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', '(list || []).slice(0, TOP_FINDS)'],
   ['RC-6 Top Loot lists the lot', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', 'list || []'],
   ['RC-6 the first kills follow the hero on screen', RD, '[...cards].sort(([a], [b]) => a - b).flatMap(', '[...cards].flatMap('],
+  ['RC-6 a boss\'s drop stands with the bones (H171)', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? 2.5 : ', ''],
+  ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? 2.5 : ', 'isRareOnly(it) ? 2.5 : '],
+  ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],

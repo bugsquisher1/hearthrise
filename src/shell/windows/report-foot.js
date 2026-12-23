@@ -5,7 +5,8 @@
 //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
 //   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
 //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
-//                stands nowhere another press closes the report.
+//                stands nowhere another press closes the report. With the hero's bag full those two stand in Return to Town's place, Open Inventory the main
+//                one, until there is room: the server keeps that hero home (1205-full-bag-stays-home.sql).
 // Display and presses only; the presses are hunt-summary.js's and report-stage.js's.
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
@@ -15,7 +16,7 @@ import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
 import { gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { nameOf } from '../../session/item-sections.js';
+import { nameOf, bagRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk } from '../back-in-town.js';
@@ -50,11 +51,14 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
   prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step && step.words ? step.words : null);
+  const room = now && !live ? bagRoomOf(ctx.character) : null, full = !!room && room.used >= room.cap;
+  const bag = q('.hsum-actions > [data-hs-act="bag"]');
+  cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
   const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
   prop(q('.rp-on'), 'hidden', !live || run);
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  prop(home, 'hidden', !now || live || first || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
+  prop(home, 'hidden', !now || live || first || full || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run));   // Return to Town closes the report, and so does Continue Hunting
 }

@@ -228,6 +228,8 @@ async function checks(overrides, shots, opts) {
         /* a Slayer title claimed in the Bestiary (the server sends one only once it is held) is worn here like any other, by its own name */
         const slayer = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="slayer_gray_wolf"]'), p = b && b.closest('.ic-title-row'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; }, W);
         if (!/^Gray Wolf Slayer .*Owned Equip$/i.test(slayer.trim())) fails.push('CI-4 a held Slayer title reads ' + JSON.stringify(slayer));
+        const order = await page.evaluate((w) => [...document.querySelectorAll(w + '.ic-title-row [data-title]')].map((b) => b.getAttribute('data-title')), W);
+        if (order[0] !== 'ratcatcher' || order[1] !== 'slayer_gray_wolf') fails.push('CI-4 the titles held are not first: ' + order.join());
         await page.click(W + '[data-title="wolfer"]');
         await page.waitForTimeout(250);
         if (sent(s, 'hr_title_buy').length) fails.push('CI-4 the first press on a title spends the gold');
@@ -415,6 +417,7 @@ const MUTANTS = [
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
+  ['CI-4 a title held stands under the ones to earn', DIR + 'iron-titles.js', '.sort((a, b) => Number(b.held) - Number(a.held))', ''],
   ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],
   ['CI-4 the Dye Cost is made up here', DIR + 'iron-outfit.js', "t('sheet.asking_the_price') : gold(sc.price)", "t('sheet.asking_the_price') : gold(100)"],
   ['CI-8 the free rename is shown at the full price', DIR + 'iron-rename.js', "price: q.free ? t('roster.price_free') : gold(q.price)", 'price: gold(q.fullPrice)'],

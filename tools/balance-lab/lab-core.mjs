@@ -80,6 +80,8 @@ function gearData() {
 const tierOfItem = (id) => (ITEMS[id] && Number(ITEMS[id].tier)) || 1;
 const lvOfItem = (id) => (ITEMS[id] && Number(ITEMS[id].reqLv)) || 1;
 
+/* the free shot of the weapon: a crossbow fires bolts only (gear.mjs freeShotOf) */
+const freeShotOf = (weapon) => (/crossbow/.test(weapon) ? 'bronze_bolts' : 'bronze_arrows');
 /** The worn set of `style` at Level `L` (gear.mjs kitOf). opts: { tierOffset, only, heavyShield, line, armourSlots, noArmour, ammo, starter, also }. */
 export function kitOf(style, L, opts = {}) {
   const S = STYLES[style];
@@ -107,7 +109,7 @@ export function kitOf(style, L, opts = {}) {
     const set = { weapon: practiceFor(S.weapon) };
     if (S.offhand === 'shield') set.shield = ITEMS.practice_shield ? 'practice_shield' : null;
     else if (S.offhand === 'spellbook') set.shield = practiceFor('spellbook');
-    if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
+    if (S.role === 'ranger') set.ammo = opts.ammo || freeShotOf(S.weapon);
     for (const k of Object.keys(set)) if (!set[k] || (k !== 'ammo' && !starters.has(set[k]))) delete set[k];
     const own = set.weapon ? Object.keys(STARTER_SETS).find((s) => STARTER_SETS[s].includes(set.weapon)) : null; // START_BODY: gear.mjs kitOf's rule
     if (own && START_BODY[own] && opts.noArmour !== true) set.body = START_BODY[own];
@@ -125,7 +127,7 @@ export function kitOf(style, L, opts = {}) {
       if (id) set[slot] = id;
     }
   }
-  if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
+  if (S.role === 'ranger') set.ammo = opts.ammo || freeShotOf(S.weapon);
   else if (opts.ammo) set.ammo = opts.ammo;
   Object.assign(set, opts.also || {});
   for (const k of Object.keys(set)) if (!set[k]) delete set[k];
@@ -158,7 +160,7 @@ function barFor(huntId, bar) {
 }
 function bagFor(huntId, supply, kit, also) {
   const bag = {};
-  if (kit.ammo === 'bronze_arrows') bag.bronze_arrows = { loaded: 1 };
+  if (/^bronze_(arrows|bolts)$/.test(kit.ammo)) bag[kit.ammo] = { loaded: 1 };
   for (const [id, n] of Object.entries(also || {})) bag[id] = { loaded: n };
   if (supply === 'own') {
     const g = guideOf(huntId);

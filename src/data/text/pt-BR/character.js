@@ -84,7 +84,6 @@ export const CHARACTER = {
   tip_bag: 'Espaços ocupados na bolsa.',
   tip_bag_2: 'O que não cabe na bolsa fica para trás.',
   tip_bestiary: 'Criaturas registradas no Bestiário.',
-  tip_bestiary_2: 'Compartilhado por todos os heróis da conta.',
   tip_house: 'Bônus da Casa e do Renome. Vale para o XP de habilidade ganho na caça.',
   tip_food: 'De comida e bebida. Vale para o XP de habilidade ganho na caça.',
   tip_combat: 'Vale para o XP de Corpo a Corpo, Distância, Magia e Defesa ganho na caça.',

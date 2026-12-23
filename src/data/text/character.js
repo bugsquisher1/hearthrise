@@ -88,7 +88,6 @@ export const CHARACTER_TEXT = Object.freeze({
   tip_bag: 'Slots used in the bag.',
   tip_bag_2: 'Loot that does not fit is left behind.',
   tip_bestiary: 'Creatures recorded in the Bestiary.',
-  tip_bestiary_2: 'Shared by every hero on the account.',
   tip_house: 'Bonuses from the House and Renown. They apply to skill XP from hunting.',
   tip_food: 'From food and drink. Applies to skill XP from hunting.',
   tip_combat: 'Applies to Melee, Ranged, Magic and Defense XP from hunting.',

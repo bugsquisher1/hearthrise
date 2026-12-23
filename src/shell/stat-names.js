@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/stat-names.js — A PIECE'S NUMBERS IN WORDS, ONE WAY WHEREVER TWO PIECES ARE COMPARED (?ui=iron): Item Details' rows and the Shop's
 // counter read the same changes (item-verdicts.js changesOf) under the same names (town review T62: "Heavy Armor −21" there, "Defense −15" here).
-//   statName(key, short)   the key's name        statText(key, v)   its change, signed
+//   statName(key, short)   the key's name        statText(key, v)   its change, signed        bothWays(list, room, up)   the few a row has room for
 // Pure.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -25,4 +25,11 @@ export function statName(key, short) {
 export function statText(key, v) {
   const k = key.split('.')[0], up = k === 'resistPm' ? v < 0 : v > 0, n = Math.abs(v);
   return (up ? '+' : MINUS) + (k === 'critB' || k === 'bane' ? dec(Math.round(n * 1000) / 10) + '%' : k === 'steadyPm' || k === 'resistPm' ? dec(n / 10) + '%' : whole(n));
+}
+
+/** The first `room` of `list`, and one each way when it holds both: three losses under "Trade-off" read as a mistake. `up(x)`: is it a gain? Pure. */
+export function bothWays(list, room, up) {
+  const out = list.slice(0, room), first = out.length ? up(out[0]) : null;
+  const other = room > 1 && out.every((x) => up(x) === first) ? list.find((x) => up(x) !== first) : null;
+  return other ? out.slice(0, -1).concat(other) : out;
 }

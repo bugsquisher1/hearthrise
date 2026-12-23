@@ -212,6 +212,13 @@ export const COACH_TEXT = Object.freeze({
   offer_works: 'Enough gold to build the next hall upgrade.',
   offer_works_price: 'Next work: {price}',
   offer_works_open: 'Open House',
+  /* the same offers under ?ui=iron, in the words of Services and the House (town review T75: the block is Extra Hunting Time there) */
+  io_time: '+{hours} for {price}',
+  io_time_each: '+{hours} per Purchase',
+  io_goal: 'The {name} costs {price}. Gold also buys extra hunting time each day.',
+  io_goal_work: 'The next House project costs {price}. Gold also buys extra hunting time each day.',
+  io_works: 'Enough gold for the next House project.',
+  io_works_price: 'Next Project: {price}',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
      found", QA pass 9) names the action here, a verb first; a card whose title is already one ("Sell junk") needs none. {ground} a hunting
      ground, {label} and {count} Tamsin's task, {level} the Level that opens the Thicket (tests/tutorial-once.mjs TO-5) */

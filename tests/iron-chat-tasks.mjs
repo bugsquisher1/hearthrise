@@ -29,6 +29,8 @@ import { ChatStore, ALL_TAB } from '../src/social/chat-store.js';
 import { CHAT_TABS } from '../src/data/chat-channels.js';
 import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/chat-iron.js';
 import { unreadOf } from '../src/shell/widgets/iron-feed.js';
+import { CONTROLS as plKeys } from '../src/data/text/pl-PL/controls.js';
+import { CONTROLS as ptKeys } from '../src/data/text/pt-BR/controls.js';
 import { blessRow, bonusOf, ironTasksHtml, paidTodayOf, suggestionOf, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
 import { parseTally } from '../src/session/tally-sections.js';
 import { residueOf } from '../src/session/residue.js';
@@ -38,6 +40,7 @@ import { TASKS as pl } from '../src/data/text/pl-PL/tasks.js';
 
 const SHEET = readFileSync(new URL('../src/styles/iron-chat.css', import.meta.url), 'utf8');
 const LIST = readFileSync(new URL('../src/shell/widgets/iron-tasks.js', import.meta.url), 'utf8');
+const FEED = readFileSync(new URL('../src/shell/widgets/iron-feed.js', import.meta.url), 'utf8');
 const CHAT = readFileSync(new URL('../src/shell/windows/chat.js', import.meta.url), 'utf8');
 const NOW = Date.parse('2026-12-22T18:00:00Z');
 const at = (min) => new Date(NOW + min * 60000).toISOString();
@@ -58,7 +61,7 @@ const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per
 const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
 const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
 
-const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
+const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, feed: FEED, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
 
 /** Every red of the interface `M`. */
 async function check(M) {
@@ -85,6 +88,9 @@ async function check(M) {
   ok('IC-3', M.unreadOf(withTrade) === 5, 'closed Chat counts ' + M.unreadOf(withTrade) + ' of 5 unread');
   withTrade.chat.view(ALL_TAB, true);
   ok('IC-3', withTrade.chat.unread('trade') === 0, 'Trade is unread while All is on screen');
+  /* ...and the key that opens it is the keyboard's own name in every language, not the verb "go in" (town review, 2026-12-23) */
+  const keyRow = (/<kbd>' \+ t\('controls\.(\w+)'\)/.exec(M.feed) || [])[1];
+  for (const [lang, table] of [['Polish', plKeys], ['Portuguese', ptKeys]]) ok('IC-3', table[keyRow] === 'Enter', 'the key beside Chat reads "' + table[keyRow] + '" in ' + lang);
   /* IC-4 */
   const st = {}, on = (tab, social = withTrade) => { st.tab = tab; st.tab = M.ironChatTab(M.ironChatTabs(social, st), social, st); return st.tab + '>' + st.say; };
   ok('IC-4', on('all') === 'all>global', 'All speaks to ' + on('all'));
@@ -129,6 +135,7 @@ const MUTANTS = [
   ['IC-2', 'Trade shows before the server holds it', { ironChatTabs: (s, st) => { const x = ironChatTabs(s, st); return x.some((q) => q.id === 'trade') ? x : [x[0], x[1], { id: 'trade', label: '', unread: 0 }, ...x.slice(2)]; } }],
   ['IC-2', 'today\'s chat draws Trade', { chat: CHAT.replace(/!(\w+)\.iron/g, '$1') }],
   ['IC-3', 'All is one room after another', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ['trade', 'global'].flatMap((r) => s.chat.lines(r)).concat(s.whispers.lines()) : ironChatLines(s, tab)) }],
+  ['IC-3', 'the key beside Chat is the verb', { feed: FEED.replace('controls.key_enter', 'controls.enter') }],
   ['IC-3', 'private conversations are not counted', { unreadOf: (s) => unreadOf(Object.assign({}, s, { whispers: { conversations: () => [] } })) }],
   ['IC-4', 'the field speaks to whatever tab is read', { ironChatTab: (t, s, st) => { const x = ironChatTab(t, s, st); st.say = x; return x; } }],
   ['IC-5', 'the count is every payment', { unseenOf: (t) => t.recent }],

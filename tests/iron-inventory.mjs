@@ -47,7 +47,7 @@ import * as OpenChest from '../src/shell/open-chest.js';
 import { decodePNG } from '../tools/world-art/png.mjs';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
-const V = { hero: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
+const V = { hero: 'Ada', name: 'Ada', from: 'Ada', gold: '5 gp' };   // every blank these lines hold
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* a kit PNG as { w, h, px }, 8-bit RGBA whatever its color type (the kit is packed losslessly) */

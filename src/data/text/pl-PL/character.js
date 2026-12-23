@@ -84,7 +84,6 @@ export const CHARACTER = {
   tip_bag: 'Zajęte miejsca w torbie.',
   tip_bag_2: 'Łup, który się nie mieści, zostaje na ziemi.',
   tip_bestiary: 'Stworzenia zapisane w Bestiariuszu.',
-  tip_bestiary_2: 'Wspólne dla wszystkich bohaterów na koncie.',
   tip_house: 'Premie z Domu i Renomy. Dotyczą XP umiejętności z polowań.',
   tip_food: 'Z jedzenia i napojów. Dotyczy XP umiejętności z polowań.',
   tip_combat: 'Dotyczy XP Walki wręcz, Walki dystansowej, Magii i Obrony z polowań.',

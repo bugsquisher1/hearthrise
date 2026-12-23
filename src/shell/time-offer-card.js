@@ -29,12 +29,15 @@ import { hoursWords, gold } from '../render/format.js';
 import { runIntent } from './intent-words.js';
 import { targetOf } from './goto.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** The card's id on screen (data-tutorial): never a tutorial card's. */
 export const OFFER_CARD = 'time_offer';
 
 /* The press in flight and what the last answer said, per character (display scratch: the offer itself is the server's). */
 const SCRATCH = new WeakMap();
+/* ?ui=iron says it in the words of Services and the House (coach.io_*); off, the live card's own */
+const inIron = () => uiIron(globalThis.document);
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
 /* A NEW CARD TAKES NO PRESS AT ONCE (HANDOFFS 2026-11-30 sw4): the works card replaces the block card in the same place when the answer
    lands, so a fast double press on "Up to 1 a day" would answer the works card with its second click. For SWAP_GUARD_MS after an answer
@@ -55,9 +58,9 @@ export function goldFirstWords(cs) {
   const purse = goldOf(cs), home = homeOf(cs);
   if (!Number.isSafeInteger(purse)) return null;
   const deed = home ? home.tiers.find((x) => !x.owned) : null;
-  if (deed && deed.need <= home.tier && !deed.items.length && deed.gold <= purse) return t('coach.offer_goal', { name: deed.name });
+  if (deed && deed.need <= home.tier && !deed.items.length && deed.gold <= purse) return inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) }) : t('coach.offer_goal', { name: deed.name });
   const wp = worksOpen(cs) ? nextWorkPrice(cs) : null;
-  return wp && wp <= purse ? t('coach.offer_goal_work') : null;
+  return wp && wp <= purse ? (inIron() ? t('coach.io_goal_work', { price: gold(wp) }) : t('coach.offer_goal_work')) : null;
 }
 
 /** The card's markup in the coach's own box (.hs-pointer), or '' when the server offers nothing. Buttons off while an answer is out. */
@@ -66,18 +69,19 @@ export function offerCardHtml(cs) {
   if (!o) return '';
   const sc = scratchOf(cs);
   const off = sc.pending ? ' disabled' : '';
-  const works = o.kind === 'works';
+  const works = o.kind === 'works', iron = inIron();
   const q = works ? null : huntBlockOf(cs);
   const wp = works ? nextWorkPrice(cs) : null;
-  const block = q ? t(q.available && q.price ? 'coach.offer_block_price' : 'coach.offer_block', { hours: hoursWords(q.blockMs), price: gold(q.price) })
-    : wp ? t('coach.offer_works_price', { price: gold(wp) }) : '';
+  const priced = !!q && q.available && !!q.price, said = q ? { hours: hoursWords(q.blockMs), price: gold(q.price) } : null;
+  const block = said ? (iron ? t(priced ? 'coach.io_time' : 'coach.io_time_each', said) : t(priced ? 'coach.offer_block_price' : 'coach.offer_block', said))
+    : wp ? t(iron ? 'coach.io_works_price' : 'coach.offer_works_price', { price: gold(wp) }) : '';
   const title = t(works ? 'coach.offer_works_title' : 'coach.offer_title');
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
     + '<b>' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
-    + '<span class="hs-coach-text">' + esc(works ? t('coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
-    + (works ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
+    + '<span class="hs-coach-text">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
+    + (works || iron ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'
     + '<span class="hs-coach-foot hs-coach-answers" role="group" aria-label="' + esc(title) + '">'
     + '<button type="button" class="hs-coach-got" data-hs-act="time-offer" data-go="1"' + off + '>' + esc(t(works ? 'coach.offer_works_open' : 'coach.offer_open')) + '</button>'

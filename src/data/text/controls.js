@@ -67,6 +67,7 @@ export const CONTROLS_TEXT = Object.freeze({
   take_anyway: 'Take Anyway',
   abandon: 'Abandon',
   enter: 'Enter',
+  key_enter: 'Enter',   // the key on the keyboard, not the action
   enter_anyway: 'Enter Anyway',
   enter_with_party: 'Enter with party',
   set_anyway: 'Set Anyway',

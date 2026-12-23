@@ -16,7 +16,7 @@ import { equipmentOf, nameOf } from '../../../session/item-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { equipOps, handsDropped, roleOfSet } from '../../bag-model.js';
 import { changesOf, heroFacts, itemOf, slotFor } from '../../item-verdicts.js';
-import { statName, statText } from '../../stat-names.js';
+import { bothWays, statName, statText } from '../../stat-names.js';
 import { gainsOf } from '../../upgrade-plan.js';
 import { judgeFor } from '../../loot-for.js';
 import { rowNeed } from '../../gear-gate.js';
@@ -94,7 +94,7 @@ export function fitsHtml(fits, to) {
     return '<' + tag + (to ? ' type="button" data-hs-act="deliver" data-slot="' + f.cs.slot + '" aria-pressed="' + (f.cs === to) + '" aria-label="' + esc(t('stall.give_to', { name: f.name }) + ', ' + t('stall.verdict_' + f.verdict)) + '"' : '')
       + ' class="sp-fit"><b class="sp-fit-n">' + esc(f.name) + '</b><span class="sp-fit-w">' + esc(f.why || f.worn || t('stall.empty_slot')) + '</span>'
       + '<span class="sp-v is-' + MARK[f.verdict] + (f.verdict === 'best' ? ' is-best' : '') + '"><i></i>' + esc(t('stall.verdict_' + f.verdict)) + '</span>'
-      + (f.diffs.length ? '<span class="sp-fit-d">' + f.diffs.slice(0, 4).map((d) => '<span class="' + (d.up ? 'is-gain' : 'is-loss') + '">' + esc(d.text) + '</span>').join('') + '</span>' : '')
+      + (f.diffs.length ? '<span class="sp-fit-d">' + bothWays(f.diffs, 4, (d) => d.up).map((d) => '<span class="' + (d.up ? 'is-gain' : 'is-loss') + '">' + esc(d.text) + '</span>').join('') + '</span>' : '')
       + (f.say ? '<span class="sp-fit-s">' + esc(f.say) + '</span>' : '') + '</' + tag + '>';
   }).join('') + '</div>';
 }

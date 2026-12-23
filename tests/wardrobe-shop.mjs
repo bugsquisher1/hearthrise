@@ -217,7 +217,7 @@ async function checks(overrides) {
     await push(page, s);
     await wait(page, () => true, null, 100);
     p = await pane(page);
-    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Kept') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
+    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Owned') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
     if (errors.length) fails.push('WS-1 console errors: ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
     return fails;

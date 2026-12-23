@@ -332,8 +332,9 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   patchRunes(root, showsPick ? d : { action: {} }, { doc: ctx.doc, bag, store: set.store, skills: facts.skills, off });
   /* THE FOOT */
   const msg = root.querySelector('.ca-msg');
-  text(msg, s.msg);
-  cls(msg, 'is-error', !!s.error);
+  text(msg, s.ask ? t('ironhud.unsaved') : s.msg);   // ?ui=iron: the X or Escape with a change not saved (bar-draft.js mayShutSlot)
+  cls(msg, 'is-error', !!s.error); cls(msg, 'is-ask', s.ask);
+  text(root.querySelector('.ca-foot [data-x="cancel"]'), s.ask ? t('ironhud.discard') : t('controls.cancel'));
   for (const el of root.querySelectorAll('.ca-form select, .ca-form input, .ca-form .hh-tool, .ca-form .ca-step, .ca-close, .ca-item, .ca-tab')) prop(el, 'disabled', off);
   prop(root.querySelector('.ca-add'), 'disabled', off || d.conditions.length >= MAX_CONDITIONS || !d.action.id);
   for (const b of root.querySelectorAll('[data-x="up"]')) prop(b, 'disabled', off || s.open === 0);
@@ -368,6 +369,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
     return false;
   }
   if (s.pending || !s.draft) return;
+  if (ev.type === 'click' || ev.type === 'change') s.ask = false;   // going on with it answers the question
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
   const c = d.conditions[Number(hit.getAttribute('data-i'))];

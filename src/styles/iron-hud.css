@@ -162,7 +162,7 @@
 :root[data-ui="iron"] .hi-rule.is-out > .hi-stock > b { color: var(--k-loss); }
 :root[data-ui="iron"] .hi-sup-msg { min-height: 18px; margin: 6px 0 0; font: 500 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .hi-sup-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 2px; }
-:root[data-ui="iron"] .hi-ask { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] :is(.hi-ask, .ca-msg.is-ask) { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .hi-supwin:not(.is-ask) [data-hs-act="hi-sup-discard"], :root[data-ui="iron"] .hi-supwin.is-ask .hi-pop.is-add { display: none; }
 :root[data-ui="iron"] .hi-pop.is-add > .hi-pop-list { left: auto; right: 0; width: 520px; }
 :root[data-ui="iron"] .hi-offers { max-height: min(430px, var(--hi-list, 252px)); overflow: hidden auto; scrollbar-width: thin; }
@@ -432,8 +432,10 @@
 :root[data-ui="iron"] .hs-launchers:has(> .hi-dock) { padding-left: 0; }
 :root[data-ui="iron"] .hs-widget.is-launchers { min-width: 0; }
 :root[data-ui="iron"] .hi-dock { position: fixed; z-index: 4; right: 14px; bottom: 14px; width: max-content; padding: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--k-void) 35%, transparent), 0 0 14px color-mix(in srgb, var(--k-void) 55%, transparent); }
-/* a map or a board risen over the bar in town lies over the dock too (window-fit.js) */
-:root[data-ui="iron"]:has(.hs-win.is-size-l[data-hs-over]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
+/* a window risen over the bar in town stands alone: the bar under it waits, or its edges and words show round the window's foot (window-fit.js);
+   under a map, a board or the Hunt Report, which lie over the dock too, so does the dock */
+:root[data-ui="iron"]:has(.hs-win[data-hs-over]:not(.is-leaving)) .hi-bar { visibility: hidden; }
+:root[data-ui="iron"]:has(.hs-win:is(.is-size-l, .is-size-r)[data-hs-over]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
 :root[data-ui="iron"] .hi-dock-s { display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; }
 :root[data-ui="iron"] .hi-dock-c { position: relative; width: 52px; height: 52px; }
 :root[data-ui="iron"] .hi-dock-c > .hs-launch { display: grid; place-items: center; width: 52px; min-width: 0; height: 52px; padding: 0; background: url('../../assets/ui/iron/hud/ds.png') center / 100% 100% no-repeat; image-rendering: pixelated; }

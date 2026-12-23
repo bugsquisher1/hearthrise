@@ -111,6 +111,10 @@ async function pure(base) {
   const D = await load('src/shell/windows/report-side.js'), bone = { it: 'bones', n: 3, use: '' };
   is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
   is('RC-6 a mate\'s card joins', [...D.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
+  /* the header tells the whole hunt, whoever is on screen and whoever fell and came back late (review 2026-12-23 H16) */
+  const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
+  is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
+  is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 no death is told without the report\'s', [D.deathsOf(cs, { id: SID }), D.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
   /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
   const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
@@ -166,6 +170,7 @@ const MUTANTS = [
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
   ['RC-4 the same stats are a loss', RS, 'gains = d.some((x) => x.delta > 0) || !d.length', 'gains = d.some((x) => x.delta > 0)'],
+  ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],

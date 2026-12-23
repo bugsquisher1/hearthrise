@@ -248,7 +248,7 @@ export function townSteps(o) {
        is this ground's Enter (windows/hunt-summary.js aloneThroughTown); `place` stays the ground, its way when the coach has nothing to say */
     /* "Next Hunting Ground" over "The Sewer · Levels 5–19" (owner 2026-12-22): a ground's Levels are advice, so its row names the band, never
        "recommended for" the heroes' own Levels; a lone hero offered recruits reads the same row, its press "Go" the way on alone */
-    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name,
+    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name, band: g.row.band,
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }

@@ -87,6 +87,7 @@ export function rangeTo(sc, id, shown, o) {
 /** A press on the stack `id` with its modifiers ({ ctrl, shift }): the selection and the cursor after it. */
 export function pressSelect(sc, id, shown, mods) {
   const m = mods || {};
+  sc.many = !!(m.shift || m.ctrl);   // several are being picked: the Item Details of one never cover the bag (iron.js)
   if (m.shift) { rangeTo(sc, id, shown, { ctrl: !!m.ctrl, from: sc.cursor }); return; }
   if (m.ctrl) toggle(sc, id);
   else if (sc.sel.size) { sc.sel.clear(); sc.sel.add(id); }

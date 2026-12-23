@@ -966,14 +966,12 @@
 /* ...the hunt's figures, then Town Tasks, in the first view at 1366x768; Hunt History closes the column (hunt-summary-iron.js moves it in) */
 :root[data-ui="iron"] .rr-left > .hsum-head { order: 0; }
 :root[data-ui="iron"] .rr-left > .hsum-reason { order: 1; }
-:root[data-ui="iron"] .rr-left > .hsum-town { order: 7; }
 :root[data-ui="iron"] .rr-left > .ir-res-head { order: 4; }
 :root[data-ui="iron"] .rr-left > .hres { order: 5; }
 :root[data-ui="iron"] .rr-left > .hsum-party { order: 6; }
 :root[data-ui="iron"] .rr-left > :is(.hsum-h-past, .hsum-past) { order: 98; }
 :root[data-ui="iron"] .hsum-card > .hsum-foot { order: 99; }
 :root[data-ui="iron"] .hsum > :is(.hsum-h-past, .hsum-past) { order: 100; }
-:root[data-ui="iron"] .rr-left > .hsum-town .hw-ledger-head.is-on { margin-top: 4px; }
 /* four Levels gained stand two by two beside the find, so the moment stays short enough for Town Tasks to show under it */
 :root[data-ui="iron"] .ir-moment.is-both:has(.ir-lv:nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 :root[data-ui="iron"] .ir-moment.is-both .ir-lvs-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }

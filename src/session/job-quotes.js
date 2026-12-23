@@ -135,14 +135,6 @@ function benchesOf(w) {
   return { tool, trades, benches };
 }
 
-/* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql): only goods named well, each a positive finite rate */
-function useOf(o) {
-  const out = {};
-  const per = isObj(o) && isObj(o.per_hour) ? o.per_hour : null;
-  if (per) for (const [k, v] of Object.entries(per)) { const n = typeof v === 'string' ? Number(v) : v; if (id(k) && Number.isFinite(n) && n > 0 && n < 1e9) out[k] = n; }
-  return out;
-}
-
 function stockOf(o) {
   const stock = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (id(k) && isObj(v)) stock[k] = { fine: count(v.fine) ?? 0, master: count(v.master) ?? 0 };

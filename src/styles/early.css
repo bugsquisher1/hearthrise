@@ -5,9 +5,6 @@
    ════════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] :is(.rc, .cb, .dc) [hidden] { display: none; }
 
-/* centered over the World above the action bar, not over the bar itself */
-:root[data-ui="iron"] .hs-win.is-modal:is([data-hs-win="recruit"], [data-hs-win="cache"]):not(.is-moved) { top: calc(50% - 44px); }
-
 /* ── RECRUIT HEROES: three heroes on their stones, the weapon that sets each one's role, a name ── */
 :root[data-ui="iron"] .rc { display: flex; flex-direction: column; margin: calc(-5 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .rc-head { padding-bottom: calc(4 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); text-align: center;

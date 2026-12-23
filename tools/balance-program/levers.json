@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f59c79b06ab389bf",
+ "authored": "6a965a32b4125642",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -120,24 +120,11 @@
   "bindings": 925,
   "typed": 40008,
   "files": 369,
-  "lever": 342,
+  "lever": 344,
   "notLever": 581,
-  "unclaimed": 2
+  "unclaimed": 0
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/data/catacomb-armor.js#MIGHT:43 holds 7 typed number(s) [10 4 15 6 20 7 ...] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/catacomb-armor.js#STEADY:44 holds 7 typed number(s) [10 4 15 6 20 7 ...] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "home",
-   "what": "src/data/catacomb-armor.js#CATACOMB_ATTRS (gear.uniques) matches no binding that holds a typed number"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -12096,7 +12083,8 @@
      "src/data/library2-items.js#TIER_VALUE",
      "src/data/library2-items.js#round5",
      "src/data/shields.js#SHIELD_ITEMS",
-     "src/data/catacomb-armor.js#CATACOMB_ATTRS",
+     "src/data/catacomb-armor.js#MIGHT",
+     "src/data/catacomb-armor.js#STEADY",
      "src/data/catacomb-armor.js#CATACOMB_TIERS",
      "src/data/catacomb-armor.js#WING_LEAN",
      "src/data/fists.js#FIST_ITEMS"
@@ -20343,6 +20331,30 @@
   },
   "src/data/shields.js#SHIELD_ITEMS": {
    "pin": "open",
+   "bindings": 1
+  },
+  "src/data/catacomb-armor.js#MIGHT": {
+   "pin": "count",
+   "keys": [
+    "#key",
+    "2",
+    "4",
+    "6",
+    "7"
+   ],
+   "typed": 7,
+   "bindings": 1
+  },
+  "src/data/catacomb-armor.js#STEADY": {
+   "pin": "count",
+   "keys": [
+    "#key",
+    "2",
+    "4",
+    "6",
+    "7"
+   ],
+   "typed": 7,
    "bindings": 1
   },
   "src/data/catacomb-armor.js#CATACOMB_TIERS": {

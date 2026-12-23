@@ -118,7 +118,7 @@ export default definePack({
   },
   roster: { dead_teamster: 'swarm', coal_runner: 'glass', yoke_ox: 'heavy', drover: 'regular', wagonmaster: 'elite' },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     wagon_pin: { n: 'Wagon Pin', icon: '📌', v: 226, raw: true, part: true },
     runners_tin: { n: 'Runner\'s Tin', icon: '🥫', v: 232, raw: true, part: true },

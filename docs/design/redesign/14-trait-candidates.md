@@ -187,7 +187,7 @@ Note: Sickness counts as poisoned, so a Healer keeps it nearly always on.
 Best for: Healer
 Note: Works on its home (the Bone Wall's Bone Slide, the Night Carter's Lime Sack). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**32. Early Start** · Ox Road
+**32. Early Start** · The Slake
 +1.5 / 2.5 / 3.5% damage above 90% health
 Best for: Melee, Ranger
 Note: Rangers rarely get hit, so it may be always on. Needs testing.
@@ -226,7 +226,7 @@ Note: A risk/reward Trait. Needs new code. Yes or no on this type?
 Best for: Healer
 Note: Similar to #15.
 
-**39. Bolting Team** · Ox Road
+**39. Bolting Team** · The Icehouse
 +1.5 / 2.5 / 3.5% damage while the party is below 50% health
 Best for: Melee
 Note: Similar to #14.
@@ -503,7 +503,9 @@ Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, m
 
 Re-homed as Bellstone Cut opened in v0.3.21 (the designer, 2026-12-13; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
-To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Slake (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Slake keeps 13 Slack Water and 25 Numbed, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+
+Re-homed 2026-12-23, as capes and jewelry began to drop from monsters (the owner; 09-crafting.md 4.21): no open ground was home to a necklace or earrings, so 32 Early Start rolls at the Slake until Hobb's Fell opens and 39 Bolting Team at the Icehouse until the Ox Road opens, where it goes back beside 24 Banked Coals. Each brings its ground a third seat.
 
 To be re-homed when the Saltings opens (the designer, 2026-12-14): the new rune ground at 77-88 takes 1 File Breaker from Muster Barrows (a weapon) and 14 Goaded from Hask's Ford (the legs), two seats. Muster keeps 26 Long Rite and 27 Captain's Due, the Ford 20 Carter's Flight and 37 Hask's Bargain, two seats each.
 

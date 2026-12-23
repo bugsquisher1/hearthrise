@@ -63,6 +63,8 @@ export function cooldownOf(live, unit, id) { const h = at(live, unit), row = h ?
 
 /** What a food (`stat` 'hp') or a drink ('mana') of `n` restores to hero `unit` on this ground. Null with no hunt running. */
 export function restores(live, unit, stat, n) { const h = at(live, unit); return h ? supplyOn({ world: h.w.world, ground: h.w.ground }, h.u, stat, n) : null; }
+/** The same before the hunt: to a hero of `level` on ground `hunt`. The engine's own rule on every Risk; `n` itself on a ground off the scale. */
+export const restoresOn = (hunt, level, stat, n) => supplyOn({ world: { risk: 'steady' }, ground: { id: hunt } }, { heroLv: level }, stat, n);
 
 const RANGE = new Map(METRICS.filter((m) => m.range).map((m) => [m.id, m.range]));
 /* The number condition `c` reads now, asked of the engine's own test (conditions.js holds): the most it is still at or over. Null with nobody to read. */

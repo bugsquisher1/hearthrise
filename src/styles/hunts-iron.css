@@ -206,6 +206,8 @@
 :root[data-ui="iron"] .hd-trip > div:not([hidden]) ~ div:not([hidden]) { border-left: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .hd-trip span { display: flex; justify-content: center; align-items: center; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hd-trip, .hd-read) i { font-style: normal; }
+:root[data-ui="iron"] .hd-trip i { white-space: normal; }
+:root[data-ui="iron"] .hd-trip:not(.is-one) > div:not([hidden]) { display: grid; grid-template-rows: 1fr auto; }
 :root[data-ui="iron"] .hd-trip b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hd-trip [data-read="start"] b { color: var(--k-ember-3); }
 :root[data-ui="iron"] .dp-bar { width: max-content; cursor: pointer; }
@@ -252,7 +254,7 @@
 :root[data-ui="iron"] .is-iron .hf-pen:not([hidden]) { display: grid; grid-template-columns: 1.12fr 1.24fr .9fr .74fr; margin: 0 0 calc(2.5 * var(--m-ap)); padding: calc(1.5 * var(--m-ap)) 0 calc(2 * var(--m-ap)) calc(2 * var(--m-ap)); background: var(--k-mk-hide-1); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--k-hp-0); text-align: center; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 /* Polish and Portuguese need two lines for what a death takes: on one the words ran together and pushed Bold out of the page */
 :root[data-ui="iron"]:not(:lang(en)) .is-iron .hf-pen:not([hidden]) { grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 1.25fr) minmax(min-content, .9fr) min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }
-:root[data-ui="iron"] .is-iron .hf-pen-go { margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hf-pen-go { margin: 0; padding: 0; border: 0; background: none; text-align: inherit; cursor: pointer; }
 :root[data-ui="iron"] .is-iron .hf-pen-go:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .is-iron .hf-pen b { display: block; font: 700 var(--t-body)/1.15 var(--f-ui); color: var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hf-pen span { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
@@ -444,6 +446,7 @@
   :root[data-ui="iron"] .is-iron :is(.hd-head, .hd-intro) { margin-bottom: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-intro { line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-trip { margin: var(--m-ap) 0 calc(.5 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hd-trip > div { flex-basis: auto; }
   :root[data-ui="iron"] .is-iron .hd-trip b { line-height: 1.1; }
   :root[data-ui="iron"] .is-iron .hd-note { margin: 0 0 calc(.5 * var(--m-ap)); line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-read { margin: 0; line-height: 1.1; }

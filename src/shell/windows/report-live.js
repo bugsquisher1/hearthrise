@@ -48,13 +48,14 @@ export const counted = (c) => !c.live || ['kills', 'xp', 'dealt', 'taken', 'heal
 const READ = new WeakMap();
 
 /** A hunting hero off the screen is pushed nothing at a save (character-session.js _armHuntPoll), so with a friend along its card stood on an old one.
-    While the running report is open it is read once after each save of the hero on screen. A plain read: nothing is settled by it. */
+    While the running report is open it is read once after each save of the hero on screen. In a party of the player's own four only a hero not counted
+    yet is (H156: a dash for minutes after the server had saved it); the totals are the party's own there. A plain read: nothing is settled by it. */
 export function readMates(ctx, cur, cards) {
-  if (!cur || !cur.live || evenOf(cards) || allOwn(ctx)) return;
-  const top = Math.max(...savesOf(cards)), key = cur.id + ':' + top;
+  if (!cur || !cur.live || !savesOf(cards).length) return;
+  const top = Math.max(...savesOf(cards)), key = cur.id + ':' + top, own = allOwn(ctx), saved = counted(cur);
   for (const o of ctx.peers()) {
     const c = o === ctx.character ? null : cards.get(o.slot);
-    if (!c || !c.live || !(top - c.saved > TOGETHER_MS) || READ.get(o) === key) continue;
+    if (!c || !c.live || !(counted(c) ? !own && top - c.saved > TOGETHER_MS : saved) || READ.get(o) === key) continue;
     READ.set(o, key); o.load().catch(() => {});
   }
 }

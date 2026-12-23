@@ -28,6 +28,7 @@
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
+//   AL-MERGE-FADE (town review 2026-12-23 T125) in the new interface the lines shown as one leave together, with the newest
 //   UI-NAMES (QA pass 16) a reader hears one "Party leader", the leader's seat, and no "Not in a party" beside the seats
 //   UI-BADGE (Tyler 2026-12-20: "1 alert" said nothing) a hero's alert number says each waiting line in its own words and where a click goes;
 //         the click shows that hero and opens where the newest line's own button leads, and never sends a line's intent from the strip
@@ -564,6 +565,28 @@ async function pureRules(M, base) {
     const want = ['4 |  | ', '4 | character:titles | '];
     if (M.PT.t('heroes.title_ready_heroes', { count: 4 }) !== '4 heroes earned new titles.') return 'the merged line reads ' + M.PT.t('heroes.title_ready_heroes', { count: 4 });
     return JSON.stringify(got) === JSON.stringify(want) || 'the merged title line did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
+  /* AL-MERGE-FADE (town review 2026-12-23 T125: "Tamsin paid 18,800 gp to 4 heroes" read "9,400 gp to 2 heroes" half a minute later). In the new
+     interface the lines shown as one leave with the newest of them; today's leave one by one. */
+  await t('AL-MERGE-FADE', async () => {
+    const doc = globalThis.document, later = globalThis.setTimeout, play = async (iron) => {
+      const heroes = [0, 1].map((slot) => ({ slot, status: 'open', read: () => undefined, record: { residue: {} }, subscribe: () => () => {}, setResidue: () => true }));
+      const centre = M.AL.createAlertCenter({ viewed: 0, characters: () => heroes, character: (n) => heroes[n], subscribe: () => () => {} }), due = [], left = () => centre.list().length;
+      globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' && iron ? 'iron' : null) } });
+      try {
+        for (const cs of heroes) {
+          globalThis.setTimeout = /** @type {any} */ ((fn) => { due.push(fn); return null; });
+          try { centre.say(cs, { id: 'tally:' + cs.slot, kind: 'tally', session: null, transient: true, gold: 4700, text: 'Tamsin paid H' + cs.slot }); } finally { globalThis.setTimeout = later; }
+          await new Promise((r) => { later(r, 5); });
+        }
+        const at = [left()];
+        for (const fn of due) { fn(); at.push(left()); }
+        return at.join('');
+      } finally { if (doc === undefined) delete globalThis.document; else globalThis.document = doc; }
+    };
+    const got = [await play(true), await play(false)].join();
+    return got === '220,210' || 'two merged lines left as ' + got + ', want 220 (together) and today\'s 210';
   });
 
   /* AL-TALLY-ONE (live audit 2026-12-07): the party's tally card for three own recruits stood as three stacked toasts, each its own Take.
@@ -2016,6 +2039,13 @@ async function pureRules(M, base) {
     if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
     const blessed = await read({ held: true });
     if (!blessed || blessed.text !== 'Bramwell picked Bold, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    /* the new interface: true of one hero or four, and only a hero with no Blessing is named (review 2026-12-23) */
+    const doc = globalThis.document;
+    globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } });
+    try {
+      const got = [await read(), await read({ held: true })].map((a) => a && a.text + ' ' + a.action);
+      if (got.join('|') !== 'Bramwell picked Bold. Heroes can die in this hunt. No Blessing: Annika. bless|Bramwell picked Bold. Heroes can die in this hunt. party') return 'under the new UI a member reads ' + JSON.stringify(got);
+    } finally { if (doc === undefined) delete globalThis.document; else globalThis.document = doc; }
     for (const [why, o] of [['on Steady', { from: 'steady' }], ['once a death took the party to Steady (H145)', { risk: 'steady' }], ['as the leader', { seat: 0 }],
       ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
       const got = await read(o);
@@ -3250,6 +3280,7 @@ const PURE_MUTANTS = [
   ['a press of a standing take\'s line sends a Take (AL-TALLY-OWN)', 'src/shell/widgets/alerts.js', "    if (action === 'alert-do' && !a.button) return;\n", ''],
   ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
+  ['a merged line loses its heroes one by one (AL-MERGE-FADE)', 'src/shell/alerts.js', 'parts.some((o) => o.born > a.born)', 'false'],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
   ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
@@ -3264,6 +3295,7 @@ const PURE_MUTANTS = [
   ['an Invite from a hunt sends the plain invite (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (!out(cs)) {\n    if (!byId)', '  if (true) {\n    if (!byId)'],
   ['an Invite from a hunt by account id sends a name (UI-FRIEND-HOME)', 'src/session/party-intents.js', 'p_target: byId ? String(target.id) : null,', 'p_target: null,'],
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
+  ['under the new UI a hero with no Blessing is not named (AL-BOLD)', 'src/shell/party-end-lines.js', "(bare ? 'party.bold_by_bare' : 'party.bold_by')", "'party.bold_by'"],
   ['a friend\'s Bold pick warns on after a death took the party to Steady (AL-BOLD, H145)', 'src/shell/party-end-lines.js', 'RISKS[play.risk].breakOff !== false', 'RISKS[play.from].breakOff !== false'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],

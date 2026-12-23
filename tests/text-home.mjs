@@ -62,6 +62,7 @@ export const ALLOW = Object.freeze([
   { file: 'src/app/iron/notices.js', text: 'CHANGELOG.md', why: 'the file the notice board reads, never shown' },
   { file: 'src/app/iron/entry.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },
   { file: 'src/app/iron/stage.js', text: 'Hearthrise', why: 'the game\'s own name, the same in every language' },
+  { file: 'src/shell/windows/social-iron/figures.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the Party campfire stands still for it' },
   { file: 'src/shell/windows/town-iron/strip.js', text: '(prefers-reduced-motion: reduce)', why: 'a media query the browser reads: the House, Farm and Havora scenes stand still for it' },
 ]);
 

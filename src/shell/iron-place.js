@@ -62,11 +62,11 @@ export function underTarget(top, left, right, h, soft, floor, gap) {
   return y + h + gap <= floor ? y : top;
 }
 
-/** Does a centred window over `win` (`modals`: boxes with their z) stand across the column of its title plate, so the plate, which rises above
+/** Does a centred window over `box` (`modals`: boxes with their z) stand across the column of its title plate, so the plate, which rises above
  *  the frame, would show over that window's edge (final play-through 2026-12-22 r05: "INVENTORY" over the Hunt Report at 1920)? Pure. */
-export function plateUnder(win, modals) {
-  const mid = win.left + win.width / 2;
-  return modals.some((m) => m.z > win.z && m.left <= mid && mid <= m.left + m.width && m.top < win.top + win.height && win.top < m.top + m.height);
+export function plateUnder(box, modals) {
+  const mid = box.left + box.width / 2;
+  return modals.some((m) => m.z > box.z && m.left <= mid && mid <= m.left + m.width && m.top < box.top + box.height && box.top < m.top + m.height);
 }
 
 /** The same, read off the HUD on screen. */

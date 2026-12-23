@@ -114,6 +114,8 @@ renderWork.events = Object.freeze(['pointerdown']);
 /* ...and a job's Amount answers on change (work-jobs.js tjob-count; QA pass 15) */
 /* `input`: a count being typed is quoted once the typing rests (playtest loops 6 and 7: 40 typed over "Makes 143 · 3 h 59 m") */
 renderWork.events = Object.freeze([...(renderWork.events || []), 'change', 'input']);
+/* ...and the new Work screen's "Train after this job" shows its tip on hover (work-iron/order.js) */
+renderWork.events = Object.freeze([...renderWork.events, 'mouseover', 'mouseout']);
 const TYPING_MS = 250;
 
 renderWork.act = function actWork(ctx, body, action, ev, el) {

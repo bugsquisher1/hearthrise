@@ -118,11 +118,11 @@ function startApp(win) {
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
-  /* the new interface's first screens (./iron/entry-door.js), or null for today's */
+  /* the new first screens (./iron/entry-door.js), or null */
   const door = () => (G ? G.entryOf(doc) : null);
-  let again = null;   // draws the screen now up once more
+  let again = null;   // redraws the screen now up
   const rootFor = (d, redo) => { again = redo; root.className = d ? 'app' : 'app is-auth'; return d; };
-  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: the game again, in the skin now drawn
+  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: drawn again in its skin
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -132,9 +132,9 @@ function startApp(win) {
   const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc });
   const timing = createBootTiming(win, { lockStats: authLock.stats, perf: diag.perf });
   const gameHalf = loadGameHalf(doc);
-  /* the tab left open and come back to (./tab-left.js); a failure is answered where the half is awaited (startAccount) */
+  /* a failure is answered where the half is awaited (startAccount) */
   gameHalf.then((m) => m.watchTabLeft(win, () => alerts, () => account), () => {});
-  let held = uiIron(doc);   // the new first screens come with the game half: the loading shell stands till then, never today's form
+  let held = uiIron(doc);   // the new first screens come with the game half
   const free = () => { held = false; }, ready = held ? gameHalf.then(free, free) : Promise.resolve();
   let starting = false;   // startAccount is waiting for the game half: a second call (a sign-in event beside it) does nothing
   let account = null;
@@ -151,7 +151,7 @@ function startApp(win) {
   let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
   let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
-  let offered = false;    // an account with no hero was taken straight to making one
+  let offered = false;    // taken straight to its first hero
   let reconnect = null;   // keepTrying while a kept login waits for the auth server (showReconnecting)
 
   const recovering = /type=recovery/.test(win.location.hash);

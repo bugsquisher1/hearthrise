@@ -78,6 +78,7 @@ function noUse(cs, id) {
   return Object.prototype.hasOwnProperty.call(CUT_IDS, baseOfCut(id)) ? { verdict: 'spare' } : null;
 }
 
+const TOP_FINDS = 6;
 /**
  * TOP LOOT, AS THE END CARD LISTS IT: each find `[item, count]` of the card (its own order, best first: summary-model.js rankLoot) with who
  * it is for (lootFor, the viewed hero first in `heroes`; none on an older card), the finds a hero can use first (an upgrade, a sidegrade,
@@ -88,13 +89,15 @@ function noUse(cs, id) {
  * read for its finder; `what` is a named row's use without its finder (the iron report's best find labels the finder itself).
  * `at`: the slot of the hero on screen: finds of one worth then keep the account's own order of heroes, whoever that is (?ui=iron; town review
  * 2026-12-23: Loot Kept came in another order each time the report opened). None: this hero's own finds first.
+ * With no `at` the list is a TOP list, each hero's best TOP_FINDS; with one it is all that was kept (the new UI's Loot Kept).
  * @returns {{it:string, n:number, use:string, by?:string, what?:string}[]}
  */
 export function topLoot(heroes, loot, mates = [], self = '', at = null) {
+  const top = (list) => (at === null ? (list || []).slice(0, TOP_FINDS) : list || []);
   const own = { hero: heroes && heroes[0], name: self, loot }, finds = [own, ...(mates || [])], place = (h) => (h === own ? at : h.hero ? h.hero.slot : finds.length);
   if (at !== null) finds.sort((a, b) => place(a) - place(b));
   const named = finds.length > 1;
-  const rows = finds.flatMap((h) => (h.loot || []).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
+  const rows = finds.flatMap((h) => top(h.loot).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(h.hero || heroes[0], it) : null;
     const by = named ? h.name || '' : '', sealed = !!(ITEMS[it] && ITEMS[it].type === 'cache');
     /* a sealed cache first, saying what it is for (blind player 2026-12-20: it sat unseen in Valuables) */

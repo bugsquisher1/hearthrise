@@ -631,7 +631,7 @@ async function checks(overrides, opts = {}) {
       await page.click(W + ' .rdw-none-show');
       await page.waitForTimeout(300);
       const t = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-take'); return { off: !b || b.hidden || b.disabled, why: document.querySelector(W + ' .rdw-why').textContent }; }, { W });
-      if (!t.off || t.why !== 'No points') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
+      if (!t.off || t.why !== 'No Talent Points available') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
       await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-take').click(), { W });
       await page.waitForTimeout(300);
       if (sent(s).length) fails.push('RW-9 a press with no point sent a spend');
@@ -959,7 +959,7 @@ async function checks(overrides, opts = {}) {
           const after = await page.evaluate(({ W }) => ({ marks: [...document.querySelectorAll(W + ' [data-rd-node].is-plan')].map((g) => g.getAttribute('data-rd-node')),
             pay: document.querySelector(W + ' [data-hs-act="rd-plan-pay"]').disabled, why: document.querySelector(W + ' .rdw-plan-why').textContent,
             card: document.querySelector(W + ' .rdw-plan').innerText.replace(/\s+/g, ' ') }), { W });
-          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No points' || !new RegExp(TT('plan_to_go') + ' 1 point\\b').test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
+          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No Talent Points available' || !new RegExp(TT('plan_to_go') + ' 1 point\\b').test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
         }
       }
       if (errors.length) fails.push('RW-13 console errors: ' + errors.slice(0, 3).join(' | '));

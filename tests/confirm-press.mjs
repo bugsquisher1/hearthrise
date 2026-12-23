@@ -21,7 +21,7 @@
 //   CP-LEAVE  F4: closed and opened again (at once, inside the slide-out, too) the Shop's stamina and Bless all, its sale, the bag's sale and its
 //             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
 //   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
-//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
+//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Confirm
 //   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
 //             does not age, a new question starts again
 //   CP-BLESS  QA pass 11 F4: the end card's Bless asks before gold, by its own button and line
@@ -127,7 +127,7 @@ async function ages(src) {
   const A = await import('data:text/javascript;base64,' + Buffer.from(src + '\n// ' + Math.random()).toString('base64'));
   const S = A.ASK_STANDS_MS, sc = A.holdAsks('w', { msg: '', ask: null }, { ask: null });
   if (S !== 30000) out.push('CP-AGE a question stands ' + S + ' ms');
-  A.armAsk(sc, 'k', 'Sure?');
+  A.armAsk(sc, 'k', 'Confirm');
   sc.ask = 'buy';
   A.ageAsks(1000);
   if (A.ageAsks(1000 + S - 1) || !A.askStands(sc, 'k') || sc.ask !== 'buy') out.push('CP-AGE a question ended under its age');
@@ -200,7 +200,7 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await press(page, B, 'CP-BLESS', { ms: 400 });
           const q = await says(page, B, S + '.hh-intent-msg');
-          if (blessed() || !/^Sure\? \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if (blessed() || !/^Confirm \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
           if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
           await apart(page);
           await press(page, B, 'CP-BLESS', { ms: 500 });
@@ -394,7 +394,7 @@ async function checks(overrides, shots, opts = {}) {
         if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
         if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
-        if (!/^Sure\? \| This unequips .*Press Sure\? to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        if (!/^Confirm \| This unequips .*Press Confirm to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
         for (const ms of [30, 500]) {
           await reopen(page, 'inventory', 'b', ms);
           await page.waitForTimeout(150);
@@ -413,7 +413,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-AGE', { ms: 400 });
         const sure = await prim();
         await older(page, 31000);
-        if (!/^Sure\?/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
+        if (!/^Confirm/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
         await openWin(page, 'r', 'shop');
         await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-AGE');
         await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-AGE');
@@ -476,7 +476,7 @@ async function checks(overrides, shots, opts = {}) {
         const asks = async (what, btn, line, gp, word) => {
           const was = await says2(btn, line), before = paid();
           if (!(await press(page, btn, 'CP-GOLD', { dbl: true, ms: 700 }))) return;
-          const now = await says2(btn, line), want = 'Sure? | Pay ' + gp.toLocaleString('en-US') + ' gp? You\'ll have ' + (127449 - gp).toLocaleString('en-US') + ' left.';
+          const now = await says2(btn, line), want = 'Confirm | Pay ' + gp.toLocaleString('en-US') + ' gp? You\'ll have ' + (127449 - gp).toLocaleString('en-US') + ' left.';
           if (paid() !== before || now !== want) { fails.push('CP-GOLD ' + what + ' (' + word + ') reads ' + JSON.stringify(was) + ', then sent ' + (paid() - before) + ' on a double-click and reads ' + JSON.stringify(now) + ', want ' + JSON.stringify(want)); return; }
           await apart(page);
           await press(page, btn, 'CP-GOLD', { ms: 500 });
@@ -488,7 +488,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, '[data-hs-open="clan"]', 'CP-GOLD');
         if (!(await wait(page, (q) => { const b = document.querySelector(q); return b && !b.disabled; }, K + '[data-hs-act="found"]'))) fails.push('CP-GOLD CONTROL: the clan quotes no price');
         else {
-          /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Sure?" and nothing sent */
+          /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Confirm" and nothing sent */
           const FOUND = K + '[data-hs-act="found"]';
           for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits'],
             ['Game Master', 'GM', 'That name is reserved. Pick another.']]) {
@@ -523,7 +523,7 @@ async function checks(overrides, shots, opts = {}) {
           else {
             await press(page, HAND, 'CP-GOLD', { dbl: true, ms: 700 });
             const asked = await says2(HAND, K + '.hcl-msg');
-            if (ranks() !== 0 || asked !== 'Sure? | Transfer leadership to Kell? The current leader becomes an Officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
+            if (ranks() !== 0 || asked !== 'Confirm | Transfer leadership to Kell? The current leader becomes an Officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
             await apart(page);
             await press(page, HAND, 'CP-GOLD', { ms: 600 });
             const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');
@@ -534,7 +534,7 @@ async function checks(overrides, shots, opts = {}) {
               await apart(page);
               await press(page, B, 'CP-GOLD', { dbl: true, ms: 700 });
               const q = await says2(B, K + '.hcl-msg');
-              if (s.calls.filter((c) => c.name === rpc).length !== n0 || q !== 'Sure? | ' + ask) fails.push('CP-GOLD the clan\'s ' + act + ' on Kell sent ' + (s.calls.filter((c) => c.name === rpc).length - n0) + ' on a double-click and reads ' + JSON.stringify(q) + ' (QA 16: Remove went on one press)');
+              if (s.calls.filter((c) => c.name === rpc).length !== n0 || q !== 'Confirm | ' + ask) fails.push('CP-GOLD the clan\'s ' + act + ' on Kell sent ' + (s.calls.filter((c) => c.name === rpc).length - n0) + ' on a double-click and reads ' + JSON.stringify(q) + ' (QA 16: Remove went on one press)');
               await apart(page);
               await press(page, B, 'CP-GOLD', { ms: 600 });
               if (s.calls.filter((c) => c.name === rpc).length !== n0 + 1) fails.push('CP-GOLD the answer to the clan\'s ' + act + ' sent ' + (s.calls.filter((c) => c.name === rpc).length - n0));
@@ -552,7 +552,7 @@ async function checks(overrides, shots, opts = {}) {
             await apart(page);
             await press(page, CLAIM, 'CP-GOLD', { dbl: true, ms: 700 });
             const q = await says2(CLAIM, K + '.hcl-msg');
-            if (claims() !== 0 || q !== 'Sure? | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
+            if (claims() !== 0 || q !== 'Confirm | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
             await shot(page, 'clan-claim');
             await apart(page);
             await press(page, CLAIM, 'CP-GOLD', { ms: 900 });

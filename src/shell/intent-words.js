@@ -53,7 +53,7 @@ export function paysFirst(sc, cs, what, price) {
   return asksFirst(sc, { key: what + price, words: t('controls.pay_ask', { price: gold(price), left: whole(Math.max(0, (purse || 0) - price)) }) });
 }
 /** ...and its button's word: "Need 100,000 gp" when the server's purse can't pay it (`cs` given; the button is then off: purseShort),
-    Sure? while the question stands, else `words`. */
+    Confirm while the question stands, else `words`. */
 export const payWord = (sc, what, price, words, cs) => (cs && purseShort(cs, price) ? needGoldWords(price) : askStands(sc, what + price) ? t('controls.sure') : words);
 /** Is the purse the server last stated under `price`? False while either is unknown (the server judges the press). */
 export function purseShort(cs, price) {

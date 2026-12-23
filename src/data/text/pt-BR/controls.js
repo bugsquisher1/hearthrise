@@ -24,7 +24,7 @@ export const CONTROLS = {
   enter_anyway: 'Entrar mesmo assim',
   enter_with_party: 'Entrar com o grupo',
   set_anyway: 'Definir mesmo assim',
-  sure: 'Certeza?',
+  sure: 'Confirmar',
   pay_ask: 'Pagar {price}? Você fica com {left}.',
   need_gold: 'Requer {price}',
   leave_party: 'Sair do grupo',

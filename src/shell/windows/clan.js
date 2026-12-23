@@ -45,7 +45,7 @@ const actKey = (action, id, to) => action + ':' + id + (action === 'rank' ? ':' 
 const foundKey = (name, tag) => 'found:' + String(name).replace(/\s+/g, ' ').trim().toLowerCase() + '|' + String(tag).trim().toUpperCase();
 const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
 
-/** A press that asks first: Sure? while its ask stands, at the width its own word had. Narrower, the row's presses slid under the pointer and the
+/** A press that asks first: Confirm while its ask stands, at the width its own word had. Narrower, the row's presses slid under the pointer and the
     second click of Make Officer landed on Make Leader. */
 function sureWord(b, armed, word) {
   if (armed && !b.style.minWidth && b.offsetWidth) style(b, 'min-width', b.offsetWidth + 'px');

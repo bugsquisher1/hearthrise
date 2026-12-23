@@ -17,7 +17,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
-import { shortTime } from '../../render/format.js';
+import { timeLeft } from '../../render/format.js';
 import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
@@ -58,7 +58,7 @@ export function patchIronAnalyzer(el, ctx) {
   const party = panel.getAttribute('data-scope') === 'party' && panel.classList.contains('has-party');
   if (party) { text(panel.querySelector('[data-hero="xp"] + small'), t('ironhud.party_xp')); text(panel.querySelector('[data-hero-label]'), t('ironhud.party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
   const a = analyzerOf(cs), next = panel.querySelector('[data-clock="next"]');
-  if (next.textContent && a && a.nextLevelMs !== null) text(next, shortTime(Math.max(0, a.nextLevelMs - (a.ended ? 0 : Math.max(0, ctx.now() - cs.receivedAt)))));
+  if (next.textContent && a && a.nextLevelMs !== null) text(next, timeLeft(Math.max(0, a.nextLevelMs - (a.ended ? 0 : Math.max(0, ctx.now() - cs.receivedAt)))));
   for (const key of FOLDS) {
     const open = foldOpen(cs, key);
     attr(panel.querySelector('.hi-an-fold[data-x="' + key + '"]'), 'aria-expanded', String(open));

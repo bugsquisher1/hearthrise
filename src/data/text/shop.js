@@ -197,7 +197,7 @@ export const SHOP_TEXT = Object.freeze({
   piece_paid: 'Sold for {gold}.',
   /* the store buys an hour of pay in town goods a day (12-targets 25.3, 1288-store-day-budget.sql): its day is spent, or {gold} of it is left.
      The label names the goods, since one sale holds others too ("Sell 3 stacks? The store buys 40 gp more today" stood over "Sell for 72 gp") */
-  store_spent: 'Town goods limit reached today',
+  store_spent: 'Daily limit on town goods reached',
   store_left: 'Town goods limit: {gold} left today',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
   spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares',

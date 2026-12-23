@@ -270,15 +270,15 @@ export const REASONS = Object.freeze({
   /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
   'src/shell/windows/talents/road-plan.js': [
-    { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed moves full, No free vow slot) in the server words' },
-    { cond: '!!off || pending', words: "text(box.querySelector('.rdw-plan-why'), has ? off : '')", where: 'Spend on plan (the card with nothing picked): the line beside it says No points, or Waiting for a Level while the plan\'s next stone waits on a vow slot' },
+    { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed talent limit reached, No Vow Slot available) in the server words' },
+    { cond: '!!off || pending', words: "text(box.querySelector('.rdw-plan-why'), has ? off : '')", where: 'Spend on plan (the card with nothing picked): the line beside it says No Talent Points available, or Waiting for a Level while the plan\'s next stone waits on a vow slot' },
   ],
   /* the new interface's Talents (?ui=iron): a choice already made */
   'src/shell/windows/talents/iron-side.js': [
     { cond: 'held', words: "t('roads.learned')", where: 'an option of a learned talent: the head beside it reads Learned, and Reset Talents stands in the foot' },
   ],
   'src/shell/windows/talents/card.js': [
-    { cond: '!can || pending', words: "plain ? (can ? '' : why(problem))", where: 'Take (the node card): shown for the stone the next point could buy, its line says why it is off in the server words (No points, Requires the node before it, No free vow slot)' },
+    { cond: '!can || pending', words: "plain ? (can ? '' : why(problem))", where: 'Take (the node card): shown for the stone the next point could buy, its line says why it is off in the server words (No Talent Points available, Requires the previous talent, No Vow Slot available)' },
   ],
   /* Share plan (lane/wn-sh SH): Copy is off with no plan to share, Use this plan when the pasted code changes nothing */
   'src/shell/windows/plan-share.js': [
@@ -405,7 +405,7 @@ export const REASONS = Object.freeze({
      the fee, and the need line under its name says which */
   /* a Rare's Give (1267-piece-give.sql, inventory/piece-give.js): off while an answer is out, or once the day's gives are spent */
   'src/shell/windows/inventory/piece-give.js': [
-    { cond: 'sc.pending || !!w.off', words: 'text(b, w.text);', where: 'a Rare\'s Give: the press itself reads why ("No gifts left today", giveWords), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!w.off', words: 'text(b, w.text);', where: 'a Rare\'s Give: the press itself reads why ("Daily gift limit reached", giveWords), and data-off-why says it on a press' },
   ],
   /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
   'src/shell/windows/inventory/reroll.js': [
@@ -424,7 +424,7 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
   ],
   'src/shell/windows/inventory/imbue-line.js': [
-    { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Wear a piece here first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Equip an item in this slot first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
   ],
   'src/shell/windows/shop.js': [
     /* 1089-shop-seed-gate.sql: an offer the server holds shut (a seed's planting gates, the section's `needs`) */

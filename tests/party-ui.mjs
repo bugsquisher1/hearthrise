@@ -990,8 +990,8 @@ async function pureRules(M, base) {
     M.PP.renderPartyPanel.patch(el, view);
     if (!node('[data-hs-act="expand"]').hidden) return '"DPS and HPS" shows while nobody hunts';
     if (node('[data-hs-act="leave"]').hidden || node('[data-hs-act="disband"]').hidden) return 'the leader in town has no Leave / Disband';
-    /* QA pass 6: Disband's Sure? reset before a player could read it; it stands as long as the other confirms (10 s) */
-    if (!(M.PP.DISBAND_ARMED_MS >= 10000)) return 'Disband Sure? resets after ' + M.PP.DISBAND_ARMED_MS + ' ms';
+    /* QA pass 6: Disband's Confirm reset before a player could read it; it stands as long as the other confirms (10 s) */
+    if (!(M.PP.DISBAND_ARMED_MS >= 10000)) return 'Disband Confirm resets after ' + M.PP.DISBAND_ARMED_MS + ' ms';
     /* QA pass 6: after a disband a lone hero's Target stayed on Follow the leader; alone it reads Nearest and Follow is off */
     const none = { read: () => undefined };
     const duo = { read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }] } : undefined) };
@@ -1170,7 +1170,7 @@ async function pureRules(M, base) {
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
+    const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'The party is hunting. Invite after it returns to town.', 'Party full',
       'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
@@ -1191,7 +1191,7 @@ async function pureRules(M, base) {
       return marks.join() + '|' + said.join();
     };
     const got = [await press({ ok: false, error: 'invite_expired' }, true), await press({ ok: false, error: 'party_full' }, false), await press({ ok: true, joined: ['Wren'] }, true)];
-    const want = ['Invite expired|Mira invites Wren to their party. Invite expired', 'Party full|', '|Wren joined the party'];
+    const want = ['Invitation expired|Mira invites Wren to their party. Invitation expired', 'Party full|', '|Wren joined the party'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the toast\'s Join reads ' + JSON.stringify(got);
   });
 
@@ -1215,7 +1215,7 @@ async function pureRules(M, base) {
   });
 
   /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press
-     asks ("Leave the party?", the button reads Sure?) and sends nothing; the second sends ONE hr_hunt_party_leave for this slot. */
+     asks ("Leave the party?", the button reads Confirm) and sends nothing; the second sends ONE hr_hunt_party_leave for this slot. */
   await t('UI-LEAVE-ASK', async () => {
     const srv = fakeServer();
     const acc = account(M, srv), cs = (await acc.open(0)).session;
@@ -1224,7 +1224,7 @@ async function pureRules(M, base) {
     const before = leaves();
     M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
     await new Promise((r) => setTimeout(r, 20));
-    if (leaves() !== before || sc.msg !== 'Leave the party?' || M.PP.leaveWord(sc) !== 'Sure?') return 'the first press reads ' + JSON.stringify([leaves() - before, sc.msg, M.PP.leaveWord(sc)]);
+    if (leaves() !== before || sc.msg !== 'Leave the party?' || M.PP.leaveWord(sc) !== 'Confirm') return 'the first press reads ' + JSON.stringify([leaves() - before, sc.msg, M.PP.leaveWord(sc)]);
     M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
     for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((r) => setTimeout(r, 10));
     await new Promise((r) => setTimeout(r, 20));
@@ -3172,10 +3172,10 @@ async function pageRules(overrides, shots) {
           delete s.env[1].party_people;   // the presses below are one account's
           await pushEnvelope(page, s, 1);
           const lv = sent(s, 'hr_hunt_party_leave').length;
-          /* it asks first (UI-LEAVE-ASK): the first press reads Sure? and sends nothing */
+          /* it asks first (UI-LEAVE-ASK): the first press reads Confirm and sends nothing */
           const asked = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.textContent; }, P);
           await page.waitForTimeout(200);
-          if (asked !== 'Sure?' || sent(s, 'hr_hunt_party_leave').length !== lv) fails.push('UI-9 [' + tag + '] Leave party\'s first press reads ' + JSON.stringify(asked) + ' and sent ' + (sent(s, 'hr_hunt_party_leave').length - lv));
+          if (asked !== 'Confirm' || sent(s, 'hr_hunt_party_leave').length !== lv) fails.push('UI-9 [' + tag + '] Leave party\'s first press reads ' + JSON.stringify(asked) + ' and sent ' + (sent(s, 'hr_hunt_party_leave').length - lv));
           const off = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.disabled; }, P);
           await page.waitForTimeout(700);
           const l = sent(s, 'hr_hunt_party_leave').slice(lv);
@@ -3437,7 +3437,7 @@ const PURE_MUTANTS = [
   ['a line about something that happened is judged as a live one (AL-LIVE)', 'src/shell/alerts.js', 'const LIVE = /^(?:low|lowstam):/;', 'const LIVE = /^(?:low|lowstam|out):/;'],
   ['only a friend\'s stamina is live: a supply line stands when the store pays (AL-LIVE)', 'src/shell/alerts.js', 'const LIVE = /^(?:low|lowstam):/;', 'const LIVE = /^(?:lowstam):/;'],
   ['a live line goes with its hunt\'s end (AL-LIVE)', 'src/shell/alerts.js', "const unsaid = (id) => !!open && LIVE.test(id) && id.split(':')[1] === open && !said.has(id);", 'const unsaid = (id) => LIVE.test(id) && !said.has(id);'],
-  ['a solo invite on a hunt reads as a bare refusal (PR-TRUTH)', 'src/data/refusal-words.js', "party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'Your party is out hunting. Invite when it comes home.' }),", "party_invite: Object.freeze({ party_hunting: 'Your party is out hunting. Invite when it comes home.' }),"],
+  ['a solo invite on a hunt reads as a bare refusal (PR-TRUTH)', 'src/data/refusal-words.js', "party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'The party is hunting. Invite after it returns to town.' }),", "party_invite: Object.freeze({ party_hunting: 'The party is hunting. Invite after it returns to town.' }),"],
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],

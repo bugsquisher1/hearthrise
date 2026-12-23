@@ -333,7 +333,7 @@ const ARMS = {
       [{ error: 'crier_off' }, 'The Crier is off duty. You weren\'t charged.'],
       [{ error: 'quote_changed', price: 2000 }, 'The price is now 2,000 gp. You weren\'t charged.'],
       /* a muted press, said for the Crier (the raised row lock reads the same code through src/session/server.js raisedCode) */
-      [{ error: 'muted' }, 'You\'re muted, so the Crier won\'t take your line.'],
+      [{ error: 'muted' }, 'The Crier is unavailable while you\'re muted.'],
     ];
     for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     const lv = X.SW.sinkRefusal({ verb: 'crier', error: 'crier_level', need: 10, level: 7 }, 'Marlow');

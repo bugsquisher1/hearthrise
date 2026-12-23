@@ -68,7 +68,7 @@ export const BAG_TEXT = Object.freeze({
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
   put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
-  storage_away: 'Come back to town to use Storage.',
+  storage_away: 'Storage can only be used in town.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
   unlocking: 'Unlocking…',
@@ -80,7 +80,7 @@ export const BAG_TEXT = Object.freeze({
   /* the first press arms the use (a tradeable item, used for good): the second unlocks it */
   bundle_confirm: 'Press again to unlock for good',
   /* a shield over a two-handed weapon (or the reverse) takes the other hand off: the first press says which (inventory/actions.js wear) */
-  unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Sure? to equip.',
+  unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Confirm to equip.',
   bundle_busy: 'Unpacking…',
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
@@ -170,8 +170,8 @@ export const BAG_TEXT = Object.freeze({
   hunt_vitals_health: 'That would lower your max health. Swap it in town.',
   hunt_vitals_mana: 'That would lower your max mana. Swap it in town.',
   hunt_take_off: 'Take gear off in town',
-  hunt_ammo: 'Ammo stays as it is while hunting',
-  hunt_pending: 'Already going on',
+  hunt_ammo: 'Ammo can\'t be changed during a hunt',
+  hunt_pending: 'Already being equipped',
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',
@@ -208,7 +208,7 @@ export const BAG_TEXT = Object.freeze({
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
   piece_given_to: '{name} has it now',
-  piece_gives_spent: 'No gifts left today',
+  piece_gives_spent: 'Daily gift limit reached',
   giving: 'Giving…',
   /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
      with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
@@ -223,7 +223,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_busy: 'Imbuing…',
   imbue_done: '{name} applied for {hours}h.',
   imbue_needs_level: 'Requires Level {level}',
-  imbue_needs_piece: 'Wear a piece here first',
+  imbue_needs_piece: 'Equip an item in this slot first',
   imbue_short_gold: 'Not enough gold',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',

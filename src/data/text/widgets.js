@@ -84,7 +84,7 @@ export const WIDGETS_TEXT = Object.freeze({
   in_town: 'In town',
   leaving: 'Leaving…',
   left_the_party: 'Left the party',
-  press_sure_to_disband_the_party: 'Press Sure? to disband the party',
+  press_sure_to_disband_the_party: 'Press Confirm to disband the party',
   disbanding: 'Disbanding…',
   party_disbanded: 'Party disbanded',
   removing: 'Removing…',

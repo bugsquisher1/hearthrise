@@ -1046,7 +1046,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         await shot(page, 'inventory-hunt-rare');
         if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
         if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
-        if (!helm || helm.store !== 'Come back to town to use Storage.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
+        if (!helm || helm.store !== 'Storage can only be used in town.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
         await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
         await page.waitForTimeout(600);
         const asks = sent(s, 'hr_hunt_equip');

@@ -77,7 +77,7 @@ export const TALLY_TEXT = Object.freeze({
   /* the line the tasks far above the hero wait behind (tally.js foldBoard), as the Hunts page's far grounds do: {level} the lowest among them */
   far_more: { one: '{count} more task from Level {level}', other: '{count} more tasks from Level {level}' },
   far_ask: 'Task is far above the hero\'s Level. Press Take again to confirm.',
-  take_held_why: 'Already taken',
+  take_held_why: 'Already learned',
   no_weight: 'Select an armor weight first.',
 
   /* Her pick, folded to one line at the foot; Change opens the picker (Take, Abandon, Keep and Close are the glossary's, src/data/text/controls.js). */

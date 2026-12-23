@@ -89,7 +89,7 @@ export const WIDGETS = {
   drinking: 'Bebendo',
   targeted: 'Na mira',
   left_the_party: 'Você saiu do grupo',
-  press_sure_to_disband_the_party: 'Pressione Certeza? para desfazer o grupo',
+  press_sure_to_disband_the_party: 'Pressione Confirmar para desfazer o grupo',
   disbanding: 'Desfazendo…',
   party_disbanded: 'Grupo desfeito',
   removing: 'Removendo…',

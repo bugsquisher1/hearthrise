@@ -8,7 +8,7 @@
 // charge. Every control is off while a gift is in flight. The field opens on the last gift, from the server (CLAUDE.md §1, §6). Display scratch per CharacterSession: nothing persists.
 // What the day leaves and the answer to a press stand in the window's foot (.hv-count[data-of="works"], .hh-intent-msg), so a short window never cuts them off: patchWorks writes both.
 // A GIFT OF MORE THAN HALF THE PURSE ASKS FIRST (QA pass 12: one press of "Give all 27,449 gp" left four heroes with 0 gp, and the next hunt ended at its gold reserve
-// in 15 s): the foot says what it takes and what is left, the pressed button reads Sure?, and the next press gives. A smaller gift is its button's own words.
+// in 15 s): the foot says what it takes and what is left, the pressed button reads Confirm, and the next press gives. A smaller gift is its button's own words.
 // A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (the house style; v0.2.97 gate: a 500 gp purse saw three live buttons that only said "Not enough gold."
 // after the press): the purse is the envelope's (goldOf), the room today the server's read, and the last button gives the smaller of the two. The server still judges.
 // ════════════════════════════════════════════════════════════════════════

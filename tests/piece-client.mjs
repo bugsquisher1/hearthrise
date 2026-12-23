@@ -490,12 +490,12 @@ async function pure(base) {
     };
     const line = [await press(town), await press(away)];
     if (line[0] !== 'hr_piece_store ' + B + ' true') out.push('PC-15 Deposit in town: ' + line[0]);
-    if (line[1] !== 'Come back to town to use Storage.') out.push('PC-15 Deposit during a hunt: ' + line[1]);
+    if (line[1] !== 'Storage can only be used in town.') out.push('PC-15 Deposit during a hunt: ' + line[1]);
     if (!/data-hs-act="store-piece"[^>]*>Deposit</.test(DL.pieceFitHtml({}, PS.freePiecesOf(town)[0]))) out.push('PC-15 a free Rare\'s row has no Deposit');
     const seen = (o) => SR.raresShown(town, 'bag', { cat: 'all', query: '', ...o }).map((p) => p.id).join();
     if ([seen({}), seen({ cat: 'food' }), seen({ query: 'helm' })].join(' | ') !== [B + ',' + E, '', E].join(' | ')) out.push('PC-15 the kind and the search show ' + [seen({}), seen({ cat: 'food' }), seen({ query: 'helm' })].join(' | '));
     const no = await PI.storePieces({ server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'hunt_open' } }) } }, town, [{ id: B }], true);
-    if (IW.refusalWords(no.error, no.verb) !== 'Come back to town to use Storage.') out.push('PC-15 the refusal reads ' + IW.refusalWords(no.error, no.verb));
+    if (IW.refusalWords(no.error, no.verb) !== 'Storage can only be used in town.') out.push('PC-15 the refusal reads ' + IW.refusalWords(no.error, no.verb));
   }
   return out;
 }

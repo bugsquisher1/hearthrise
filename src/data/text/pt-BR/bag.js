@@ -59,7 +59,7 @@ export const BAG = {
   locks_reading: 'Carregando trancas…',
   bundle_owned: 'Você já tem este traje',
   bundle_confirm: 'Pressione de novo para liberar para sempre',
-  unequips_hands: 'Isso tira {item}, porque arma de duas mãos ocupa as duas. Pressione Certeza? para equipar.',
+  unequips_hands: 'Isto tira {item}, porque uma arma de duas mãos ocupa as duas mãos. Pressione Confirmar para equipar.',
   bundle_busy: 'Abrindo o pacote…',
   bundle_used: 'Traje liberado: {outfit}',
   store_search: 'Buscar',

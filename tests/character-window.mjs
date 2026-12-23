@@ -505,7 +505,7 @@ async function checks(overrides, shots) {
         await press(earned);
         await page.waitForTimeout(650);
         t = await read();
-        if (buys().length || t[earned].press !== 'Sure?') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
+        if (buys().length || t[earned].press !== 'Confirm') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
         await press(earned);
         await page.waitForTimeout(100);
         t = await read();

@@ -12,7 +12,7 @@
 //   TW-1  dark (the switch off, as before 1142): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
 //   TW-2  lit: a new hero reads "Opens at Level 15" and no rows; a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
 //         quote, hr_temper_rank_quote) and Temper for that gold
-//   TW-3  the first press asks (Sure?, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
+//   TW-3  the first press asks (Confirm, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
 //         answer; the slots now short of salts say how many more and link where they are made
 //   TW-4  a reload keeps Temper 1 (the server's hero_temper), the purse moved by exactly the fee
 //   TW-5  no console errors, nothing left the machine

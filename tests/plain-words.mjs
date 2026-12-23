@@ -210,12 +210,9 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en refusal-words.js REFUSAL_VERB_WORDS.party_join.hunt_open': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_VERB_WORDS.trade_job.bad_recipe': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_VERB_WORDS.clan.already_member': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
-  'en refusal-words.js REFUSAL_VERB_WORDS.clan.cannot_invite_self': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
-  'en refusal-words.js REFUSAL_VERB_WORDS.friend_link.own_link': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_VERB_WORDS.friend_link.used': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.not_friend': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.own_report': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
-  'en refusal-words.js REFUSAL_WORDS.recruits_taken': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.bad_slots': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.not_own_party': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
 }));

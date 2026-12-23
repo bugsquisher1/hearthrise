@@ -24,7 +24,7 @@ export const CONTROLS = {
   enter_anyway: 'Wejdź mimo to',
   enter_with_party: 'Wejdź z drużyną',
   set_anyway: 'Ustaw mimo to',
-  sure: 'Na pewno?',
+  sure: 'Potwierdź',
   pay_ask: 'Zapłacić {price}? Zostanie ci {left}.',
   need_gold: 'Potrzeba {price}',
   leave_party: 'Opuść drużynę',

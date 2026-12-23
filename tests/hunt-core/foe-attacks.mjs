@@ -31,6 +31,7 @@ async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.FA = await imp('src/data/foe-attacks.js');
+  M.DG = await imp('src/data/danger.js');
   M.MS = await imp('src/data/monster-spells.js');
   M.AD = await imp('src/data/abilities.js');
   M.ST = await imp('src/data/statuses.js');
@@ -128,6 +129,29 @@ const cases = {
     const c = of(s3, 'counter');
     if (c.length !== 1 || c[0].ok !== true || c[0].u !== 2 || c[0].t !== 10 || c[0].ability !== 'hunters_mark' || c[0].spell !== 'roost') return 'the Mark did not counter the Roost: ' + JSON.stringify(c);
     if (of(s3, 'spell_end')[0].why !== 'countered' || of(s3, 'dmg', (e) => e.ability === 'roost').length) return 'a countered Roost still bit';
+    return null;
+  },
+  /* CAREFUL SOFTENS THE ATTACKS (danger.js RISKS attackPm), a hit and a tick alike, and no other blow */
+  careful: (M) => {
+    const pm = M.DG.RISKS.careful.attackPm;
+    const took = (risk, kind, id) => {
+      const inst = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger', { target: 10 }), foe(M, 10, kind, 14, 3, { spellCds: Object.fromEntries(M.MS.castsOf(sewer(M)[kind]).filter((x) => x !== id).map((x) => [x, 1e9])) })], { risk, danger: 0, low: 1000, lowHero: null, lowBy: '' });
+      const sc = recorder(M, 5); run(M, inst, sc, 80);
+      const all = of(sc, 'dmg', (e) => e.u === 10), mine = (e) => e.ability === id || e.dot === true;
+      return all.filter(mine).map((e) => e.amount || e.dmg);
+    };
+    for (const [kind, id] of [['culvert_bat', 'roost'], ['rat_king', 'crushing_lash'], ['rat_king', 'sewer_fever']]) {
+      const s = took('steady', kind, id), c = took('careful', kind, id);
+      if (!s.length || s.length !== c.length) return id + ' did not land alike: ' + JSON.stringify([s, c]);
+      /* (whole numbers: each is within one of its share) */
+      if (c.some((n, i) => Math.abs(n - (s[i] * pm) / 1000) > 1) || c.reduce((a, b) => a + b, 0) >= s.reduce((a, b) => a + b, 0)) return id + ' deals ' + c + ' on Careful against ' + s + ' on Steady, not ' + pm / 1000 + ' of it';
+    }
+    if (pm !== 500) return 'the Risk tooltip says half (glossary.js tip_risk): change its words with the number';
+    for (const base of [40, 7, 1]) {
+      const at = (risk) => M.foe.attackHit({ world: { risk } }, base);
+      if (at('steady') !== base || at('bold') !== base || at(undefined) !== base) return 'an attack is softened off Careful';
+      if (at('careful') !== Math.max(1, Math.round((base * pm) / 1000))) return 'Careful lets ' + at('careful') + ' of ' + base;
+    }
     return null;
   },
   crush: (M) => {
@@ -228,6 +252,38 @@ const cases = {
     const c = of(cut.sc, 'counter');
     if (c.length !== 1 || !c[0].ok || c[0].t !== 10 || c[0].spell !== 'feed') return 'the Rend did not stop the feeding rat: ' + JSON.stringify(c);
     return of(cut.sc, 'heal', (e) => e.t === 10).length <= 1 ? null : 'it kept feeding';
+  },
+  /* A COUNTER IS ALWAYS READY FOR THE ATTACK IT STOPS, on its slot's condition: its cooldown is not waited on, and only then */
+  always: (M) => {
+    const DOWN = 600000;
+    /* `ability` cooling down for ten minutes, on `on` (or no condition), at a monster doing `spell` */
+    const play = (ability, on, kind, spell, role, o) => {
+      const h = H(M, 1, role === 'ranger' ? 10 : 13, 3, role, Object.assign({ target: 11, cds: { [ability]: DOWN } }, o || {}));
+      const other = M.MS.castsOf(sewer(M)[kind]).filter((x) => x !== spell).map((x) => [x, 1e9]);
+      const m = foe(M, 10, kind, 14, 3, { hp: 1900, spellCds: Object.fromEntries(other) }), idle = foe(M, 11, 'drain_rat', 13, 4, { spellCds: { feed: 1e9 } });
+      const inst = fight(M, [h, m, idle]);
+      bar(M, h, inst, [on ? [ability, cond(on)] : [ability]], role === 'ranger' ? 6 : 1);
+      const sc = recorder(M, 23); let low = 500; run(M, inst, sc, 60, () => { M.abilities.castAbilities(inst, sc); low = Math.min(low, h.mana); });
+      return { ok: of(sc, 'counter', (e) => e.ok === true && e.spell === spell).length, casts: of(sc, 'cast', (e) => e.ability === ability).length, low, h };
+    };
+    for (const [ability, on, kind, spell, role] of [['hunters_mark', 'enemy_hiding', 'culvert_bat', 'roost', 'ranger'], ['crack_plate', 'enemy_in_shell', 'sump_slime', 'thick_skin', 'melee_dps'],
+      ['rend', 'enemy_healing', 'drain_rat', 'feed', 'melee_dps'], ['stand_fast', 'target_winding_up', 'kobold_tosher', 'hook_swing', 'tank']]) {
+      const r = play(ability, on, kind, spell, role, ability === 'stand_fast' ? { target: 10 } : null);
+      if (r.ok !== 1 || r.casts !== 1) return ability + ' on cooldown answered ' + spell + ' ' + r.ok + ' times in ' + r.casts + ' casts';
+      /* it is a cast like any other: its mana paid, its cooldown begun again */
+      if (!(r.low < 500 || M.AD.ABILITIES[ability].mana === 0) || !(r.h.cds[ability] > 0 && r.h.cds[ability] < DOWN)) return ability + ' was free: mana ' + r.low + ', ready again at ' + r.h.cds[ability];
+    }
+    /* (Clear Spring asks for a rune, so its rule is read by itself: while anyone beside it is poisoned) */
+    const ill = H(M, 2, 11, 3, 'ranger'), well = H(M, 4, 9, 3, 'healer'), i4 = fight(M, [well, ill, foe(M, 10, 'cistern_spider', 14, 3)]), spring = M.AD.ABILITIES.clear_spring;
+    if (M.foe.answers(i4, well, spring, null)) return 'Clear Spring skips its cooldown with nobody poisoned';
+    M.status.applyStatus(i4, ill, M.ST.STATUSES.venom, { u: 10, maxHit: 5, runeTier: 1 }, recorder(M, 1));
+    if (!M.foe.answers(i4, well, spring, null) || M.foe.answers(i4, well, M.AD.ABILITIES.circle_of_renewal, null)) return 'Clear Spring alone is ready for a poisoned party';
+    /* a slot with no condition waits on its cooldown, whatever the monsters do; so does another ability on the same condition */
+    const free = play('crack_plate', null, 'sump_slime', 'thick_skin', 'melee_dps', { target: 10 });
+    if (free.casts) return 'a slot with no condition skipped its cooldown';
+    if (play('rend', 'enemy_in_shell', 'sump_slime', 'thick_skin', 'melee_dps').casts) return 'a Rend skipped its cooldown at a shell';
+    if (play('hunters_mark', 'enemy_healing', 'drain_rat', 'feed', 'ranger').casts) return 'a Mark skipped its cooldown at a feeding rat';
+    return null;
   },
   poison: (M) => {
     const party = [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger'), H(M, 3, 10, 4, 'mage'), H(M, 4, 9, 3, 'healer')];
@@ -347,6 +403,12 @@ const mutants = [
   { name: 'a worn shield braces a crushing blow', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp)', 'const tag = held ? { id, mult: sp.bracePm } : marked(sp)']] },
   { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'held = holder !== null;', 'held = false;']] },
   { name: 'the tank braces for himself alone', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ?', 'const tag = sp.bracePm > 0 ? (held && h === holder ?']] },
+  { name: 'Careful softens no attack', case: 'careful', edits: [[S, 'hasCounter(sp) ? attackHit(inst, monsterMaxHit(row)) : ', '']] },
+  { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[inst.world.risk].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
+  { name: 'a Counter waits on its cooldown', case: 'always', edits: [['src/core/hunt/abilities.js', "gate === 'cooldown' && answers(inst, hero, row, cx);", 'false;']] },
+  { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && m.cast.counter === row.id) || lifts(m));', 'true);']] },
+  { name: 'a ready Counter is free', case: 'always', edits: [['src/core/hunt/abilities.js', 'const mana = react && react.free ? 0', 'const mana = lifted || (react && react.free) ? 0']] },
+  { name: 'a stance is recast while it stands', case: 'always', edits: [[F, ' && !(u.statuses || []).some((s) => s.s === row.selfStatus && s.left > 0);', ';']] },
   { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },
   { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || sp.counter === 'parry';", 'const turned = true;']] },
   { name: 'a shell keeps nothing', case: 'shell', edits: [[D, '  if (kept < 1000) mult = (mult * kept) / 1000;\n', ''], [D, '  if (kept < 1000) n = Math.floor((n * kept) / 1000);\n', '']] },

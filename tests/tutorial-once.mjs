@@ -361,7 +361,7 @@ export async function rules(base) {
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
     /* the bar card names the weapon's own recovery and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Press slot 2, an empty one, and add Dig In/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    if (!add || add.id !== 'add_skill' || !/Press the empty slot 2 and add Dig In/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Dig In on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered

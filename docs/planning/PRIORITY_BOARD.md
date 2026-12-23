@@ -52,7 +52,11 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 One regular monster in a fight uses its trick at a time, 12 s apart (eight at once halved XP even with every Counter). Learning is the account's, from the hero with the most; it adds no damage. Careful and Steady keep their no-death rule. No monster Health moved.
 
-**Measured on the real abilities** (Sewer, Level 8, Steady, 3 to 5 seeds, XP an hour against no attacks): untouched starting bars 7 to 8% less, 1 to 6% less with the Counters each party holds; Careful 20% less untouched, 5% with Counters (Mage and bow). No death on Careful or Steady. Roost was 4 s, 2.5 blows, every 16 s and cost half of it alone (15 to 18% on Steady, up to 46% on Careful); it is 3 s, 1.5 blows, every 20 s.
+**Two rules added on 2026-12-23.** (1) *A Counter is always ready for the attack it stops*: on a slot whose condition found that attack, its cooldown is not waited on; its mana is paid and its cooldown starts again (`foe-attacks.js` `answers`). A slot with no condition waits as ever, so the starting bars still leave the puzzle. Why: saving Siege Bolt and Crack Plate for Chief Coppercap cost their own damage, 8% less XP than never answering; ready for him, 8% more, level with a hunt that has no attacks (lab, Level 40, 4 seeds). (2) *Careful: attacks with a Counter deal half damage* (`RISKS.careful.attackPm`). Why: Careful goes deeper only while every hero stays over 65% Health, and one unanswered attack ended that.
+
+**Measured on the real abilities** (Sewer, Level 8, 3 to 6 seeds, XP an hour against no attacks): Steady 5 to 11% less on untouched starting bars (7% on average); Careful 6 to 11% (9%; it was up to 24% at full damage, 46% before Roost was softened); with the Counters each party holds, level to 6% less on Steady and to 3% less on Careful. No death on Careful or Steady. Roost is 3 s, 1.5 blows, every 20 s (it was 4 s, 2.5, 16 s and cost half of the loss alone).
+
+**For the next bosses.** Siege Bolt and Parry need a condition that aims at the monster using the attack, as `enemy_hiding`, `enemy_in_shell` and `enemy_healing` do: on "my target is winding up" Siege Bolt stopped 1 of Coppercap's charges in 5.
 
 **Next.** The owner plays it; then Rook the Poacher, Chief Coppercap, Captain Hask and Smolder. Final numbers after the Talent rework.
 

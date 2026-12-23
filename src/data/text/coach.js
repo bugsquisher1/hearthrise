@@ -75,7 +75,7 @@ export const COACH_TEXT = Object.freeze({
   /* HOME FROM THE CELLAR (hunt-tutorial.js add_skill, recruit_town, go_below) */
   add_skill_title: 'Add to your bar',
   add_skill_any: 'Press an empty slot and pick a skill for it.',
-  add_skill: 'Press {slot}, an empty one, and add {skill}. It costs mana and helps your hero survive.',
+  add_skill: 'Press the empty {slot} and add {skill}. It costs mana and helps your hero survive.',
   add_skill_in: 'Pick {skill}. Its rule is HP under {pct}%, and you can add more conditions. Then press Save.',
   recruit_town_title: 'Recruit your party',
   recruit_town: { one: 'Open Heroes and recruit 1 hero. It joins at your Level.', other: 'Open Heroes and recruit {count} heroes. One holds the monsters, one heals, the rest deal damage.' },

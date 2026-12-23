@@ -211,7 +211,9 @@ export function problems(d) {
   if (!d.signatures) warns.push('CC-5 Signatures are owed: no src/data/signatures.js (' + d.moves.length + ' moves, ' + d.families.length + ' rune families)');
   else {
     const rows = Object.values(d.signatures.rows);
-    for (const m of d.moves) if (!rows.some((s) => s.move === m || (s.move && s.move === was(m)))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
+    /* (a Signature works with a move it names, or one its rules listen to by name: the Brewer's Apron and both of the Staff's party heals) */
+    const hears = (s, m) => s.move === m || (s.move && s.move === was(m)) || (s.reacts || []).some((r) => r.of === m);
+    for (const m of d.moves) if (!rows.some((s) => hears(s, m))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
     for (const f of d.families) if (!rows.some((s) => s.family === f)) owe('signatures', d.signatures.live, 'rune family ' + f + ': no Signature');
   }
   /* CC-6 */
@@ -271,6 +273,7 @@ export const MUTANTS = [
   ['CC-5 live Roads, a move short a rank stone', (d) => { sample(d, true); const i = d.talents.nodes.findIndex((n) => n.kind === 'rank'); d.talents.nodes.splice(i, 1); }],
   ['CC-5 live Roads, a crossroads of one option', (d) => { sample(d, true); d.talents.nodes.find((n) => n.kind === 'crossroads').options = ['a']; }],
   ['CC-5 live Signatures, a move with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.moves[0]]; }],
+  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
   ['CC-5 live Signatures, a rune family with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.families[0]]; }],
   ['CC-6 a Signature homed nowhere', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'monster', id: 'nobody' }; }],
   ['CC-6 a Signature with a made-up home kind', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'shop', id: 'x' }; }],

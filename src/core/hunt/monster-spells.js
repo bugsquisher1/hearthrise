@@ -60,7 +60,7 @@ import { atRest, unitById, dirOf } from './movement.js';
 import { makeEvent } from './events.js';
 import { place, covers, SHAPE_KINDS } from './shapes.js';
 import { castShape, hiding } from './marks.js';
-import { placed, ready, takeTurn, struckBy, layAttack, bracedAgainst, parrierOf, braced as saidBraced, noEffect } from './foe-attacks.js';
+import { placed, ready, takeTurn, struckBy, attackHit, layAttack, bracedAgainst, parrierOf, braced as saidBraced, noEffect } from './foe-attacks.js';
 import { staleIndex } from './unit-index.js';
 import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
@@ -196,7 +196,7 @@ function land(inst, sc, u, sp) {
   const s = castShape(u);
   const id = u.cast.s;
   const row = swingRow(u, atTier(rowOf(inst, u.kind), inst.tier));   // the instance's row, as a swing reads it (damage.js)
-  const maxHit = monsterMaxHit(row);
+  const maxHit = hasCounter(sp) ? attackHit(inst, monsterMaxHit(row)) : monsterMaxHit(row);
   /* (an attack that only lays a status lands no hit: its number is its tick's) */
   const lands = sp.hitPm > 0;
   const [lo, top] = lands ? spellHit(maxHit, sp) : [0, 0];

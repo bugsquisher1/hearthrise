@@ -60,7 +60,7 @@ import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
-import { counterLands, counterLifts } from './foe-attacks.js';
+import { answers, counterLands, counterLifts } from './foe-attacks.js';
 import { rowsFor } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
@@ -377,7 +377,8 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
 function tryCast(inst, hero, h, row, slot, cx, sc, react) {
     const gate = gateOf(hero, h, row, sc.atMs);
-    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : false;
+    /* (a Counter is always ready for the attack it stops: foe-attacks.js answers) */
+    const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : gate === 'cooldown' && answers(inst, hero, row, cx);
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;
     /* AN ABILITY ITS HERO HAS NOT UNLOCKED (`unlock`, a level in the row's own skill): the slot is kept and waits

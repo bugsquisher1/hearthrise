@@ -7,10 +7,12 @@
 //   ready         may it start now: its health line (`belowPm`)
 //   takeTurn      one `turns` attack at a time in a fight: a start puts ATTACKS.gateMs on every other one's wait, whoever holds it
 //   struckBy      whom a strike lands on: the hero it was aimed at (`aim: 'front'`: the tank), or (`aim: 'back'`) one who is not a tank, drawn as it lands
+//   attackHit     the biggest blow its damage is a share of: the caster's, less where the Risk softens attacks (danger.js RISKS attackPm: Careful)
 //   layAttack     the status its landing leaves, on every hero it reached or on its caster
 //   bracedAgainst does hero h brace it: it holds its Counter's own status (Stand Fast's), so every hero the blow reaches takes the share
 //   counterLands  a hero's cast reached a monster: the Counter ends the attack it is winding up, or takes its status off
 //   counterLifts  a hero's cast reached the party: the Counter takes the party's status off, every hero's at once
+//   answers       would this cast stop an attack now? Then its cooldown does not hold it back: a Counter is always ready for its own attack
 //   noEffect      the wrong ability met an attack (Stagger at its wind-up, a Parry under its blow): it changes nothing, and says so
 // Every one is a `counter` event (events.js), so the fight, the log and the Hunt Report read one line.
 //
@@ -31,12 +33,17 @@ import { makeEvent } from './events.js';
 import { applyStatus, layStack, statusRow } from './status.js';
 import { unitById } from './movement.js';
 import { isAlly, isEnemy, isHero, isMonster } from './sides.js';
-import { hiding } from './marks.js';
+import { hiding, castsCovering } from './marks.js';
 import { staleIndex } from './unit-index.js';
 import { rowOf } from './damage.js';
+import { RISKS } from '../../data/danger.js';
+import { dangerOn } from './danger.js';
 
 /* the ability ids that counter something, so a cast of any other asks nothing here: what a status row names, and what an attack's row does */
 const LIFTS = new Set(Object.values(STATUSES).map((s) => /** @type {any} */ (s).counter).filter(Boolean));
+
+/* the targets of a cast that reaches the party */
+const MENDS = new Set(['ally', 'party']);
 
 /* Monster `m`'s attacks with a Counter, [spell id, its row as m casts it] (monster-spells.js reads its spells the same way) */
 function attacksIn(inst, m) {
@@ -75,6 +82,12 @@ export function struckBy(inst, sc, u, sp) {
   return back.length ? back[sc.rng.int(0, back.length - 1)] : aimed;
 }
 
+/** What attack damage in this fight is a share of: the caster's biggest normal blow `maxHit`, or the part of it the Risk lets an attack deal. */
+export function attackHit(inst, maxHit) {
+  const pm = inst.world && dangerOn(inst.world) ? RISKS[inst.world.risk].attackPm : undefined;
+  return pm === undefined ? maxHit : Math.max(1, Math.round((maxHit * pm) / 1000));
+}
+
 /** The status attack `sp` of caster `u` leaves as it lands: on its caster ('self'), or on each hero it reached. `maxHit` is u's blow now. */
 export function layAttack(inst, sc, u, sp, struck, maxHit) {
   if (!sp.lays) return;
@@ -91,6 +104,20 @@ export function layAttack(inst, sc, u, sp, struck, maxHit) {
 export function bracedAgainst(h, sp) {
   const a = sp.bracePm > 0 && Object.prototype.hasOwnProperty.call(ABILITIES, sp.counter) ? ABILITIES[sp.counter] : null;
   return !!a && !!a.selfStatus && Array.isArray(h.statuses) && h.statuses.some((s) => s.s === a.selfStatus && s.left > 0);
+}
+/**
+ * A COUNTER IS ALWAYS READY FOR THE ATTACK IT STOPS (abilities.js tryCast: its cooldown is not waited on, its mana and its lane are): does
+ * hero `u`'s cast of `row` stop one now? A cast at a monster only at the one its slot's condition found (`cx.foe`), so a slot with no condition
+ * never skips its cooldown; a stance only while the attack is winding up at its hero and the stance is not up. MEASURED on Chief Coppercap's two
+ * (lab, Level 40, 4 seeds): saving Siege Bolt and Crack Plate for him cost their own damage, 8% less XP than never answering; ready for him, 8% more.
+ */
+export function answers(inst, u, row, cx) {
+  if (row.counter !== true) return false;
+  const lifts = (h) => Array.isArray(h.statuses) && h.statuses.some((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].counter === row.id);
+  const m = cx && cx.foe;
+  if (m) return m.alive === true && ((!!m.cast && m.cast.counter === row.id) || lifts(m));
+  if (row.selfStatus) return castsCovering(inst, [u]).some((c) => c.cast.counter === row.id) && !(u.statuses || []).some((s) => s.s === row.selfStatus && s.left > 0);
+  return MENDS.has(row.target) && LIFTS.has(row.id) && inst.world.units.some((h) => h.alive && (h === u || isAlly(u, h)) && lifts(h));
 }
 /** The hero whose Parry stands on monster `u` now, or null. */
 export function parrierOf(inst, u) {

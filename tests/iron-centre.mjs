@@ -198,7 +198,10 @@ const LINE = () => {
   const boss = $('.is-boss-bar'), kept = boss.innerHTML, foot = (q) => { const e = $(q); return e && !e.hidden ? bar + 8 + Math.round(e.getBoundingClientRect().height) : 0; }, plain = [top(), Math.max(bar, foot('.hi-target:not(.is-boss)'))];
   boss.classList.remove('is-quiet'); for (const [q, w] of [['.hs-boss-state', 'Enraged'], ['.hs-boss-add', 'Named'], ['.hs-boss-flare', 'Spell']]) { const e = boss.querySelector(q); e.hidden = false; e.textContent = w; }
   const under = [top(), foot('.hi-target.is-boss')]; boss.innerHTML = kept; boss.classList.add('is-quiet');
-  return { words: said.hidden ? '' : said.textContent, plain, under };
+  /* a refused press's line under the bar, which pushes the creature's frame (shown for the measuring) down */
+  const own = $('.ht-bar > .hh-intent-msg'), was = own.textContent, t = $('.hi-target:not(.is-boss)'), hid = t.hidden; own.textContent = 'Nothing was sent.'; t.hidden = false;
+  const told = [top(), Math.round(t.getBoundingClientRect().bottom)]; own.textContent = was; t.hidden = hid;
+  return { words: said.hidden ? '' : said.textContent, plain, under, told };
 };
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
@@ -211,8 +214,8 @@ async function inHunt({ fails, open, shot, shots, runs, viewport }) {
     await net(false); await page.waitForSelector('body > .conn-line:not([hidden])', { timeout: 4000 }).catch(() => {});
     const a = await page.evaluate(LINE);
     if (shots) await shot(page, 'line-' + viewport.width);
-    if (!a.words || a.under[1] < 150) fails.push('IC-11 CONTROL: no line, or no boss\'s frame' + size + ': ' + JSON.stringify(a));
-    if (a.plain[0] < a.plain[1] || a.under[0] < a.under[1]) fails.push('IC-11 the connection\'s line lies on the hunt\'s bar or the frame under it' + size + ' [its top, their foot]: ' + JSON.stringify(a));
+    if (!a.words || a.under[1] < 150 || a.told[1] < 150) fails.push('IC-11 CONTROL: no line, or no frame' + size + ': ' + JSON.stringify(a));
+    if (a.plain[0] < a.plain[1] || a.under[0] < a.under[1] || a.told[0] < a.told[1]) fails.push('IC-11 the connection\'s line lies on the hunt\'s bar or the frame under it' + size + ' [its top, their foot]: ' + JSON.stringify(a));
     await openWin(page, 'h', 'hunts'); await still('hunts');
     const w = await page.evaluate(() => { const l = document.querySelector('body > .conn-line').getBoundingClientRect(), b = document.querySelector('.ht-bar .hi-slat').getBoundingClientRect(); return [l.top, b.bottom]; });
     if (w[0] < w[1]) fails.push('IC-11 with a window open the line lies on the hunt\'s bar' + size + ': ' + w);
@@ -333,6 +336,7 @@ const MUTANTS = [
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],
   ['IC-11 the connection\'s line lies on Leave Hunt', 'src/styles/iron-hud.css', 'body:has(.ht-bar.is-iron) > .conn-line { top: 164px; }', 'body:has(.ht-bar.is-iron) > .conn-line { }'],
+  ['IC-11 the line lies on the frame a refused press pushed down', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],
   ['IC-11 the line lies on a boss\'s frame', 'src/styles/iron-hud.css', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { top: 208px; }', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { }'],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],

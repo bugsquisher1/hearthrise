@@ -82,8 +82,9 @@ function standsHtml(s) {
   let h = '';
   for (let i = 0; i < STANDS; i++) {
     const x = s.list[i], next = i === s.list.length && !s.full;
-    h += x ? '<button type="button" class="ld-stand" data-hs-act="pick" data-preset="' + x.preset + '">' + figureHtml(lookFor(s, x), { cls: 'ld-hero' })
-        + (x.inUse ? '<em' + (x.row && x.row.wearing === false ? ' data-tip="bar-only">' + esc(t('annex.ld_bar_only')) : '>' + esc(t('annex.ld_in_use'))) + '</em>' : '') + '<span>' + esc(x.name) + '</span></button>'
+    const bar = !!x && !!x.row && x.row.wearing === false;   // a swap in a hunt moved the bar alone
+    h += x ? '<button type="button" class="ld-stand" data-hs-act="pick" data-preset="' + x.preset + '"' + (x.inUse ? ' data-tip="' + (bar ? 'bar-only' : 'in-use') + '"' : '') + '>' + figureHtml(lookFor(s, x), { cls: 'ld-hero' })
+        + (x.inUse ? '<em>' + esc(t(bar ? 'annex.ld_bar_only' : 'annex.ld_in_use')) + '</em>' : '') + '<span>' + esc(x.name) + '</span></button>'
       : next ? '<button type="button" class="ld-stand is-new" data-hs-act="new" data-tip="new"' + (s.form ? '' : ' data-coach-hook="setup-save"') + ' aria-label="' + esc(t('annex.ld_new')) + '"><span>' + esc(t('annex.ld_new_s')) + '</span></button>'
         : '<span class="ld-stand is-none"><span>' + esc(t('annex.ld_empty')) + '</span></span>';
   }
@@ -259,7 +260,7 @@ const tip = (name, sub, rows) => IK.tip({ name, sub }, rows.map(([k, v, o]) => I
 const moved = (pm) => { const by = Math.round((pm - 1000) / 10); return by ? (by > 0 ? '+' : MINUS) + Math.abs(by) + '%' : t('annex.ld_normal'); };
 function tipFor(ctx, sc, s, el, key) {
   const [kind, id] = key.split('.'), only = s.hunting ? [[t('annex.ld_when'), t('annex.ld_in_town'), { tone: 'loss' }]] : [], saves = [t('annex.ld_saves'), t('annex.ld_saves_v')];
-  if (kind === 'gear') return gearTip(ctx, el, s.gear, id);
+  if (kind === 'gear') return gearTip(ctx, el, s.gear, id, s.changes);
   if (kind === 'slot') return () => slotTip(ctx, readBar(s.cs, sc.draft, s.view), Number(id));
   if (kind === 'free') return () => freeTip(readBar(s.cs, sc.draft, s.view), id);
   if (kind === 'item') return () => tip(itemName(id), '', huntSupplyRows(s.cs).filter((r) => r.id === id).flatMap((r) => [[t('annex.ld_in_bag'), whole(r.have)], [t('annex.ld_in_hunt'), whole(r.inHunt)]]));
@@ -272,6 +273,7 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'new') return () => tip(t('annex.ld_new'), '', [saves, [t('annex.ld_cost'), t('annex.ld_free')], [t('annex.ld_limit'), whole(s.count)]].concat(only));
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));
   if (kind === 'sold') return () => tip(t('annex.ld_sold'), s.on ? s.on.name : '', [[t('annex.ld_overwrite'), t('annex.ld_sold_v')]]);
+  if (kind === 'in-use') { const x = s.list.find((k) => k.inUse); return () => tip(t('annex.ld_in_use'), x ? x.name : '', [[t('annex.ld_gear'), t('annex.ld_gear_v')]]); }
   if (kind === 'bar-only') return () => tip(t('annex.ld_bar_only'), s.on ? s.on.name : '', [[t('annex.ld_in_use'), t('annex.ld_bar_only_v')]]);
   if (kind === 'basic') return () => tip(t('annex.ld_basic'), s.on ? basicPress(s.view, sc.draft, gearOf(s.cs, sc)).weapon : '', [[t('annex.ld_replaces'), t('annex.ld_replaces_v')]]);
   if (kind === 'sort') return () => tip(t('controls.sort'), '', [[t('annex.ld_sort'), t('annex.ld_sort_v')]]);

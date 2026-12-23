@@ -24,6 +24,7 @@
 :root[data-ui="iron"] .si-legend { margin-top: auto; padding-top: 6px; }
 :root[data-ui="iron"] .si-legend > .ik-sec { margin: 0 0 3px; }
 :root[data-ui="iron"] .si-legend > div:not(.ik-sec) { padding: 2px 0; }
+:root[data-ui="iron"] .si-legend .si-scope { white-space: normal; }   /* the longest hero name takes a second line, never the column's edge */
 :root[data-ui="iron"] .si-legend small { display: block; padding-left: 14px; font: 500 var(--t-micro)/1 var(--f-ui); line-height: 15px; color: var(--k-meta); }
 :root[data-ui="iron"] .si-scope { --si-c: var(--si-all); display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: 700 var(--t-micro)/1 var(--f-label); line-height: 16px; letter-spacing: .03em; white-space: nowrap; color: color-mix(in srgb, var(--si-c) 55%, var(--k-value)); }
 :root[data-ui="iron"] .si-scope > i { flex: none; width: 8px; height: 8px; background: var(--si-c); box-shadow: 0 0 0 1px var(--k-void); }

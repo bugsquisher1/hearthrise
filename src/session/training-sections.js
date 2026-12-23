@@ -49,7 +49,7 @@ export const PLACES = Object.freeze(['yard', 'house']);
 
 function quoteOf(q) {
   if (!isObj(q) || !word(q.skill) || nat(q.fee_h) === null) return null;
-  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next) });
+  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next), reserve: nat(q.reserve) });
 }
 
 /** What ends a session by the player's own word: { hours, level, reserve }, each a whole number over 0 or null. */
@@ -62,6 +62,11 @@ function runOf(r) {
   if (!isObj(r) || !word(r.skill) || at(r.since) === null) return null;
   return Object.freeze({ skill: r.skill, where: PLACES.includes(r.where) ? r.where : 'yard', since: at(r.since), feeH: nat(r.fee_h) ?? 0, paid: nat(r.paid) ?? 0,
     boosted: r.boosted === true, boostMs: nat(r.boost_ms) ?? 0, stop: stopOf(r.stop) });
+}
+
+/* The account's other heroes training where gold is spent: how many, and their fees an hour together (1790-training-gold-reserve.sql). */
+function othersOf(o) {
+  return Object.freeze({ n: isObj(o) ? nat(o.n) ?? 0 : 0, feeH: isObj(o) ? nat(o.fee_h) ?? 0 : 0 });
 }
 
 function rateOf(r) {
@@ -133,6 +138,7 @@ export function trainingOf(cs) {
     gear: Object.freeze((Array.isArray(s.gear) ? s.gear : []).slice(0, 16).map(gearOf).filter(Boolean)),
     offers: Object.freeze((Array.isArray(s.offers) ? s.offers : []).slice(0, 32).map(offerOf).filter(Boolean)),
     shop: shopOf(s.shop),
+    others: othersOf(s.others),
   });
 }
 

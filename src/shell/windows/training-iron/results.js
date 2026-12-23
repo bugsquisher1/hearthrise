@@ -36,7 +36,7 @@ function stopHtml(p, tips, k) {
   const { forecast: f, view, run, sc } = p, on = p.stop[k], first = !!f && !f.open && f.end.includes(k), set = Object.values(p.stop).filter(Boolean).length;
   const ms = on && f ? f.alone(k) : null;
   const says = !on ? t('yard.not_set') : !f ? '' : ms === null ? t('yard.span_over', { d: Math.floor(FORECAST_HOURS / 24) }) : t('yard.after', { time: span(ms) });
-  return '<div' + (k === 'reserve' ? tipOn(tips, 'reserve', () => tipHtml(t(NAMES.reserve), [], [t('yard.tip_reserve')])) : '') + '><span class="tr-lab">' + esc(t(NAMES[k])) + '</span>'
+  return '<div' + (k === 'reserve' ? tipOn(tips, 'reserve', () => tipHtml(t(NAMES.reserve), [], lines([t('yard.tip_reserve'), p.q && p.q.reserve !== null ? t('yard.tip_reserve_default') : '']))) : '') + '><span class="tr-lab">' + esc(t(NAMES[k])) + '</span>'
     + (run ? '<b class="tr-fixed">' + esc((optsOf(p, k).find((o) => o[0] === (on || null)) || ['', ''])[1]) + '</b>' : pickHtml({ id: k, label: t(NAMES[k]), on: on || null, opts: optsOf(p, k), open: view.open === k, off: sc.pending }))
     + '<span class="tr-when' + (first ? ' is-first' : '') + '">' + esc(says) + (first && set > 1 ? ' <b>' + esc(t('yard.first')) + '</b>' : '') + '</span></div>';
 }
@@ -100,10 +100,19 @@ function marksHtml(ups, share) {
   return ups.map((u) => { const far = u.ms - last >= HOUR * 0.75; if (far) last = u.ms; return '<b style="left:' + share(u.ms) + '">' + (far ? '<span>' + u.level + '</span>' : '') + '</b>'; }).join('');
 }
 
+/** What training costs this hero an hour and a day, and every training hero of the account together when there are others. '' where gold is not spent. Pure. */
+export function costRows(p) {
+  const feeH = p.run ? p.run.feeH : p.q ? p.q.feeH : 0, o = p.tr.others || { n: 0, feeH: 0 };
+  if (p.home || !(feeH > 0)) return [];
+  const rate = (h) => t('yard.cost_rate', { hour: whole(h), day: whole(h * 24) });
+  return [[t('yard.cost'), rate(feeH)]].concat(o.n > 0 ? [[t('yard.cost_all', { count: o.n + 1 }), rate(feeH + o.feeH)]] : []);
+}
+const costHtml = (p) => costRows(p).map((r) => '<div class="tr-cost"><span class="tr-lab">' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('');
+
 /** End Training At, or '' while the server takes no limits. */
 export function stopsHtml(p, tips) {
   if (!p.tr.limits || !p.skill) return '';
-  return IK.sec(t('yard.sec_stop')) + '<div class="tr-stops">' + stopHtml(p, tips, 'hours') + stopHtml(p, tips, 'level') + (p.home ? '' : stopHtml(p, tips, 'reserve')) + '</div><p class="tr-note">' + esc(noteWords(p)) + '</p>';
+  return IK.sec(t('yard.sec_stop')) + '<div class="tr-stops">' + stopHtml(p, tips, 'hours') + stopHtml(p, tips, 'level') + (p.home ? '' : stopHtml(p, tips, 'reserve')) + '</div>' + costHtml(p) + '<p class="tr-note">' + esc(noteWords(p)) + '</p>';
 }
 
 /** Expected Results. */

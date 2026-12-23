@@ -41,6 +41,22 @@ const SHOWN = new WeakMap();            // the window's body -> the markup it ho
 
 export const KIND_NAME = Object.freeze({ food: t('hud.food'), drink: t('hud.drink'), ammo: t('hud.ammo') });
 const STAT_NAME = Object.freeze({ food: t('hud.hp'), drink: t('hud.mana') });
+
+/**
+ * What the bar's last slot holds for a hero of `role` (owner 2026-12-23, who asked what "Equipment" was): 'ammo' for a Bow or a Crossbow,
+ * 'whetstone' for a melee weapon, null for a Wand or a Staff, which spend neither (a rune leaves the bag, core/ammo.js). Pure.
+ */
+export function lastSlotOf(role) {
+  const r = Object.hasOwn(HUNT_ROLES, role) ? HUNT_ROLES[role] : null;
+  if (r && r.melee) return 'whetstone';
+  return r && shootsItem(role, { slot: 'ammo', reqSkill: 'ranged' }) ? 'ammo' : null;
+}
+/** That slot's name: "Ammo" or "Whetstone". */
+export const lastSlotName = (of) => (of ? t('ironhud.slot_' + of) : '');
+/** The kind of an item worn there: a whetstone, or ammunition. */
+export const ammoKindName = (id) => lastSlotName(id && honeOf({ ammo: id }, ITEMS) === id ? 'whetstone' : 'ammo');
+/* what a plan's socket is called: the last slot by its hero's weapon */
+const planName = (p) => (p.kind === 'ammo' ? lastSlotName(p.of) : KIND_NAME[p.kind]);
 export const OVER_S = CONSUMABLE_RULES.overTimeMs / 1000;
 
 /* What one of a food or drink restores: the server's number for a shop row, else the catalogue's; null for ammunition or one it has not sent. */
@@ -95,7 +111,7 @@ function stockOf(sl, kind, set, count, worn) {
 }
 
 /**
- * The rules of one kind and the one used next: { kind, rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
+ * The rules of one kind and the one used next: { kind, of (the last slot's: lastSlotOf), rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
  * backed }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` what is carried. Ammunition's next is the shot no condition rules
  * (ammo-plan.js), which a shooter's worn ammunition is with no slot at all. Pure over the server's sections.
  */
@@ -117,7 +133,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
   }
   const low = !!next && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
-  return { kind, rules, next, low, backed };
+  return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed };
 }
 
 /* ── the sockets ── */
@@ -160,7 +176,8 @@ export function patchSupply(b, ctx, p, left, waits) {
   text(b.querySelector('.hi-qty'), !id ? '' : out ? '0' : p.next.price !== null ? gold(p.next.price) : p.next.n === null ? '∞' : whole(p.next.n));
   text(b.querySelector('.hi-sec'), id && left > 0 ? String(Math.ceil(left / 1000)) : '');
   drawSweep(b.querySelector('.hi-sweep'), id && left > 0 ? left / CONSUMABLE_RULES.laneMs : 0);
-  attr(b, 'aria-label', KIND_NAME[p.kind] + ': ' + (id ? itemName(id) : t('ironhud.empty_supply')));
+  attr(b, 'data-of', p.of);
+  attr(b, 'aria-label', planName(p) + ': ' + (id ? itemName(id) : t('ironhud.empty_supply')));
 }
 
 /* "38", "Unlimited" or a shop price */
@@ -176,7 +193,7 @@ function stateRows(p, { left, unmet }) {
 /** A socket's tooltip. `restores(kind, n)`: what `n` restores to this hero now; `now`: { left, unmet (iron-waits.js unmetOf) }. */
 export function supplyTipHtml(ctx, p, restores, now) {
   const r = p.next || p.rules.find((x) => x.id) || null;
-  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.empty_supply') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
+  if (!r) return IK.tip({ name: planName(p), sub: t('ironhud.empty_supply') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
   const amount = p.kind === 'ammo' ? null : amountOf(settingsOf(ctx.character), r.id);
   let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? givesRows(p.kind, restores(p.kind, amount), r.price) : '');
   body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
@@ -184,7 +201,7 @@ export function supplyTipHtml(ctx, p, restores, now) {
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));
   const rest = p.rules.filter((x) => x.slot !== r.slot && x.on && x.id);
   const foot = rest.map((x, i) => IK.row(i ? '' : t('ironhud.backup'), itemName(x.id) + (x.some ? '' : ', ' + t('ironhud.none_left')))).join('');
-  return IK.tip({ name: itemName(r.id), sub: KIND_NAME[p.kind] }, body, foot);
+  return IK.tip({ name: itemName(r.id), sub: planName(p) }, body, foot);
 }
 
 /** The tooltip of a food or drink in the window: every fact it is picked by. `r`: { kind, id, n, price }; `rule`: its slot on the bar, if it has one. */
@@ -213,7 +230,7 @@ const press = (x, slot, label, body, o = '') => '<button type="button" class="hi
 
 /** A rule's row. `gives`: the markup of what the item does (a food or drink's is what it restores). */
 export function ruleHtml(ctx, p, r, i, gives) {
-  const now = p.kind === 'ammo' ? null : belowOf(r.sl), named = r.id ? itemName(r.id) : KIND_NAME[p.kind];
+  const now = p.kind === 'ammo' ? null : belowOf(r.sl), named = r.id ? itemName(r.id) : planName(p);
   const uses = p.next && p.next.slot === r.slot;
   const when = now !== null ? '<span>' + t('ironhud.is_below', { what: STAT_NAME[p.kind] || t('hud.hp') }) + '</span>' + press('less', r.slot, t('ironhud.lower'), '−', atLeast(now) ? ' disabled' : '') + '<b>' + now + '%</b>' + press('more', r.slot, t('ironhud.higher'), '+', atMost(now) ? ' disabled' : '')
     : '<span>' + esc(r.sl.conditions.length ? r.sl.conditions.map(whenWords).join(' ' + t(r.sl.join === 'or' ? 'ironhud.or' : 'ironhud.and').toLowerCase() + ' ') : t(p.kind === 'ammo' ? 'ironhud.every_shot' : 'ironhud.when_ready')) + '</span>';

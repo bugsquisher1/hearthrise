@@ -44,13 +44,14 @@
 //         Analyzer, and a locked slot holds its padlock and its Level, or the weapon it needs, whole (hunting review H159)
 //   IT-22 Start Hunt with the ground's pictures still on their way: the town keeps its own screen and Hunts stays as the press left it, then the World, the
 //         strip and the hunt's panels turn in one frame; a ground that never loads hides the panels for 8 s at most (hunting review H105)
+//   IT-27 the action bar's last slot reads Ammo or Whetstone by the hero's weapon, with its picture, so does its window, and a Wand hero has none (owner 2026-12-23)
 //   IT-24 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs
+// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -828,9 +829,36 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-16')) await keysRule(k);
     if (k.runs('IT-17')) await friendRule(k);
     if (k.runs('IT-24')) await narrowRule(k);
+    if (k.runs('IT-27')) await lastSlotRule(k);
     if (k.runs('IT-22')) await turnRule(k);
     if (k.runs('IT-23')) await smallRule(k);
   });
+}
+
+/* IT-27 THE BAR'S LAST SLOT IS NAMED BY THE HERO'S WEAPON (owner 2026-12-23: "whatever this is", of a slot headed Equipment): heading, picture and window
+   say Ammo for a Bow and Whetstone for a melee weapon, whole in each language, and a Wand hero has no such slot, with nothing beside it moved */
+async function lastSlotRule({ fails, open, shot }) {
+  const seen = [];
+  for (const [lang, role, says, head = says] of [['en', 'ranger', 'Ammo'], ['en', 'tank', 'Whetstone'], ['en', 'mage', ''], ['pt-BR', 'tank', 'Pedra de Amolar', 'Pedra'], ['pl-PL', 'ranger', 'Amunicja']]) {
+    const at = ' (' + lang + ', ' + role + ')', o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); },
+      mutateEnv: (e) => { e.hunt_settings.role = role; if (e.equipment) delete e.equipment.ammo; } }), p = o.page;
+    if (!o.up || !(await wait(p, () => !!document.querySelector('.hi-row .hi-sup'), null, 9000))) { fails.push('IT-27 no action bar' + at); await o.ctx.close(); continue; }
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
+    const slot = await p.evaluate(() => { const b = document.querySelector('.hi-sup[data-kind="ammo"]'), h = document.querySelector('.hi-gp.is-equipped > .hi-gh'), g = b.querySelector('*'), box = document.querySelector('.hi-bar').getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(h); const w = words.getBoundingClientRect(), arts = [b, ...b.querySelectorAll('*')].flatMap((e) => [getComputedStyle(e).backgroundImage, getComputedStyle(e, '::before').backgroundImage, getComputedStyle(e, '::after').backgroundImage]).join();
+      return { drawn: getComputedStyle(b).visibility === 'visible', head: h.textContent, named: b.getAttribute('aria-label').split(':')[0], art: (/(bronze_arrows|coarse_whetstone)/.exec(arts) || [''])[0], whole: !h.textContent || w.right <= box.right - 24, from: Math.round(document.querySelector('.hi-sup[data-kind="food"]').getBoundingClientRect().left - box.left), wide: Math.round(box.width) }; });
+    const want = { drawn: !!says, head, named: says, art: !says ? slot.art : role === 'ranger' ? 'bronze_arrows' : 'coarse_whetstone', whole: true };
+    for (const [k, v] of Object.entries(want)) if (slot[k] !== v) fails.push('IT-27 ' + k + at + ' is ' + JSON.stringify(slot[k]) + ', want ' + JSON.stringify(v));
+    seen.push(slot.from + ' of ' + slot.wide);
+    if (says) {
+      await p.click('.hi-sup[data-kind="ammo"]');
+      if (!(await wait(p, (w) => { const q = document.querySelector('.is-equip'); return !!q && q.getClientRects().length > 0 && q.getAttribute('aria-label') === w && q.querySelector('.ik-plate').textContent === w; }, says, 4000))) fails.push('IT-27 the slot\'s window' + at + ' is titled ' + (await p.evaluate(() => (document.querySelector('.is-equip .ik-plate') || {}).textContent)));
+      await shot(p, 'last-slot-' + lang + '-' + role);
+    }
+    if (o.errors.length) fails.push('IT-27 console errors' + at + ': ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  if (new Set(seen).size !== 1) fails.push('IT-27 the slots stand at ' + seen.join(', '));
 }
 
 /* IT-24 A WINDOW WITH LITTLE WIDTH (town review T134) */
@@ -880,6 +908,9 @@ const MUTANTS = [
   ['IT-26 the controls stand with nobody asking', 'src/styles/iron-hud.css', '.hp-manage:not(.is-open) > :not(.hp-msg) { display: none; }', '.hp-manage { display: block; }'],
   ['IT-26 the panel lies on the hunt\'s plate', 'src/shell/widgets/iron-party.js', '? p.bottom + EDGE - at.top : 0;', '? 0 : 0;'],
   ['IT-26 the ways out stand with the choices', 'src/styles/iron-hud.css', '.hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px;', '.hp-manage > .hp-out { order: 0; margin-top: 0; padding-top: 0;'],
+  ['IT-27 a Wand hero keeps an empty slot', 'src/shell/widgets/iron-bar.js', "cls(bar, 'has-no-last', !of && !CHARMS);", ''],
+  ['IT-27 the slot is Ammo for every weapon', 'src/shell/widgets/iron-supplies.js', "if (r && r.melee) return 'whetstone';", "if (r) return 'ammo';"],
+  ['IT-27 its window keeps the last name', 'src/shell/widgets/iron-equip.js', "  text(pane.querySelector('.ik-plate'), lastSlotName(p.of));", ''],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],

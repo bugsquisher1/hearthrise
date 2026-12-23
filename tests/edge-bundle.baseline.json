@@ -1458,6 +1458,11 @@
         "bytes": 4206528,
         "on": "2026-12-23",
         "why": "set/v0.3.39 a2390d7c37 joined: party-order fix c8f9367c1b (roles.js seat order, kill rates) + training stops engine read of stop_level + Gold Reserve end words (training-words 0a229c185c), 5,164 bytes"
+      },
+      {
+        "bytes": 4206537,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 merge 84614257e1: training-words-2 7bbc9042f3, the end words of a training stopped at its Gold Reserve say it was kept (+9 B, as raised on set39)"
       }
     ]
   }

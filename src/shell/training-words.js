@@ -62,6 +62,7 @@ export function trainingRefusal(r) {
   if (!r || (r.verb !== 'training_start' && r.verb !== 'house_dummy')) return null;
   if (r.error === 'insufficient_gold' && num(r.fee) && num(r.purse)) return t('training.short_gold', { fee: whole(r.fee), purse: whole(r.purse) });
   if (r.error === 'insufficient_gold' && num(r.price) && num(r.purse)) return t('training.dummy_short', { price: whole(r.price), purse: gold(r.purse) });
+  if (r.error === 'bad_stop' && ['hours', 'level', 'reserve'].includes(r.why) && num(r.min) && num(r.max)) return t('training.bad_' + r.why, { min: whole(r.min), max: whole(r.max) });
   if (r.error === 'dummy_busy' && r.busy) return t('training.dummy_busy', { who: r.busy });
   if (r.error === 'hunt_open') return t('training.hunting');
   if (r.error === 'in_party') return t('training.in_party');

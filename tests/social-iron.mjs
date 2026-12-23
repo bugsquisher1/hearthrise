@@ -28,6 +28,7 @@
 // ci-step: in-page-22 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
+// mutant-anchors: src/shell/widgets/alerts.js
 // mutant-anchors: src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
@@ -201,6 +202,13 @@ async function friendRules(open, fails) {
     await r.act('fr-unblock');
     const said = r.srv.sent(/^hr_(friend_answer|friend_remove|block_set)/);
     if (!same(said, [['hr_friend_answer', { p_target: S.id(5), p_accept: true }], ['hr_friend_remove', { p_target: S.id(6) }], ['hr_block_set', { p_target: S.id(9), p_on: false }]])) fails.push('SO-3 the answers sent ' + JSON.stringify(said));
+    /* the notice of a request opens the tab that lists it (town review T142) */
+    await r.page.keyboard.press('n');
+    await r.page.waitForTimeout(500);
+    const told = await r.page.evaluate(() => { const b = [...document.querySelectorAll('[data-hs-act="alert-do"]')].find((x) => /Open Friends/.test(x.textContent)); if (b) b.click(); return !!b; });
+    await r.page.waitForTimeout(700);
+    const tab = await r.page.evaluate((q) => { const e = document.querySelector(q + '.so-tabs [aria-selected="true"]'); return e && e.getAttribute('data-tab'); }, w('friends'));
+    if (!told || tab !== 'requests') fails.push('SO-3 ' + (told ? 'the notice of a friend request opened ' + tab : 'CONTROL: no notice of a friend request'));
   }
   await r.done();
   const o = await up(open, fails, 'SO-3', 'friends', S.alone, { rpc: { hr_social_state: S.friends(true), hr_social_poll: S.friends(true), hr_friend_heroes: { ok: false, error: 'not_found' } } });
@@ -437,6 +445,7 @@ const MUTANTS = [
   ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
   ['SO-2 long names stand under their pictures, one over the next', 'src/shell/windows/party-iron.js', 'names.some((n) => n.length > 7)', 'false'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
+  ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],
   ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],

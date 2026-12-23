@@ -321,6 +321,10 @@ async function pure(base) {
     if (tip !== 'Extra Hunting Time +2h for 218,000 gp The House costs 26,000 gp. Gold also buys extra hunting time each day. Open Services Not Now') fails.push('SH-11 the tip reads "' + tip + '"');
     const party = words(offerCardHtml(offered('hunt', four)));
     if (!party.startsWith('Extra Hunting Time +2h per Hero, 218,000 gp Total The House')) fails.push('SH-11 a party\'s tip reads "' + party + '"');
+    /* the House waits on materials too, and the Hall Works' next is dearer: the tip names the House (T137) */
+    const cs = offered('hunt'), home = cs.read('home'), waits = { read: (k) => (k === 'home' ? { ...home, tiers: [{ ...home.tiers[0], gold: 270000, items: { normal_log: 400 } }] } : k === 'hall_works' ? { open: true, next: { price: 573800 } } : cs.read(k)) };
+    const house = words(offerCardHtml(waits));
+    if (!house.includes('The House costs 270,000 gp.')) fails.push('SH-11 with a dearer Hall Work the tip reads "' + house + '"');
     globalThis.document = skin(null);
     const live = words(offerCardHtml(offered('hunt')));
     if (!/Hunting block: \+2h for 218,000 gp Enough gold for the House\./.test(live)) fails.push('SH-11 with the switch off the tip reads "' + live + '"');
@@ -331,6 +335,7 @@ async function pure(base) {
 
 const MUTANTS = [
   /* SH-11 */
+  ['the tip names a dearer Hall Work over the House', 'src/shell/time-offer-card.js', 'if (inIron() && deed && deed.need <= home.tier && deed.gold <= purse && wp && deed.gold <= wp)', 'if (false)'],
   ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(!priced", "(false ? t(!priced"],
   ['the tip never says what the House costs', 'src/shell/time-offer-card.js', "inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) })", "false ? ''"],
   /* SH-10 */

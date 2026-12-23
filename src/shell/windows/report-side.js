@@ -107,6 +107,7 @@ const sumOf = (list, read) => { const v = list.map(read); return v.length && v.e
 /** The hunt's loot over its cards, one row an item: `order` the card's own (best first), then what only a mate's card has.
     `told`: a running hunt's own counts (./report-live.js), which replace the cards'. */
 export function lootKept(cards, order = [], told = null) {
+  /** @type {Map<string, {it: string, n: number, use: string[], slots: any[], to?: any}>} */
   const byItem = new Map(order.map((l) => [l.it, { it: l.it, n: 0, use: [], slots: [] }]));
   for (const [slot, card] of cards) for (const [it, n] of card.loot || []) {
     const row = byItem.get(it) || { it, n: 0, use: [], slots: [] };

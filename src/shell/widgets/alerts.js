@@ -343,6 +343,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (part && part.page && ctx.wm) { ctx.wm.goTo('wiki', { tab: 'bestiary', find: part.page }); return; }
     /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
+    /* a friend request: the account's own, so the hero stays, on the tab that lists it (town review T142) */
+    if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc)) { ctx.wm.openTab('friends', 'requests'); return; }
     /* a friend's Bold pick on an unblessed hero: Shop on Services, for the hero on screen when it is one the line names */
     if (a.action === 'bless' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('shop', 'services'); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */

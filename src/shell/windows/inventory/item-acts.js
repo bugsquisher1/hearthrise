@@ -21,6 +21,7 @@ import { itemName } from '../../widgets/bits.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
+import { isWorn } from './item-facts.js';
 import { itemOf, heroFacts, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection } from './selection.js';
@@ -123,7 +124,7 @@ const heroAt = (st, slot) => (st.account && typeof st.account.characters === 'fu
 function primary(st, sub, repaint) {
   const { sc } = st;
   if (sub.slot) return true;
-  if ((ITEMS[sub.id] || {}).slot) { putOnHero(st, sub, st.cs, repaint); return true; }
+  if (isWorn(sub.id)) { putOnHero(st, sub, st.cs, repaint); return true; }
   const verb = (primaryOf(st, sub.id) || [])[0], kind = { hearth: 'burn', use: 'outfit' }[verb];
   if (kind) { sc.ask = { kind, key: sub.key, hero: nameOf(st.cs) || '' }; repaint(); return true; }
   return false;

@@ -21,12 +21,15 @@
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { shootsItem } from '../data/hunt-roles.js';
+import { ABILITIES, disciplineAbilities } from '../data/abilities.js';
+import { shootsItem, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
+import { armorSetBonus } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { honeOf } from '../core/ammo.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
-import { reqHave } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf } from '../core/upgrade-pick.js';
+import { ratioAt, ammoStepsOf } from '../core/hunt/amount.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -90,13 +93,15 @@ const resistOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num((ITEMS[i
 export function changesOf(item, hero, slot) {
   const now = hero.eq, then = setAfter(item, hero, slot).eq, own = ROLE_KEYS[hero.role] || [], out = [];
   const add = (key, delta, main) => { const d = round(delta); if (d) out.push({ key, delta: d, main }); };
-  for (const k of STAT_KEYS) add(k, sumOf(then, k) - sumOf(now, k), own.includes(k));
+  /* five pieces of one tier and weight give Critical Chance (core/combat.js armorSetBonus): the piece that breaks a set gives it up (gear check G5) */
+  const setCrit = (eq) => (armorSetBonus(eq, ITEMS) || { critB: 0 }).critB;
+  for (const k of STAT_KEYS) add(k, sumOf(then, k) - sumOf(now, k) + (k === 'critB' ? setCrit(then) - setCrit(now) : 0), own.includes(k));
   const w0 = armourWeights(now, ITEMS), w1 = armourWeights(then, ITEMS);
   add('hp', maxHpFor(hero.level, w1.heavy) - maxHpFor(hero.level, w0.heavy), own.includes('hp'));
   add('mana', maxManaFor(hero.level, w1.light) - maxManaFor(hero.level, w0.light), own.includes('mana'));
   for (const k of HERO_RESIST_KEYS) add('resistPm.' + k, resistOf(then, k) - resistOf(now, k), true);
   const b0 = baneIndex(now, ITEMS), b1 = baneIndex(then, ITEMS);
-  for (const c of BANE_CLASSES) add('bane.' + c, baneMultFor(c, b1) - baneMultFor(c, b0), hero.role !== 'healer');
+  for (const c of BANE_CLASSES) add('bane.' + c, (banePctOf(baneMultFor(c, b1)) - banePctOf(baneMultFor(c, b0))) / 100, hero.role !== 'healer');
   const at = (r) => (own.includes(r.key) ? own.indexOf(r.key) : own.length);
   return out.sort((a, b) => Number(b.main) - Number(a.main) || at(a) - at(b));
 }
@@ -110,9 +115,21 @@ function helps(tr, hero, others) {
   return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' : r !== 'healer';
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
-/* a Signature's rule as a Trait row; one that turns on a move of its own seat helps that seat alone */
+/* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a
+   hatchet hero with no Flame Strike)? Its moves and rune spells must be ones the weapon's discipline holds; a rule that names none helps everyone. */
+function plays(s, eq) {
+  if (!s) return false;
+  const has = disciplineAbilities(disciplineOf(wornRoleKey(eq, ITEMS))).map((id) => ABILITIES[id]);
+  const move = (id) => !id || has.some((a) => a.id === id);
+  const rune = (family, of) => !family || has.some((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
+  const aims = s.reacts.filter((r) => r.move), saves = s.saves || {}, raise = s.raise || {};
+  return move(s.move) && s.reacts.every((r) => move(r.of) && rune(r.family, r.on)) && (!aims.length || aims.some((r) => move(r.move)))
+    && rune(s.family, s.reacts.some((r) => r.on === 'heal') ? 'heal' : raise.of) && move(saves.of) && (!saves.ammo || has.some((a) => a.disciplines.includes('ranged') && !a.universal))
+    && (!s.costs || s.costs.of !== 'spell' || has.some((a) => a.rune));
+}
+/* a Signature's rule as a Trait row */
 const traitsOf = (it) => (it ? it.traits.map((tr) => ({ id: tr.id, rank: tr.rank })).concat(it.signature ? [{ id: null, rank: 1, signature: it.signature }] : []) : []);
-const used = (tr, hero, others) => (tr.signature ? !(SIGNATURES[tr.signature] || {}).move || seatOf(tr) === hero.role : helps(tr, hero, others));
+const used = (tr, hero, others, eq) => (tr.signature ? plays(SIGNATURES[tr.signature], eq) : helps(tr, hero, others));
 const beats = (tr, list) => !list.some((o) => (tr.signature ? o.signature === tr.signature : o.id === tr.id && o.rank >= tr.rank));
 
 /** The requirement this hero does not meet, { req, level, have }, or null (an unknown number is never claimed). */
@@ -123,6 +140,10 @@ export function unmetOf(id, hero) {
   return have !== null && have < it.reqLv ? { req: it.reqSkill, level: it.reqLv, have } : null;
 }
 
+/** What the ammo `id` adds to its hero's damage, 0.043 for +4.3%: the steps the fight reads (data/amount.js ammoSteps), never the catalogue's Strength, which no
+    ground's fight reads any more (gear check 2026-12-23: Iron Arrows over Mithril read as an Upgrade and hit 2.8% softer). None loaded, or the free rung: 0. */
+export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0);
+
 export function verdictFor(item, hero) {
   const slot = slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
   const row = { hero, slot, worn, off: null, changes: [], gain: [], lost: [], score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
@@ -132,8 +153,9 @@ export function verdictFor(item, hero) {
   if (slot === 'ammo') {
     const it = ITEMS[item.id], fits = (hero.role && shootsItem(hero.role, it)) || (honeOf({ ammo: item.id }, ITEMS) === item.id && (hero.role === 'tank' || hero.role === 'melee_dps'));
     row.ammo = !fits;
-    if (fits) row.verdict = hero.eq.ammo === item.id ? 'worn' : 'upgrade';
-    return row;
+    if (!fits || hero.eq.ammo === item.id) { if (fits) row.verdict = 'worn'; return row; }
+    row.changes = [{ key: 'damage', delta: round(ammoDamage(item.id) - ammoDamage(hero.eq.ammo)), main: true }].filter((c) => c.delta);
+    return judge(row);
   }
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
@@ -141,13 +163,19 @@ export function verdictFor(item, hero) {
   row.changes = changesOf(item, hero, slot);
   const stays = Object.keys(after.eq).filter((k) => k !== slot).flatMap((k) => traitsOf(wornIn(hero, k)));
   const mine = traitsOf(item), theirs = traitsOf(worn).concat(traitsOf(row.off));
-  const mark = (tr) => Object.assign({ used: used(tr, hero, stays) }, tr);
-  row.gain = mine.filter((tr) => beats(tr, theirs)).map(mark);
-  row.lost = theirs.filter((tr) => beats(tr, mine)).map(mark);
+  /* what is gained is read in the set it comes to, what is lost in the set it leaves */
+  const mark = (eq) => (tr) => Object.assign({ used: used(tr, hero, stays, eq) }, tr);
+  row.gain = mine.filter((tr) => beats(tr, theirs)).map(mark(after.eq));
+  row.lost = theirs.filter((tr) => beats(tr, mine)).map(mark(hero.eq));
   if (role !== hero.role) { row.verdict = 'build'; row.role = role; return row; }
+  return judge(row);
+}
+
+/* `row` with its verdict and score, from the role's own numbers and the Traits the hero can use */
+function judge(row) {
   const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.lost.some((tr) => tr.used);
   row.score = main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
-    + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
+    + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
   row.verdict = up && down ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;
 }

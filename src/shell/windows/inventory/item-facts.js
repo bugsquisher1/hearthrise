@@ -14,6 +14,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
+import { isRune } from '../../../data/runes.js';
 import { imbueBandOf } from '../../../data/imbue-rules.js';
 import { dec } from '../../../data/lang.js';
 import { whole, shortTime } from '../../../render/format.js';
@@ -119,6 +120,9 @@ export function effectsOf(id, level) {
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);
 }
+
+/** Is it put on a hero? Ammo is; a rune never is, a spell on the Action Bar spends it, so it has no comparison and no Equip (gear check 2026-12-23). */
+export const isWorn = (id) => !!(ITEMS[id] || {}).slot && !isRune(ITEMS[id]);
 
 /* ── the heroes ── */
 export function heroRows(st, sub) {

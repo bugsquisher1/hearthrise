@@ -7334,8 +7334,8 @@ const MUTANTS = [
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] a read with no box is on (the deploy-order fuse)', file: 'src/core/hunt-spawn.js',
     from: '    leaveTogether: o.leaveTogether === true,', to: '    leaveTogether: o.leaveTogether !== false,' },
   { arm: 'PARTY-LEAVE-DEATH', name: '[leave together] a death sends home an unticked survivor (one death ends everyone again)', file: 'src/core/combat-sim.js',
-    from: "        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);\n",
-    to: "        for (const other of members) if (other !== m && !other.left && !other.hs.died) other.hs.partyEnd = 'died';\n" },
+    from: "        if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);",
+    to: "        for (const other of members) if (other !== m && !other.left && !other.hs.died) other.hs.partyEnd = 'died';" },
   { arm: 'PARTY-LEAVE', name: '[leave together] the settle never reads the box', file: join(FN, 'hunt-settle.js'),
     from: '    _leaveTogether: m.leave_together === true,', to: '    _leaveTogether: false,' },
   /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23); a ticked hero arriving with the end goes home (the walk-in gap). */

@@ -20,13 +20,10 @@
 // A hero killed in a swing DIES (Tyler 2026-10-19): its death is priced at once
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
-// falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (out of
-// stamina or supplies ...; never a Leave, LEAVES_ALONE, nor a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
-// hero.leaveTogether, the server's one value a party: its leader's line; hero.fallTogether for a death or a full bag), every
-// other member standing in the world ends at its own next boundary,
-// `party_member_died` or `party_member_left`, paid for every swing up to it and
-// nothing for the end; under The rest hunt on they hunt on.
+// falls, no resume. THE PARTY'S ONE RULE (1093-party-rule.sql): when a member's hunt ends for its OWN reason (never a Leave, LEAVES_ALONE) and
+// the party says Everyone Returns for it (one value a party, its leader's: hero.leaveTogether for stamina, supplies ...; hero.fallTogether for a
+// death or a full bag, ENDS_ALONE), every other member standing in the world ends at its own next boundary, `party_member_died` or
+// `party_member_left`, paid for every swing up to it and nothing for the end; under Keep Hunting they hunt on.
 // Then ONE world swing (src/core/hunt/world-step.js stepSwing) moves every unit
 // of every member, and src/core/hunt-rewards.js pays what it did, member by
 // member, through each member's own `fx` sink. A member still walking in (its

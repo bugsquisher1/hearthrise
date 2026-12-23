@@ -31,10 +31,12 @@
 //   IT-18 in a hunt at 1366 with Chat open a notice lies on nothing: not on the medallion, the hero's name, Chat, the Analyzer or the Party (H142)
 //   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
 //   IT-20 a tip that needs the loot list's room, a tall Party and Chat open settle at once at 1366, the list whole on the screen (H148)
-//   IT-21 Party Settings open over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once they shut; at 1366 solid on the Analyzer's foot (H153)
+//   IT-21 a tall Party over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once it is short; at 1366 solid on the Analyzer's foot (H153)
 //   IT-25 in a hunt the Party's cards open with DPS, HPS and Stamina (owner 2026-12-23), four of them, a friend's too, whole over the action bar with a tip under them and the loot list full; on a page
-//         under 800 px high they are the short ones, which leave the tips and Chat their room; a pick of either holds; Remove and the party's own controls stand behind Party Settings, scrolled to when pressed
+//         under 800 px high they are the short ones, which leave the tips and Chat their room; a pick of either holds; Remove stands behind Party Settings
 //   IT-22 a party on a laptop page 641 px high is drawn one step out, + and − step from there at once, 768 px keeps x2, and a tip that waits unseen moves no World (H169)
+//   IT-26 Party Settings in the head of the cards, whole and short alike, in a hunt: its panel stands beside the cards, clear of the hunt's plate and on the screen, the choices
+//         first, Leave Party and Disband Party under a line of their own; Escape, a press outside and the press itself shut it (owner 2026-12-23)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
@@ -73,8 +75,8 @@ const boxes = (page, map) => page.evaluate((m) => Object.fromEntries(Object.entr
   const e = document.querySelector(s), r = e && e.getBoundingClientRect();
   return [k, r && r.width && r.height ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } : null];
 })), map);
-/* the Party's cards and its settings, both open or both shut */
-const PARTY_OPEN = (v) => { for (const act of ['expand', 'manage']) { const b = document.querySelector('[data-hs-widget="party"] [data-hs-act="' + act + '"]'); if (b && (b.getAttribute('aria-pressed') === 'true') !== v) b.click(); } };
+/* the Party as tall as it gets: its cards open, and the room a slain hero's card with its Rejoin Party takes under them; or its short cards */
+const PARTY_OPEN = (v) => { const el = document.querySelector('[data-hs-widget="party"]'), b = el.querySelector('[data-hs-act="expand"]'); if ((b.getAttribute('aria-pressed') === 'true') !== v) b.click(); el.querySelector('.hp-members').style.paddingBottom = v ? '130px' : ''; };
 const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
 
@@ -210,9 +212,11 @@ async function huntRule({ fails, open, shot, runs }) {
     const row = await o.page.$eval('.hi-feed-ground', (e) => { const [label, press] = e.children; press.textContent = 'Valuables'; const r = label.getBoundingClientRect(), q = press.getBoundingClientRect(), f = e.closest('.hi-feed').getBoundingClientRect(); return { lines: Math.round(r.height / parseFloat(getComputedStyle(label).fontSize)), out: Math.round(q.right - f.right), shut: press.scrollWidth - press.clientWidth }; });
     if (row.lines !== 1 || row.out > 0 || row.shut > 0) fails.push('IT-11 Show Loot, Valuables at 1366: ' + JSON.stringify(row));
     /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
-    const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-acts');
+    await o.page.click('.hp-set-go');
+    const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-manage > .hp-foot');
       return { says: [label, ...e.querySelectorAll('.hp-rule-by, .hh-seg')].filter((x) => x.offsetWidth).map((x) => x.textContent), lines: Math.round(r(label).height / parseFloat(getComputedStyle(label).lineHeight)), gap: Math.round(r(leave).top - r(e).bottom) }; });
     if (rule.says.length !== 3 || !/^Set by /.test(rule.says[1]) || rule.says[2] !== 'Everyone Returns' || rule.lines !== 1 || rule.gap > 16) fails.push('IT-3 the leader\'s rule reads ' + JSON.stringify(rule));
+    await o.page.click('.hp-set-go');
     /* a window over the feed's corner (narrow, so there is room between it and the bar): the feed waits, it never prints beside it */
     await o.page.setViewportSize({ width: 2300, height: 1000 });
     await o.page.keyboard.press('b');
@@ -344,7 +348,7 @@ async function settleRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
-/* Party Details take Chat's place at the left (the owner's own 1911x936): Chat goes to the right, over the dock's icons and the World's zoom and under the Analyzer, and
+/* A tall Party takes Chat's place at the left (the owner's own 1911x936): Chat goes to the right, over the dock's icons and the World's zoom and under the Analyzer, and
    back home once they shut (hunting review 2026-12-23 H153: it lay over the dock, half its lines and the zoom behind it). At 1366 the right has no room under the Analyzer:
    it stands on its foot, solid. */
 async function chatRightRule({ fails, open, shot }) {
@@ -362,7 +366,7 @@ async function chatRightRule({ fails, open, shot }) {
       const solid = on.length && !/rgba|\/ 0/.test(await p.$eval('[data-hs-win="chat"]', (e) => getComputedStyle(e).backgroundColor).catch(() => 'rgba'));
       said.push(!b.chat ? 'gone' : (b.chat.l > w / 2 ? 'right' : 'left') + (on.length ? ' on ' + on.join(', ') : '') + (solid ? ', solid' : ''));
     }
-    if (said.join('; ') !== want) fails.push('IT-21 Chat as Party Settings open and shut at ' + w + ': ' + said.join('; '));
+    if (said.join('; ') !== want) fails.push('IT-21 Chat as the Party grows and shrinks at ' + w + ': ' + said.join('; '));
     if (o.errors.length) fails.push('IT-21 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
   }
@@ -372,8 +376,8 @@ async function chatRightRule({ fails, open, shot }) {
 const WITH_FRIENDS = (e) => { FOUR(e); e.party.leader_seat = 0; e.party_people = e.party.members.map((m, i) => ({ seat: m.seat, user: '11111111-0000-4000-8000-0000000000d' + i, slot: 0, name: m.name })); };
 async function cardsRule({ fails, open, shot }) {
   const read = (p) => p.evaluate(() => { const seen = (q) => [...document.querySelectorAll('.hp-party ' + q)].filter((e) => e.offsetWidth), at = (e) => e && e.getBoundingClientRect(), all = seen('.hp-m'), view = at(document.querySelector('.hp-party')), last = at(all[all.length - 1]);
-    const bar = at(document.querySelector('.hi-bar')), tip = at(document.querySelector('.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer')), end = at(seen('.hp-manage')[0]);
-    return [all.length + ' cards', seen('.hp-stats').length + ' open', seen('.hp-kick:not([hidden])').length + ' Remove', last.bottom <= view.bottom + 1 && last.bottom <= bar.top && !!tip && last.bottom <= tip.top ? 'whole' : 'cut or no tip', end ? (end.top < view.bottom - 40 ? 'settings' : 'settings under the foot') : ''].join(', '); });
+    const bar = at(document.querySelector('.hi-bar')), tip = at(document.querySelector('.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer'));
+    return [all.length + ' cards', seen('.hp-stats').length + ' open', seen('.hp-kick:not([hidden])').length + ' Remove', last.bottom <= view.bottom + 1 && last.bottom <= bar.top && !!tip && last.bottom <= tip.top ? 'whole' : 'cut or no tip', seen('.hp-manage').length ? 'settings' : ''].join(', '); });
   const said = [];
   for (const [w, h, fold] of [[1440, 800], [1911, 936], [1366, 768], [1911, 936, false], [1366, 641, true]]) {
     const o = await open({ viewport: { width: w, height: h }, before: iron, shippedFonts: true, mutateEnv: WITH_FRIENDS, residue: fold === undefined ? {} : { hudFolds: { 'pp.stats': fold } } }), p = o.page;
@@ -392,6 +396,43 @@ async function cardsRule({ fails, open, shot }) {
   const want = [card('1440x800', 4), card('1911x936', 4), card('1366x768', 0), card('1911x936 picked short', 0), said[4]];
   if (said.join(' | ') !== want.join(' | ')) fails.push('IT-25 the Party reads ' + said.join(' | '));
   if (!/^1366x641 picked open: 4 cards, 4 open/.test(said[4] || '')) fails.push('IT-25 a pick of the open cards is dropped on a short page: ' + said[4]);
+}
+
+/* PARTY SETTINGS (owner 2026-12-23: "lets move this to it's own control somewhere not tied to the Party expanded version"): one press, there with the cards whole and short */
+const LEADS = (e) => { FOUR(e); e.party.leader_seat = e.party.self_seat; };
+async function partySettingsRule({ fails, open, shot }) {
+  for (const [w, h] of [[1366, 768], [1366, 641], [1911, 936]]) {
+    const at = ' at ' + w + 'x' + h, o = await open({ viewport: { width: w, height: h }, before: iron, shippedFonts: true, mutateEnv: LEADS }), p = o.page;
+    if (!o.up || !(await wait(p, () => !!document.querySelector('.hp-set-go:not([hidden])') && !!document.querySelector('.hi-bar'), null, 8000))) { fails.push('IT-26 no Party Settings in the head of the cards' + at); await o.ctx.close(); continue; }
+    const shown = () => p.$eval('.hp-manage', (e) => !!e.offsetWidth);
+    for (const whole of [false, true]) {
+      const as = (whole ? ', the cards whole' : ', the cards short') + at;
+      await p.evaluate((v) => { const b = document.querySelector('.hp-party [data-hs-act="expand"]'); if ((b.getAttribute('aria-pressed') === 'true') !== v) b.click(); }, whole);
+      await p.waitForTimeout(200);
+      if (await shown()) fails.push('IT-26 the party\'s controls stand with nobody asking' + as);
+      const cut = await p.$eval('.hp-party > .hh-panel-head', (e) => [...e.children].filter((x) => x.offsetWidth).some((x, i, l) => i && x.getBoundingClientRect().left < l[i - 1].getBoundingClientRect().right - 1) || e.scrollWidth > e.clientWidth);
+      if (cut) fails.push('IT-26 the head of the cards does not hold its presses' + as);
+      await p.click('.hp-set-go');
+      const b = await boxes(p, { panel: '.hp-manage', cards: '.hp-members', rule: '.hp-manage .hp-rule', out: '.hp-out', leave: '.hp-out [data-hs-act="leave"]', disband: '.hp-out [data-hs-act="disband"]', supplies: '.hp-manage > .hp-foot', plate: '.ht-bar' });
+      if (!b.panel || !b.rule || !b.leave || !b.disband || !b.supplies) fails.push('IT-26 the panel lacks a part' + as + ': ' + JSON.stringify(b));
+      else {
+        if (over(b.panel, b.cards) || over(b.panel, b.plate) || b.panel.l < 0 || b.panel.t < 0 || b.panel.r > w || b.panel.b > h) fails.push('IT-26 the panel is not beside the cards, clear of the plate and on the screen' + as + ': ' + JSON.stringify(b));
+        if (!(b.rule.b <= b.supplies.t && b.supplies.b < b.out.t && b.leave.t - b.supplies.b >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
+        const top = await p.evaluate((q) => { const e = document.elementFromPoint((q.l + q.r) / 2, (q.t + q.b) / 2); return !!e && !!e.closest('.hp-manage'); }, b.leave);
+        if (!top) fails.push('IT-26 something lies on Leave Party' + as);
+      }
+      await shot(p, 'party-settings-' + w + 'x' + h + (whole ? '-whole' : '-short'));
+      await p.keyboard.press('Escape');
+      if (await shown()) fails.push('IT-26 Escape leaves the panel open' + as);
+      await p.click('.hp-set-go'); await p.click('.hp-set-go');
+      if (await shown()) fails.push('IT-26 the press does not shut its panel' + as);
+    }
+    await p.click('.hp-set-go');
+    await p.mouse.click(w / 2, h / 2);
+    if (await shown()) fails.push('IT-26 a press outside leaves the panel open' + at);
+    if (o.errors.length) fails.push('IT-26 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
 }
 
 /* THE FIGHT IN VIEW ON A SHORT PAGE (hunting review 2026-12-23 H169: at 1366x641, a 1366x768 laptop with its browser's bars, most of a party's fight stood behind the
@@ -776,6 +817,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-20')) await settleRule(k);
     if (k.runs('IT-21')) await chatRightRule(k);
     if (k.runs('IT-25')) await cardsRule(k);
+    if (k.runs('IT-26')) await partySettingsRule(k);
     if (k.runs('IT-22')) await shortWorldRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
@@ -834,8 +876,10 @@ async function narrowRule({ fails, open, shot }) {
 const MUTANTS = [
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
   ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', '>= CARDS_ROOM', '>= 0'],
-  ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(.is-managed) .hp-kick { display: none; }', '.hp-party:not(.is-managed) .hp-kick { opacity: 1; }'],
-  ['IT-25 Party Settings opens under the panel\'s foot', 'src/shell/widgets/party-panel.js', "el.querySelector('.hp-manage').scrollIntoView({ block: 'nearest' })", '{}'],
+  ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],
+  ['IT-26 the controls stand with nobody asking', 'src/styles/iron-hud.css', '.hp-manage:not(.is-open) > :not(.hp-msg) { display: none; }', '.hp-manage { display: block; }'],
+  ['IT-26 the panel lies on the hunt\'s plate', 'src/shell/widgets/iron-party.js', '? p.bottom + EDGE - at.top : 0;', '? 0 : 0;'],
+  ['IT-26 the ways out stand with the choices', 'src/styles/iron-hud.css', '.hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px;', '.hp-manage > .hp-out { order: 0; margin-top: 0; padding-top: 0;'],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],

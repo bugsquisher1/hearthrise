@@ -291,7 +291,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* An upgrade put on in a hunt (1175-hunt-equip.sql): its own lines where they read better; the rules' are shared (below) */
   hunt_equip: Object.freeze({
     no_hunt: 'Not hunting',
-    no_change: 'Already wearing that',
+    no_change: 'Already equipped',
   }),
   /* Carrying supplies into a running hunt (2027-02-21-hunt-carry-in.sql hr_hunt_restock). */
   hunt_restock: Object.freeze({

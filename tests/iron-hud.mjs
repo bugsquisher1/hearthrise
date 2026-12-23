@@ -82,7 +82,7 @@ import { keepsRow } from '../src/shell/widgets/party-leave.js';
 import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
 import { tipTop } from '../src/shell/iron-tip.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
-import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
+import { rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
 import { supplyPlan, offersOf, splitOf } from '../src/shell/widgets/iron-supplies.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
@@ -147,7 +147,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -276,6 +276,8 @@ export function check(M) {
   ok('IH-15', food(0, stop).next === null, 'with nothing left and no shop the food is still ' + JSON.stringify(food(0, stop).next));
   const offSet = { ...SET, slots: BAR.map((x, i) => (i === 1 ? { ...x, enabled: false } : x)) };
   ok('IH-15', (food(40, offSet).next || {}).id === 'salted_shrimp', 'a rule switched off is still the one in use');
+  /* the server's name for a loadout nobody has named is the window's word, a player's own name stands */
+  ok('IH-15', M.loadoutName('Preset 2') === 'Loadout 2' && M.loadoutName('Preset for bosses') === 'Preset for bosses', 'an unnamed loadout reads ' + JSON.stringify(M.loadoutName('Preset 2')));
   /* IH-16 */
   const sup = (set, n) => ({ food: M.supplyPlan('food', [1, 3], set, { count: () => n }), drink: M.supplyPlan('drink', [4], set, { count: () => n }) });
   const steady = M.useLines(sup(SET, 40), 'steady', 'melee');

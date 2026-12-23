@@ -162,7 +162,7 @@ export const BAR = {
   pick_food: 'Wybierz jedzenie lub napój, aby zobaczyć szczegóły',
   pick_ammo: 'Wybierz amunicję, aby zobaczyć szczegóły',
   run_food: 'Jedzenie',
-  run_drink: 'Wypij',
+  run_drink: 'Napoje',
   verb_drink: 'Wypij',
   run_ammo: 'Strzały i bełty',
   secs: '{secs} s',

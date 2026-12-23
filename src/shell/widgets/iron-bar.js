@@ -47,7 +47,7 @@ import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, ef
 import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
-import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml } from './iron-slots.js';
+import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
@@ -113,7 +113,7 @@ function patchControlsRail(el, cs, s) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   word('target', !s ? '–' : mode === 'follow' ? follow.words : (TARGET_MODES[mode] || { label: '–' }).label);
   word('stance', s && HUNT_STANCES[s.stance] ? HUNT_STANCES[s.stance].label : '–');
-  word('preset', set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
+  word('preset', set ? loadoutName(set.name) : s ? t('ironhud.loadout_n', { n: s.preset + 1 }) : '–');
   word('move', !s ? '–' : s.chase ? t('widgets.chase') : t('hud.keep_distance', { n: s.distance }));
   word('more', t('hud.more'));
 }

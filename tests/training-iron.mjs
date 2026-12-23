@@ -281,7 +281,7 @@ async function checks(overrides, shots, opts) {
         await act(busy.page, 'where', '[data-where="house"]');
         await busy.page.waitForTimeout(200);
         const why = await said(busy.page, '.tr-why');
-        if (why !== 'Brannoc is using the Home Dummy.') fails.push('TI-6 with the dummy in use it says ' + JSON.stringify(why));
+        if (why !== 'Brannoc is using the House Dummy.') fails.push('TI-6 with the dummy in use it says ' + JSON.stringify(why));
       } else fails.push('TI-6 CONTROL: the window did not open');
       /* a session its limit ended is named as that */
       busy.s.env.training = section({ limits: true, max: null, last: { reason: 'target_level', skill: 'melee', at: iso(Date.now() - H), session: 'x', xp: 5, paid: 5, level: 24, from: 23 } });

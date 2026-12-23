@@ -68,7 +68,7 @@ export function tipHtml(id, o) {
      time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
      Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
   const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
-  const il = (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : !gear ? 0 : iron ? shownLevel(itemLevelOf(it)) : itemLevelOf(it)) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, il = (gear && iron ? shownLevel(own) : own) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   /* a short fact is a label and value row (`is-row`: the new interface, ?ui=iron, lays it label left, value right; CLAUDE.md §11) */
   const tl = (k, v) => '<p class="hw-tip-line is-row"><small>' + esc(t(k)) + '</small>' + esc(v) + '</p>';
   if (gear && il && (tp || !opt.piece)) h += tl('item.item_level', whole(il));

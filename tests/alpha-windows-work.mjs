@@ -288,10 +288,14 @@ async function jobWordRules(base) {
   /* THE PRESSES IT STOPS, before they are made: its own, and a party's by the own hero's name */
   want('a hunt and training for a hero at a job', JW.jobBlock(busy), 'Your job (Catch Shrimp) is still running. Stop the job first.');
   want('a free hero', JW.jobBlock(at(null)), '');
+  /* a finished job is collected, never "stopped" (town review: Hunts said "Stop the job first" over a job already done) */
+  want('a hunt for a hero whose job is done', JW.jobBlock(at(job({ due: true }))), 'Catch Shrimp is finished. Collect the goods before starting a hunt.');
   const party = (id) => ({ id, max: 4, open: false, leader_seat: 0, self_seat: 0, members: [{ seat: 0, name: 'Marlow' }, { seat: 1, name: 'Wren' }] });
   const lead = at(null, { party: party('22222222-2222-4222-8222-222222222222') });
   const mate = at(job(), { name: 'Wren', party: party('22222222-2222-4222-8222-222222222222') }), other = at(job(), { name: 'Oren', party: party('33333333-3333-4333-8333-333333333333') });
   want('a party start with an own hero at work', JW.partyJobBlock(lead, [lead, other, mate]), 'Wren is at a job (Catch Shrimp). Stop the job first.');
+  const mateDone = at(job({ due: true }), { name: 'Wren', party: party('22222222-2222-4222-8222-222222222222') });
+  want('a party start with an own hero\'s job done', JW.partyJobBlock(lead, [lead, mateDone]), 'Wren finished Catch Shrimp. Collect the goods before starting a hunt.');
   /* beta audit 2026-12-18: every worker is named, and one press stops each job with its own Stop */
   const third = at(job(), { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222') });
   want('a party start with two own heroes at work', JW.partyJobBlock(lead, [lead, mate, other, third]), 'Wren and Tibb are at jobs. Stop their jobs first.');
@@ -302,6 +306,9 @@ async function jobWordRules(base) {
   const acct = { server: { rpc: async (name, a) => { ends.push(name + ':' + a.p_slot + ':' + a.p_early); return { ok: true, body: refuse[a.p_slot] ? { ok: false, error: refuse[a.p_slot] } : { ok: true } }; } } };
   const three = [1, 2, 3].map((slot) => ({ slot, status: 'open', load: async () => ({ ok: true }) }));
   want('the press over three jobs', JSON.stringify([await TI.stopTradeJobs(acct, three), ends.splice(0)]), JSON.stringify([{ ok: true }, [1, 2, 3].map((s) => 'hr_trade_job_end:' + s + ':true')]));
+  /* the press over a finished job collects it (p_early false): its goods land whole */
+  const doneHero = Object.assign(at(job({ due: true })), { slot: 4, status: 'open', load: async () => ({ ok: true }) });
+  want('the press over a finished job', JSON.stringify([await TI.stopTradeJobs(acct, [doneHero]), ends.splice(0)]), JSON.stringify([{ ok: true }, ['hr_trade_job_end:4:false']]));
   refuse[1] = 'no_job'; refuse[2] = 'rate_limited';
   want('the press with one job settled and one refused', JSON.stringify([(await TI.stopTradeJobs(acct, three)).error, ends.length]), JSON.stringify(['rate_limited', 2]));
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
@@ -923,12 +930,17 @@ async function checks(overrides, shots, opts) {
           const win = document.querySelector(w), board = win && win.querySelector('.wk-board'), go = board && board.querySelector('.wk-start');
           if (document.documentElement.getAttribute('data-ui') !== 'iron' || !go || !go.getClientRects().length) return null;
           const g = go.getBoundingClientRect(), top = document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2);
-          return { off: go.disabled, why: go.getAttribute('data-off-why') || '', seen: !!top && go.contains(top), foot: Math.round(g.bottom), winFoot: Math.round(win.getBoundingClientRect().bottom) };
+          /* the reason in view beside Start, and the Amount row inside the board's view, not under its fold (town review T88) */
+          const said = board.querySelector('.wk-why'), num = board.querySelector('.wk-num'), bv = board.getBoundingClientRect(), nb = num ? num.getBoundingClientRect() : null;
+          return { off: go.disabled, why: go.getAttribute('data-off-why') || '', seen: !!top && go.contains(top), foot: Math.round(g.bottom), winFoot: Math.round(win.getBoundingClientRect().bottom),
+            said: said && !said.hidden && said.getClientRects().length ? said.textContent : '', amount: !!nb && nb.height > 0 && nb.top >= bv.top - 1 && nb.bottom <= g.top + 1 };
         }, W);
         if (process.env.AWJ9_SAY) console.log('AW-J9', JSON.stringify(r));
         if (!r) fails.push('AW-J9 the Work board drew no Start under the switch');
         else {
           if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify(r));
+          if (r.why && r.said !== r.why) fails.push('AW-J9 the reason Start is off is not in view beside it: ' + JSON.stringify(r));
+          if (!r.amount) fails.push('AW-J9 the squeezed board hides the Amount row under its fold: ' + JSON.stringify(r));
           if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify(r));
         }
         await shot(page, 'work-iron-1366-hunt');
@@ -1156,6 +1168,8 @@ const MUTANTS = [
   ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
+  ['AW-J9 the reason Start is off stays on a press only', 'src/shell/windows/work-iron/order.js', "const said = !!why && !sc.pending && !f.asking;", "const said = false;"],
+  ['AW-J9 a squeezed board keeps the whole work surface', 'src/styles/iron-work.css', "@container wk-board (max-height: 340px) {", "@container wk-board (max-height: 1px) {"],
   ['AW-J9 Start lies under the board\'s fold', 'src/styles/iron-work.css', '.wk-do { position: sticky; bottom: 0;', '.wk-do {'],
   ['AW-J9 in a hunt the off Start says nothing', 'src/shell/windows/work-iron/order.js', "attr(start, 'data-off-why', why || null);", "attr(start, 'data-off-why', null);"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],
@@ -1191,7 +1205,9 @@ const MUTANTS = [
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
-  ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && partyMembershipOf(held[0]).isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
+  ['jobs: a finished job is told to stop', 'src/shell/job-words.js', "t(job.due ? 'work.block_job_done' : 'work.block_job',", "t('work.block_job',"],
+  ['jobs: the press stops a finished job early', 'src/session/trade-intents.js', "endTradeJob(account, h, !(job && job.due))", "endTradeJob(account, h, true)"],
+  ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "const leads = !mine.isLeader && partyMembershipOf(held[0]).isLeader,", "const leads = false,"],
   /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
   ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
   ['jobs: the press that frees a party stops only the first job', 'src/session/trade-intents.js', "    if (!r.ok && r.error !== 'no_job') return r;", '    return r;'],

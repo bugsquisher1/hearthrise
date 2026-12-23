@@ -174,6 +174,10 @@ export const WORK_TEXT = Object.freeze({
      the rest comes back with its fee (1073 hr_trade_job_close) */
   block_members: '{list} are at jobs. Stop their jobs first.',
   block_stop: { one: 'Stop job', other: 'Stop {count} jobs' },
+  /* the same job once it is finished: nothing is lost, the press puts its goods in Storage (town review: "Stop the job first" on a finished job) */
+  block_job_done: '{name} is finished. Collect the goods before starting a hunt.',
+  block_member_done: '{who} finished {name}. Collect the goods before starting a hunt.',
+  block_collect: { one: 'Collect Goods', other: 'Collect Goods ({count})' },
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
   block_leader: 'Your party leader {who} is at a job ({name}). Leave the party to go alone.',
   block_hunt: 'Leave the hunt first',
@@ -203,6 +207,7 @@ export const WORK_TEXT = Object.freeze({
   bench_ask: 'Buy the {name} for {gold}?',
   /* the materials stand in the table above it */
   bench_ask_goods: 'Buy the {name} for {gold} and these materials?',
+  bench_gold: 'Gold',
   bench_goods: 'Materials',
   bench_required: 'Required',
   bench_owned: 'Owned',

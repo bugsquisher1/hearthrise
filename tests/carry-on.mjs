@@ -725,15 +725,15 @@ async function wordsArm() {
     try {
       globalThis.document = { documentElement: { getAttribute: () => 'iron', dataset: { ui: 'iron' } } };
       const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
-      if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
-      if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
+      if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .*\.$/.test(dry[0]) || /Press again/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+      if (/Gold Reserve/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
       /* ...a hero whose Stamina reads 0m is said first too, before its food (review 2026-12-23: the party was home 10 s later); one minute is enough to go */
       const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
-      if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
-      if (!/ ran out of stamina\. No supplies can be bought below /.test(both[0]) || /Press again/.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
+      if (!/^\S.* ran out of stamina\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+      if (!/ ran out of stamina\. No supplies can be bought below /.test(both[0]) || /stamina/i.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
       /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
       const yard = await ask(hero(301, 300, 'salted_shrimp'), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
-      if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
+      if (yard[0] !== 'Nim is training.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
     } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
   }
   /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so

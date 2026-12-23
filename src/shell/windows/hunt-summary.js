@@ -67,7 +67,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -398,7 +398,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   if (sc.huntNow !== huntNow) { if (!sc.pending) sc.msg = ''; sc.huntNow = huntNow; }
   text(root.querySelector('.hh-intent-msg'), sc.msg || againWhy);
 
-  const past = list.filter((s) => s !== cur);
+  const past = pastOf(ctx, list, cur);
   cls(root.querySelector('.hsum-h-past'), 'is-on', past.length > 0);
   rows(root.querySelector('.hsum-past'), past, {
     key: (s) => s.id,

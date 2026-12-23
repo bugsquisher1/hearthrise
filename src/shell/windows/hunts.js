@@ -369,7 +369,7 @@ function patchPage(det, ctx, sc, v) {
   const carried = now ? huntBagOf(cs) : null;
   text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried && !page ? carriedWords(carried) : '');
   /* GO AS, BEFORE YOU GO, WITH A PARTY: the server's setups, bar, stamina and gold, and this account's open heroes. */
-  const setups = setupsOf(cs);
+  const setups = page ? page.asLoadouts(setupsOf(cs)) : setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
   const going = goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt);

@@ -24,11 +24,11 @@
 //   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
 //   IL-15 at 1366 x 768, in English, Polish and Portuguese: every press whole, four heroes in view beside a piece that trades three numbers and a sword that empties the other hand of a maul, every number whole, the title whole on its plate, the
 //         one lit press with its ember line, the open item and the piece it is compared with ringed, as in the approved prototype
+//   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off; why a piece cannot be given stands once (H174)
 //   IL-16 at 1366 x 641, in the three languages: Equip and Sell stand beside More, which holds every other press; the heroes under the presses are
 //         counted on the line over them and a press on it brings them up; Escape shuts More before the window. At 768 every press is out, with no More
 //   IL-17 a Signature names the ability its rule starts from, plain with it on the action bar, in red without it or with a weapon that has none;
 //         a rule that starts from no ability has no such row
-//   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
@@ -247,6 +247,17 @@ async function checks(overrides, shots, opts) {
         if (/Take gear off/i.test(words) || !/change your role/i.test(words)) fails.push('IL-6 a shield to put on is held off by: ' + words.replace(/\n/g, ' · '));
       }
       await ctx.close();
+      /* a helmet the hero on screen has and the others lack: its foot said "Give to a Hero" and under it "Deposit, Give to a Hero", both Available in Town (H174) */
+      const two = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: bag, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
+      if (!two.up || !(await openBag(two.page))) fails.push('IL-6 CONTROL: the second hunt\'s Inventory did not open');
+      else {
+        await go(two.page, B + '.hw-pocket[data-item="iron_helm"]');
+        await shot(two.page, 'item-hunt-give');
+        const r = await two.page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { first: e.querySelector('.it-first').textContent, why: [...e.querySelectorAll('.it-why .ik-row')].map((x) => x.textContent) }; }, B);
+        if (!r || !/Give to /.test(r.first)) fails.push('IL-6 CONTROL: no hero to give the helmet to: ' + JSON.stringify(r));
+        else if (r.why.filter((x) => /Give to a Hero/.test(x)).length !== 1) fails.push('IL-6 why it cannot be given stands twice: ' + r.why.join(' | '));
+      }
+      await two.ctx.close();
     }
     if (runs('IL-12')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.pieces.pieces[0].base = 'iron_helm'; e.pieces.pieces.push({ ...e.pieces.pieces[0], id: RARE.replaceAll('4', '5'), base: 'shortbow', slot: 'weapon' }); } });
@@ -457,6 +468,7 @@ const MUTANTS = [
   ['IL-17 a Signature names no ability', INV + 'iron-item.js', "+ (need ? IK.row(", "+ (false ? IK.row("],
   ['IL-17 the row is never red', INV + 'iron-item.js', "need.short ? 'loss' : ''", "''"],
   ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(st.cs) }', 'bar: null }'],
+  ['IL-6 a press says twice why it is off (H174)', 'src/shell/windows/inventory/item-presses.js', 'whyRows([...why.values()])', '[...why.values()]'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

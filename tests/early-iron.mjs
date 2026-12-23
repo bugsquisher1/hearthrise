@@ -37,12 +37,14 @@
 //   EI-18 Hunt Again for the player's own four with no food and gold under the Gold Reserve asks first, as Start Hunt does, and the second press goes (H150)
 //   EI-19 a hunt that ended on a full bag: the report's main press is Open Inventory while the bag is full, and only then; every press lies whole in the foot
 //   EI-20 under an open Rare the name of the piece each hero wears stands whole, the verdicts on one line, and the window no taller for it
+//   EI-21 a hero with a bow and no ammunition (review A12): one sentence, and Select Ammo, which shows that hero and opens Configure Action on its ammunition;
+//         the line waits for an answer and goes once the hero can shoot
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -604,6 +606,38 @@ async function wornNameRule({ fails, open, shot }) {
   }
 }
 
+/* EI-21 A HERO THAT CANNOT SHOOT (review 2026-12-23 A12: "Liss: none loaded. Cannot attack. Press an empty bar slot, open the Ammo tab and pick ammo from the
+   store", with See the hunt inside that very hunt): two heroes out, each with a bow and nothing to shoot */
+async function noAmmoRule({ fails, open, shot }) {
+  const env = clone([TWO[0], TWO[0]]), liss = env[1], LINE = '.hw-alert[data-kind="low"]';
+  env[0].name = 'Aldric'; liss.name = 'Liss';
+  for (const e of env) {
+    delete e.party;
+    Object.assign(e, { party_invites: [], equipment: { weapon: 'practice_bow' }, hunt_settings: Object.assign({}, e.hunt_settings, { role: 'ranger', discipline: 'ranged',
+      slots: e.hunt_settings.slots.map((x) => (x && !x.empty && x.action.type === 'attack_with_item' ? { empty: true } : x)) }) });
+  }
+  liss.hunt.session_id = FELL;
+  const o = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(env) }), says = (n) => wait(o.page, ([q, k]) => document.querySelectorAll(q).length === k, [LINE, n], 8000);
+  if (!o.up || !(await says(2))) fails.push('EI-21 nothing says Liss and Aldric cannot attack: ' + (await text(o.page, '.hw-alerts')));
+  else {
+    /* the server says Aldric has arrows: his line goes, hers stands */
+    env[0].equipment = { weapon: 'practice_bow', ammo: 'bronze_arrows' };
+    await o.page.evaluate(([uid, e]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: e.version, env: e }), [UID, Object.assign(withServerLevel(clone(env[0])), { version: 900 })]);
+    if (!(await says(1))) fails.push('EI-21 a hero with arrows is still told: ' + (await text(o.page, '.hw-alerts')));
+    await shot(o.page, 'early-no-ammo');
+    const line = await text(o.page, LINE);
+    if (line !== 'Liss cannot attack without ammunition. Select Ammo') fails.push('EI-21 the line reads ' + JSON.stringify(line));
+    await o.page.click(LINE + ' [data-hs-act="alert-do"]');
+    const CA = '[data-hs-win="configure-action"] ', there = await wait(o.page, (w) => { const l = document.querySelector(w + '[role="tab"][aria-selected="true"]'); return !!l && l.getClientRects().length > 0; }, CA, 8000);
+    await o.page.waitForTimeout(300);
+    await shot(o.page, 'early-select-ammo');
+    const at = await o.page.evaluate((w) => ({ hero: (document.querySelector('.hi-name') || {}).textContent, tab: (document.querySelector(w + '[role="tab"][aria-selected="true"]') || {}).textContent }), CA);
+    if (!there || at.hero !== 'Liss' || !/^Ammo/.test(at.tab || '')) fails.push('EI-21 Select Ammo opens ' + JSON.stringify(at) + ' ' + (await text(o.page, CA)).slice(0, 160));
+  }
+  if (o.errors.length) fails.push('EI-21 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* EI-10 A CACHE FROM THE REPORT, WHOEVER HOLDS IT (review 2026-12-23 H84): four heroes home with one each; the hunt found one of them */
 async function heldRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), W = '[data-hs-win="cache"] ', paid = new Set();
@@ -840,6 +874,8 @@ async function upgradeRule({ fails, open, shot }) {
     await shot(o.page, 'early-tradeoff');
     const side = await row();
     if (!/Trade-off for Tyler: \S/.test(side.words) || side.cut || side.tall !== tail.tall) fails.push('EI-15 a trade-off\'s line reads ' + JSON.stringify(side) + ' beside a rat tail\'s ' + tail.tall + ' px');
+    /* one name for each number: this line said "Heavy Armor" and "Melee Accuracy" where Item Details says Defense and Attack (review 2026-12-23 H173) */
+    if (!/ Defense/.test(side.words) || /(Heavy|Medium|Light) Armor|Accuracy/i.test(side.words)) fails.push('EI-15 a trade-off is said in other words than Item Details\': ' + side.words);
     await o.page.click(at('bronze_helm'));
     await o.page.waitForTimeout(300);
     if (await does('rare-don')) await o.page.click(act + ' [data-hs-act="rare-don"]');
@@ -885,9 +921,13 @@ async function upgradeRule({ fails, open, shot }) {
    ten seconds later, as often as it was pressed, while Start Hunt asked */
 async function dryRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), names = ['Tyler', 'Mira', 'Wren', 'Bram'], cards = base.residue.huntSummaries;
-  cards[0].reason = 'gold_out'; cards[0].floor = 300; cards.push(olderHunt(1, { reason: 'gold_out', floor: 300 }));
+  cards[0].reason = 'gold_out'; cards[0].floor = 300;
+  /* the first half of the newest hunt, a card of its own: the hero fell in it and went back in, and Hunt History listed it beside the hunt it is in (H162) */
+  cards.push(Object.assign({}, cards[0], { id: '77777777-0001-4000-8000-000000000000', ms: cards[0].ms / 2, reason: 'died' }));
+  cards.push(olderHunt(1, { reason: 'gold_out', floor: 300 }));
   const o = await open({ ...base, mutateEnv: (e) => {
     base.mutateEnv(e);
+    cards[1].at = cards[0].at - cards[0].ms / 2 - 60000;
     e.gold = e.state.gold = 3; e.hunt_settings.gold_floor = 300;
     const eats = e.hunt_settings.slots.filter((x) => x && x.action && x.action.type === 'consume');
     ['heal', 'mana'].forEach((kind, i) => { eats[i].action = { type: 'consume', id: e.hunt_settings.store.find((x) => x.kind === kind).id }; delete eats[i].count; });
@@ -898,11 +938,13 @@ async function dryRule({ fails, open, shot }) {
     /* ...and that hunt's end is the setting's name on its card and in Hunt History, never "the 300 gp you wanted to keep" (awkward moments A10) */
     const ends = [await text(o.page, HS + '.hsum-reason'), await text(o.page, HS + '.hsum-past small')];
     if (ends[0] !== 'Gold Reserve reached' || !/\. Gold Reserve reached$/.test(ends[1])) fails.push('EI-18 a hunt that stopped at the Gold Reserve reads ' + JSON.stringify(ends));
+    const past = await o.page.$$eval(HS + '.hsum-past li', (l) => l.map((x) => x.querySelector('small').textContent));
+    if (past.length !== 1) fails.push('EI-18 Hunt History lists one older hunt as ' + JSON.stringify(past));
     await o.page.click(again);
     await wait(o.page, (q) => /Gold Reserve/.test(document.querySelector(q).innerText), HS + '.hsum-foot', 4000);
     await shot(o.page, 'early-again-dry');
     const foot = await text(o.page, HS + '.hsum-foot'), press = await text(o.page, again);
-    if (went() || !/300 gp Gold Reserve\. The hunt ends when supplies run out\. Press again to go/.test(foot) || !/^Enter Anyway$/i.test(press)) fails.push('EI-18 Hunt Again with nothing to eat and no gold ' + JSON.stringify([went(), foot, press]));
+    if (went() || !/300 gp Gold Reserve\. The hunt ends when supplies run out\./.test(foot) || /Press again/.test(foot) || !/^Enter Anyway$/i.test(press)) fails.push('EI-18 Hunt Again with nothing to eat and no gold ' + JSON.stringify([went(), foot, press]));
     await o.page.click(again);
     await until(() => went() > 0);
     if (went() !== 1) fails.push('EI-18 the second press sent ' + went());
@@ -913,11 +955,15 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
+  ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
+  ['EI-21 Select Ammo only shows the hero', 'src/shell/widgets/alerts.js', "if (a.action === 'ammo') {", 'if (false) {'],
+  ['EI-21 Select Ammo opens another tab', 'src/shell/widgets/action-bar.js', "if (i !== null) readySlot(cs, i, 'ammo');", 'if (i !== null) readySlot(cs, i);'],
   ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
   ['EI-17 a second line of a name makes the window taller', 'src/styles/report.css', '.rr-facts { flex: 1 0 auto; }', '.rr-facts { flex: 1 0 auto; min-height: var(--rr-floor); }'],
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
@@ -928,6 +974,8 @@ const MUTANTS = [
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async', 'runIntent(st, repaint, async'],
+  ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
+  ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],
   ['EI-15 a trade-off\'s line is cut off', 'src/styles/report.css', 'display: block; overflow-wrap: anywhere;', 'display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['EI-15 a find whose line takes two moves what stands under it', 'src/styles/report.css', '.rp-loot.is-long > .rp-act {', '.rp-loot.is-none > .rp-act {'],
   ['EI-15 everything found is offered to put on', 'src/shell/windows/report-wear.js', "if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) continue;\n    const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot,", "const eq = equipmentOf(hero) || {}, ops = equipOps((j && j.slot) || 'helmet',"],

@@ -139,10 +139,13 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
    else the cards; the Levels gained are always the cards'. */
 export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
-  const sum = (read) => sumOf(list, read), many = cards.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
+  const sum = (read) => sumOf(list, read), many = cards.length > 1, has = (c) => fin(c.xpH) && c.xpH > 0, rated = list.some(has);
+  /* the hourly figures stand once a hero is rated. One whose own part was too short for a rate (it rejoined just before the end) adds what that part came to, over the hunt's length
+     (review 2026-12-23 H176: 34m and 12,749 XP with no XP/h at all) */
+  const hourly = (h, part) => (rated ? sum((c) => (has(c) ? h(c) : fin(part(c)) ? Math.round(part(c) * 3600000 / ms) : null)) : null);
   const ups = sumOf(cards, (c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
   /* the rate is of the number over it, a death's loss taken off both (review 2026-12-23 H160: "Net XP Gained −730,069" over "406,673 XP/h") */
-  const xp = sum((c) => c.xp), gained = rated ? sum((c) => c.xpH) : null, xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
+  const xp = sum((c) => c.xp), gained = hourly((c) => c.xpH, (c) => c.xp), xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = hourly((c) => c.balanceH, netOf);
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,

@@ -38,6 +38,7 @@
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
+//   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
 //   HU-23 with the world boss here and a ground weekend on: his panel leads the grounds on every tab with its presses and two grounds in view, and
 //         the Loot tab's Rares and Signatures stand a quarter likelier on that ground (played 2026-12-23: he was found on one tab alone, the odds any day's)
@@ -95,6 +96,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   const eats = e.hunt_settings.slots.filter((x) => x && x.action && x.action.type === 'consume');   // its bar's food and drink, bought from the store
   ['heal', 'mana'].forEach((kind, i) => { eats[i].action = { type: 'consume', id: e.hunt_settings.store.find((x) => x.kind === kind).id }; delete eats[i].count; });
   delete e.party.members[3].stamina_ms;
+  e.hunt_settings.presets[0].name = 'Preset 1';   // the server's name for a loadout nobody has named (HU-23)
   e.company = { wear_upgrades: true, if_one_falls: 'all_home', heroes: 1 };   // a Start dresses the party first (HU-22)
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -431,7 +433,7 @@ async function checks(overrides, shots, opts) {
       if (!it.ok) fails.push('HU-17 CONTROL: the window did not open in ' + lang);
       await done('HU-17', it);
     }));
-    if (runs('HU-20', 'HU-21', 'HU-22')) {
+    if (runs('HU-20', 'HU-21', 'HU-22', 'HU-23')) {
       const it = await show(SIZES[0], { dry: true }), { page, s } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-20 CONTROL: the window did not open');
       else {
@@ -441,6 +443,8 @@ async function checks(overrides, shots, opts) {
         await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
         await page.waitForTimeout(300);
         await shot(page, 'hunts-iron-dry');
+        const goes = await page.$$eval(W + '.hw-go-name', (l) => l.map((e) => e.textContent));
+        if (goes[0] !== 'Loadout 1') fails.push('HU-23 Preparation names its loadouts ' + JSON.stringify(goes));
         const from = s.calls.length, was = await read();
         await page.click(W + '.hw-hunt-enter');
         await page.waitForTimeout(500);
@@ -450,7 +454,7 @@ async function checks(overrides, shots, opts) {
         const went = await wait(page, (w) => !document.querySelector(w + '.hw-hunts') || /party|heading|gathering/i.test([...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' ')), W, 6000);
         if (!['Food: None', 'Drink: None'].every((x) => was.needs.includes(x)) || was.needs.filter((x) => /300 gp Gold Reserve\. The hunt ends when supplies run out/.test(x)).length !== 1) fails.push('HU-20 Needs Attention reads ' + JSON.stringify(was.needs));
         if (was.gives.length !== 2 || !was.gives.every((x) => /^\+\d+ [HM]P$/.test(x) && was.store.includes('(' + x + ')'))) fails.push('HU-20 a purchase restores another amount than the hero\'s cell says: ' + JSON.stringify([was.gives, was.store]));
-        if (early.length || !/\S ran out of stamina\. .*300 gp Gold Reserve\. The hunt ends .* Press again to go/.test(asked.said)) fails.push('HU-20 Start Hunt with no Stamina, nothing to eat and no gold ' + JSON.stringify([early, asked.said]));
+        if (early.length || !/\S ran out of stamina\. .*300 gp Gold Reserve\. The hunt ends /.test(asked.said) || /Press again/.test(asked.said)) fails.push('HU-20 Start Hunt with no Stamina, nothing to eat and no gold ' + JSON.stringify([early, asked.said]));
         if (!went) fails.push('HU-20 the second press does not go');
         if (was.stamina.length !== 4 || was.stamina[0] === '-' || was.stamina[3] !== '-') fails.push('HU-21 Stamina under the map reads ' + JSON.stringify(was.stamina));
         await page.keyboard.press('Escape');   // a notice waits under a window as large as Hunts
@@ -702,6 +706,7 @@ const MUTANTS = [
   ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['HU-20 a hunt that ends at once is not asked about', 'src/shell/go-ask.js', "saidFirst(ask, dry, 'dry', hunt);", "saidFirst(ask, '', 'dry', hunt);"],
+  ['HU-23 a loadout has the server\'s name in Preparation', 'src/shell/windows/hunt-iron-prep.js', 'name: loadoutName(p.name) }', 'name: p.name }'],
   ['HU-22 the pieces a Start puts on go unsaid', 'src/session/carry-on-intents.js', "account._emit('dressed', worn);", ''],
   ['HU-22 a hero with nothing new is named too', 'src/shell/party-end-lines.js', '.filter((h) => h.wore.length && account.character(h.slot));', '.filter((h) => account.character(h.slot));'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],

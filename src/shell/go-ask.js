@@ -86,6 +86,13 @@ export function enterAskOf(o) {
 /* Is the new interface drawn (?ui=iron)? Its press already reads Enter Anyway, so the line says only that the party was told (play-through 2026-12-22). */
 const ironPage = () => typeof document !== 'undefined' && uiIron(document);
 
+/** An ask's words: `words`, then what else it asks (`rest`), or how to answer it. The new interface's press has said that by then ("Enter Anyway"), so its
+    line never says "Press again to go." after the words (hunting review H151). */
+export const askWords = (words, rest = '') => {
+  const hint = t('hunts.enter_anyway_hint');
+  return [words, rest && rest !== hint ? rest : ironPage() && words ? '' : hint].filter(Boolean).join(' ');
+};
+
 /* The rule's floor half: a seat under the ground's floor (told first), this account's idle heroes, this hero above whom it stands. */
 function floorAskOf(o, lead) {
   const { r, party, level } = o;
@@ -97,7 +104,7 @@ function floorAskOf(o, lead) {
     return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
-  if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: alone + ' ' + t('hunts.enter_anyway_hint'), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
+  if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: askWords(alone), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
   return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
@@ -139,13 +146,13 @@ function withBags(ask, full, hunt) {
   if (!Array.isArray(full) || !full.length) return ask;
   const words = full.map((b) => t('hunts.bag_near', { name: b.name, used: whole(b.used), cap: whole(b.cap) })).join(' ');
   const key = 'bag:' + full.map((b) => b.name + '=' + b.used).join(',');
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' ' + ask.words }) : { key: hunt + ':' + key, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: askWords(words, ask.words) }) : { key: hunt + ':' + key, words: askWords(words), tell: false };
 }
 
 /* The ask `ask` (or none) with `words` said first, `tag` its place in the key. */
 function saidFirst(ask, words, tag, hunt) {
   if (!words) return ask;
-  return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: words + ' ' + ask.words }) : { key: hunt + ':' + tag, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+  return ask ? Object.assign({}, ask, { key: ask.key + ':' + tag, words: askWords(words, ask.words) }) : { key: hunt + ':' + tag, words: askWords(words), tell: false };
 }
 /* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and no gold to spend, is said before anything else. */
 const withDry = (ask, dry, hunt) => saidFirst(ask, dry, 'dry', hunt);
@@ -245,7 +252,7 @@ export function groupAskOf(heroes) {
   if (!by.size) return withBags(null, full, 'go');
   const list = [...by];
   return withBags({ key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
-    words: list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).concat(t('hunts.enter_anyway_hint')).join(' ') }, full, 'go');
+    words: askWords(list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).map(sentence).join(' ')) }, full, 'go');
 }
 
 /* THE RISK A HERO'S PARTY STARTS ON IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
@@ -296,5 +303,5 @@ export function carryAskOf(account, plan) {
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
-  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: sentence(stay) + ' ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };
+  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: askWords(sentence(stay), ask ? ask.words : '') };
 }

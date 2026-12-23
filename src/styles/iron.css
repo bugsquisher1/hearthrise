@@ -180,6 +180,7 @@
 :root[data-ui="iron"] .hs-pointer:not(.is-min) > .hs-coach-close { display: none; }
 :root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .hs-pointer :is(.hs-coach-off, .hs-coach-more):hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .hs-pointer:not(.is-line) > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }   /* under the goal's first letter, a link as Hide Tips is */
 :root[data-ui="iron"] .hs-pointer .hs-coach-got { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-btn); background: none; border-radius: 0;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got:hover { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }

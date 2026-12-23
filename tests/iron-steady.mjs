@@ -31,7 +31,7 @@
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js
+// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -379,6 +379,13 @@ async function checks(overrides, shots, opts) {
             const held = await at();
             await go(page, B + '[data-hs-act="slot"][data-slot="helmet"]');
             if (held !== 240 || (await at()) !== 0) fails.push('IY-7 the next slot\'s list opens ' + (await at()) + ' px down, the last one held at ' + held);
+            /* the list goes with its window: opened again with B, it lay over the bag (H175) */
+            await go(page, B + '.hw-upgrade button');
+            const d = (await page.evaluate(PIECES, B) || {}).list;
+            await page.keyboard.press('b'); await page.waitForTimeout(300); await page.keyboard.press('b');
+            await wait(page, (b) => { const e = document.querySelector(b + '.hw-upgrade button'); return !!e && e.getClientRects().length > 0; }, B, 5000);
+            const f = await page.evaluate(PIECES, B);
+            if (!d || !f || f.list || f.btn !== 'Choose Upgrade') fails.push('IY-7 the Inventory closed over a list (' + d + ') and opened again shows ' + JSON.stringify(f));
           }
         }
       }
@@ -479,6 +486,7 @@ const MUTANTS = [
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
+  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],

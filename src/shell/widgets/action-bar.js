@@ -433,9 +433,20 @@ function ammoSlotOf(s) {
   return e >= 0 ? e : null;
 }
 
+/** Configure Action made ready on `cs`'s ammunition, for the door that opens it next (an alert's Select Ammo, ./alerts.js); false with no slot for it. */
+export function readyAmmo(cs) {
+  const s = settingsOf(cs), i = s ? ammoSlotOf(s) : null;
+  if (i !== null) readySlot(cs, i, 'ammo');
+  return i !== null;
+}
+
+function readySlot(cs, i, kind) {
+  openSlot(cs, i, kind);
+  resetConfigureView(cs);
+}
+
 function openOn(ctx, i, kind) {
-  openSlot(ctx.character, i, kind);
-  resetConfigureView(ctx.character);
+  readySlot(ctx.character, i, kind);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
 }

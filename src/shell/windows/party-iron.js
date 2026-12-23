@@ -211,9 +211,9 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
 }
 
 /* Cancel Invitation, where the server says this account may take that invitation back (1706-party-invite-cancel.sql); else null */
-function cancelPress(c, name, sc, label = t('party.ask_cancel')) {
+function cancelPress(c, name, sc, label) {
   const i = c.p && c.p.asked.find((x) => x.name === name && x.can);
-  return i ? IK.btn(label, { act: 'so-unask', off: sc.pending, attrs: { 'data-invite': i.id, 'aria-label': t('party.ask_cancel') } }) : null;
+  return i ? IK.btn(label || t('party.ask_cancel'), { act: 'so-unask', off: sc.pending, attrs: { 'data-invite': i.id, 'aria-label': t('party.ask_cancel') } }) : null;
 }
 
 /* the seats nobody holds: an invited player, a hero to recruit, or an open slot with its Invite */

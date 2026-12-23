@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f61f0f32dc0b0424",
+ "authored": "3bd5db2895e01f02",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -1714,10 +1714,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
-     "tests/lone-ranged.mjs",
-     "tests/tally-first-task-fits.mjs"
+     "tests/tally-first-task-fits.mjs",
+     "tests/wiki-window.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9057,13 +9057,6 @@
    "tests": {
     "asserts": [
      {
-      "file": "tests/lone-ranged.mjs",
-      "what": "LR-1, LR-2",
-      "reads": [
-       "CLOSE"
-      ]
-     },
-     {
       "file": "tests/hunt-core/monster-roles.mjs",
       "what": "close, play",
       "reads": [
@@ -9087,7 +9080,7 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "note": "played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance",
+    "note": "played by supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance",
     "existingPatches": []
    },
    "flags": [],
@@ -11605,7 +11598,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 98,
+    "mentionCount": 99,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12155,7 +12148,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 79,
+    "mentionCount": 78,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12224,7 +12217,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 67,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12357,7 +12350,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 148,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12455,7 +12448,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 148,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14840,7 +14833,7 @@
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15285,7 +15278,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 148,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15702,7 +15695,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 98,
+    "mentionCount": 99,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16176,7 +16169,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16231,7 +16224,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {

@@ -259,7 +259,7 @@ const MUTANTS = [
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
   ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
   ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
-  ['QW-TALLY an evening of wolves for a four', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 500", "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [5000, 6000], fourPm: 5000"],
+  ['QW-TALLY an evening of wolves for a four', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 150", "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [5000, 6000], fourPm: 5000"],
   ['QW-TALLY a daily task takes a four half its day', 'src/data/tally-tasks.js', "label: 'Orchard Boars', count: 8, party: false, turns: true, daily: true, soloPm: null,", "label: 'Orchard Boars', count: 80, party: false, turns: true, daily: true, soloPm: null, fourPm: 5000,"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],

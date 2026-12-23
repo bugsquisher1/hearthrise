@@ -235,7 +235,6 @@ export const HUD_TEXT = Object.freeze({
   /* THE NEW HUD'S OWN WORDS (?ui=iron; owner's language brief 2026-12-22 sections 1, 2 and 14): the lines beside them stay today's */
   /* the players-online line under the switch, short (the approved HUD's "214 online"), as it shares the line over the dock with the zoom */
   ir_online: '{n} online',
-  ir_online_none: '— online',
   ir_retreats: 'Retreats',
   ir_carried: 'Carried',
   ir_left: 'About {time} left',

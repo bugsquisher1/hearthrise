@@ -149,7 +149,7 @@ export const STALL = {
   auto: 'Automatyczny Zakup',
   auto_off: 'Wyłączony',
   auto_day: '{hours} Dziennie',
-  auto_when: 'Kupuje, gdy Wigor skończy się podczas polowania.',
+  auto_when: 'Gdy Wigor skończy się podczas polowania, kupuje jego uzupełnienie.',
   stam_buy: 'Kup {hours} — {price}',
   buy: 'Kup',
   stam_ask: 'Kupić {hours} Wigoru za {price}? Bohater: {name}.',

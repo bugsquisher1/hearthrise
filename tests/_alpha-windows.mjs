@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin, signIn } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -158,10 +158,7 @@ export async function reloadAndPlay(page) {
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: BOOTED, timeout: BOOT_MS });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));

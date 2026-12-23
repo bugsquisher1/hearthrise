@@ -95,7 +95,8 @@
 :root[data-ui="iron"] .ti .ti-room { position: absolute; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; cursor: pointer; }
 :root[data-ui="iron"] .ti .ti-room:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-gold) 50%, transparent), inset 0 0 26px color-mix(in srgb, var(--k-ember-3) 14%, transparent); }
 :root[data-ui="iron"] .ti .ti-room[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--k-mk-brass), inset 0 0 26px color-mix(in srgb, var(--k-ember-3) 22%, transparent); }
-:root[data-ui="iron"] .ti-room > .ti-board { inset: 4px auto auto 50%; max-width: 100%; gap: calc(4 * var(--m-ap)); transform: translateX(-50%); opacity: 0; pointer-events: none; }
+/* a room's board is as wide as its words, wider than a narrow room if it must (copy-tonight QA #8: "Cottage" and "Storage" were cut to the box) */
+:root[data-ui="iron"] .ti-room > .ti-board { inset: 4px auto auto 50%; width: max-content; max-width: none; gap: calc(4 * var(--m-ap)); transform: translateX(-50%); opacity: 0; pointer-events: none; z-index: 1; }
 :root[data-ui="iron"] .ti-room:is(:hover, :focus-visible, [aria-pressed="true"]) > .ti-board { opacity: 1; }
 :root[data-ui="iron"] .ti-room[aria-pressed="true"] > .ti-board { background-image: url('../../assets/ui/iron/shop/board-on.png'); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .ti-room.is-shut > .ti-board { filter: saturate(.6) brightness(.85); }

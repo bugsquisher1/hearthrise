@@ -176,7 +176,6 @@ export const HUD = {
   an_wait: 'Zbieranie danych…',
   an_ended: 'Ostatnie polowanie',
   ir_online: '{n} online',
-  ir_online_none: '— online',
   ir_retreats: 'Odwroty',
   ir_carried: 'Niesione',
   ir_left: 'Wystarczy na około {time}',

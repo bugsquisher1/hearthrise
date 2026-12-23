@@ -46,7 +46,7 @@
 //   shows     [{ id, x, y, near: [x,y,w,h], fade }] (optional, a walked map) a SHOWPIECE: the placed
 //             object `id` at (x, y) whose art the camera frames while the hero stands on the `near`
 //             tiles, easing off over `fade` tiles past them (core/camera.js showAt). The compiled
-//             map's shows carry the art's drawn box in art px (its visible top: the sprite's height)
+//             map's shows carry `cuts` (art px under its top where the view may start instead) and the art's drawn box in art px (its visible top: the sprite's height)
 //   maskHash  hash of the collision mask (maskHash below)
 //   blocks    (a hunt map) what its placed sprites and buildings block, as the engine walks it: blockRuns
 //             below, taken from the map's grid (the edge ships the grid alone). Written by
@@ -150,7 +150,8 @@ export function compileMap(row, tables) {
       row.blend.rough ? { rough: row.blend.rough } : {}) : null,
     ambient: (row.ambient || []).map((a) => ({ id: a.id, x: a.x, y: a.y, lift: a.lift || 0, dx: a.dx || 0 })),
     shows: (row.shows || []).map((s) => ({ id: s.id, box: artBox(objects.find((o) => o.id === s.id && o.x === s.x && o.y === s.y), sprites, grid.T),
-      near: rectOf(s.near), fade: s.fade })),
+      near: rectOf(s.near), fade: s.fade, cuts: s.cuts || [] })),
+    covers: coversOf(objects, sprites, grid.T),
     life: lifeOf(row, objects, ground, sprites, w, h, grid.T),
     overlap: bodyOverlap(w, h, objects, buildings, sprites, grid),
   };
@@ -188,8 +189,19 @@ function artBox(o, sprites, T) {
   return { x: o.x * T + Math.floor((o.fw * T) / 2) - s.anchor[0], y: foot - s.height, w: s.frame[0], h: s.height };
 }
 
+/** The placed things tall enough to hide a body, for the see-through (core/see-through.js): [{ i: its object's index, box: its visible art, row: its front row }]. */
+function coversOf(objects, sprites, T) {
+  const out = [];
+  objects.forEach((o, i) => {
+    const s = sprites[o.id];
+    if (s && s.frame && s.anchor && s.layer !== 'decal' && s.height >= COVER_TILES * T) out.push({ i, box: artBox(o, sprites, T), row: o.y + o.fh - 1 });
+  });
+  return out;
+}
+const COVER_TILES = 2;
+
 /** A standing unit's body, art px: this wide around its tile's centre, this tall above its contact row. */
-const BASE_BODY = Object.freeze({ w: 24, h: 38 });
+export const BASE_BODY = Object.freeze({ w: 24, h: 38 });
 /** bodyOverlap bits: something is drawn OVER a unit there / something is drawn UNDER it. */
 export const OVER = 1;
 const UNDER = 2;

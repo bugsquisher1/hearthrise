@@ -8,7 +8,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] .wk { position: relative; flex: 0 1 auto; display: grid; grid-template-rows: calc(42 * var(--m-ap)) minmax(0, 1fr) auto; box-sizing: border-box; height: 760px; min-height: 0;
   color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
-:root[data-ui="iron"] .wk [hidden] { display: none !important; }
+:root[data-ui="iron"] .wk.wk.wk [hidden][hidden] { display: none; }
 :root[data-ui="iron"] .wk :is(p, h3, h4) { margin: 0; }
 :root[data-ui="iron"] .wk .hh-icon, :root[data-ui="iron"] .wk .hh-std::before { image-rendering: pixelated; }
 
@@ -102,7 +102,19 @@
 :root[data-ui="iron"] .wk-run .ik-bar { grid-column: 1 / -1; margin: calc(2 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .wk .wk-end { justify-self: end; grid-column: 2; margin: 0; }
 :root[data-ui="iron"] .wk-last { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
-:root[data-ui="iron"] .wk-do { display: flex; justify-content: flex-end; }
+/* Start stays at the board's foot when the board scrolls: in a hunt at 1366x768 the window ends over the action bar and Start, with its reason, lay under the fold */
+:root[data-ui="iron"] .wk-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; align-items: flex-start; gap: calc(6 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); background: var(--k-body); }
+/* TRAIN AFTER THIS JOB (order.js trainHtml): the switch, its skills while on, a note under them; Start keeps the right edge */
+:root[data-ui="iron"] .wk-train { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-width: 0; }
+:root[data-ui="iron"] .wk-train[hidden], :root[data-ui="iron"] .wk-train [hidden] { display: none; }
+:root[data-ui="iron"] .wk-chk { display: inline-flex; align-items: center; gap: calc(4 * var(--m-ap)); padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--k-label); font: 500 var(--t-body)/1.2 var(--f-ui); }
+:root[data-ui="iron"] .wk-chk > i { width: 18px; height: 18px; flex: none; background: url('../../assets/ui/iron/kit/chk.png') 0 0 / 18px 18px; image-rendering: pixelated; }
+:root[data-ui="iron"] .wk-chk.is-on { color: var(--k-value); }
+:root[data-ui="iron"] .wk-chk.is-on > i { background-image: url('../../assets/ui/iron/kit/chk-on.png'); }
+:root[data-ui="iron"] .wk-chk:disabled { cursor: default; opacity: .55; }
+:root[data-ui="iron"] .wk-train-note { flex-basis: 100%; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .wk-tip-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0; }
 
 /* ── THE FOOT: the work day, Buy Job Time and Workstations ── */

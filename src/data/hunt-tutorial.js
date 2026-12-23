@@ -342,7 +342,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
     /* "Select Mill Cellar, then Enter": on a phone the sheet opens on the list, so the first press is the row
        (playtest 2026-10-29: the card said Enter while the ring sat on the row) */
-    { inWindow: 'Select Mill Cellar, then Enter.' }),
+    { inWindow: 'Select Mill Cellar, then the Enter button.' }),
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
@@ -1346,9 +1346,8 @@ const SAY = Object.freeze({
     const seats = sewerSeats(f);
     if (!seats.length) return null;
     const me = seats.find((s) => s.name === f.name);
-    const others = seats.filter((s) => s !== me).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }));
-    const lead = me ? [t('coach.sewer_you_' + me.role)] : [];
-    return { text: t('coach.sewer_party', { roles: listed([...lead, ...others]) }) };
+    /* the viewed hero first, by its own name like the rest (copy-tonight QA #5: "(this hero)" is narration, guide §2 rule 9) */
+    return { text: t('coach.sewer_party', { roles: listed([me, ...seats.filter((s) => s !== me)].filter(Boolean).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }))) }) };
   },
   /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
   sewer_target: (f) => {

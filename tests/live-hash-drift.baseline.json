@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 4228,
+  "replay_ms": 41192,
   "counts": {
-    "tracked_names": 1521,
-    "entries": 1318
+    "tracked_names": 1522,
+    "entries": 1319
   },
   "functions": [
     {
@@ -14622,6 +14622,7 @@
         "1004-tick-pack-heroes.sql",
         "1573-tick-spread.sql",
         "1619-hunt-save-every-3-min.sql",
+        "1640-tick-save-pools.sql",
         "2026-11-04-hunt-tick-shards.sql",
         "2027-01-01-server-perf.sql",
         "2027-02-03-tick-capacity.sql",
@@ -14919,6 +14920,7 @@
         "restate"
       ],
       "touched_by": [
+        "1631-piece-depth-hold.sql",
         "2026-11-16-hunt-density-bounds.sql",
         "2027-01-22-party-settle-isolation.sql",
         "2027-02-10-party-instance-reset.sql"
@@ -14930,11 +14932,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2f914374f8c2c72d50cba83912a9412e",
-        "norm_len": 4088,
+        "md5": "5b86995887828b710511d2a2196f46f1",
+        "norm_len": 4816,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1631-piece-depth-hold.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1631-piece-depth-hold.sql."
     },
     {
       "sig": "hr_hunt_settle_session(p_user uuid, p_slot integer, p_session uuid, p_delta jsonb)",
@@ -16037,6 +16040,24 @@
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
+      "sig": "hr_job_then_prune()",
+      "name": "hr_job_then_prune",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1687-job-then-train.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0f809543d59829f70143775cedcdfdd8",
+        "norm_len": 339,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
+    },
+    {
       "sig": "hr_job_then_section(p_user uuid, p_slot integer)",
       "name": "hr_job_then_section",
       "tracked_by": [
@@ -16083,15 +16104,15 @@
       ],
       "live": null,
       "replay": {
-        "md5": "0319e7f9e903bc98ca248d57f2902b7a",
-        "norm_len": 4247,
+        "md5": "9d29393fe550d89cd094a4fc8579da80",
+        "norm_len": 4299,
         "source": "computed-from-replay"
       },
       "agree": false,
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
-      "sig": "hr_job_then_sweep(p_limit integer)",
+      "sig": "hr_job_then_sweep(p_limit integer, p_user uuid)",
       "name": "hr_job_then_sweep",
       "tracked_by": [
         "restate"
@@ -16101,8 +16122,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "c8ba1ac5bb101a2f446ea35c9382b9f9",
-        "norm_len": 797,
+        "md5": "0b6140fc3540c8774296a6679b92c45d",
+        "norm_len": 776,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -26315,6 +26336,7 @@
         "restate"
       ],
       "touched_by": [
+        "1640-tick-save-pools.sql",
         "2026-09-21-world-tick-cron.sql",
         "2026-09-22-world-tick-derived-token.sql",
         "2026-10-06-world-tick-channel-arm.sql",

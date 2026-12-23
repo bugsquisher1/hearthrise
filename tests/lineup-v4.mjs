@@ -48,7 +48,7 @@
 // apart), and the engine mutant plays only the one-style fours, 40 Levels up, on two grounds where none wins (two wins are red whatever
 // the shipped game's one answer is). Run alone, --mutate measures its own world as before.
 // ci-step: client-guards-6 | Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
-// ci-run: node tests/lineup-v4.mjs --keep-world
+// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --keep-world
 // ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
 // mutant-anchors: none — every mutant is a planted reading or an engine cell played in memory, never a file
 // ════════════════════════════════════════════════════════════════════════

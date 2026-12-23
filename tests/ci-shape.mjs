@@ -34,7 +34,8 @@
 //               §3.6) — an ungated proof re-runs on every push and is the cost
 //               the gate exists to remove
 //   CI-SHAPE-10 no PLAIN guard run goes through the gate — plain runs always run,
-//               and a gated one could be skipped on a push that did not touch it
+//               and a gated one could be skipped on a push that did not touch it;
+//               only the few listed to wait for the night may (tools/lib/night-proofs.mjs NIGHT_RUNS, Tyler 2026-12-23)
 //   CI-SHAPE-11 every apt-get update/install and `playwright install` a composite
 //               action (.github/actions/*/action.yml) runs has a `timeout` (run
 //               42758317717: an install step sat silent 43 min, past its job's limit)
@@ -102,7 +103,8 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, WORKFLOW, parseWorkflow, flatSteps, buildPlan, SKIP } from './run-ci-local.mjs';
-import { isGated, isProofCommand, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
+import { isGated, isProofCommand, unwrapGate, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
+import { NIGHT_RUNS } from '../tools/lib/night-proofs.mjs';
 import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
 import { GATE_JOB, JOB_IFS, jobIfs, jobClass } from '../tools/lib/release-proof.mjs';
 
@@ -396,9 +398,9 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
       fail('CI-SHAPE-9', `"${c.cmd}" (job "${c.job}") is a mutation proof that does not run through `
         + `the mutant gate. Write it "${GATE_PREFIX}${c.cmd}": a push then re-proves it only when its `
         + 'diff touches the guard, and the nightly sweep always does (CLAUDE.md §3.6).');
-    } else if (!isProofCommand(c.cmd) && isGated(c.cmd)) {
+    } else if (!isProofCommand(c.cmd) && isGated(c.cmd) && !Object.hasOwn(NIGHT_RUNS, unwrapGate(c.cmd))) {
       fail('CI-SHAPE-10', `"${c.cmd}" (job "${c.job}") is a PLAIN guard run behind the mutant gate. `
-        + 'Plain runs always run; drop the gate prefix.');
+        + 'Plain runs always run; drop the gate prefix (one that waits for the night is listed, with why, in tools/lib/night-proofs.mjs).');
     }
   }
 

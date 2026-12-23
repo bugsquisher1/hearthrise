@@ -58,6 +58,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href + V);
@@ -981,6 +982,7 @@ bigPull(M, P, M.MONSTERS, R, true);
 casterFloor(M, P, R, true);
 warrensFloor(M, P, R, true);
 rangerFloor(M, P, R, true);
+casesDone(R);
 /* --no-mutate: the rules alone, a few minutes (the whole sweep is hours on a loaded PC; GitHub runs it) */
 if (process.argv.includes('--no-mutate')) { R.finish(); process.exit(R.fails.length ? 1 : 0); }
 

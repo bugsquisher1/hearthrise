@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf, groundRow, gridOf, spanFixture, runSpan, member, T0, judgeMutants, inMutantBatch, EAST_ROOM_START } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = (root) => sourceQuery(root);
 async function load(root) {
@@ -717,6 +718,7 @@ if (!inMutantBatch()) for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 const picked = (process.argv.includes('--no-mutate') ? [] : mutants).filter((mu) => !only || only.has(mu.case));
 for (const mu of picked) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
 const named = picked.filter((mu) => cases[mu.case]);

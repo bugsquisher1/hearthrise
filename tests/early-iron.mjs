@@ -407,7 +407,9 @@ async function fullBagRule({ fails, open, shot }) {
     } });
     if (!o.up || !(await openReport(o))) fails.push('EI-19 CONTROL: no report, ' + name);
     else {
-      await o.page.waitForTimeout(500);
+      /* the stage is late code, and it dresses the foot: on a busy machine it came 0.9 s after the window, past any fixed wait */
+      await wait(o.page, (w) => !!document.querySelector(w + '.rr-facts > section'), HS, 8000);
+      await o.page.waitForTimeout(150);
       await shot(o.page, 'early-bag-' + name);
       const at = await o.page.evaluate((w) => {
         const foot = document.querySelector(w + '.hsum-foot').getBoundingClientRect(), l = [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length);

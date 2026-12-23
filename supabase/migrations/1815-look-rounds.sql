@@ -53,7 +53,7 @@ begin
       ('public.hr_hunt_look(uuid,integer,text,bigint)', '86df5ce41231dc58afcbc0144ab9639a'),
       ('public.hr_hunt_look_put(uuid,bigint,text,text,bigint,jsonb,jsonb,text)', '6f23ad13fb94a02d3e7b48a99578a6c6'),
       ('public.hr_hunt_roster_sharded(text,integer,integer)', '788089c848482d591083f7f35632ae76'),
-      ('public.hr_tick_cron_run()', 'e5b0aee2cacb211150296299a5b90ee3')) as t(fn, pin) loop
+      ('public.hr_tick_cron_run()', '2a9ae6a056d2e142dbc36e187f63393f')) as t(fn, pin) loop
     v_def := pg_get_functiondef(v_f.fn::regprocedure);
     if position('1815-look-rounds.sql' in v_def) > 0 then continue; end if;
     if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_f.fn::regprocedure) is distinct from v_f.pin then

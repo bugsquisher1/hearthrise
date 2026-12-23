@@ -1513,6 +1513,11 @@
         "bytes": 4288970,
         "on": "2026-12-23",
         "why": "38 bytes: twelve grounds' refKillsHead set again for the weapon abilities, two of them had none (danger.js)"
+      },
+      {
+        "bytes": 4290058,
+        "on": "2026-12-23",
+        "why": "1,088 bytes: the drop chances of eight grounds written again from their hours at the new kill rates (gen-drop-hours), the Mill Cellar's note, and the longer way round a Melee hero no longer takes"
       }
     ]
   }

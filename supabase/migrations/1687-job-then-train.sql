@@ -77,7 +77,9 @@ do $mig$
 begin
   if to_regclass('public.trade_jobs') is null or to_regprocedure('public.hr_trade_jobs_sweep(integer,uuid)') is null then
     raise exception 'PRECONDITION: apply 1073-k1-job-slice.sql first'; end if;
-  if to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid)') is null
+  /* 1709-training-limits.sql gives the start its sixth argument (the player's own limits, null by default): a retry after it finds that one */
+  if coalesce(to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid)'),
+              to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid,jsonb)')) is null
      or to_regprocedure('public.hr_training_quote(uuid,integer,text,text)') is null or to_regclass('public.hr_training_grounds') is null
      or to_regprocedure('public.hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)') is null then
     raise exception 'PRECONDITION: the combat training files are missing'; end if;

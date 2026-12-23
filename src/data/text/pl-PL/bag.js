@@ -207,6 +207,7 @@ export const BAG = {
   iv_more: 'Więcej',
   iv_hunt_loot: 'Łup z polowania',
   iv_rules: 'Zasady łupów',
+  iv_rares_no_slot: 'Rzadkie przedmioty nie zajmują miejsc w Ekwipunku.',
   iv_back: 'Wróć do ekwipunku',
   iv_last_hunt: 'Ostatnie polowanie: {n} [przedmiot|przedmioty|przedmiotów]{gold}',
   iv_rules_apply: 'Zastosuj zasady łupów',

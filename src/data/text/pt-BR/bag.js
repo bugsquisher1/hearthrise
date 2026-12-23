@@ -207,6 +207,7 @@ export const BAG = {
   iv_more: 'Mais',
   iv_hunt_loot: 'Espólios da Caçada',
   iv_rules: 'Regras de Espólios',
+  iv_rares_no_slot: 'Itens Raros não ocupam espaços do Inventário.',
   iv_back: 'Voltar ao Inventário',
   iv_last_hunt: { one: 'Última Caçada: {n} item{gold}', other: 'Última Caçada: {n} itens{gold}' },
   iv_rules_apply: 'Aplicar Regras de Espólios',

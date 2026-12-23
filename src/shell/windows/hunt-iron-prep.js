@@ -25,6 +25,7 @@ import { settingsOf, staminaOf, goldFloorOf, huntBestsOf } from '../../session/h
 import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
+import { loadoutName } from '../widgets/iron-slots.js';
 import { beforeLines, reserveWords, storeBuysOf, supplyCells } from '../hunt-go.js';
 import { patchDo } from './hunt-detail.js';
 import { patchRows } from './hunt-facts.js';
@@ -133,6 +134,9 @@ function patchTable(box, ctx, heroes, hunt) {
     },
   });
 }
+
+/** hunt-go.js setupsOf under the new interface's names: one nobody has named is Loadout 1 here too, as on the bar and in Loadouts (hunting review H154). Pure. */
+export const asLoadouts = (setups) => setups && setups.map((p) => ({ ...p, name: loadoutName(p.name) }));
 
 /** `v`: { r, now, going, other, pending }. True when a line there stops or strips the hunt (the tab's mark). */
 export function patchHeroes(det, ctx, v) {

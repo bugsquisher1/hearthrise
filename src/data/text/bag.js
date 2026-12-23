@@ -258,6 +258,7 @@ export const BAG_TEXT = Object.freeze({
   iv_more: 'More',
   iv_hunt_loot: 'Hunt Loot',
   iv_rules: 'Loot Rules',
+  iv_rares_no_slot: 'Rares use no Inventory Slots.',
   iv_back: 'Back to Inventory',
   iv_last_hunt: Object.freeze({ one: 'Last Hunt: {n} item{gold}', other: 'Last Hunt: {n} items{gold}' }),
   iv_rules_apply: 'Apply Loot Rules',

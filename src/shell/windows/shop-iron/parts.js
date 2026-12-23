@@ -5,14 +5,13 @@
 // Pure markup from what the caller read; a hero's face is a canvas painted after the markup stands (paintFaces). Nothing is sent from here.
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../../render/iron-kit.js';
-import { shortTime } from '../../../render/format.js';
+import { shortTime, dayLeft } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 import { t } from '../../../render/player-text.js';
 import { paintHead } from '../../hero-face.js';
 
-const DAY_MS = 86400000;
 
 /** The account's open heroes in slot order, the viewed one among them. */
 export function heroesOf(ctx) {
@@ -53,5 +52,5 @@ export const span = shortTime;
 /** How long until the server's day turns over (00:00 UTC), or '' before its clock is read: a length, never a clock time (owner, 2026-12-22 19:36Z). */
 export function dayLeftWords(cs) {
   const now = serverNowOf(cs);
-  return Number.isFinite(now) ? span(DAY_MS - now % DAY_MS) : '';
+  return Number.isFinite(now) ? dayLeft(now) : '';
 }

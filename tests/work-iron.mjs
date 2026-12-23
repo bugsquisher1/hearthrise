@@ -239,7 +239,7 @@ async function checks(overrides, shots, opts) {
         if (!off.shown || off.on !== 'false' || off.skills !== null || off.label !== 'Train After This Job' || off.note) fails.push('WK-7 the switch off reads ' + JSON.stringify(off));
         await page.hover(W + '.wk-chk'); await page.waitForTimeout(300);
         const tip = await page.evaluate(() => { const e = document.querySelector('.ik-tip'); return e ? e.textContent : ''; });
-        if (!/No limit/.test(tip) || !/At the end of the job/.test(tip)) fails.push('WK-7 the tip reads ' + JSON.stringify(tip));
+        if (!/None/.test(tip) || !/After the job/.test(tip)) fails.push('WK-7 the tip reads ' + JSON.stringify(tip));
         await click(page, '.wk-chk', 500);
         const on = await sw();
         if (sent().join() !== 'melee' || on.on !== 'true' || on.skills !== '*Melee,Ranged,Magic,Defense') fails.push('WK-7 the first press sent ' + JSON.stringify(sent()) + ' and reads ' + JSON.stringify(on));
@@ -262,7 +262,7 @@ async function checks(overrides, shots, opts) {
       if (!low.up || !(await openWork(low.page))) fails.push('WK-7 the Work window did not open at Level 5'); else {
         await low.page.waitForTimeout(300);
         const r = await low.page.$eval(W + '.wk-train', (b) => ({ off: b.querySelector('.wk-chk').disabled, on: b.querySelector('.wk-chk').getAttribute('aria-checked'), note: b.querySelector('.wk-train-note').textContent }));
-        if (!r.off || r.on !== 'false' || r.note !== 'Training opens at Level 10') fails.push('WK-7 at Level 5 the switch reads ' + JSON.stringify(r));
+        if (!r.off || r.on !== 'false' || r.note !== 'Training unlocks at Level 10') fails.push('WK-7 at Level 5 the switch reads ' + JSON.stringify(r));
       }
       await low.ctx.close();
       const old = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: account });

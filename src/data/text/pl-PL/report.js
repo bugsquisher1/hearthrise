@@ -52,7 +52,7 @@ export const REPORT = {
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Miejsce {n}',
   ledger_sup: 'Zapasy ze sklepu na godzinę na Głębi {depth}: {gold}',
-  rules_head: 'Użycie umiejętności',
+  rules_head: 'Użycie zdolności',
   fired: '{what}: użyto {n} [raz|razy|razy]',
   fired_dealt: '{what}: użyto {n} [raz|razy|razy], {pct}% zadanych obrażeń',
   fired_healed: '{what}: użyto {n} [raz|razy|razy], {pct}% leczenia',

@@ -49,6 +49,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -769,7 +770,7 @@ const ARMS = {
     const there = { x: me.at[0], y: me.at[1], gx: me.at[0], gy: me.at[1] };
     const env = (m) => ({ place: there, units: [], walkers: [], me: m, active: null, burn, flame: null, xp: null, hero: { x: there.x, y: there.y } });
     const thrown = X.HB.createHearthView(map, { sprites }).frame(env(stood), clock + 40000).fx.map((f) => f.id);
-    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40 s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
+    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
     const moved = X.HB.createHearthView(map, { sprites }).frame(env({ ...stood, since: stood.since + 60000 }), clock + 40000).fx.map((f) => f.id);
     if (moved.includes(X.GS.POWDER_CHUNK)) out.push('a burn was thrown at a stand its answer did not name');
     return out;
@@ -956,14 +957,14 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, ...o }, null);
     const want = [
-      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6 min. You weren\'t charged.'],
-      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20 s.'],
+      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6m. You weren\'t charged.'],
+      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20s.'],
       [{ error: 'quote_changed', verb: 'town_powder', price: 10000 }, 'The price is now 10,000 gp. You weren\'t charged.'],
       [{ error: 'not_a_show', verb: 'town_powder' }, 'Havora doesn\'t sell that'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     return out;
   },
 
@@ -977,7 +978,7 @@ const ARMS = {
     /* the show's facts are label and value rows (CLAUDE.md §11): Effect, Duration, Name Shown */
     const lead = ((/data-pane="hearth"><div class="hv-lead">(.*?)<\/div>/.exec(html) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (/fill|square/i.test(lead)) out.push('the Hearth tab promises the square a color: ' + lead);
-    if (!lead.includes('Effect Colored Flames on the Great Hearth') || !lead.includes('Duration ' + X.GS.SINK_RULES.powder.seconds + ' s') || !lead.includes('Name Shown To All Players')) out.push('the Hearth tab reads: ' + lead);
+    if (!lead.includes('Effect Colored Flames on the Great Hearth') || !lead.includes('Duration ' + X.GS.SINK_RULES.powder.seconds + 's') || !lead.includes('Name Shown To All Players')) out.push('the Hearth tab reads: ' + lead);
     /* THE DAY'S LINE AND THE ANSWER STAND IN THE FOOT, one line per tab: a short window scrolls the pane under them */
     const foot = (/<div class="hv-foot">(.*)<\/div><\/div>$/.exec(html) || [])[1] || '';
     for (const id of ['hearth', 'round', 'works']) if (!foot.includes('hv-count" data-of="' + id + '"')) out.push('the foot has no line for ' + id + ': ' + foot);

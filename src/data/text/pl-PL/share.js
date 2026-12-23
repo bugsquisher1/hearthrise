@@ -2,7 +2,7 @@
 export const SHARE = {
   using: 'Zapisywanie…',
   part_wear_upgrades: 'Zakładaj ulepszenia',
-  part_if_one_falls: 'Koniec wigoru lub zapasów',
+  part_if_one_falls: 'Gdy skończy się wigor lub zapasy',
   copy: 'Skopiuj',
   news_got_it: 'Jasne',
   state_unread: 'Wczytywanie…',

@@ -136,8 +136,8 @@ async function pure(base) {
         system: chat.lines('system').map((l) => l.parts.map((p) => p.text).join('')).filter((s) => !s.startsWith('Rare drop')) };
     };
     for (const order of [[0, 1, 2], [1, 0, 2], [2, 1, 0]]) for (const viewed of [0, 2]) {
-      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
-      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party returned to town. Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party returned to town. Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
@@ -175,7 +175,7 @@ async function pure(base) {
     const st = {};
     const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
     is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
-      ['Coming home… | Home in 34 s. Keep this page open.', 'Coming home… | Coming home. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.'],
+      ['Coming home… | Returning to town in 34s. Keep this page open.', 'Coming home… | Coming home. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.'],
       'the leave counted down, one home, all home, and back out');
   }
 
@@ -190,7 +190,7 @@ async function pure(base) {
     const BL = await imp('src/hunt-view/boss-loss.js'), WJ = await imp('src/shell/windows/work-jobs.js'), DO = await imp('src/shell/windows/inventory/doll.js'), RD = await imp('src/shell/room-death.js');
     const { t } = await imp('src/render/player-text.js');
     const series = (o) => BL.seriesLine({ fights: 1, fight: 1, won: 0, paidGold: 0, paidStaminaMs: 120000, ...o });
-    is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2 min of stamina.', 'Fight won. Paid 2 min of stamina.', 'Won 2 of 3 fights. Paid 2 min of stamina.'], 'a called room\'s fights');
+    is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2m of stamina.', 'Fight won. Paid 2m of stamina.', 'Won 2 of 3 fights. Paid 2m of stamina.'], 'a called room\'s fights');
     const lost = (pm, reason = 'fell_back') => BL.lossLine({ hunt: 'millrace_sewer_called', reason, fight: { boss_pm: pm, fired: {} }, role: 'melee_dps' }).split('\n').slice(0, 2).join(' / ');
     is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');

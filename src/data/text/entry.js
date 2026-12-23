@@ -157,7 +157,7 @@ export const ENTRY_TEXT = Object.freeze({
   ability_fireball: 'Deals fire damage in an area.',
   ability_frost_lance: 'Deals heavy frost damage to one enemy.',
   ability_arcane_barrier: 'Shields the caster from damage.',
-  ability_greater_mend: 'Greatly heals one hero.',
+  ability_greater_mend: 'Restores a large amount of health to one hero.',
   ability_circle_of_renewal: 'Heals the party.',
   ability_green_sickness: 'Deals poison damage in an area.',
   ability_protective_ward: 'Shields one hero from damage.',

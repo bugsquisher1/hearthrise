@@ -18,7 +18,7 @@ export const BAG_TEXT = Object.freeze({
   plan_open_coin: 'Open, keep gold',
   plan_cache_only: 'Only sealed caches can be set to Open.',
   cache_planned: { one: 'Your plan opened 1 cache.', other: 'Your plans opened {count} caches.' },
-  cache_planned_gold: '{gold} came out of them.',
+  cache_planned_gold: 'Gold received: {gold}.',
   on_bar: 'On the bar (key {key})',
   put_on_bar: 'Put on the bar',
   bar_loading: 'Loading the bar…',
@@ -26,8 +26,8 @@ export const BAG_TEXT = Object.freeze({
   shop_wont: 'Shop won\'t buy this',
   locked_first: 'Unlock it first.',
   link: 'Link in chat',
-  plans_loading: 'Loading loot plans…',
-  loot_plan: 'Loot plan',
+  plans_loading: 'Loading loot rules…',
+  loot_plan: 'Loot Rule',
   on_pickup: 'On pickup',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
@@ -41,17 +41,17 @@ export const BAG_TEXT = Object.freeze({
   stat_defense_plus: 'Defense skill',
   /* COPY LOOT PLAN FROM <HERO> (audit 2026-11-15 F11; src/shell/windows/inventory/plan-copy.js, 2027-04-24-loot-plan-copy.sql): one press per
      other hero of the account, a confirm that says what the copy does, then the server's plan on screen. */
-  plan_copy_from: 'Copy loot plan from {hero}',
+  plan_copy_from: 'Copy Loot Rules from {hero}',
   plan_copy_hero: 'Hero {slot}',
   plan_copy_this: 'This hero',
-  plan_copy_confirm_label: 'Confirm copying the loot plan',
-  plan_copy_q: 'Copy {from}\'s loot plan to {to}: {count} items',
-  plan_copy_q_one: 'Copy {from}\'s loot plan to {to}: 1 item',
-  plan_copy_q_unread: 'Copy {from}\'s loot plan to {to}',
+  plan_copy_confirm_label: 'Copy Loot Rules',
+  plan_copy_q: 'Copy {from}\'s loot rules to {to}? {count} items.',
+  plan_copy_q_one: 'Copy {from}\'s loot rules to {to}? 1 item.',
+  plan_copy_q_unread: 'Copy {from}\'s loot rules to {to}?',
   plan_copy_note: 'Items {from} keeps are reset to Keep. Locks don\'t change.',
   plan_copy_yes: 'Copy',
   plan_copy_busy: 'Copying…',
-  plan_copy_done: 'Loot plan copied from {from}',
+  plan_copy_done: 'Loot rules copied from {from}',
   plan_copy_skipped: '{count} skipped (not usable by this hero)',
   /* The selection line over the bulk tools: how many stacks, and what the shop would pay for them (the server's bids). */
   selected: '{count} selected',
@@ -68,7 +68,7 @@ export const BAG_TEXT = Object.freeze({
   /* Deposit: ONE storage move of every selected stack, whole (all or nothing); the count is the server's. */
   putting_away: 'Depositing…',
   put_away: { one: 'Deposited {count} stack', other: 'Deposited {count} stacks' },
-  storage_away: 'Come back to town to use Storage.',
+  storage_away: 'Storage can only be used in town.',
   /* Lock and Unlock: ONE lock of every selected stack (all or nothing). */
   locking: 'Locking…',
   unlocking: 'Unlocking…',
@@ -80,7 +80,7 @@ export const BAG_TEXT = Object.freeze({
   /* the first press arms the use (a tradeable item, used for good): the second unlocks it */
   bundle_confirm: 'Press again to unlock for good',
   /* a shield over a two-handed weapon (or the reverse) takes the other hand off: the first press says which (inventory/actions.js wear) */
-  unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Sure? to equip.',
+  unequips_hands: 'This unequips {item}, because a two-handed weapon needs both hands. Press Confirm to equip.',
   bundle_busy: 'Unpacking…',
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */
@@ -116,7 +116,7 @@ export const BAG_TEXT = Object.freeze({
   store_aria_put: '{item}: deposit',
   store_kept: { one: '+{count} reserved for market listings', other: '+{count} reserved for market listings' },
   /* beside "No loot plans set" (shop.dispatch_none_set): what a plan is and where one is set, and the press that opens the Inventory */
-  store_plan_what: 'Dispatch Loot sells or stores each item by its loot plan, set in Inventory.',
+  store_plan_what: 'Apply Loot Rules deposits or sells each item by its loot rule, set in Inventory.',
   store_plan_open: 'Open Inventory',
   store_dispatch_tip: 'Deposits and sells each stack as planned',
   /* DEPOSIT ALL MATERIALS (audit 2026-11-18 A8): one press for every Material stack that fits; {n} the stacks it names now */
@@ -170,8 +170,8 @@ export const BAG_TEXT = Object.freeze({
   hunt_vitals_health: 'That would lower your max health. Swap it in town.',
   hunt_vitals_mana: 'That would lower your max mana. Swap it in town.',
   hunt_take_off: 'Take gear off in town',
-  hunt_ammo: 'Ammo stays as it is while hunting',
-  hunt_pending: 'Already going on',
+  hunt_ammo: 'Ammo can\'t be changed during a hunt',
+  hunt_pending: 'Already being equipped',
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',
@@ -208,22 +208,22 @@ export const BAG_TEXT = Object.freeze({
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
   piece_given_to: '{name} has it now',
-  piece_gives_spent: 'No gifts left today',
+  piece_gives_spent: 'Daily gift limit reached',
   giving: 'Giving…',
   /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
      with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
   imbue_head: 'Imbuement',
   imbue_none: 'None',
   imbue_worn: '{name}: {effect} ({left} left)',
-  imbue_have: 'Lasts {hours} h. You have {count}.',
-  imbue_replaces: 'Lasts {hours} h. Replaces {name} ({left} left).',
+  imbue_have: 'Lasts {hours}h. You have {count}.',
+  imbue_replaces: 'Lasts {hours}h. Replaces {name} ({left} left).',
   imbue_press: 'Imbue for {gold}',
   imbue_plain: 'Imbue',
   imbue_ask: 'Replace {name} for {gold}?',
   imbue_busy: 'Imbuing…',
-  imbue_done: '{name} on, {hours} h',
+  imbue_done: '{name} applied for {hours}h.',
   imbue_needs_level: 'Requires Level {level}',
-  imbue_needs_piece: 'Wear a piece here first',
+  imbue_needs_piece: 'Equip an item in this slot first',
   imbue_short_gold: 'Not enough gold',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',

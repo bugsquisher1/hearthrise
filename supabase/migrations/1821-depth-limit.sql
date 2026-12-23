@@ -9,7 +9,7 @@
 -- VERB (client): hr_hunt_depth_limit_set(p_slot int, p_limit int, p_idem uuid) -> { ok, limit, envelope } | { ok:false, error }: the caller's plan's Depth
 --   Limit, a whole Depth inside hr_danger_rules depth_limit_min..max, refused never clamped; the leader's in a party; plays from the next hunt.
 -- COLUMNS: hero_plans.depth_limit (null: hr_danger_rules.depth_limit_start), hunt_instances.depth_limit (frozen with the Risk, null off the scale or on a
---   hunt frozen before this file: the start), hunt_density.deepest_held (only ever raised), .died_step and .died_at (the last death on that ground).
+--   hunt that ended before this file; one open at it: the top), hunt_density.deepest_held (only ever raised), .died_step and .died_at (the last death on that ground).
 -- SPLICED, each over the one image pinned: hr_danger_freeze (freezes the limit; a start held past the top opens there on Bold alone),
 --   hr_danger_prove (the stored step at or under the deepest one its Risk may stand at), hr_danger_end_stamp (the records),
 --   hr_danger_view (`limit`, `deepest`, `deaths`, playing.limit), hr_hunt_instance_read (`depth_limit` beside the Risk), hr_hunt_report_ok and
@@ -33,8 +33,12 @@ alter table public.hunt_instances add column if not exists depth_limit int check
 alter table public.hunt_density add column if not exists deepest_held int check (deepest_held >= 0);
 alter table public.hunt_density add column if not exists died_step int check (died_step >= 0);
 alter table public.hunt_density add column if not exists died_at timestamptz;
+-- A HUNT OPEN AT THIS APPLY was started under the ground's top, so it keeps the top (the lowest limit); a hunt started after it plays its leader's limit.
+update public.hunt_instances i set depth_limit = r.depth_limit_min
+  from public.hr_danger_rules r
+ where r.id and i.risk is not null and i.depth_limit is null and exists (select 1 from public.hunt_sessions h where h.instance_id = i.id and h.ended_at is null);
 comment on column public.hero_plans.depth_limit is '1821-depth-limit.sql: the deepest Depth this hero''s party may reach on Bold; null = hr_danger_rules.depth_limit_start. Written only by hr_hunt_depth_limit_set.';
-comment on column public.hunt_instances.depth_limit is '1821-depth-limit.sql: the leader''s Depth Limit, frozen with the Risk (hr_danger_freeze); null off the scale, or on a hunt from before it (the start).';
+comment on column public.hunt_instances.depth_limit is '1821-depth-limit.sql: the leader''s Depth Limit, frozen with the Risk (hr_danger_freeze); null off the scale, or on a hunt that ended before it.';
 comment on column public.hunt_density.deepest_held is '1821-depth-limit.sql: the deepest step this hero ever held on the ground (a pull fought there with no fall back); only raised.';
 comment on column public.hunt_density.died_step is '1821-depth-limit.sql: the step of the last death in a hunt this hero was on, and its instant (died_at).';
 
@@ -211,7 +215,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 -- (a) the verb: a limit past the catalogue, under it and none are refused, a good one is stored, projected and answered with the envelope, a replay repeats it.
 -- (b) the freeze: Bold opens a hero held past the top there, Steady at the top, the limit frozen with it. (c) the prove: a step at the limit stands, one past
 --     it and one past the top on Steady are refused. (d) the end stamp raises the deepest held and never lowers it, and keeps the later death.
--- (e) the report's bounds. (f) no client role runs hr_danger_deepest and the verb is authenticated's alone. (g) nothing leaked.
+-- (e) the report's bounds. (f) no client role runs hr_danger_deepest and the verb is authenticated's alone. (g) nothing leaked. (h) a hunt open at the apply is limited to the top.
 do $chk$
 declare
   v_u constant uuid := '000000c0-0000-4000-a000-000000001821'; v_hunt constant text := 'muster_barrows'; v jsonb; v_top int; v_deep int; v_max int; v_min int; v_w public.hr_hunt_world_shape%rowtype;
@@ -223,6 +227,9 @@ begin
     if has_function_privilege(v_role, 'public.hr_hunt_depth_limit_set(integer,integer,uuid)', 'execute') <> (v_role = 'authenticated') then
       raise exception 'depth-limit §4(f): the verb''s grant to % is wrong', v_role; end if;
   end loop;
+  -- (h)
+  if exists (select 1 from public.hunt_instances i join public.hunt_sessions h on h.instance_id = i.id
+              where h.ended_at is null and i.risk is not null and i.depth_limit is null) then raise exception 'depth-limit §4(h): an open hunt has no limit'; end if;
   select x.depth_limit_max, x.depth_limit_min into v_max, v_min from public.hr_danger_rules x where x.id;
   select g.top_step, g.top_step + g.deep_steps * (v_max - v_min) into v_top, v_deep from public.hr_danger_grounds g where g.hunt_id = v_hunt;
   if public.hr_danger_deepest(v_hunt, 'bold', v_max) <> v_deep or public.hr_danger_deepest(v_hunt, 'bold', v_min) <> v_top

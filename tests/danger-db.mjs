@@ -42,15 +42,19 @@
 //        (the report's deepest step is at least the floor) and the two doors store the same world. A four with one such hero opens at
 //        the floor under the others' held starts; a four whose weakest hero saved a depth under the floor keeps it (a margin under,
 //        never raised to the floor). Control: the floor is past the start margin, so it is neither step 0 nor a held start.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { decodeStored } from '../src/core/hunt/world-state.js';
-import { DANGER, CLIMB, DEFAULT_RISK, DANGER_GROUNDS } from '../src/data/danger.js';
+import { DANGER, CLIMB, DEFAULT_RISK, DANGER_GROUNDS, DEPTH_LIMIT } from '../src/data/danger.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 import { levelShareXp } from '../src/core/hunt/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
 const WINDOWS = 3;
 const MUSTER = 'muster_barrows';
@@ -307,6 +311,24 @@ async function firstHunt(boot) {
   return problems;
 }
 
+/* DZ-9 (S-266): a hunt open when the Depth Limit's file goes on was started under the ground's top, so it keeps the top; one that froze a limit keeps
+   it, and one that ended is left alone. The file itself is applied again over an open Bold hunt with no limit, the state it finds on that day. */
+const LIMIT_FILE = '1821-depth-limit.sql';
+async function openAtTheApply(boot) {
+  const problems = [];
+  const { db } = await boot();
+  await prepare({ heroes: 1, windows: 1, hunt: MUSTER, door: 'fire', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: planWith('bold', [HELD]) });
+  const limit = () => one(db, 'select depth_limit from public.hunt_instances where hunt_id = $1', [MUSTER]);
+  const apply = async (sql) => { if (sql) await db.query(sql); await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', LIMIT_FILE), 'utf8')); return limit(); };
+  const froze = await limit(), kept = await apply(), old = await apply('update public.hunt_instances set depth_limit = null');
+  if (froze !== DEPTH_LIMIT.start || kept !== froze) problems.push('DZ-9 a Bold hunt froze a limit of ' + froze + ' and the file left it at ' + kept + ', want ' + DEPTH_LIMIT.start + ' both times');
+  if (old !== DEPTH_LIMIT.min) problems.push('DZ-9 a hunt open at the apply plays a limit of ' + old + ', want the top, ' + DEPTH_LIMIT.min);
+  await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where ended_at is null");
+  const over = await apply('update public.hunt_instances set depth_limit = null');
+  if (over !== null) problems.push('DZ-9 a hunt that had ended was given a limit of ' + over);
+  return problems;
+}
+
 /* SQL mutants, patched into the booted replay: the body as it landed, one change. */
 const MUTANTS = [
   { name: 'the freeze ignores the margin', fn: 'public.hr_danger_freeze()', find: "- coalesce(v_margin, 0)", repl: '- 0', want: /^DZ-1 .*froze/ },
@@ -383,7 +405,7 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt, openAtTheApply]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths)');
   process.exitCode = problems.length ? 1 : 0;

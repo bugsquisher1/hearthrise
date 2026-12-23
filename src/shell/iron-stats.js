@@ -6,6 +6,7 @@
 import { ITEMS } from '../data/items.js';
 import { plusLevelsOf } from '../core/gear-level.js';
 import { t } from '../render/player-text.js';
+import { whole, MINUS } from '../render/format.js';
 import { uiIron } from '../render/ui-skin.js';
 
 const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'bag.iv_ranged_str', magicAtkB: 'bag.iv_magic', magicStrB: 'bag.iv_magic_str',
@@ -20,6 +21,9 @@ export const shownLevel = (il) => il || 1;
 /** The item Levels `id` adds over its tier, worn as the piece `piece` or plain: a rarity's, or a Tower's or Catacombs piece's own (src/core/gear-level.js). Every
     item Level the interface says is the tier and these, as the fight counts it. */
 export const plusOf = (id, piece = null) => plusLevelsOf(id, ITEMS[id], piece ? piece.rarity : null);
+
+/** A step in item Level as a swap says it, "+20". */
+export const levelStep = (n) => (n > 0 ? '+' : MINUS) + whole(Math.abs(n));
 
 /** The new interface's name for stat `k` (`vars`: its blanks), or null: today's word stands. */
 export const ironStat = (k, vars) => (NAMES[k] && typeof document !== 'undefined' && uiIron(document) ? t(NAMES[k], vars) : null);

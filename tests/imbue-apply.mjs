@@ -12,7 +12,7 @@
 // inventory/imbue-line.js imbueLineOf, actImbue) and press (src/session/imbue-intents.js), and the shipped hunt doors through
 // tools/settle-cost.mjs: a Level 60 pair (a mithril sword and shield tank, a mithril hammer) on Hask's Ford on Steady.
 //   IA-1 THE PRESS IN TOWN: the tank's weapon line offers Brute Edge, held 3 in the bag, with what it does for this hero (the card's
-//        {pct}: +1.8% damage vs Brutes at Level 60) and Imbue at the server's own fee (hr_imbue_fee at its band); one press is ONE
+//        {pct}: +3.6% damage vs Brutes at Level 60) and Imbue at the server's own fee (hr_imbue_fee at its band); one press is ONE
 //        hr_imbue_apply at that fee whose answer is the hero (no re-read: rule 11): the slot wears the Edge for the plain life, the bag holds
 //        two, the purse is the fee lighter, one journal row. A second press only ASKS (it names what it replaces and the fee, nothing sent);
 //        the next sends and replaces, journalling the hours lost. A reload (a fresh session, hr_load) shows the Edge. The hammer's one
@@ -99,7 +99,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   const row = line && line.list.find((r) => r.id === EDGE);
   const effect = C.W.imbueEffect(EDGE, 70, 60);
   if (!line) { out.push('IA-1 the weapon line offers no imbuement (the section ' + JSON.stringify(tank.cs.read('imbues')) + ')'); return; }
-  if (line.worn || !row || line.list.length !== 1 || row.held !== 3 || row.fee !== fee || row.why !== '' || row.effect !== effect || effect !== '+1.8% damage vs Brutes') {
+  if (line.worn || !row || line.list.length !== 1 || row.held !== 3 || row.fee !== fee || row.why !== '' || row.effect !== effect || effect !== '+3.6% damage vs Brutes') {
     out.push('IA-1 the weapon line reads ' + JSON.stringify(line) + ', want Brute Edge held 3 at ' + fee + ' gp, ' + effect + ', open');
   }
   const g0 = C.IS.goldOf(tank.cs);

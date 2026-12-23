@@ -55,6 +55,7 @@ export function patchLimit(det, ctx, o) {
   prop(box.querySelector('.hw-limit-set'), 'hidden', !!o.follower);
   for (const b of box.querySelectorAll('[data-by]')) prop(b, 'disabled', o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max));
   const id = (partyMembershipOf(cs) || {}).id, peers = id && typeof ctx.peers === 'function' ? ctx.peers().filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === id) : [], { best, death } = recordsOf([cs, ...peers], o.hunt);
-  text(box.querySelector('[data-k="best"] b'), best === null ? t('depth.none') : String(best));
-  text(box.querySelector('[data-k="death"] b'), death ? t('depth.death_at', { n: death.depth, ago: ago(serverNowOf(cs) - death.at) }) : t('depth.none'));
+  /* a record no hunt has set yet is not shown: the line under the Risk already says where the last hunt stood */
+  prop(box.querySelector('[data-k="best"]'), 'hidden', best === null); text(box.querySelector('[data-k="best"] b'), best === null ? '' : String(best));
+  prop(box.querySelector('[data-k="death"]'), 'hidden', !death); text(box.querySelector('[data-k="death"] b'), death ? t('depth.death_at', { n: death.depth, ago: ago(serverNowOf(cs) - death.at) }) : '');
 }

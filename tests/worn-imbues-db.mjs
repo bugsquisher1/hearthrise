@@ -62,7 +62,7 @@ const HELD = 570;
 const SPAN_MS = 270000;
 const RUN_MS = 90037;
 /* THE LOUD EDGE (the header): the fire size planted on WI-2's edge, every door alike (counted over the Edge's rated room, outside the cap) */
-const LOUD = Object.freeze([['src/data/imbue-rules.js', "key: 'edge_brute', fire: 5,", "key: 'edge_brute', fire: 40,"]]);
+const LOUD = Object.freeze([['src/data/imbue-rules.js', "key: 'edge_brute', fire: 10,", "key: 'edge_brute', fire: 40,"]]);
 const LONG_MS = 72000000;
 /* the play-ground's Level 60 kit (tests/hunt-core/fixtures/play-ground.mjs kitFor): a tank, then three hammers; the second hero's head is
    bare, so its Life Leech row has no piece to sit on */

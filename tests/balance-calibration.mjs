@@ -89,7 +89,7 @@ export const linesFor = (fx) => (fx.skillCurve === 'time' ? SKILL_LINES : GEOMET
 const HOURS = 2, SEEDS = 2;
 
 /* DECLARED SHIFTS: [{ after: 'YYYY-MM-DD' (hunts recorded on or before it), grounds?: [ground id] (only hunts on these; every ground when
-   absent), why, mult: { metric: x }, seatPts?: [points, a seat] }]. The recorded rate is multiplied by `mult` before it is judged, and BC-5 adds
+   absent), why, mult: { metric: x }, played?: { metric: x }, seatPts?: [points, a seat] }]. The recorded rate is multiplied by `mult` before it is judged, and BC-5 adds
    `seatPts` to each seat's recorded share of the party's damage (a change that moves who bleeds, measured sim over sim the same way). Measured on this fixture, by
    `calibrate.mjs --run --monsters ...` or the change's own before/after run. A change that moves one ground's hunts (a spell, a row) names it:
    a multiplier pooled over grounds it moves differently fits none of them (lane/d-harder-monsters: the step moved the Warrens' lone store
@@ -218,18 +218,23 @@ export const DECLARED_SHIFTS = Object.freeze([
   /* (13) EACH WEAPON TYPE ITS OWN ABILITIES (claude/project-thread-b3aj5x, 2026-12-23): the shared abilities are gone, so a recorded bar plays its
      weapon's own in their place. MEASURED by this guard's own replay (2 h x 4 seeds, origin/set/v0.3.40 at 6f3508686a against the lane, sim over
      sim): the Warrens' lone hero takes x0.918 and heals x0.767 (less to heal), kills and Level XP x1.000. Krell's fours stay inside the dice on every
-     metric but one: the second's damage taken read x1.034 on the recorded heroes (BC-3) and x0.972 on the played profile (BC-4), so x0.985 here,
-     inside its pair as (9) set its own. */
+     metric but one, the second's damage taken, and there the two bars this guard plays part ways, so each has its own figure (`played` is BC-4's
+     alone). MEASURED over (12), its branch 633fb6b469 against the two joined, 2 h x 6 seeds: the recorded bars take x0.997 (7,642 to 7,617) and the
+     played profile's x0.938 (5,037 to 4,725; kills x1.012). One figure for both fits neither: x0.985 read BC-4 x0.72, x0.942 read BC-3 x1.18. */
   Object.freeze({ after: '2026-12-23', grounds: Object.freeze(['coppercap_warrens']), why: 'each weapon type its own abilities, none shared (Tyler 2026-12-23)',
     mult: Object.freeze({ coinPerH: 1.01, takenPerH: 0.918, healedPerH: 0.767, storePerH: 0.979 }) }),
   Object.freeze({ after: '2026-12-23', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'each weapon type its own abilities, none shared (Tyler 2026-12-23)',
-    mult: Object.freeze({ takenPerH: 0.985 }) }),
+    mult: Object.freeze({ takenPerH: 0.997 }), played: Object.freeze({ takenPerH: 0.938 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);
 /* a shift names its grounds, and may name its hunts (lane/refhero-recut: two fours of one ground that one change moved apart) */
 const shiftsOn = (s) => DECLARED_SHIFTS.filter((d) => s.date <= d.after && (!d.grounds || d.grounds.includes(s.ground)) && (!d.hunts || d.hunts.includes(s.id)));
-const shiftOf = (s, key) => shiftsOn(s).reduce((m, d) => m * (d.mult && Number.isFinite(d.mult[key]) ? d.mult[key] : 1), 1);
+/* `played` (13): what the change does to the PLAYED profile's hunt where its bar is moved by another amount than the recorded one's; it stands in for `mult` in BC-4 */
+const shiftOf = (s, key, profile) => shiftsOn(s).reduce((m, d) => {
+  const x = profile === 'played' && d.played && Number.isFinite(d.played[key]) ? d.played[key] : d.mult && d.mult[key];
+  return m * (Number.isFinite(x) ? x : 1);
+}, 1);
 /* the points a seat's recorded share moves by, summed over the declared shifts (BC-5) */
 const seatPtsOf = (s, i) => (s ? shiftsOn(s).reduce((t, d) => t + ((d.seatPts && d.seatPts[i]) || 0), 0) : 0);
 
@@ -249,12 +254,12 @@ function anonymityProblems(fx) {
   return bad;
 }
 
-function judge(rows, tol, fxById) {
+function judge(rows, tol, fxById, profile) {
   const fails = [];
   for (const r of rows) {
     const s = fxById[r.id];
     for (const [key, t] of Object.entries(tol)) {
-      const c = r.cmp[key], real = c.real * shiftOf(s, key);
+      const c = r.cmp[key], real = c.real * shiftOf(s, key, profile);
       if (!(real > (t.min || 0))) continue;
       const ratio = c.sim / real;
       if (Math.abs(ratio - 1) * 100 > t.pct) fails.push(`${r.id}: ${key} sim ${Math.round(c.sim)} over real ${Math.round(real)} = x${ratio.toFixed(2)}, past ${t.pct}%`);
@@ -334,7 +339,7 @@ async function check(fx, runner, plant = {}) {
   if (!plant.skipPlayed) {
     const parties = (s) => pick(s) && s.size > 1;
     const played = await run({ ...base, pick: parties, use: { skills: true }, profile: plant.profileLost ? null : 'played' });
-    for (const f of judge(played, PLAYED_TOL, byId)) fails.push('BC-4 ' + f);
+    for (const f of judge(played, PLAYED_TOL, byId, 'played')) fails.push('BC-4 ' + f);
     const plain = await run({ ...base, pick: parties, use: {} });
     lines.push('the played profile, recorded skills');
     for (const r of played) lines.push(`  ${r.id.padEnd(30)} ${fmt(r)}   ${r.cmp.deathsPerH.real}/${r.cmp.deathsPerH.sim}`);

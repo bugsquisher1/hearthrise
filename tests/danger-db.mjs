@@ -364,7 +364,11 @@ async function depthAtTheEnd(boot) {
   /* the whole four ends on its stamina 230 s in, after a fall back in the window that ends it */
   const END = 230, A = { held: four(760), seq: [at(180), at(END)] };
   const open = await play('fire', A);
-  const LEAVE = 200, DIES = { risk: 'bold', held: four(760), seq: [at(130), at(250)] };
+  /* The hero in front wears a sword and a shield and no armor, and the one whose hunt is viewed carries no shield, so another stands in front of it: since each
+     weapon type has its own abilities (2026-12-23) a four in steel lives through this, or loses the viewed hero, whose page then has no hunt to settle. It
+     falls back 110 s in and dies 135 s in. */
+  const BARE = { weapon: GEAR.weapon, shield: GEAR.shield }, { shield: _none, ...NO_SHIELD } = GEAR;
+  const LEAVE = 200, DIES = { risk: 'bold', held: four(770), gear: (i) => (i === 0 ? NO_SHIELD : i === 1 ? BARE : GEAR), seq: [at(100), at(250)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });

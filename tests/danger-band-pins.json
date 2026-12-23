@@ -153,14 +153,14 @@
    "refKillsHead": 151,
    "refHeld": 105,
    "coinPm": 8300,
-   "print": "65d34538fc59981b",
+   "print": "22c7c96340711dcf",
    "verdict": "OPEN",
    "levels": {
     "entry": 16,
     "top": 31,
     "mid": 23
    },
-   "measured": "2026-12-15",
+   "measured": "2026-12-23",
    "evidence": [
     "tools/balance-program/redesign/grounds/mosslight_glade-ref.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-top.json",
@@ -168,7 +168,7 @@
     "tools/balance-program/redesign/grounds/mosslight_glade-held.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-deep.json"
    ],
-   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured. 2026-12-23 (the join with release 1): refKillsHead 140 -> 151, by hand, since each weapon type has its own abilities and the C7 four read 1.24x the hours (1.15x now)",
+   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured. 2026-12-23 (the join with release 1): refKillsHead 140 -> 151, by hand, since each weapon type has its own abilities and the C7 four read 1.24x the hours (1.15x now) 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 70, floorStep 10, topStep 160, refKillsHead 145, refHeld 120, coinPm 7400. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join.",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 9300 -> 9310, the sale of the Commons that left its drop tables; the band steps stand as measured",
    "coinByDepth": "coin-by-depth 2026-12-23: coinPm 9310 -> 8300, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
   },
@@ -602,14 +602,14 @@
    "refKillsHead": 142,
    "refHeld": 105,
    "coinPm": 2990,
-   "print": "0b190d10bcfde1c0",
+   "print": "b1c405ee61a99505",
    "verdict": "OPEN",
    "levels": {
     "entry": 157,
     "top": 168,
     "mid": 162
    },
-   "measured": "2026-12-17",
+   "measured": "2026-12-23",
    "evidence": [
     "tools/balance-program/redesign/grounds/gallowgate-ref.json",
     "tools/balance-program/redesign/grounds/gallowgate-top.json",
@@ -617,7 +617,7 @@
     "tools/balance-program/redesign/grounds/gallowgate-held.json",
     "tools/balance-program/redesign/grounds/gallowgate-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured systems audit 2026-12-22: refKillsHead 135 -> 142, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 162 holds deeper and read 1.21x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand.",
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured systems audit 2026-12-22: refKillsHead 135 -> 142, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 162 holds deeper and read 1.21x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 100, floorStep 55, topStep 160, refKillsHead 130, refHeld 120, coinPm 2500. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join.",
    "firstHours": {
     "level": 162,
     "hours": 2,
@@ -714,7 +714,7 @@
    "topStep": 285,
    "refHeld": 210,
    "coinPm": 17500,
-   "print": "2922db684e668de9",
+   "print": "ed1a07f392250ca4",
    "verdict": "OPEN",
    "levels": {
     "entry": 18,
@@ -722,7 +722,7 @@
     "mid": 22
    },
    "measured": "2026-12-23",
-   "hand": "the designer 2026-12-23 (the second choice beside the Mosslight Glade): refStep 180 -> 165, topStep 295 -> 285 to keep PAY.gapMax, coinPm 8200 -> 17500. As measured the four earned 0.87x to 0.95x the Glade's XP and 0.4x its gold; so set, 0.98x to 1.10x the XP and 0.91x to 1.10x the gold after supplies at Levels 18, 22 and 27, with and without a Mage (Steady, seeds of an hour, no deaths).",
+   "hand": "the designer 2026-12-23 (the second choice beside the Mosslight Glade): refStep 180 -> 165, topStep 295 -> 285 to keep PAY.gapMax, coinPm 8200 -> 17500. As measured the four earned 0.87x to 0.95x the Glade's XP and 0.4x its gold; so set, 0.98x to 1.10x the XP and 0.91x to 1.10x the gold after supplies at Levels 18, 22 and 27, with and without a Mage (Steady, seeds of an hour, no deaths). 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 200, floorStep 150, topStep 285, refKillsHead the floor of 120, refHeld 240, coinPm 17500. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join.",
    "evidence": [
     "tools/balance-program/redesign/grounds/quickthorn_maze-ref.json",
     "tools/balance-program/redesign/grounds/quickthorn_maze-top.json",

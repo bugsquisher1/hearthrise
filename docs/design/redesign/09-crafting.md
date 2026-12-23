@@ -1331,7 +1331,7 @@ A company past a gate at the apply buys the tier before it works those recipes a
 
 Why these. The House rooms held off sale took most of the demand for bars and planks with them. The bars and planks are the tier behind the one bought, so no tier waits on itself: 8.8, 15.7, 25.5 and 35.3 work-hours, about 245 over all the benches (a bar or a plank is 0.098 from its ore or log). MEASURED on the drop tables: each part is 4 to 10 hours of hunting for a party of four, on a ground reached before the gold is saved. One exception: a company playing 2 hours a day has the gold for the Artisan Kitchen near day 16 to 20 and reaches the Coppercap Warrens near day 29. Only Carry over spent nine of the parts before. An item's details name workstations only while the switch is on: the envelope says so (`1681`, S-232, `trade_jobs.benches`). Proven by `tests/work-benches.mjs` WB-GOODS and WB-SAYS, and `tests/alpha-windows-pure.mjs` AW-WS.
 
-**A job that cannot start still says what it takes and gives** (`1686`, S-235): one lot's work time, XP, materials and what is missing, so a player sees a job before gathering for it. Starting it is refused as before. Proven by WB-EACH.
+**A job that cannot start still says what it takes and gives** (`1689`, S-235): one lot's work time, XP, materials and what is missing, so a player sees a job before gathering for it. Starting it is refused as before. Proven by WB-EACH.
 
 **Today's Work window** shows the same tool price and sells the same tiers (`src/shell/windows/work-bench.js`), because phones keep it. Proven by `tests/alpha-windows-work.mjs` AW-WB.
 

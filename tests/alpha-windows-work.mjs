@@ -1052,7 +1052,7 @@ async function checks(overrides, shots, opts) {
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
         if (!(await choose('', '')) || !(await typed('1')) || sent(s, 'hr_trade_job_count_quote').length !== 2) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + sent(s, 'hr_trade_job_count_quote').length + ' asked');
         /* a job that can fail: 97% at Cooking 24, and the gauge says that job's own */
-        const RATE = 'Copper Gauge: success rate 97% to 100%', took = await choose('precise', 'Copper Gauge taken from Storage at start'), rated = await card();
+        const RATE = 'Copper Gauge: success rate up from 97% to 100%', took = await choose('precise', 'Copper Gauge taken from Storage at start'), rated = await card();
         if (!took || !rated.noted || rated.options[2] !== RATE || rated.named !== (phone ? RATE : '')) say('Copper Gauge on a job that can fail reads ' + JSON.stringify(rated));
         const calls = sent(s, 'hr_work_fit_set').map((c) => [c.body.p_slot, c.body.p_trade, c.body.p_fit]);
         if (JSON.stringify(calls) !== JSON.stringify([[0, 'cooking', 'keen'], [0, 'cooking', 'precise'], [0, 'cooking', null], [0, 'cooking', 'precise']])) say('the picks sent ' + JSON.stringify(calls));

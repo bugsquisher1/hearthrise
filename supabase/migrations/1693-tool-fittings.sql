@@ -3,7 +3,7 @@
 --   (claude/project-thread-exm6eo, 2026-12-23; docs/design/redesign/09-crafting.md section 4.21; the owner: "Build all of it, in order").
 --
 -- STATUS: supabase/migration-notes/1693-tool-fittings.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql, 1681-work-switch-marker.sql and 1686-work-row-each.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
+-- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql, 1681-work-switch-marker.sql and 1689-work-row-each.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
 --   pace over 1200) and 1692 (hr_work_fits). Applied as ONE transaction by the apply tool; never begin/commit here.
 -- ON THE PRE-EA SECURITY LIST (S-231, docs/design/redesign/13-security-list.md): it takes an item out of Storage and raises a job's goods and XP.
 --
@@ -26,7 +26,7 @@
 -- §2 hr_work_fit_for(trade's terms, level, recipe level) -> jsonb    internal. `fit` for one recipe: off and `idle` where it would give nothing.
 -- §3 hr_trade_order_bound and hr_trade_order_roll gain a last argument, the success added. A job's bound without it stays, for a reader of its
 --    time or its XP: the success added moves neither.
--- §4 a quote's `work` gains `fit`, and `made` counts its success. A shut row's `each` (1686) gives the XP with it. The client still sends the gold only.
+-- §4 a quote's `work` gains `fit`, and `made` counts its success. A shut row's `each` (1689) gives the XP with it. The client still sends the gold only.
 -- §5 hr_work_fit_set(slot, trade, fit or null) -> the envelope + { work }   the client's one new verb. Refusals: not_open, bad_slot, bad_trade,
 --    bad_fit, rate_limited, no_character.
 --
@@ -35,7 +35,7 @@
 -- EXPLOIT SURFACE. The client names a trade and a fitting, never an amount. An item goes out, journalled work_fit, and buys work_fits.life_ms of
 --   terms. A pool may end one start under 0 (a tool's own rule: work past its life is on the next one), and then no start has that fitting until
 --   whole new ones have paid it back. Stopping a job returns only time it did not work. XP and goods are bounded by the job's own row.
--- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1686 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
+-- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1689 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -226,7 +226,7 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit` is the fitting its st
 $n$),
       ('hr_trade_quotes_of', 2, $o$'made', v_w->r.trade->'made',$o$, $n$'made', v_w->r.trade->'made', 'fit', public.hr_work_fit_for(v_w->r.trade, g.lv, r.r_level),$n$),
       ('hr_trade_quotes_of', 1, $o$g.lv, false, 0, pc.n, m.n::int,$o$, $n$g.lv, false, public.hr_work_fit_yield(v_w->r.trade, g.lv, r.r_level), pc.n, m.n::int,$n$),
-      -- ...and what one lot of a shut row would take and give (1686): the fitting's pace is in the workstation's, its XP goes on here.
+      -- ...and what one lot of a shut row would take and give (1689): the fitting's pace is in the workstation's, its XP goes on here.
       -- `offset 0`: a row's each is worked out once (merged into the select above it, it ran twice a row)
       ('hr_trade_quotes_of', 1, $o$             public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null)) end$o$,
        $n$             (select e.j || jsonb_build_object('xp', (e.j->>'xp')::bigint * coalesce((v_w->z.trade->>'xp')::int, 1000) / 1000)

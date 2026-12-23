@@ -13,7 +13,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .ic .ik-row > :first-child { white-space: normal; line-height: 1.15; }
 /* XP into the Level by the XP it needs: seven digits a side left 2 px at 1366, and eight (near Level 160) do not fit: the gap goes first, then the
    numbers take a line of their own, never the label */
-:root[data-ui="iron"] .ic-under > .ik-row { flex-wrap: wrap; column-gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-under > .ik-row { flex-wrap: wrap; gap: 0 calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-under > .ik-row > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .ic [data-ic-tip]:not(button) { cursor: help; }
 :root[data-ui="iron"] .ic-gap { height: calc(5 * var(--m-ap)); }

@@ -310,7 +310,7 @@ export const END_REASON_COPY = Object.freeze({
   /* one reason everywhere a gold_out end is said (QA pass 7: a toast said Out of supplies, the summary Out of gold for supplies) */
   gold_out: Object.freeze({ one: 'You\'re down to the gold you wanted to keep.' }),
   /* a training session's own limits (hr_training_start p_stop): labels, like the others */
-  gold_reserve: Object.freeze({ one: 'Gold Reserve reached' }),
+  gold_reserve: Object.freeze({ one: 'Stopped at Gold Reserve' }),
   target_level: Object.freeze({ one: 'Target Level reached' }),
   /* the bag's last space taken (src/core/member.js addItem): a label, like the others */
   bag_full: Object.freeze({ one: 'Bag full' }),

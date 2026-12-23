@@ -5,7 +5,7 @@
 // Level, the numbers. It is the ordinary target's own frame (iron-target.js, `hi-target`), so a boss's first blow changes nothing on screen.
 // HE FELL: the same frame, his face dimmed, Defeated where the Level stood, and the win and the drop in place of the empty bar once the server counts them.
 // ════════════════════════════════════════════════════════════════════════
-import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { runRulesOf, towerLevelAt } from '../../data/tower.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -25,9 +25,12 @@ function placeLevelOf(cs) {
   return c ? towerLevelAt(Math.min(c.floor, run.floorTop), run) : 0;
 }
 
-/** The Level a target's frame shows for the monster row `row` fought by `cs`: "Level 10", a boss's "Boss · Level 25"; '' for one without. Pure. */
+/* A called boss and its adds fight on rows of their own (monsters.js `called`): on a page they are the creature they are called as. */
+const pageRow = (row) => (row && row.called && Object.values(MONSTERS).find((m) => !m.called && m.name === row.name)) || row;
+
+/** The Level a target's frame shows for the monster row `row` fought by `cs`, the one its page shows (monsters.js shownLevelOf): "Level 10", a boss's "Boss · Level 25"; '' for one without. Pure. */
 export function levelWords(row, cs) {
-  const n = placeLevelOf(cs) ?? monsterLevelOf(row);
+  const n = placeLevelOf(cs) ?? shownLevelOf(pageRow(row));
   return n ? (row.boss ? t('widgets.boss_level', { n }) : t('hud.level') + ' ' + n) : '';
 }
 

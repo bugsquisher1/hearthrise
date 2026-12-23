@@ -13,7 +13,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole, shortTime } from '../../render/format.js';
+import { clock, whole, shortTime, secondsWords } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -182,7 +182,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
   const clk = el.querySelector('.ht-clock');
-  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? ms < 60000 ? Math.floor(ms / 1000) + 's' : shortTime(ms) : clock(ms));
+  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? ms < 60000 ? secondsWords(Math.floor(ms / 1000)) : shortTime(ms) : clock(ms));
   attr(clk, 'title', left ? t('training.bar_left_title') : t(iron ? 'hud.ir_duration' : 'hud.top_clock'));
   const fee = el.querySelector('.ht-fee');
   text(fee, train && train.feeH !== null ? t('training.bar_fee', { gold: whole(train.feeH) }) : '');

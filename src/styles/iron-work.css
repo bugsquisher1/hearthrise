@@ -22,7 +22,8 @@
 :root[data-ui="iron"] .wk-sign { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); margin-top: var(--m-ap); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
-:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .02em; color: var(--k-label); }
+:root[data-ui="iron"]:not(:lang(en)) .wk-tn { letter-spacing: 0; }
 :root[data-ui="iron"] .wk-tool:hover .wk-tn { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"] .wk-tn { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: calc(18 * var(--m-ap)); height: calc(1.5 * var(--m-ap)); margin-left: calc(-9 * var(--m-ap));
@@ -50,6 +51,7 @@
 :root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-job-line:empty { display: none; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-ic { filter: brightness(.7) saturate(.6); }
+:root[data-ui="iron"]:not(:lang(en)) .wk-job-name { white-space: normal; line-height: 1.1; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
 :root[data-ui="iron"] .wk-job.is-working .wk-job-line { color: var(--k-ember-3); }
 :root[data-ui="iron"] .wk-job:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }

@@ -331,6 +331,5 @@ export const HUNTS_TEXT = Object.freeze({
   move_party: 'Switch Hunting Ground',
   return_town: 'Return to Town',
   open_prep: 'Hunt Preparation',
-  hm: '{h}h {m}m',
   unlimited: 'Unlimited',
 });

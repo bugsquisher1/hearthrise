@@ -237,7 +237,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   text(order.querySelector('.wk-amt-hint'), f.lot > 1 ? t('bench.amount_lots', { lot: whole(f.lot) }) : t('bench.amount_any'));
   /* the facts, every one the server's order; XP and the Level after it are the trades' one table over the order's time */
   const set = (k, words, tip) => { const row = order.querySelector('[data-f="' + k + '"]'); text(row.lastElementChild, words); attr(row.lastElementChild, 'title', tip || null); prop(row, 'hidden', words === ''); };
-  const madeWords = f.ok ? (f.about ? t('bench.yield_about', { n: whole(f.made) }) : whole(f.made)) + ' ' + itemNameFor(r.face, f.made) : f.asking ? t('controls.loading') : '';
+  const madeWords = f.ok ? t(f.about ? 'bench.yield_about' : 'bench.yield_n', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : f.asking ? t('controls.loading') : '';
   text(order.querySelector('[data-f="made"] > span'), t(f.about ? 'bench.yield' : 'bench.makes'));
   set('made', madeWords);
   set('takes', f.ok && Number.isFinite(f.lenMs) ? hoursWords(f.lenMs) : '');

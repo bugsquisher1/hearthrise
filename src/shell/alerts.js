@@ -72,7 +72,7 @@ import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { jobDoneOf, titleNewsOf, renameNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
@@ -276,7 +276,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch();
+  const spells = spellWatch(), talents = talentWatch(), crops = cropWatch(), notWorn = notWornWatch();
   /* the field's countdown ran out: the hero that read it is read once more, and only that answer says a crop is ready (farm-news.js) */
   /** @type {any} */ let cropTimer = null;
   function awaitCrops(cs) {
@@ -451,7 +451,7 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), notWorn(cs)]) if (c) now.push(c);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
     now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN));
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */

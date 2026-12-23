@@ -78,6 +78,8 @@ export function settleNext(st) {
   if (n.worn && st.eq[n.worn] === n.id && (on ? on.id : null) === n.piece) sc.worn = n.worn;
   else if (n.to && n.to.startsWith('rare:')) sc.piece = n.to.slice(5);
   else sc.cursor = n.to;
+  /* shut: the answer is the Inventory's from here, or the next item opened would carry it */
+  if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;
 }
 
 /* ── what it is ── */

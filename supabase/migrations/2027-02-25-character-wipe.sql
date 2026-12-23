@@ -203,6 +203,8 @@ declare
     'hr_feature_switches',
     /* the friend link (1044-friend-link.sql): an account's link and the link it arrived by, part of the friend graph, which stays */
     'friend_link_codes', 'friend_link_redeemed',
+    /* an account's own favorites and notes on its friends (1650-friend-marks.sql): part of the friend graph, which stays */
+    'friend_marks',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a

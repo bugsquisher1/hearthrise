@@ -55,7 +55,7 @@ export default Object.freeze({
   ambient: Object.freeze(AMBIENT.map((a) => Object.freeze(Object.assign({ id: a.id, lift: a.lift }, ('dx' in a && a.dx) ? { dx: a.dx } : {}, tile(a.x, a.y))))),
   /* the landmarks the camera frames when the hero stands near them (src/world/core/camera.js showAt) */
   shows: Object.freeze(SHOWPIECES.map((s) => Object.freeze(Object.assign({ id: s.id }, tile(s.x, s.y),
-    { near: Object.freeze(at(s.near[0], s.near[1]).concat(s.near[2], s.near[3])), fade: s.fade })))),
+    { near: Object.freeze(at(s.near[0], s.near[1]).concat(s.near[2], s.near[3])), fade: s.fade, cuts: s.cuts })))),
   faces: Object.freeze([]),
   objects: Object.freeze([
     ...SCENERY.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),

@@ -95,20 +95,7 @@ function loadGameHalf(doc) {
   }
   /* in another language the game's tables are read and put in it first (in-language.js), so every module of the game half finds its words */
   const ready = pageLang() === 'en' ? Promise.resolve() : import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href);
-  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m.loadIronHud(doc).then(() => m); });
-}
-
-/** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */
-function channelFor(client, auth) {
-  return (topic, onMessage, onStatus) => {
-    try { client.realtime.setAuth(auth.token()); } catch (e) { /* the join reports it */ }
-    const ch = client.channel(topic, { config: { private: true } });
-    ch.on('broadcast', { event: G.FRAME_EVENT }, (m) => onMessage(m && m.payload));
-    /* Left once; a status after the leave (removeChannel's own CLOSED) is not reported back. */
-    let left = false;
-    ch.subscribe((status) => { if (!left) onStatus(status); });
-    return () => { if (left) return; left = true; client.removeChannel(ch); };
-  };
+  return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return Promise.all([m.loadIronHud(doc), m.loadEntry(doc)]).then(() => m); });
 }
 
 function startApp(win) {
@@ -131,7 +118,11 @@ function startApp(win) {
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
-  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); });   // the size class crossed the phone query: the game again, in the skin now drawn
+  /* the new interface's first screens (./iron/entry-door.js), once they are in and while it is drawn; null: today's */
+  const door = () => (G ? G.entryOf(doc) : null);
+  let again = null;   // draws the screen before the game once more, in the skin now drawn
+  const rootFor = (d, redo) => { again = redo; root.className = d ? 'app' : 'app is-auth'; return d; };
+  win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: the game again, in the skin now drawn
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);
@@ -157,6 +148,7 @@ function startApp(win) {
   let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
   let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
+  let offered = false;    // the new interface took an account with no hero straight to making one, once
   let reconnect = null;   // keepTrying while a kept login waits for the auth server (showReconnecting)
 
   const recovering = /type=recovery/.test(win.location.hash);
@@ -180,24 +172,28 @@ function startApp(win) {
   function showAuth(mode) {
     clear();
     obs.screen('auth');
-    root.className = 'app is-auth';
+    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
+    const d = rootFor(door(), () => showAuth(mode)), signedIn = () => startAccount(false);
+    if (d) { d.auth(root, { auth, mode, site, signedIn }); return; }
     const box = doc.createElement('main');
     box.className = 'auth';
     root.appendChild(box);
-    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
-    renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
+    renderAuthScreen(box, auth, mode, { signedIn });
     raiseBackdrop(root, win);
   }
 
   function showClosed() {
     clear();
     obs.screen('closed');
-    root.className = 'app is-auth';
-    const a = account;
+    const a = account, d = rootFor(door(), showClosed);
+    const draw = (to) => {
     /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
-    if (a.server.leaving() !== null && G) G.renderAccountLeaving(root, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
-    else if (a.server.banned()) renderBannedNotice(root, { discord: DISCORD });
-    else renderClosedNotice(root, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
+    if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+    else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
+    else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
+    };
+    if (d) { d.dress(root, draw); return; }
+    draw(root);
     raiseBackdrop(root, win);
   }
 
@@ -205,13 +201,14 @@ function startApp(win) {
   function showReconnecting(retry) {
     if (!root.querySelector('[data-reconnecting]')) {
       clear();
-      root.className = 'app is-auth';
-      root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
+      const d = rootFor(door(), () => { root.innerHTML = ''; showReconnecting(retry); });
+      if (d) d.reconnecting(root, { now: () => { if (reconnect) reconnect.now(); } });
+      else root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card" data-reconnecting>'
         + '<h1 class="auth-title">' + AUTH_COPY.reconnecting + '</h1>'
         + '<p class="auth-lead" role="status" aria-live="polite" data-reconnect-line>' + AUTH_COPY.reconnectLine + '</p>'
         + '<p class="auth-links"><a class="auth-link" href="' + DISCORD + '" rel="noopener">Join the Discord</a>'
         + '<button type="button" class="auth-link" data-app="sign-in">' + AUTH_COPY.signInAgain + '</button></p></div></main>';
-      raiseBackdrop(root, win);
+      if (!d) raiseBackdrop(root, win);
     }
     sayReconnect();
     if (retry && !reconnect) reconnect = keepTrying(win, async () => { sayReconnect(); await auth.refresh(); return loginSettled(); }, { wait: true });
@@ -220,7 +217,7 @@ function startApp(win) {
   function sayReconnect() {
     site.get(false).then((st) => {
       const line = root.querySelector('[data-reconnect-line]');
-      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || AUTH_COPY.reconnectLine;
+      if (line) line.textContent = (online() && st && st.phase === 'now' && st.words) || line.getAttribute('data-plain') || AUTH_COPY.reconnectLine;
     }, () => {});
   }
 
@@ -300,7 +297,7 @@ function startApp(win) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
+    account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
@@ -325,6 +322,7 @@ function startApp(win) {
        window's link and quiet switch), never a second dynamic import(), whose own chunk split the sign-in stage's (SITE-10) */
     if (friendBack) G.arriveByLink(win, account);
     if (!resume) account.forgetOpen();
+    offered = false;
     await showCharacters(null, resume ? account.lastOpen() : null, resume);
   }
 
@@ -335,12 +333,12 @@ function startApp(win) {
   async function showCharacters(note, was, returning = false) {
     clear();
     obs.screen('characters');
-    root.className = 'app is-auth';
-    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card">' + G.loadingCardHtml() + '</div></main>';
-    raiseBackdrop(root, win);
+    const d = rootFor(door(), () => showCharacters());
+    if (d) d.entering(root);
+    else { root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card">' + G.loadingCardHtml() + '</div></main>'; raiseBackdrop(root, win); }
     const a = account;
     const seq = paneSeq;
-    const late = win.setTimeout(() => { if (seq === paneSeq) root.querySelector('.auth-lead').textContent = G.askWords('slow'); }, SLOW_LOAD_MS);
+    const late = win.setTimeout(() => { if (seq === paneSeq) { if (d) d.slow(); else root.querySelector('.auth-lead').textContent = G.askWords('slow'); } }, SLOW_LOAD_MS);
     /* a reload's heroes ride the read (1183-boot-one-read.sql): their topics join first and it is their first read and push base */
     const read = await a.roster(was ? { slots: was.slots, view: was.viewed } : null);
     win.clearTimeout(late);
@@ -368,8 +366,16 @@ function startApp(win) {
     const now = unsure ? a.lastRoster() : null;
     if (now && !now.some((r) => r.unknown)) { await drawCharacters(now, Object.assign({}, ask, { was: null })); return; }
     if (unsure) waiting = ask;
-    root.querySelector('.auth-card').innerHTML = G.characterListHtml({ roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
-      stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' });
+    const shown = { roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
+      stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' };
+    const d = door();
+    if (d) {
+      if (!unsure && !offered && roster.length && !roster.some((r) => r.exists || r.unnamed)) { offered = true; showCreate(roster[0].slot); return; }
+      d.heroes(root, shown);
+      timing.drawn('characters');
+      return;
+    }
+    root.querySelector('.auth-card').innerHTML = G.characterListHtml(shown);
     ringCharacters(a, root.querySelector('.auth-card'));
     /* WHAT'S NEW (src/app/whats-new.js): once an account, from the account coach's server-held reads; display only */
     G.paintWhatsNew(root.querySelector('.whats-new'), a, { createdAtMs: createdAtOf(auth) }).catch(() => { /* display only: no card */ });
@@ -391,12 +397,11 @@ function startApp(win) {
   /* The creation step over the characters card: the hero enters town only on the server's yes. */
   function showCreate(slot) {
     clear();
-    root.className = 'app is-auth';
-    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card is-create"></div></main>';
-    raiseBackdrop(root, win);
+    const d = rootFor(door(), () => showCreate(slot));
+    if (!d) { root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card is-create"></div></main>'; raiseBackdrop(root, win); }
     const tokens = win.getComputedStyle(doc.documentElement);
-    creating = G.renderHeroCreate(root.querySelector('.auth-card'), {
-      slot,
+    const step = {
+      slot, unnamed: roster.some((r) => r.slot === slot && r.unnamed),
       colorOf: (t) => tokens.getPropertyValue('--' + t),
       create: (name, colors, key, set, at = slot) => account.create(at, name, colors, key, set),
       /* the roster is read again after the step (art review 2026-11-21 #7: an end card counted the heroes still to make from a list read before
@@ -411,7 +416,8 @@ function startApp(win) {
         return play(slot, rosterSlots, true);
       },
       back: () => showCharacters(),
-    });
+    };
+    creating = d ? d.create(root, step) : G.renderHeroCreate(root.querySelector('.auth-card'), step);
   }
 
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
@@ -452,7 +458,7 @@ function startApp(win) {
     if (!account) return;
     if (!strip) {
       clear();
-      root.className = 'app is-game';
+      root.className = 'app is-game'; again = null;
       const nav = doc.createElement('nav');
       const main = doc.createElement('main');
       main.className = 'game';
@@ -568,8 +574,12 @@ function startApp(win) {
     else if (ev === 'switched' && account) win.location.reload();
   });
 
-  const slowLogin = !recovering && auth.hasStoredLogin() ? win.setTimeout(() => showReconnecting(false), RECONNECT_SHOW_MS) : 0;
-  auth.refresh().then(() => {
+  /* the new interface's first screens come with the game half, so its first one waits for it under the loading shell */
+  const ready = uiIron(doc) ? gameHalf.then(() => {}, () => {}) : Promise.resolve();
+  let settled = false;
+  const slowLogin = !recovering && auth.hasStoredLogin() ? win.setTimeout(() => ready.then(() => { if (!settled) showReconnecting(false); }), RECONNECT_SHOW_MS) : 0;
+  Promise.all([auth.refresh(), ready]).then(() => {
+    settled = true;
     win.clearTimeout(slowLogin);
     timing.authReady(!recovering && !!auth.userId());
     if (badLink) win.history.replaceState(null, '', win.location.pathname + win.location.search);
@@ -577,8 +587,9 @@ function startApp(win) {
     else if (auth.userId()) startAccount(true);
     else if (auth.unreachable()) showReconnecting(true);
     else {
-      showAuth('sign-in');
-      const m = badLink && root.querySelector('.auth-message');
+      const d = badLink && door();
+      showAuth(d ? 'expired' : 'sign-in');
+      const m = badLink && !d && root.querySelector('.auth-message');
       if (m) m.textContent = AUTH_COPY.linkExpired;
     }
   });

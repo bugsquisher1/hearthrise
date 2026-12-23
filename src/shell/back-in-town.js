@@ -148,7 +148,7 @@ export function townSteps(o) {
   const out = [];
   const add = (step) => {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
-    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));
+    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));
   };
   /* work: out of stamina and idle, a job in town, FIRST and the gold press, ahead of the chores (an outgrown ground's rule, audit 2026-11-19 L2:
      with Hunt again spent, the chores' gold row lay under the sticky foot; the local world at 1440x900, 2026-12-21: a fourth row is under the fold) */
@@ -222,9 +222,6 @@ export function townSteps(o) {
   const does = Number.isSafeInteger(top) && top > 0 ? t('summary.bless_does', { pct: Math.round(top / 10) + '%' }) : '';
   const price = cost > 0 ? t('summary.bless_cost', { total: gold(cost) }) : t('summary.bless_free', { level: b && b.freeUntil !== null ? b.freeUntil : '' });
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
-    /* one Blessing's row is the objective "Receive a Blessing", the same words before and after it is done (owner 2026-12-22: the objective is
-       never "Blessed", the hero's status) */
-    doneTitle: '',
     /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
     words: !offer ? '' : price, tip: offer ? does : '',
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });

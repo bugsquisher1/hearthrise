@@ -566,7 +566,7 @@ const MUTANTS = [
   ['Withdraw deposits', 'src/session/piece-intents.js', 'p_stored: stored === true', 'p_stored: true'],
   ['a press takes from the wrong side', 'src/shell/windows/storage-rares.js', "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],
   ['the search is not heard', 'src/shell/windows/storage-rares.js', ' && (!q ||', ' && (true ||'],
-  ['Deposit is sent during a hunt', 'src/shell/windows/inventory/piece-acts.js', "  if (why) { say(why, 'slot'); return; }\n  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  send(() => storePieces", "  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  send(() => storePieces"],
+  ['Deposit is sent during a hunt', 'src/shell/windows/inventory/piece-acts.js', "  if (why) { say(why, 'slot'); return; }\n  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest", "  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest"],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,

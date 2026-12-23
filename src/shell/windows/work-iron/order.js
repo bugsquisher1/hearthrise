@@ -29,6 +29,7 @@ import { rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
 import { shutWords, feeShort } from '../../job-words.js';
+import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml } from '../shop-iron/parts.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
@@ -215,7 +216,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   markup(board.querySelector('.wk-out > .wk-sock'), itemIconHtml(ctx.glyphs, r.face));
   const shown = running ? (v.job.amount ?? v.job.count * perTryOf(r.id)) : f.made;
   text(board.querySelector('.wk-out-n'), (f.about && !running ? '~' : '') + whole(shown));
-  text(board.querySelector('.wk-out-name'), itemNameFor(r.face, shown));
+  text(board.querySelector('.wk-out-name'), withNeed(cs, r.face, itemNameFor(r.face, shown)));   // ...and what it asks of this hero, before the order is paid for
   /* the order, or the running job in its place */
   const order = board.querySelector('.wk-order');
   for (const part of order.querySelectorAll('.wk-amt, .wk-facts, .wk-supply, .wk-short, .wk-do')) prop(part, 'hidden', running);

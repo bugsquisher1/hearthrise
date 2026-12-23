@@ -20,12 +20,11 @@ import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pi
 import { WANT_RARITIES, wantHold } from '../../market-wanted.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { slotTraits, traitName } from '../../../render/source-names.js';
-import { TRAITS } from '../../../data/gear-steps.js';
+import { slotTraits, traitSlots, traitName } from '../../../render/source-names.js';
 import { WANT_TRAITS } from '../../../session/edge-intents.js';
 import { readRares, cancelAsked } from './state.js';
 import { wantStop } from './iron-browse.js';
-import { gp, whole0, heroesOf, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, weigh, gateRow, lostRows, purseRows, rowsHtml } from './iron-parts.js';
+import { gp, whole0, heroesOf, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, patchChoice, headHtml, patchHead, weigh, gateRow, needRow, lostRows, purseRows, rowsHtml } from './iron-parts.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 const RANKS = Object.freeze([1, 2, 3]);
@@ -55,7 +54,7 @@ export function raresDrops(sc) {
 let ALL = null;
 /** Every Trait a piece of `slot` can carry (every slot's when none is picked), by name. */
 export function traitPicks(slot) {
-  if (!ALL) ALL = [...new Set(Object.values(TRAITS).map((x) => x.slot))].flatMap((s) => slotTraits(s));
+  if (!ALL) ALL = traitSlots().flatMap((s) => slotTraits(s));
   return [...new Set(slot ? slotTraits(slot) : ALL)].map((id) => [id, traitName(id) || id]).sort((a, b) => a[1].localeCompare(b[1]));
 }
 
@@ -118,7 +117,7 @@ export function patchRareSheet(v) {
     return;
   }
   const g = sc.gesture && sc.gesture.kind === 'pbuy' && sc.gesture.listing === l.id ? sc.gesture : null, lost = !!g && !sc.pending, asking = !g && pieceAskStep(sc.rareAsk, l) === 'go', short = purse !== null && purse < l.ask;
-  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('bag.piece_strip')], ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
+  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('bag.piece_strip')], needRow(cs, p.base), ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
   patchDeal(sheet, { terms, label: t('market.mi_total_cost'), amount: gp(l.ask), back: asking || lost ? { act: 'mi-rback', label: t('controls.cancel') } : null,
     go: { act: 'mr-buy', data: { listing: l.id }, label: lost ? t('controls.try_again') : asking ? t('controls.buy') : t('market.mi_buy_for', { gold: gp(l.ask) }), off: v.off || (short && !g), why: v.offWhy || (short ? t('market.need_more', { left: gp(l.ask - purse) }) : null), sel: asking } });
 }

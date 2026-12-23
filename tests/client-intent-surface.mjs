@@ -302,6 +302,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_social_state: 'friends, asks and blocks, and this account’s presence stamp, a read (SocialSession.reread)',
   hr_inspect: 'another player’s worn items, a read (inspectOf)',
   /* Clans (1041-social-clans.sql, FB-12): an id, a typed name or tag, a policy, a rank and, to found one, the price the server quoted and a fresh key. */
+  hr_friend_heroes: 'a friend’s heroes, or the one hero a friend request names, a read when that player is picked in Friends (friends.js askHeroes)',
+  hr_friend_mark: 'this account’s own favorite mark and private note on a friend; the answer is the marks as kept (friends.js mark)',
   hr_clan_roster: 'the account’s clan and its members, or the invites waiting for it, a read (clan-intents.js readRoster)',
   hr_clan_browser: 'the clans by name or tag, members first, a read (clan-intents.js browse)',
   hr_clan_found: 'found a clan at the server’s quoted price from the account’s purse; a name, a tag, open or invite only, the slot and a fresh key (clan-intents.js found)',

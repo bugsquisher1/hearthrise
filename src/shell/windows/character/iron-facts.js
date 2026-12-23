@@ -3,7 +3,7 @@
 //
 // Every figure is a server section's or a catalogue row's (src/data). One the server did not send is null, and its row is not drawn.
 //   combatFacts   the engine's sheet (character_sheet, only while fresh)      xpBonuses     what raises XP, and until when
-//   milestones    what the next Levels open                                   wornTraits    the worn Rares' Traits and Signature
+//   milestones    what the next Levels open                                   wornTraitLines    the worn Rares' Traits and Signature
 //   records       this hero's best hunts by ground (hunt_bests)               skillFacts    the four combat skills
 // WHICH XP A BONUS RAISES (src/core: grantXp takes the perks and the food, addLevelXp takes the event alone): the House, Renown and food raise
 // SKILL XP; an event raises Level XP. They are never added into one total.
@@ -97,7 +97,7 @@ export function milestones(cs) {
 }
 
 /** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from }]. A Signature is its one rule and has no Trait name. */
-export function wornTraits(cs) {
+export function wornTraitLines(cs) {
   const eq = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs), out = [];
   for (const slot of EQUIP_SLOTS.filter((s) => eq[s])) {
     const piece = pieces[slot] || null, item = eq[slot], from = piece ? pieceName(piece) : itemName(item);

@@ -57,6 +57,7 @@ export const CHARACTER = {
   points: { one: 'Ponto de Talento', other: 'Pontos de Talento' },
   heroes: 'Heróis',
   switch_to: 'Ver {name}',
+  rename: 'Renomear Herói',
   slot_empty: 'Vazio',
   tip_health: 'Aumenta com o Nível. Cada peça de armadura pesada dá mais.',
   tip_health_2: 'O herói morre com 0 de vida, a menos que o grupo recue antes.',

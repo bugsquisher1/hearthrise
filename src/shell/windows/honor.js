@@ -23,6 +23,10 @@ import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { nthMark } from '../../data/lang.js';
 import { markPlayer, playerTargetOf } from '../context-menu.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
+
+/* THE NEW INTERFACE'S LEADERBOARDS (?ui=iron, ./honor-iron.js) */
+const IRON = socialDoor(new URL('./honor-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** Asked again while the window stays open, and after a read that did not land (ms of the shell's clock). */
 const REASK_MS = 120000;
@@ -36,14 +40,14 @@ const scratchOf = (cs) => {
 };
 
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
-function ordinal(n) {
+export function ordinal(n) {
   const tt = n % 100;
   const sfx = nthMark() ?? (tt >= 11 && tt <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
   return whole(n) + sfx;
 }
 
 /** When the server last rebuilt the boards, in plain words. */
-function freshWords(atMs, nowMs) {
+export function freshWords(atMs, nowMs) {
   if (!Number.isFinite(atMs)) return '';
   const m = Math.max(0, Math.floor((nowMs - atMs) / 60000));
   if (m < 1) return t('town.updated_just_now');
@@ -87,6 +91,7 @@ const lineRows = (host, list, st, doc) => rows(host, list, {
 /** The skeleton (built once per opening): the board is asked for afresh. */
 export function renderHonor(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.msg = ''; }
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   const options = honorGroups().map((g) => '<optgroup label="' + esc(g.group) + '">'
     + g.boards.map((b) => '<option value="' + esc(b.id) + '">' + esc(b.label) + '</option>').join('') + '</optgroup>').join('');
   return '<div class="hw-honor">'
@@ -117,12 +122,18 @@ function standing(b, roll, slot) {
 
 renderHonor.patch = function patchHonor(body, ctx) {
   const cs = ctx.character;
-  const root = body.querySelector('.hw-honor');
-  if (!cs || !root) return;
+  const root = body.querySelector('.hw-honor'), host = hostIn(body);
+  if (!cs || !(root || host)) return;
   const sc = scratchOf(cs);
   const b = honorBoard(sc.board) || HONOR_BOARDS[0];
   const roll = sc.roll && sc.roll.board === b.id ? sc.roll : null;
-  const st = { b, slot: cs.slot };
+  if (host) IRON.patch(host, () => ctx.refresh('honor'), (iron) => iron.patchIron(host, ctx, { b, roll, wait: (!sc.asking && sc.msg) || t('town.reading_the_board'), note: roll ? sc.msg : '' }));
+  else patchBoard(root, ctx, sc, b, roll);
+  readDue(ctx, cs, sc, b);
+};
+
+function patchBoard(root, ctx, sc, b, roll) {
+  const cs = ctx.character, st = { b, slot: cs.slot };
   const select = root.querySelector('[data-hs-act="board"]');
   if (select.value !== b.id) prop(select, 'value', b.id);
   const glyph = root.querySelector('.hr-glyph');
@@ -143,7 +154,10 @@ renderHonor.patch = function patchHonor(body, ctx) {
   lineRows(root.querySelector('.hr-near'), you ? you.near : [], st, ctx.doc);
   text(root.querySelector('.hr-you-next'), you ? you.next : '');
   text(root.querySelector('.hh-intent-msg'), roll ? sc.msg : '');
-  /* THE READ: once per opening, on a new board, and every REASK_MS while open (a read, never the record). */
+}
+
+/* THE READ: once per opening, on a new board, and every REASK_MS while open (a read, never the record). */
+function readDue(ctx, cs, sc, b) {
   const due = sc.stale || ctx.now() - sc.askedAt >= REASK_MS;
   if (due && !sc.asking && ctx.account) {
     const want = b.id;
@@ -157,15 +171,23 @@ renderHonor.patch = function patchHonor(body, ctx) {
       ctx.refresh('honor');
     });
   }
-};
+}
 
-renderHonor.act = function actHonor(ctx, body, action, ev, tt) {
-  if (action === 'who' && ev.type === 'click') { const p = playerTargetOf(tt); return !!p && ctx.menu.run('inspect', p); }
-  if (action !== 'board' || ev.type !== 'change' || !ctx.character) return false;
-  const b = honorBoard(tt.value);
+function pickBoard(ctx, id) {
+  const b = honorBoard(id);
   if (!b) return false;
   const sc = scratchOf(ctx.character);
   if (sc.board !== b.id) { sc.board = b.id; sc.stale = true; sc.msg = ''; }
   ctx.refresh('honor');
   return true;
+}
+
+renderHonor.events = Object.freeze(['mouseover', 'mouseout']);
+
+renderHonor.act = function actHonor(ctx, body, action, ev, tt) {
+  const host = hostIn(body);
+  if (host) return !!ctx.character && !!IRON.body && IRON.body.actIron(ctx, host, action, ev, tt, (id) => pickBoard(ctx, id));
+  if (action === 'who' && ev.type === 'click') { const p = playerTargetOf(tt); return !!p && ctx.menu.run('inspect', p); }
+  if (action !== 'board' || ev.type !== 'change' || !ctx.character) return false;
+  return pickBoard(ctx, tt.value);
 };

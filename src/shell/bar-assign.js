@@ -60,11 +60,18 @@ export async function assignToBar(cs, id, at) {
   const kind = barKind(id);
   if (!s) return { ok: false, error: 'no_bar' };
   if (!kind) return { ok: false, error: 'not_for_bar' };
-  const wire = Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i]));
+  const wire = putOnBar(Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), id, at);
+  if (!wire) return { ok: false, error: 'bar_full' };
+  return cs.setHuntOptions(s.preset, { slots: wire });
+}
+
+/** `bar` (the wire shape) with `id` on it: at slot `at`, else before the store's supply of its kind, else in the first empty slot. Null when it is full. Pure. */
+export function putOnBar(bar, id, at) {
+  const wire = bar.slice();
   const named = Number.isInteger(at) && at >= 0 && at < SLOTS;
   const free = named ? at : wire.findIndex((w) => !w);
-  if (free < 0) return { ok: false, error: 'bar_full' };
-  const action = { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id };
+  if (free < 0) return null;
+  const action = { type: barKind(id) === 'ammo' ? 'attack_with_item' : 'consume', id };
   const store = named ? -1 : storeSlotFor(wire, id);
   if (store < 0) wire[free] = { action, conditions: startConditions(action), join: 'and' };
   else {
@@ -73,7 +80,7 @@ export async function assignToBar(cs, id, at) {
     if (free > store) { wire.splice(free, 1); wire.splice(store, 0, null); }
     wire[Math.min(free, store)] = { action, conditions: conditions.map((c) => Object.assign({}, c)), join };
   }
-  return cs.setHuntOptions(s.preset, { slots: wire });
+  return wire;
 }
 
 /**

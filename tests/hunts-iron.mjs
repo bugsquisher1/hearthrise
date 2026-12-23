@@ -672,7 +672,7 @@ const MUTANTS = [
   ['HU-22 the pieces a Start puts on go unsaid', 'src/session/carry-on-intents.js', "account._emit('dressed', worn);", ''],
   ['HU-22 a hero with nothing new is named too', 'src/shell/party-end-lines.js', '.filter((h) => h.wore.length && account.character(h.slot));', '.filter((h) => account.character(h.slot));'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
-  ['HU-22 the Outgrown heading and the fold share a key', 'src/shell/windows/hunt-fold.js', "hunt: '~past-fold'", "hunt: '~past'"],
+  ['HU-22 the Outgrown heading and the fold share a key', 'src/shell/windows/hunt-fold.js', "hunt: '~pastfold'", "hunt: '~past'"],
   ['HU-22 a region runs into its pay', 'src/shell/windows/hunts-iron.js', "cls(li, 'is-afar', !!own && own !== region);", ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],
   ['HU-20 Automatic Purchases says the flat number', 'src/shell/windows/hunt-iron-prep.js', 'n = UNIT[b.kind] ? amountFor(h, b.id, b.kind, v.r.hunt) : 0', 'n = UNIT[b.kind] ? amountOf(settingsOf(h), b.id) : 0'],

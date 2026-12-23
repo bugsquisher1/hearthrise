@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
           if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible') return q + ' clips the name';
           return r.right > box.right + 1 ? q + ' runs past its row' : '';
         }, [sel, LONG]);
-        await byId('hunts'); await page.waitForTimeout(600);
+        await byId('hunts'); await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] .hi-seat-name'), null, 8000); await page.waitForTimeout(200);
         const seat = await whole('[data-hs-win="hunts"] .hi-seat-name');
         if (seat) fails.push('IL-8' + at + ' Hunts: ' + seat);
         await shut(); await page.waitForTimeout(300);

@@ -41,7 +41,7 @@ import { t } from '../../render/player-text.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
-import { giveLead } from '../../session/party-intents.js';
+import { giveLead, cancelInvite } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
 import { guideHostHtml, patchGuideHost, actGuideHost } from './party-guide-door.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, leaveOwnView, patchLeaveOwn, leaveOwnAct } from '../widgets/party-leave.js';
@@ -49,7 +49,7 @@ import { ruleHtml, ruleView, patchRule, ruleAct, leaveOwnView, patchLeaveOwn, le
 /** The tab's skeleton (built once with the window). */
 export function rosterHtml() {
   return '<ul class="hw-ledger hw-seats"></ul>'
-    + '<p class="hs-note hw-party-next"></p>'
+    + '<p class="hs-note hw-party-next"></p><ul class="hw-ledger hw-asked" hidden></ul>'
     + '<p class="hs-note hw-party-lead" hidden></p><button type="button" class="hh-tool hw-lead-unpin" data-hs-act="lead-unpin" hidden>' + t('party.lead_unpin') + '</button>'
     + '<p class="hs-note hw-party-class" hidden></p>'
     + '<dl class="hcl-facts hw-party-coop" title="' + t('party.coop_tip') + '" hidden><dt>' + t('party.coop_label') + '</dt><dd></dd></dl>' + ruleHtml()
@@ -157,6 +157,18 @@ export function leadPressOf(r, m, company, own) {
   return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;
 }
 
+/* The invitations this account may take back, each with its Cancel Invitation (1701-party-invite-cancel.sql). */
+function patchAsked(root, ctx, sc, asked) {
+  const ul = root.querySelector('.hw-asked');
+  prop(ul, 'hidden', !asked.length);
+  rows(ul, asked, {
+    key: (i) => i.id,
+    build: (i) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small>' + t('party.asked') + '</small></span>'
+      + '<button type="button" class="hh-tool" data-hs-act="ask-cancel">' + t('party.ask_cancel') + '</button></li>'),
+    patch: (li, i) => { text(li.querySelector('b'), i.name); attr(li.querySelector('button'), 'data-invite', i.id); prop(li.querySelector('button'), 'disabled', sc.pending); },
+  });
+}
+
 /** Patch the tab from the server's party; `p` partyMembershipOf (null: the tab is hidden by the window). */
 export function patchRoster(root, ctx, sc, p) {
   if (!p) return;
@@ -189,6 +201,7 @@ export function patchRoster(root, ctx, sc, p) {
     },
   });
   text(root.querySelector('.hw-party-next'), nextStep(p, r));
+  patchAsked(root, ctx, sc, p.asked.filter((i) => i.can));
   const lead = r.members.find((m) => m.seat === r.leaderSeat);
   text(root.querySelector('.hw-party-lead'), company && lead ? t('party.lead_words', { name: lead.name }) : '');
   prop(root.querySelector('.hw-party-lead'), 'hidden', !(company && lead));
@@ -234,6 +247,10 @@ export function actRoster(ctx, action, repaint, sc, el) {
     const seat = el ? Number(el.getAttribute('data-seat')) : NaN;
     if (!Number.isInteger(seat)) return true;
     runIntent(sc, repaint, () => giveLead(ctx.account, ctx.character, seat), t('heroes.sending'), () => t('party.lead_given'), ctx.character);
+    return true;
+  }
+  if (action === 'ask-cancel' && el) {
+    runIntent(sc, repaint, () => cancelInvite(ctx.account, ctx.character, el.getAttribute('data-invite')), t('heroes.sending'), () => t('party.ask_canceled'), ctx.character);
     return true;
   }
   if (action === 'kick' && el) { removeSeat(ctx, ctx.character, sc, repaint, el); return true; }

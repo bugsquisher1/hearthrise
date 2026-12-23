@@ -61,6 +61,7 @@ const ELIGIBLE = '2027-02-13-market-eligibility.sql';
 const CEILING = '1289-market-ceiling-day-cap.sql';
 const HISTORY = '1352-market-history-index.sql';
 const SUMS = '1550-market-trait-filter.sql';
+const CUT = '1699-market-cut-floor.sql';
 
 /* ── THE MUTATION CATALOGUE ─────────────────────────────────────────────────
    Each plants a real defect in the migration's text. `pairs` when a rule is stated
@@ -161,9 +162,15 @@ const MUTATIONS = {
     pairs: [['    if v_recv + v_net > v_cfg.max_proceeds_per_day then', '    if false then']],
   },
   cut_trunc: {
-    why: 'the cut rounds down, so a split into 1-gold sales pays no cut',
+    why: 'before 1699 the cut rounded up: the file that wrote it, read at its own end',
     pairs: [['    v_cut   := ceil(v_gross_n * v_cfg.house_tax_bp::numeric / 10000)::bigint;',
       '    v_cut   := trunc(v_gross_n * v_cfg.house_tax_bp::numeric / 10000)::bigint;']],
+  },
+  cut_rounds_up: {
+    file: CUT, why: 'a sale pays more than the rate the Market shows (1 gold on a 12-gold sale is 8%, not 4%)',
+    pairs: [['       $n$floor(v_gross_n * v_cfg.house_tax_bp::numeric / 10000)::bigint$n$', '       $n$ceil(v_gross_n * v_cfg.house_tax_bp::numeric / 10000)::bigint$n$'],
+      ['    if v_md5 is distinct from f.post then', '    if false then'], ['  if v_n > 0 then raise', '  if false then raise'],
+      ['      if v_sale.tax <> v_ask * v_bp / 10000 or', '      if false or']],
   },
   settle_first_on_storage: {
     why: 'threat model P5: settle-first runs on a Storage verb, so an unsettled town worker cannot list from Storage',
@@ -356,7 +363,9 @@ async function run(mutate) {
   const rules = await one('select list_fee_bp::text f, list_fee_min::text m, house_tax_bp::text t from public.hr_market_config');
   const FEE_BP = BigInt(rules.f), FEE_MIN = BigInt(rules.m), CUT_BP = BigInt(rules.t);
   const feeOf = (qty, ask) => { const g = BigInt(qty) * BigInt(ask); const f = (g * FEE_BP + 9999n) / 10000n; return f > FEE_MIN ? f : FEE_MIN; };
-  const cutOf = (gross) => (BigInt(gross) * CUT_BP + 9999n) / 10000n;
+  /* 1699-market-cut-floor.sql: the cut rounds down; a mutant's replay may stop before it, where it rounds up */
+  const down = (await one(`select strpos(prosrc, 'floor(v_gross_n * v_cfg.house_tax_bp') > 0 d from pg_proc where proname = 'hr_market_buy'`)).d === true;
+  const cutOf = (gross) => (BigInt(gross) * CUT_BP + (down ? 0n : 9999n)) / 10000n;
 
   const stock = async () => {
     await gate();
@@ -862,7 +871,7 @@ async function run(mutate) {
     ok(b1 > b0, 'M21: a `gone` refusal recorded no rejection');
   });
 
-  // ══ M22 · THE FEE AND THE CUT ROUND UP; THE FEE IS NEVER UNDER ITS MINIMUM ══
+  // ══ M22 · THE FEE ROUNDS UP, NEVER UNDER ITS MINIMUM; THE CUT ROUNDS DOWN, NEVER OVER ITS RATE (1699) ══
   await leg(async () => {
     await stock();
     /* An ask whose cut and fee are NOT whole: rounding down and rounding up disagree there. */
@@ -872,8 +881,8 @@ async function run(mutate) {
     const l = await list({ user: A, item: ITEM, qty: 1, ask: odd });
     ok(BigInt(l.listed.fee) === feeOf(1, odd) && BigInt(l.listed.fee) >= FEE_MIN, `M22: a 1-unit listing at ${odd} paid fee ${l.listed.fee}`);
     const r = await buy({ user: B, listing: l.listed.listing_id, qty: 1, max: odd });
-    ok(r && r.ok === true && BigInt(r.bought.cut) === cutOf(odd) && BigInt(r.bought.cut) >= 1n,
-      `M22: a ${odd}-gold sale paid cut ${r && r.bought && r.bought.cut}, not ceil(${odd} x ${CUT_BP} / 10000)`);
+    ok(r && r.ok === true && BigInt(r.bought.cut) === cutOf(odd) && (!down || BigInt(r.bought.cut) * 10000n <= odd * CUT_BP),
+      `M22: a ${odd}-gold sale paid cut ${r && r.bought && r.bought.cut}, not ${cutOf(odd)} (${odd} x ${CUT_BP} / 10000, rounded ${down ? 'down' : 'up'})`);
   });
 
   // ══ M23 · FLOOR (the shop's bid) AND CEILING ═════════════════════════════

@@ -20,7 +20,7 @@
 //         exactly { listing_id, ask, expires_at, mine, piece } and names no seller account, hero or piece id; a bad cursor is bad_request.
 //   MP-5  THE BUY'S REFUSALS, each moving nothing: a self-buy (any hero of the account), a max under the ask, a listing that is not
 //         there, a piece listing to the stack buy, an account under the Level, the market switched off, the day's spend cap.
-//   MP-6  THE BUY: the buyer pays the LOCKED ask (never its max), the seller gets it less the 4% cut (rounded up, burned), the piece's row
+//   MP-6  THE BUY: the buyer pays the LOCKED ask (never its max), the seller gets it less the 4% cut (rounded down, burned), the piece's row
 //         is the buyer's (found by the buying hero, free, unworn), its give seats end, one receipt, one ledger row a side naming no other
 //         account; the answer is the buyer's envelope holding the piece; a replayed key moves nothing; a second buyer reads `gone`.
 //   MP-7  CANCEL AND EXPIRY: another account's cancel is not_yours; the owner's brings the piece back free (the fee kept); an expired
@@ -159,7 +159,7 @@ export function jsBand(cfg, rarity, traits) {
   return { floor, ceil };
 }
 export const feeOf = (cfg, ask) => Math.max(Number(cfg.list_fee_min), Math.ceil(ask * Number(cfg.list_fee_bp) / 10000));
-export const cutOf = (cfg, ask) => Math.ceil(ask * Number(cfg.house_tax_bp) / 10000);
+export const cutOf = (cfg, ask) => Math.floor(ask * Number(cfg.house_tax_bp) / 10000);
 
 /* ONE CASE: every leg, problems collected (a mutant is judged by the leg it reddens) */
 async function tradeCase(boot) {

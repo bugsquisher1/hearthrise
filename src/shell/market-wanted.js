@@ -30,10 +30,11 @@ export const WANT_RARITIES = Object.freeze(['rare', 'very_rare']);
    nobody could bring (systems audit item 22). Add it here when Very Rares drop; one already posted still shows and cancels. */
 export const WANT_PICKS = Object.freeze(['rare']);
 
-/** An item page's bids (market_item `bids`): { orders, qty, bestEach }, or null when nobody wants it. */
+/** An item page's bids (market_item `bids`): { orders, qty, bestEach, bestQty }, or null when nobody wants it. `bestQty` is how many are wanted at
+    bestEach itself (1700); null when the server did not say. */
 export function bidsOf(raw) {
   if (!isObj(raw) || !pos(raw.orders) || !pos(raw.best_each)) return null;
-  return { orders: raw.orders, qty: count(raw.qty), bestEach: raw.best_each };
+  return { orders: raw.orders, qty: count(raw.qty), bestEach: raw.best_each, bestQty: pos(raw.best_qty) };
 }
 
 /** A piece Wanted's terms (`crit`): { slot, traits: [id], minRank, rarity }, or null. */

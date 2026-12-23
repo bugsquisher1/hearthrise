@@ -10,7 +10,7 @@
 // and the two residue fields. The window itself is played against the real server by
 // tools/qa/market-play.mjs, and the server half is tests/market-v2.mjs and market-edge.mjs.
 //   W1  the buy plan fills cheapest first, never from your own listings, and never above the price shown
-//   W2  the fee and the cut match the server's rounding (rounded up, the fee at least its minimum)
+//   W2  the fee and the cut match the server's rounding (the fee up and at least its minimum, the cut down)
 //   W3  Most I can afford stops where the purse stops, cheapest first
 //   W4  a search covers tradeable items, listed or not, and never the premium bond
 //   W5  the refusal table says the server's own numbers, in the design's words
@@ -84,12 +84,12 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* W2 fee and cut */
   ok('W2', M.feeOf(RULES, 3, 240) === 8, '1% of 720 rounds up to 8, the design\'s own example: ' + M.feeOf(RULES, 3, 240));
   ok('W2', M.feeOf(RULES, 1, 5) === 1, 'the fee is never under its minimum');
-  ok('W2', M.netEachOf(RULES, 240) === 230, 'a 240 sale pays 230 after a 4% cut rounded up: ' + M.netEachOf(RULES, 240));
-  ok('W2', M.netEachOf(RULES, 13) === 12, 'the cut rounds UP, as the server rounds it: ' + M.netEachOf(RULES, 13));
-  /* THE WORDS AND THE NUMBERS AGREE (the panel 2026-11-01): 10 pelts at 35 paid 336 and 1 paid 33; a shop bid of 7 still warned at
-     7, so the ask to name is 8; "Listed for 7 days" read "6 days left" a moment later. */
-  ok('W2', M.netLotOf(RULES, 10, 35) === 336 && M.netLotOf(RULES, 1, 35) === 33, 'a lot pays its own cut, once: ' + M.netLotOf(RULES, 10, 35) + ', ' + M.netLotOf(RULES, 1, 35));
-  ok('W2', M.evenAskOf(RULES, 7) === 8 && M.netEachOf(RULES, M.evenAskOf(RULES, 7)) >= 7 && M.netEachOf(RULES, 7) < 7, 'the ask that matches a bid of 7: ' + M.evenAskOf(RULES, 7));
+  ok('W2', M.netEachOf(RULES, 240) === 231, 'a 240 sale pays 231 after a 4% cut rounded down: ' + M.netEachOf(RULES, 240));
+  ok('W2', M.netEachOf(RULES, 12) === 12 && M.netEachOf(RULES, 25) === 24 && M.netEachOf(RULES, 13) === 13, 'the cut passes 4%, or is not the server\'s: ' + M.netEachOf(RULES, 13));
+  /* THE WORDS AND THE NUMBERS AGREE (the panel 2026-11-01): 10 pelts at 35 pay 336 and 1 pays 34; the ask that matches a shop bid of 49 is 51
+     (50 pays 48); "Listed for 7 days" read "6 days left" a moment later. */
+  ok('W2', M.netLotOf(RULES, 10, 35) === 336 && M.netLotOf(RULES, 1, 35) === 34, 'a lot pays its own cut, once: ' + M.netLotOf(RULES, 10, 35) + ', ' + M.netLotOf(RULES, 1, 35));
+  ok('W2', M.evenAskOf(RULES, 7) === 7 && M.evenAskOf(RULES, 49) === 51 && M.netEachOf(RULES, 51) === 49 && M.netEachOf(RULES, 50) < 49, 'the ask that matches a bid of 49: ' + M.evenAskOf(RULES, 49));
   ok('W2', M.evenAskOf(RULES, 0) === 1, 'a bid of nothing asks 1: ' + M.evenAskOf(RULES, 0));
   const FRESH = Date.parse('2026-10-31T10:00:00Z');
   ok('W2', /, 7 days left$/.test(M.listingWords({ qty: 1, listed: 1, each: 35, expiresAt: FRESH + 7 * 86400000 - 60000, received: 0 }, FRESH)), 'a listing made a minute ago: ' + M.listingWords({ qty: 1, listed: 1, each: 35, expiresAt: FRESH + 7 * 86400000 - 60000, received: 0 }, FRESH));
@@ -264,14 +264,52 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W10', JSON.stringify(v) === JSON.stringify({ cat: 'gear', sort: 'most', deliver: 'bag', source: 'storage' }), 'marketView keeps only its own four: ' + JSON.stringify(v));
   ok('W10', Object.keys(R.sanitizeResidueField('marketView', { deliver: 'seller' })).length === 0, 'a junk delivery is dropped');
   ok('W10', R.sanitizeResidueField('marketSeen', 'soon') === 0 && R.sanitizeResidueField('marketSeen', 12) === 12, 'marketSeen is a whole time or nothing');
+
+  /* W20 (town review 2026-12-23, Market 1) A SALE IS TOLD WHATEVER WAS LISTED AT SIGN-IN: an account with nothing up reads nothing more; a listing
+     made later, or only a Rare, is watched once a minute; a sale the open window read first is told too, once. Its own clock, no page. */
+  {
+    const { mountMarketWatch } = await import(pathToFileURL(join(base, 'src/shell/market-watch.js')).href);
+    const RealDate = Date.now; let now = 1000000, reads = 0, answer = { listings: [], pieces: [], history: [] }, tick = null;
+    const said = [], residue = {};
+    const sold = (at) => ({ what: 'sold', at: new Date(at).toISOString(), item_id: 'coal', qty: 1, gold: 96, each: 100, cut: 4 });
+    const cs = { slot: 0, status: 'open', record: { residue }, setResidue: (k, v) => { residue[k] = v; }, load: async () => { loads++; },
+      edgeIntent: async () => { reads++; return { ok: true, body: JSON.parse(JSON.stringify(answer)) }; } };
+    let loads = 0;
+    const account = { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} };
+    const win = { document: { hidden: false }, setTimeout: (f) => { tick = f; return 1; }, clearTimeout: () => {} };
+    const pass = async (ms) => { for (let left = ms; left > 0; left -= 5000) { now += 5000; tick(); await new Promise((r) => setTimeout(r, 0)); } };
+    Date.now = () => now;
+    try {
+      const w = mountMarketWatch(win, account, { say: (c, l) => said.push(l) });
+      await pass(180000);
+      ok('W20', reads === 1, 'an account with nothing listed read the market ' + reads + ' times in three minutes');
+      answer = { listings: [{ id: 'l1' }], pieces: [], history: [] };
+      await I.marketMine(cs);                                    // the Market window's own read after List
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && reads <= 2, 'a listing made after sign-in was read ' + reads + ' times in two minutes (want one a minute)');
+      answer = { listings: [], pieces: [{ id: 'p1' }], history: [sold(now)] };
+      await pass(60000);
+      ok('W20', said.length === 1 && loads === 1 && residue.marketSeen === Date.parse(answer.history[0].at), 'the sale said ' + said.length + ' lines, ' + loads + ' purse reads');
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && said.length === 1, 'with only a Rare up the market was read ' + reads + ' times and said ' + said.length + ' lines');
+      answer = { listings: [], pieces: [], history: [sold(now), answer.history[0]] };
+      await I.marketMine(cs); await pass(5000);                  // the window reads the last sale first
+      ok('W20', said.length === 2, 'a sale the open window read first was told ' + (said.length - 1) + ' times');
+      w.destroy();
+    } finally { Date.now = RealDate; }
+  }
   return fails;
 }
 
 const MUTANTS = [
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'lengthOf(body.listings) + lengthOf(body.pieces)', to: 'lengthOf(body.listings)', why: 'an account with only Rares up is never told of a sale' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    if (open', to: '    if (open', why: 'a listing made after sign-in is not watched' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'if (open > 0 && ', to: 'if (', why: 'an account with nothing listed reads the market every minute' },
+  { test: 'W20', file: INTENTS, from: 'if (r && r.ok && r.body) MINE.set', to: 'if (false) MINE.set', why: 'the window\'s answer never reaches the watch' },
   { test: 'W19', file: 'src/shell/windows/market/state.js', from: 'return !sc.cancels.has(listing) && asksFirst(', to: 'return false && asksFirst(', why: 'Cancel takes the listing down on one press' },
   { test: 'W1', file: MODEL, from: '      if (l.mine) continue;\n      available += l.qty;', to: '      available += l.qty;', why: 'the plan buys your own listing' },
   { test: 'W1', file: MODEL, from: 'total += take * a.each;', to: 'total += take * ASK_LAST;', why: 'the shown total is not the plan\'s' , extra: ['  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;', '  const ASK_LAST = asks.length ? asks[asks.length - 1].each : 0;\n  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;'] },
-  { test: 'W2', file: MODEL, from: 'return ask - Math.ceil(ask * rules.cutBp / 10000);', to: 'return ask - Math.floor(ask * rules.cutBp / 10000);', why: 'the cut rounds down, so the sheet promises more than the server pays' },
+  { test: 'W2', file: MODEL, from: 'return ask - Math.floor(ask * rules.cutBp / 10000);', to: 'return ask - Math.ceil(ask * rules.cutBp / 10000);', why: 'the sheet shows a cut over the rate, more than the server takes' },
   { test: 'W2', file: MODEL, from: 'return Math.max(rules.feeMin, Math.ceil(qty * ask * rules.feeBp / 10000));', to: 'return Math.floor(qty * ask * rules.feeBp / 10000);', why: 'the sheet shows a smaller fee than the server takes' },
   { test: 'W3', file: MODEL, from: '    left -= take * a.each;\n', to: '', why: 'Most I can afford never spends the purse it counts' },
   { test: 'W4', file: MODEL, from: ' && !ITEMS[id].premium);', to: ');', why: 'the bond is offered in a search' },

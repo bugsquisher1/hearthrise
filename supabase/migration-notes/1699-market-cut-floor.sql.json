@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-yumn4s, 2026-12-23), for v0.3.40: the Market's cut is rounded down on every sale, so it never passes the 4% shown (a 12 gp sale paid 1 gp, 8%). Eight Market bodies spliced (ceil to floor on the cut and its estimates), each md5 pinned before and after. Buyers pay the same; a seller gets the same or 1 gp more. The listing fee is unchanged. 13-security-list.md S-240. ORDER: after 1550. EDGE: none. CLIENT: apply this first (the client rounds the same way)."
+}

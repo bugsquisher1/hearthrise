@@ -93,7 +93,7 @@ function marketStub(book, s, who) {
       book.listings.splice(i, 1);
       l.seller.env.pieces.pieces = l.seller.env.pieces.pieces.filter((x) => x.id !== l.piece.id);
       s.env.pieces.pieces.push(Object.assign(clone(l.piece), { escrow: null, found_by: 0 }));
-      const cut = Math.ceil(l.ask * 4 / 100);
+      const cut = Math.floor(l.ask * 4 / 100);
       book.history[who].push({ at: now(), hero: 0, what: 'bought', item_id: l.piece.base, qty: 1, gold: -l.ask, each: l.ask, piece: Object.assign({ id: l.piece.id }, forPiece(l.piece)) });
       book.history[l.owner].push({ at: now(), hero: 0, what: 'sold', item_id: l.piece.base, qty: 1, gold: l.ask - cut, each: l.ask, cut, piece: Object.assign({ id: l.piece.id }, forPiece(l.piece)) });
       book.bought.push({ listing: m.listing, max: m.max });

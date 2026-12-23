@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-yumn4s, 2026-12-23), for v0.3.40: the item page and the Wanted read say how many are wanted at the highest price (best_qty). hr_market_item and hr_market_wants spliced, md5 pinned. Reads only; still anonymous, never the caller's own. 13-security-list.md S-240. ORDER: after 1699. EDGE: none. CLIENT: either."
+}

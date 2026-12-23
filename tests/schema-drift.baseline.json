@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "2aa4c667961c5ca08a425bf690412ea87ce462b814f75fb9c4900eaa2029c25b",
+ "digest": "a89dc88deb3e455138cd4274437027f8d500b88a6997c41d56299ec355352b61",
  "counts": {
   "relations": 469,
-  "functions": 1313,
+  "functions": 1314,
   "policies": 127,
   "indexes": 689,
   "triggers": 171,
@@ -1057,6 +1057,7 @@
    "hr_hunt_party_decline(p_slot integer, p_invite uuid, p_idem uuid)",
    "hr_hunt_party_disband(p_slot integer, p_idem uuid)",
    "hr_hunt_party_invite(p_slot integer, p_name text, p_idem uuid)",
+   "hr_hunt_party_invite_cancel(p_slot integer, p_invite uuid, p_idem uuid)",
    "hr_hunt_party_invite_own(p_slot integer, p_other_slot integer, p_idem uuid)",
    "hr_hunt_party_invite_player(p_slot integer, p_target uuid, p_target_slot integer, p_idem uuid)",
    "hr_hunt_party_join_with(p_slot integer, p_invite uuid, p_bring integer[], p_idem uuid)",

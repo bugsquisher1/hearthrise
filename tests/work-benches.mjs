@@ -16,7 +16,8 @@
 // ci-run: node tools/mutant-gate.mjs node tests/work-benches.mjs --mutate
 //
 // THE MEASURE: the replayed chain (PGlite), the real verbs called as PostgREST calls them (the JWT subject set, `set role authenticated`).
-//   WB-EACH     (1686-work-row-each.sql) every row that cannot start says one lot's time, XP, Level, materials and what is missing, as worked by hand
+//   WB-HOURS    (1702-kit-hours-no-training.sql) "Enough for N hours of hunting" reads hunts, never training, and no hero of the party is dropped
+//   WB-EACH     (1703-work-row-each.sql) every row that cannot start says one lot's time, XP, Level, materials and what is missing, as worked by hand
 //   WB-SAYS     (1681-work-switch-marker.sql) every envelope says `benches: true` while the switch is on, and no such key while it is off
 //   WB-DARK     as shipped the switch is off: the bench verb is not_open, the read and a quote gain no key, a finished recipe keeps core/trades.js's
 //               fee, a stop hands its share back, no wear is written, and a recipe past Level 20 needs no bench
@@ -478,6 +479,23 @@ const ARMS = {
     return p;
   },
 
+  'WB-HOURS': async (db) => {
+    const p = [], u = await company(db, { heroes: 3 });
+    const out = async (slot, hunt, mins, ate) => {
+      const i = idem(), s = idem(), end = `now() - interval '6 hours' + ${mins} * interval '1 minute'`;
+      await db.query('insert into public.hunt_instances (id, hunt_id, settled_to, next_swing_at) values ($1, $2, now(), now())', [i, hunt]);
+      await db.query(`insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id, ended_at, end_reason)
+        values ($1, $2, $3, $4, now() - interval '6 hours', now() - interval '6 hours', ${end}, now(), $5, ${end}, 'left')`, [s, u, slot, hunt, i]);
+      await db.query('insert into public.hunt_session_tally (session_id, user_id, slot, supplies, bought) values ($1, $2, $3, $4, $5)', [s, u, slot, { cooked_shrimp: ate }, {}]);
+    };
+    const use = async () => { const l = await read(db, u); return JSON.stringify(l && l.use && [Number(l.use.hours), Number(l.use.per_hour.cooked_shrimp || 0)]); };
+    await out(0, 'training_yard_melee', 300, 0); await out(0, 'mill_cellar', 14, 4); await out(1, 'mill_cellar', 14, 32);
+    if (await use() !== '[0,0]') p.push('five hours trained and 14 minutes hunted read ' + await use() + ' (want nothing to read)');
+    await out(2, 'training_house_magic', 120, 0); await out(2, 'mill_cellar', 60, 40);
+    /* 40 in an hour, and each 14 minutes over 15: 4 x 4 + 32 x 4 */
+    if (await use() !== '[1.47,184]') p.push('a party with one hour hunted reads ' + await use() + ' (want 184 an hour over 1.47 h)');
+    return p;
+  },
   'WB-EACH': async (db) => {
     const p = [], u = await company(db);
     await setTrade(db, u, 'smithing', 41);
@@ -840,7 +858,11 @@ const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_tr
 const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
 const EACH = 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)';
+const HOURS = 'public.hr_trade_hour_use(uuid)';
 const MUTANTS = [
+  { arm: 'WB-HOURS', name: 'training counts as hunting', fn: HOURS, find: 'where g.hunt_id = h.hunt_id', repl: 'where g.hunt_id is null' },
+  { arm: 'WB-HOURS', name: 'a hero with a short hunt is dropped', fn: HOURS, find: 'where exists (select 1 from sums y where y.hrs >= 0.25)', repl: 'where x.hrs >= 0.25' },
+  { arm: 'WB-HOURS', name: 'a few minutes alone are a rate', fn: HOURS, find: 'y.hrs >= 0.25', repl: 'y.hrs >= 0' },
   { arm: 'WB-EACH', name: 'a job below its Level says nothing of its time', fn: EACH, find: 'greatest(p_level, p_r_level)', repl: 'p_level' },
   { arm: 'WB-EACH', name: 'the workstation\'s pace is left out', fn: EACH, find: 'p_r_level), p_pace, 1,', repl: 'p_r_level), 1000, 1,' },
   { arm: 'WB-EACH', name: 'the time is a whole batch\'s, not one lot\'s', fn: EACH, find: 'v_lot % v_out', repl: '0' },

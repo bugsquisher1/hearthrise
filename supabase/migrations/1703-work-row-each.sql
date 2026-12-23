@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1686-work-row-each.sql — A JOB SAYS WHAT IT TAKES AND GIVES BEFORE IT CAN START
+-- supabase/migrations/1703-work-row-each.sql — A JOB SAYS WHAT IT TAKES AND GIVES BEFORE IT CAN START
 --
--- STATUS: supabase/migration-notes/1686-work-row-each.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1703-work-row-each.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1645-work-amounts.sql. The switch work_benches may be on or off.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-235.
 --
@@ -31,7 +31,7 @@ create or replace function public.hr_trade_row_each(p_user uuid, p_slot int, p_k
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_out constant int := greatest(1, p_out); v_lot constant int := case when p_whole then v_out else public.hr_trade_lot(v_out, p_inputs) end; b jsonb; v_need jsonb; v_short jsonb;
 begin
-  -- WORK-EACH (1686-work-row-each.sql): ONE LOT OF A JOB, whatever shuts it. Read by hr_trade_quotes_of alone; it decides nothing.
+  -- WORK-EACH (1703-work-row-each.sql): ONE LOT OF A JOB, whatever shuts it. Read by hr_trade_quotes_of alone; it decides nothing.
   b := public.hr_trade_order_bound(p_kind, p_rung, greatest(p_level, p_r_level), p_pace, 1, v_lot % v_out, v_out, 1000000000000);
   select coalesce(jsonb_object_agg(x.item, x.need), '{}'::jsonb), coalesce(jsonb_object_agg(x.item, x.need - x.have) filter (where x.have < x.need), '{}'::jsonb)
     into v_need, v_short
@@ -55,7 +55,7 @@ declare v_purse constant bigint := public.hr_purse_of(p_user); v_stop timestampt
   -- WORK-AMOUNTS (1645-work-amounts.sql): lit, each row gains `order`, the same job counted in goods (hr_trade_order_row)
   v_day bigint := 0;
 begin
-  -- WORK-EACH (1686-work-row-each.sql): a row that cannot start says what one lot takes and gives (hr_trade_row_each)
+  -- WORK-EACH (1703-work-row-each.sql): a row that cannot start says what one lot takes and gives (hr_trade_row_each)
   -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE JOBS LIST'S ROWS (header §3), every recipe that ships or one (p_recipe). The
   -- quote is the job the start would take: the most sets the day (g.cap), the stock (bag + Storage) and the purse allow, at the start's
   -- own numbers for that count, or what shuts it. Read by hr_trade_job_quotes and by a refused start; never by the envelope (TJ-LEAN).
@@ -123,7 +123,7 @@ begin
     raise exception 'VERIFY(a): a player may call the rows'' own functions'; end if;
   update public.hr_flags set enabled = true where key = 'trade_jobs';
   insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_u, '1686 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_u, '1703 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_u::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character refused: %', v - 'envelope'; end if;

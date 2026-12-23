@@ -18,6 +18,8 @@
 //   RW4 the refusal the session hands back names the item the server named
 //       (hr_apply's detail, one level down on an edge refusal; a malformed id never)
 //   RW5 a verb's own line wins over the code's (an equip mid-hunt); another verb keeps the code's
+//   RW9 a bag at its cap says the bag, never Storage (played 2026-12-23: Unequip and the Shop said "Storage full" over an empty Storage: the
+//       engine's `bank` is the hero's bag, hr_apply bank_full); a deposit Storage has no room for says Storage, through the real session
 //   RW6 a Talents pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
 //       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
@@ -154,6 +156,17 @@ const CLAIMS = {
     if (other !== M.RW.REFUSAL_WORDS.hunt_open) out.push('RW5 another verb\'s hunt_open reads ' + JSON.stringify(other));
     return out;
   },
+  RW9: async (M) => {
+    const out = [], full = { ok: false, error: 'bank_full', detail: { ok: false, error: 'bank_full', detail: { cap: 100, stacks: 101 } } };
+    const cs = new M.CS.CharacterSession({ slot: 0, uid: 'u', server: { intents: null, rpc: async () => ({ ok: true, body: { ok: false, error: 'bank_full', cap: 100 } }) } });
+    for (const verb of ['equip', 'shop_buy', 'cache_open']) {
+      const said = M.IW.refusalText(await cs._settled({ ok: false, status: 409, body: { ...full, verb } }));
+      if (said !== 'Bag full') out.push('RW9 ' + verb + ' with a full bag reads ' + JSON.stringify(said));
+    }
+    const put = M.IW.refusalText(await cs.moveStorage('oak_log', 1, 'deposit'));
+    if (put !== 'Storage full') out.push('RW9 a deposit into a full Storage reads ' + JSON.stringify(put));
+    return out;
+  },
   RW6: async (M) => {
     /* a pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
        Talents' own; the card's spend-problem line reads the same; the shop's not_offered (no verb) is still the shop's */
@@ -217,6 +230,8 @@ const MUTANTS = [
   ['RW3', 'the refusal\'s own number is not read', 'src/shell/intent-words.js', '  if (it && it.reqSkill && counts && Number.isInteger(counts.have) && counts.need === it.reqLv) return said(', '  if (false) return said('],
   ['RW3', 'the hero\'s own level is not read', 'src/shell/intent-words.js', '  const need = it ? needOf(item, cs ? skillsOf(cs) : null, lv ? lv.level : null) : null;', '  const need = it ? needOf(item, null, null) : null;'],
   ['RW3', 'a Level requirement reads as a skill', 'src/shell/item-lore.js', "  return level ? t(known ? 'item.need_level_have'", "  return false ? t(known ? 'item.need_level_have'"],
+  ['RW9', 'the engine\'s full bag reads as Storage', 'src/data/refusal-words.js', "  bank_full: 'Bag full',", "  bank_full: 'Storage full',"],
+  ['RW9', 'a full Storage reads as the bag', 'src/session/character-session.js', ", verb: 'bank_move' };", ' };'],
   ['RW5', 'an equip mid-hunt reads as the generic hunt line', 'src/shell/intent-words.js', '  return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));', '  return refusalWords(r && r.error, undefined, serverNowOf(cs));'],
   ['RW5', 'the session drops the verb', 'src/session/refusal.js', "    verb: typeof b.verb === 'string' && /^[a-z_]{1,32}$/.test(b.verb) ? b.verb : null,\n", ''],
   ['RW6', 'the Talents press drops its verb', 'src/session/talent-intents.js', "|| 'refused', verb };", "|| 'refused' };"],

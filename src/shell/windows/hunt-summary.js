@@ -62,7 +62,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, yardWords } from '../go-ask.js';
 import { dryWords } from '../hunt-go.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
@@ -558,7 +558,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 function againAsk(ctx, cs, hunt, how) {
   /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
-  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt) });
+  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while

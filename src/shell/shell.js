@@ -352,6 +352,7 @@ export function mountShell(root, o) {
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
     for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]'); if (bar) bar.classList.toggle('is-plate-under', iron && plateUnder(box(clearPart(bar)), wins.filter((w) => w.matches('.is-modal, .is-centred')).map(box)));   // ...and the hunt's bar in town, its name over the window's own
   }
   function capDock() {
     platesUnder(); slideBar(doc, worldHud, DOCK_GAP);

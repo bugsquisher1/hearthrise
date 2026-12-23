@@ -25,14 +25,14 @@
 //   IT-14 the notices stand clear of Item Details beside the Inventory, or wait until it closes (hunting review H87)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
-//   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
+//   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
+// mutant-anchors: src/shell/shell.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
 // ════════════════════════════════════════════════════════════════════════
-import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
+import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
 import { WIDGETS_TEXT as EN } from '../src/data/text/widgets.js';
@@ -298,6 +298,15 @@ async function plateRule({ fails, open, shot }) {
   const says = await read();
   if (says !== 'Party Hunting: Mill Cellar | report | rejoin party') fails.push('IT-12 the plate of a party still out reads ' + says);
   else {
+    /* a window opened over it takes it along, or its name reads above that window's own (play 2026-12-23: "Party Hunting" over "Heroes" at 1366) */
+    const seen = (want) => wait(o.page, (w) => getComputedStyle(document.querySelector('.ht-bar')).visibility === w, want, 3000);
+    if (!(await openWin(o.page, 'o', 'characters'))) fails.push('IT-12 CONTROL: Heroes did not open');
+    else {
+      if (!(await seen('hidden'))) fails.push('IT-12 the plate reads above the window opened over it');
+      await shot(o.page, 'plate-under');
+      await o.page.keyboard.press('Escape');
+      if (!(await seen('visible'))) fails.push('IT-12 the plate does not come back as the window closes');
+    }
     await o.page.click('.ht-tools > [data-hs-act="way-back"]');
     for (let i = 0; i < 40 && !sent(o.s, 'hr_hunt_enter').length; i++) await o.page.waitForTimeout(100);
     const went = sent(o.s, 'hr_hunt_enter').map((c) => JSON.stringify(c.body));
@@ -457,6 +466,7 @@ const MUTANTS = [
   ['IT-13 a long name is cut', 'src/styles/iron-hud.css', '.hi-target.is-boss:not([hidden]) { width: 320px; }', ''],
   ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],
   ['IT-12 the way back goes as the Report is closed', 'src/shell/shell-hud.js', 'back || !summaryDone(', '!summaryDone('],
+  ['IT-12 the plate reads above a window\'s name', 'src/shell/shell.js', "w.matches('.is-modal, .is-centred')", "w.matches('.is-modal')"],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
   ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'same ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],

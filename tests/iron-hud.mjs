@@ -329,6 +329,9 @@ export function check(M) {
   const lv27 = (cs, row = pauper) => M.levelWords(row, cs), word = (n) => t('hud.level') + ' ' + n;
   ok('IH-27', lv27(on27(TOWER_RULES.hunt, 6)) === word(6) && lv27(on27(TOWER_RULES.hunt, 0, 12)) === word(12) && lv27(on27(TOWER_RULES.hunt, 40), king) === t('widgets.boss_level', { n: 40 }), 'on Floors 6, 12 and 40 the frame reads ' + [lv27(on27(TOWER_RULES.hunt, 6)), lv27(on27(TOWER_RULES.hunt, 0, 12)), lv27(on27(TOWER_RULES.hunt, 40), king)]);
   ok('IH-27', lv27(on27(TOWER_RULES.hunt, 0)) === '' && lv27(on27('mill_cellar', 6)) === word(monsterLevelOf(pauper)), 'with no floor known it reads ' + lv27(on27(TOWER_RULES.hunt, 0)) + ', on a hunting ground ' + lv27(on27('mill_cellar', 6)));
+  /* the Level its page shows, not the one it pays by (owner 2026-12-22: the Rat King reads about 10, not 25), on his ground and called out alike */
+  const kings = ['rat_king', 'rat_king_called'].map((id) => lv27(on27('millrace_sewer', 0), MONSTERS[id]));
+  ok('IH-27', kings.every((x) => x === t('widgets.boss_level', { n: 10 })), 'the Rat King on his ground and called out reads ' + kings.join(' and '));
   /* IH-28 */
   const seat = { seat: 0, aggro: true }, seen28 = (n, card) => M.seatSeen(seat, { leaderSeat: 0, roster: { members: Array(n).fill(seat) } }, card), flat = (x) => +x.leads + '' + +x.seen.aggro;
   ok('IH-28', [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat).join() === '00,11,11' && seat.aggro, 'crown and Targeted alone, in a party of two and with the switch off: ' + [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat));
@@ -412,6 +415,7 @@ const MUTANTS = [
   ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
   ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],
   ['IH-27', 'the frame reads the creature\'s own row', { levelWords: (row) => levelWords(row, null) }],
+  ['IH-27', 'a boss reads the Level he pays by', { levelWords: (row, cs) => levelWords({ ...row, shownLevel: undefined }, cs) }],
   ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],

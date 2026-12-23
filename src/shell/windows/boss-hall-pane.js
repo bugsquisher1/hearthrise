@@ -47,13 +47,16 @@ export function tipLines(hall, party) {
   return roles.length ? out.concat(t('hunts.hall_your_party', { roles: roles.join(', ') })) : out;
 }
 
+/** The creature whose drops name `hall`'s key, or null. */
+export const keyDropper = (hall) => Object.values(MONSTERS).find((m) => m && Array.isArray(m.drops) && m.drops.some((d) => d.id === hall.key)) || null;
+
 /** {Boss}, {boss}, {key}, {hall}, {minutes}, {guard} and {haste} in one of the table's lines, for hall `hall`. */
 export function hallWords(line, hall) {
   const room = roomOfHunt(hall.hunt);
   const row = room ? MONSTERS[room.monster] : null;
   const h = row && row.phases && row.phases.hasten;
   const sp = h ? spellRow(h.spell) : null;
-  const dropper = line.includes('{source}') ? Object.values(MONSTERS).find((m) => m && Array.isArray(m.drops) && m.drops.some((d) => d.id === hall.key)) : null;
+  const dropper = line.includes('{source}') ? keyDropper(hall) : null;
   return line.replace('{source}', dropper ? BOSS_HALL_WORDS.source.replace('{dropper}', dropper.name) : '')
     .replace('{Boss}', hall.Boss).replace('{boss}', hall.boss).replace('{key}', itemName(hall.key))
     .replace('{hall}', (HUNT_INDEX[hall.hunt] || {}).name || hall.Boss).replace('{minutes}', String(BOSS_HALL_RULES.limitMs / 60000))
@@ -120,23 +123,29 @@ export function hallHtml() {
     + '<p class="hs-note hw-hall-bars" hidden></p><ul class="hw-before hw-hall-tips" aria-label="' + BOSS_HALL_WORDS.tipsLabel + '"></ul></section>';
 }
 
-/** Write the section for ground `at.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
-    opens (the data's, by default). */
-export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
-  const box = det.querySelector('.hw-hd-hall');
-  prop(box, 'hidden', !hall);
-  if (!hall) return;
+/**
+ * WHAT THE PAGE KNOWS OF THE HALL A GROUND'S KEY OPENS, for this panel and the new interface's page (./boss-iron.js): { hall, sc, v, keys (this hero's own),
+ * member, st (the server's own word on this door, the `boss_halls` section: whose key, and the day's prize), seatKey, open }, or null with no hall.
+ */
+export function readOf(ctx, at, hall = hallFromGround(at.hunt)) {
+  if (!hall) return null;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const v = whileOut(at, sc);
   if (sc.hall !== hall) { sc.hall = hall; sc.warned = false; }
   sc.party = v.party || null;
-  const keys = keysOf(cs, hall);
-  const member = !!v.party && !v.party.isLeader;
-  /* the server's own word on this door (the `boss_halls` section): whose key, and the day's prize */
-  const st = hallStateOf(cs, hall.id);
-  const seatKey = seatKeyOf(st, v.party);
-  const open = (keys > 0 || !!seatKey) && !v.now && !v.pending && !member;
+  const keys = keysOf(cs, hall), member = !!v.party && !v.party.isLeader, st = hallStateOf(cs, hall.id), seatKey = seatKeyOf(st, v.party);
+  return { hall, sc, v, keys, member, st, seatKey, open: (keys > 0 || !!seatKey) && !v.now && !v.pending && !member };
+}
+
+/** Write the section for ground `at.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
+    opens (the data's, by default). */
+export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
+  const box = det.querySelector('.hw-hd-hall'), read = readOf(ctx, at, hall);
+  prop(box, 'hidden', !read);
+  if (!read) return;
+  const cs = ctx.character;
+  const { sc, v, keys, member, st, seatKey, open } = read;
   text(box.querySelector('.hw-hd-h'), BOSS_HALL_WORDS.heading);
   const W = BOSS_HALL_WORDS;
   const held = seatKey ? W.have.party.replace('{name}', seatKey.name || W.someHero) : null;
@@ -194,22 +203,15 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
    hall's floor speaks in the hall's band (hallFloor), and ONCE PER SLOT (the 139 audit's B2): a slot this hero's Before you go already names for
    the ground ("Pick Salted Trout") is not named again here; the hall's "Requires ... on every bar" line above still says what the hall asks. */
 function foodShortWords(cs, ctx, v, hall) {
-  const out = [];
-  const said = (p, who, ground) => {
-    const lv = heroVitalsOf(p);
-    return weakFoodWords('prep', notSaid(weakFoodOf(settingsOf(p), hallFloor(hall, lv.level)), ground), lv.hpMax, who);
-  };
-  const mine = said(cs, null, weakFoodOf(settingsOf(cs), groundFloor(v.hunt, heroVitalsOf(cs).level)));
-  if (mine) out.push(mine);
-  const party = v.party;
-  const pid = party && party.id;
-  const peers = pid && typeof ctx.peers === 'function' ? ctx.peers() : [];
-  for (const p of peers || []) {
-    if (!p || p === cs || (partyMembershipOf(p) || {}).id !== pid) continue;
-    const theirs = said(p, nameOf(p) || BOSS_HALL_WORDS.someHero, null);
-    if (theirs) out.push(theirs);
-  }
-  return out.join(' ');   // each is a sentence with its own full stop (H168: "Use Salted Shark.. Salted Lobster in Piet's slot 4")
+  return weakFoods(cs, ctx, v, hall).map((x) => weakFoodWords('prep', x.weak, x.hpMax, x.cs === cs ? null : x.name)).join(' ');   // each is a sentence with its own full stop (H168: "Use Salted Shark.. Salted Lobster in Piet's slot 4")
+}
+
+/** Each own hero walking in whose bar's store food is under the hall's floor, this one first: [{ cs, name, weak (weak-food.js), hpMax }]. */
+export function weakFoods(cs, ctx, v, hall) {
+  const said = (p, ground) => { const lv = heroVitalsOf(p), weak = notSaid(weakFoodOf(settingsOf(p), hallFloor(hall, lv.level)), ground); return weak ? [{ cs: p, name: nameOf(p) || BOSS_HALL_WORDS.someHero, weak, hpMax: lv.hpMax }] : []; };
+  const pid = v.party && v.party.id, peers = pid && typeof ctx.peers === 'function' ? ctx.peers() || [] : [];
+  return said(cs, weakFoodOf(settingsOf(cs), groundFloor(v.hunt, heroVitalsOf(cs).level)))
+    .concat(peers.filter((p) => p && p !== cs && (partyMembershipOf(p) || {}).id === pid).flatMap((p) => said(p, null)));
 }
 
 /**

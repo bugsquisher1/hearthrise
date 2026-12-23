@@ -59,7 +59,7 @@ import { setupsOf, beforeLines, dryWords, freeHeroes, FOOD_WEAK_ID, partiedHeroe
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar, addWeaponMoves } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
-import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
+import { callHtml, patchBoss, actCall, callRefusal, hallHtml, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
 import { rowLines } from '../live-events-view.js';
@@ -237,7 +237,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const root = body.querySelector('.hw-hunts'), iron = uiIron(ctx.doc);
   if (iron && !root.querySelector('.hw-hunts-cols')) {
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('hunts')); return; }
-    IRON.body.buildIron(root, { foot: footHtml(IRON.body.riskHtml()), event: worldBossHtml(), doors: callHtml() + hallHtml() });
+    IRON.body.buildIron(root, { foot: footHtml(IRON.body.riskHtml()), event: worldBossHtml() });
   }
   /* a link that named a ground (src/shell/goto.js: "Dropped by Rat at Mill Cellar") picks it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('hunts') : null;
@@ -388,6 +388,8 @@ function patchPage(det, ctx, sc, v) {
       split: !!split, bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
     } : null,
   });
+  const working = partyJobBlock(cs, ctx.peers());   // its boss before its tabs: the new page is measured with its rows in
+  patchBoss(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || !!working, other: !!other, tab: sc.tab, out: !!out, job: working });
   if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
@@ -399,9 +401,6 @@ function patchPage(det, ctx, sc, v) {
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
   patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out: home, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
-  const working = !!partyJobBlock(cs, ctx.peers());
-  patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
-  patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = !!ask && askStands(sc, ask.key);
@@ -528,7 +527,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     if (said) { sc.msg = roomRefused(said, r); repaint(); }
     thenClose(r);
     return r;
-  }), el)) return true;
+  }), el, sc.pick)) return true;
   /* A keyed hall: its section's presses, the same way; its refusals read its own words, with the key's name. */
   const hall = hallFromGround(sc.pick);
   if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx, send), busy, done, cs).then((r) => {

@@ -1161,6 +1161,8 @@
     "node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate": "in-page-22",
     "node tests/book-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate": "in-page-22",
+    "node tests/boss-iron.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate": "in-page-22",
     "node tests/character-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate": "in-page-22",
     "node tests/chest-iron.mjs": "in-page-22",

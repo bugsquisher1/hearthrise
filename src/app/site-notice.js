@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readServed } from '../session/server.js';
 import { readStatus, uiOf, STATUS_FILE } from '../net/site-status.js';
-import { heardTeam, waitsForTeam } from '../render/ui-skin.js';
+import { heardBefore, heardTeam, waitsForTeam } from '../render/ui-skin.js';
 
 export const SITE_NOTICE_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, askGapMs: 30 * 1000 });
 
@@ -83,12 +83,13 @@ export function mountSiteNotice(win, site, o = {}) {
   };
 }
 
-/* the first drawing waits this long for the file at most, then what it last said stands */
-const TEAM_WAIT_MS = 700;
+/* the first drawing waits this long for the file at most, then what it last said stands. A browser that never heard it on has nothing to stand on and
+   waits longer: a first visit on a busy computer drew today's interface and the next one the new (2026-12-23) */
+const TEAM_WAIT_MS = 700, FIRST_WAIT_MS = 2500;
 /** Call start(site) once the interface to draw is known. `meanwhile`: what need not wait for it. */
 export function startWith(win, meanwhile, start) {
   const site = createSiteStatus(win, { heard: (text) => heardTeam(win, uiOf(text)) });
   if (!waitsForTeam(win)) { start(site); return; }
   meanwhile();
-  Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, TEAM_WAIT_MS); })]).then(() => start(site));
+  Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS); })]).then(() => start(site));
 }

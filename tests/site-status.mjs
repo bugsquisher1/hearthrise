@@ -181,6 +181,21 @@ async function check(root) {
         const site = createSiteStatus(fakeDoc().win, { heard: (t) => heard.push(t), fetch: () => (heard.length ? Promise.reject(new Error('down')) : Promise.resolve({ ok: true, text: () => Promise.resolve('{"ui":"iron"}') })) });
         await site.get(true); await site.get(true);
         ok('SS-6', heard.length === 2 && heard[0] === '{"ui":"iron"}' && heard[1] === null, 'every answer must be handed on, a failed one as null: ' + JSON.stringify(heard));
+        /* a slow answer (2 s): a browser that never heard the team waits for it and starts in the new interface; one that did starts at once in what it was told */
+        const { startWith } = await import(pathToFileURL(join(root, 'src/app/site-notice.js')).href + '?t=' + Math.random()), { skinPicked, COMPUTER_QUERY } = await import(pathToFileURL(join(root, 'src/render/ui-skin.js')).href);
+        for (const [told, want] of [['', '2000 iron'], ['iron', '700 iron']]) {
+          const keep = new Map(told ? [['hr-ui-team', told]] : []), w = fakeDoc().win, due = [], real = globalThis.fetch;
+          let began = null, answer = null;
+          Object.assign(w, { location: { search: '' }, matchMedia: (q) => ({ matches: q === COMPUTER_QUERY }), setTimeout: (f, ms) => { due.push([ms, f]); }, HearthriseStorage: { get: (k) => keep.get(k) || null, set: (k, v) => keep.set(k, v), remove: (k) => keep.delete(k) } });
+          globalThis.fetch = () => new Promise((done) => { answer = () => done({ ok: true, text: () => Promise.resolve('{"ui":"iron"}') }); });
+          const tick = () => new Promise((done) => setTimeout(done, 5));
+          try {
+            let at = 0;
+            startWith(w, () => {}, () => { began = began || at + ' ' + skinPicked(w); });
+            for (at = 100; at <= 3000; at += 100) { for (const [ms, f] of due) if (ms === at) f(); if (at === 2000) answer(); await tick(); }
+          } finally { globalThis.fetch = real; }
+          ok('SS-6', began === want, 'a page that ' + (told ? 'heard the team before' : 'never heard the team') + ' started at ' + began + ' on an answer that took 2 s, want ' + want);
+        }
       } finally { rmSync(at, { recursive: true, force: true }); }
     });
     await fam('SS-7', async () => {
@@ -207,6 +222,7 @@ const MUTANTS = [
   ['a page of errors reads as the switch let go (SS-6)', 'src/net/site-status.js', "try { s = JSON.parse(text); } catch (e) { return null; }\n  return s &&", "try { s = JSON.parse(text); } catch (e) { return ''; }\n  return s &&"],
   ['a test\'s site serves the live switch (SS-7)', 'tools/site-status.mjs', 'STATUS_UI.includes(env.HR_SITE_UI) ? { ui: env.HR_SITE_UI } : {}', "{ ui: 'iron' }"],
   ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
+  ['a slow first visit draws today\'s interface (SS-6)', 'src/app/site-notice.js', 'heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS', 'TEAM_WAIT_MS'],
   ['the page never hears the switch (SS-6)', 'src/app/site-notice.js', '        if (o.heard) o.heard(text);\n', ''],
 ];
 

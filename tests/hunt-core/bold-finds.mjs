@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadPlay } from './fixtures/play-ground.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesOnly } from '../_mutant-batch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const V = sourceQuery(ROOT);
@@ -112,11 +113,12 @@ const ep = plant([['src/data/danger.js', ', foeBlowPm: 1150 }', ' }']]);
 even = await load(ep.root);
 const M = await load(ROOT);
 for (const [name, fn] of Object.entries(CASES)) { let bad; try { bad = fn(M); } catch (e) { bad = 'threw ' + (e.stack || e); } if (bad) { failed++; console.log('FAIL  ' + name + ': ' + bad); } }
-for (const m of MUTANTS) {
+const PLANTED = casesOnly() ? [] : MUTANTS;
+for (const m of PLANTED) {
   let p = null, bad = null;
   try { p = plant(m.edits); bad = CASES[m.case](await load(p.root)); } catch (e) { failed++; console.log('FAIL  mutant "' + m.name + '" HARNESS ' + (e.stack || e)); continue; } finally { if (p) p.done(); }
   if (!bad) { failed++; console.log('FAIL  mutant "' + m.name + '" was NOT caught by ' + m.case); }
 }
 fp.done(); ep.done();
-console.log(failed ? 'bold-finds: ' + failed + ' FAILED' : '  ' + Object.keys(CASES).length + ' cases, ' + MUTANTS.length + ' mutants caught\nhunt-core/bold-finds: green');
+console.log(failed ? 'bold-finds: ' + failed + ' FAILED' : '  ' + Object.keys(CASES).length + ' cases, ' + PLANTED.length + ' mutants caught\nhunt-core/bold-finds: green');
 process.exit(failed ? 1 : 0);

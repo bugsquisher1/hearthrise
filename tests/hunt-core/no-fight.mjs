@@ -17,6 +17,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
@@ -167,6 +168,7 @@ let gaps = null;
 try { gaps = quietGaps(P, gapGrounds, SPAN); } catch (e) { gaps = 'threw ' + (e && e.stack || e); }
 R.ok(!gaps, 'quiet-gaps: ' + gaps);
 
+casesDone(R);
 const MUTANTS = [
   { name: 'the end never fires', edits: [['src/core/action-rules.js', "  no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,", '  no_fight: () => false,']], arm: /^trapped/ },
   { name: 'a blow never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/damage.js', "  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n", '']], arm: /^(party-fights|dried-up)/ },

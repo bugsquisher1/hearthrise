@@ -37,6 +37,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -539,6 +540,7 @@ for (const [cn, fn] of Object.entries(pathCases)) {
   try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   const p = plant(mu.edits, ['src/render']);
   try {

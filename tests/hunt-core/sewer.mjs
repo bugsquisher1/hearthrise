@@ -46,6 +46,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const SEWER = ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'kobold_tosher', 'rat_king'];
@@ -3016,6 +3017,7 @@ if (!batchArg) {
     R.ok(!why, cn + ': ' + why);
   }
 }
+casesDone(R);
 const chosen = [];
 mutants.forEach((mu, i) => {
   if ((ONLY && !ONLY.has(mu.case)) || process.argv.includes('--cases')) return;

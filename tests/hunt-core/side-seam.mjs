@@ -30,6 +30,7 @@ import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf } from './f
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { supplySession } from './fixtures/h4.js';
+import { casesDone } from '../_mutant-batch.mjs';
 
 /* The hunt core, and the seam's own modules from the same root (a planted copy for a mutant). */
 async function load(root) {
@@ -274,6 +275,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of process.argv.includes('--no-mutate') ? [] : mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   const p = plant(mu.edits);

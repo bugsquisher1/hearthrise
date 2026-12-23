@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { plant, makeReport, judgeMutants, inMutantBatch, ROOT } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(import.meta.dirname, 'fixtures', 'play-ground.mjs')).href);
 const HG = 'src/core/hunt-ground.js';
@@ -113,6 +114,7 @@ async function allCases(edits, names) {
 if (!inMutantBatch()) {
   for (const w of await allCases([], only ? [...only] : null)) R.ok(false, w);
 }
+casesDone(R);
 const picked = MUTANTS.filter((mu) => !only || mu.cases.some((c) => only.has(c)));
 const WHYS = await judgeMutants(picked, async (mu) => {
   const w = await allCases(mu.edits, mu.cases);

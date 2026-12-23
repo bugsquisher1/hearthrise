@@ -844,6 +844,12 @@ const SPAN_ARMS = {
       at.ms = M.HS.WORKER_RELEASE_MS;
       if ((await serve(again[0], w)).settled !== 1) problems.push(`a worker still handed work ${M.HS.WORKER_RELEASE_MS} ms after it was full refuses it`);
       await db.query('rollback to savepoint late');
+      /* a call that was already running releases nothing, however long it runs */
+      const busy = worker(); at.ms = 0; const running = M.HS.engineBudget(undefined, fakeClock(600), undefined, busy);
+      busy.cpuMs = M.HS.WORKER_SAFE_MS;
+      if (!M.HS.workerFull(running)) problems.push('CONTROL: a worker at its line is not full');
+      at.ms = 10 * M.HS.WORKER_RELEASE_MS;
+      if (!M.HS.workerFull(running) || busy.cpuMs !== M.HS.WORKER_SAFE_MS) problems.push('a call already running let a full worker run on');
       /* the cut: 420 ms of room, a clock that reads 30 ms more at each swing */
       const tight = worker(); tight.cpuMs = M.HS.WORKER_SAFE_MS - M.HS.WORKER_RUN_MS - 420;
       let t = 0; let swings = 0;
@@ -852,6 +858,13 @@ const SPAN_ARMS = {
       const moved = (await clockOf(db, left))[left[0]] - from;
       if (cut.settled !== 1 || !(moved > 0) || swings > 420 / 30 + 2) problems.push(`with 420 ms of room a run read its clock ${swings} times and saved ${moved} ms (${JSON.stringify(cut)})`);
     }
+    await db.query('rollback to savepoint worker');
+    /* A RELEASED WORKER IS NOT FRESH: the host hands a worker work until about 1 s of CPU, so one really at 950 ms gets three more calls and stays
+       under the edge's 2 s (the v0.3.38 safety review: 11 saves stopped at 2,166 ms) */
+    const back = worker(); back.cpuMs = M.HS.WORKER_SAFE_MS; back.fullAt = 0; at.ms = M.HS.WORKER_RELEASE_MS;
+    const more = sum(await Promise.all(f.bodies.map((b) => serve(b, back))));
+    const real = 950 + more.ms + 80 * more.settled;
+    if (!(more.settled >= 1) || !(real < M.HS.WORKER_SAFE_MS)) problems.push(`a released worker really at 950 ms was let run to ${real} ms (${JSON.stringify(more)})`);
     /* SEVERAL PARTIES ALREADY BEHIND, one worker (live 20:40:22 and again 20:40:52 UTC): each 10 min owed, a clock that reads 20 ms more
        at each swing, so a whole catch-up slice wants 1.2 s and three of them 3.6 s. No fire passes the worker's room by more than the swing
        each run was on and its closing read, every fire moves somebody, and the three drain. */
@@ -1100,7 +1113,9 @@ const MUTANTS = [
   { arm: 'WORKER', name: '[worker-cpu] a run is not cut at the room left', file: join(FN, 'hunt-settle.js'),
     from: 'Math.min(HUNT_RUN_CUT_MS, workerRoom(b)));', to: 'HUNT_RUN_CUT_MS);' },
   { arm: 'WORKER', name: '[worker-cpu] a worker that was never retired refuses for good', file: join(FN, 'hunt-settle.js'),
-    from: '  if (at - w.fullAt < WORKER_RELEASE_MS) return true;', to: '  if (at - w.fullAt < Infinity) return true;' },
+    from: '  handedWork(worker);\n', to: '' },
+  { arm: 'WORKER', name: '[worker-cpu] a released worker counts as fresh (11 saves stopped at 2,166 ms)', file: join(FN, 'hunt-settle.js'),
+    from: '  w.cpuMs = WORKER_RETIRES_MS; w.fullAt = null;', to: '  w.cpuMs = WORKER_BOOT_MS; w.fullAt = null;' },
   { arm: 'WORKER', name: '[worker-cpu] index.ts keeps no meter', file: join(FN, 'index.ts'),
     from: '\ncountWorkerCpu();\n', to: '\n' },
   { arm: 'LADDER', name: '[tick-span] a degrade step runs the engine past the budget', file: join(FN, 'hunt-settle.js'),

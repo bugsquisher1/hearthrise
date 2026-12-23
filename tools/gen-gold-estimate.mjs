@@ -42,8 +42,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1530-ground-supply-cost (claude/project-thread-w2po5k, 2026-12-22, S-155): the same rows; the section also says the store's bill an hour. */
 /* 1603-climbing-hour (claude/project-thread-fshsik, 2026-12-22, S-194): 1530 ships in v0.3.37; the four early grounds re-measured, and `xp` counts the Levels climbed in the hour. */
 /* 1608-ash-gardens-coin-estimate (systems audit item 19, 2026-12-22): the Ash Gardens' rows; ships after 1530. */
-/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1608-ash-gardens-coin-estimate.generated.sql is history; hr_ground_pay_rows re-measured on the three grounds and the gear-and-skill rule. Display and the Recommended tag only: no settle, purse or bound reads it. */
-export const OUT_NAME = '1642-early-levels-gold-estimate.generated.sql';
+/* THE EARLY GROUND LEVELS (1642, owner 2026-12-22) are staged before it: the three grounds re-measured at their Levels and the gear-and-skill rule.
+   Display and the Recommended tag only: no settle, purse or bound reads it. */
+/* 1679-coin-by-depth-estimate (systems audit, 2026-12-23, S-222): 1608 ships with v0.3.38; every open ground whose coin moved with the Depth fix. */
+export const OUT_NAME = '1679-coin-by-depth-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

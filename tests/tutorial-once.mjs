@@ -224,6 +224,8 @@ export async function rules(base) {
     /* a hero in a friend's party has no press in Hunts, so no card calls it back (town review 2026-12-23 T148): the shell's roster marks it, the facts keep it */
     const away = { ...at(1, ['Tilda', 'Wrenna']), roster: roster(1).map((h) => (h.slot === 3 ? { ...h, withFriend: true } : h)) };
     if (T.currentCard(away, party)) fails.push('TO-9 Corvin in a friend\'s party is still asked for');
+    /* ...nor does one who follows, in a party with an open seat (T160): Bring all is on the leader's page alone; the facts say who leads */
+    if (T.currentCard({ ...at(1, ['Tilda', 'Wrenna']), follows: true }, party)) fails.push('TO-9 a hero whose party another leads is asked to bring Corvin');
     const uid = (id) => id.repeat(8) + '-0000-4000-8000-000000000000', PID = 'c'.repeat(8) + '-0000-4000-8000-000000000000';
     const env9 = (ids) => ({ party: { id: PID, self_seat: 0, leader_seat: 0, max: 4, members: ids.map((id, i) => ({ seat: i, name: 'S' + i, role: 'tank', hunting: false })) }, party_people: ids.map((id, i) => ({ seat: i, user: uid(id), slot: i, name: 'S' + i })) });
     const inParty = (ids) => { const e = env9(ids); return { slot: 3, read: (k) => e[k], record: { residue: {} } }; };
@@ -243,6 +245,8 @@ export async function rules(base) {
     const S = await imp('src/session/tutorial-sections.js');
     const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
     if (!((S.tutorialFactsOf(hero(3, null), { roster: away.roster }) || {}).roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the coach\'s facts drop who is in a friend\'s party');
+    const seat9 = (self) => { const e = Object.assign({}, env9(['a', 'b'])); e.party = Object.assign({}, e.party, { self_seat: self }); const h = hero(3, null); return S.tutorialFactsOf(Object.assign({}, h, { read: (k) => (k in e ? e[k] : h.read(k)) }), { roster: roster(1) }); };
+    if ([seat9(0), seat9(1), f9].map((f) => f && f.follows).join() !== 'false,true,false') fails.push('TO-9 who leads reads ' + JSON.stringify([seat9(0), seat9(1), f9].map((f) => f && f.follows)));
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
@@ -619,6 +623,8 @@ const MUTANTS = [
   ['the Talents pop-up comes between two windows of one press (TO-16)', 'src/shell/talent-ask.js', 'if (read) { read = false; hold(AFTER_READ_MS); return; }', '', 'TO-16'],
   ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) return true;\n', '', 'TO-17'],
   ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
+  ['a follower is told to press what only the leader has (TO-9)', 'src/data/hunt-tutorial.js', '  if (f.follows === true) return [];\n', '', 'TO-9'],
+  ['the coach never says who leads (TO-9)', 'src/session/tutorial-sections.js', 'follows: !!party && !party.isLeader', 'follows: false', 'TO-9'],
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],
   ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
   ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],

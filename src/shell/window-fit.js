@@ -76,6 +76,7 @@ const FLOW_OUT = /sticky|absolute|fixed/;
    rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
 const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
+const slimHud = (w) => w.ownerDocument.documentElement.hasAttribute('data-hud-slim');
 const ironRoot = (w) => w.ownerDocument.documentElement.getAttribute('data-ui') === 'iron';
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
@@ -95,7 +96,9 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
-    const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight }, stand = w.classList.contains('is-size-l') ? [] : floor;
+    const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
+    /* on a narrow screen the dock stands over the bar (shell-hud.js markSlim): a window with more to show than the room over it takes the bar's, and the dock waits */
+    const slim = slimHud(w), overDockCap = slim ? dockCap(at, floor, gap) : null, stand = w.classList.contains('is-size-l') || (overDockCap !== null && needed(w) > overDockCap) ? [] : floor;
     const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
     let over = false;
     /* under ?ui=iron an L window (a map or a board) and the Hunt Report (size r: the owner's design, a whole stage) rise over the bar in town
@@ -119,7 +122,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     const past = dockAt !== null ? spillOf(w) : 0;
     if (past) w.style.maxHeight = Math.min(least + past, layer.clientHeight - gap - at.top) + 'px';
     dockedCap.set(w, { cap: w.style.maxHeight ? parseFloat(w.style.maxHeight) : null, over });
-    if (past) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
+    if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
     if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
     trimEnds(w);
@@ -266,10 +269,10 @@ function spillOf(w) {
 
 /* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). So does a popup wherever
    it stands: nothing holds one above the dock, and the report dragged to the right had Hunt Again under Town, Social and Menu (review 2026-12-23
-   H86). `floor` in the layer's px. */
+   H86), and any on a narrow screen, where the dock stands over the bar. `floor` in the layer's px. */
 function overDock(w, floor) {
   const base = w.parentElement.getBoundingClientRect(), b = w.getBoundingClientRect(), left = b.left - base.left, top = b.top - base.top;
-  const lap = (w.hasAttribute('data-hs-over') || w.classList.contains('is-modal')) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
+  const lap = (w.hasAttribute('data-hs-over') || w.classList.contains('is-modal') || slimHud(w)) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
   if (lap) w.setAttribute('data-hs-over-dock', ''); else w.removeAttribute('data-hs-over-dock');
 }
 

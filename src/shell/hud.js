@@ -67,6 +67,7 @@ export function validateWidgetRows(rows) {
     for (const k of Object.keys(r.phone)) if (!PHONE_KEYS.has(k)) throw new Error(where + ': phone.' + k + ' is not overridable');
     if (r.phone.anchor !== undefined && !ANCHOR_RE.test(r.phone.anchor)) throw new Error(where + ': bad phone anchor');
     if (r.iron !== undefined && !(isObj(r.iron) && ANCHOR_RE.test(r.iron.anchor || '') && Number.isFinite(r.iron.dx) && Number.isFinite(r.iron.dy) && Object.keys(r.iron).length === 3)) throw new Error(where + ': iron is { anchor, dx, dy }');
+    if (r.slim !== undefined && !Number.isFinite(r.slim)) throw new Error(where + ': slim must be a number, the dy on a narrow screen under ?ui=iron');
     if (!isFoldRule(r.folded)) throw new Error(where + ': folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (!isFoldRule(r.phone.folded)) throw new Error(where + ': phone.folded can only be ' + Object.keys(FOLD_RULES).join(' / '));
     if (r.below !== undefined && (!Array.isArray(r.below) || !r.below.every((x) => typeof x === 'string' && x !== r.id))) throw new Error(where + ': below must list other widget ids');
@@ -444,6 +445,7 @@ export function residueStore(character) {
  * @param {readonly object[]} o.widgets    the rows (src/data/hud-widgets.js)
  * @param {() => string} o.sizeClass       'desktop' | 'phone'
  * @param {() => boolean} [o.iron]         true with ?ui=iron on: a row's `iron` place is its default
+ * @param {() => boolean} [o.slim]         true with ?ui=iron on a screen too narrow for the menu beside the bar: an unmoved row's `slim` is its dy
  * @param {{read():object|null, write(v:object):void}} o.store
  * @param {(id: string) => boolean} [o.inHunt]  true while hunt widget `id` belongs on screen (a hunt is running;
  *                                         src/shell/shell.js huntUp keeps the hunt bar until its summary is closed)
@@ -452,7 +454,7 @@ export function residueStore(character) {
  */
 export function createHud(o) {
   const rows = validateWidgetRows(o.widgets);
-  const sizeClass = o.sizeClass, iron = o.iron || (() => false);
+  const sizeClass = o.sizeClass, iron = o.iron || (() => false), slim = o.slim || (() => false);
   const store = o.store;
   const inHunt = o.inHunt || (() => false);
   const alone = o.alone || (() => false);
@@ -553,6 +555,7 @@ export function createHud(o) {
       if (!layout.has(id)) return null;
       const L = Object.assign({}, layout.get(id));
       if (typeof L.folded === 'string') L.folded = FOLD_RULES[L.folded](facts);
+      if (slim() && rows.get(id).slim !== undefined && !isMoved(id)) L.dy = rows.get(id).slim;
       return L;
     },
     rows: () => Array.from(rows.values()),

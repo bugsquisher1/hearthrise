@@ -25,8 +25,8 @@
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
 //         (town review T109: the window ended above the bar and the order was cut in half); the jobs list shows nearly three rows (T117: one and a half)
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
-//   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar
-//   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another (review T134)
+//   WK-12 at 1366x641, in town, in a hunt and while the hero trains (review T162): three jobs (two outside town) and Start in view, the workstation reached by a scroll that shows its bar
+//   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the foot on one line (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
@@ -108,6 +108,13 @@ const LOOK = (w) => {
 };
 const asked = (s, name) => s.calls.filter((c) => c.name === name).map((c) => c.body);
 const click = async (page, sel, ms = 250) => { await page.click(W + sel); await page.waitForTimeout(ms); };
+
+/* the hero on screen trains at the Yard, 45 minutes in */
+function trains(e) {
+  account(e); const from = new Date(Date.now() - 2700000).toISOString();
+  e.hunt = { session_id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt_id: 'training_yard_melee', ended: false, session: { id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt: 'training_yard_melee', phase: 'hunting', preset: 0, entered_at: from, tally: { xp: { melee: 900 } } } };
+  e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
+}
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
@@ -211,8 +218,8 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('WK-12')) for (const hunt of [false, true]) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: hunt ? inHunt(account) : account }), at = ' at 1366x641' + (hunt ? ' in a hunt' : ' in town');
+    if (runs('WK-12')) for (const [where, env] of [['in town', account], ['in a hunt', inHunt(account)], ['while the hero trains', trains]]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: env }), at = ' at 1366x641 ' + where;
       if (!up || !(await openWork(page))) fails.push('WK-12 the Work window did not open' + at);
       else {
         await page.waitForTimeout(400);
@@ -223,8 +230,8 @@ async function checks(overrides, shots, opts) {
           const last = [...left.children].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
           return { whole, jobs: jobs.length, end: getComputedStyle(left).overflowY === 'auto' && last.bottom <= left.getBoundingClientRect().bottom + 1, start: s.height > 20 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 };
         }, W);
-        await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
-        if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
+        await shot(page, 'work-iron-laptop-' + where.split(' ').pop());
+        if (r.whole < Math.min(where === 'in town' ? 3 : 2, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
       }
       await ctx.close();
     }
@@ -349,11 +356,7 @@ async function checks(overrides, shots, opts) {
       await old.ctx.close();
     }
     if (runs('WK-8')) {
-      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
-        account(e); const from = new Date(Date.now() - 2700000).toISOString();
-        e.hunt = { session_id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt_id: 'training_yard_melee', ended: false, session: { id: '5b3f9a52-0c1d-4a7e-9d0a-1f2e3d4c5b6a', hunt: 'training_yard_melee', phase: 'hunting', preset: 0, entered_at: from, tally: { xp: { melee: 900 } } } };
-        e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
-      } });
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: trains });
       if (!up || !(await openWork(page))) fails.push('WK-8 the Work window did not open'); else {
         await page.waitForTimeout(500);
         const r = await page.evaluate((w) => { const box = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, win = box(w.trim()), strip = box('.ht-bar.is-iron'), board = document.querySelector(w + '.wk-board');
@@ -408,6 +411,8 @@ async function checks(overrides, shots, opts) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
         for (const what of ['board', 'workstations']) {
           const bad = await page.evaluate(WORDS_AT, W);
+          if (what === 'board') { const f = await page.evaluate((w) => { const r = (s) => document.querySelector(w + s).getBoundingClientRect(); return { foot: Math.round(r('.wk-foot').height - r('.wk-foot button').height), facts: Math.round(r('.wk-start').top - r('.wk-facts').bottom) }; }, W);
+            if (f.foot > 12 || f.facts < 0) bad.push('the foot is ' + f.foot + ' px taller than its press, Start stands ' + f.facts + ' px under the facts'); }
           if (bad.length) fails.push('WK-10 the ' + what + ' at ' + size.width + ': ' + bad.slice(0, 4).join(' | '));
           await shot(page, 'narrow-work-' + what + '-' + size.width);
           await page.click(W + (what === 'board' ? '[data-hs-act="wtiers"]' : '[data-hs-act="wtiers-close"]')); await page.waitForTimeout(500);
@@ -437,7 +442,7 @@ const MUTANTS = [
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],
   ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 345px)', '@container wk-left (max-height: 5px)'],
-  ['WK-10 the last line takes the room of the job\'s facts', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-goes { display: none; }\n', ''],
+  ['WK-10 the foot takes a second line on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-goes { display: none; }\n', ''],
   ['WK-10 Start stands on the job\'s facts at 1024', 'src/styles/iron-work.css', ' or ((max-width: 640px) and (max-height: 380px)) {', ' {'],
   ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', ''],
   ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],

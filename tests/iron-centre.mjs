@@ -358,7 +358,7 @@ const MUTANTS = [
   ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = r ? roomFor(', 'const room = true ? roomFor('],
   ['IC-10 an empty slot shows no list', 'src/shell/windows/action-iron/list.js', "markup(host, h || (", "markup(host, (q.pick && h) || ("],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
-  ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],
+  ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal') || slimHud(w))", "w.hasAttribute('data-hs-over')"],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],
   ['IC-11 the connection\'s line lies on Leave Hunt', 'src/styles/iron-hud.css', 'body:has(.ht-bar.is-iron) > .conn-line { top: 164px; }', 'body:has(.ht-bar.is-iron) > .conn-line { }'],

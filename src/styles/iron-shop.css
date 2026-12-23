@@ -168,7 +168,7 @@
 :root[data-ui="iron"] .sp-legend b { grid-column: 2; }
 :root[data-ui="iron"] .sp-goal { display: block; box-sizing: border-box; width: 100%; margin: 0 0 calc(3 * var(--m-ap)); padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; text-decoration: none; }
 :root[data-ui="iron"] .sp-goal:hover .ik-row > span { color: var(--k-btn-hover); }
-:root[data-ui="iron"] .sp-goal .ik-row > span { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .sp-goal .ik-row > span { white-space: normal; overflow-wrap: anywhere; }
 :root[data-ui="iron"] .sp-goal:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 
 /* ── SELL: the Inventory laid out on the shop's own shelves ── */

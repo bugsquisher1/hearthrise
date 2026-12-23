@@ -560,7 +560,7 @@
 :root[data-ui="iron"] .hi-dock-g > .hs-launch-group { position: static; }
 :root[data-ui="iron"] .hi-dock-g .hs-launch.is-group { width: 52px; min-width: 0; height: 24px; padding: 0; background: var(--k-tip-head); box-shadow: inset 0 0 0 1px var(--k-void), inset 0 2px 0 var(--k-void), 0 1px 0 var(--k-vdiv); }
 :root[data-ui="iron"] .hi-dock-g .hs-launch > .hs-glyph { display: none; }
-:root[data-ui="iron"] .hi-dock-g .hs-launch-word { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
+:root[data-ui="iron"] .hi-dock-g .hs-launch-word { display: block; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
 :root[data-ui="iron"] .hi-dock-g .hs-launch:is(:hover, :focus-visible, [aria-expanded="true"]) .hs-launch-word { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .hi-dock-g .hs-launch-menu { top: auto; bottom: calc(100% + 14px); right: calc(-4 * var(--m-ap)); max-height: calc(100vh - 260px); overflow-y: auto; }
 
@@ -638,6 +638,25 @@
   :root[data-ui="iron"] .hi-lock.is-arm > span { letter-spacing: -.5px; }
   :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }   /* "Machado" is wider than the slot: the weapon is in the tooltip as well */
 }
+/* A SCREEN UNDER 1280 px (a browser on half of one): no room for the menu beside the bar, which lay under it to its Equipment slot, Stamina under the
+   players online (town review T158, T159). The menu is one row of sockets over the bar's right half; the count, the zoom, Stamina and the loot
+   list stand over it and over the bar (../shell/shell-hud.js markSlim, ../data/hud-widgets.js slim) */
+:root[data-ui="iron"][data-hud-slim] .hb-bar.hi-bar { --hi-gap: 2px; --hi-core: 184px; --hi-in: -8px; --hi-up: -4px; }
+:root[data-ui="iron"][data-hud-slim] .hi-row { gap: 3px; }
+:root[data-ui="iron"][data-hud-slim] .hi-gp.is-l { margin-right: -3px; }
+:root[data-ui="iron"][data-hud-slim] .hi-gp.is-r { margin-left: -3px; }
+:root[data-ui="iron"][data-hud-slim] .hi-dock { bottom: 152px; }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-s { grid-template-columns: repeat(6, 52px); }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-c:nth-child(n) { --dock-over: 0px; --dock-up: 0px; }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch.is-group { width: 100%; }
+:root[data-ui="iron"][data-hud-slim] #panel-world .world-zoom { right: calc(14px + 332px + 8 * var(--m-ap)); bottom: 256px; }
+:root[data-ui="iron"][data-hud-slim] .hi-town { right: calc(50% - 50cqi + 5px); bottom: calc(100% + 164px); }
+:root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); }
+:root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip */
+:root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
+:root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > li:nth-last-child(n+4) { display: none; }
+:root[data-ui="iron"][data-hud-slim="low"] .hi-feed-l.is-combat { height: 102px; }
 /* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
 :root[data-ui="iron"][data-flash="off"] .is-levelup :is(.hi-clasps, .hi-trail > .is-wave) { animation: none; }

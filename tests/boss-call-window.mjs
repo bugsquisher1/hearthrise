@@ -313,7 +313,7 @@ async function checks(overrides) {
       const d = await dropsOf(page);
       const want = [['Rat Tail', 'every win'], ['Kingstooth', '1.23% a win'], ['Rat King\'s Crown', '0.14% a win']];
       if (d.head !== 'A win can drop' || JSON.stringify(d.rows) !== JSON.stringify(want)) fails.push('BW-9 the drops read ' + JSON.stringify(d) + ', want the server\'s three rows and odds');
-      const wantDanger = ['The Rat King when called out: Level 25. Lowest Level in your party: 12', 'No tank (bring a hero with a sword and a shield)',
+      const wantDanger = ['The Rat King: Level 25 vs your lowest Level 12 (expect to lose)', 'No tank (bring a hero with a sword and a shield)',
         'No healer (bring one, or your best food on every bar)', 'No food on 1 hero\'s bar'];
       const before = await dangerOf(page);
       if (JSON.stringify(before) !== JSON.stringify(wantDanger)) fails.push('BW-9 a weak party reads ' + JSON.stringify(before) + ' before the press');

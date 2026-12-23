@@ -47,7 +47,7 @@ export const BOSS_CALLS = {
   '{Boss} answers, heading in': '{Boss} responde, você está entrando',
   'Not while hunting': 'Não durante a caçada',
   'Before you call him out': 'Antes de chamar',
-  '{Boss} when called out: Level {bossLevel}. Lowest Level in your party: {lowest}': '{Boss}, nível no desafio: {bossLevel}. Menor nível do grupo: {lowest}',
+  '{Boss}: Level {bossLevel} vs your lowest Level {lowest} (expect to lose)': '{Boss}: Nível {bossLevel} contra o seu menor Nível {lowest} (espere uma derrota)',
   'No tank (bring a hero with a sword and a shield)': 'Sem tanque (leve um herói com espada e escudo)',
   'No healer (bring one, or your best food on every bar)': 'Sem curandeiro (leve um, ou sua melhor comida em todas as barras)',
   'No food on # hero\'s bar': 'Sem comida na barra de # herói',

@@ -167,12 +167,12 @@ export const BOSS_CALL_WORDS = Object.freeze({
   answered: Object.freeze({ party: '{Boss} answers, party on the way', alone: '{Boss} answers, heading in' }),
   hunting: 'Not while hunting',
   noQuote: 'Checking…',
-  /* THE DANGER, SAID BEFORE THE PRESS (audit F24: a call killed a Level 44 hero with no warning; the keyed hall's card already says what
+  /* THE DANGER, SAID BEFORE THE PRESS (audit F24: a call killed a Level 44 hero whose page had warned of nothing; the keyed hall's card already says what
      wins it). Each line is one fact the SERVER read of the room (the quote's `danger`): {bossLevel} his Level, {lowest} the lowest hero's, {n} the bars
      with no food. Food, a healer, a tank: never a word about Challenge (Tyler 2026-11-14: the player decides). */
   danger: Object.freeze({
     label: 'Before you call him out',
-    under: '{Boss} when called out: Level {bossLevel}. Lowest Level in your party: {lowest}',
+    under: '{Boss}: Level {bossLevel} vs your lowest Level {lowest} (expect to lose)',
     tank: 'No tank (bring a hero with a sword and a shield)',
     healer: 'No healer (bring one, or your best food on every bar)',
     food: Object.freeze({ one: 'No food on 1 hero\'s bar', other: 'No food on {n} heroes\' bars' }),

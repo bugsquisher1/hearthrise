@@ -42,10 +42,20 @@ function gearHtml(ctx, g) {
     + '<span><small>' + esc(slot ? slot.label : g.slot) + '</small><b' + (std ? ' class="is-' + std + '"' : '') + '>' + esc(g.piece ? pieceName(g.piece) : itemName(g.item)) + '</b></span></div>';
 }
 
+/* THE KEY WITH NO PLAYER PICKED SHOWS YOUR OWN PROFILE, as others see it (hunting review H107: it opened an empty window). Asked once an opening. */
+function askOwn(ctx, root) {
+  const id = ctx.account.userId;
+  if (!id || root.hasAttribute('data-own')) return false;
+  root.setAttribute('data-own', '');
+  ctx.account.social.inspect({ kind: 'player', id, name: nameOf(ctx.character) || '', slot: ctx.character.slot });
+  return true;
+}
+
 /** Draw the profile into its host (`v`: the hero the server answered, one asked for, or null). A hero who hides answers a stranger like one who is
     gone (hr_inspect): one line for both, and never which. */
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-pf')) root.innerHTML = SKELETON;
+  if (!v && askOwn(ctx, root)) return;
   const $ = (q) => root.querySelector(q), card = cardsOf(root), ready = !!(v && v.gear), who = ready ? whoOf(ctx, v) : null, friends = ctx.account.social.friends;
   if (who && !who.mine && friends.isFriend(v.id)) askHeroes(ctx.account, v.id, ctx.now(), () => ctx.refresh('inspect'));
   const look = ready && v.look ? { sprite: v.look.sprite, dye: v.look.colors ? dyeKeyOf(v.look.colors) : null } : null, on = who ? who.heroes.find((h) => h.slot === v.slot) || null : null;

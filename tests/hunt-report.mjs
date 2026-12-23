@@ -420,16 +420,16 @@ const ARMS = {
   /* HR-ROOM (?ui=iron; final play-through 2026-12-22 f06): the report's left column shows what it holds while the World has room */
   'HR-ROOM': async (X) => {
     const out = [], { leftRoom } = await import(pathToFileURL(join(X.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
-    if (leftRoom(321, 321, 725, 188) !== 509) out.push('at 1366 the report\'s column stays ' + leftRoom(321, 321, 725, 188) + ' px tall with 188 px of World under the window, not 509');
-    if (leftRoom(321, 321, 400, 188) !== 400 || leftRoom(509, 509, 400, 0) !== 400) out.push('the column grows past what it holds, or never gives it back: ' + [leftRoom(321, 321, 400, 188), leftRoom(509, 509, 400, 0)]);
-    if (leftRoom(321, 321, 725, -20) !== 321) out.push('a window already at the World\'s edge grows ' + leftRoom(321, 321, 725, -20));
+    if (leftRoom(321, 725, 188) !== 509) out.push('at 1366 the report\'s column stays ' + leftRoom(321, 725, 188) + ' px tall with 188 px of World under the window, not 509');
+    if (leftRoom(321, 400, 188) !== 400 || leftRoom(509, 400, 0) !== 400) out.push('the column grows past what it holds, or never gives it back: ' + [leftRoom(321, 400, 188), leftRoom(509, 400, 0)]);
+    if (leftRoom(321, 725, -20) !== 321) out.push('a window already at the World\'s edge grows ' + leftRoom(321, 725, -20));
     /* ...and gives the room back as drawn (final walkthrough 2026-12-22 #9): a column grown once reads scrollHeight as full, so it is its rows' height that
        shrinks it; the report then scrolled with its header cut and an empty band under the foot */
     const { growLeft } = await import(pathToFileURL(join(X.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
     const left = { clientHeight: 509, scrollHeight: 509, children: [{ offsetTop: 0, offsetHeight: 300 }, { offsetTop: 300, offsetHeight: 100 }] };
     let most = '';
     const world = { clientHeight: 700 }, win = { offsetHeight: 600, parentElement: world, style: { getPropertyValue: () => most } }, body = { scrollHeight: 600, clientHeight: 560 };
-    const cols = { clientHeight: 509, style: { minHeight: '509px' }, classList: { contains: () => true }, querySelector: () => left, closest: (q) => (q === '.hs-win' ? win : body) };
+    const cols = { ownerDocument: { defaultView: { getComputedStyle: () => ({ marginBottom: '0px' }) } }, clientHeight: 509, style: { minHeight: '509px' }, classList: { contains: () => true }, querySelector: () => left, closest: (q) => (q === '.hs-win' ? win : body) };
     growLeft(cols);
     if (cols.style.minHeight !== '400px') out.push('a column grown once keeps ' + cols.style.minHeight + ' for 400 px of rows');
     /* ...and under a hunt's bar it grows no further than the bar leaves (2026-12-23: Details open in a hunt scrolled the report's header away) */
@@ -520,13 +520,13 @@ const MUTANTS = [
   ['a live party card names no scope (its report\'s seats unread)', 'HR-PARTY', 'src/shell/hunt-report.js', '(party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1))', '(party)'],
   ['a hero alone\'s card is named too', 'HR-PARTY', 'src/shell/hunt-report.js', 'return name && (party ||', 'return name && (true ||'],
   ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, partyScopeName(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
-  ['the report\'s column stays the stage\'s height (f06)', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), scroll - view))', 'Math.round(row)'],
+  ['the report\'s column stays the stage\'s height (f06)', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(row)'],
   ['only the hero on screen is told under Details (H48)', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'const told = party.filter((x) => reported(x.card));', 'const told = party.slice(0, 1).filter((x) => reported(x.card));'],
   ['the session a hero fell in is left out of its lowest health', 'HR-DETAILS', 'src/shell/windows/report-details.js', '(b[0] < a[0] ? b : a)', '(b[0] > a[0] ? b : a)'],
   ['an ability never used gives no reason', 'HR-DETAILS', 'src/shell/windows/report-details.js', "WHY.includes(why) ? t('early.rd_why_' + why) : ", ''],
   ['what ran out names no hero', 'HR-DETAILS', 'src/shell/windows/report-details.js', "t('early.rd_dry_at', { name, time: shortTime(ms) })", 'shortTime(ms)'],
   ['the report grows past what a hunt\'s bar leaves', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16", 'world.clientHeight - 16'],
-  ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), scroll - view))', 'Math.round(row + scroll - view)'],
+  ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length;', '.length > 0;'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],

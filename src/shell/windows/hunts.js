@@ -386,7 +386,7 @@ function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move;
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
@@ -548,20 +548,20 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   const rejoining = action === 'enter' && !!hunt && !moving && out0 === hunt;
   if (action === 'enter') {
     if (sc.pending) { if (sc.saving && !sc.saving.enter) { sc.saving.enter = hunt; repaint(); } return true; }   // one Enter in flight at a time (live audit 2026-12-07: double-click)
-    if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, risk)) { sc.guide = false; repage(); return true; }   // the hunts side by side first
+    if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, risk, ev)) { sc.guide = false; repage(); return true; }   // the hunts side by side first
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (lead && !lead.isLeader && !rejoining) return true;
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null;
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0, rejoining, full: fullBagsOf(goingOwn(ctx.peers(), cs, lead, rejoining)) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0, compared: moving && !!sc.versus, rejoining, full: fullBagsOf(goingOwn(ctx.peers(), cs, lead, rejoining)) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }
       return true;
     }
-    dropAsk(sc);
+    dropAsk(sc); sc.versus = null;
     if (ask && ask.bring && !alone) {
       runIntent(sc, repaint, () => bringOwnHeroes(ctx.account, cs, ask.bring.map((x) => x.slot)), t('hunts.bringing_all'), () => '', cs).then((r) => {
         if (r.ok) enterOn(hunt);   // then the party's own Enter, with its own asks
@@ -573,7 +573,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
       /* a party out elsewhere, or on another Risk, comes home first (party-move.js): the same Start then goes as a party in town does */
       const home = () => (moving ? bringPartyHome(ctx.account, cs) : Promise.resolve({ ok: true }));
       runIntent(sc, repaint, () => home().then((h) => (h && h.ok ? asChosen(cs, sc, ctx.peers(), () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))) : h)),
-        moving ? t('hunts.moving') : t('hunts.gathering', { ground: huntName(hunt) }), (res) => wentHere(sc, hunt, res), cs).then(thenClose);
+        moving ? t('hunts.on_way', { ground: huntName(hunt) }) : t('hunts.gathering', { ground: huntName(hunt) }), (res) => wentHere(sc, hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */

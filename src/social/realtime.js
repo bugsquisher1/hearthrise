@@ -20,11 +20,14 @@
 // event 'lines', { t, lines: [row, ...] }, each row handed on in order. Nothing is a postgres_changes
 // subscription any more: the WAL poller those cost (38.6 % of database time,
 // 2026-10-23) has nothing to decode (tests/realtime-cost.mjs).
-// createSocialRealtime(client, token) answers { chat(uid, channels, onRow, onJoin),
+// createSocialRealtime(client, token, rejoin) answers { chat(uid, channels, onRow, onJoin),
 // whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), clan(uid, onWord), bindings() }, each subscription returning leave().
 // onJoin() runs after EVERY (re)join of a topic the subscription listens on, so
 // its store re-reads the history it may have missed while the socket was down:
-// a blip loses nothing. ONE CLIENT HOLDS AT MOST THREE CHAT JOINS, under
+// a blip loses nothing. A TOPIC THE SERVER CLOSES IS JOINED AGAIN: supabase-js
+// rejoins one that errored or lost its socket, but forgets one the server closed
+// (its token ran out behind a hidden tab), and chat stood still until a reload while
+// the hunt went on (2026-12-23). ONE CLIENT HOLDS AT MOST THREE CHAT JOINS, under
 // CHAT_LIMITS.realtimeBindingsMax: Global and System (a channel named twice joins
 // once), and the inbox, shared by the party, the clan and the whispers, which counts
 // once and is refused past the ceiling. There is no Local channel (GR-69).
@@ -48,32 +51,63 @@ export function clanWordOf(m) {
   return { kind: p.kind, clan: p.clan, tag: s(p.tag, 8), clanId: typeof p.clan_id === 'string' && UUID.test(p.clan_id) ? p.clan_id : null, by: s(p.by, 24) };
 }
 const linesOf = (m) => (m && m.payload && Array.isArray(m.payload.lines) ? m.payload.lines : []);
+/* A join that stood this long before the server closed it starts the wait over; one closed sooner waits longer each time. */
+const STEADY_MS = 60000;
 
 /**
  * @param {object} client          the supabase-js client
  * @param {() => string|null} token the signed-in access token
+ * @param {object} rejoin           how a topic the server closed is joined again
+ * @param {(attempt: number) => number} rejoin.delay  the wait before the nth try in a row (src/session/frame-channel.js reconnectDelay)
+ * @param {() => Promise<string|null>} rejoin.fresh   a token that still lasts, renewed first when it does not; null: none now, tried again later
+ * @param {(fn: () => void, ms: number) => any} [rejoin.setTimer]
+ * @param {(t: any) => void} [rejoin.clearTimer]
+ * @param {() => number} [rejoin.now]
  */
-export function createSocialRealtime(client, token) {
-  const live = new Set();   // every topic channel this client holds (one join each)
-  let inbox = null;         // { uid, ch, line: Set, whisper: Set, social: Set, join: Set }
-  const held = () => live.size;
+export function createSocialRealtime(client, token, { delay, fresh, setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now }) {
+  const live = new Set();   // the leave() of every topic this client holds, joined or waiting to be again
+  let inbox = null;         // { uid, leave, line: Set, whisper: Set, social: Set, join: Set }
   function auth() { try { client.realtime.setAuth(token()); } catch (e) { /* the join reports it */ } }
+  /* Hold one topic: joined now, and again after the server closes it. Answers its leave(). */
   function join(topic, events, onJoin) {
-    auth();
-    const ch = client.channel(topic, { config: { private: true } });
-    for (const [event, fn] of Object.entries(events)) ch.on('broadcast', { event }, fn);
-    live.add(ch);
-    ch.subscribe((status) => { if (status === 'SUBSCRIBED') onJoin(); });
-    return ch;
+    let ch = null, timer = null, tries = 0, upAt = Infinity;
+    function open() {
+      auth();
+      const mine = ch = client.channel(topic, { config: { private: true } });
+      for (const [event, fn] of Object.entries(events)) mine.on('broadcast', { event }, fn);
+      mine.subscribe((status) => {
+        if (ch !== mine) return;   // our own leave reports CLOSED too
+        if (status === 'SUBSCRIBED') { upAt = now(); onJoin(); } else if (status === 'CLOSED') again();
+      });
+    }
+    /* CLOSED only: after CHANNEL_ERROR and TIMED_OUT the library rejoins by itself, and a second join would be one too many. */
+    function again() {
+      if (now() - upAt >= STEADY_MS) tries = 0;
+      ch = null; upAt = Infinity;
+      timer = setTimer(async () => {
+        const t = await fresh().catch(() => null);
+        if (!live.has(leave)) return;
+        if (t) open(); else again();
+      }, delay(++tries));
+    }
+    function leave() {
+      live.delete(leave);
+      clearTimer(timer);
+      const was = ch;
+      ch = null;
+      if (was) { try { client.removeChannel(was); } catch (e) { /* already gone */ } }
+    }
+    live.add(leave);
+    open();
+    return leave;
   }
-  function leave(ch) { live.delete(ch); try { client.removeChannel(ch); } catch (e) { /* already gone */ } }
   function inboxFor(uid) {
     if (inbox && inbox.uid === uid) return inbox;
-    if (inbox) { leave(inbox.ch); inbox = null; }
-    if (held() >= CHAT_LIMITS.realtimeBindingsMax) return null;
-    const box = { uid, ch: null, line: new Set(), whisper: new Set(), social: new Set(), clan: new Set(), join: new Set() };
+    if (inbox) { inbox.leave(); inbox = null; }
+    if (live.size >= CHAT_LIMITS.realtimeBindingsMax) return null;
+    const box = { uid, leave: null, line: new Set(), whisper: new Set(), social: new Set(), clan: new Set(), join: new Set() };
     const fan = (set) => (m) => { const row = lineOf(m); for (const fn of Array.from(set)) fn(row); };
-    box.ch = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper),
+    box.leave = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper),
       clan: (m) => { const w = clanWordOf(m); if (w) for (const fn of Array.from(box.clan)) fn(w); }, social: () => { for (const fn of Array.from(box.social)) fn(); } },
       () => { for (const fn of Array.from(box.join)) fn(); });
     inbox = box;
@@ -88,7 +122,7 @@ export function createSocialRealtime(client, token) {
     return () => {
       box[kind].delete(onRow);
       if (onJoin) box.join.delete(onJoin);
-      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size && !box.clan.size) { leave(box.ch); inbox = null; }
+      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size && !box.clan.size) { box.leave(); inbox = null; }
     };
   }
   return {
@@ -109,8 +143,7 @@ export function createSocialRealtime(client, token) {
           if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));
           continue;
         }
-        const ch = join('chat:' + c, { line: (m) => onRow(lineOf(m)), lines: (m) => { for (const row of linesOf(m)) onRow(row); } }, joined);
-        leaves.push(() => leave(ch));
+        leaves.push(join('chat:' + c, { line: (m) => onRow(lineOf(m)), lines: (m) => { for (const row of linesOf(m)) onRow(row); } }, joined));
       }
       return () => { for (const off of leaves.splice(0)) off(); };
     },
@@ -136,6 +169,6 @@ export function createSocialRealtime(client, token) {
       try { return !!socket && typeof socket.ping === 'function' && socket.ping(onMs) !== false; } catch (e) { return false; }
     },
     /** How many topic joins this client holds now (a test probe and a cost readout). */
-    bindings: held,
+    bindings: () => live.size,
   };
 }

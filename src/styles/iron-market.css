@@ -65,8 +65,13 @@
 :root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }
-:root[data-ui="iron"]:not(:lang(en)) .mk-g-sell > .mk-nm > b { white-space: normal; line-height: 1; }
+/* a long name takes a second line, never an ellipsis: "Reinforced Mithril Pl…" stood for two pieces in one list. In a row with a small line (setRow's
+   is-long) it takes that line's place, but History's says what the gold was for: there the name goes smaller */
+:root[data-ui="iron"] .mk-nm > b:only-child { white-space: normal; line-height: 1; }
 :root[data-ui="iron"] .mk-nm > small { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-map-mark); }
+:root[data-ui="iron"] .mk-lr.is-long .mk-nm > b { font-size: var(--t-small); letter-spacing: -.01em; }
+:root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }
+:root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > small { display: none; }
 :root[data-ui="iron"] .mk-lr > .g { font-weight: 700; color: var(--k-mk-ink-gold); }
 :root[data-ui="iron"] .mk-lr:not(.is-plain):hover { background: color-mix(in srgb, var(--k-map-slip) 38%, transparent); }
 :root[data-ui="iron"] .mk-lr.is-sel, :root[data-ui="iron"] .mk-lr.is-sel:hover { background: var(--k-mk-row); box-shadow: inset 3px 0 0 var(--k-map-wax), inset 0 -1px 0 var(--k-map-wax), inset 0 1px 0 var(--k-map-wax); }

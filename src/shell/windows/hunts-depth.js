@@ -26,6 +26,7 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { takeGuide } from '../depth-door.js';
 import { readingAt } from '../depth-math.js';
+import { dropAsk } from '../armed-ask.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
 import { riskTip, pageOn } from './hunt-facts.js';
@@ -167,10 +168,10 @@ function openGuide(sc, f) {
 
 /** The presses: the guide, its leaves, and the way back. True when it was one. */
 export function actDepth(root, ctx, sc, action, el, repage) {
-  if (action === 'depth-guide' && !sc.guide) { sc.versus = null; const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
+  if (action === 'depth-guide' && !sc.guide) { dropAsk(sc); sc.versus = null; const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
   else if (action === 'depth-guide' || action === 'depth-map') sc.guide = false;
   else if (action === 'depth-more') { pageOn(root.querySelector('.hw-hunt-detail')); return true; }
-  else if (action === 'depth-stay') sc.versus = null;
+  else if (action === 'depth-stay') { dropAsk(sc); sc.versus = null; }
   else if (action === 'depth-loot') sc.lootTab = el.getAttribute('data-tab');
   else if (action === 'depth-tab') sc.gtab = el.getAttribute('data-tab');
   else return false;

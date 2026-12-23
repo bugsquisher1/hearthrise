@@ -22,6 +22,7 @@
 //         the other way; Show Loot and its longest setting stand on one line (hunting review H68, H69)
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
+//   IT-14 the notices stand clear of Item Details beside the Inventory, or wait until it closes (hunting review H87)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
@@ -29,7 +30,7 @@
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
+// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -147,6 +148,20 @@ async function huntRule({ fails, open, shot, runs }) {
     tips.push(await tipAt());
     await low.evaluate((e) => e.remove());
     if (tips.join(' | ') !== 'left 3 | waits 5 | right 5 | waits 5') fails.push('IT-11 where the tip stands at 1366, and the loot lines shown, with the Party\'s details shut, open, over a shorter Analyzer, and with a long text: ' + tips.join(' | '));
+    /* three notices with room for fewer: a short tip under them stands clear of their "2 more" line as well (H87); the tall Analyzer keeps it out of the other column */
+    const was = o.s.env, small = await o.page.addStyleTag({ content: '.is-hunt-topbar > .hs-pointer > :not(.hs-coach-text) { display: none !important; } .hi-analyzer { min-height: 560px !important; } .hi-feed-l.is-loot > li { display: none !important; }' });
+    await details(false);
+    await words('One Tank, one Healer.');
+    o.s.env = clone(was);
+    NEWS(o.s.env);
+    await pushEnvelope(o.page, o.s);
+    await o.page.waitForTimeout(700);
+    const beside = await tipAt(), g = await boxes(o.page, { tip: '.is-hunt-topbar > .hs-pointer', more: '.hw-alerts-more' });
+    if (!/^left /.test(beside) || !g.more || g.tip.t - g.more.b < 12) fails.push('IT-11 the tip under the notices: ' + beside + ' ' + JSON.stringify(g));
+    await shot(o.page, 'tip-notices');
+    o.s.env = was;
+    await small.evaluate((e) => e.remove());
+    await details(true);
     const row = await o.page.$eval('.hi-feed-ground', (e) => { const [label, press] = e.children; press.textContent = 'Valuables'; const r = label.getBoundingClientRect(), q = press.getBoundingClientRect(), f = e.closest('.hi-feed').getBoundingClientRect(); return { lines: Math.round(r.height / parseFloat(getComputedStyle(label).fontSize)), out: Math.round(q.right - f.right), shut: press.scrollWidth - press.clientWidth }; });
     if (row.lines !== 1 || row.out > 0 || row.shut > 0) fails.push('IT-11 Show Loot, Valuables at 1366: ' + JSON.stringify(row));
     /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
@@ -328,6 +343,34 @@ async function bossRule({ fails, open, shot }) {
   await off.ctx.close();
 }
 
+/* ITEM DETAILS stands beside the Inventory, outside its box: the notices stand clear of both, or wait until it closes (hunting review H87) */
+const NEWS = (e) => { e.party_notices = ['Orla', 'Una', 'Bryn'].map((who, i) => ({ id: '22222222-0000-4000-8000-00000000000' + i, kind: 'declined', who })); };
+async function detailsRule({ fails, open, shot }) {
+  for (const [where, size] of [['town', [1366, 768]], ['a hunt', [1366, 768]], ['town', [1920, 1080]]]) {
+    const at = where + ' at ' + size[0], o = await open({ viewport: { width: size[0], height: size[1] }, before: iron, oneHero: true, mutateEnv: (e) => { if (where === 'town') inTown(e); NEWS(e); } });
+    const list = '.hs-widget.is-alerts .hw-alert-list', read = () => o.page.evaluate((q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); if (!r || !r.height || getComputedStyle(e).visibility === 'hidden') return 'waits';
+      const hit = [...document.querySelectorAll('.hs-win:not(.is-leaving), .iv-item.is-on')].filter((w) => { const b = w.getBoundingClientRect(); return b.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom; }).map((w) => w.getAttribute('data-hs-win') || 'item details');
+      return 'stands' + (hit.length ? ' over ' + hit.join() : ''); }, list);
+    if (!o.up || !(await wait(o.page, (q) => document.querySelectorAll(q + ' > *').length > 1, list, 8000))) { fails.push('IT-14 no notices in ' + at); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(700);
+    const free = await read();
+    await o.page.keyboard.press('b');
+    await wait(o.page, () => !!document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item]')?.offsetWidth, null, 6000);
+    await o.page.waitForTimeout(500);
+    const bag = await read();
+    await o.page.click('[data-hs-win="inventory"] .hw-pocket[data-item]', { timeout: 3000 }).catch(() => {});
+    const shown = await wait(o.page, () => !!document.querySelector('.iv-item.is-on')?.offsetWidth, null, 3000);
+    await o.page.waitForTimeout(500);
+    await shot(o.page, 'details-' + where.replace('a ', '') + '-' + size[0]);
+    const item = await read();
+    await o.page.keyboard.press('Escape');
+    await o.page.waitForTimeout(600);
+    const says = [free, bag, item, await read()].join(' | '), want = where === 'town' && size[0] === 1366 ? 'stands | stands | waits | stands' : 'stands | stands | stands | stands';
+    if (!shown || says !== want) fails.push('IT-14 the notices in ' + at + ', alone, beside the Inventory, beside Item Details and after it' + (shown ? '' : ' (which never came)') + ': ' + says + ', want ' + want);
+    await o.ctx.close();
+  }
+}
+
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function phoneRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
@@ -364,6 +407,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
     if (k.runs('IT-13')) await bossRule(k);
+    if (k.runs('IT-14')) await detailsRule(k);
   });
 }
 
@@ -401,6 +445,9 @@ const MUTANTS = [
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],
+  ['IT-14 the notices lie over Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'));", "'));"],
+  ['IT-14 Item Details comes and nothing makes way', 'src/shell/windows/inventory/item-place.js', "  if (typeof ctx.place === 'function') ctx.place();", ''],
+  ['IT-11 a tip lies on the "2 more" line', 'src/shell/hud-room.js', ':is(.hw-alert-list, .hw-alerts-more)', '.hw-alert-list'],
   ['IT-3 the loot list cuts every name at 1440', 'src/styles/iron-hud.css', '@container hi-feed (max-width: 289px)', '@media (max-height: 899px)'],
   ['IT-3 the loot list cuts a long name beside open ground', 'src/styles/iron-hud.css', 'width: min(356px, var(--feed-w, 290px))', 'width: min(290px, var(--feed-w, 290px))'],
   ['IT-13 the boss keeps the bare bar', 'src/shell/widgets/boss-bar.js', 'if (hud) { hudSheet(ctx.doc); return hud.bossHtml(UNDER); }', ''],

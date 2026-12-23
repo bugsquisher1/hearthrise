@@ -46,6 +46,8 @@
 :root[data-ui="iron"] .hz-ready.is-ready { color: var(--k-gain); }
 :root[data-ui="iron"] .hz-ready.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hz-bars { display: grid; gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-bars .xp > i { background: linear-gradient(var(--k-bronze) 0 2px, var(--k-bronze-d) 2px 4px, var(--k-bronze-dd) 4px); }   /* the light words of Stamina stand on dark gold, their gap kept (hunting review H104) */
+:root[data-ui="iron"] .hz-bars .ik-bar > span { word-spacing: .18em; white-space: pre; }
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
 :root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }

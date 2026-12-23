@@ -218,7 +218,7 @@ export const SETWIN = {
   keys_swap: '{name} agora é {key}. {other} agora é {own}.',
   keys_no: '{key} não pode ser usada.',
   keys_edit: '{name}: {key}. Alterar tecla.',
-  key_prep: 'Preparação da Caçada',
+  key_prep: 'Predefinições',
   key_action: 'Configurar Ação',
   key_services: 'Serviços',
   key_escape: 'Fechar janela / Configurações',

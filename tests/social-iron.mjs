@@ -242,6 +242,13 @@ async function honorRules(open, fails) {
     if (!(await wait(g.page, (q) => { const e = document.querySelector(q); return !!e && /Player unavailable/.test(e.innerText); }, w('inspect') + '.so-pf', 6000))) fails.push('SO-5 a hero who hides reads ' + JSON.stringify(await g.page.$eval(w('inspect') + '.so-pf', (e) => e.innerText).catch(() => '')));
   }
   await g.done();
+  /* the profile's own key, with no player picked: this account's hero as others see it, asked once (H107: an empty window) */
+  const asked = [], own = await up(open, fails, 'SO-5', 'honor', S.alone, { rpc: { hr_inspect: (b) => { asked.push(b); return typeof S.profile === 'function' ? S.profile(b) : S.profile; } } });
+  if (own.ok) {
+    await own.page.keyboard.press('i');
+    if (!(await wait(own.page, (q) => { const e = document.querySelector(q); return !!e && /EQUIPMENT/i.test(e.innerText); }, w('inspect') + '.so-pf', 6000)) || asked.length !== 1 || !asked[0].p_target) fails.push('SO-5 the I key opens ' + JSON.stringify([asked, await own.page.$eval(w('inspect'), (e) => e.innerText).catch(() => 'nothing')]));
+  }
+  await own.done();
 }
 
 /* A press on a player's Report (the menu `opens` leaves up) opens the Report Player window for that player. */
@@ -422,6 +429,7 @@ const MUTANTS = [
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],
   ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs, t(\'crew.room_made\')));', ');'],
+  ['SO-5 the profile\'s key opens it empty', 'src/shell/windows/inspect-iron.js', 'if (!v && askOwn(ctx, root)) return;', ''],
   ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
   ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
   ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],

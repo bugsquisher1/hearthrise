@@ -264,13 +264,17 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     }
   }
 
+  /* Every window that is staying, and what stands outside its own box: Item Details beside the Inventory under ?ui=iron (inventory/item-place.js; at 1366
+     the notices lay over its name and its Equip; hunting review 2026-12-23 H87). Its coming, going and moving asks for a pass (item-place.js tellHud). */
+  const windowsUp = () => Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving), .hs-win:not(.is-leaving) .iv-item.is-on'));
+
   /* What a plate over the World must not lie on, in the screen's px: the panels, a panel open out of the bar, and every window that is staying. A panel
      waiting under the dock is not there. The bar is the alerts' floor and the hunt bar their ceiling, not something to slide past. */
   function inTheWay() {
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
     const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
-    return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving), .hs-win:not(.is-leaving) .iv-item.is-on'))).map(rel);   // Item Details stands beside the Inventory it is part of (?ui=iron)
+    return panels.concat(opened, windowsUp()).map(rel);
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and
@@ -294,7 +298,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const shown = worldEls().filter((e) => e.offsetWidth && !isBar(e) && !e.classList.contains('is-under-dock')).map((e) => e.getBoundingClientRect());
       /* ?ui=iron: an open window is in its way too, and the dock with the zoom over it is its floor (it lay over the Supplies window's X; review 2026-12-23
          H50); it hangs from no ring, the icons it names being the dock's. Where the windows leave it no place it waits for them: they lie over the World for a moment, and its words are about the next thing to open. */
-      const doc = worldHud.ownerDocument, iron = uiIron(doc), wins = iron ? [...layer.querySelectorAll('.hs-win:not(.is-leaving)'), ...worldHud.querySelectorAll('.hi-supwin.is-open')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()) : [];
+      const doc = worldHud.ownerDocument, iron = uiIron(doc), wins = iron ? [...windowsUp(), ...worldHud.querySelectorAll('.hi-supwin.is-open')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()) : [];
       const pad = iron ? gap : 0, way = shown.concat(wins).filter((q) => q.left < right + pad && q.right > right - w - pad);
       let top = wb.top + gap;
       for (let moved = true, n = 0; moved && n <= way.length; n++) {
@@ -360,7 +364,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const top = col.length ? Math.max(...col.map((q) => q.top + q.height)) + gap : hb.top;
       /* the strip's room (is-coach-tight): the bar's width, short of what stands beside it (the analyzer, at 1280 px; a window in its row, Chat at its
          home at 1093 px, QA pass 13: it lay over the card's title) */
-      const inRow = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')).map(rel).filter((q) => q.width && q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height);
+      const inRow = windowsUp().map(rel).filter((q) => q.width && q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height);
       const mid = hb.left + hb.width / 2, beside = shown.filter((e) => !inCol(e)).map(rel).filter((q) => q.left > hb.left && q.top < hb.top + hb.height + COACH_MIN_ROOM).concat(inRow.filter((q) => q.left + q.width / 2 >= mid));
       /* ...and right of the column's panels it would lie on (live audit 2026-12-07: the strip stood over the Party panel's header for two hunts) */
       const under = col.filter((q) => q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height).map((q) => q.left + q.width + gap);
@@ -373,7 +377,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
       const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]:not(.is-under-dock)')).filter((e) => e && e.offsetWidth && e.offsetHeight);
-      const wins = shown.filter((e) => !inCol(e)).concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')), plates).map(rel)
+      const wins = shown.filter((e) => !inCol(e)).concat(windowsUp(), plates).map(rel)
         .filter((q) => q.left < left + cw && q.left + q.width > left && q.top + q.height > top);
       const floor = Math.min(bars.length ? Math.min(...bars.map((q) => q.top)) : worldHud.clientHeight, ...wins.map((q) => q.top)) - gap;
       if (floor - top >= COACH_MIN_ROOM) at = { x: Math.round(left - hb.left), y: Math.round(top - hb.top), h: Math.floor(floor - top) };
@@ -399,11 +403,11 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const party = inCol('tl'), stats = inCol('tr'), left = party.length ? Math.min(...party.map((q) => q.left)) : gap;
     const wide = coachColumn(left, COACH_WIDE, party, home, gap) ?? COACH_WIDE, narrow = coachBeside(left, wide, home.filter((q) => q.left < left + wide && q.left + q.width > left), gap);
     const w = Math.max(COACH_WIDE, ...stats.map((q) => q.width)), right = stats.length ? Math.max(...stats.map((q) => q.left + q.width)) : worldHud.clientWidth - gap;
-    const things = shown.concat(seen(layer, '.hs-win:not(.is-leaving)'), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
+    const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
     const near = { left, width: narrow ?? wide }, far = { left: right - w, width: w, far: true };
     const stand = (cols, short) => {
       shortFeed(short);
-      const plates = seen(screenHud, PLATES.map((id) => '[data-hs-widget="' + id + '"]:not(.is-under-dock)').concat('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list').join());
+      const plates = seen(screenHud, PLATES.map((id) => '[data-hs-widget="' + id + '"]:not(.is-under-dock)').concat('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) :is(.hw-alert-list, .hw-alerts-more)').join());   // the "2 more" line under the notices too (H87)
       /* a plate stands on its foot: one that just lost lines is placed again after this pass, its foot where it was */
       const boxOf = (e) => { const q = rel(e); return hud.row(idOf(e)) && !hud.isMoved(idOf(e)) ? { ...q, top: placeWidget(hud.layoutOf(idOf(e)), { width: worldHud.clientWidth, height: worldHud.clientHeight }, q).top } : q; };
       const at = standTip(host, card, from, cols, things.map(rel).concat(plates.map(boxOf), home, from), worldHud.clientHeight, gap);

@@ -55,7 +55,7 @@ export function keysHtml(row, touch) {
 
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
 /* under ?ui=iron every frame also carries the kit's corner fire (src/render/iron-kit.js; iron.css IRON · kit); the switch off draws today's band only */
-export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) + (uiIron(ctx.doc) ? IK.fire() : '');
+export const headFor = (ctx, row) => (uiIron(ctx.doc) ? headHtml(row.ironHelp ? { ...row, help: row.ironHelp } : row, ctx.glyphs, keylessOn(ctx)) + IK.fire() : headHtml(row, ctx.glyphs, keylessOn(ctx)));
 
 /** Every open window's band with the keys as they are now (the player changed one: play-prefs.js). */
 export function patchHeadKeys(ctx) {

@@ -642,7 +642,7 @@ const MUTANTS = [
   ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus();\n", ''],
   ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
-  ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "return PREP.label + (key ? ' (' + key + ')' : ''); };", "return 'Saved setups: switch or save'; };"],
+  ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "return name + (key ? ' (' + key + ')' : ''); };", "return 'Saved setups: switch or save'; };"],
   ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],
   ['the Hunts page calls Hunt prep something else', 'src/shell/windows/hunt-detail.js', 'esc(PREP_LABEL)', "'Change setups'"],
 ];

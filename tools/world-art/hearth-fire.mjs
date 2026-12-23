@@ -21,6 +21,9 @@
 // verdigris twin that marks them by rule, the HOT pixels (the flames and the firebox they light: red over CUT_HOT, leading blue by HOT_LEAD and green by HOT_OVER_GREEN; the logs and the iron are not) poured by
 // value onto the verdigris ramp, where the first fire's twin was painted by hand.
 //
+//   TIPS    the still was painted inside MASK, so every frame's flames stop flat on its top row ("flame is cut off?", Tyler 2026-12-23). tipsOf
+//           draws each tongue that touches that row in to a point: its own pixels, squeezed row by row, no new colour and no generation
+//
 //   node tools/world-art/hearth-fire.mjs           write art/world/hearth/great_hearth.png, hearth_fire.{png,json} and hearth_fire_verdigris.{png,json}
 //   node tools/world-art/hearth-fire.mjs --check   exit 1 when a written file differs from a fresh cut
 // Then: node tools/world-art/hearth-flames.mjs, node tools/world-art/build.mjs --set common
@@ -46,6 +49,55 @@ const VERDIGRIS = Object.freeze(['#4f7a80', '#7ccf4a', '#c8e6e0']);
 const read = (rel) => decodePNG(readFileSync(join(ROOT, rel)));
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
+/* A pixel of a flame, not of the wall it lights: the walls' oranges stop at #da5f0c. */
+const FLAME_RED = 230, TIP = Object.freeze({ rows: 15, lean: [2, -1, -3, 1, 3, -2, 1, -2], low: [0, 2, 1, 3, 0, 2, 1, 3] });
+/** Frame `n` with no tongue cut flat: each run of flame on the top row narrows to a point over its last rows (more for a wide one), leaning a little, a different way each frame. */
+export function tipsOf(img, n) {
+  const { width: w, height: h } = img, src = Uint8Array.from(img.data), out = { width: w, height: h, data: Uint8Array.from(img.data) };
+  const flame = (x, y) => x >= 0 && x < w && src[(y * w + x) * 4 + 3] > 0 && src[(y * w + x) * 4] >= FLAME_RED;
+  for (let x = 0; x < w; x++) {
+    if (!flame(x, 0)) continue;
+    let a = x, b = x;
+    while (flame(b + 1, 0)) b++;
+    x = b;
+    const rows = Math.min(TIP.rows, 2 + Math.ceil((b - a + 1) * 1.3)), low = rows > 6 ? TIP.low[n % TIP.low.length] : 0, lean = rows > 6 ? TIP.lean[n % TIP.lean.length] : 0, runs = [];
+    for (let y = 0; y < rows; y++) {   // the tongue on each row: its edges move at most 1 px a row, so a second lick beside it is never taken for it
+      const l = a, r = b;
+      while (a < b && !flame(a, y)) a++;
+      while (b > a && !flame(b, y)) b--;
+      if (a === l && flame(a - 1, y)) a--;
+      if (b === r && flame(b + 1, y)) b++;
+      runs.push([a, b]);
+    }
+    const foot = runs[rows - 1], full = foot[1] - foot[0] + 1;
+    runs.forEach(([l, r], y) => {
+      let from = l, to = r;   // high up, a shoulder that grew out of the tongue goes with it, or it would stand alone beside the point
+      if (y < rows - 4) { while (flame(from - 1, y)) from--; while (flame(to + 1, y)) to++; }
+      for (let q = from - 2; q <= to + 2; q++) if (q >= 0 && q < w && (!flame(q, y) || (q >= from && q <= to))) out.data.fill(0, (y * w + q) * 4, (y * w + q) * 4 + 4);
+      if (y < low) return;
+      const t = (y - low) / (rows - 1 - low), wide = Math.min(r - l + 1, 1 + Math.round((full - 1) * t ** 0.85)), mid = (l + r) / 2 + lean * (1 - t) ** 1.5, at = Math.round(mid - (wide - 1) / 2);
+      let rim = -1;   // the row's reddest pixel edges the tongue
+      for (let q = l; q <= r; q++) if (flame(q, y) && (rim < 0 || src[(y * w + q) * 4 + 1] < src[rim + 1])) rim = (y * w + q) * 4;
+      if (rim < 0) return;
+      for (let q = 0; q < wide; q++) {
+        const i = q === 0 || q === wide - 1 ? rim : (y * w + l + Math.round(((q + 0.5) * (r - l + 1)) / wide - 0.5)) * 4;
+        if (at + q >= 0 && at + q < w && src[i + 3]) out.data.set(src.subarray(i, i + 4), (y * w + at + q) * 4);
+      }
+    });
+  }
+  /* what the drawing-in cut loose from the fire goes with it; the sparks that flew free before stay */
+  const joined = (d) => {
+    const seen = new Uint8Array(w * h), todo = [];
+    const lit = (x, y) => x >= 0 && x < w && y >= 0 && y < h && !seen[y * w + x] && d[(y * w + x) * 4 + 3] > 0 && d[(y * w + x) * 4] >= FLAME_RED;
+    for (let x = 0; x < w; x++) for (let y = h >> 1; y < h; y++) if (lit(x, y)) { seen[y * w + x] = 1; todo.push([x, y]); }
+    while (todo.length) { const [x, y] = todo.pop(); for (let q = 0; q < 9; q++) { const X = x + (q % 3) - 1, Y = y + ((q / 3) | 0) - 1; if (lit(X, Y)) { seen[Y * w + X] = 1; todo.push([X, Y]); } } }
+    return seen;
+  };
+  const was = joined(src), is = joined(out.data);
+  for (let i = 0; i < w * h; i++) if (was[i] && !is[i] && out.data[i * 4] >= FLAME_RED) out.data.fill(0, i * 4, i * 4 + 4);
+  return out;
+}
+
 /** The loop: { frames: [img], box: [x0, y0, w, h] in the crop, anchor: [x, y] in the frame, at: [x, y] the frame's top-left on the hearth }. */
 export function cutFire() {
   const base = read(BASE), raw = FRAMES.map(read);
@@ -54,14 +106,14 @@ export function cutFire() {
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   for (const img of raw) for (let y = my; y < my + mh; y++) for (let x = mx; x < mx + mw; x++) if (fire(img, x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
-  const frames = raw.map((img) => {
+  const frames = raw.map((img, n) => {
     const out = createImage(w, h);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (!fire(img, x, y)) continue;
       const i = (y * img.width + x) * 4;
       out.data.set([img.data[i], img.data[i + 1], img.data[i + 2], 255], ((y - y0) * w + x - x0) * 4);
     }
-    return out;
+    return tipsOf(out, n);
   });
   const cx = mx + Math.floor(mw / 2), cy = my + Math.floor(mh / 2);
   return { frames, box: [x0, y0, w, h], anchor: [cx - x0, cy - y0], at: [CROP_AT[0] - CUT_X + x0, CROP_AT[1] + y0] };

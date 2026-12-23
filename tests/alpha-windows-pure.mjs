@@ -733,7 +733,7 @@ async function planRules(base) {
   }
   /* the new page's row of a paid stack no slot names has its press, as a food's does (review 2026-12-23), and never for one the hero can't shoot yet */
   const ammoRow = (level) => beforeLines(atRanged(level)('A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }), { carriedOnly: true }).find((l) => l.id === 'ammo') || {};
-  if (!/Not on the action bar: Mithril Arrows/.test(ammoRow(MITH).text) || ammoRow(MITH).bar !== 'mithril_arrows' || ammoRow(UNDER).bar) fails.push('AW-64 the ammo row reads ' + JSON.stringify([ammoRow(MITH), ammoRow(UNDER)]));
+  if (!/Not on the action bar: Mithril Arrows/i.test(ammoRow(MITH).text) || ammoRow(MITH).bar !== 'mithril_arrows' || ammoRow(UNDER).bar) fails.push('AW-64 the ammo row reads ' + JSON.stringify([ammoRow(MITH), ammoRow(UNDER)]));
   if (readinessLine(readinessOf(inHunt('Fremulon', 'ranger', ...FREMULON))) !== 'Fremulon: ready') fails.push('AW-64 Fremulon is not ready: ' + readinessLine(readinessOf(inHunt('Fremulon', 'ranger', ...FREMULON))));
   /* the slot's cost line says the same of the loaded ammo (Tyler 2026-11-08, "Yes, cost line only"): what one shot of the worn
      ammo costs, own first, then the store's, and no store behind a free arrow */

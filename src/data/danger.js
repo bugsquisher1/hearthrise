@@ -561,7 +561,7 @@ export const RISKS = Object.freeze({
 /* Bold's last line `lastPm` 70 (lane/party-pay, 2026-12-11; 12-targets 31, measured there): Bold fights past its fall line and breaks a pull off
    only when a hero's HP, the holder's too, is under this (core/hunt/danger.js breaksOff). Bold still kills: one blow past it. */
 /* Bold's `findPm` 1250 (the decision audit, 2026-12-22: Bold paid within 2% of Steady's XP, so nothing was weighed): a Rare, a Very Rare, a
-   Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds), the ground weekends' size; a Rare's pity is lifted so it comes 1.25x as often (personal-loot.js pityLift). A death settles
+   Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds; pity: personal-loot.js pityLift). A death drops
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
    Bold's `foeBlowPm` 1150: its monsters hit 15% harder at the same health and pay (core/hunt/danger.js riskBlows). On the defaults that fight well a
    four met its ground's top on either stance and never died on Bold, whatever its lines, so its finds were free. MEASURED (4 seeds x 10 h at the

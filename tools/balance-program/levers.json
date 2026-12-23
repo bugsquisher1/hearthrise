@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "05a3d124a5166bce",
+ "authored": "f20bd27a403f6c1c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 917,
-  "typed": 39984,
+  "bindings": 922,
+  "typed": 39988,
   "files": 368,
   "lever": 342,
-  "notLever": 575,
+  "notLever": 580,
   "unclaimed": 0
  },
  "problems": [],
@@ -1274,7 +1274,7 @@
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-restock-storage.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7965,7 +7965,7 @@
     {
      "file": "src/data/danger.js",
      "line": 550,
-     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, blowPm: 1150 }),",
+     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
      "binding": "RISKS"
     }
    ],
@@ -8151,7 +8151,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8220,7 +8220,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8836,7 +8836,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9970,7 +9970,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10039,7 +10039,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10107,7 +10107,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10350,7 +10350,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10414,7 +10414,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10481,7 +10481,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11273,7 +11273,7 @@
       "trophy"
      ],
      "rows": 461,
-     "distinct": 135,
+     "distinct": 136,
      "low": 0.0005,
      "high": 0.05
     }
@@ -21658,10 +21658,10 @@
   "src/data/danger.js#RISKS": {
    "pin": "count",
    "keys": [
-    "blowPm",
     "cleanPm",
     "fallPm",
     "findPm",
+    "foeBlowPm",
     "lastPm"
    ],
    "typed": 9,

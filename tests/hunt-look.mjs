@@ -37,8 +37,8 @@
 //   BUSY     ★ a page in a worker with no room gets its hunt's last save as a check, with the seeds since: no engine run, nothing written, the
 //              browser's own prediction agrees and plays on; an end it saw, a pending Leave and an old save are told the version alone
 //   SEEDS    ★ every answer lets the view play 32 s past the ask and none past 34, the seed horizon every lever counts from (1052)
-//   LOOKED   ★ (1815-look-rounds.sql) with the dial on a round of the tick runs the look-ahead and the page's asks run no engine at all; a round that never
-//              comes leaves the page to save its hunt itself; off, 1618 as it was; a round's own ask never counts as the player watching
+//   LOOKED   ★ (1815-look-rounds.sql) with the dial on a round of the tick runs the look-ahead and the page's asks run no engine at all; a page waits
+//              three asks for a round, then runs its hunt itself, and a round that comes back takes over again; off, 1618 as it was; a round's own ask never counts as the player watching
 //   STORE    ★ a read carries the store's price list once, a member at another price step keeps its own, and the engine gets what it always did
 //   SLIM     ★ the world tick's save answers who ended and nothing else of a hero, and saves the same rows
 //   LOST     ★ a save whose answer never came back (the tick's, an open page's own, the stored one's) is paid once: every row equal
@@ -111,7 +111,7 @@ async function holdings(db, fx) {
 }
 
 /** Play `polls` watched polls from the hunt as it stands, then save it all. `look`: the look-ahead on. `at(k)`: something done before poll k. */
-async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), budget = null }) {
+async function play(db, M, fx, { polls, look, since = 1, at = null, exec = makeExec(db), budget = null }) {
   const [u, s] = fx.heroes[0];
   const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
   const kinds = []; let sim = 0; let simMs = 0; let spanMs = 0; let first = false; let from = start; let put = null; let kind = null;
@@ -122,7 +122,7 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), bu
     return r;
   };
   const out = []; let held = null; let n = 0;
-  for (let k = 1; k <= polls; k++) {
+  for (let k = since; k <= polls; k++) {
     if (at) await at(k);
     put = null; kind = null; n = k;
     const now = start + k * POLL_MS + OFF_MS;
@@ -394,7 +394,7 @@ async function busy(db, M, { arm, rewind, inPlace }) {
 async function looked(db, M, { arm, rewind, inPlace }) {
   const wanted = async () => Number(await one(db, 'select count(*) from public.hunt_look where wanted')) > 0;
   /* one play of the ground, `look` as the edge sends it; `on`: the dial; `round(k)`: whether a round comes before poll k */
-  const way = async (name, { polls = 15, look = true, on = true, round = () => true, before = null, budget = null }) => {
+  const way = async (name, { polls = 15, since = 1, look = true, on = true, round = () => true, before = null, budget = null }) => {
     await rewind();
     return inPlace('fx', async () => {
       const fx = await FIXTURES[name].build(db, M);
@@ -412,7 +412,7 @@ async function looked(db, M, { arm, rewind, inPlace }) {
         said.push(v.outcome === 'paid' ? 'saved' : v.reason);
         return v;
       };
-      const r = await play(db, M, fx, { polls, look, budget: () => { const b = M.HS.engineBudget(); page.push(b); return b; }, at: async (k) => {
+      const r = await play(db, M, fx, { polls, since, look, budget: () => { const b = M.HS.engineBudget(); page.push(b); return b; }, at: async (k) => {
         if (before) await before(k, fx, ask);
         if (on && round(k) && await wanted()) await ask(k);
       } });
@@ -430,10 +430,18 @@ async function looked(db, M, { arm, rewind, inPlace }) {
   }
   const name = 'party4_L20_millrace_sewer';
   const plain = await way(name, { look: false, on: false });
-  /* no round ever comes (the copies are missing, the tick is stopped): the page waits to 10 s past the tick's own turn, then runs its hunt as it did */
-  const late = await way(name, { round: () => false });
-  const lag = Math.max(...late.polls.map((p) => late.start + p.k * POLL_MS - p.saved));
-  arm('LOOKED late', late.kinds.join(' ').indexOf('wait wait wait wait wait wait wait read') !== 0 ? 'answered ' + late.kinds.join(' ') : lag > 130000 ? `left ${lag / 1000} s behind` : seedsBad(late.polls) || firstDiff(plain.holdings, late.holdings), `the page saves its hunt itself, ${Math.round(lag / 1000)} s after its last save at most: ${late.kinds.join(' ')}`);
+  /* no round ever comes (the copies are missing, the tick is stopped): the page waits three asks in each stretch, then runs its hunt itself. Rounds that
+     come back mid-hunt take the look-aheads over again. A page opened on a hunt whose save is long overdue waits for nobody. */
+  const never = () => false;
+  const late = await way(name, { round: never });
+  arm('LOOKED late', late.kinds.join(' ') !== 'wait wait wait read check check paid wait wait read check check paid wait wait' ? 'answered ' + late.kinds.join(' ')
+    : seedsBad(late.polls) || firstDiff(plain.holdings, late.holdings), `three asks wait, then the page runs its hunt: ${late.kinds.join(' ')}`);
+  const back = await way(name, { round: (k) => k > 7 });
+  const from = back.kinds.indexOf('paid', 6) + 1;
+  arm('LOOKED back', !from || !back.said.includes('looked') || back.kinds.slice(from).some((k) => k !== 'check' && k !== 'paid') || sum(back.pageRuns.slice(from)) ? `the rounds said ${back.said.join(' ') || 'nothing'}, the page ${back.kinds.join(' ')} (${back.pageRuns.join(' ')} runs)`
+    : seedsBad(back.polls) || firstDiff(plain.holdings, back.holdings), `${back.kinds.join(' ')} | ${back.said.join(' ')}`);
+  const overdue = await way(name, { since: 8, polls: 9, round: never });
+  arm('LOOKED overdue', overdue.kinds[0] !== 'read' || overdue.polls[0].outcome !== 'paid' ? `answered ${overdue.kinds.join(' ')} (${overdue.polls.map((p) => p.outcome).join(' ')})` : null, 'a page opened 128 s after the last save saves the hunt itself');
   /* the dial off: 1618 as it was, whatever the rounds do */
   const off = await way(name, { on: false });
   arm('LOOKED off', off.kinds.some((k) => k === 'wait') || off.wanted || !off.kinds.includes('read') ? 'answered ' + off.kinds.join(' ') + (off.wanted ? ', a mark left' : '') : null, off.kinds.join(' '));
@@ -669,10 +677,13 @@ const MUTANTS = [
   ['krell', 'the stored save hands out every seed it holds', EDGE + 'hunt-settle.js', 'list: end.seeds.list.slice(0, n)', 'list: end.seeds.list'],
   ['krell', 'the first window is played again at every poll', EDGE + 'hunt-settle.js', 'if (plan.pending || plan.look || !(plan', "if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan"],
   ['looked', 'a page plays its hunt itself while the rounds look ahead', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if v_rounds and not v_tick and v_l.instance_id is null', 'if false'],
-  ['looked', 'a page waits for a round that never comes', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'between c_floor and v_upto - 1', '>= c_floor'],
+  ['looked', 'a page opened on an overdue hunt waits for a round', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'between c_floor and v_upto - 1', '>= c_floor'],
+  ['looked', 'a page waits for a round that never comes', 'public.hr_hunt_look(uuid,integer,text,bigint)', "l.at < excluded.at - interval '44 seconds'", 'false'],
+  ['looked', 'a page that ran its hunt leaves the mark up', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'wanted = not (l.wanted and l.world_swing = excluded.world_swing), at', 'wanted = true, at'],
+  ['looked', "the save's own mark names the stretch before it", 'public.hr_hunt_look(uuid,integer,text,bigint)', "select i.id, i.world_swing, '', ''", "select i.id, v_i.world_swing, '', ''"],
   ['looked', 'a save asks for no look-ahead', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if v_rounds then   --', 'if false then   --'],
   ['looked', 'a round lands the stored save', 'public.hr_hunt_look(uuid,integer,text,bigint)', "if v_tick and v_l.instance_id is not null then return", 'if false then return'],
-  ['looked', 'a mark over a stale look-ahead is not made', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'or l.sig <> v_sig));', '));'],
+  ['looked', 'a mark over a stale look-ahead is not made', 'public.hr_hunt_look(uuid,integer,text,bigint)', '(not l.wanted and l.sig <> v_sig)', 'false'],
   ['looked', 'a page waits while a Leave is pending', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'and (h.leave_at is not null or h.change_at is not null)) then', 'and false) then'],
   ['looked', 'a round throws a short run away', EDGE + 'hunt-settle.js', 'const keep = o.prepare === true || notes.due() ||', 'const keep = notes.due() ||'],
   ['looked', "a round's ask counts as the player watching", 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if not v_tick then perform public.hr_hunt_watch_note', 'if true then perform public.hr_hunt_watch_note'],
@@ -686,7 +697,7 @@ async function mutate() {
   const { db } = await bootReplay();
   await pinDice(db);
   for (const [group, what, path, find, repl] of MUTANTS) {
-    if (!what.includes(only)) continue;
+    if (!what.includes(only) && group !== only) continue;
     let root = ROOT; let tmp = null; let was = null;
     if (path.startsWith('public.')) {
       was = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [path]));

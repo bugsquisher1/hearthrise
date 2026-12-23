@@ -41,7 +41,7 @@
 //   ROUNDS   (1700-tick-rounds.sql) one switch sets the copies, the calls a round and the job's schedule; between two whole runs the tick runs the
 //            hunts' half alone, and a quiet round writes nothing
 //   LOOKS    (1815-look-rounds.sql) a hunt whose open page asked for a look-ahead in the last minute rides a round told to look, not to save: nothing
-//            of it is written but the look-ahead, and it is not asked for again
+//            of it is written but the look-ahead, and it is not asked for again; it queues as a save that came due a poll before it asked
 //   POOLS    (1640-tick-save-pools.sql) hunt bodies are numbered and sent most behind first, and dealt over the copies of the engine
 //            hr_tick_config.save_pools names; the town's body stays on edge_url.
 //   SPREAD   (1573-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
@@ -600,7 +600,7 @@ const ARMS = {
   LOOKS: async (db, M) => inTx(db, async () => {
     const problems = [];
     const say = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}; expected ${want}`); };
-    const [due, open, shut] = await aged(db, M, [100000, 30000, 30000]);
+    const [due, open, shut] = await aged(db, M, [120000, 30000, 30000]);
     await armCron(db);
     /* STRONG has outgrown the Cellar, so a hunt of it there is over at its next swing: the open one hunts the Sewer, and `shut` is the hunt that ended */
     await db.query("update public.hunt_sessions set hunt_id = 'millrace_sewer' where id = $1", [open]);
@@ -618,7 +618,14 @@ const ARMS = {
       on conflict (instance_id) do update set wanted = true, at = excluded.at`, [sid, ageS]);
     say('nobody asked', (await sent()).said, 'due');
     await mark(5);
+    /* its place in the queue: behind a save due a poll before it asked (this one, 30 s ago), before one that came due since; the same when a round has room for one */
     say('a page asked', (await sent()).said, 'due, open looks');
+    await db.query("update public.hunt_sessions set settled_to = now() - interval '100 seconds' where id = $1", [due]);
+    say('and a save 10 s due', (await sent()).said, 'open looks, due');
+    const dials = await q(db, 'select hunt_body_max as a, hunt_bodies_max as b from public.hr_tick_config where id');
+    await db.query('update public.hr_tick_config set hunt_body_max = 1, hunt_bodies_max = 1 where id');
+    say('room for one', (await sent()).said, 'open looks');
+    await db.query('update public.hr_tick_config set hunt_body_max = $1, hunt_bodies_max = $2 where id', [dials[0].a, dials[0].b]);
     await db.query('update public.hr_tick_config set save_every_s = 0 where id');
     say('rounds off', (await sent()).said, 'due');
     await db.query('update public.hr_tick_config set save_every_s = 2, look_rounds = false where id');
@@ -1423,9 +1430,12 @@ const DB_MUTANTS = [
   { arm: 'POOLS', name: '[save-pools] the town\'s body takes no url (every later body goes one off)', fn: 'public.hr_tick_cron_run()',
     find: 'v_urls := v_urls || v_cfg.edge_url;', replace: '' },
   { arm: 'POOLS', name: '[save-pools] one copy more than were asked for', fn: 'public.hr_tick_cron_run()', find: 'v_cfg.save_pools - 1)) % v_cfg.save_pools + 1)', replace: 'v_cfg.save_pools - 1)) % (v_cfg.save_pools + 1) + 1)' },
-  { arm: 'LOOKS', name: '[look-rounds] a round never takes an open hunt early', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'or h.instance_id = any (v_want)', replace: '' },
+  { arm: 'LOOKS', name: '[look-rounds] a round never takes an open hunt early', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'or exists (select 1 from want w where w.inst = h.instance_id)', replace: '' },
   { arm: 'LOOKS', name: '[look-rounds] a page that left is looked ahead for ever', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: "k.wanted and k.at > now() - interval '60 seconds'", replace: 'k.wanted' },
-  { arm: 'LOOKS', name: '[look-rounds] the look-aheads ride with the rounds off', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'select c.look_rounds and c.save_every_s > 0 from', replace: 'select c.look_rounds from' },
+  { arm: 'LOOKS', name: '[look-rounds] the look-aheads ride with the rounds off', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'and c.look_rounds and c.save_every_s > 0', replace: 'and c.look_rounds' },
+  { arm: 'LOOKS', name: '[look-rounds] a look-ahead queues by its last save', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'least(min(d.st) over (partition by d.inst), (select w.clock from want w where w.inst = d.inst))', replace: 'min(d.st) over (partition by d.inst)' },
+  { arm: 'LOOKS', name: '[look-rounds] a full round takes the oldest saves alone', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'least(h.settled_to, (select w.clock from want w where w.inst = h.instance_id))', replace: 'h.settled_to' },
+  { arm: 'LOOKS', name: '[look-rounds] a look-ahead goes before every save', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'k.at - (v_flush * v_fold + v_grace)', replace: "k.at - interval '1 hour'" },
   { arm: 'LOOKS', name: '[look-rounds] a quiet game posts no look-ahead', fn: 'public.hr_tick_cron_run()', find: 'v_owe_h := coalesce(v_owe_h, true) or v_looks;', replace: '' },
   { arm: 'LOOKS', name: '[look-rounds] the hunt is not told to look', fn: 'public.hr_tick_cron_run()', find: `'{"look": true}'::jsonb`, replace: `'{}'::jsonb` },
   { arm: 'LOOKS', name: '[look-rounds] every hunt of the round is told to look', fn: 'public.hr_tick_cron_run()', find: 'where s.id = r.session_id) then', replace: 'where true) then' },

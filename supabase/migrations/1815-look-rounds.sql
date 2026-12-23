@@ -9,24 +9,28 @@
 --   answers. 90 open pages at live's speed, one copy for saves and one for pages: views stood still 20% of the time before, 4% with S-262, never with
 --   this, and the middle answer took 0.05 s where it took 0.6.
 -- THE CONTRACT.
---   hr_tick_config.look_rounds boolean NOT NULL DEFAULT false   NEW dial. Counts only while rounds are on (save_every_s > 0, 1700). Off: as before, byte
---     for byte.
+--   hr_tick_config.look_rounds boolean NOT NULL DEFAULT false   NEW dial. Counts only while rounds are on (save_every_s > 0, 1700). Off: a page is told
+--     what it was.
 --   hunt_look.wanted boolean NOT NULL DEFAULT false   NEW. A row with it set holds no look-ahead: it asks a round for one. Set by the page's own ask, in two
---     places: the save it just landed (so the next stretch is ready before the page's next ask) and an ask that found none. A mark older than 60 s asks for
---     nothing: the page is gone.
---   hr_hunt_look: SPLICED (md5-pinned). With the dial on, a page that finds no look-ahead is answered `wait` with its hunt's last save (id, secret, world and
---     clocks), and the engine tells it to play on from there (hunt-settle.js savedCheck: no run). Never while a Leave or a change is pending, never inside
---     the 15 s floor, and only until 10 s past the tick's own turn (flush + watched grace): after that the page's ask runs the hunt itself, as before, so a
---     round that never comes costs a page nothing it has today. p_bucket '~tick' is a round's own ask: no rate counter, no watched mark, never a check
---     or a save, only the read with what proves it, or `held` when a look-ahead already stands.
+--     places: the save it just landed (so the next stretch is ready before the page's next ask) and an ask that found none. A mark older than 2 minutes
+--     asks for nothing: the page is gone, or its hunt was saved since.
+--   hr_hunt_look: SPLICED (md5-pinned). With the dial on, a page that finds no look-ahead is answered `wait` with its hunt's last save (id, secret, world
+--     and clocks), and the engine tells it to play on from there (hunt-settle.js savedCheck: no run). FOR THREE ASKS: a mark no round has served in 44 s
+--     (rounds come every 2) is taken down and that ask runs the hunt itself, as before. Never while a Leave or a change is pending, never inside the 15 s
+--     floor, never past 10 s after the tick's own turn (flush + watched grace).
+--     p_bucket '~tick' is a round's own ask: no rate counter, no watched mark, never a check or a save, only the read with what proves it, or `held` when
+--     a look-ahead already stands.
 --   hr_hunt_look_put: SPLICED (md5-pinned). A stored look-ahead takes the mark down.
---   hr_hunt_roster_sharded: SPLICED (md5-pinned). A marked hunt is due, leased and packed like any other. The furthest behind still go first, so a save
---     never waits for a look-ahead.
+--   hr_hunt_roster_sharded: SPLICED (md5-pinned). A marked hunt is due, leased and packed like any other, and takes its place in the queue as a hunt
+--     whose save came due a poll before the mark: its page is on screen, and a closed hunt saved some seconds later shows nobody anything. The order is
+--     by age, so neither a save nor a look-ahead is ever starved.
 --   hr_tick_cron_run: SPLICED (md5-pinned). A marked hunt makes a round, and its selectors carry `look: true`.
 -- CONCURRENCY / IDEMPOTENCY. A look-ahead writes no hunt: it is the row 1618 already keeps, used only when every input is proved unchanged. A round and a
 --   page's save at once: the store lands on a hunt that moved on, is never used, and the page's next ask marks it again.
--- WHAT A PLAYER SEES. The view plays on as it does between any two checks. A death, a Level or a rare find is told at the very ask it is told at today
---   once a round has looked ahead; in a stretch that starts without one (the hunt just opened, or a hero changed) up to one ask, 16 s, later. MONEY SURFACE: none new (what a save pays is 1618's proof, untouched).
+-- WHAT A PLAYER SEES. The view plays on as it does between any two checks, and it knows a death or the end of the stamina by itself. A Level, a full bag
+--   or a rare find is told at the very ask it is told at today once a round has looked ahead; in a stretch no round has looked at yet, at the first ask after
+--   one has (a hunt just opened, a hero changed, more hunts than the copies carry), and at the fourth ask, some 48 s, when no round comes at all.
+--   MONEY SURFACE: none new (what a save pays is 1618's proof, untouched).
 -- OFF SWITCH (no deploy): update public.hr_tick_config set look_rounds = false where id;   hr_tick_rounds(0, 0) stops it too.
 -- GUARDS: tests/hunt-look.mjs (LOOKED), tests/hunt-tick-shards.mjs (LOOKS), this self-check.
 
@@ -67,6 +71,7 @@ begin$a$,
   v_tick   boolean := coalesce(p_bucket = '~tick', false);
   v_rounds boolean := false;
   v_upto   bigint;
+  v_mark   boolean;
 begin$b$),
       ('public.hr_hunt_look(uuid,integer,text,bigint)', 2, $a$  if p_bucket is not null and public.hr_rate_gate($a$,
         $b$  if p_bucket is not null and not v_tick and public.hr_rate_gate($b$),
@@ -81,26 +86,31 @@ begin$b$),
   end if;$a$,
         $b$    v_l := null;
   end if;
-  -- LOOK-ROUNDS: nothing stands for this stretch. A round is asked for it, and the page plays on from the last save meanwhile.
+  -- LOOK-ROUNDS: nothing stands for this stretch. A round is asked for it, and the page plays on from the last save meanwhile. A mark that has stood 44 s
+  -- (three asks) comes down, and this ask runs the hunt itself below: the rounds are stopped, or have more hunts than their copies carry.
   if v_rounds and not v_tick and v_l.instance_id is null
      and v_now - ceil(extract(epoch from v_i.settled_to) * 1000)::bigint between c_floor and v_upto - 1
      and coalesce((select c.enabled from public.hr_hunt_config c where c.id), false)
      and not exists (select 1 from public.hunt_sessions h where h.instance_id = v_i.id and h.ended_at is null and (h.leave_at is not null or h.change_at is not null)) then
     insert into public.hunt_look as l (instance_id, world_swing, sig, digest, quiet_ms, light, proposal, answer, wanted, at)
-      values (v_i.id, v_i.world_swing, '', '', 0, '{}', '{}', '', true, now())
-    on conflict (instance_id) do update set world_swing = excluded.world_swing, sig = '', digest = '', quiet_ms = 0, light = '{}', proposal = '{}', answer = '', wanted = true, at = now()
-      where (l.wanted and l.at < now() - interval '30 seconds') or (not l.wanted and (l.world_swing <> v_i.world_swing or l.sig <> v_sig));
-    select ps.version into v_ver from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
-    perform public.hr_hunt_watch_note(p_user, p_slot);
-    return v_base || jsonb_build_object('look', 'wait', 'version', v_ver, 'inst', jsonb_build_object('id', v_i.id, 'world', v_i.world, 'world_swing', v_i.world_swing,
-      'settled_to_ms', ceil(extract(epoch from v_i.settled_to) * 1000)::bigint, 'next_swing_at_ms', ceil(extract(epoch from v_i.next_swing_at) * 1000)::bigint,
-      'secret', public.hr_seed(null, 0, 'hunt:' || v_i.id::text)::text));
+      values (v_i.id, v_i.world_swing, '', '', 0, '{}', '{}', '', true, to_timestamp(v_now / 1000.0))
+    on conflict (instance_id) do update set world_swing = excluded.world_swing, sig = '', digest = '', quiet_ms = 0, light = '{}', proposal = '{}', answer = '',
+        wanted = not (l.wanted and l.world_swing = excluded.world_swing), at = excluded.at
+      where l.world_swing <> excluded.world_swing or (not l.wanted and l.sig <> v_sig) or (l.wanted and l.at < excluded.at - interval '44 seconds')
+    returning l.wanted into v_mark;
+    if v_mark is distinct from false then   -- null: its turn has not come yet
+      select ps.version into v_ver from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
+      perform public.hr_hunt_watch_note(p_user, p_slot);
+      return v_base || jsonb_build_object('look', 'wait', 'version', v_ver, 'inst', jsonb_build_object('id', v_i.id, 'world', v_i.world, 'world_swing', v_i.world_swing,
+        'settled_to_ms', ceil(extract(epoch from v_i.settled_to) * 1000)::bigint, 'next_swing_at_ms', ceil(extract(epoch from v_i.next_swing_at) * 1000)::bigint,
+        'secret', public.hr_seed(null, 0, 'hunt:' || v_i.id::text)::text));
+    end if;
   end if;$b$),
       ('public.hr_hunt_look(uuid,integer,text,bigint)', 5, $a$    if v_res is not null then$a$,
         $b$    if v_res is not null then
       if v_rounds then   -- LOOK-ROUNDS: the next stretch, asked for now so it stands before this page's next ask
-        insert into public.hunt_look (instance_id, world_swing, sig, digest, quiet_ms, light, proposal, answer, wanted)
-          values (v_i.id, v_i.world_swing, '', '', 0, '{}', '{}', '', true) on conflict (instance_id) do nothing;
+        insert into public.hunt_look (instance_id, world_swing, sig, digest, quiet_ms, light, proposal, answer, wanted, at)
+          select i.id, i.world_swing, '', '', 0, '{}', '{}', '', true, to_timestamp(v_now / 1000.0) from public.hunt_instances i where i.id = v_i.id on conflict (instance_id) do nothing;
       end if;$b$),
       ('public.hr_hunt_look(uuid,integer,text,bigint)', 6, $a$  perform public.hr_hunt_watch_note(p_user, p_slot);
   return v_base || jsonb_build_object('look', 'read'$a$,
@@ -110,28 +120,37 @@ begin$b$),
       ('public.hr_hunt_look_put(uuid,bigint,text,text,bigint,jsonb,jsonb,text)', 1, $a$answer = excluded.answer, at = excluded.at;$a$,
         $b$answer = excluded.answer, at = excluded.at, wanted = false;   -- LOOK-ROUNDS (1815-look-rounds.sql): the mark comes down$b$),
       -- the roster
-      ('public.hr_hunt_roster_sharded(text,integer,integer)', 1, $a$ from public.hr_tick_config c where c.id), 16));
-begin$a$,
-        $b$ from public.hr_tick_config c where c.id), 16));
-  -- LOOK-ROUNDS (1815-look-rounds.sql): the hunts whose open page asked a round for a look-ahead in the last minute
-  v_want    uuid[] := '{}';
-begin$b$),
-      ('public.hr_hunt_roster_sharded(text,integer,integer)', 2, $a$  return query
+      ('public.hr_hunt_roster_sharded(text,integer,integer)', 1, $a$  return query
   with due0 as ($a$,
-        $b$  if (select c.look_rounds and c.save_every_s > 0 from public.hr_tick_config c where c.id) then
-    v_want := array(select k.instance_id from public.hunt_look k where k.wanted and k.at > now() - interval '60 seconds'); end if;
-  return query
-  with due0 as ($b$),
+        $b$  return query
+  with want as materialized (
+    -- LOOK-ROUNDS (1815-look-rounds.sql): the hunts whose open page asked a round for a look-ahead, each with the clock it queues
+    -- by: a hunt whose save came due a poll before the mark
+    select k.instance_id as inst, k.at - (v_flush * v_fold + v_grace) as clock
+      from public.hunt_look k
+     where k.wanted and k.at > now() - interval '2 minutes'
+       and exists (select 1 from public.hr_tick_config c where c.id and c.look_rounds and c.save_every_s > 0)
+  ), due0 as ($b$),
+      ('public.hr_hunt_roster_sharded(text,integer,integer)', 2, $a$    select h.id, h.instance_id as inst, h.settled_to
+      from public.hunt_sessions h
+$a$,
+        $b$    select h.id, h.instance_id as inst, least(h.settled_to, (select w.clock from want w where w.inst = h.instance_id)) as settled_to
+      from public.hunt_sessions h
+$b$),
       ('public.hr_hunt_roster_sharded(text,integer,integer)', 3, $a$h.change_at is not null or not v_enabled
 $a$,
-        $b$h.change_at is not null or not v_enabled or h.instance_id = any (v_want)
+        $b$h.change_at is not null or not v_enabled or exists (select 1 from want w where w.inst = h.instance_id)
+$b$),
+      ('public.hr_hunt_roster_sharded(text,integer,integer)', 4, $a$           min(d.st) over (partition by d.inst) as inst_from,
+$a$,
+        $b$           least(min(d.st) over (partition by d.inst), (select w.clock from want w where w.inst = d.inst)) as inst_from,
 $b$),
       -- the fire
       ('public.hr_tick_cron_run()', 1, $a$  v_every := coalesce(v_every, 0); v_round := coalesce(v_round, false);$a$,
         $b$  v_every := coalesce(v_every, 0); v_round := coalesce(v_round, false);
   -- LOOK-ROUNDS (1815-look-rounds.sql): an open hunt's page asked for a look-ahead, so this fire has hunts to post
   v_looks := coalesce((select c.look_rounds and c.save_every_s > 0 from public.hr_tick_config c where c.id), false)
-             and exists (select 1 from public.hunt_look k where k.wanted and k.at > now() - interval '60 seconds');$b$),
+             and exists (select 1 from public.hunt_look k where k.wanted and k.at > now() - interval '2 minutes');$b$),
       ('public.hr_tick_cron_run()', 2, $a$  v_busy     boolean := false;$a$,
         $b$  v_looks    boolean := false;                -- LOOK-ROUNDS (1815-look-rounds.sql)
   v_busy     boolean := false;$b$),

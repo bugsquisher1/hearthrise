@@ -93,7 +93,7 @@ export function joinsOf(inv, cs, others) {
   return [cs, ...bringOrder(cs, others).slice(0, 3)].filter((o) => inv.can.includes(o.slot)).slice(0, inv.share);
 }
 
-const END_WORDS = Object.freeze({ died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
+export const END_WORDS = Object.freeze({ died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
 /* a seat's state (one that left by its own press is simply in town, whether it left the hunt or joined the party since): its words, and 'live' in a hunt, 'warn' for one that ended badly */
 function stateOf(m, offline) {
   if (m.ended) {
@@ -239,7 +239,8 @@ const setRow = (label, html, o = '') => '<div class="so-row' + o + '"><span>' + 
 const choiceHtml = (mine, off, picks) => (mine ? '<span class="so-seg">' + picks.map((o) => IK.btn(o.label, { act: o.act, sel: o.on, off, attrs: o.seat === undefined ? {} : { 'data-seat': o.seat } })).join('') + '</span>'
   : '<b>' + esc((picks.find((o) => o.on) || { label: '' }).label) + '</b>');
 
-function settingsHtml(c, sc, card) {
+/* `short`: the Settings tab, which has room for the ground too; beside the guides the two choices take its line (1823), and Hunts names it */
+function settingsHtml(c, sc, card, short) {
   const r = c.r, rule = ruleView(r), hold = r.hold, off = sc.pending, who = rule.leader || '';
   let h = IK.sec(t('crew.settings'));
   for (const v of [rule, ruleView(r, 'fall')]) {
@@ -247,13 +248,13 @@ function settingsHtml(c, sc, card) {
     const down = v.id === 'fall', word = t(down ? 'crew.down' : 'crew.rule'), act = down ? 'fall-' : 'rule-';
     const name = tipped(card(down ? 'down' : 'rule', { name: word, sub: v.isLeader ? t('crew.set_by_leader') : t('crew.set_by', { name: who }), lines: [t('crew.rule_on'), t('crew.rule_home'), t(down ? 'crew.down_also' : 'crew.rule_also'), t('crew.rule_alone')] }), esc(word));
     const pick = choiceHtml(v.isLeader, off, [{ act: act + 'hunt-on', label: t('crew.rule_on_l'), on: !v.together }, { act: act + 'all-home', label: t('crew.rule_home_l'), on: v.together }]);
-    h += v.isLeader ? setRow(name, '', ' is-head') + setRow('', pick) : setRow(name, pick);
+    h += v.isLeader ? setRow(name, '', ' is-head') + setRow('', pick, ' is-pick') : setRow(name, pick);
   }
   if (hold && hold.show) {
     h += setRow(esc(t('crew.tanking')), choiceHtml(hold.isLeader, off, [{ act: 'hold-turns', label: t('crew.take_turns'), on: !hold.one }].concat(hold.tanks.map((x) => ({ act: 'hold-seat', label: x.name, on: x.on, seat: x.seat })))))
       + (hold.warn ? '<p class="so-warn">' + esc(hold.warn) + '</p>' : '');
   }
-  if (c.p.hunt) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
+  if (c.p.hunt && (short || !ruleView(r, 'fall').show)) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
   return h;
 }
 
@@ -335,7 +336,7 @@ export function patchIron(root, ctx, sc, tab) {
   const pick = c.seats.find((s) => s.seat === sc.pick) || c.seats.find((s) => c.p && s.seat !== c.r.selfSeat) || null;
   root.querySelectorAll('.so-seat').forEach((el, i) => { patchSeat(el, ctx, cs, c, i, sc, card, open); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); });
   root.querySelectorAll('.so-hot').forEach((el, i) => { markPlayer(el, c.seats[i] ? c.seats[i].target : null); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); cls(el, 'is-off', !c.seats[i]); });
-  draw($('.so-set'), c.seats.length > 1 ? settingsHtml(c, sc, card) : friendsHtml(ctx, cs, sc));
+  draw($('.so-set'), c.seats.length > 1 ? settingsHtml(c, sc, card, short) : friendsHtml(ctx, cs, sc));
   draw($('.so-guides'), g ? guidesHtml(g, sc, card) : '');
   foot(pressesHtml(ctx, cs, c, sc), bonusHtml(c, card, cs));
   settle(root, ctx, at);

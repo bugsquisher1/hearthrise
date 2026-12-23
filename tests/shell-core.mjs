@@ -1533,13 +1533,15 @@ async function runTests(mods) {
      gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
      the away card alike. */
   t('R3p a party end names the party rule, never the gathering tip', () => {
-    const LINE = PT.t('away.next_party'), DOWN = PT.t('away.next_party_down'), LEFT = { left: 2 * H };   // two hours of stamina left when the party came home
+    const LINE = PT.t('away.next_party'), LEFT = { left: 2 * H };   // two hours of stamina left when the party came home
     /* the switch by its own label and pick, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
     ok(LINE.includes(PT.t('away.line_falls')) && LINE.includes(PT.t('away.line_hunt_on')), 'the line names the switch as the party board labels it: ' + LINE);
-    ok(DOWN.includes(PT.t('away.line_down')) && DOWN.includes(PT.t('away.line_hunt_on')), 'the second line names its own switch (1823): ' + DOWN);
-    const full = AH.afterHuntOf(idleSince(END + 8000), { ended: true, endedAtMs: END, endReason: 'party_member_left', endWhy: 'bag_full', huntId: 'meadowbrook_thicket' }, END + MIN, null);
-    ok(!!full && full.next === 'away.next_party_down', 'a full bag that brought the party home names the second switch: ' + JSON.stringify(full));
-    for (const [reason, BOX] of [['party_member_left', LINE], ['party_member_died', DOWN]]) {
+    /* the second line's ends (1823: a death or a full bag, Everyone Returns chosen for them) name no switch: a tip never undoes a choice just made */
+    for (const o of [{ endReason: 'party_member_died' }, { endReason: 'party_member_left', endWhy: 'bag_full' }]) {
+      const a = AH.afterHuntOf(idleSince(END + 8000), Object.assign({ ended: true, endedAtMs: END, huntId: 'meadowbrook_thicket' }, o), END + MIN, null);
+      ok(!!a && a.kind === 'waited' && a.next === null, JSON.stringify(o) + ' reads ' + JSON.stringify(a));
+    }
+    for (const [reason, BOX] of [['party_member_left', LINE]]) {
       eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 's-1'), BOX, 'the end card after ' + reason);
       const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason, LEFT)) || {}).text || '';
       ok(away.includes(BOX.replace(/\.$/, '') + ' · ') && !/When the hunt ends/.test(away), 'the away card after ' + reason + ': ' + away);
@@ -2707,13 +2709,14 @@ const MUTANTS = [
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "hours: 'away.next_longer', ", to: '' },
   { test: 'R3n', file: 'src/shell/after-hunt.js', from: "\n  stamina: 'away.next_stamina', party_member_left:", to: '\n  party_member_left:' },
   /* R3p: a party end the hero's box chose names the box (post-140 audit C1) */
-  { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party_down',", to: ',' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party',\n", to: ',\n' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */
-  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: PARTY_TIPS.includes(next) && !leads ? null : next };", to: 'next };' },
-  { test: 'R3p', file: 'src/shell/after-hunt.js', from: " && h.endWhy === 'bag_full') next", to: ' && false) next' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: next === 'away.next_party' && !leads ? null : next };", to: 'next };' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "h.endReason === 'party_member_died' || (h", to: '(h' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: " && h.endWhy === 'bag_full')) return", to: ' && false)) return' },
   /* R3p-dry: the party tip where nobody had stamina to hunt on with, and the stamina line where the hero had */
-  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (PARTY_TIPS.includes(next) && h.dry) next", to: 'if (false) next' },
-  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (PARTY_TIPS.includes(next) && h.dry) next", to: 'if (PARTY_TIPS.includes(next)) next' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: 'if (false) next' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: "if (next === 'away.next_party') next" },
   /* R6y (QA pass 9; fit bar C2): an away line is never saved as told when it comes up, only when it is closed */
   { test: 'R6', file: 'src/shell/alerts.js', from: " && c.kind !== 'away') keepSeenByAll(", to: ') keepSeenByAll(' },
   { test: 'R3t', file: 'src/shell/after-hunt.js', from: "  if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };\n", to: '' },

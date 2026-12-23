@@ -1739,7 +1739,7 @@ async function pureRules(M, base) {
     if (LABEL !== 'When Stamina or Supplies Run Out' || M.PT.t('away.line_hunt_on') !== 'Keep Hunting' || M.PT.t('away.line_all_home') !== 'Everyone Returns') return 'the switch reads ' + LABEL;
     /* (lane/d-tower-dials 2026-12-11) the plan code's row names the switch by the same label, and the switch's tip names the rule's other
        ends and the ones that send only that hero home (party-leave.js title; hunt-sessions.js END_ORDER, LEAVES_ALONE, ENDS_ALONE) */
-    const TIP = 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves always goes home alone.';
+    const TIP = 'The same choice applies when a hero reaches the Gold Reserve, meets a stop rule or outgrows the hunting ground. A hero told to leave the hunt always returns alone.';
     if (M.PT.t('share.part_if_one_falls') !== LABEL || M.PT.t('party.rule_tip') !== TIP) return 'the plan row and the tip read ' + JSON.stringify([M.PT.t('share.part_if_one_falls'), M.PT.t('party.rule_tip')]);
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {

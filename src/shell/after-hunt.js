@@ -60,15 +60,13 @@ const MOVED_AFTER_MS = 10 * 60 * 1000;
    that switch: the gathering tip under it was stale advice (post-140 audit C1). Every other automatic end (a death, a
    stop rule ...) points at the hunt page's When the hunt ends, which picks the job or the yard the server goes on to (Tyler 2026-11-15). */
 const NEXT = Object.freeze({ hours: 'away.next_longer', heals_out: 'away.next_food', ammo_out: 'away.next_ammo', runes_out: 'away.next_runes', gold_out: 'away.next_gold',
-  stamina: 'away.next_stamina', party_member_left: 'away.next_party', party_member_died: 'away.next_party_down',
+  stamina: 'away.next_stamina', party_member_left: 'away.next_party',
   /* a ground outgrown (src/data/hunt-grounds.js endsAtLevel): the way on is a harder ground, which the summary names and Hunts tags */
   outgrown: 'away.next_outgrown',
   /* a full bag (played 2026-12-23: it named When the hunt ends, which never runs after one) */
   bag_full: 'away.next_bag',
   /* a death (QA pass 6: "set When the hunt ends" was no next step): only Bold can die, so the way on is a safer Risk */
   died: 'away.next_died' });
-/* the two tips that name a switch of the leader's (widgets/party-leave.js LINES) */
-const PARTY_TIPS = Object.freeze(['away.next_party', 'away.next_party_down']);
 /* A training session's: its cap reached, start it again; the purse's end and every other say it all already. */
 const TRAIN_NEXT = Object.freeze({ hours: 'away.next_train_again' });
 const TOWN_KINDS = Object.freeze(['training']);   // a training session (no gathering node since 09 4.17, no fuel run since 2026-12-05)
@@ -153,17 +151,18 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
   /* the event sends its hunts home as a Leave, which starts no "When the hunt ends" choice: no tip names one */
   if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };
+  /* a death or a full bag brings a party home only because its leader chose Everyone Returns (1823-party-fall-together.sql): no tip undoes a choice just made */
+  if (h.endReason === 'party_member_died' || (h.endReason === 'party_member_left' && h.endWhy === 'bag_full')) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */
   let next = h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : NEXT[h.endReason] || 'away.next_gather';
   /* a party whose heroes ran dry together had nobody left to hunt on: its tip is the stamina end's (withFloor's `dry`) */
-  if (next === 'away.next_party' && h.endWhy === 'bag_full') next = 'away.next_party_down';   // a full bag ends as a leave, on the second line
-  if (PARTY_TIPS.includes(next) && h.dry) next = 'away.next_stamina';
+  if (next === 'away.next_party' && h.dry) next = 'away.next_stamina';
   /* the party tip names the leader's switch: a hero that does not pick it is told nothing it cannot set (picksPartyRule) */
   /* ...and a hero already in a party, two friends off the Cellar, is not told to recruit one: the card's Next ground row is the way on */
   if (next === 'away.next_outgrown' && h.partied) return { kind: 'waited', idleMs, next: null };
-  return { kind: 'waited', idleMs, next: PARTY_TIPS.includes(next) && !leads ? null : next };
+  return { kind: 'waited', idleMs, next: next === 'away.next_party' && !leads ? null : next };
 }
 
 /* RAN DRY TOO (played 2026-12-23: a four that always hunts together came home on one hero's stamina with the others at zero too, stood in town all

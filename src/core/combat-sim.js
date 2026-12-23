@@ -534,8 +534,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        /* a boss room alone cascades here: elsewhere the boundary does, which knows whose own end falls at that instant too (a bag filled by this
-           same swing keeps its reason) */
+        /* a boss room alone cascades here: elsewhere the boundary does, which knows whose own end falls at that instant too (a bag this swing filled) */
         if (room) cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);
       }
       for (const [id, m] of byUnit) {

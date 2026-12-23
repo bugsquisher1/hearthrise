@@ -173,6 +173,11 @@ async function pure(base) {
   const as = (id) => hero({}, { role: { id } }), full = { ...mine, ms: 3600000, ups: [['sword', 4, 5]] }, facts = (id, c = full) => G.huntFacts(as(id), c).map((f) => f.label + ' ' + f.value);
   is('RC-7 the role leads', ['tank', 'healer', 'damage'].map((id) => G.leadOf(as(id), full)), ['taken', 'healed', 'dealt']);
   is('RC-7 a card from before them leads with its XP', G.leadOf(as('tank'), { id: SID }), null);
+  /* a hero that went home before the rest says why and when; one that went with them, or alone, says nothing */
+  const H = 3600000, went = (o) => ({ ...mine, ms: H, at: 9 * H, reason: 'left', ...o }), first = (c, ...rest) => G.huntFacts(as('tank'), c, [c, ...rest]).map((f) => f.label + ' ' + f.value)[0];
+  const bag = went({ at: 7 * H, reason: 'bag_full' }), downed = went({ reason: 'died' });
+  is('RC-7 a hero home before the rest', [first(bag, went({})), first(bag, went({ live: true })), first(downed, went({ reason: 'party_member_died' }))], ['Bag Full 1h', 'Bag Full 1h', 'Died 1h']);
+  is('RC-7 the rest say nothing of it', [first(went({}), bag), first(went({ reason: 'party_member_died' }), downed), first(bag), first(went({}), went({}))], ['DPS 20', 'DPS 20', 'DPS 20', 'DPS 20']);
   is('RC-7 damage or healing a second', ['tank', 'healer', 'damage'].map((id) => facts(id).slice(1)), [['DPS 20', 'Damage Dealt 72,000'], ['HPS 3', 'Damage Dealt 72,000'], ['DPS 20', 'Damage Taken 3,600']]);
   const best = (session) => hero({}, { name: 'Oren', hunt_bests: { min_ms: 1, grounds: {}, latest: { session, hunt: 'mill_cellar', mode: 'solo', xp_h: 2418000, prev: 9 } } });
   const high = (o, cards, cur = {}) => D.highlightsOf(cur, new Map(cards), [o]).map((r) => r[0] + ' ' + r[1]);

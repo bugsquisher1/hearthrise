@@ -130,7 +130,6 @@ export const AWAY = {
   next_gather: 'Para seu herói não ficar à toa, abra Caçadas e escolha uma opção em Condições de término.',
   next_died: 'Abra Caçadas e ponha o Risco em Firme.',
   next_party: 'Na janela Grupo, defina "Quando o Vigor ou os Suprimentos Acabarem" como "Continuar Caçando".',
-  next_party_down: 'Na janela Grupo, defina "Quando um Herói Morrer ou a Bolsa Encher" como "Continuar Caçando".',
   next_bag: 'Venda ou guarde itens para abrir espaço.',
   next_longer: 'Você pode definir uma caçada mais longa, até o Vigor que restar.',
   next_food: 'Leve mais comida da próxima vez.',

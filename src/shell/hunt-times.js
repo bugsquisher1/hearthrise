@@ -6,6 +6,7 @@
 // party_ends: 1823-party-fall-together.sql). A party that went home as one has nothing to tell, unless one hero's end brought the others back.
 //
 //   timesOf({ cur, party, out })  [[name, "1h 53m · Died"]] in the order they went home, those still out last; [] with nothing to tell (pure)
+//   wentFirst(card, cards)  this hero's own end { why, ms } where the others hunted on or went home for it, else null (pure)
 //   stillOut(peers, cur, told)          the own heroes that hunt on in the hunt a card tells, by name
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf } from '../session/hunt-sections.js';
@@ -34,6 +35,14 @@ export function timesOf({ cur, party, out = [] }) {
   if (!(apart || sent || (gone.length && on.length))) return [];
   return [...gone.sort((a, b) => a.at - b.at || Number(WITH.includes(a.why)) - Number(WITH.includes(b.why))).map((r) => [r.name, timed(r.ms, wordOf(r, cur.hunt))]),
     ...on.map((r) => [r.name, timed(r.ms, t('summary.times_on'))])];
+}
+
+/** The end of the hero of `card` among its party's `cards`: null where it went home with the rest, or is still out. A death's or a bag's own hero in a party
+    that all went home for it is told too: the others' cards say only that they went with it. Pure. */
+export function wentFirst(card, cards) {
+  if (!card || card.live || card.train || !card.reason || WITH.includes(card.reason) || !Number.isFinite(card.ms)) return null;
+  const others = cards.filter((c) => c && c !== card && !c.train);
+  return others.some((c) => c.live || c.at - card.at >= SAME_MS || (WITH.includes(c.reason) && Math.abs(c.at - card.at) < SAME_MS)) ? { why: card.reason, ms: card.ms } : null;
 }
 
 /** The own heroes among `peers` that went in before the hunt `cur` ended and still hunt its ground, less the ones `told` by a card. */

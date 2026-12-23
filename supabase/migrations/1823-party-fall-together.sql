@@ -147,17 +147,19 @@ create trigger hr_party_fall_nudge after update of party_fall_together on public
   execute function public.hr_party_rule_nudge_trg();
 
 -- ── §2 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
+-- hr_hunt_instance_read has no pin: 1821-depth-limit.sql splices one row of its own into it for the same release, and either may land first. Its one
+-- line is added to whatever stands, where the line it follows stands exactly once.
 do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_hunt_instance_read(uuid,integer)', 'ad89645418169c2018d9910a716090fc', 'f25481f85a22a0a667540e779e10a0f1'),
+    ('public.hr_hunt_instance_read(uuid,integer)', null, null),
     ('public.hr_hunt_party_view(uuid,integer)', '537aa7dcd0eaab533afa596c763f7b82', '8f96cffae02dc7fc62c679aa92409720'),
     ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'dbac1258daa51d71dd0d18010bf335f4', 'eaeb256308cc4b95860eb290d5939726'),
     ('public.hr_hunt_view(uuid)', '13fd5bbdb34842f70a3a7f3eb6c916bb', '4d7762f126efc9e616319f54b5d96dfa')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    continue when v_md5 = f.post;   -- a second apply changes nothing
-    if v_md5 is distinct from f.pre then raise exception 'FALL-TOGETHER: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
+    continue when v_md5 = f.post or (f.post is null and position('hr_party_fall_together_of' in v_def) > 0);   -- a second apply changes nothing
+    if f.pre is not null and v_md5 is distinct from f.pre then raise exception 'FALL-TOGETHER: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
     for r in select * from (values
       ('public.hr_hunt_instance_read(uuid,integer)',
        $o$                 'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),
@@ -205,7 +207,7 @@ $n$)) q(sig, was, now) where q.sig = f.sig loop
     end loop;
     execute v_def;
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    if v_md5 is distinct from f.post then raise exception 'FALL-TOGETHER: % came out as %, not the body reviewed', f.sig, v_md5; end if;
+    if f.post is not null and v_md5 is distinct from f.post then raise exception 'FALL-TOGETHER: % came out as %, not the body reviewed', f.sig, v_md5; end if;
   end loop;
 end $mig$;
 

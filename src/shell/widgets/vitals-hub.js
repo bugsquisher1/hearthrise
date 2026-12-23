@@ -30,7 +30,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, settingsOf, slotStock } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
 import { shootsItem } from '../../data/hunt-roles.js';
-import { shotPlan, mainShot, noShot } from '../ammo-plan.js';
+import { shotPlan, mainShot } from '../ammo-plan.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { text, attr, cls } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
@@ -187,7 +187,7 @@ function patchAmmo(el, ctx, set) {
   text(sock.querySelector('.hb-socket-k'), !shot ? t('hud.ammo_none') : shot.free ? t('hud.ammo_free') : shot.n > 0 ? t('hud.ammo_n', { n: whole(shot.n) })
     : t('hud.ammo_store', { price: gold(shot.store.price), n }));
   cls(sock, 'is-dry', !shot);
-  cls(sock, 'is-marked', noShot(set, worn, carriedNow(cs), skillsOf(cs)));
+  cls(sock, 'is-marked', !shot && !!carriedNow(cs));
   const item = shot ? itemName(shot.id) : '';
   attr(sock, 'title', (!shot ? t('hud.ammo_none_title') : shot.free ? t('hud.ammo_free_title', { item }) : shot.n > 0 ? t('hud.ammo_n_title', { item, n: whole(shot.n) })
     : t('hud.ammo_store_title', { item: itemName(shot.store.id), price: gold(shot.store.price), n })) + ' ' + t('hud.ammo_press'));

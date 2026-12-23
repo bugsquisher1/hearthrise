@@ -6,7 +6,7 @@
 // then the bar's other ammo, then the worn ammo, each on what the hero carries of it and then its store partner before the next.
 // A row with no condition that can fire is the last one anything flies from: a free stack never runs out, and a priced one falls to
 // the store behind it. Read by Before you go's ammo line (hunt-go.js) and the bar's Ammo socket (widgets/vitals-hub.js).
-// Its red ! (noShot) stands on both looks' ammo slot.
+// The ammo slot's red ! is no main shot, in both looks (noShot, and patchAmmo in place).
 // No DOM, no clock, no state.
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';

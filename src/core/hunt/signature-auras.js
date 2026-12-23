@@ -8,8 +8,8 @@
 //   covers   the wearer, and with `r` every living hero of its side within r tiles (Chebyshev); with `to: 'party'` every living hero of its
 //            side; with `to: 'with'` only the living hero of its side that wears the Signature `with` names (its partner)
 //   with     only while a living hero of the wearer's side, not the wearer, wears that Signature (the pair: #45 and #46 name each other)
-//   ready    only while that ability is on the wearer's bar and off its cooldown at this sub-step (Lock-Keeper's Chain: the Spring Tide a
-//            healer holds back)
+//   after    only while that ability is on the wearer's bar and still on its cooldown at this sub-step (Lock-Keeper's Chain: the minute
+//            after a Spring Tide. MEASURED the other way round, while it is ready: nothing, 4% to 20%, because a hard fight has already spent it)
 //   belowPm  only on a covered hero under that share of its max health, read as the effect is (a heal's line as it begins)
 //   one effect, permille:
 //     takenPm  less (negative) damage taken from every blow: Guarded's key (statuses.js hero_takes_less, `add`, held to its cap with
@@ -46,11 +46,11 @@ function wearersOf(inst) {
 /* does a living hero of `w`'s side other than `w` wear Signature `id` */
 const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && o.signature === id);
 
-/* is ability `id` on hero `w`'s bar and off its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
-function moveReady(inst, w, id) {
+/* is ability `id` on hero `w`'s bar and on its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
+function recharging(inst, w, id) {
   const h = inst.heroes && inst.heroes[w.id];
   if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;
-  return !(own(w.cds, id) && w.cds[id] > int(inst.atMs));
+  return own(w.cds, id) && w.cds[id] > int(inst.atMs);
 }
 
 /**
@@ -67,7 +67,7 @@ export function auraEffects(inst, unit, field, from) {
     const s = SIGNATURES[w.signature], a = s.aura;
     if (!Number.isInteger(a[field])) continue;
     if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;
-    if (a.ready !== undefined && !moveReady(inst, w, a.ready)) continue;
+    if (a.after !== undefined && !recharging(inst, w, a.after)) continue;
     const covers = a.to === 'with' ? unit !== w && unit.signature === a.with : a.to === 'party' || w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
     if (!covers) continue;
     if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;

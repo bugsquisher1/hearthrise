@@ -225,8 +225,8 @@ export const ABILITIES = Object.freeze([
      beats a swing at Levels 10, 60 and 110 (tests/hunt-core/spell-rule.mjs power-strike-beats-a-swing), +2.9%. */
   ab({ id: 'power_strike', n: 'Power Strike', type: 'primary', disciplines: ['shield', ...(FIST_LINE.live ? [FIST_LINE.family] : [])], lane: 'offense', cdMs: 6000, mana: 6,
     target: 'enemy', hitPm: 720, base: [7, 13] }),
-  /* STAND FAST, THE SHIELD'S COUNTER (owner 2026-12-23, took over from Mend): Health back and 25% less damage taken for 6 s, so the one heavy
-     blow it is braced for lands at three quarters, or a quarter when it is a boss's crushing blow. 12 s, so up half the time. */
+  /* STAND FAST, THE SHIELD'S COUNTER (owner 2026-12-23, took over from Mend): Health back and 15% less damage taken for 6 s, so the one heavy
+     blow it is braced for lands lighter, or at a quarter when it is a boss's crushing blow. 12 s, so up half the time. */
   ab({ id: 'stand_fast', n: 'Stand Fast', type: 'recovery', counter: true, takes: 'mend', disciplines: ['shield'], lane: 'heal', cdMs: 12000, mana: 12,
     target: 'self', healHpPm: 80, selfStatus: 'standing_fast', whenBelowPct: 60 }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──

@@ -283,7 +283,7 @@ export const ITEM_DESCRIPTIONS = {
   'A Water rune that needs a fair amount of skill. The etching smells like a spring after the rain': 'Runa Wody, która wymaga sporej wprawy. Wytrawiony znak pachnie źródłem po deszczu',
   'A Water rune for someone with a lot of skill. The carved groove never quite dries out': 'Runa Wody dla kogoś z dużą wprawą. Wyrzeźbiony rowek nigdy do końca nie wysycha',
   'The strongest Water rune, and it takes the most skill to use. The deep mark looks like a little stream bed': 'Najsilniejsza runa Wody, wymaga największej wprawy. Głęboki znak wygląda jak koryto małego strumienia',
-  'Flame Strike, Kindled Edge, Flame Volley, Firepot and Fireball use one of these each cast. The chalk smudges warm on your fingers': 'Płomienne Uderzenie, Rozżarzone Ostrze, Salwa Płomieni, Ognisty Garniec i Kula Ognia za każdym razem zużywają po jednej. Kredowy płomień zostawia na palcach ciepły ślad',
+  'Each cast of Flame Strike, Kindled Edge, Flame Volley, Firepot or Fireball uses one. The chalk comes off warm on your fingers': 'Płomienne Uderzenie, Rozżarzone Ostrze, Salwa Płomieni, Ognisty Garniec i Kula Ognia za każdym razem zużywają po jednej. Kredowy płomień zostawia na palcach ciepły ślad',
   'A better Fire rune that needs a bit more skill to use. Somebody scratched the flame in with a nail': 'Lepsza runa Ognia, wymaga trochę więcej wprawy. Ktoś wydrapał płomień gwoździem',
   'A Fire rune that needs a fair amount of skill. It dries out everything else in your bag': 'Runa Ognia, która wymaga sporej wprawy. Wysusza wszystko inne w torbie',
   'A Fire rune for someone with a lot of skill. You can feel the carved flame\'s heat through a glove': 'Runa Ognia dla kogoś z dużą wprawą. Ciepło wyrzeźbionego płomienia czuć przez rękawicę',

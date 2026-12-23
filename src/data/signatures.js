@@ -55,11 +55,13 @@
 //   #13 Hall Fire Wand          mage      kill (of Fireball) -> burst, 30% of the fallen's max health on every monster next to it
 //   #15 Catacomb Shroud         mage      hit (of Hoarfrost) -> Silenced 3 s (sized on Krell's Hold, where its Silence stops the Pyre Priests)
 //   #16 Lamplighter's Robe      mage      shield_break (its own Arcane Barrier) -> Kindled (its next Fireball or Frost Lance +30%)
-//   #17 Bargeman's Pole         healer    heal (of Greater Mend) on a target under half (RESHAPED from 30%: Steady falls back at 25%; -20% under half read +14.6, cut) -> Guarded at 1.5 times its row (-15% taken) 4 s
+//   #17 Bargeman's Pole         healer    heal (of Greater Mend) on a target under 60% (2026-12-23: parties stay healthier, half met it too seldom) -> Guarded (-10% taken) 2 s
+//                                         (-15% for 4 s at 60% read +27.6, cut; as it stands +11.3, 12 seeds x 8 h on Muster)
 //   #21 Drover's Hat            healer    absorb (a shell the wearer cast: a healer's is Protective Ward) -> reflect 25% on the attacker (CUT
 //                                         from 50%, lane/designer-sig-metric: 19.6 pace steps on Ox Road, over the band; 25% read 9.2)
-//   #23 Ferry Pennies           any       RESHAPED (Mend under 20% read +0.3: Steady falls back at 25%; a Chill under 40% +2.0): heal (of
-//                                         Mend) under 45% -> Blunted (the next blow at half) on every monster next to the wearer
+//   #23 Ferry Pennies           any       RESHAPED (Mend under 20% read +0.3: Steady falls back at 25%; a Chill under 40% +2.0): the
+//                                         wearer's recovery ability begun under 60% (45% until 2026-12-23) -> Blunted (the next blow at half) on
+//                                         every monster next to the wearer (+3.5 (2.6): Stand Fast already cuts what comes after it)
 // NOT BUILT in batch 2: #19 and #20 (their mana rules CUT, 15 "Batch 2's design calls": drinks are always sold, so mana is a coin cost and
 // never binds a hunt; batch 3 wrote each a new rule), #8 (Stagger's).
 // BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility rows,
@@ -67,8 +69,8 @@
 // general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss`, `every` moments, the doers'
 // `to`), except two that are no reaction and read `signature` where they act: `saves` (abilities.js fire) and `stackPlus` (status.js):
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
-//   #19 Lock-Keeper's Chain     healer    near_fall (a hero crossing its near-fall line) -> Spring Tide ready, once a 30 s clock (the name new:
-//                                         the Tower's Gold lock already holds the Passing-Bell Hammer)
+//   #19 Lock-Keeper's Chain     healer    RESHAPED 2026-12-23 (readying a Spring Tide paid nothing): no reaction, an `aura`: while Spring Tide recharges
+//                                         the whole party takes 4% less (signature-auras.js): +11.1 (3.1), 12 seeds x 8 h on Muster. 10% read +26.8
 //   #20 Greened Bracers         healer    cast (of Green Sickness) -> Steeped on the wearer: its next Greater Mend +30%
 //   #22 Slake Waders            any       kill -> heal 4% of its max health ("while you hunt alone" until 2026-12-22: every account hunts as a four)
 //   #24 Stoker's Ring           mage      hit (a Fire rune spell, on a chilled monster) -> echo 20% of the hit a sub-step later
@@ -229,7 +231,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'shield_break', do: 'boon', status: 'kindled' }] }),
   bargemans_pole: sig({ id: 'bargemans_pole', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
     home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Greater Mend on a target below 60% health: also gives 10% damage reduction for 2 s',
+    tip: 'Greater Mend on a target below 60% health also grants that target 10% damage reduction for 2 s',
     reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 600, do: 'boon', status: 'guarded', ms: 2000 }] }),
   drovers_hat: sig({ id: 'drovers_hat', n: 21, name: 'Drover\'s Hat', slot: 'helmet', move: 'protective_ward',
     home: { kind: 'monster', id: 'drover' }, best: { seat: 'healer', ground: 'ox_road' },
@@ -237,7 +239,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }] }),
   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Recovery ability used below 60% health: the next blow of every monster next to you deals half damage',
+    tip: 'Using a recovery ability while below 60% health halves the next hit from each adjacent monster',
     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
     reacts: [{ on: 'cast', of: 'mend', belowPm: 600, do: 'status', status: 'blunted', r: 1 }] }),
 
@@ -248,8 +250,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
   lock_keepers_chain: sig({ id: 'lock_keepers_chain', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'While Spring Tide is ready: party members below half health take 8% less damage',
-    aura: { takenPm: -80, to: 'party', ready: 'spring_tide', belowPm: 500 }, reacts: [] }),
+    tip: 'Party members take 4% less damage while Spring Tide recharges',
+    aura: { takenPm: -40, to: 'party', after: 'spring_tide' }, reacts: [] }),
   greened_bracers: sig({ id: 'greened_bracers', n: 20, name: 'Greened Bracers', slot: 'gloves', move: 'green_sickness',
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Green Sickness: your next Greater Mend heals 30% more',

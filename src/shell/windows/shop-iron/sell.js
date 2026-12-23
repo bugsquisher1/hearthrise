@@ -12,6 +12,7 @@ import { ITEMS } from '../../../data/items.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import { levelOf } from '../../../session/character-sections.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { sellPiece } from '../../../session/piece-intents.js';
@@ -22,7 +23,8 @@ import { pieceName, standingWord, traitWords, levelWords } from '../../piece-wor
 import { runIntent, storeWords } from '../../intent-words.js';
 import { pieceSales, spareNames } from '../shop.js';
 import { t } from '../../../render/player-text.js';
-import { askHtml, dayEndWords, heroesOf, pairsHtml, saidHtml } from './parts.js';
+import { askHtml, dayLeftWords, heroesOf, pairsHtml, saidHtml } from './parts.js';
+import { effectsOf } from '../inventory/item-facts.js';
 import { fitsOf, fitsHtml } from './compare.js';
 import { headHtml, stageHtml, statsHtml } from './counter.js';
 import { groupOf, levelOfItem, typeWords, SELL_GROUPS } from './kinds.js';
@@ -59,20 +61,22 @@ const limitRows = (st, sales) => (st.shop && st.shop.store ? [[t('stall.town_goo
 function restHtml(ctx, st, sc, sales) {
   const spare = spareOf(ctx.character, st.items, st.rules, st.shop, ctx.peers && ctx.peers());
   const junk = lootSale(st.items, st.rules, st.shop, upgradeNeeds(homeOf(st.cs), chestsOf(st.cs)));
-  const each = spare.lines.slice(0, 5).map((l) => '<div class="sp-line"><span class="ik-sock v0"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span></span><b>' + esc(itemName(l.item)) + (l.qty > 1 ? ' ×' + whole(l.qty) : '') + '</b><span class="ik-gold">' + gold(stackPlan(st, l.item, l.qty).total) + '</span></div>').join('');
-  const more = spare.lines.length - 5, end = dayEndWords(st.cs);
-  return IK.sec(t('stall.sec_spare')) + (each || IK.row(t('stall.sec_spare'), t('stall.none'))) + (more > 0 ? '<p class="sp-note">' + esc(t('stall.more_pieces', { count: more })) + '</p>' : '')
+  const shown = ctx.doc.defaultView && ctx.doc.defaultView.innerHeight < 900 ? 3 : 5;   // a short screen lists fewer, so nothing below them scrolls away
+  const each = spare.lines.slice(0, shown).map((l) => '<div class="sp-line"><span class="ik-sock v0"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span></span><b>' + esc(itemName(l.item)) + (l.qty > 1 ? ' ×' + whole(l.qty) : '') + '</b><span class="ik-gold">' + gold(stackPlan(st, l.item, l.qty).total) + '</span></div>').join('');
+  const more = spare.lines.length - shown, end = dayLeftWords(st.cs);
+  const pan = IK.sec(t('stall.sec_spare')) + (each || IK.row(t('stall.sec_spare'), t('stall.none'))) + (more > 0 ? '<p class="sp-note">' + esc(t('stall.more_pieces', { count: more })) + '</p>' : '')
     + IK.row(t('stall.never_sold'), t('stall.never_sold_list'))
     + '<div class="sp-acts">' + IK.btn(spare.lines.length ? t('stall.sell_spare', { price: gold(spare.total) }) : t('stall.sell_spare_none'), { act: 'sell-spare', primary: spare.lines.length > 0, off: sc.pending || !spare.lines.length, cls: 'is-wide' })
     + (junk.lines.length ? IK.btn(t('shop.sell_junk_for', { total: gold(junk.total) }), { act: 'sell-loot', off: sc.pending, cls: 'is-wide' }) : '') + '</div>'
-    + saidHtml(sc.msg) + IK.sec(t('stall.sec_left')) + limitRows(st, sales).map(([k, v]) => IK.row(k, v)).join('') + (end ? IK.row(t('stall.resets_at'), end) : '');
+    + saidHtml(sc.msg);
+  return { item: null, pan, foot: IK.sec(t('stall.sec_left')) + limitRows(st, sales).map(([k, v]) => IK.row(k, v)).join('') + (end ? IK.row(t('stall.resets_in'), end) : '') };
 }
 
 /* A STACK PICKED */
 function stackHtml(ctx, st, sc, view, r) {
   const id = r.id, bids = st.shop ? st.shop.bids : new Map(), locked = isLocked(st, id), pays = bids.has(id), n = Math.max(1, Math.min(view.amt || r.qty, r.qty));
   const plan = locked || !pays ? null : stackPlan(st, id, n), take = plan && plan.lines.length ? plan.lines[0].qty : 0, lv = levelOfItem(id), gear = !!(ITEMS[id] || {}).slot;
-  const pan = headHtml(itemName(id), typeWords(id) + (lv ? ' · ' + t('stall.item_level') + ' ' + lv : ''), t('stall.sec_spare')) + statsHtml(id)
+  const pan = headHtml(itemName(id), typeWords(id) + (lv ? ' · ' + t('stall.item_level') + ' ' + lv : ''), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
     + (gear ? IK.sec(t('stall.sec_compare')) + fitsHtml(fitsOf(heroesOf(ctx), id), null) : '');
   const amounts = amountsOf(r.qty);
   const why = locked ? t('stall.unlock_first') : !pays ? t('stall.nothing') : !take ? storeWords(st.shop && st.shop.store) : '';
@@ -113,7 +117,7 @@ export function patchSell(box, host, ctx, st, sc, view) {
   const piece = kind === 'piece' ? sales.pieces.find((s) => s.piece.id === id) : null, stack = kind === 'item' ? st.items.find((r) => r.id === id) : null;
   if (!piece && !stack) view.good = null;
   markup(box, trayHtml(ctx, st, view, sales));
-  const out = piece ? rareHtml(ctx, st, sc, piece, sales) : stack ? stackHtml(ctx, st, sc, view, stack) : { item: null, pan: restHtml(ctx, st, sc, sales), foot: '' };
+  const out = piece ? rareHtml(ctx, st, sc, piece, sales) : stack ? stackHtml(ctx, st, sc, view, stack) : restHtml(ctx, st, sc, sales);
   const ask = sc.pending ? null : askOf(st, sc, sales);
   if (!ask && !sc.pending) sc.confirm = null;
   markup(host.querySelector('.sp-stage'), stageHtml(ctx, st, view, out.item));

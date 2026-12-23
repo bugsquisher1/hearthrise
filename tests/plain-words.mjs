@@ -148,6 +148,7 @@ export const APPROVED = Object.freeze(/** @type {[string, string][]} */ ([
   ['Servers Online', 'machinery'], ['Servers Offline', 'machinery'], ['Servers Open', 'machinery'], ['Servers are not open yet', 'machinery'],
   ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
   ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
+  ['Your Party Awaits', 'your-heading'],   // the first Hunt Report's heading in the prototype the owner approved for the game (Tyler, 2026-12-22 16:21Z)
 ]));
 const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
 const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');

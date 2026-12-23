@@ -215,7 +215,6 @@ export const SUMMARY = {
   rp_best_by: 'Recorde Pessoal ({name})',
   rp_share: '{pct}% do Total do Grupo',
   rp_standing: 'Reputação: {side}',
-  rp_spare: 'Vender Equipamento Extra',
   rp_next: 'Próximo Lacre',
   rp_all_kind: 'Abrir Todos: {rarity} ({count})',
   rp_all: 'Abrir Todos ({count})',

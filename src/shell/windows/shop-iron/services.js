@@ -4,7 +4,9 @@
 //
 // Each sells for the hero picked at it, at the server's quote, by the intents today's Services tab sends (../services.js, ../temper-pane.js):
 //   Blessings   hr_blessing_buy a hero, or every hero in turn (../../bless-all.js); a free one goes at the press
-//   Hunting     hr_time_buy at the quoted price, for the whole party while the server prices it so; the auto-buy rule is hr_time_auto_set
+//   Hunting     hr_time_buy at the quoted price. While the server prices it for the whole party, the panel lists each hero it covers with that hero's
+//               price and asks for none: a picker there read as a purchase for one hero and took four (review T06). The auto-buy rule is a
+//               hero's own (hr_time_auto_set), so its picker stands with it
 //   Tempering   hr_temper_rank / hr_temper_seat a worn slot; its reading is ../temper-pane.js temperPaneOf
 //   Premium     what it gives and whether it is on (../../premium-words.js); it sells nothing here
 // A paid press asks first; the question is `sc.ask`, held by what it said, so a moved price or a changed hero ends it (askOf).
@@ -12,23 +14,25 @@
 import '../../../data/text/late/stall.js';
 import { IK } from '../../../render/iron-kit.js';
 import { TEMPER_STEPS } from '../../../data/temper.js';
+import { PROPERTY_TIERS } from '../../../data/homestead-tiers.js';
+import { blockPrice, houseBlockPrice } from '../../../core/wage.js';
 import { gold, whole } from '../../../render/format.js';
 import { markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { blessingsOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { homeOf } from '../../../session/home-sections.js';
 import { premiumOf, serverNowOf, staminaOf } from '../../../session/hunt-sections.js';
 import { setTimeRule } from '../../../session/time-intents.js';
 import { timeRuleOf } from '../../../session/time-sections.js';
 import { rankTemper, seatTemper } from '../../../session/temper-intents.js';
 import { blessAll, blessEveryHero, heroesToBless } from '../../bless-all.js';
 import { premiumGives, premiumStatus } from '../../premium-words.js';
-import { staminaWhoWords } from '../../widgets/stamina-buy.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
 import { temperPaneOf } from '../temper-pane.js';
 import { t } from '../../../render/player-text.js';
-import { askHtml, dayEndWords, faceHtml, heroAt, heroesOf, pairsHtml, saidHtml, span, whoHtml } from './parts.js';
+import { askHtml, dayLeftWords, faceHtml, heroAt, heroesOf, pairsHtml, saidHtml, span, whoHtml } from './parts.js';
 import { slotWord } from './compare.js';
 
 const ROOMS = Object.freeze(['bless', 'stam', 'temper', 'prem']);
@@ -50,26 +54,61 @@ function blessPan(ctx, st, sc) {
       : IK.btn(cost ? t('stall.bless', { price: gold(cost) }) : t('stall.bless_free'), { act: 'bless', off: sc.pending || !canPay(st, cost), attrs: { 'data-slot': h.slot } });
     return '<div class="sp-hero">' + faceHtml(h, 14) + '<span><b>' + esc(nameOf(h) || '') + '</b><small>' + (lv ? esc(t('stall.level', { level: lv.level })) : '') + '</small></span>' + press + '</div>';
   }).join('');
-  const sum = total(want), free = b && b.freeUntil;
+  /* the free Level stands only while it is a price somebody here pays; a hero alone has its own press and no "all" */
+  const sum = total(want), free = b && b.freeUntil && want.some((w) => !costOf(w)) ? b.freeUntil : null, alone = heroes.length < 2;
   const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_bold')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
-  const foot = saidHtml(sc.msg) + (sum ? IK.row(t('stall.total_cost'), gold(sum), { tone: 'gold' }) + restRow(st, sum) : '')
-    + '<div class="sp-acts">' + IK.btn(!want.length ? t('stall.bless_all_on') : sum ? t('stall.bless_rest', { price: gold(sum) }) : t('stall.bless_rest_free'), { act: 'bless-all', primary: want.length > 0, off: sc.pending || !want.length || !canPay(st, sum), cls: 'is-wide' }) + '</div>';
+  const foot = saidHtml(sc.msg) + (sum ? (alone ? '' : IK.row(t('stall.total_cost'), gold(sum), { tone: 'gold' })) + restRow(st, sum) : '')
+    + (alone ? '' : '<div class="sp-acts">' + IK.btn(!want.length ? t('stall.bless_all_on') : sum ? t('stall.bless_rest', { price: gold(sum) }) : t('stall.bless_rest_free'), { act: 'bless-all', primary: want.length > 0, off: sc.pending || !want.length || !canPay(st, sum), cls: 'is-wide' }) + '</div>');
   return { pan, foot };
 }
 
 /* ── EXTRA HUNTING TIME ── */
-function stamPan(ctx, st, sc, view, h) {
-  const q = huntBlockOf(h), s = staminaOf(h), rule = timeRuleOf(h, 'hunt'), end = dayEndWords(h), who = q && q.available ? staminaWhoWords(q) : '';
-  let pan = title(t('stall.room_stam')) + (q ? desc(t('stall.stam_what', { hours: span(q.blockMs), count: q.perDay })) : '') + whoHtml(heroesOf(ctx), h.slot);
-  if (s) pan += IK.row(t('stall.stamina'), t('stall.stam_now', { now: span(s.shownMs), cap: span(s.capMs) })) + IK.bar('xp', s.capMs ? s.shownMs / s.capMs : 0, '', 'thin');
-  if (q) pan += pairsHtml([[t('stall.price'), q.available ? gold(q.price) : '—', { tone: q.available ? 'gold' : '' }], [t('stall.bought_today'), q.boughtToday + '/' + q.perDay], end ? [t('stall.resets_at'), end] : ['', '']]);
-  if (who) pan += desc(who);
-  if (rule && q) {
-    pan += IK.sec(t('stall.auto')) + '<div class="sp-qty" role="group" aria-label="' + esc(t('stall.auto')) + '">' + Array.from({ length: rule.perDay + 1 }, (_, n) => '<button type="button" class="hh-seg" data-hs-act="auto" data-n="' + n + '" aria-pressed="' + (n === rule.upTo) + '"' + (sc.pending ? ' disabled' : '') + '>'
-      + esc(n ? t('stall.auto_day', { hours: span(q.blockMs * n) }) : t('stall.auto_off')) + '</button>').join('') + '</div>' + desc(t('stall.auto_when'));
+/* Who one press buys for, as the server quotes it: { name, cs (its hero, null for another player's), price, n (its block of the day), why (not covered) } */
+function coveredOf(ctx, q, h) {
+  if (!q.party) return [{ name: nameOf(h) || '', cs: h, level: q.level, price: q.price, n: q.boughtToday + 1, why: null }];
+  const all = heroesOf(ctx);
+  return q.heroes.map((x) => ({ ...x, cs: all.find((c) => c.slot === x.slot) || null, why: null }))
+    .concat(q.skipped.map((x) => ({ name: x.name, cs: x.why === 'other_player' ? null : all.find((c) => nameOf(c) === x.name) || null, level: null, price: null, n: null, why: x.why })));
+}
+/* What the purchase after this one costs, by the rule the server prices with (src/core/wage.js; the house's discount as the account holds it). Shown only
+   while that rule also gives the price quoted now, for every hero covered: null when it does not, or when today has no later one. */
+function laterPrice(h, covered) {
+  const home = homeOf(h), off = home && PROPERTY_TIERS[home.tier] ? PROPERTY_TIERS[home.tier].blockOffPm : 0;
+  let sum = 0;
+  for (const c of covered.filter((x) => !x.why)) {
+    const at = (n, o) => houseBlockPrice(blockPrice({ kind: 'hunt', level: c.level, n }), o), o = [off, 0].find((x) => at(c.n, x) === c.price);
+    if (o === undefined) return null;
+    sum += at(c.n + 1, o) || 0;
   }
-  const ok = !!q && q.available && canPay(st, q.price);
-  const words = !q ? t('stall.unavailable') : q.available ? t('stall.stam_buy', { hours: span(q.blockMs), price: gold(q.price) }) : t(q.why === 'stamina_full' ? 'stall.stam_full' : q.why === 'block_limit' ? 'stall.stam_limit' : 'stall.unavailable');
+  return sum || null;
+}
+const SKIPPED = Object.freeze({ stamina_full: 'stall.stam_full', block_limit: 'stall.stam_limit', other_player: 'stall.stam_other' });
+const staminaWords = (h) => { const s = staminaOf(h); return s ? t('stall.stam_now', { now: span(s.shownMs), cap: span(s.capMs) }) : ''; };
+
+function stamPan(ctx, st, sc, view, h) {
+  const q = huntBlockOf(h), rule = timeRuleOf(h, 'hunt'), end = dayLeftWords(h), party = !!q && q.party, covered = q && q.available ? coveredOf(ctx, q, h) : [];
+  let pan = title(t('stall.room_stam')) + (q ? desc(t('stall.stam_what', { hours: span(q.blockMs), count: q.perDay })) : '');
+  if (party) {
+    const rows = covered.length ? covered : heroesOf(ctx).map((c) => ({ name: nameOf(c) || '', cs: c, price: null, why: q.why }));
+    pan += IK.sec(t('stall.stam_party')) + '<div class="sp-covers">' + rows.map((c) => '<div class="sp-hero">' + (c.cs ? faceHtml(c.cs, 14) : '<i></i>') + '<span><b>' + esc(c.name || '') + '</b><small>' + esc(c.cs ? staminaWords(c.cs) : '') + '</small></span>'
+      + (c.why ? '<em>' + esc(t(SKIPPED[c.why] || 'stall.unavailable')) + '</em>' : '<b class="ik-gold">' + gold(c.price) + '</b>') + '</div>').join('') + '</div>';
+  } else {
+    const s = staminaOf(h);
+    pan += whoHtml(heroesOf(ctx), h.slot);
+    if (s) pan += IK.row(t('stall.stamina'), staminaWords(h)) + IK.bar('xp', s.capMs ? s.shownMs / s.capMs : 0, '', 'thin');
+  }
+  if (q) {
+    const later = q.available ? laterPrice(h, covered) : null;
+    pan += (q.available ? IK.row(t(party ? 'stall.total_cost' : 'stall.price'), gold(q.price), { tone: 'gold' }) : '') + (later === null ? '' : IK.row(t('stall.price_later'), gold(later)))
+      + pairsHtml([[t('stall.bought_today'), q.boughtToday + '/' + q.perDay]].concat(end ? [[t('stall.resets_in'), end]] : []));
+  }
+  if (rule && q) {
+    pan += IK.sec(t('stall.auto')) + (party ? whoHtml(heroesOf(ctx), h.slot) : '') + '<div class="sp-qty" role="group" aria-label="' + esc(t('stall.auto')) + '">' + Array.from({ length: rule.perDay + 1 }, (_, n) => '<button type="button" class="hh-seg" data-hs-act="auto" data-n="' + n + '" aria-pressed="' + (n === rule.upTo) + '"' + (sc.pending ? ' disabled' : '') + '>'
+      + esc(n ? t('stall.auto_day', { hours: span(q.blockMs * n) }) : t('stall.auto_off')) + '</button>').join('') + '</div>' + desc(t(party ? 'stall.auto_when_party' : 'stall.auto_when'));
+  }
+  const ok = !!q && q.available && canPay(st, q.price), hours = q ? span(q.blockMs) : '';
+  const words = !q ? t('stall.unavailable') : !q.available ? t(q.why === 'stamina_full' ? 'stall.stam_full' : q.why === 'block_limit' ? 'stall.stam_limit' : 'stall.unavailable')
+    : party ? t('stall.stam_buy_party', { hours, count: q.heroes.length, price: gold(q.price) }) : t('stall.stam_buy', { hours, price: gold(q.price) });
   return { pan, foot: saidHtml(sc.msg) + (q && q.available ? restRow(st, q.price) : '') + '<div class="sp-acts">' + IK.btn(words, { act: 'stam', primary: ok, off: sc.pending || !ok, cls: 'is-wide' }) + '</div>' };
 }
 
@@ -87,11 +126,12 @@ function temperPan(ctx, st, sc, view, h) {
   const r = temperRow(h, view);
   pan += '<div class="sp-tslots">' + v.rows.map((x) => '<span class="sp-tslot"><button type="button" class="ik-sock is-eq' + (x === r ? ' is-sel' : '') + '" data-hs-act="tslot" data-slot="' + esc(x.slot) + '" aria-pressed="' + (x === r) + '" aria-label="' + esc(slotWord(x.slot) + ', ' + t('stall.rank', { n: x.rank, max })) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.item) + '</span></button>'
     + '<span class="sp-pips" aria-hidden="true">' + Array.from({ length: max }, (_, i) => '<i' + (i < x.rank ? ' class="is-' + (x.kind === 'seat' ? 'off' : 'on') + '"' : '') + '></i>').join('') + '</span></span>').join('') + '</div>'
-    + '<h4 class="sp-nm is-small">' + esc(itemName(r.item)) + '</h4>';
+    + '<h4 class="sp-nm is-small">' + esc(itemName(r.item)) + '</h4><p class="sp-ty">' + esc(slotWord(r.slot) + ' · ' + t(r.kind === 'seat' ? 'stall.rank_off' : 'stall.rank', { n: r.rank, max })) + '</p>';
   const gains = (r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0) * TEMPER_STEPS.ilPerRank;
-  /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off */
-  const pays = r.fee === null ? ['', ''] : canPay(st, r.fee) ? [t('stall.gold_left'), gold((st.gold || 0) - r.fee)] : [t('stall.gold_needed'), gold(r.fee - (st.gold || 0)), { tone: 'loss' }];
-  foot += pairsHtml([[slotWord(r.slot), t(r.kind === 'seat' ? 'stall.rank_off' : 'stall.rank', { n: r.rank, max })], [t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)], r.kit ? [itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }] : ['', ''], pays]);
+  /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off; a line each,
+     so an arrow or a long price is never cut (review T02) */
+  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) : '')
+    + (r.fee === null ? '' : restRow(st, r.fee));
   if (r.kind === 'full' || r.kind === 'locked') pan += IK.row(t('stall.next_rank'), r.kind === 'full' ? t('stall.max_rank') : r.nextAt ? t('stall.needs_level', { level: r.nextAt }) : '—');
   if (r.why && !(r.kind === 'rank' && r.held < r.kits)) pan += desc(r.why);
   const press = r.fee !== null, ok = press && !r.why && canPay(st, r.fee);
@@ -100,9 +140,11 @@ function temperPan(ctx, st, sc, view, h) {
 }
 
 /* ── PREMIUM ── */
+/* the shared Premium lines write "12 h"; every length in this window closes up ("12h") */
+const tight = (s) => s.replace(/(\d) (?=h(?![a-z]))/gi, '$1');
 function premPan(ctx, st, sc) {
-  const p = premiumOf(st.cs), says = premiumStatus(p, serverNowOf(st.cs));
-  return { pan: title(t('stall.room_prem')) + desc(says || t('shop.premium_loading')) + IK.sec(t('stall.sec_gives')) + premiumGives().map((g) => { const at = g.indexOf(': '); return at > 0 ? IK.row(g.slice(0, at), g.slice(at + 2), { cls: 'sp-give' }) : desc(g); }).join(''),
+  const p = premiumOf(st.cs), says = tight(premiumStatus(p, serverNowOf(st.cs)));
+  return { pan: title(t('stall.room_prem')) + desc(says || t('shop.premium_loading')) + IK.sec(t('stall.sec_gives')) + premiumGives().map(tight).map((g) => { const at = g.indexOf(': '); return at > 0 ? IK.row(g.slice(0, at), g.slice(at + 2), { cls: 'sp-give' }) : desc(g); }).join(''),
     foot: saidHtml(sc.msg) + '<div class="sp-acts">' + IK.btn(t('shop.wd_tab'), { act: 'tab', cls: 'is-wide', attrs: { 'data-tab': 'wardrobe' } }) + '</div>' };
 }
 
@@ -113,7 +155,7 @@ function roomWords(ctx, st, h) {
   const heroes = heroesOf(ctx), blessed = heroes.filter((x) => { const b = blessingsOf(x); return b && b.tiers.length && b.tiers.every((r) => r.held); }).length;
   const q = huntBlockOf(h), v = temperPaneOf(h), p = premiumOf(st.cs);
   return { bless: t('stall.bless_count', { n: blessed, total: heroes.length }),
-    stam: !q ? t('stall.unavailable') : q.available ? t('stall.stam_line', { hours: span(q.blockMs), price: gold(q.price) }) : t(q.why === 'stamina_full' ? 'stall.stam_full' : q.why === 'block_limit' ? 'stall.stam_limit' : 'stall.unavailable'),
+    stam: !q ? t('stall.unavailable') : q.available ? t(q.party && q.heroes.length > 1 ? 'stall.stam_line_party' : 'stall.stam_line', { hours: span(q.blockMs), price: gold(q.price) }) : t(q.why === 'stamina_full' ? 'stall.stam_full' : q.why === 'block_limit' ? 'stall.stam_limit' : 'stall.unavailable'),
     temper: !v ? t('stall.unavailable') : v.rows.length || !Number.isFinite(v.opensAt) ? t('stall.temper_line', { count: TEMPER_STEPS.ilPerRank }) : t('stall.temper_from', { level: v.opensAt }),
     prem: !p ? '' : p.active ? t(p.untilMs === null ? 'stall.prem_beta' : 'stall.prem_on') : t('stall.prem_off') };
 }

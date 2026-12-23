@@ -53,6 +53,8 @@
 //   over     true: wider than the dock (Hunts, Hunt prep), it lies over the docked windows and closes none
 //   rise     true: in town it rises over the bottom bar whenever its content needs more than the dock leaves, at any
 //            screen height (window-fit.js; any other window rises only on a short World, window-manager.js DOCK_ROOM_PX)
+//   ironRise true: the same under the new interface's switch alone (Character: its six tabs keep one height, which a 768 px
+//            screen has only over the bar). An L window rises there without it
 //   pageOf   [ids]: opened by a press inside one of these windows, it opens as a PAGE of it with Back, never a
 //            second window on top (Monster facts in Hunts, Configure action in Hunt prep)
 //
@@ -95,7 +97,7 @@ export const SHELL_WINDOWS = Object.freeze([
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
     beside: Object.freeze(['storage', 'shop', 'character']) }),
-  Object.freeze({ id: 'character', size: 'm', ironWidth: 940, label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
+  Object.freeze({ id: 'character', size: 'm', ironWidth: 940, ironRise: true, label: 'Character', named: true, key: 'c', glyph: 'navCharacter', width: 560, object: 'ledger' }),
   /* THE ROADS (lane/r-ui-roads, 18-roads-review-ux.md): the Talents map, a window wider than the dock (it lies over it, as Hunts does);
      offered only while the server sends the `talents` section (the Roads switch). Every letter is a window's or WASD's and the top bar
      holds 8 presses (tests/top-bar.mjs TB-1), so the Character window's Talents tab opens it (Open map), not an icon of its own.
@@ -113,7 +115,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'skills-trade', size: 'l', ironWidth: 1000, label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
-  Object.freeze({ id: 'shop', size: 'm', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
+  Object.freeze({ id: 'shop', size: 'l', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
   Object.freeze({ id: 'market', size: 'l', ironWidth: 1420, place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
@@ -124,17 +126,17 @@ export const SHELL_WINDOWS = Object.freeze([
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
-  Object.freeze({ id: 'havora', size: 'm', ironWidth: 1240, place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'havora', size: 'l', ironWidth: 1240, place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
   /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
      chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
      open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
   Object.freeze({ id: 'hearth', place: 'town', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
     glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
-  Object.freeze({ id: 'farm', size: 'm', ironWidth: 1240, label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
+  Object.freeze({ id: 'farm', size: 'l', ironWidth: 1240, label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
   /* Lane S2: stamina refills, blessings and the character's name, each priced by the server. */
   /* The account's one house (Tyler 2026-10-15): the property, its rooms and the storage chests, bought from any character. */
-  Object.freeze({ id: 'house', size: 'm', ironWidth: 1240, label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
+  Object.freeze({ id: 'house', size: 'l', ironWidth: 1240, label: 'House', key: 'e', group: 'town', glyph: 'navHouse', width: 480, object: 'deed' }),
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
@@ -165,7 +167,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* THE CACHE (?ui=iron; owner-approved prototype 2026-12-22; 1438-ground-caches.sql): a ground's sealed cache, its price and its three rewards
      (src/shell/windows/cache.js). The bag's Open leads here under the new interface; today's panel stands under the picked line. */
   Object.freeze({ id: 'cache', label: 'Cache', key: null, noShortcut: true, glyph: 'uiChest', width: 760, object: 'ledger', launcher: false, modal: true }),
-  Object.freeze({ id: 'characters', size: 'w', label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
+  Object.freeze({ id: 'characters', size: 'l', ironWidth: 1040, label: 'Heroes', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
   /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
   Object.freeze({ id: 'away', size: 'm', label: 'Offline Progress', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
   /* No `rise` on this card or the away card (v0.2.141 gate and QA pass 10: at 1440x900 each lay over the action bar): the result leads and the presses' foot is sticky, so the card reads

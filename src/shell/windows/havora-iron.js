@@ -25,8 +25,7 @@ import { itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { wherePlaces } from '../item-lore.js';
-import { askUp, dropAsk } from '../armed-ask.js';
-import { payWord } from '../intent-words.js';
+import { askUp, askStands, dropAsk } from '../armed-ask.js';
 import { pickedOf } from './havora/index.js';
 import { worksScratch, giftRoom, actWorks } from './havora/works.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, askHtml } from './town-iron/frame.js';
@@ -81,16 +80,23 @@ const fact = (id, value, o) => IK.row(t(id), value, o);
 const desc = (words) => '<p class="ti-note">' + esc(words) + '</p>';
 const head = (name) => '<h3 class="ti-nm">' + esc(name) + '</h3>';
 
-/* ── THE FOOT EVERY SHOW IS BOUGHT FROM: the purse, what it leaves, and the press ── */
-function buyFoot(cs, sc, what, price, words) {
+/* ── THE FOOT EVERY SHOW IS BOUGHT FROM: the purse, what it leaves, and the press; while its question stands (index.js paysFirst), the question
+   with Cancel and the press by name, never "Sure?" on the same button (town review 2026-12-23: a double press spent 5,000 gp) ── */
+function buyFoot(cs, sc, what, price, { words, ask, yes }) {
   const purse = goldOf(cs), out = isOut(cs), short = price !== null && purse !== null && price > purse;
   const row = price === null ? '' : out ? fact('estate.status', t('estate.in_town'), { tone: 'loss' }) : afterHtml(purse, price);
   const off = !sc.sinks || sc.pending || price === null || out || short;
-  return { head: purseHtml(purse) + row, press: IK.btn(!sc.sinks ? t('estate.loading') : price === null ? t('estate.limit_reached') : payWord(sc, what, price, t('estate.priced', { action: words, price: gold(price) })), { act: what, off, primary: !off, cls: 'is-wide' }) };
+  if (!off && askStands(sc, what + price)) return { ask: true, foot: askHtml({ q: t(ask, { flame: words.flame, price: gold(price) }), act: what, no: 'pay-no', yes: t(yes), rows: purse === null ? [] : [[t('estate.gold_after'), gold(purse - price)]] }, sc.pending) };
+  return { foot: purseHtml(purse) + row + actsHtml(IK.btn(!sc.sinks ? t('estate.loading') : price === null ? t('estate.limit_reached') : t('estate.priced', { action: words.press, price: gold(price) }), { act: what, off, primary: !off, cls: 'is-wide' })) };
 }
+/** What the line says of a flame or a round: while it is asked for, and once it is paid (index.js, in place of the live window's words). */
+export const PAID = Object.freeze({
+  powder: { busy: () => t('estate.kindling'), done: (r, show) => t(r.behind ? 'estate.flame_queued' : 'estate.flame_bought', { flame: t('estate.flame_' + show), price: gold(r.price) }) },
+  round: { busy: () => t('estate.buying_round'), done: (r) => t('estate.round_bought', { price: gold(r.price) }) },
+});
 
 /* ── THE GREAT HEARTH ── */
-function hearthrise(cs, now) {
+function hearthrise(cs, now, short) {
   const f = fireOf(cs);
   if (!f) return '';
   const pct = (pm) => t('estate.plus_pct', { pct: whole(Math.round((pm - 1000) / 10)) });
@@ -98,21 +104,20 @@ function hearthrise(cs, now) {
     + '<span>' + esc(t('estate.fire_does')) + '</span></div>'
     + (f.lit ? fact('estate.bonus_active', pct(f.lit.pm), { tone: 'gain' }) + fact('estate.time_left', span(Math.max(0, f.lit.endsMs - now))) : '')
     + fact('estate.bonus_now', pct(f.pm)) + (f.need === null ? '' : fact('estate.bonus_next', pct(f.pm + HEARTHRISE_FIRE.stepPm)) + fact('estate.fuel_required', whole(f.need), { cls: 'is-hint', attrs: { 'data-hs-act': 'fueltip' } }))
-    + (f.next ? fact('estate.fire_next', f.next.startsMs > now ? span(f.next.startsMs - now) : t('estate.ago_now')) : '') + desc(t('estate.powder_looks'));
+    + (f.next ? fact('estate.fire_next', f.next.startsMs > now ? span(f.next.startsMs - now) : t('estate.ago_now')) : '') + (short ? '' : desc(t('estate.powder_looks')));
 }
 function hearthSide(ctx, sc, now) {
   const cs = ctx.character, s = sc.sinks, q = s && s.powder, at = hearthAt(s, now), picked = pickedOf(sc), short = sc.short;
   const mine = s && s.mine && s.mine.fromMs !== null && s.mine.fromMs > now ? s.mine : null, wait = s ? nextFlameMs(s, now) : 0;
-  const foot = buyFoot(cs, sc, 'powder', q ? q.price : null, t('estate.kindle', { flame: t('estate.flame_' + picked) }));
-  return { pan: head(t('estate.great_hearth')) + desc(t('estate.hearth_does', { s: whole(POWDERS.seconds) }))
+  const flame = t('estate.flame_' + picked), foot = buyFoot(cs, sc, 'powder', q ? q.price : null, { words: { flame, press: t('estate.kindle', { flame }) }, ask: 'estate.ask_kindle', yes: 'estate.kindle_yes' });
+  return { ...foot, pan: head(t('estate.great_hearth')) + desc(t('estate.hearth_does', { s: whole(POWDERS.seconds) }))
     + '<div class="ti-pows" role="radiogroup" aria-label="' + esc(t('town.which_powder')) + '">' + POWDERS.offers.map((id) => '<button type="button" role="radio" class="ti-pow" data-hs-act="pick" data-show="' + id + '" aria-checked="' + (id === picked) + '"' + (sc.pending ? ' disabled' : '')
       + '><i></i><b>' + esc(SHOW_FLAMES[id].label) + '</b><small>' + esc(t('estate.flame_' + id)) + '</small></button>').join('') + '</div>'
     + (mine ? '<div class="ti-paid" data-flame="' + esc(mine.show) + '"><b>' + esc(t('estate.yours_begins')) + '</b><em>' + tick(mine.fromMs, 'estate.in_s') + '</em><small>' + dot(mine.show) + esc(t('estate.flame_' + mine.show)) + '</small><small class="is-paid">' + esc(t('estate.paid')) + '</small></div>' : '')
     + (q && q.price !== null ? fact('estate.flame_free', wait > 0 ? tick(now + wait - (now + wait) % 1000, 'estate.in_s') : esc(t('estate.at_once')), { html: true }) : '')
     + (q && q.perDay !== null ? fact('estate.powders_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '')
-    + hearthrise(cs, now)
-    + (at ? IK.sec(t('estate.recent_offerings')) + none(at.recent) + at.recent.slice(0, short ? 2 : 4).map((f) => IK.row(f.by || t('estate.someone'), dot(f.flame) + esc(flameName(f)) + ' <small>' + esc(lasting(f, now) ? t('estate.ago_now') : agoWords(f.untilMs, now)) + '</small>', { html: true })).join('') : ''),
-  foot: foot.head + actsHtml(foot.press) };
+    + hearthrise(cs, now, short)
+    + (at ? IK.sec(t('estate.recent_offerings')) + none(at.recent) + at.recent.slice(0, short ? 2 : 4).map((f) => IK.row(f.by || t('estate.someone'), dot(f.flame) + esc(flameName(f)) + ' <small>' + esc(lasting(f, now) ? t('estate.ago_now') : agoWords(f.untilMs, now)) + '</small>', { html: true })).join('') : '') };
 }
 function patchHearthScene(scene, ctx, sc, now, w, h) {
   const at = hearthAt(sc.sinks, now), b = at && at.burning, was = sc.fire, key = b ? b.flame + b.fromMs : '';
@@ -127,16 +132,15 @@ function patchHearthScene(scene, ctx, sc, now, w, h) {
 
 /* ── THE TAVERN ── */
 function tavernSide(ctx, sc, now) {
-  const s = sc.sinks, q = s && s.round, up = roundAt(s, now), b = s && s.bonus, foot = buyFoot(ctx.character, sc, 'round', q ? q.price : null, t('estate.buy_round'));
+  const s = sc.sinks, q = s && s.round, up = roundAt(s, now), b = s && s.bonus, foot = buyFoot(ctx.character, sc, 'round', q ? q.price : null, { words: { press: t('estate.buy_round') }, ask: 'estate.ask_round', yes: 'estate.buy_round' });
   const left = b ? Math.max(0, b.leftMs - (now - (s.nowMs === null ? now : s.nowMs))) : 0;
-  return { pan: head(t('estate.tankard')) + desc(t(b ? 'estate.round_does_bonus' : 'estate.round_does', { s: whole(ROUNDS.seconds) }))
+  return { ...foot, pan: head(t('estate.tankard')) + desc(t(b ? 'estate.round_does_bonus' : 'estate.round_does', { s: whole(ROUNDS.seconds) }))
     + (b ? IK.sec(t('estate.party_bonus')) + fact('estate.damage_dealt', t('estate.plus_pct', { pct: whole(Math.round((b.pm - 1000) / 10)) }), left ? { tone: 'gain' } : {}) + fact('estate.time_left', left ? span(left) : t('estate.not_active')) : '')
     + IK.sec(t('estate.rounds')) + (up ? fact('estate.fireworks', tick(up.untilMs, 'estate.left_s'), { html: true }) : '')
-    + (q && q.perDay !== null ? fact('estate.rounds_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '') + (q ? fact('estate.resets_at', dayLeft(now)) : '')
+    + (q && q.perDay !== null ? fact('estate.rounds_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '') + (q ? fact('estate.resets_in', dayLeft(now)) : '')
     + (q ? '<div class="ti-cards">' + roundCards(q).map((c, i) => '<div class="' + (c.done ? 'is-done' : c.next ? 'is-next' : '') + '"><small>' + esc(t('estate.round_' + (i + 1))) + '</small><b>' + esc(c.done ? t('estate.bought') : c.price === null ? '–' : gold(c.price)) + '</b>'
       + (b && b.hours[i] ? '<small>' + esc(t('estate.plus_hours', { n: whole(b.hours[i]) })) + '</small>' : '') + '</div>').join('') + '</div>' : '')
-    + (s && s.rounds ? IK.sec(t('estate.recent_rounds')) + none(s.rounds) + s.rounds.filter((r) => r.fromMs <= now).slice(0, 4).map((r) => IK.row(r.by || t('estate.someone'), lasting(r, now) ? t('estate.ago_now') : agoWords(r.untilMs, now), lasting(r, now) ? { tone: 'gain' } : {})).join('') : ''),
-  foot: foot.head + actsHtml(foot.press) };
+    + (s && s.rounds ? IK.sec(t('estate.recent_rounds')) + none(s.rounds) + s.rounds.filter((r) => r.fromMs <= now).slice(0, 4).map((r) => IK.row(r.by || t('estate.someone'), lasting(r, now) ? t('estate.ago_now') : agoWords(r.untilMs, now), lasting(r, now) ? { tone: 'gain' } : {})).join('') : '') };
 }
 function patchTavernScene(scene, ctx, sc, now, w, h) {
   const up = roundAt(sc.sinks, now), at = signsAt(h);
@@ -230,7 +234,7 @@ function build(root, again) {
 export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) build(root, repaint);
   const cs = ctx.character, ws = worksScratch(cs), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 1, h = scene.clientHeight >> 1, now = nowOf(ctx, sc), tab = sc.tab;
-  sc.short = h < 250;
+  sc.short = h < 300;   // a 768 px screen: 266
   cls(root, 'is-pending', sc.pending || ws.pending);
   for (const f of root.querySelectorAll('.ti-flag')) attr(f, 'aria-selected', String(f.getAttribute('data-tab') === tab));
   attr(scene, 'data-place', tab);
@@ -278,6 +282,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return true;
   }
   if (action === 'works-no') { dropAsk(ws); repaint(); return true; }
+  if (action === 'pay-no') { if (!sc.pending) dropAsk(sc); repaint(); return true; }
   if (action === 'works-typed') return give();
   return false;
 }

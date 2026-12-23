@@ -13,8 +13,8 @@ import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
-import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { huntOf } from '../../../session/hunt-sections.js';
+import { roleName as roleNamed } from '../../role-name.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { draw } from '../character/iron-parts.js';
@@ -27,7 +27,7 @@ const STAMP = new URL(import.meta.url).search;
 export const artUrl = (id) => 'assets/ui/iron/social/' + id + '.png' + STAMP;
 
 /** A role's name for a hero, or the empty hand's. */
-export const roleName = (role) => (role && HUNT_ROLES[role] ? HUNT_ROLES[role].label : t('social.no_weapon'));
+export const roleName = (role) => roleNamed(role) || t('social.no_weapon');
 /** "In Havora". */
 export const inTown = () => t('crew.in_town', { town: TOWN_NAME });
 /** "2h 35m", the interface's own form of a length. */

@@ -210,19 +210,20 @@ renderHavora.act = function actHavora(ctx, body, action, ev, tt) {
   }
   if (sc.pending || !ctx.account || !sc.sinks) return false;
   const after = (r) => { sc.stale = true; return r; };
+  const PAID = body.querySelector('.hw-havora.is-iron') && IRON.body ? IRON.body.PAID : null;   // the new interface says it in its own words
   if (action === 'powder' && sc.sinks.powder.price !== null) {
     const show = pickedOf(sc);
     const price = sc.sinks.powder.price;
     if (paysFirst(sc, cs, 'powder', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), t('town.throwing_it'),
-      (r) => (r.behind ? t('town.paid_queued_after', { price: gold(r.price), items: (ITEMS[r.behind] && ITEMS[r.behind].n) || t('town.named_fuel') }) : t('town.paid_heading_to_the_fire', { price: gold(r.price) })), cs);
+    runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), PAID ? PAID.powder.busy() : t('town.throwing_it'),
+      (r) => (PAID ? PAID.powder.done(r, show) : r.behind ? t('town.paid_queued_after', { price: gold(r.price), items: (ITEMS[r.behind] && ITEMS[r.behind].n) || t('town.named_fuel') }) : t('town.paid_heading_to_the_fire', { price: gold(r.price) })), cs);
     return true;
   }
   if (action === 'round' && sc.sinks.round.price !== null) {
     const price = sc.sinks.round.price;
     if (paysFirst(sc, cs, 'round', price)) { repaint(); return true; }
-    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), t('town.calling_for_drinks'),
-      (r) => t('town.paid_look_up_over_hearth_square', { price: gold(r.price) }), cs);
+    runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), PAID ? PAID.round.busy() : t('town.calling_for_drinks'),
+      (r) => (PAID ? PAID.round.done(r) : t('town.paid_look_up_over_hearth_square', { price: gold(r.price) })), cs);
     return true;
   }
   return false;

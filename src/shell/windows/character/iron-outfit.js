@@ -11,7 +11,7 @@
 import '../../../data/text/late/character.js';
 import '../../../data/text/late/mounts.js';
 import { IK } from '../../../render/iron-kit.js';
-import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, lookColors, outfitOfLook } from '../../../data/outfits.js';
+import { OUTFIT_ROWS, DYE_COUNT, dyeKeyOf, swatchColors, outfitOfLook } from '../../../data/outfits.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { factionOf } from '../../../session/faction-sections.js';
 import { outfitOf } from '../../../session/character-sections.js';
@@ -68,7 +68,7 @@ function dyesHtml(d, shown, masks) {
   const row = OUTFIT_ROWS[d.outfit], head = '<div class="ic-gap"></div>' + IK.sec(t('character.dyes'));
   if (!row || !row.regions.length) return head + '<p class="ic-mut">' + esc(t('character.fixed')) + '</p>';
   if (!masks) return '';
-  const worn = lookColors(d.outfit, shown);
+  const worn = swatchColors(d.outfit, shown);
   return head + row.regions.map((g) => '<p class="ic-region">' + esc(row.parts[g]) + '</p><div class="ic-swatches" role="group" aria-label="' + esc(row.parts[g]) + '">'
     + Array.from({ length: DYE_COUNT }, (_, i) => '<button type="button" class="ic-dye" data-hs-act="ic-dye" data-region="' + g + '" data-dye="' + i + '" style="background-color:var(--dye-' + i + ')" aria-pressed="' + (!!worn && worn[g] === i)
       + '" aria-label="' + esc(t('character.dye_n', { part: row.parts[g], n: String(i + 1) })) + '"></button>').join('') + '</div>').join('');

@@ -122,7 +122,6 @@ export const ENTRY_TEXT = Object.freeze({
   equipment: 'Equipment',
   abilities: 'Abilities',
   colors: 'Colors',
-  fixed_colors: 'This outfit has fixed colors.',
   color_of: '{part} Color',
   color_n: '{part} Color {n}',
   supplies: 'Starting Supplies',

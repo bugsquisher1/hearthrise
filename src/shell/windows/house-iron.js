@@ -170,13 +170,16 @@ function dummyPanel(st, ds) {
   return { pan, foot: d.nextPrice === null ? '' : IK.row(t('estate.unlock_price'), gold(d.nextPrice)) + (d.hasHome ? afterHtml(st.purse, d.nextPrice) : '') };
 }
 
+/* the day's builds are counted by the server's day (UTC): the time left of it, once its clock is read */
+const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), dayLeft(now), { tone: 'loss' }) : ''; };
+
 function worksPanel(st, ws) {
   const w = st.w;
   if (!w || !w.open) return { pan: shut(st, 'works') ? IK.row(t('estate.requires'), t('estate.lot_deed', { home: tierName(st.need.works) }), { tone: 'loss' }) : IK.row(t('estate.status'), t('estate.unavailable')), foot: '' };
   const v = worksView(w, WORK_NAMES, st.purse, ws.pending), nx = w.next, full = w.why === 'work_daily_cap';
   const pan = IK.row(t('estate.built'), t('estate.of', { n: w.owned, total: w.count })) + (w.perDay && w.boughtToday !== null ? IK.row(t('estate.built_today'), t('estate.of', { n: w.boughtToday, total: w.perDay }), full ? { tone: 'loss' } : {}) : '')
     + (w.owned ? IK.sec(t('estate.built')) + '<p class="ti-note">' + esc(WORK_NAMES.slice(0, w.owned).map((n) => say(n)).join(', ')) + '</p>' : '')
-    + (nx ? IK.sec(t('estate.next_work')) + '<div class="ti-next"><h3 class="ti-nm">' + esc(say(WORK_NAMES[nx.work] || '')) + '</h3></div>' + IK.row(t('estate.price_from'), t('estate.top_level')) + (full ? IK.row(t('estate.works_again'), dayLeft(serverNowOf(st.cs)), { tone: 'loss' }) : '') : IK.row(t('estate.next_work'), t('estate.all_built')))
+    + (nx ? IK.sec(t('estate.next_work')) + '<div class="ti-next"><h3 class="ti-nm">' + esc(say(WORK_NAMES[nx.work] || '')) + '</h3></div>' + IK.row(t('estate.price_from'), t('estate.top_level')) + (full ? againRow(st.cs) : '') : IK.row(t('estate.next_work'), t('estate.all_built')))
     + (w.rule === null ? '' : '<div class="ti-line ti-skill"><span data-hs-act="ruletip"><b>' + esc(t('estate.auto_build')) + '</b></span>' + IK.btn(t(w.rule ? 'house.works_rule_on' : 'house.works_rule_off'), { act: 'works-rule', off: ws.pending, attrs: { 'aria-pressed': String(w.rule), 'aria-label': t('estate.auto_build') } }) + '</div>');
   return { pan, foot: nx ? afterHtml(st.purse, nx.price) + actsHtml(IK.btn(t('estate.priced', { action: t('house.build'), price: gold(nx.price) }), { act: 'works-ask', primary: v.canBuy, off: !v.canBuy, cls: 'is-wide' })) : '' };
 }

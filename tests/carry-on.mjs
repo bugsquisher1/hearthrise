@@ -725,6 +725,12 @@ const SUPERSEDED = Object.freeze({
   /* 1420-tally-lesson-free.sql restates hr_tally_claim whole (the lesson's ordinal 0), which 1203 pins at its own image; 1203's two watched
      bodies (hr_tally_take_on_entry, hr_carry_on) are still its own */
   '1203-tally-own-take.sql': '1420-tally-lesson-free.sql',
+  /* 1687-job-then-train.sql restates hr_hunt_enter_for whole (a party hero trains on its own instance), which 1127 pins at its listed images;
+     1127's watched body (hr_carry_on_plan_of) is still its own */
+  '1127-storage-first.sql': '1687-job-then-train.sql',
+  /* 1197-party-storage-draw.sql drops hr_hunt_draw_items(jsonb), which 1132's §0 requires (it stood only while 1127 was laid whole and made it
+     again); 1132's watched bodies are still its own */
+  '1132-storage-share.sql': '1197-party-storage-draw.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).

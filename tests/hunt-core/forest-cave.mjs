@@ -16,22 +16,16 @@
 //                       out of the server catalogue (hr_hunt_enter refuses it)
 //   walk-art            every creature of every OPEN walked ground idles and walks in all 8 facings in a loaded atlas
 //   sim-plays-the-server-map  what the fixture's run plays (the hunt guards, tools/balance-sim) is, tile for tile, the grid the edge settle plays, on every ground
-//   glade-solo-floor    a solo Melee in the ladder kit at the glade's floor (L16) plays the hour with no death on the six
-//                       seeds; prints the practice-sword-and-Thicket-leather graduate beside it (evidence)
 //   glade-between       at each floor (6-seed median per hero-hour): the Sewer's party -> the glade solo in its four plate pieces -> the
 //                       Warrens' party, each step pays more net gold OR more Level XP, never less of both (Tyler 2026-11-09)
 //   harder-pays-more    a kill's expected gold climbs with hp x attack, and the same hero at one Level levels faster on the ground above (Tyler 2026-11-03/04; its hour's gold arm retired by NO PROFIT MOLDS 11-13)
-//   wickstead-solo-floor  (Wickstead, lane b-greenhaven-6; staged, played on its fitted grid) a ladder-kit Melee alone at
-//                       its floor (L8) lives the hour on the six seeds and levels no worse than the Thicket at the
-//                       Thicket's floor; its net gold and the start kit's hour are printed (evidence)
 //   shop-outfits-defense  the Shop's gear (designer 2026-10-22) sells no slot a walked ground's regular gear drops AT ITS TIER (a Rare
 //                       named piece may share a slot with a Shop basic; the armory's plain iron weapons, designer 2026-12-11, are the
 //                       one exception, each a dropped weapon's twin at an hour of wage or more, with the banded step under the next drop), has gloves and
 //                       a belt a new hero can afford (one medium), and a start-kit Melee at the Thicket floor who buys them
 //                       trains Defense (0 without) and lives the hour (its net is printed)
-//   thicket-solo-starter-kit  a new hero alone at the Thicket's floor (the solo-first ground, band 5-15), wearing
-//                       ONLY the start kit, plays the hour on the real settle (play-ground.mjs) with no death, on
-//                       each of the designer's six seeds (designer pass 2026-10-21, Tyler: solo first)
+// A HERO LIVES AT THE FLOOR is hunt-core/danger's `nodeath` since Careful and Steady can't die (every ground, no exceptions); the three lone-hero survival
+// cases that stood here (Thicket, Glade, Wickstead) left with the test audit, 2026-12-23.
 // NO PROFIT MOLDS (Tyler 2026-11-13): no case grades a profit number. The +25% / +10% margin floors, "a second door nets no
 // less than the first", "the Shop pair pays for itself in the first hour" and first-grounds-net-chain (net gold never drops
 // along the start flow) are retired with their gold-only mutants; the nets are printed.
@@ -46,6 +40,7 @@ import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const NEW = ['meadowbrook_thicket', 'coppercap_warrens', 'mosslight_glade', 'wickstead'];
@@ -285,21 +280,9 @@ const cases = {
   },
 };
 
-/* THE SOLO-FIRST GROUND, PLAYED FROM THE START KIT (async: the real settle). */
+/* the real settle, played */
 const playOf = async (M) => (await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href)).loadPlay(M.root);
 const floorOf = (M, gid) => M.hunts.HUNT_INDEX[M.grounds.HUNT_GROUNDS[gid].hunt].band[0];
-cases['thicket-solo-starter-kit'] = async (M) => {
-  const P = await playOf(M);
-  const floor = floorOf(M, 'meadowbrook_thicket');
-  const bad = [], seen = [];
-  for (const secret of STARTER_SEEDS) {
-    const x = P.run('meadowbrook_thicket', floor, ['tank'], { spanMs: 3600000, equipment: M.kit.START_EQUIPMENT, secret });
-    seen.push(x.totals.falls ? 'died ' + (x.playedMs / 60000).toFixed(1) + 'm' : 'lived');
-    if (x.totals.falls || x.playedMs < 3600000) bad.push('seed ' + secret + ': ended after ' + (x.playedMs / 60000).toFixed(1) + ' min with ' + x.totals.falls + ' death(s) (' + x.ended.join(', ') + ')');
-  }
-  console.log('    thicket solo, start kit only (' + Object.values(M.kit.START_EQUIPMENT).join(', ') + ') at L' + floor + ', ' + STARTER_SEEDS.length + ' seeds: ' + seen.join(' | '));
-  return bad.length ? 'a start-kit Melee at the Thicket floor: ' + bad.join('; ') : null;
-};
 /* THE OUTFITTER (designer ruling 2026-10-22, lane/b-gold-sinks; PRIORITY_BOARD play report #5: Defense sat at 0 XP
    after 117 kills because a new hero wears no armour, and gold bought nothing). The Shop's gear rows
    (supply-basics.js kind 'gear'): (a) never sell a slot a walked ground drops (the Shop never competes with a drop);
@@ -401,27 +384,7 @@ cases['sim-plays-the-server-map'] = async (M) => {
   return bad.length ? 'the sim plays another map: ' + bad.join('; ') : null;
 };
 
-/* THE SPRING GROUND (lane c-ground-16-31): Mosslight Glade is the solo ground for 16-31, between the Sewer and the
-   Warrens. Its floor hero is the Thicket's graduate in the smiths' ladder kit (iron at 15), alone. */
 const GLADE = 'mosslight_glade';
-const LEATHER_GRADUATE = Object.freeze({ weapon: 'practice_sword', shield: 'practice_shield', helmet: 'leather_helmet', body: 'leather_body',
-  pants: 'leather_pants', boots: 'leather_boots' });
-cases['glade-solo-floor'] = async (M) => {
-  const P = await playOf(M);
-  const floor = floorOf(M, GLADE);
-  const bad = [], seen = [], grad = [];
-  for (const secret of STARTER_SEEDS) {
-    const x = P.run(GLADE, floor, ['tank'], { spanMs: 3600000, secret });
-    seen.push(x.totals.falls ? 'died ' + (x.playedMs / 60000).toFixed(1) + 'm' : 'lived');
-    if (x.totals.falls || x.playedMs < 3600000) bad.push('seed ' + secret + ': ended after ' + (x.playedMs / 60000).toFixed(1) + ' min with ' + x.totals.falls + ' death(s) (' + x.ended.join(', ') + ')');
-    /* evidence, not a gate: the start kit's sword and shield in the Thicket's leather, no smith visited */
-    const y = P.run(GLADE, floor, ['tank'], { spanMs: 3600000, secret, equipment: LEATHER_GRADUATE });
-    grad.push(y.totals.falls ? 'died ' + (y.playedMs / 60000).toFixed(1) + 'm' : 'lived');
-  }
-  console.log('    glade solo at L' + floor + ', ladder kit, ' + STARTER_SEEDS.length + ' seeds: ' + seen.join(' | '));
-  console.log('    glade solo at L' + floor + ', practice sword + Thicket leather (evidence): ' + grad.join(' | '));
-  return bad.length ? 'a ladder-kit Melee alone at the glade floor: ' + bad.join('; ') : null;
-};
 cases['glade-between'] = async (M) => {
   const P = await playOf(M);
   const PARTY4 = ['tank', 'ranger', 'mage', 'healer'];
@@ -519,31 +482,6 @@ cases['harder-pays-more'] = async (M) => {
   return bad.length ? bad.join('; ') : null;
 };
 
-/* THE FARM GROUND (lane b-greenhaven-6, designer 2026-10-28): Wickstead is the second solo door for 8-18, beside the
-   Thicket. Played at its floor (L8) on the real settle, alone, six seeds: the ladder-kit Melee lives the hour and its median
-   Level XP per hour is no worse than the Thicket's at the Thicket's own floor (a second door must not level slower than the
-   first). Its net gold beside the Thicket's and the start kit are printed (NO PROFIT MOLDS, Tyler 2026-11-13). */
-const WICK = 'wickstead';
-cases['wickstead-solo-floor'] = async (M) => {
-  const P = await playOf(M);
-  const floor = floorOf(M, WICK), tf = floorOf(M, 'meadowbrook_thicket');
-  const bad = [], seen = [], kit = [], nets = [], xps = [], tn = [], tx = [];
-  for (const secret of STARTER_SEEDS) {
-    const x = P.run(WICK, floor, ['tank'], { spanMs: 3600000, secret });
-    seen.push(x.totals.falls ? 'died ' + (x.playedMs / 60000).toFixed(1) + 'm' : 'lived');
-    if (x.totals.falls || x.playedMs < 3600000) bad.push('seed ' + secret + ': ended after ' + (x.playedMs / 60000).toFixed(1) + ' min with ' + x.totals.falls + ' death(s) (' + x.ended.join(', ') + ')');
-    nets.push(x.income - x.store); xps.push(x.levelXp);
-    const y = P.run(WICK, floor, ['tank'], { spanMs: 3600000, secret, equipment: M.kit.START_EQUIPMENT });
-    kit.push(y.totals.falls ? 'died ' + (y.playedMs / 60000).toFixed(1) + 'm' : 'lived ' + (y.income - y.store) + ' g');
-    const t = P.run('meadowbrook_thicket', tf, ['tank'], { spanMs: 3600000, secret });
-    tn.push(t.income - t.store); tx.push(t.levelXp);
-  }
-  console.log('    wickstead solo at L' + floor + ', ladder kit, ' + STARTER_SEEDS.length + ' seeds: ' + seen.join(' | ') + '; net ' + median(nets) + ' g/h, Level XP ' + median(xps)
-    + '/h (thicket L' + tf + ': ' + median(tn) + ' g/h, ' + median(tx) + '/h); start kit (evidence): ' + kit.join(' | '));
-  if (!(median(xps) >= median(tx))) bad.push('gives ' + median(xps) + ' Level XP/h, under the Thicket\'s ' + median(tx));
-  return bad.length ? 'a ladder-kit Melee alone at the Wickstead floor: ' + bad.join('; ') : null;
-};
-
 /* The glade put back to STAGED as a whole (flag + map), so the two leak mutants below have a staged hunt to leak. */
 const RESTAGE = [['src/data/hunts.js', "art: 'carrion_crow', travelS: 0, pull: 4, respawnMs: 60000,", "art: 'carrion_crow', travelS: 0, pull: 4, respawnMs: 60000, staged: true,"],
   ['src/data/world/maps/index.js', "meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);", "meadowbrookThicket, coppercapWarrens, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);"],
@@ -563,12 +501,6 @@ const mutants = [
     edits: [...RESTAGE, ['tools/gen-hunt-sessions.mjs', "    grounds: OPEN_GROUNDS, worldMaxBytes:", "    grounds: HUNT_GROUNDS, worldMaxBytes:"],
       ['tools/gen-hunt-sessions.mjs', "hunts: OPEN_HUNTS, monsters: MONSTERS, items: ITEMS,", "hunts: HUNTS, monsters: MONSTERS, items: ITEMS,"],
       ['tools/gen-hunt-sessions.mjs', "import { OPEN_GROUNDS, DENSITY_PICK, MAX_HEROES, densityFor, reachableOf }", "import { HUNT_GROUNDS, OPEN_GROUNDS, DENSITY_PICK, MAX_HEROES, densityFor, reachableOf }"]] },
-  /* Recalibrated (designer 2026-10-22, armour weights K7 + tier-3 blows at 4.0 + store-by-slot bars): a ladder-kit
-     floor hero now LIVES Warrens-strength hits (atk 26, 30, 36, 42, 50 all lived six seeds of six, eating 3-8k g/h),
-     so "like the Warrens" no longer proves lethality. The floor still bites: at atk 60 three seeds of six die, at
-     72 all six (1.4-30 min). The rule is unchanged; the mutant is the lethal ground it must catch. */
-  { name: 'the glade\'s sluicer and Rook hit four times as hard (atk 21-22 -> 84-88)', case: 'glade-solo-floor',
-    edits: [['src/data/monsters.js', 'hp: 81, atk: 23, aim: 52, evasion: 23, def: 8, xp: 346,', 'hp: 81, atk: 84, aim: 52, evasion: 23, def: 8, xp: 346,'], ['src/data/monsters.js', 'hp: 90, atk: 24, aim: 54, evasion: 25, def: 9,', 'hp: 90, atk: 88, aim: 54, evasion: 25, def: 9,']] },
   { name: 'the fixture back on the client\'s compiled collision mask', case: 'sim-plays-the-server-map',
     edits: [['tests/hunt-core/fixtures/play-ground.mjs', "const { gridOfMap } = await import(u('src/core/hunt-ground.js'));",
       "const [MAPS, TER, MC, SETS, GRID, FS] = await Promise.all(['src/data/world/maps/index.js', 'src/data/world/terrain.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js', 'src/core/hunt/grid.js'].map((p) => import(u(p))).concat(import('node:fs'))); const sprites = {}; for (const s of SETS.ATLAS_SETS) Object.assign(sprites, JSON.parse(FS.readFileSync(join(root, 'assets/world/atlas-' + s + '.json'), 'utf8')).sprites); const gridOfMap = (mapId) => { const map = MC.compileMap(MAPS.mapRowOf(mapId), { materials: TER.MATERIALS, sprites, openClasses: TER.OPEN_CLASSES, lights: {} }); return GRID.makeGrid(map.w, map.h, (x, y) => map.mask[y * map.w + x] === 0, (x, y) => { const m = TER.MATERIALS[map.ground[y * map.w + x]]; return !!(m && m.solid && !m.flat); }); };"]] },
@@ -586,8 +518,6 @@ const mutants = [
     edits: [['src/data/monsters.js', 'xp: 101, gp: [5, 14]', 'xp: 38, gp: [2, 5]'], ['src/data/monsters.js', 'xp: 114, gp: [4, 13]', 'xp: 43, gp: [1, 4]'],
       ['src/data/monsters.js', 'xp: 199, gp: [8, 23]', 'xp: 75, gp: [3, 8]'], ['src/data/monsters.js', 'xp: 346, gp: [12, 36]', 'xp: 131, gp: [4, 12]'],
       ['src/data/monsters.js', 'xp: 401, gp: [13, 40]', 'xp: 152, gp: [4, 13]'], ['src/data/monsters.js', 'xp: 225, gp: [8, 26]', 'xp: 86, gp: [3, 9]']] },
-  { name: 'Wickstead\'s Turncoats and spiders hit six times as hard (atk 11 -> 66, 7 -> 42)', case: 'wickstead-solo-floor',
-    edits: [['src/data/monsters.js', 'hp: 25, atk: 11, aim: 33, evasion: 11, def: 1, xp: 104,', 'hp: 25, atk: 66, aim: 33, evasion: 11, def: 1, xp: 104,'], ['src/data/monsters.js', 'hp: 31, atk: 7, aim: 23, evasion: 16, def: 3, xp: 109,', 'hp: 31, atk: 42, aim: 23, evasion: 16, def: 3, xp: 109,']] },
   { name: 'the Warrens\' coin halved and its XP a fifth (the Glade out-earns the harder ground in both)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'xp: 580, gp: [13, 37]', 'xp: 132, gp: [7, 19]'], ['src/data/monsters.js', 'xp: 606, gp: [11, 31]', 'xp: 138, gp: [6, 16]'],
       ['src/data/monsters.js', 'xp: 949, gp: [18, 52]', 'xp: 216, gp: [9, 26]'], ['src/data/monsters.js', 'xp: 1597, gp: [27, 80]', 'xp: 363, gp: [14, 41]'],
@@ -629,8 +559,6 @@ const mutants = [
   { name: 'gloves and belts stop counting as armour (Defense never trains from them)', case: 'shop-outfits-defense',
     edits: [['src/data/core-model.js', "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);",
       "export const ARMOUR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);"]] },
-  { name: 'the Thicket wolves hit like a Sewer spider (atk 4 -> 13)', case: 'thicket-solo-starter-kit',
-    edits: [['src/data/monsters.js', 'hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 38, gp: [3, 7], formula: true, speed: 4200,', 'hp: 19, atk: 16, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,']] },
   { name: 'a pack tile moved into the thicket', case: 'packs-on-the-map',
     edits: [['src/data/hunt-grounds.js', "box([5, 13, 21, 24], [15, 19],", "box([5, 13, 21, 24], [21, 15],"]] },
   { name: 'a prop dropped into a full box', case: 'packs-on-the-map',
@@ -675,6 +603,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   const p = plant(mu.edits);

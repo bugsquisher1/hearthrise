@@ -19,6 +19,8 @@
    the label was only the intended second: ~1.2 s of jitter idle, tens of
    seconds loaded.) */
 export const SWEEP = [-3, -2, -1, 0, 1, 2, 3, 5, 7, 9];
+/* BY DAY (Tyler, 2026-12-23): the seconds every run replays: one either side of midnight. The rest of the sweep runs at night. */
+const DAY_SWEEP = [-1, 1];
 
 /* The fixed arms keep the coarse coverage the hand-measured window bought:
    00:02:30 and 00:04:30 sit inside [00:00, 00:05), the window of the FIVE-minute
@@ -26,15 +28,21 @@ export const SWEEP = [-3, -2, -1, 0, 1, 2, 3, 5, 7, 9];
    (2026-09-02-renown-kill-faucet.sql lines 672/719). +3600 is the control. */
 export const ARMS = [
   { name: 'replay at 00:02:30 UTC', off: 150, window: true },
-  { name: 'replay at 00:04:30 UTC', off: 270, window: true },
+  { name: 'replay at 00:04:30 UTC', off: 270, window: true, day: true },
   { name: 'replay at 00:25:00 UTC (covers the 30-minute fixture backdates)', off: 1500, window: true },
   { name: 'CONTROL — replay at 01:00:00 UTC (must be green)', off: 3600, window: false },
 ];
 
 /** The plain run's arms in order, [label, offset]: the sweep (the probed fixture index turns a fixture second into an
-    offset), then the fixed window arms. The control and the probe are not arms: every shard runs both. */
-export const armsOf = (index) => SWEEP.map((k) => [`the fixture runs at midnight ${k >= 0 ? '+' : '−'}${Math.abs(k)} s`, k - index / 1000])
-  .concat(ARMS.filter((x) => x.window).map((a) => [a.name, a.off]));
+    offset), then the fixed window arms. `part`: 'day' (--day), the three every run replays; 'night' (--night), the other ten;
+    null, all of them (a run by hand). The control and the probe are not arms: every shard runs both. */
+export const armsOf = (index, part = null) => SWEEP.map((k) => [`the fixture runs at midnight ${k >= 0 ? '+' : '−'}${Math.abs(k)} s`, k - index / 1000, DAY_SWEEP.includes(k)])
+  .concat(ARMS.filter((x) => x.window).map((a) => [a.name, a.off, a.day === true]))
+  .filter(([, , day]) => part === null || day === (part === 'day'))
+  .map(([label, off]) => [label, off]);
+
+/** Which part a command line asks for: 'day', 'night', or null for every arm. */
+export const partOf = (words) => (words.includes('--day') ? 'day' : words.includes('--night') ? 'night' : null);
 
 /* THE PROOF UNITS of --selftest, in the order a shard deals them. `full` counts a unit's whole-chain replays; the probe and
    an arm refused at the target file stop at file #120, seconds in. The two whole ones come first, so K/2 gives each half

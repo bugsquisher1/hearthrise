@@ -9,7 +9,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New Levels for the first grounds.** The Sewer is now for Levels 5 to 9 (it was 5 to 19), Meadowbrook Thicket for 8 to 14 (it was 5 to 15) and Wickstead for 12 to 18 (it was 10 to 18). A hero above a ground's Levels earns less Level XP and gold there.
 
-**Long hunts on the first grounds.** A 12-hour hunt that starts in the Sewer at Level 7 earns about as much as before with a Mage in the party, and about 10% less Level XP and gold without one. In Meadowbrook Thicket, a long hunt earns about 10% less Level XP and up to 20% less gold, and less again for a party above Level 14. Wickstead pays up to 10% more gold.
+**Long hunts on the first grounds.** A 12-hour hunt that starts in the Sewer at Level 7 earns about 10 to 15% less Level XP and gold than before. In Meadowbrook Thicket, a long hunt earns about 10% less Level XP and up to 20% less gold, and less again for a party above Level 14. Wickstead pays up to 10% more gold.
 
 **Training has no time limit.** A hero trains until you stop it or its gold is spent. A session used to end after 12 hours. A session spends at most half of the account's gold, or 12 hours of fees if that is more, and then stops. The Training Yard charges every hour, also while you are away: 2,300 gp at skill Level 20, and more at higher Levels. The home dummy has no fee.
 

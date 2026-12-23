@@ -168,8 +168,10 @@ function pickOf(st, view, shown) {
 /* A new pick is in sight: the first open job of a long list stood under its foot (Fable review 2026-12-23: 3 of 9 jobs at 1366x768). `at`: the trade and the pick. */
 function inSight(list, at) {
   const b = list.querySelector('[aria-selected="true"]');
-  if (!b || !list.clientHeight || list.getAttribute('data-at') === at) return;
-  list.setAttribute('data-at', at);
+  /* the window takes its height after its first drawing, so a list that got lower brings its pick back too */
+  const now = at + '|' + list.clientHeight;
+  if (!b || !list.clientHeight || list.getAttribute('data-at') === now) return;
+  list.setAttribute('data-at', now);
   b.scrollIntoView({ block: 'nearest' });
 }
 

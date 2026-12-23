@@ -35,7 +35,7 @@ import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
-import { storeOf, storeName, moveOffWeapon } from './bar-draft.js';
+import { storeOf, storeName, moveOffWeapon, barForAnother } from './bar-draft.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
@@ -410,6 +410,8 @@ export function beforeLines(cs, o) {
   else {
     const worn = equipmentOf(cs);
     if (worn && !worn.weapon) out.push({ id: 'weapon', text: t('prep.go_no_weapon'), short: true });
+    const bar = barLine(cs, s);
+    if (bar) out.push(bar);
     const said = supplyWords(onGround(s, cs, o && o.hunt), cs, carriedOf(cs) || [], !!(o && o.carriedOnly));
     out.push(...said.lines);
     paysStore = said.paysStore;
@@ -446,6 +448,12 @@ export function beforeLines(cs, o) {
   const bless = blessingWords(blessingsOf(cs));
   if (bless) out.push({ id: 'blessings', text: bless, short: false });
   return out;
+}
+
+/** THE BAR IS ANOTHER WEAPON TYPE'S: the hunt would lock every ability on it, so the hero only strikes. { id, text, short, moves } or null; `moves`: the line's press
+    adds the worn weapon's own abilities (bar-assign.js addWeaponMoves). Nothing with no weapon on: that is the line. Hunt prep's checklist says the same (readiness.js). */
+export function barLine(cs, s) {
+  return (equipmentOf(cs) || {}).weapon && barForAnother(s) ? { id: 'bar', text: t('prep.ready_bar_weapon'), short: true, moves: true } : null;
 }
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the

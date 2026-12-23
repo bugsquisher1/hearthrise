@@ -216,7 +216,7 @@ export const ANNEX = {
   ld_in_use: 'W użyciu',
   ld_gear: 'Zapis ekwipunku',
   ld_gear_v: 'Na początku i na końcu polowania',
-  ld_other: 'Inne typy broni',
+  ld_other: 'Inne rodzaje broni',
   ld_other_v: 'Tylko przyciskiem Nadpisz',
   ld_unsaved: 'Niezapisany ekwipunek',
   ld_takes_off: 'Zdejmuje',

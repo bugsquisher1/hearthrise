@@ -27,6 +27,8 @@
 //   LD-15 a loadout keeps what was saved in it (1794-setup-keeps-gear.sql): the one in use, its hero wearing something else, draws its own gear and says Unsaved
 //         Gear, with when it is saved; it can put its own back on or be overwritten, and neither press is lit. Another weapon type worn, it draws and saves
 //         its own bar; in a hunt it is what the hunt plays
+//   LD-16 a hero whose Action Bar is all for another weapon type is not Ready: its row in Party Readiness is Add Abilities, whole beside a name of twenty
+//         letters, its tooltip says why; the press sends one intent for that hero that fills empty slots alone, and the row reads Ready
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -35,7 +37,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
-// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js
+// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
@@ -367,6 +369,33 @@ async function readiness(open, shot, fails) {
   }
 }
 
+/* a bow over the bar of the axes: a hunt would lock every ability on it */
+const LOCKED = { en: ['Add Abilities', 'Action Bar Wrong weapon type', 'Ready'], 'pt-BR': ['Pôr Habilidades', 'Barra de Ação Tipo de arma errado', 'Tudo Pronto'], 'pl-PL': ['Dodaj zdolności', 'Pasek akcji Niewłaściwy rodzaj broni', 'Gotowe'] };
+async function locked(open, shot, fails) {
+  for (const lang of [null, 'pt-BR', 'pl-PL']) {
+    const at = 'LD-16 ' + (lang || 'en') + ' ', say = LOCKED[lang || 'en'], r = await window1(open, (e) => {
+      L.kits({ long: true })(e);
+      e.equipment = { ...L.KITS.bow };
+      Object.assign(e.hunt_settings, { discipline: 'ranged', role: 'ranger' });
+    }, SIZES[0], { lang });
+    if (!r.ok) { fails.push(at + 'Loadouts did not open'); await r.ctx.close(); continue; }
+    const { page, s } = r, held = () => s.env.hunt_settings.slots.map((x) => (x && !x.empty ? x.action.id : '')), was = held();
+    const row = () => page.evaluate((w) => { const li = document.querySelector(w + '.ld-ready > .ik-row'), n = li.querySelector('span'), b = li.querySelector('b'), p = li.querySelector('button'), x = li.closest('.ld-ready').getBoundingClientRect(), a = n.getBoundingClientRect(), c = (p || b).getBoundingClientRect();
+      return { says: b.textContent, press: !!p && !p.disabled, whole: n.scrollWidth <= n.clientWidth + 1 && c.right <= x.right - 3 && a.right <= c.left - 3 && li.getBoundingClientRect().height <= 22 }; }, W);
+    const v = await row();
+    await page.mouse.move(5, 5); await page.waitForTimeout(150); await page.hover(W + '.ld-ready > .ik-row > span'); await page.waitForTimeout(450);
+    const tip = await page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join('|'));
+    if (v.says !== say[0] || !v.press || !v.whole || !tip.includes(say[1])) fails.push(at + 'the row reads ' + JSON.stringify([v, tip]));
+    await page.mouse.move(5, 5); await page.waitForTimeout(250);
+    await shot(page, 'loadouts-locked-bar-' + (lang || 'en'));
+    await act(page, 'ld-moves'); await page.waitForTimeout(600);
+    const after = await row(), now = held(), opts = sent(s, 'hr_action_set_options'), added = now.filter((id, i) => id !== was[i]);
+    if (wrote(s).join() !== 'set_options:0' || opts.length !== 1 || !added.includes('precision_shot') || was.some((id, i) => id && id !== now[i])) fails.push(at + 'Add Abilities sent ' + JSON.stringify([wrote(s), added, now]));
+    if (after.says !== say[2] || after.press) fails.push(at + 'after it the row reads ' + JSON.stringify(after));
+    await close(r, fails, at);
+  }
+}
+
 /* another role's weapon put on in town: the role is said where it was pressed, and no loadout is named, for none is written */
 async function newRole(open, fails) {
   const r = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: (p) => p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')), mutateEnv: (e) => { L.kits()(e); e.inventory.practice_bow = 1; } });
@@ -536,6 +565,7 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-13')) await newRole(open, fails);
     if (runs('LD-14')) await away(open, shot, fails);
     if (runs('LD-15')) await keeps(open, shot, fails);
+    if (runs('LD-16')) await locked(open, shot, fails);
   });
 }
 const MUTANTS = [
@@ -584,6 +614,9 @@ const MUTANTS = [
   ['LD-15 a hunt with another weapon type says nothing of it', DIR + 'loadouts.js', 'unsaved = mine && (hunting ? other : differs(gear, worn))', 'unsaved = mine && !hunting && differs(gear, worn)'],
   ['LD-15 Equip Loadout is offered and changes nothing', DIR + 'loadout-bar.js', '|| (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
   ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row, gear'],
+  ['LD-16 a bar of another weapon type offers no press', DIR + 'loadouts.js', "bar = !!c && c.id === 'bar';", 'bar = false;'],
+  ['LD-16 Add Abilities does nothing', DIR + 'loadouts.js', "if (to) runIntent(sc, repaint, () => addWeaponMoves(to)", "if (to) runIntent(sc, repaint, async () => ({ ok: true })"],
+  ['LD-16 the hero reads Ready', 'src/shell/readiness.js', 'bar = s && barLine(cs, s);', 'bar = null;'],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {

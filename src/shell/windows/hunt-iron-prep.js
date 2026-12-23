@@ -13,7 +13,7 @@ import '../../data/text/late/depth.js';
 import '../../data/text/late/ironhud.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { gold, listWords, whole } from '../../render/format.js';
+import { gold, listWords, whole, capital } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { paintName } from '../../render/name-fit.js';
@@ -46,12 +46,12 @@ export const prepHtml = () => '<p class="hi-note hw-hunt-pack"></p><div class="h
 
 /* A LINE AS A LABEL AND A VALUE (CLAUDE.md §11): hunt-go.js writes "<Label>: <value>", then what is wrong with it after a full stop. A line of
    another kind (a tally elsewhere, weak food) has no label. Pure. */
-const ROW_IDS = /^(food|drink|rune|ammo|stamina|gold|bag(:\d+)?|weapon|other|none)$/;
+const ROW_IDS = /^(food|drink|rune|ammo|stamina|gold|bag(:\d+)?|weapon|bar|other|none)$/;
 export function beforeRow(l) {
   const at = ROW_IDS.test(l.id) ? l.text.indexOf(': ') : -1;
   if (at <= 0) return { label: '', value: l.text, more: '' };
   const [value, ...more] = l.text.slice(at + 2).split('. ');
-  return { label: l.text.slice(0, at), value, more: more.join('. ') };
+  return { label: l.text.slice(0, at), value: capital(value), more: more.join('. ') };
 }
 
 /* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
@@ -69,12 +69,12 @@ export function needsOf(cs, going, hunt, other) {
     const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
     return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak, h, hunt) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
-      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar })));
+      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar, moves: l.moves })));
   }).sort((a, b) => Number(b.short) - Number(a.short));
   /* the same line of several heroes is said once, with their names; of everyone going, with none */
   const said = new Map();
   for (const l of all) {
-    const k = l.bar || (l.take && l.take.length) ? l.key : l.label + ':' + l.words, was = said.get(k);
+    const k = l.bar || l.moves || (l.take && l.take.length) ? l.key : l.label + ':' + l.words, was = said.get(k);
     if (was) was.names.push(l.name); else said.set(k, Object.assign(l, { names: [l.name] }));
   }
   return [...said.values()].map((l) => Object.assign(l, { name: l.names.length === going.length ? '' : listWords(l.names) }));
@@ -162,7 +162,7 @@ export function patchHeroes(det, ctx, v) {
       cls(li, 'is-short', l.short);
       text(li.children[0], [l.name, l.label].filter(Boolean).join(' · '));
       text(li.children[1], l.words);
-      patchDo(li.children[2], ctx, { take: l.take, bar: l.bar, slot: l.cs.slot }, v.pending, t('hunts.add_to_bar'));
+      patchDo(li.children[2], ctx, { take: l.take, bar: l.bar, moves: l.moves, slot: l.cs.slot }, v.pending, t('hunts.add_to_bar'));
     },
   });
   patchTable(det.querySelector('.hp-table'), ctx, heroes, v.r.hunt);

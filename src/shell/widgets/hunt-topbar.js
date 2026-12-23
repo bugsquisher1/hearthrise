@@ -85,7 +85,7 @@ function ironTopbar(hud) {
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.ir_report') + '</button>' + hud.wayBackHtml()
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
@@ -339,7 +339,8 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt, and is told so
   /* its Stop takes one press today; ?ui=iron asks as Leave Hunt does, for the hour paid ahead is not given back (town review 2026-12-23) */
   attr(btn, 'data-sure', null);
-  if (!asked && (!train || ironHud(ctx.doc))) {
+  /* Training stops at the first press; ?ui=iron asks there too when an hour is paid for, since it is not refunded (review T113's note, 2026-12-23) */
+  if (!asked && (!train || (ironHud(ctx.doc) && train.feeH > 0))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);

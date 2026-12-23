@@ -18,7 +18,7 @@
 :root[data-ui="iron"] .wk-cw { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; min-width: 0; margin: 0; padding: 0 calc(2 * var(--m-ap)) 0 0;
   background-color: transparent; font: inherit; text-align: left; cursor: pointer; }
 :root[data-ui="iron"] .wk-cw-face { display: grid; place-items: center; }
-:root[data-ui="iron"] .wk-cw-face canvas { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-cw-face canvas { display: block; zoom: var(--art-z); width: 32px; height: 32px; }
 :root[data-ui="iron"] .wk-cw-w { display: flex; flex-direction: column; min-width: 0; }
 :root[data-ui="iron"] .wk-cw-ln { display: flex; justify-content: space-between; align-items: baseline; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-cw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-ink); }
@@ -194,9 +194,13 @@
 :root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
-:root[data-ui="iron"] .wk-gap { flex: 1; }
-:root[data-ui="iron"] .wk-goes { min-width: 0; white-space: normal; text-align: right; }   /* the one part that may take two lines, so Buy Job Time stands whole in Polish at 1366 (T146) */
+:root[data-ui="iron"] .wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }   /* with a hero name of twenty letters the spare room is gone, and its gap with it: the note keeps two lines (T146) */
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
+/* a long word in Polish or Portuguese wraps where goods go, never pushes Buy Job Time out of the window (town review T146) */
+:root[data-ui="iron"] .wk-foot > .wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }
+/* XP and the Level it reaches: the Level wraps under the XP rather than being cut (T146) */
+:root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b { white-space: normal; text-align: right; }
+:root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b > .is-up { white-space: nowrap; }
 :root[data-ui="iron"] .wk-blocks { grid-row: 3; grid-column: 1; align-self: end; position: relative; z-index: 2; max-height: 100%; overflow: hidden auto; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap));
   background: var(--k-body); box-shadow: 0 -1px 0 var(--k-groove), 0 -6px 12px color-mix(in srgb, var(--k-void) 70%, transparent); }   /* over the board's foot, just above Buy Job Time, so its question and buttons stay in the window (town review T43) */
 :root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
@@ -293,6 +297,8 @@
 
 :root[data-ui="iron"] .wk-in small > span + span { margin-left: .6em; }   /* Owned 0  Missing 1: two facts, never one run of words */
 :root[data-ui="iron"] .wk-tc-speed { display: block; color: var(--k-xp-0); }   /* what a tier gives besides recipes: its speed, on its own line (town review) */
+:root[data-ui="iron"] .wk-tc-now { display: block; white-space: normal; text-wrap: balance; }
+:root[data-ui="iron"] .wk-now { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .wk-bn-t, :root[data-ui="iron"] .wk-bn-req { display: block; }
 :root[data-ui="iron"] .wk-bn-req { color: var(--k-label); }
 /* the Workstations page scrolls when its rows outgrow the window (1366x768 with an Upgrade on offer): a visible bar and a fade at its foot say there

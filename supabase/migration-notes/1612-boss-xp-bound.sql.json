@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22, systems audit item 15; Security S-203): hr_danger_bound's Level XP ceiling a kill is raised by the ground's boss_xp_pm (hr_danger_grounds, 1607) on the four open grounds where a boss walks; 1000 everywhere else, where nothing moves. One splice, no new function. EDGE-ORDER: before."
+  "note": "APPLIED 2026-12-23 by the Coordinator (applied to production 2026-12-23 by ship-release --go in v0.3.38 (apply-migration.mjs, landed bodies verified; engine 04c6c3053399 after 1680)). Was: STAGED, NOT APPLIED (claude/project-thread-dhrdg0, 2026-12-22, systems audit item 15; Security S-203): hr_danger_bound's Level XP ceiling a kill is raised by the ground's boss_xp_pm (hr_danger_grounds, 1607) on the four open grounds where a boss walks; 1000 everywhere else, where nothing moves. One splice, no new function. EDGE-ORDER: before."
 }

@@ -26,11 +26,12 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { depthAt } from '../ground-fight.js';
+import { findsOn } from '../live-events-view.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { dangerOf } from '../../session/danger-sections.js';
-import { targetOf, placesParts, patchParts } from '../goto.js';
+import { targetOf, patchPlaces, patchParts } from '../goto.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { indexHtml, patchIndex, bestiaryIndex } from './monster-index.js';
 
@@ -118,12 +119,12 @@ renderMonster.patch = function patchMonster(body, ctx) {
     sc.id = want; sc.from = from; sc.facts = null;
   }
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
-  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null;
-  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size });
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] });
   /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
   const book = body.querySelector('.mf-book');
   if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
-  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
+  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs), finds]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
   if (book) patchIndex(book, ctx, sc.id);
@@ -172,7 +173,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
       text(li.querySelector('.mf-drop-band'), withNeed(cs, d.id, bandWord(d.band)));
       attr(li, 'data-band', d.band);
       text(li.querySelector('.mf-odds'), chance(d.chance));
-      patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));
+      patchPlaces(li.querySelector('.mf-drop-use'), d.uses);
     },
   });
   text(root.querySelector('.mf-nodrops'), f.drops.length ? '' : t('monster.no_drops'));

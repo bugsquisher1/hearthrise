@@ -48,7 +48,7 @@ export function renderDeath(ctx) {
     + '<div class="hdeath-also">'
     /* the way to the Blessings a death used up (the Shop's Services tab), while the hero lacks one */
     + '<button type="button" class="hh-tool" data-hs-act="death-bless" hidden></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">' + t('panes.hunt_summary') + '</button></div></details>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="death-summary">' + t('away.card_summary') + '</button></div></details>'
     + '<p class="hh-intent-msg hdeath-say" role="status"></p>'
     + '<div class="hsum-actions hdeath-actions">'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="death-way" hidden></button>'

@@ -71,7 +71,7 @@ export const SHOP = {
   bless_cost_free: 'Koszt: bezpłatnie.',
   bless_cost_next_free: 'Następne Błogosławieństwo: bezpłatne.',
   market_closed_head: 'Handel wstrzymany',
-  market_closed_body: 'Oferty zostają zachowane i można je wycofać w zakładce Oferty.',
+  market_closed_body: 'Oferty zostają zachowane i można je wycofać w zakładce Wystawione.',
   market_empty_head: 'Waga jest pusta',
   market_empty_body: 'Wystaw przedmioty z torby lub Magazynu.',
   seed_needs_farming: 'Wymaga: Rolnictwo {level}',

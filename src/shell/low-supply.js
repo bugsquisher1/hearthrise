@@ -1,6 +1,6 @@
 /* LOW SUPPLY: which bar supplies a hunting hero has run out of, as the alert centre (src/shell/alerts.js) says them. Pure: reads only the
    character's sections, writes nothing. Split from alerts.js (client-module-size). */
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { carriedOf } from '../session/item-sections.js';
 
@@ -18,7 +18,7 @@ export function lowItems(cs, hero) {
   /* A drink restores mana: a hero the server gives no mana pool never needs one. */
   const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;
   const have = new Map(bag.map((r) => [r.id, r.qty]));
-  const stock = (id) => have.get(id) || 0;
+  const stock = (id) => have.get(ownVersionOf(id, s.slots)) || 0;
   const out = new Map();
   if (s && !storePays) for (const sl of s.slots) {
     if (!sl.empty && sl.action.type === 'consume' && uses(sl.item) && !(stock(sl.item) > 0) && !out.has(sl.item)) out.set(sl.item, { item: sl.item });

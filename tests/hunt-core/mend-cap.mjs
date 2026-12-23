@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, hero, mon, world, groundRow, gridOf, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href + sourceQuery(root));
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -309,6 +310,7 @@ async function allCases(root, names) {
 if (!inMutantBatch()) {
   for (const w of await allCases(ROOT, only ? [...only] : null)) R.ok(false, w);
 }
+casesDone(R);
 const picked = MUTANTS.filter((mu) => !only || mu.cases.some((c) => only.has(c)));
 const WHYS = await judgeMutants(picked, async (mu) => {
   /* the real settle and the live harness read beyond src/core and src/data: play-ground.mjs PLAY_TREES */

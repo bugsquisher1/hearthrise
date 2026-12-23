@@ -209,7 +209,8 @@ function patchBench(root, ctx, st, view, trade) {
     text(box.querySelector('.wk-bn-tier'), t('bench.no_tiers'));
     markup(box.querySelector('.wk-steps'), '');
     const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null, life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null;
-    markup(box.querySelector('.wk-bn-next'), item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
+    markup(box.querySelector('.wk-bn-next'), item && w && w.tool && w.tool.wearsFrom ? esc(t('work.tool_new', { name: itemNameFor(item, 1), level: whole(w.tool.wearsFrom) }))
+      : item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
   }
   prop(box.querySelector('.wk-steps'), 'hidden', !b);
 }

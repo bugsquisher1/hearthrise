@@ -92,6 +92,7 @@ import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
+import { ironStat } from './iron-stats.js';
 import { dec, joinWords } from '../data/lang.js';
 
 export { meets, offWeight, weightFits, preferredWeight, threatsAt } from '../core/upgrade-pick.js';
@@ -103,6 +104,8 @@ const elementWord = (k) => t('monster.el_' + k);
 
 /* The way of fighting's word (shop.style_<melee|ranged|magic>). */
 const STYLES = Object.freeze(['melee', 'ranged', 'magic']);
+/* Its accuracy and damage fields (iron-stats.js names them). */
+const STYLE_KEYS = Object.freeze({ melee: ['atkB', 'strB'], ranged: ['rangeAtkB', 'rangeStrB'], magic: ['magicAtkB', 'magicStrB'] });
 /* The sheet line each part of a set's def moves (character/sheet.js COMBAT). */
 const DEF_LINES = Object.freeze(['guard', 'heavy', 'medium', 'light']);
 const defParts = (n) => ({ guard: num(n.def) - num(n.armor.heavy) - num(n.armor.medium) - num(n.armor.light), heavy: num(n.armor.heavy), medium: num(n.armor.medium), light: num(n.armor.light) });
@@ -121,17 +124,21 @@ function defGains(before, after, cost) {
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 export function gainsOf(before, after, cost = false) {
   const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
-  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
+  const label = { acc: t('shell.accuracy', { style }), dmg: t('shell.damage', { style }), def: t('shell.defense'), steady: t('shell.damage_taken_2'), might: t('shell.damage_healing_2'), crit: t('shell.critical_chance_2'), hp: t('shell.health_word'), mana: t('shell.mana_word') };
+  /* the new interface reads a trade under Item Details' own names, armor of every weight as one Defense (review 2026-12-23 H173: "+9 Melee Accuracy,
+     −9 Heavy Armor" in the Hunt Report, "Attack +9, Defense −9" on the same piece's own page) */
+  const [acc, dmg] = STYLE_KEYS[after.style] || STYLE_KEYS.melee, own = ironStat('defB');
+  if (own) Object.assign(label, { acc: ironStat(acc), dmg: ironStat(dmg), def: own, steady: ironStat('steadyPm'), crit: ironStat('critB'), hp: ironStat('hp'), mana: ironStat('mana') });
   const out = [];
   for (const k of DIMS) {
     /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy, Medium or Light armor,
        src/core/hunt/amount.js defenseGearPm); only the rest (a shield, a cape) is the to-hit Defense. Named by the stat it moves. */
-    if (k === 'def' && before.armor && after.armor) { for (const g of defGains(before, after, cost)) out.push(g); continue; }
+    if (k === 'def' && !own && before.armor && after.armor) { for (const g of defGains(before, after, cost)) out.push(g); continue; }
     const d = cost ? before[k] - after[k] : after[k] - before[k];
     if (d < EPS) continue;
     /* less damage taken reads with a minus, so a cost there reads with a plus */
     const sign = (k === 'steady') === cost ? '+' : MINUS;
-    out.push({ label: label[k], text: sign + (k === 'steady' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
+    out.push({ label: label[k], text: sign + (k === 'steady' || k === 'might' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;
   /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */

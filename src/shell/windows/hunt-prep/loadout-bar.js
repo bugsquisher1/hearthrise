@@ -46,8 +46,12 @@ export function gearOfLoadout(cs, p, worn) {
   return out;
 }
 const keyOf = (g) => (g ? g.id + ':' + (g.piece ? g.piece.id : '') : '');
-/** The sockets that Equip Loadout would change, by slot: one the loadout leaves empty is taken off too (1074-setup-pieces.sql hr_hunt_preset_apply). */
-export const changesOf = (gear, now) => GEAR.filter((slot) => keyOf(gear[slot]) !== keyOf(now[slot]));
+/** Is what is worn not what the loadout saved, a Rare over the plain item of its name included? */
+export const differs = (gear, now) => GEAR.some((slot) => keyOf(gear[slot]) !== keyOf(now[slot]));
+/* a slot saved with the plain item keeps a Rare of that name on: the server compares the names there (1074-setup-pieces.sql hr_hunt_preset_apply) */
+const isOn = (g, now) => keyOf(g) === keyOf(now) || (!!g && !!now && !g.piece && !g.gone && g.id === now.id);
+/** The sockets that Equip Loadout would change, by slot: one the loadout leaves empty is taken off too. */
+export const changesOf = (gear, now) => GEAR.filter((slot) => !isOn(gear[slot], now[slot]));
 
 /**
  * THE PIECES EQUIP LOADOUT COULD NOT PUT ON, by slot: { name, where }. A Rare comes straight out of Storage (1512-rare-storage.sql), so only

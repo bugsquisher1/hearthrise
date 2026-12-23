@@ -22,9 +22,11 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
-import { runIntent } from '../intent-words.js';
+import { isBigFind } from '../piece-words.js';
+import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
+import { WORLD_BOSS } from '../../data/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -47,6 +49,7 @@ import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
+import '../../data/text/late/boss.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
@@ -62,21 +65,18 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn, yardWords } from '../go-ask.js';
-import { dryWords } from '../hunt-go.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
-/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
-export { sellOut };
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
 const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
 
-/* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
-   page (src/data/boss-halls.js), and an old hunt that kept no settings. */
+/* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 const againOffWords = (cur) => {
-  /* a run starts only at its own door, the Tower window: the Tower's Climb tab, a Catacombs wing's Catacombs tab */
-  const run = runRulesOf(cur.hunt);
+  if (cur.hunt === WORLD_BOSS.hunt) return refusalWords('world_boss_only');
+  const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);
   if (room && room.kind === 'hall') return BOSS_HALL_WORDS.again.replace('{key}', itemName(room.key));
@@ -141,7 +141,7 @@ export function resultOf(cur) {
       goldFig(goldKeptOf(cur), cur.gold),
       /* A called boss counts no kill (src/data/boss-calls.js): the reason line says he's down, and "Kills 0" would say he isn't. */
       called ? { key: 'ms', label: t('summary.fig_time'), value: took(cur.ms) || whole(null) }
-        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' },
+        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' }, ...(cur.points === null || cur.points === undefined ? [] : [{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]),   // the world boss's (1796)
     ],
   };
 }
@@ -179,19 +179,17 @@ export function renderHuntSummary() {
     + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
-    /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
-       figures, then why it ended (../result-block.js, the away card's block too) */
+    /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
+    + '<ul class="hsum-finds hsum-list"></ul>'
+    /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
-       the first open one is the card's one gold press, and a done one stays, ticked. Right after the result, over Top loot
-       (2026-12-18: it is the first time the game says what to do next, and it opened under the fold at 1366x657). */
+       the first open one is the card's one gold press, and a done one stays, ticked. Over Top loot (2026-12-18: under the fold at 1366x657). */
     + '<section class="hsum-town"><h4 class="hw-ledger-head hsum-h-town is-on">' + esc(t('summary.town_head')) + '</h4><ul class="hsum-steps"></ul></section>'
-    /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight). Each list's first class is its
-       own: window-fit.js reads boxes of one tag and first class side by side as rows, so it dropped the whole loot list as one cut row */
+    /* TOP LOOT next. Each list's first class is its own: window-fit.js reads boxes of one tag and first class as rows, and dropped the whole list as one */
     + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-loot hsum-list"></ul><ul class="hsum-mates hsum-falls"></ul>'
-    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24,
-       2026-12-13: on a 900 px screen it pushed Back in town out of the first view), with the details */
+    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24), with the details */
     + moreHtml(riskHtml()
     /* the details, quiet, right over the presses (under them they peeked from below a sticky foot, AW-66) */
     + '<dl class="hsum-stats">' + STATS.map(([k, label]) => '<div class="hsum-stat"><dt>' + label + '</dt><dd data-stat="' + k + '"></dd></div>').join('') + '</dl>'
@@ -309,8 +307,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf, ironOn(ctx));   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
-    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
-    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
+    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf); the big finds at the card's head */
+    const all = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen), rares = all.filter((x) => !isBigFind(x.p));
+    rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
@@ -399,7 +398,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   if (sc.huntNow !== huntNow) { if (!sc.pending) sc.msg = ''; sc.huntNow = huntNow; }
   text(root.querySelector('.hh-intent-msg'), sc.msg || againWhy);
 
-  const past = list.filter((s) => s !== cur);
+  const past = pastOf(ctx, list, cur);
   cls(root.querySelector('.hsum-h-past'), 'is-on', past.length > 0);
   rows(root.querySelector('.hsum-past'), past, {
     key: (s) => s.id,
@@ -555,7 +554,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), and their supplies */
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
   return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }

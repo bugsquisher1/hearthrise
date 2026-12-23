@@ -139,7 +139,7 @@ function contract(R, cs, body, tl) {
     'towerGateOf yields ' + JSON.stringify(tg) + ' from ' + JSON.stringify(body.entry_gates));
   for (const id of Object.keys(R.BC.BOSS_CALLS)) {
     const cg = R.GT.callGateOf(cs, id);
-    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALL_RULES.winsToCall && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
+    need('entry_gates', !!cg && cg.boss === R.BC.BOSS_CALLS[id].of && cg.need === R.BC.BOSS_CALLS[id].wins && cg.ok === (cg.have >= cg.need && cg.short.length === 0)
       && cg.short.every((x) => !!x.name && x.have < cg.need), 'callGateOf(' + id + ') yields ' + JSON.stringify(cg) + ' from ' + JSON.stringify(body.entry_gates));
   }
   // party (the hunt panel's and the party window's readers, one shape)
@@ -259,7 +259,7 @@ function contract(R, cs, body, tl) {
   need('hunt_after', !!ha && ha.choice === 'job' && ha.skill === null && Number.isInteger(ha.graceS) && ha.graceS > 0
     && !!ha.now && typeof ha.now.session === 'string' && ha.now.choice === 'job' && ha.now.done === null,
     'huntAfterOf yields ' + JSON.stringify(ha) + ' from ' + JSON.stringify(body.hunt_after).slice(0, 240));
-  // train after a job (1654-job-then-train.sql): a hero that never set it reads off, with no last job
+  // train after a job (1687-job-then-train.sql): a hero that never set it reads off, with no last job
   const jt = R.JT.jobThenOf(cs);
   need('job_then', !!jt && jt.train === null && jt.last === null, 'jobThenOf yields ' + JSON.stringify(jt) + ' from ' + JSON.stringify(body.job_then));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)
@@ -434,8 +434,10 @@ function contract(R, cs, body, tl) {
   need('world_boss', !!wb && wb.live === true && wb.rehearsal === false && wb.minLevel === 13 && wb.startsMs < Date.now() && wb.endsMs > Date.now() && wb.nextMs > wb.endsMs
     && !!wb.pool && wb.pool.size > 0 && wb.pool.left === wb.pool.size && wb.pool.fell === false && wb.points === 6000 && wb.due === 2 && wb.buffMs > Date.now()
     && wb.marks.length === 3 && wb.marks.every((m) => m.claimed === false), 'worldBossOf yields ' + JSON.stringify(wb) + ' from ' + JSON.stringify(body.world_boss));
-  /* quiet presence for the account (1045-ground-presence.sql hr_presence_view; the Friends window's switch reads it) */
-  need('presence', !!body.presence && body.presence.quiet === false, 'the presence section reads ' + JSON.stringify(body.presence));
+  /* quiet presence for the account (1045-ground-presence.sql hr_presence_view; the Friends window's switch reads it), and who may whisper to it and
+     invite it (1682-contact-picks.sql): everyone, until the player picks */
+  need('presence', !!body.presence && body.presence.quiet === false && body.presence.whispers === 'everyone' && body.presence.invites === 'everyone',
+    'the presence section reads ' + JSON.stringify(body.presence));
   /* the Farm window (2026-11-26-farm-window.sql): a fresh hero's field — room for 2 plots at the Camp, tier 1, the tier-2 price */
   const fl = R.FS.farmLandOf(cs, 0);
   need('farm_land', !!fl && fl.cap >= 2 && fl.plotLevel >= 1 && fl.plots instanceof Map && (fl.plotLevel >= 5 || (!!fl.upgrade && fl.upgrade.gold > 0 && fl.upgrade.farming > 0)),
@@ -487,7 +489,7 @@ function sheetContract(R, cs, body) {
   const need = (sec, cond, msg) => { if (!cond) out.push({ sec, msg }); };
   const sh = R.CS.characterSheetOf(cs);
   const c = sh && sh.combat;
-  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && c.defence !== null && c.accuracyPct !== null
+  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && !!c.damageHalls && c.damageHalls.max >= 1 && c.defence !== null && c.accuracyPct !== null
     && c.critPct !== null && !!c.role,
     'after the sheet verb characterSheetOf yields ' + JSON.stringify(sh) + ' from ' + JSON.stringify(body.character_sheet));
   const ss = R.IS.setupSlotsOf(cs);
@@ -870,6 +872,7 @@ const DB_MUTANTS = [
   /* lane/c-social: the Hearth tab reads the fire's marks and the fuel to the next one; the Friends window reads quiet presence */
   ['hearth_fire', 'public.hr_hearth_fire_view(uuid,integer)', "'fuel', f.fuel, 'goal', f.goal, 'need', v_need,", "'fuel', f.fuel, 'goal', f.goal, 'needed', v_need,"],
   ['presence', 'public.hr_presence_view(uuid,integer)', "select jsonb_build_object('quiet',", "select jsonb_build_object('is_quiet',"],
+  ['presence', 'public.hr_presence_view(uuid,integer)', "'whispers', coalesce(", "'who_whispers', coalesce("],
   /* lane/c-combat-training: the Training window prices each hour from the quote and the House the next unlock from the dummy */
   ['training', 'public.hr_training_section(uuid,integer)', "'fee_h', public.hr_training_fee(q.lv),", "'fee', public.hr_training_fee(q.lv),"],
   ['training', 'public.hr_training_section(uuid,integer)', "'ladder', coalesce(to_jsonb(", "'prices', coalesce(to_jsonb("],
@@ -908,7 +911,8 @@ const DB_MUTANTS = [
 const EDGE_MUTANTS = [
   ['hunt_track', 'src/core/hunt-track.js', '    hunt_track: pb.steps.map(', '    track: pb.steps.map('],
   ['hunt_server_now_ms', 'src/core/hunt-track.js', '    hunt_server_now_ms: Math.floor(', '    server_now_ms: Math.floor('],
-  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: { min: 1, max: snap.maxHit },', '    dmg: { min: 1, max: snap.maxHit },'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: blow.ground,', '    dmg: blow.ground,'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage_halls: blow.hall,', '    damage_hall: blow.hall,'],
 ];
 
 async function main() {

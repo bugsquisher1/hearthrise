@@ -29,6 +29,7 @@ export const SUMMARY = {
   done: 'Gotowe',
   again_leader: 'Polowanie wybiera przywódca drużyny.',
   end_left: 'Polowanie opuszczone',
+  end_event: 'Wydarzenie zakończone',
   end_removed: 'Usuwa {name}',
   end_died: 'Nie żyje',
   end_gold_out: 'Zostało tylko złoto do odłożenia',

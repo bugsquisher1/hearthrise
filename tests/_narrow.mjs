@@ -1,5 +1,5 @@
 // tests/_narrow.mjs — WHAT A WINDOW'S WORDS DO WHERE IT HAS LITTLE WIDTH (town review T134: a browser on half the screen, 955x936, and a small one,
-// 1024x768). A helper of tests/iron-top.mjs IT-23 and tests/iron-market.mjs IM-12; it has no rules of its own.
+// 1024x768). A helper of tests/iron-top.mjs IT-24 and tests/iron-market.mjs IM-13; it has no rules of its own.
 export const NARROW = [{ width: 955, height: 936 }, { width: 1024, height: 768 }];
 
 /** In the page: every word under `sel` that is cut in its own box, runs past the window, or lies on another word. Each as one line; [] when all stand whole. */

@@ -39,6 +39,7 @@ import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import '../../data/text/late/early.js';
+import '../../data/text/late/boss.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
@@ -138,10 +139,13 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
    else the cards; the Levels gained are always the cards'. */
 export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
-  const sum = (read) => sumOf(list, read), many = cards.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
+  const sum = (read) => sumOf(list, read), many = cards.length > 1, has = (c) => fin(c.xpH) && c.xpH > 0, rated = list.some(has);
+  /* the hourly figures stand once a hero is rated. One whose own part was too short for a rate (it rejoined just before the end) adds what that part came to, over the hunt's length
+     (review 2026-12-23 H176: 34m and 12,749 XP with no XP/h at all) */
+  const hourly = (h, part) => (rated ? sum((c) => (has(c) ? h(c) : fin(part(c)) ? Math.round(part(c) * 3600000 / ms) : null)) : null);
   const ups = sumOf(cards, (c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
   /* the rate is of the number over it, a death's loss taken off both (review 2026-12-23 H160: "Net XP Gained −730,069" over "406,673 XP/h") */
-  const xp = sum((c) => c.xp), gained = rated ? sum((c) => c.xpH) : null, xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
+  const xp = sum((c) => c.xp), gained = hourly((c) => c.xpH, (c) => c.xp), xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = hourly((c) => c.balanceH, netOf);
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
@@ -178,8 +182,10 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);
-  /* ── a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
-  const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss');
+  /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
+  const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
+  if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold']);
+  text(boss.querySelector('.ik-sec span'), t(event ? 'boss.heading' : 'widgets.the_boss'));
   prop(boss, 'hidden', !fight.length);
   factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* ── Seals ── */

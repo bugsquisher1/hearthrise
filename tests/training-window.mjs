@@ -13,7 +13,7 @@
 //   TR-2  START (the happy path): the icon opens the window on the server's quote (fee, XP an hour, hours to the next level);
 //         ONE hr_training_start names the slot, the skill, the place, the fee SEEN and a key, nothing else; the run then
 //         shows from the re-read section, and Stop is the hunt's own Leave (hr_hunt_leave)
-//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, a purse under the first hour, the dummy in use: Start is off
+//   TR-3  SAY WHY BEFORE THE PRESS: out hunting, a purse under the first hour, the dummy in use: Start is off; in a party it is on
 //         with the words above it
 //   TR-4  THE HOUSE DUMMY: the House shows the four skills, held and locked, and the server's next price; short of it,
 //         Unlock is off with the words; with the gold, Unlock asks first, then ONE hr_house_dummy_unlock at the price seen
@@ -32,6 +32,11 @@
 //   TR-11 HOW LONG THE GOLD LASTS (Tyler 2026-12-20): said before Start and while it runs, each hour at its own fee
 //   TR-12 ONE HEADLINE, ONE NEXT STEP (Tyler 2026-12-19, docs/DESIGN_STANDARDS.md §3): the headline a sentence for before, during and after the gold
 //         ran out; Details closed as the window opens; the gold warning, the why and the press outside it
+//   TR-13 THE GOLD TO KEEP AND THE WHOLE ACCOUNT'S COST (1790-training-gold-reserve.sql; three heroes "covered" three days each from one purse
+//         and spent 502,661 gp in three days): before Start the window says the server's Gold Reserve and the cost an hour and a day of every
+//         training hero together; the hours the gold covers count above the reserve and over this hero's share; a run's time left stops at
+//         its reserve; an older server (no reserve, no others) says neither line
+//   TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23): the window opens on what the weapon trains (Magic for a staff, Ranged for a bow), until a skill is picked
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
@@ -51,6 +56,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar, menuLines, groupOf } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { ITEMS } from '../src/data/items.js';
 
 const ARGS = process.argv.slice(2);
 const SHOTS = ARGS.includes('--shots') ? ARGS[ARGS.indexOf('--shots') + 1] : null;
@@ -113,6 +119,7 @@ async function stub(page, s) {
 function envOf(s) {
   const env = Object.assign(clone(BASE_ENV), { hunt: s.hunt || null, party: s.party || null, hunt_track: null, hunt_events: null, hunt_analyzer: null,
     now: iso(Date.now()), version: ++s.version, ok: true });
+  if (s.weapon) env.equipment = Object.assign({}, env.equipment, { weapon: s.weapon });
   env.state = Object.assign({}, env.state, { active_kind: s.hunt ? 'combat' : 'idle', active_id: s.hunt ? 'mill_cellar' : null, gold: s.gold });
   if (s.training) env.training = s.training;
   else delete env.training;
@@ -178,7 +185,13 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'hours', min: 1, max: 168 }, /^Duration must be 1 to 168 hours\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'level', min: 31, max: 200 }, /^Target Level must be 31 to 200\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'reserve', min: 0, max: 2800, fee: 400 }, /^Gold Reserve must be 0 to 2,800 gp\.$/],
         [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next Upgrade: 250,000 gp \(Gold: 5,200 gp\)$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'hours', min: 1, max: 168 }, /^Duration must be 1 to 168 hours\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'level', min: 31, max: 200 }, /^Target Level must be 31 to 200\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'reserve', min: 0, max: 2800, fee: 400 }, /^Gold Reserve must be 0 to 2,800 gp\.$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -208,6 +221,61 @@ async function checks() {
       const deep = runLeftOf(open, { xp, purse: 1e12 }, 2.5 * H), house = runLeftOf({ ...open, run: { ...open.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
       if (!far || !far.gold || !(far.ms > 9.5 * H)) fails.push('TR-11 an open yard session stops at the old 12 hours: ' + JSON.stringify(far));
       if (deep !== null || house !== null) fails.push('TR-11 an open session with a deep purse or on the house dummy reads an end: ' + JSON.stringify({ deep, house }));
+    }
+    /* TR-13 (pure): the share and the run's reserve */
+    {
+      const { purseShare, runLeftOf } = await import('../src/session/training-sections.js');
+      const { skillXpForLevel } = await import('../src/core/xp.js');
+      if (purseShare(9000, 300, { n: 2, feeH: 600 }) !== 3000 || purseShare(9000, 300, null) !== 9000 || purseShare(-5, 300, null) !== 0)
+        fails.push('TR-13 the share reads ' + [purseShare(9000, 300, { n: 2, feeH: 600 }), purseShare(9000, 300, null)].join(','));
+      const H = 3600000, xp = skillXpForLevel('melee', 10);
+      const tr = { maxHours: null, quotes: [{ skill: 'melee', xpH: 30000, feeH: 1300 }], run: { skill: 'melee', where: 'yard', since: 0, reserve: null } };
+      const all = runLeftOf(tr, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      const kept = runLeftOf({ ...tr, run: { ...tr.run, reserve: 30000 } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      if (!all || !kept || !kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
+    }
+    /* TR-13 (the window) */
+    {
+      const s = world({ training: SECTION({ quotes: QUOTES.map((q) => Object.assign({}, q, { reserve: q.skill === 'melee' ? 4000 : 2600 })), others: { n: 2, fee_h: 544 } }) });
+      const { ctx, page } = await open(s);
+      if (!await openTraining(page)) fails.push('TR-13 the Training window did not open');
+      else {
+        const kept = await q(page, '.tw-reserve'), cost = await q(page, '.tw-cost'), covers = await q(page, '.tw-covers');
+        if (kept !== 'Gold to keep: 4,000 gp') fails.push('TR-13 the gold to keep reads ' + JSON.stringify(kept));
+        if (cost !== 'Cost for 3 heroes: 816 gp/h, 19,584 gp/day') fails.push('TR-13 the account\'s cost reads ' + JSON.stringify(cost));
+        /* 5,200 gp less 4,000 kept, a third of it this hero's (272 of 816 gp an hour): 400 gp, under the hour's fee, where the whole purse
+           covers hours (the control below) */
+        if (covers) fails.push('TR-13 the hours covered ignore the reserve or the others: ' + JSON.stringify(covers));
+        await labelsOnly(page, 'the reserve and cost');
+      }
+      await ctx.close();
+      const s2 = world({});
+      const o2 = await open(s2);
+      if (await openTraining(o2.page)) {
+        const kept = await q(o2.page, '.tw-reserve'), cost = await q(o2.page, '.tw-cost');
+        if (kept) fails.push('TR-13 an older server\'s window says a reserve: ' + JSON.stringify(kept));
+        if (cost !== 'Cost: 272 gp/h, 6,528 gp/day') fails.push('TR-13 one hero\'s cost reads ' + JSON.stringify(cost));
+        if (!/^Gold covers/.test(await q(o2.page, '.tw-covers') || '')) fails.push('TR-13 CONTROL: the whole purse covers no hour');
+      }
+      await o2.ctx.close();
+    }
+    /* TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23: a Level 16 healer's window stood on Melee 1, one press from paying for it) */
+    {
+      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start training (56 gp/h)'], ['shortbow', 'ranged', 'Start training (80 gp/h)'], [null, 'melee', 'Start training (272 gp/h)']]) {
+        if (weapon && !ITEMS[weapon]) { fails.push('harness: no item ' + weapon); continue; }
+        const s = world({ weapon });
+        const { ctx, page } = await open(s);
+        if (!await openTraining(page)) fails.push('TR-14 the Training window did not open');
+        else {
+          const at = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'), on = w.querySelector('.tw-skill[aria-checked="true"]'); return [on && on.getAttribute('data-skill'), w.querySelector('.tw-go').textContent]; });
+          const first = await at();
+          if (first[0] !== want || first[1] !== fee) fails.push('TR-14 with ' + (weapon || 'the sword') + ' equipped the window opens on ' + JSON.stringify(first) + ', want ' + want);
+          await page.click('[data-hs-win="training"] .tw-skill[data-skill="defense"]');
+          const picked = await at();
+          if (picked[0] !== 'defense') fails.push('TR-14 a skill picked by hand does not hold: ' + JSON.stringify(picked));
+        }
+        await ctx.close();
+      }
     }
     /* TR-1 */
     {
@@ -323,6 +391,14 @@ async function checks() {
         if (s.calls.filter((c) => c.name === 'hr_hunt_leave').length !== 1) fails.push('TR-9 Stop sent ' + s.calls.filter((c) => c.name === 'hr_hunt_leave').length + ' Leaves');
       }
       if (errors.length) fails.push('TR-9 console: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    /* TR-3b: a hero in a party trains on its own (1687-job-then-train.sql: the server takes the start, its party waits for it like a job) */
+    {
+      const s = world({ party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } });
+      const { ctx, page } = await open(s);
+      if (!await openTraining(page)) fails.push('TR-3 party: no window');
+      else { const r = await offWhy(page); if (r.off) fails.push('TR-3 party: Start off with ' + JSON.stringify(r.why) + ', though the server trains a hero in a party'); }
       await ctx.close();
     }
     /* TR-3 */

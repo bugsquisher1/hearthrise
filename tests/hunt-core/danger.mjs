@@ -69,6 +69,7 @@ import { ROOT, loadCore, plant, makeReport, member, groundRow, gridOf, world, he
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { TRAIT_CRAFT_BAND, TRAIT_CRAFT_KINDS, craftMissing, gearBandOf, openGearIds } from '../../tools/lib/open-gear.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const load = async (root) => {
@@ -1350,6 +1351,7 @@ if (!inMutantBatch()) {
     R.ok(!why, cn + ': ' + why);
   }
 }
+casesDone(R);
 /* a batch of mutants a process (fixtures/h1.js judgeMutants): one process held every planted copy, 1,035 MB at exit */
 const whys = await judgeMutants(MUTANTS, async (mu) => {
   const p = plant(mu.edits);

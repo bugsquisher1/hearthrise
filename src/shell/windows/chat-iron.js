@@ -5,7 +5,8 @@
 //   The box      no frame: a shade under the words (Background Opacity), dragged by its tab row, resized by every edge and corner
 //                (../window-sizes.js edgeBox), made larger or smaller by one press
 //   Tabs         All, Global, Trade, Party, Clan, System, then a tab a private conversation. All reads every room at once, each line under its
-//                room's name; what is on All is read everywhere. The Combat log is a tab only once the feed's Combat lines ask for it
+//                room's name; what is on All is read everywhere, but a private
+//                line that waited since before the sign-in: its tab keeps the mark until it is opened. The Combat log is a tab only once the feed's Combat lines ask for it
 //   The field    speaks to the room its button names. A tab that takes messages sets it; the button walks the rooms; the button is there
 //                because All is no room
 //
@@ -155,8 +156,16 @@ export function patchIronChat(body, ctx, social, st) {
     prop(set.querySelector('input'), 'value', String(alpha));
     attr(set.querySelector('.hk-times'), 'aria-checked', String(times));
   }
-  /* on All the private lines are on screen too, so they are read */
-  if (st.tab === ALL_TAB) for (const c of social.whispers.conversations()) if (c.unread) social.whispers.view(c.tab, true);
+  /* on All a private line said now is on screen too, so it is read; one that waited since before the sign-in stands days up the log, and keeps its mark until its tab is opened */
+  if (st.tab === ALL_TAB) for (const c of social.whispers.conversations()) if (c.unread && !c.waited) social.whispers.read(c.tab);
+  if (st.shown !== st.tab) { st.shown = st.tab; tabInView(body.querySelector('.hc-tabs')); }
+}
+
+/* Many private conversations: the tabs keep three rows and scroll, and the one read now is in view. */
+function tabInView(tabs) {
+  const on = tabs.querySelector('[aria-selected="true"]'), box = tabs.getBoundingClientRect(), r = on ? on.getBoundingClientRect() : box;
+  if (r.bottom > box.bottom + 1) tabs.scrollTop += r.bottom - box.bottom;
+  else if (r.top < box.top) tabs.scrollTop -= box.top - r.top;
 }
 
 /* Chat Settings opens to the box's right, or to its left where the World ends, and any press outside it shuts it. */

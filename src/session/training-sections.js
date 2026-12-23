@@ -49,7 +49,8 @@ export const PLACES = Object.freeze(['yard', 'house']);
 
 function quoteOf(q) {
   if (!isObj(q) || !word(q.skill) || nat(q.fee_h) === null) return null;
-  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next) });
+  /* reserve: the Gold Reserve a start now would keep with none named (1790-training-gold-reserve.sql), null from an older server */
+  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next), reserve: nat(q.reserve) });
 }
 
 /** What ends a session by the player's own word: { hours, level, reserve }, each a whole number over 0 or null. */
@@ -61,7 +62,12 @@ function stopOf(s) {
 function runOf(r) {
   if (!isObj(r) || !word(r.skill) || at(r.since) === null) return null;
   return Object.freeze({ skill: r.skill, where: PLACES.includes(r.where) ? r.where : 'yard', since: at(r.since), feeH: nat(r.fee_h) ?? 0, paid: nat(r.paid) ?? 0,
-    boosted: r.boosted === true, boostMs: nat(r.boost_ms) ?? 0, stop: stopOf(r.stop) });
+    boosted: r.boosted === true, boostMs: nat(r.boost_ms) ?? 0, stop: stopOf(r.stop), reserve: isObj(r.stop) ? nat(r.stop.reserve) : null });
+}
+
+/* The account's OTHER open yard sessions (1790): how many, and their fees an hour now. One purse pays them all. */
+function othersOf(o) {
+  return isObj(o) && nat(o.n) !== null && nat(o.fee_h) !== null ? Object.freeze({ n: o.n, feeH: o.fee_h }) : null;
 }
 
 function rateOf(r) {
@@ -127,6 +133,7 @@ export function trainingOf(cs) {
     limits: s.limits === true,
     quotes: Object.freeze(quotes),
     run: runOf(s.run),
+    others: othersOf(s.others),
     lastStop: lastStopOf(s.last_stop),
     dummy: dummyOf(s.dummy),
     rate: rateOf(s.rate),
@@ -196,11 +203,21 @@ export function runLeftOf(tr, { xp, purse, paidHours = null }, serverNowMs) {
   if (stop.level && rated) most = Math.min(most, Math.max(0, Math.ceil((skillXpForLevel(run.skill, stop.level) - xp) * HOUR / q.xpH)));
   const other = most < Infinity ? { ms: most, gold: false } : null;
   if (run.where !== 'yard' || !rated || !Number.isSafeInteger(purse)) return other;
+  /* the session's Gold Reserve (1709/1790): the hours stop where the next fee would cut into it; the account's other heroes in training spend the same purse */
+  purse = purseShare(Math.max(0, purse - (stop.reserve || 0)), q.feeH, tr.others);
   const far = Math.min(top, most < Infinity ? FAR_HOURS : YARD_LOOK_HOURS), paid = Math.min(top, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
   const rest = Math.max(0, paid * HOUR - gone);
-  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse - (stop.reserve || 0), far - paid);
+  const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse, far - paid);
   const ms = rest + more * HOUR;
   return paid + more < far && ms < most ? { ms, gold: !stop.reserve } : other;
+}
+
+/** The part of `purse` one hero's fee `feeH` spends while the account's other yard sessions (`others`, 1790) spend the rest at their own
+    fees: purse x fee / (fee + their fees). Display only (the hours a window says), never under 0. Pure. */
+export function purseShare(purse, feeH, others) {
+  if (!Number.isSafeInteger(purse) || purse <= 0) return 0;
+  const them = others && others.feeH > 0 ? others.feeH : 0;
+  return them && feeH > 0 ? Math.floor(purse * feeH / (feeH + them)) : purse;
 }
 
 /** How long the run has gone (ms) at `serverNowMs`; display only, never under 0. */

@@ -121,7 +121,7 @@
 //         XP per hour only when the server sent it (premium), its row named for the party and solo bonus it leaves out,
 //         in the analyzer's own words
 //   HS-30 A TRAINING SESSION'S HUNT BAR says what is happening (lane/a-training-display): "Training Melee at the Training Yard",
-//         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
+//         the time left (the server's start plus its longest run), the hour's fee and Stop Training; the hero's tab says the same
 //   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since or Hunting now, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
@@ -1237,8 +1237,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
         if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^0?1:(39:\d\d|40:00) left$/.test(r.clock) || r.fee !== '170 gp/h'
-          || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
+          || r.leave !== 'Stop Training' || r.tab !== 'Training Melee at the Training Yard') {
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop Training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee Level 20/.test(r.train) || !/Melee XP\/h 30,000/.test(r.train) || !/Fee 170 gp\/h/.test(r.train)
           || !/Total Paid 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {
@@ -2270,9 +2270,9 @@ const MUTANTS = [
   ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
-    ['  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
+    ['  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
   /* the fast-forward playtest 2026-12-06 (HS-18): 400 Cooked Shark no slot named read "Food ×400" */
-  ['the hub counts food no bar slot names (HS-18)', 'src/shell/widgets/vitals-hub.js', '  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);', '  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), null);'],
+  ['the hub counts food no bar slot names (HS-18)', 'src/shell/widgets/vitals-hub.js', '  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(spendable(cs, carriedNow(cs), set), null);'],
   ['the analyzer ignores the premium gate', 'src/shell/widgets/analyzer.js', 'const premium = isPremium(ctx.character);', 'const premium = true;'],
   ['a null per_hour shows dashes, not "Per hour after 10 min."', 'src/shell/widgets/analyzer.js', "prop(sec.querySelector('.ha-later'), 'hidden', v.rated);", "prop(sec.querySelector('.ha-later'), 'hidden', true);"],
   ['Configure action never warns a heal slot', 'src/shell/windows/configure-action.js', "healWarning(d, set, blow, vitalsOf(cs).hpMax)", "''"],

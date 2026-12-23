@@ -41,7 +41,7 @@ import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { roleName } from '../role-name.js';
 import { moreHtml } from '../more.js';
-import { groundLines } from '../live-events-view.js';
+import { groundLines, findsOn } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
@@ -171,15 +171,15 @@ export function patchGo(det, ctx, v) {
 
 /* THE PRESSES AT A SUPPLY LINE'S END. A food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves
    it to this bag. An own food or drink the bag carries that no slot names (`bar`): Put on the bar, ahead of the store's slot (fast-forward round 3,
-   pass G: 400 Cooked Shark packed, 820 store food bought). */
+   pass G: 400 Cooked Shark packed, 820 store food bought). A bar of another weapon type (`moves`, hunt-go.js barLine): Add Abilities, the same act with no item. */
 export function patchDo(slot, ctx, l, pending, barWords) {
   const onBar = barWords || t('prep.put_on_bar');
-  const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);
+  const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar || l.moves ? [{ item: l.bar || '', act: 'before-bar' }] : []);
   rows(slot, does, {
     key: (x) => x.act + ':' + x.item,
     build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="' + x.act + '" data-item="' + esc(x.item) + '"></button>'),
     patch: (b, x) => {
-      text(b, x.act === 'before-bar' ? onBar : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
+      text(b, x.act === 'before-bar' ? (x.item ? onBar : t('prep.add_abilities')) : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
       if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
       attr(b, 'data-slot', l.slot === undefined ? null : String(l.slot));   // another own hero's line acts for that hero (heroOf)
       prop(b, 'disabled', pending);
@@ -270,7 +270,7 @@ export function patchGround(det, ctx, r, o) {
   wantArt(ctx.doc, residents.map((m) => m.id), repaint);
   const size = Math.max(1, Number(o.size) || 1);
   /* where this hero hunts it: the depth it opens at and its company, so every chance is its own (ground-fight.js; audit 2026-12-22 item 6) */
-  const at = { step: depthAt(ctx.character, r.hunt), size };
+  const at = { step: depthAt(ctx.character, r.hunt), size, findMult: findsOn(ctx.character)[r.hunt] };
   const rares = raresOf(r.hunt, o.equipment || null, at), carriers = new Set(rares.map((x) => x.carrier.id));
   const lineup = det.querySelector('.hw-hd-lineup');
   rows(lineup, residents, {

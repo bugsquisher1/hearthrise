@@ -149,7 +149,7 @@
 :root[data-ui="iron"] .rr dd { margin: 0 0 0 auto; font-weight: 700; text-align: right; }
 
 /* ── where the party goes from here (../shell/windows/report-next.js): the next ground drawn, in the parchment's place ── */
-:root[data-ui="iron"] .rn-next { position: relative; height: calc(74 * var(--m-ap)); margin: calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); overflow: hidden; background: var(--k-void); outline: var(--m-ap) solid var(--k-bronze-dd); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 calc(var(--m-ap) + 2px) var(--k-void); }
+:root[data-ui="iron"] .rn-next { position: relative; height: calc(74 * var(--m-tp)); margin: calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); overflow: hidden; background: var(--k-void); outline: var(--m-ap) solid var(--k-bronze-dd); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 calc(var(--m-ap) + 2px) var(--k-void); }
 :root[data-ui="iron"] .rr canvas.rn-view { position: absolute; right: 0; top: calc(2 * var(--m-ap)); width: calc(162 * var(--m-ap)); height: calc(70 * var(--m-ap)); }
 :root[data-ui="iron"] .rn-next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--k-void) 0 50%, color-mix(in srgb, var(--k-void) 60%, transparent) 56%, transparent 66%); }
 :root[data-ui="iron"] .rn-words { position: absolute; z-index: 1; left: calc(8 * var(--m-ap)); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: calc(172 * var(--m-ap)); }
@@ -297,7 +297,7 @@
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > .hh-tool { flex-shrink: 0; }
 /* the main press wears the ember line, as the approved report draws Break Seal, Continue Hunting and Recruit Heroes (hunting review H17) */
-:root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off) { border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off) { border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); border-image-slice: 4 4 5 fill; border-image-width: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off):hover { filter: brightness(1.18); }
 :root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off):active { filter: brightness(.86); }
 :root[data-ui="iron"] .rp-purse { display: flex; flex-wrap: wrap; gap: 2px calc(7 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }

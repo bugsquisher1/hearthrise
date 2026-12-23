@@ -110,6 +110,7 @@ export const BENCH_TEXT = Object.freeze({
   owned_n: 'Owned {n}',
   missing_n: 'Missing {n}',
   taken: 'Consumed',
+  tool_safe: 'No wear until hero Level {level}',
   tool_lasts: 'Lasts another {time}',
   tool_wears: 'Wears out during this job',
   preset_short: 'Only enough ingredients for {n} {item}.',
@@ -134,7 +135,7 @@ export const BENCH_TEXT = Object.freeze({
   gathering: 'Gathering',
   tool_only: 'Tool Required',
   in_house: 'House',
-  /* TRAIN AFTER THIS JOB (1654-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
+  /* TRAIN AFTER THIS JOB (1687-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
      its skill under the order, the tip, and the running job's Then row */
   after_job: 'Then',
   train_after: 'Train After This Job',

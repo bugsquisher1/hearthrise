@@ -9,7 +9,7 @@ export const HUNTING = {
   effect: 'Efeito',
   setup: 'Montagem {n}',
   save: 'Salvar',
-  empty_slot: 'Espaço Vazio',
+  empty_slot: 'Esvaziar Espaço',
   hunt_again_off: '{why}',
   kills: { one: '{kills} abate', other: '{kills} abates' },
   value: 'Valor',

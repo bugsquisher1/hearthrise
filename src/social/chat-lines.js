@@ -3,7 +3,7 @@
 //
 // The server's row shape (hr_chat_row / hr_whisper_row; the Realtime INSERT
 // payload carries the same keys) becomes one display line:
-//   { id, channel, at (ms), time 'HH:MM', fromId, name, level, role, slot, parts, toId, toName }
+//   { id, channel, at (ms), time 'HH:MM' (a private line of an earlier day: 'Dec 20 17:31'), fromId, name, level, role, slot, parts, toId, toName }
 // `role` is ALWAYS roleForWeapon(from_weapon, from_role) (src/data/hunt-roles.js):
 // the server sends the weapon and the pick, never a role of its own choosing.
 // `parts` is the body split into text and item links: an `[[item:<id>]]` marker
@@ -29,9 +29,9 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
-import { say } from '../data/lang.js';
+import { say, whenLocale } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
-import { timeLeft } from '../render/format.js';
+import { inLang, timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -52,6 +52,14 @@ export function clockOf(ms, tz) {
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return '--:--';
   return tz === 'utc' ? pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) : pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+/* A private line is read for 30 days (1797-private-messages-kept.sql), so one of an earlier day says which. */
+const DAY = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric' }));
+const DAY_UTC = inLang(() => new Intl.DateTimeFormat(whenLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+function whenOf(ms, tz) {
+  const day = (tz === 'utc' ? DAY_UTC : DAY)(), on = day.format(ms);
+  return on === day.format(Date.now()) ? clockOf(ms, tz) : on + ' ' + clockOf(ms, tz);
 }
 
 /* A dropped piece's link part, or its words where this build's catalogue does not know it (a newer server than this client). */
@@ -201,7 +209,7 @@ export function lineOf(row, o = {}) {
     id: row.id,
     channel: whisper ? null : row.channel,
     at,
-    time: clockOf(at, o.tz),
+    time: whisper ? whenOf(at, o.tz) : clockOf(at, o.tz),
     fromId,
     name,
     /* the title the hero wore when it spoke: a catalogue's words (hr_title_of), stamped by the server */

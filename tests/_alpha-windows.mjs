@@ -79,6 +79,7 @@ function scripted() {
   s.next = (slot) => {
     const e = withServerLevel(clone(s.env));
     if (s.names && s.names[slot]) e.name = s.names[slot];
+    if (s.each) s.each(e, slot);   // `o.each`: (envelope, slot), a case whose heroes differ in more than their name
     return Object.assign(e, { version: ++s.version, client_state: clone(s.residue), now: e.now === said ? new Date(Date.parse(said) + Date.now() - born).toISOString() : e.now });
   };
   return s;
@@ -231,6 +232,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     const s = scripted();
     if (o.shippedFonts) s.shippedFonts = true;
     if (o.names) s.names = o.names;
+    if (o.each) s.each = o.each;
     if (o.mutateEnv) o.mutateEnv(s.env);
     if (o.answer) s.answer = Object.assign({}, s.answer, o.answer);   // ready before the page asks: the HUD asks some of them as it stands up
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }

@@ -109,6 +109,9 @@ export function partyMembershipOf(cs) {
     leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,
     /* who this party has asked and not heard from (names, oldest first); null when the server did not say */
     invited: Array.isArray(p.invited) ? p.invited.slice(0, 8).filter((n) => typeof n === 'string' && n.trim()).map(name) : null,
+    /* ...the same ones by id: `can`, whether this account may take the invitation back (1706-party-invite-cancel.sql); none from an older server */
+    asked: Array.isArray(p.invites) ? p.invites.slice(0, 8).filter((i) => isObj(i) && UUID.test(String(i.id)) && typeof i.name === 'string' && i.name.trim())
+      .map((i) => ({ id: i.id, name: name(i.name), can: i.can === true })) : [],
     anyHunting: seats.some((s) => s.hunting),
     /* a seat the server holds away: the display reads the party again until it comes back or its keep runs out (town-poll.js settleAwaySeat) */
     anyAway: seats.some((s) => s.away),

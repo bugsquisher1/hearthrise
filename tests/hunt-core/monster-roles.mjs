@@ -29,6 +29,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, loadCore, plant, makeReport, member, groundRow, gridOf, world, hero, mon, instOf, subStep, T0 } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const load = async (root) => {
@@ -367,6 +368,7 @@ for (const [cn, fn] of Object.entries(CASES)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of MUTANTS) {
   const p = plant(mu.edits);
   try {

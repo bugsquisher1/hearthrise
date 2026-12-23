@@ -97,6 +97,8 @@ export const CONTROLS = Object.freeze({
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
   'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
+  // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
+  'cfa-ab': 'row', 'cfa-row': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card

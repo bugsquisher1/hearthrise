@@ -39,7 +39,7 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
   const huntUp = (id) => {
     if (!opts.inHunt || !opts.inHunt()) return false;
     const h = huntOf(opts.character);
-    /* ?ui=iron: one of a party trains by itself (1654-job-then-train.sql): the others stand in the top row, with no fight for the panel to follow */
+    /* ?ui=iron: one of a party trains by itself (1687-job-then-train.sql): the others stand in the top row, with no fight for the panel to follow */
     if (id === 'party' && h && !h.ended && trainingOf(h.huntId) && uiIron(host.document) && !heroIsAlone(opts.character, opts.account)) return false;
     if (!h || !h.ended) return true;
     /* ...and none while that summary is open: the bar would hold only a Summary press for the window already on

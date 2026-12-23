@@ -51,9 +51,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    unlock Level (a club: Power Strike before Turning Cut, locked until Melee 5).
    OWN WEAPON FIRST (lane/talents-anywhere-path, 2026-12-21 owner report): 1492-talents-own-road-first-catalogue, a weapon's own countries'
    roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it).
-   NO BORROWED MOVES (owner 2026-12-23): 1687-talents-no-borrowing-catalogue, the 28 nodes that lent another weapon's move are gone and no
-   suggested step moves. 1688-talents-no-borrowing.sql then hands back the points of any build that held one. */
-export const OUT_NAME = '1687-talents-no-borrowing-catalogue.generated.sql';
+   NO BORROWED MOVES (owner 2026-12-23): 1701-talents-no-borrowing-catalogue, the 28 nodes that lent another weapon's move are gone and no
+   suggested step moves. 1702-talents-no-borrowing.sql then hands back the points of any build that held one. */
+export const OUT_NAME = '1701-talents-no-borrowing-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 

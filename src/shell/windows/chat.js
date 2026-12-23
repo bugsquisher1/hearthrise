@@ -206,10 +206,10 @@ function patchTalk(body, ctx, social, st, iron) {
   if (iron) iron.turnClean(body, ctx, st);
   const list = logOf(body, tab);
   cls(list, 'is-on', true);
-  const atBottom = isPinned(list);
-  const before = list.childElementCount, now = serverNowOf(ctx.character);
+  const atBottom = isPinned(list), hold = atBottom ? null : heldPlace(list), newest = list.lastElementChild, now = serverNowOf(ctx.character);
   rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab, st.clean) : lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });
-  const added = list.childElementCount > before;
+  const added = list.lastElementChild !== newest;   // a page of older lines above is no news
+  if (hold) hold();
   const pill = body.querySelector('.hc-pill');
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }
   else if (added) prop(pill, 'hidden', false);
@@ -218,6 +218,22 @@ function patchTalk(body, ctx, social, st, iron) {
   cls(none, 'is-on', !lines.length);
   social.chat.view(whisper ? null : tab, true);
   social.whispers.view(whisper ? tab : null, true);
+  if (whisper) olderAtTop(list, () => social.whispers.older(tab));
+}
+
+/* The line at the top of a log the player scrolled up stays where it is when older ones come in above it. */
+function heldPlace(list) {
+  const el = Array.from(list.children).find((x) => x.offsetTop + x.offsetHeight > list.scrollTop + list.offsetTop);
+  const from = el ? el.offsetTop - list.scrollTop : 0;
+  return () => { if (el && el.isConnected) list.scrollTop = el.offsetTop - from; };
+}
+
+/* A private conversation's older lines come as its log reaches the top (whispers.js `older`: one page at a time), or at once where the log has no scroll. */
+const TOPS = new WeakMap();
+function olderAtTop(list, older) {
+  if (!TOPS.has(list)) list.addEventListener('scroll', () => { if (list.scrollTop < 40) TOPS.get(list)(); }, { passive: true });
+  TOPS.set(list, older);
+  if (list.clientHeight && list.scrollHeight <= list.clientHeight) older();
 }
 
 function patchInput(body, ctx, social, st) {

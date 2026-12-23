@@ -191,6 +191,9 @@ export const IRONHUD_TEXT = Object.freeze({
   dealt_type: 'Damage Dealt by Type',
   remove_tip: 'Remove {name} from the party',
   gold_reserve: 'Gold Reserve',
+  /* the bar's rail of combat settings, and its last press */
+  combat_settings: 'Combat Settings',
+  combat_more: 'Advanced Combat Settings',
   /* a Slayer title the Bestiary holds for this hero: the count on the Book's icon, and the alert's button */
   titles_waiting: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },
   open_bestiary: 'Open Bestiary',

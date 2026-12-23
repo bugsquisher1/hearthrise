@@ -178,10 +178,13 @@ export function check(o) {
   if (sale([tank, bram]) !== HOOD) out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want the old hood alone');
   /* ...and a piece one of his other loadouts wears stays (played 2026-12-23: the sale took Loadout 3's Bronze Helm and Equip Loadout refused the set); the
      loadout in use is what he wears, so a second copy of a worn piece still goes */
-  const kits = (inUse) => ({ ...tank, read: (k) => (k === 'hunt_settings' ? { preset: inUse, slots: [] } : k === 'hunt_presets' ? [{ preset: 0, name: 'Loadout 1', gear: { weapon: 'iron_sword', helmet: 'iron_helm' } }, { preset: 1, name: 'Loadout 2', gear: { weapon: 'iron_sword', helmet: 'bronze_helm' } }] : tank.read(k)) });
-  const kept = (inUse) => { const h = kits(inUse); return o.spare(h, bag7, { locked: new Set(), loot: {} }, shop7, [h]).lines.map((l) => l.item).join(); };
+  const kits = (inUse, fights) => ({ ...tank, read: (k) => (k === 'hunt_settings' ? { preset: inUse, slots: [], discipline: fights } : k === 'hunt_presets'
+    ? [['iron_helm', 0], ['bronze_helm', 1]].map(([helmet, n]) => ({ preset: n, name: 'Loadout ' + (n + 1), gear: { weapon: 'iron_sword', helmet }, discipline: 'shield', wearing: n === inUse })) : tank.read(k)) });
+  const kept = (inUse, fights = 'shield') => { const h = kits(inUse, fights); return o.spare(h, bag7, { locked: new Set(), loot: {} }, shop7, [h]).lines.map((l) => l.item).join(); };
   if (kept(0) !== HOOD) out.push('GC-7 with a second loadout that wears the Bronze Helm Hollis sells ' + kept(0) + ', want the old hood alone');
   if (kept(1) !== HOOD + ',bronze_helm') out.push('GC-7 the loadout in use keeps a piece he took off: sells ' + kept(1));
+  /* ...while he wears its weapon type: with a staff on, his sword's loadout still waits for its helm (1794-setup-keeps-gear.sql) */
+  if (kept(1, 'restoration') !== HOOD) out.push('GC-7 with a staff on, the loadout in use loses its helm: sells ' + kept(1, 'restoration'));
   /* GC-6 A MATE'S USE SAYS WHO HOLDS IT (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done, since Equip upgrades puts on
      only what a hero's own bag holds): Hollis's find a bare-headed Bram would wear reads as held by Hollis; Hollis's own use reads as before */
   const held = o.top([tank, bram], [['bronze_helm', 1]]).map((x) => x.use);

@@ -58,6 +58,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href + V);
@@ -77,12 +78,14 @@ const TOTAL_RISE_MAX = 0.25;    // Tyler 2026-10-23: total value up to +25% over
    elite's purse, so the Glade's value per hero-hour in the ladder kit read 6364, +26% on the old pin. RE-PINNED 2026-11-13 (lane/d-no-profit-molds; was 6364):
    the bear's hand-kept purse [13, 40] went back to the formula's [11, 32] when the +10% floor it served was retired (NO PROFIT MOLDS, Tyler 2026-11-13),
    so the same rule measures 6214 (-2%). The cause is that one row; the rest of the Glade is unchanged. */
-const TOTAL_TODAY = Object.freeze({ mill_cellar: 1869, millrace_sewer: 3822, meadowbrook_thicket: 2285, coppercap_warrens: 7424, mosslight_glade: 6214,
+const TOTAL_TODAY = Object.freeze({ mill_cellar: 1869, millrace_sewer: 3822, meadowbrook_thicket: 2707, coppercap_warrens: 7424, mosslight_glade: 6214,
   /* a NEW ground has no pre-conversion value: its pin is its neighbours' by floor, the Thicket (L5) to the Glade (L16)
      interpolated at Wickstead's L8 (lane b-greenhaven-6, designer 2026-10-28): 2285 + (3834 - 2285) x 3/11.
      RE-PINNED 2026-12-12 (was 2707): Wickstead's floor moved to Level 10 (the level curve's L8 -> 9 step, C6), so the same rule reads at L10:
-     2285 + (3834 - 2285) x 5/11 = 2989. Its formula rows re-written for a Level 10 floor pay 3565 g a hero-hour, +19% on it */
-  wickstead: 2989 });
+     2285 + (3834 - 2285) x 5/11 = 2989. Its formula rows re-written for a Level 10 floor pay 3565 g a hero-hour, +19% on it.
+     RE-PINNED 2026-12-22 (the early Levels: the Thicket's floor 5 -> 8, Wickstead's 10 -> 12), the same line read at each new floor: the Thicket
+     2285 + 1549 x 3/11 = 2707 (it pays 3074, +14%), Wickstead 2285 + 1549 x 7/11 = 3271 */
+  wickstead: 3271 });
 const BUILD_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
 const SLOT_WORD = Object.freeze({ helmet: 'helmet', body: 'body', pants: 'legs', boots: 'boots' });
@@ -979,6 +982,7 @@ bigPull(M, P, M.MONSTERS, R, true);
 casterFloor(M, P, R, true);
 warrensFloor(M, P, R, true);
 rangerFloor(M, P, R, true);
+casesDone(R);
 /* --no-mutate: the rules alone, a few minutes (the whole sweep is hours on a loaded PC; GitHub runs it) */
 if (process.argv.includes('--no-mutate')) { R.finish(); process.exit(R.fails.length ? 1 : 0); }
 

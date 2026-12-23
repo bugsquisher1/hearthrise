@@ -50,7 +50,7 @@ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPr
 import { renderNeeds, patchNeeds } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
+import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
@@ -150,7 +150,7 @@ export function awayBlockOf(cs, a) {
     /* a seat's next hunt is its party's to start (the server refuses its restart always): the Hunt summary, whose Hunt again is the party's */
     if (restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
     else if (ground) { go = 'ground'; label = t('summary.go_ground', { ground: ground.name }); }
-    else { go = 'summary'; label = t('away.card_summary'); }
+    else { go = 'summary'; label = reportWord(); }
     /* gold stopped it and is still short: the loot first, Hunt again would stop at once */
     if (go === 'again' && shortOfGold(a, cs)) { go = 'bag'; label = t('away.go_sell'); }
     /* STAMINA SHORT (audit 2026-11-19 L4, the day-2 return: 1 h 9 min of 12 h and one press, Hunt again on the same ground): the loops this
@@ -221,7 +221,7 @@ export function renderAway() {
     + '<p class="haway-party haway-talent" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-talents">' + t('away.card_talent_open') + '</button></p>'
     + '<p class="haway-party haway-built" hidden></p>'
     + '<ol class="haway-heroes"></ol></details>'
-    + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + t('away.card_summary') + '</button>'
+    + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + reportWord() + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-ok">' + t('away.card_ok') + '</button></div></div>';
 }
 
@@ -289,11 +289,12 @@ renderAway.patch = function patchAway(body, ctx) {
   const res = resultsOf(list), totalEl = root.querySelector('.haway-total');
   text(totalEl, res.total && res.total.gold !== null ? t('away.total_gold', { gold: goldWords(res.total.gold) }) : '');
   prop(totalEl, 'hidden', !totalEl.textContent);
-  /* a Trait piece the absence found leads it, "Rare" in the Rare ink, its Traits and who found it (blind newcomer audit v0.3.10) */
+  /* a Trait piece the absence found leads it, its standing in that standing's ink, its Traits and who found it (blind newcomer audit v0.3.10) */
   /* ...else the find a hero of the account can use, or one that sells high, never a copy of what they wear (../loot-for.js lootFor) */
   const heroes = [ctx.character].concat(ctx.peers().filter((p) => p !== ctx.character)).filter(Boolean);
   const best = bestOf(list, (a) => blocks.get(a).pieces, (id) => lootFor(heroes, id)), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
   prop(find, 'hidden', !best);
+  for (const s of ['is-very_rare', 'is-signature']) cls(find, s, !!(best && best.piece) && standingClass(best.piece) === s);
   const icoKey = best ? (best.piece ? best.piece.id : best.id) : '';
   if (ico.getAttribute('data-ico') !== icoKey) { ico.setAttribute('data-ico', icoKey); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best.piece || best.id) : ''; }
   text(find.querySelector('.haway-find-rar'), best && best.piece ? standingWord(best.piece) : '');
@@ -356,9 +357,9 @@ renderAway.patch = function patchAway(body, ctx) {
       text(li.querySelector('.haway-place'), [b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : ''].filter(Boolean).join(' · '));
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
-        build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+        build: (p) => element(ctx.doc, '<li class="haway-best ' + standingClass(p) + '"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
         /* ...and what its Traits do (QA pass 18 P2-5: the effect stood only in the bag's tooltip) */
-        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · ')); },
+        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), ruleWords(p)); },
       });
       /* ...and a job's words are its row in the jobs table, never said again here */
       /* ...nor the yard's end, which the head says whole ("Training ended (no gold for the next hour)" read as a third answer) */

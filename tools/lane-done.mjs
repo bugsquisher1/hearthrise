@@ -81,7 +81,7 @@ const STEPS = [
   // o'clock the runner started (measured: two GitHub runs red inside
   // [00:00, 00:05) on commits whose 00:21Z sibling was green). It is the only
   // step here that replays the migration chain — one PGlite at a time, ~11 s per
-  // arm, fourteen arms (a probed sweep across the UTC boundary), so ~3 min — and
+  // arm, three arms by day (the ten between them run at night), so ~35 s — and
   // it lives in the per-lane runner because a §4 fixture that only applies for
   // 23h55m a day is written in a lane, not caught in CI.
   // Its CI home is its own utc-midnight-replay job, split out of db-replay 2026-09-19

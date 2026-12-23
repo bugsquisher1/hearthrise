@@ -335,7 +335,7 @@ const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows
 /* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
    rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
 const SMALL_CHANGE = 20;
-const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
+export const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):

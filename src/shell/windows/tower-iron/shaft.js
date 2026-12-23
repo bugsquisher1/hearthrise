@@ -39,7 +39,7 @@ export function drawKeepers(doc, root) {
   }
 }
 
-/** The CSS px floor `f` stands at, and the whole shaft's height. Pure. */
+/** The px of the drawing floor `f` stands at, and the whole shaft's height. Pure. */
 export function placesOf(m) {
   const a = m.down ? A[m.art] : A.tower, y = (f) => (m.down ? a.top + f * A.PPF : a.top + (m.n - f) * A.PPF) * S;
   return { y, h: (a.h + Math.max(0, m.n - a.n) * A.PPF) * S };
@@ -58,6 +58,9 @@ function slabs(m) {
   if (m.down) out.push([(at + more) * S, (a.h - at) * S, at]); else out.push([0, a.top * S, 0]);
   return out;
 }
+
+/* the drawing is zoomed as a whole (iron-tower.css --art-z); its box scrolls and measures in CSS px */
+const zoomOf = (box) => Number(box.ownerDocument.defaultView.getComputedStyle(box.firstChild).zoom) || 1;
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16) || 0);
 /* the canvas's colors, each a token of the new interface */
@@ -92,10 +95,10 @@ function paintDark(doc, c, m) {
 
 /* What moves: the lit notches' flicker, sparks up the chimney, drips and ripples or dust down a wing. Only the part in view. */
 function paintLive(run, box, now) {
-  const { m, live, ink } = run, h = Math.ceil(box.clientHeight / S), g = live.getContext('2d');
+  const { m, live, ink } = run, k = S * zoomOf(box), h = Math.ceil(box.clientHeight / k), g = live.getContext('2d');
   if (!g || !h) return;
   if (live.width !== A.W || live.height !== h) { live.width = A.W; live.height = h; live.style.height = h * S + 'px'; live.style.marginBottom = -h * S + 'px'; }
-  const { y, h: full } = placesOf(m), L = Math.ceil(full / S), s0 = Math.round(box.scrollTop / S), wet = m.art === 'flooded';
+  const { y, h: full } = placesOf(m), L = Math.ceil(full / S), s0 = Math.round(box.scrollTop / k), wet = m.art === 'flooded';
   g.clearRect(0, 0, A.W, h);
   const dot = (X, Y, w, t) => { const at = Math.round(Y) - s0; if (at > -4 && at < h) g.fillRect(Math.round(X), at, w, t); };
   g.fillStyle = ink[wet ? 'wet-hi' : 'lit-hi'];
@@ -191,6 +194,6 @@ export function patchShaft(doc, box, m) {
 export function showFloor(box, f, share, smooth) {
   const run = RUNS.get(box);
   if (!run || !box.clientHeight) return false;
-  box.scrollTo({ top: Math.max(0, placesOf(run.m).y(f) - box.clientHeight * share), behavior: smooth && !run.still ? 'smooth' : 'auto' });
+  box.scrollTo({ top: Math.max(0, placesOf(run.m).y(f) * zoomOf(box) - box.clientHeight * share), behavior: smooth && !run.still ? 'smooth' : 'auto' });
   return true;
 }

@@ -5,7 +5,7 @@
 // 2026-10-16). Half of a food or drink lands at once and half over six
 // seconds (Tyler 2026-10-16; week plan item 7). Food and drink share ONE
 // lane (Combat Design Bible §9.1). The hero's own stack goes first and costs
-// nothing; then the store's row for the hunt's tier, at store price; the hunt
+// nothing; then the store's row, at store price; the hunt
 // never stops for lack of stock (gold_out still ends it).
 //
 // THE ROWS ARE DERIVED, never retyped. An own FOOD is every heal line the bag
@@ -47,15 +47,23 @@ export const CONSUMABLE_KINDS = Object.freeze({
   drink: Object.freeze({ stat: 'mana', supply: 'mana' }),
 });
 
-const row = (id, kind, amount, source, price) => Object.freeze({ id, kind, amount, source, price });
+const row = (id, kind, amount, source, price, twin = null) => Object.freeze({ id, kind, amount, source, price, twin });
 
-/** id → { id, kind: 'food'|'drink', amount, source: 'own'|'store', price }. Null prototype. */
+/** id → { id, kind: 'food'|'drink', amount, source: 'own'|'store', price, twin }. Null prototype. `twin` is a STORE row's crafted version
+    (Turnip Juice for Thin Turnip Juice), which its slot spends first (action-rules.js resolveLine); null on an own row. */
 export const CONSUMABLES = Object.freeze([
   ...Object.values(SUPPLIES).filter((s) => s.kind === 'heal').map((s) => row(s.id, 'food', s.heals, 'own', 0)),
   ...Object.entries(DRINK_ITEMS).map(([id, d]) => row(id, 'drink', d.mana, 'own', 0)),
   ...BASIC_SUPPLIES.filter((b) => b.kind === 'heal' || b.kind === 'mana')
-    .map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price)),
+    .map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price, b.partner)),
 ].reduce((acc, r) => { acc[r.id] = r; return acc; }, Object.create(null)));
+
+/** The own stock a slot naming food or drink `id` spends: itself when it is crafted, a store row's crafted version (`twin`). OFF MEANS OFF: a
+    bar (`slots`, each { action, enabled }) with that version on a slot switched Off keeps it, and the store's slot only buys. */
+export function ownVersionOf(id, slots = null) {
+  const twin = Object.prototype.hasOwnProperty.call(CONSUMABLES, id) ? CONSUMABLES[id].twin : null;
+  return twin && !(slots && slots.some((s) => s && s.action && s.enabled === false && s.action.id === twin)) ? twin : id;
+}
 
 /** Every problem with the table, as strings. Empty = valid. */
 export function validate() {
@@ -72,6 +80,8 @@ export function validate() {
     if (!CONSUMABLE_KINDS[r.kind]) out.push(r.id + ': kind ' + r.kind + ' is neither food nor drink (no potions)');
     if (!Number.isInteger(r.amount) || r.amount <= 0) out.push(r.id + ': restores ' + r.amount + ', not a positive integer');
     if (r.source === 'store' ? !(Number.isInteger(r.price) && r.price > 0) : r.price !== 0) out.push(r.id + ': price ' + r.price + ' does not fit its source ' + r.source);
+    const t = CONSUMABLES[r.twin];
+    if (r.source === 'store' ? !(t && t.source === 'own' && t.kind === r.kind && t.amount > r.amount) : r.twin !== null) out.push(r.id + ': twin ' + r.twin + ' is not a stronger crafted ' + r.kind);
   }
   return out;
 }

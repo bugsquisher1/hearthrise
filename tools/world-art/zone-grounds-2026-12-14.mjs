@@ -2,10 +2,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|the_icehouse|ash_gardens|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|the_icehouse|ash_gardens|wyvern_roost|quickthorn_maze|greenfire_smelter]    write art/world/<set>/<ground>.{png,json}
 //
-// Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
-// pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
+// Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the Fell's
+// and the Saltings' own walks since 2026-12-23, the Ford's on the others until each has its own), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
 // src/world/core/ground-variety.js picks), every border between two materials redrawn from their own pixels (tools/world-art/seams.mjs),
 // so the pro tilesets' straight edges and their unchained base tiles never show. Every pixel is a kept tile's, on the palette.
 //
@@ -69,8 +69,15 @@
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
 //     '#' and '~'        R  the crag's cracked grey slabs (roost-grass2 lower, 033b6df1), a raised mass as the Fell's rock: what
 //                           Wickstead drew as thicket and brook is the crag and its ravine; the plank and ford rows are grass saddles
+//   QUICKTHORN MAZE (set maze, the meadow family: Havora's own path earth and grass, common/havora_grass_earth; 2026-12-23)
+//     '.'                E  the packed earth walks        ':'  G  the mown grass along every hedge
+//     '#'                H  the clipped hedges, a raised mass with dead-straight edges: the hedge prop's own pixels (quickthorn-maze-2026-12-23.mjs)
 //   Those two are `fresh`: no detail decal is drawn in their fills, so the detail slots (j >= VARIETY.micro) would all be the plain tile,
 //   30% of the walk (tests/ground-dressing.mjs DR-1); they draw two more shifted copies instead, and half the plain cells a third (reseam paints the plain fill beside every border too).
+//   THE GREENFIRE SMELTER (set smelter; every fill already drawn: the Tanyards', the Charwood's and the Fell's; 2026-12-23)
+//     '.'                M  the Tanyards' red-brown mud: earth the copper has stained        ':'  C  the Tanyards' cobbles, round the furnaces and over the runs
+//     '~'                L  hot slag: the Charwood's cracked ember ground, its cracks green (greenfire-smelter-2026-12-23.mjs)
+//     '#'                A  the Fell's rock burnt to clinker (the same tool), a raised mass as the Fell's: the slag heaps
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -92,6 +99,10 @@ import GALLOWS from '../../src/data/grounds/gallowgate/map.js';
 import CHARWOOD from '../../src/data/grounds/charwood/map.js';
 import ICEHOUSE from '../../src/data/grounds/the_icehouse/map.js';
 import ASHGARDENS from '../../src/data/grounds/ash_gardens/map.js';
+import MAZE from '../../src/data/grounds/quickthorn_maze/map.js';
+import SMELTER from '../../src/data/grounds/greenfire_smelter/map.js';
+import { hedgeFill, hedgeFace } from './quickthorn-maze-2026-12-23.mjs';
+import { slagFill, clinkerFill } from './greenfire-smelter-2026-12-23.mjs';
 import { nearest } from './lock.mjs';
 import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -100,6 +111,8 @@ const T = 32;
 const rd = (p) => decodePNG(readFileSync(join(ROOT, p)));
 const tile = (dir, terrain, root = G14) => rd(`${root}/${dir}/wang_${terrain}.png`);
 const G05 = 'art/world-src/gen-2026-12-05';
+/* one 32 px tile of a shipped sheet, `col` tiles across its first row */
+const cut = (p, col) => { const out = createImage(T, T); blit(out, rd(p), col * T, 0, T, T, 0, 0); return out; };
 
 /* The Fell's sawdust, dimmed on the palette: every colour of the rolled fill to an earth-ramp colour a step or two darker, so the
    yard still reads as pale cut wood against the black duff but no longer outshines the bodies on it. Palette to palette only. */
@@ -152,6 +165,9 @@ export function turnHue(img, deg) {
   return out;
 }
 export const MOSS_TURN = 18;
+
+/* a clipped hedge: a dead-straight raised edge, the hedge prop's own front for its face */
+const CLIPPED = Object.freeze({ style: 'rise', sweep: 1, warp: 1, face: 14, drop: 4, side: 2, faceTex: hedgeFace() });
 
 export const ZONE_GROUNDS = Object.freeze({
   hobbs_fell: Object.freeze({
@@ -271,12 +287,35 @@ export const ZONE_GROUNDS = Object.freeze({
     tilesets: ['7a9940ff-5a11-4fcb-9532-e6be417b936e', '09880361-b5a4-430c-81d6-1a1991f74c9d', 'abea304a-06b7-48e4-98de-0ef150a03f79'],
   }),
   wyvern_roost: Object.freeze({
-    set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,
-    legend: { '.': 'G', ':': 'G', '=': 'G', '#': 'R', '~': 'R' },
-    fills: () => ({ G: tile('d6-c/roost-grass2', 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184', G05), R: tile('d6-c/roost-grass2', '033b6df1-6b69-46fb-9a6f-450de0c1469a', G05) }),
-    mats: { G: { z: 0 }, R: { z: 1 } },
-    pairs: [{ a: 'G', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
-    tilesets: ['788f9e39-6b89-481e-9c54-985b0f837de0'],
+    set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128, extra: true,
+    /* the pass road is the Tanyards' earth, the burnt crag the Charwood's char: floors already owned (2026-12-23) */
+    legend: { '.': 'G', ':': 'E', ',': 'B', '#': 'R' },
+    fills: () => ({ G: tile('d6-c/roost-grass2', 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184', G05), R: tile('d6-c/roost-grass2', '033b6df1-6b69-46fb-9a6f-450de0c1469a', G05),
+      E: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`), B: rd(`${G14}/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127/wang_1111.png`) }),
+    mats: { E: { z: 0 }, B: { z: 1 }, G: { z: 1 }, R: { z: 2 } },
+    pairs: [{ a: 'E', b: 'G', style: 'ragged', sweep: 8, warp: 7 }, { a: 'E', b: 'B', style: 'ragged', sweep: 8, warp: 7 }, { a: 'B', b: 'G', style: 'ragged', sweep: 10, warp: 9, scale: 24, mid: 3 },
+      { a: 'G', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }, { a: 'E', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'B', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['788f9e39-6b89-481e-9c54-985b0f837de0', '7d0bb45c-751f-47de-992c-a04ea89e39cb', '69ad0e95-1948-4d44-892f-53ccb58f5127'],
+  }),
+  quickthorn_maze: Object.freeze({
+    set: 'maze', id: 'quickthorn_maze_ground', map: MAZE, seed: 18, extra: true,
+    legend: { '.': 'E', ':': 'G', '#': 'H' },
+    fills: () => ({ E: cut('art/world/common/havora_grass_earth.png', 15), G: cut('art/world/common/havora_grass_earth.png', 0), H: hedgeFill() }),
+    mats: { E: { z: 0 }, G: { z: 1 }, H: { z: 2 } },
+    pairs: [{ a: 'E', b: 'G', style: 'ragged', sweep: 2, warp: 2 }, { a: 'E', b: 'H', ...CLIPPED }, { a: 'G', b: 'H', ...CLIPPED }],
+    tilesets: ['c9c1dd5d-e97b-4b81-98d3-bf275c76abbb'],
+  }),
+  greenfire_smelter: Object.freeze({
+    set: 'smelter', id: 'greenfire_smelter_ground', map: SMELTER, seed: 36, extra: true,
+    legend: { '.': 'M', ':': 'C', '~': 'L', '#': 'A' },
+    fills: () => ({ M: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`), C: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_0000.png`),
+      L: slagFill(rd(`${G14}/charwood/tiles/8c4a7375-f427-45f9-88dc-6e2bef3b1cf0/wang_0000.png`)), A: clinkerFill(tile('fell-tiles/duff-rock2', '651a18d4-b529-45c5-94b0-60d08be1e1a7')) }),
+    mats: { L: { z: 0 }, M: { z: 1 }, C: { z: 1 }, A: { z: 2 } },
+    pairs: [{ a: 'L', b: 'M', style: 'bank', sweep: 7, warp: 6 }, { a: 'L', b: 'C', style: 'bank', sweep: 4, warp: 3 }, { a: 'L', b: 'A', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'M', b: 'C', style: 'ragged', sweep: 6, warp: 6 }, { a: 'M', b: 'A', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 11, drop: 5 },
+      { a: 'C', b: 'A', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 11, drop: 5 }],
+    tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '8c4a7375-f427-45f9-88dc-6e2bef3b1cf0', '9fc58670'],
   }),
 });
 

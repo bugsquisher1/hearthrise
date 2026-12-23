@@ -46,9 +46,8 @@ import { withGearStats } from './gear-profiles.js';
 import { STEP_MATERIALS, materialWord, stepOf, onTier } from './gear-tiers.js';
 import { SUPPLY_GATES } from './core-model.js';
 
-/* THE TRAIT CRAFT'S BASES OF A TIER WITH HOMES (lane/gear-phase-b; gear-tiers.js STEP_MATERIALS): the line its word comes from, its label and
-   book multiplier (the shipped rungs' vmul). No bench makes them since the cut (09-crafting.md 4.13): a piece with no real door is held for
-   Artificing's Trait craft only by its own ruled row (TRAIT_BASE_HOLDS below; catalogue-coherence UNREACHABLE_FATES traitBase). */
+/* THE CAPE AND JEWELRY OF A TIER WITH HOMES (lane/gear-phase-b; gear-tiers.js STEP_MATERIALS): the line its word comes from, its label and
+   book multiplier (the shipped rungs' vmul). They are found only as a Rare or a Very Rare (TRAIT_LADDER below). */
 const STEP_JEWELS = Object.freeze([
   Object.freeze({ key: 'ring', label: 'Ring', line: 'metal', slot: 'ring', type: 'jewelry', icon: '💍', vmul: 200 }),
   Object.freeze({ key: 'earrings', label: 'Earrings', line: 'metal', slot: 'earrings', type: 'jewelry', icon: '💎', vmul: 100 }),
@@ -184,8 +183,8 @@ export const SLOT_ITEMS = withGearStats({
   dawnforged_signet: { n: 'Dawnforged Signet', icon: '💍', v: priced(200, 7), type: 'jewelry', slot: 'ring', tier: 7, rarity: 'mythic',     reqSkill: 'level', reqLv: 84 },
 
   /* ══ EVERY TIER WITH HOMES (lane/gear-phase-b; src/data/gear-tiers.js STEP_MATERIALS): one ring, one pair of earrings, one necklace and one cloak
-     a step tier, worn from its Level, their stats the one formula's at the tier's item Level. Never dropped: they are the Trait craft's bases
-     (09-crafting.md 4.13), held sourceless until Artificing's Trait craft ships after v0.3.0. ══ */
+     a step tier, worn from its Level, their stats the one formula's at the tier's item Level. Never dropped plain: a Rare or a Very Rare
+     lands on one (TRAIT_LADDER below). ══ */
   ...Object.fromEntries(STEP_MATERIALS.flatMap((m) => STEP_JEWELS.map((j) => {
     const [wid, word] = materialWord(m, j.line);
     return [wid + '_' + j.key, { n: word + ' ' + j.label, icon: j.icon, v: Math.max(1, Math.round((j.vmul * m.value) / 5) * 5), type: j.type,
@@ -194,19 +193,45 @@ export const SLOT_ITEMS = withGearStats({
   }))),
 });
 
-/** EVERY STEP TIER'S RING, EARRINGS, NECKLACE AND CLOAK, by id: what Artificing's Trait craft could set a Trait on. Derived, so a new tier
-    joins it, and joining it is no source and no hold (the door catalogue-coherence opens for the hold's proof, C11). */
-export const STEP_TRAIT_PIECES = Object.freeze(STEP_MATERIALS.flatMap((m) => STEP_JEWELS.map((j) => materialWord(m, j.line)[0] + '_' + j.key)));
+/* one slot's rungs of the tiers with homes, lowest first */
+const stepRungs = (key) => STEP_MATERIALS.map((m) => materialWord(m, STEP_JEWELS.find((j) => j.key === key).line)[0] + '_' + key);
 
-/** THE HELD BASES: the sixteen pieces no bench makes and no ground drops, kept for the Trait craft after v0.3.0, each with the section of
-    09-crafting.md whose ruling names it held (the fate table's "Held as the Trait craft's bases" rows, ruled in 4.13). TYPED, never derived:
-    a new tier's ring or cloak is NOT held until the designer rules it, so it needs a real door. tests/gear-stats.mjs GSF-9 reads the ruling
-    in the named section; tests/catalogue-coherence.mjs C11 counts every row against its ceiling. */
+/** EVERY STEP TIER'S RING, EARRINGS, NECKLACE AND CLOAK, by id: derived, so a new tier joins it. */
+export const STEP_TRAIT_PIECES = Object.freeze(STEP_JEWELS.flatMap((j) => stepRungs(j.key)));
+
+/** CAPES AND JEWELRY DROP AS RARES AND VERY RARES, FROM MONSTERS (owner, 2026-12-23: "they drop from monsters like other blues"; it replaces
+    the November Trait craft, 09-crafting.md 4.13). { Trait slot: its plain rungs, lowest item Level first }: no monster drops a plain one, so
+    the ground cannot name the base the way its armor does. A Trait found in one of these slots lands on the best rung the ground's gear Level
+    reaches (traitRungOf; the rule a Signature's base in these slots already follows, tests/signature-drop.mjs SD-2),
+    so every one can be worn the day its ground opens to a hero (tests/drop-formula.mjs DF-7). There is no tier 4 cape and no tier 2 one
+    that is not a named piece; the rung under serves. Never a named piece: the Houndskin Cloak, Grayjaw's Ruff, the Barrow-King's Mantle. */
+export const TRAIT_LADDER = Object.freeze({
+  cape: Object.freeze(['warband_bulwark', 'shadowsilk_cape', ...stepRungs('cloak')]),
+  necklace: Object.freeze(['wolfbone_torc', 'spidersilk_choker', 'warlords_torc', ...stepRungs('necklace')]),
+  ring: Object.freeze(['banded_signet', 'seam_jasper_band', 'ruby_signet', ...stepRungs('ring')]),
+  earrings: Object.freeze(['fang_studs', 'spidereye_studs', 'wraithglass_drops', 'rubyfire_studs', ...stepRungs('earrings')]),
+});
+
+/** The rung of TRAIT_LADDER a Trait found in `slot` lands on at gear Level `gearLevel`: the highest item Level at or under it (`items`, the
+    ITEMS table, holds each rung's). Null for a slot whose plain pieces drop and under the first rung. */
+export function traitRungOf(slot, gearLevel, items) {
+  let best = null;
+  for (const id of Object.prototype.hasOwnProperty.call(TRAIT_LADDER, slot) ? TRAIT_LADDER[slot] : []) {
+    if (items[id].iL <= gearLevel && (best === null || items[id].iL > items[best].iL)) best = id;
+  }
+  return best;
+}
+
+/** THE HELD RUNGS: the twelve no ground lands a Trait on, open or staged (none of their tier is home to a Trait of their slot,
+    src/data/traits.js), each with the section of 09-crafting.md that keeps it. TYPED, never derived: a new tier's ring or cloak is NOT held
+    until the designer rules it, so it needs a real door. tests/gear-stats.mjs GSF-9 reads the ruling in the named section;
+    tests/catalogue-coherence.mjs C11 counts every row against its ceiling, and a row leaves the build its door opens. */
 export const TRAIT_BASE_HOLDS = Object.freeze({
-  ember_ring: '4.15', ember_earrings: '4.15', ember_necklace: '4.15', archmage_cloak: '4.15',
-  dawn_ring: '4.16', dawn_earrings: '4.16', dawn_necklace: '4.16', duskweave_cloak: '4.16',
-  cobalt_ring: '4.16', cobalt_earrings: '4.16', cobalt_necklace: '4.16', samite_cloak: '4.16',
-  wolfram_ring: '4.16', wolfram_earrings: '4.16', wolfram_necklace: '4.16', cerecloth_cloak: '4.16',
+  wraithglass_drops: '4.21', rubyfire_studs: '4.21',
+  ember_earrings: '4.21', ember_necklace: '4.21', archmage_cloak: '4.21',
+  dawn_ring: '4.21', dawn_necklace: '4.21', duskweave_cloak: '4.21',
+  cobalt_earrings: '4.21', cobalt_necklace: '4.21',
+  wolfram_ring: '4.21', cerecloth_cloak: '4.21',
 });
 
 export const SLOT_DESC = {

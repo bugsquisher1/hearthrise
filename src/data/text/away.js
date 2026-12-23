@@ -99,6 +99,8 @@ export const AWAY_TEXT = Object.freeze({
   got_level_lost: 'Dropped to Level {level}.',
   got_gold: 'Earned {gold}.',
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
+  /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
+  got_gold_yard: 'Training cost {fee}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
@@ -147,7 +149,7 @@ export const AWAY_TEXT = Object.freeze({
   card_ended_when: 'It ended {time} ago.',
   /* the stamina the hero has now ({time}), the server's: "now", since it sits beside an end that ran it out */
   card_stamina: 'Stamina now: {time}',
-  card_summary: 'Hunt Report',
+  card_summary: 'Hunt summary',
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */
@@ -173,6 +175,7 @@ export const AWAY_TEXT = Object.freeze({
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
   next_party: 'Set "When Stamina or Supplies Run Out" to "Continue Hunting" in the Party window.',
+  next_bag: 'Sell or deposit items to make room.',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',

@@ -99,7 +99,7 @@ export function keyFrame(img) {
 /** The lock, then a sidecar's `restyle` (restyle.mjs: whole-pixel repaints on the palette), then a body's `lift` (that many value
     steps up its ramps, lock.mjs liftBody) or a painted floor's `shade` (that many down, shadeGround): the readability steps a
     sidecar declares (ART_DIRECTION section 4), done here so the source stays the drawing. A body's `rim`
-    { steps, into? } then lifts only the ring just inside its outline (lock.mjs rimLight). */
+    { steps, into? } then lifts only the ring just inside its outline (lock.mjs rimLight), or shades it when steps is below zero. */
 export function lockOf(sc, img) {
   const locked = sc.restyle && !restyleProblems(sc.restyle).length ? restyle(lock(img, sc.material), sc.restyle) : lock(img, sc.material);
   const lit = sc.lift ? liftBody(locked, sc.lift) : sc.shade ? shadeGround(locked, sc.shade) : locked;
@@ -205,7 +205,7 @@ export function buildSet(root, set) {
     if (regrade) findings.push(regrade);
     /* a restyle the build cannot read is refused, never half-applied (restyle.mjs) */
     if (sc.restyle) for (const p of restyleProblems(sc.restyle)) findings.push({ rule: 'restyle', id: sc.id, detail: p });
-    if (sc.rim && (!Number.isInteger(sc.rim.steps) || sc.rim.steps < 1 || Object.entries(sc.rim.into || {}).some(([a, to]) => !RAMPS[a] || !RAMPS[[to].flat()[0]]))) findings.push({ rule: 'rim', id: sc.id, detail: 'rim is { steps: a whole number, into?: { ramp: ramp or [ramp, steps] } }' });
+    if (sc.rim && (!Number.isInteger(sc.rim.steps) || sc.rim.steps === 0 || Object.entries(sc.rim.into || {}).some(([a, to]) => !RAMPS[a] || !RAMPS[[to].flat()[0]]))) findings.push({ rule: 'rim', id: sc.id, detail: 'rim is { steps: a whole number but 0, into?: { ramp: ramp or [ramp, steps] } }' });
     if (sc.class === 'terrain') {
       const tiles = {};
       for (const [k, cells] of Object.entries(sc.tiles)) tiles[k] = cells.map(([c, r]) => lockOf(sc, crop(sheet, c * T, r * T, T, T)));

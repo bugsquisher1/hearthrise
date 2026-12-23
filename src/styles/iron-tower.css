@@ -21,21 +21,23 @@
 :root[data-ui="iron"] .bt-story > p { margin: 0 0 calc(5 * var(--m-ap)); max-width: 72ch; }
 :root[data-ui="iron"] .bt-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .bt-chest { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
-:root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 372px minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / calc(177 * var(--m-ap) + 18px) minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; scrollbar-width: thin; }
 :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 /* the wings stand over the Catacombs' page: its sections close up, so Descent starts in view */
 :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
 :root[data-ui="iron"] .bt [data-hs-act="bt-tip"] { cursor: default; }
 
-/* ── THE SHAFT ── */
+/* ── THE SHAFT ── one picture: its floors, marks and heroes stand at px of a 354 px wide drawing, zoomed as a whole to whole device px an art px
+   (--art-z), and its words keep the size they have beside it */
 :root[data-ui="iron"] .bt-shaft { position: relative; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); scrollbar-width: thin; outline: none; }
-:root[data-ui="iron"] .bt-in { position: relative; width: calc(177 * var(--m-ap)); overflow: clip; background: 0 var(--bt-at, 0) / calc(177 * var(--m-ap)) auto no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-in { --bt-micro: calc(var(--t-micro) / var(--art-z)); --bt-small: calc(var(--t-small) / var(--art-z)); position: relative; zoom: var(--art-z); width: 354px; overflow: clip; background: 0 var(--bt-at, 0) / 354px auto no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-in > * { --art-z: 1; --m-ap: 2px; --t-micro: var(--bt-micro); --t-small: var(--bt-small); }
 :root[data-ui="iron"] .bt-in[data-art="tower"], :root[data-ui="iron"] .bt-in[data-art="tower"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-tower.webp'); }
 :root[data-ui="iron"] .bt-in[data-art="flooded"], :root[data-ui="iron"] .bt-in[data-art="flooded"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-flooded.webp'); }
 :root[data-ui="iron"] .bt-in[data-art="bone"], :root[data-ui="iron"] .bt-in[data-art="bone"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-bone.webp'); }
-:root[data-ui="iron"] .bt-slabs > i { position: absolute; left: 0; width: 100%; background-size: calc(177 * var(--m-ap)) auto; background-repeat: no-repeat; }
-:root[data-ui="iron"] .bt-in > canvas { width: calc(177 * var(--m-ap)); pointer-events: none; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-slabs > i { position: absolute; left: 0; width: 100%; background-size: 354px auto; background-repeat: no-repeat; }
+:root[data-ui="iron"] .bt-in > canvas { width: 354px; pointer-events: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-dark { position: absolute; left: 0; top: 0; z-index: 1; }
 :root[data-ui="iron"] .bt-live { position: sticky; top: 0; z-index: 2; display: block; }
 /* the Hearth's own fire at the foot, over the last ledge */
@@ -59,13 +61,13 @@
 :root[data-ui="iron"] .bt-band { position: absolute; left: 24px; z-index: 3; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); pointer-events: none; }
 :root[data-ui="iron"] .bt-band.is-far { color: var(--k-count); }
 /* a Keeper, four frames a second on its own row */
-:root[data-ui="iron"] .bt-kp { display: block; width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.webp') 0 calc(var(--bt-r, 0) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
+:root[data-ui="iron"] .bt-kp { display: block; zoom: var(--art-z); width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.webp') 0 calc(var(--bt-r, 0) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
 :root[data-ui="iron"] canvas.bt-kp { width: auto; height: auto; background: none; animation: none; }
 @keyframes bt-keep { from { background-position: 0 calc(var(--bt-r, 0) * -128px); } to { background-position: -512px calc(var(--bt-r, 0) * -128px); } }
 :root[data-ui="iron"] .bt-keep { position: absolute; left: 112px; z-index: 2; display: flex; align-items: flex-end; justify-content: center; width: 128px; height: 128px; clip-path: inset(34px 26px 0); }
 :root[data-ui="iron"] .bt-keep.is-far > .bt-kp { filter: brightness(.62); }
 /* the heroes, each on its floor */
-:root[data-ui="iron"] .bt-face { flex: none; display: block; width: 44px; height: 40px; background: url('../../assets/ui/tower/heads.png') calc(var(--bt-hi, 0) * -44px) 0 / auto 40px no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-face { flex: none; display: block; zoom: var(--art-z); width: 44px; height: 40px; background: url('../../assets/ui/tower/heads.png') calc(var(--bt-hi, 0) * -44px) 0 / auto 40px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-face > canvas { display: block; width: 44px; height: 40px; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-who { position: absolute; left: 228px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: 126px; padding-right: 6px; transform: translateY(-22px); background: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 72%, transparent), color-mix(in srgb, var(--k-void) 50%, transparent) 70%, transparent); white-space: nowrap; pointer-events: none; }
 :root[data-ui="iron"] .bt-who > span:last-child { min-width: 0; }

@@ -140,9 +140,9 @@ export const WINDOW_RENDERERS = Object.freeze({
   wiki: renderWiki,
 });
 
-/* THE TWO A PLAYER OPENS FIRST come quietly once the town stands, so their first open waits for nothing: after the town's own files, never
+/* THE THREE A PLAYER OPENS FIRST (a creature's page among them) come quietly once the town stands, so their first open waits for nothing: after the town's own files, never
    beside them. The rest wait for their press. */
-const WARM = Object.freeze([renderInventory, renderCharacter]), WARM_MS = 3000;
+const WARM = Object.freeze([renderInventory, renderCharacter, renderMonster]), WARM_MS = 3000;
 /* UNDER THE NEW INTERFACE THE REST FOLLOW, one at a time in the order a new player meets them, the next only once the last has come, so a
    press never waits behind a queue (town review 2026-12-23: every window's first open showed "Loading…" for up to 2 s). A lost one is its press's to ask for. */
 const WARM_NEXT = Object.freeze([renderHuntSummary, renderWork, renderShop, renderTalents, renderParty, renderStorage, renderCharacters, renderRecruit, renderDeath, renderCache,

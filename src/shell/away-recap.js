@@ -323,7 +323,9 @@ export function awayRecapFrom(cs, was, lastJob = null) {
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended,
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
-    facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
+    /* `place`: where the hero is NOW, as huntSaid prints it: the yard that took over, never the hunt that ended before it (the "Meadowbrook
+       Thicket. Still going." of a hero at the yard, v0.3.38-to-v0.3.40 player check) */
+    facts: { name, hunt, place: yard ? yard.doing : over ? (trainingPhrase(h.huntId) || {}).doing || '' : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       ...(gold || { gold: null }), kills, best, finds,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */

@@ -75,6 +75,7 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en away.lead_yard_gold_reserve_one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
   'en away.lead_yard_gold_reserve_party': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
   'en hunt-sessions.js END_REASON_COPY.gold_reserve.one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.training_start.bad_stop': ['jargon', 'the approved term Gold Reserve, named with the other two limits a refused start may have wrong'],
 }));
 
 /** Every hit in `words`, and every ALLOW row that excuses nothing. Pure. */

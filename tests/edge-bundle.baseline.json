@@ -1453,6 +1453,11 @@
         "bytes": 4201364,
         "on": "2026-12-23",
         "why": "set/v0.3.39 5949870628 merged into set/v0.3.40: training stop conditions (1709: gold reserve, target level, own hours) and the rest of v0.3.39 since the last join"
+      },
+      {
+        "bytes": 4206528,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 a2390d7c37 joined: party-order fix c8f9367c1b (roles.js seat order, kill rates) + training stops engine read of stop_level + Gold Reserve end words (training-words 0a229c185c), 5,164 bytes"
       }
     ]
   }

@@ -162,7 +162,7 @@ export const REFUSAL_WORDS = {
   'Level too low': 'Nível baixo demais',
   'Skill locked on the home dummy': 'Habilidade não liberada no boneco da casa',
   'Dummy in use': 'Boneco em uso',
-  'Check the training limits and try again.': 'Confira os limites do treino e tente de novo.',
+  'Duration, Target Level or Gold Reserve is out of range. Fix it and try again.': 'Duração, Nível Desejado ou Reserva de Ouro está fora do limite. Corrija e tente de novo.',
   'Melee, Ranged, Magic or Defense only': 'Só Corpo a Corpo, Pontaria, Magia ou Defesa',
   'Not for sale': 'Não está à venda',
   'Not a training item': 'Não é um item de treino',

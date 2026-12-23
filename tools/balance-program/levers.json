@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "ae889be337f141ad",
+ "authored": "765f2bfeb54c241d",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 920,
+  "bindings": 921,
   "typed": 39138,
   "files": 368,
-  "lever": 341,
+  "lever": 342,
   "notLever": 579,
   "unclaimed": 0
  },
@@ -1172,13 +1172,13 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 47,
+     "line": 48,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 49,
+     "line": 50,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     }
@@ -2508,32 +2508,32 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 43,
+     "line": 44,
      "text": "tank: Object.freeze({ label: 'Melee (shield)', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 44,
+     "line": 45,
      "text": "melee_dps: Object.freeze({ label: 'Melee', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 45,
+     "line": 46,
      "text": "ranger: Object.freeze({ label: 'Ranger', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 46,
+     "line": 47,
      "text": "mage: Object.freeze({ label: 'Mage', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 48,
-     "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,",
+     "line": 49,
+     "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
    ],
@@ -2577,7 +2577,7 @@
      "src/data/hunt-roles.js: melee_dps: Object.freeze({ label: 'Melee', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
      "src/data/hunt-roles.js: ranger: Object.freeze({ label: 'Ranger', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
      "src/data/hunt-roles.js: mage: Object.freeze({ label: 'Mage', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
-     "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,"
+     "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,"
     ],
     "existingPatches": []
    },
@@ -7881,7 +7881,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 541,
+     "line": 543,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7950,19 +7950,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 548,
+     "line": 550,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 549,
+     "line": 551,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 550,
+     "line": 552,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
      "binding": "RISKS"
     }
@@ -8031,7 +8031,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 586,
+     "line": 588,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8450,25 +8450,25 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 441,
-     "text": "charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 125, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
+     "line": 442,
+     "text": "charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 137, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 444,
-     "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 133, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
+     "line": 446,
+     "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 138, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 447,
+     "line": 449,
      "text": "gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 105, coinPm: 2870, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 472,
+     "line": 474,
      "text": "mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,",
      "binding": "EVENT_GROUNDS"
     }
@@ -8553,7 +8553,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 473,
+     "line": 475,
      "text": "maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),",
      "binding": "EVENT_GROUNDS"
     }
@@ -8722,7 +8722,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 498,
+     "line": 500,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -11029,7 +11029,7 @@
       "uncommon"
      ],
      "rows": 344,
-     "distinct": 139,
+     "distinct": 140,
      "low": 0.06,
      "high": 1
     }
@@ -14073,9 +14073,10 @@
      }
     ],
     "mentions": [
+     "tests/hunt-summary.mjs",
      "tests/world-boss-db.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15498,14 +15499,14 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 148,
+     "line": 149,
      "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 48,
-     "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,",
+     "line": 49,
+     "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
    ],
@@ -15561,7 +15562,7 @@
     "kind": "patch",
     "from": [
      "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
-     "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,"
+     "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,"
     ],
     "existingPatches": []
    },
@@ -15587,7 +15588,7 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 166,
+     "line": 168,
      "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }
@@ -15650,7 +15651,8 @@
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
      "src/core/hunt/roles.js#inBand",
-     "src/core/hunt/roles.js#rangedPos"
+     "src/core/hunt/roles.js#rangedPos",
+     "src/core/hunt/roles.js#keepDistance"
     ]
    },
    "flags": [],
@@ -20485,10 +20487,11 @@
     "hysteresis",
     "roomCap",
     "searchRadius",
+    "wayRound",
     "weightRoomPerMonster",
     "weightWalk"
    ],
-   "typed": 7,
+   "typed": 8,
    "bindings": 1
   },
   "src/data/hunt-roles.js#SURROUND": {
@@ -20558,6 +20561,14 @@
    "bindings": 1
   },
   "src/core/hunt/roles.js#rangedPos": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/core/hunt/roles.js#keepDistance": {
    "pin": "count",
    "keys": [
     "·"

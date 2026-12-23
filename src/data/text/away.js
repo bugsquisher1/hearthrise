@@ -99,6 +99,8 @@ export const AWAY_TEXT = Object.freeze({
   got_level_lost: 'Dropped to Level {level}.',
   got_gold: 'Earned {gold}.',
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
+  /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
+  got_gold_yard: 'Training cost {fee}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',

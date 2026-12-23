@@ -703,6 +703,8 @@
     "node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate": "db-replay-8",
     "node tests/training-limits-db.mjs": "db-replay-8",
     "node tools/mutant-gate.mjs node tests/training-limits-db.mjs --mutate": "db-replay-8",
+    "node tests/training-reserve-db.mjs": "db-replay-8",
+    "node tools/mutant-gate.mjs node tests/training-reserve-db.mjs --mutate": "db-replay-8",
     "node tools/balance-sim/sim.mjs --smoke": "economy-selftests",
     "node tests/balance-calibration.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/balance-calibration.mjs --mutate": "economy-selftests",

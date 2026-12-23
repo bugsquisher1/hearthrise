@@ -214,6 +214,18 @@ export async function rules(base) {
     if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Corvin']), party)) fails.push('TO-9 every hero gathered, the card still asks');
     /* four seats taken, a friend's hero in one: nobody can be brought (blind friends 2026-12-22, "Press Bring all" with no such press) */
     if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Osric', 'Maud']), party)) fails.push('TO-9 a full party is still asked to bring Corvin');
+    /* a hero in a friend's party has no press in Hunts, so no card calls it back (town review 2026-12-23 T148): the shell's roster marks it, the facts keep it */
+    const away = { ...at(1, ['Tilda', 'Wrenna']), roster: roster(1).map((h) => (h.slot === 3 ? { ...h, withFriend: true } : h)) };
+    if (T.currentCard(away, party)) fails.push('TO-9 Corvin in a friend\'s party is still asked for');
+    const uid = (id) => id.repeat(8) + '-0000-4000-8000-000000000000', PID = 'c'.repeat(8) + '-0000-4000-8000-000000000000';
+    const env9 = (ids) => ({ party: { id: PID, self_seat: 0, leader_seat: 0, max: 4, members: ids.map((id, i) => ({ seat: i, name: 'S' + i, role: 'tank', hunting: false })) }, party_people: ids.map((id, i) => ({ seat: i, user: uid(id), slot: i, name: 'S' + i })) });
+    const inParty = (ids) => { const e = env9(ids); return { slot: 3, read: (k) => e[k], record: { residue: {} } }; };
+    const P9 = await imp('src/session/party-sections.js'), seats = (ids) => P9.partyMembershipOf(inParty(ids));
+    if (!seats(['a', 'b'])) fails.push('TO-9 CONTROL: the party of the test is not read');
+    if (!P9.seatedWithFriend(inParty(['a', 'b'])) || P9.seatedWithFriend(inParty(['a', 'a'])) || P9.seatedWithFriend({ slot: 3, read: () => null, record: { residue: {} } })) fails.push('TO-9 a friend\'s party, the account\'s own and none read ' + JSON.stringify([P9.seatedWithFriend(inParty(['a', 'b'])), P9.seatedWithFriend(inParty(['a', 'a']))]));
+    const withB = [0, 3].map((slot) => (slot === 3 ? inParty(['a', 'b']) : { slot, read: () => null, record: { residue: {} } }));
+    const shB = L.coachFactsOf(withB[0], { characters: () => withB, lastRoster: () => null });
+    if (!(shB.roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the shell\'s roster does not mark a hero in a friend\'s party: ' + JSON.stringify(shB.roster));
     /* ...and the shell's roster carries each open hero's planned seat (the `company` section's joins) */
     const company = (joins) => ({ wear_upgrades: true, if_one_falls: 'all_home', joins, heroes: 4 });
     const open = [0, 1].map((slot) => ({ slot, read: (k) => (k === 'company' ? company(slot === 0 ? { slot: 1, name: 'Tilda' } : null) : null), record: { residue: {} } }));
@@ -223,6 +235,7 @@ export async function rules(base) {
     /* ...and the coach's facts keep it (tutorial-sections.js reads the shell's facts through its own bounds) */
     const S = await imp('src/session/tutorial-sections.js');
     const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
+    if (!((S.tutorialFactsOf(hero(3, null), { roster: away.roster }) || {}).roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the coach\'s facts drop who is in a friend\'s party');
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
@@ -236,8 +249,6 @@ export async function rules(base) {
     if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
     const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
     const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
-    /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
-    if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
     /* ...AND HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20): a new four in town is sent to take the Rat King first, then below; never mid-hunt, a
        task held, or the Sewer already seen */
@@ -389,11 +400,17 @@ export async function rules(base) {
       roster: [{ slot: 0, level: 6, name: 'Wren', open: true, hunting: true }, { slot: 1, level: 6, name: 'Hale', open: true, hunting: true }],
       store: [{ id: 'salted_shrimp', price: 3 }, { id: 'chalked_earth_rune', partner: 'chalked_earth_rune', price: 1 }], read: new Set(), hid: new Set(T.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== id)) }, over || {});
       const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
-    const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45 }), spellIn = only('first_spell');
+    const trout = [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 60, null)];
+    const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45, slots: trout, carried: { cooked_trout: 146 } }), spellIn = only('first_spell');
     if (!mendIn || !/add Mend/.test(mendIn.text)) fails.push('TO-15 a hero in the Sewer with no heal on its bar is never offered Mend');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
-    if (only('food_order', { supplies: [] }) || only('food_order', { slots: [strike, null, slot('cooked_shrimp', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
+    if (only('food_order', { supplies: [], slots: trout }) || only('food_order', { slots: [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
+    /* the store's version of that very food eats the hero's own first (the owner, 2026-12-23): no order to fix, and its drink's card names the hero's own */
+    if (only('food_order', { charLevel: 45 })) fails.push('TO-15 the food order card shows over Salted Shrimp, whose slot eats the Cooked Shrimp first');
+    const juice = (over) => only('first_drink', Object.assign({ slots: [strike, { ...slot('thin_turnip_juice', 0, null), conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }] }], store: [{ id: 'thin_turnip_juice', price: 3 }] }, over));
+    const brewed = juice({ supplies: [{ item: 'turnip_juice', source: 'own', count: 4 }] }), bought = juice({ supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 4 }] });
+    if (!brewed || !/Turnip Juice/.test(brewed.text) || brewed.barSlot !== 1 || !bought || bought.text === brewed.text) fails.push('TO-15 the drink card over a Thin Turnip Juice slot reads ' + JSON.stringify([brewed && brewed.text, bought && bought.text]));
     if (!spellIn || !/Stagger/.test(spellIn.text)) fails.push('TO-15 a club in the Sewer is never offered its rune spell: ' + JSON.stringify(spellIn));
     /* HER BOARD IS NO GOAL ONCE TODAY'S PAYS ARE SPENT */
     const tallyGoal = (capped) => { const g = T.nextGoal(Object.assign({}, town, { charLevel: 10, roster: [], recruits: null, tally: { held: 0, paid: 3, weight: true, capped, tasks: {}, paidTasks: [] } })); return g ? [g.text].concat(g.also || []).join(' / ') : ''; };
@@ -559,14 +576,18 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['a hero in a friend\'s party is called back (TO-9)', 'src/data/hunt-tutorial.js', ' && h.withFriend !== true', '', 'TO-9'],
+  ['an own party reads as a friend\'s (TO-9)', 'src/session/party-sections.js', '.map((x) => x.id)).size > 1;', '.map((x) => x.id)).size > 0;', 'TO-9'],
   ['the new bar\'s lessons count its slots (TO-15)', 'src/data/hunt-tutorial.js', '(f.grouped ? f.grouped.spot(f.slots[i]) : slotWords([i]))', 'slotWords([i])', 'TO-15'],
   ['a cold Hearth over a bag of Bones is never said (TO-15)', 'src/data/hunt-tutorial.js', '(h) => h.height === 0 && h.held >= p.held', '() => false', 'TO-15'],
   ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
   ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
   ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
-  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
+  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
   ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
   ['a ground is named mid-climb (TO-PARTY)', 'src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }]", 'when: [THICKET_OPEN]', 'TO-PARTY'],
+  ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
+  ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],
   ['a spent board is still the next thing (TO-15)', 'src/data/hunt-tutorial.js', ' && facts.tally.capped !== true', '', 'TO-15'],
   ['the shell passes no taught cards (TO-2)', 'src/shell/launcher-coach.js', '    taught: taughtElsewhere(cs, HUNT_TUTORIAL),\n', '', 'TO-2'],
   ['the facts drop the taught cards (TO-2)', 'src/session/tutorial-sections.js', "  const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;", '  const hid = hid0;', 'TO-2'],
@@ -592,7 +613,7 @@ const MUTANTS = [
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],
   ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
   ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],
-  ['the coach reads no planned seat (TO-9)', 'src/session/tutorial-sections.js', 'joins: Number.isInteger(h.joins) ? h.joins : null }))', 'joins: null }))', 'TO-9'],
+  ['the coach reads no planned seat (TO-9)', 'src/session/tutorial-sections.js', 'joins: Number.isInteger(h.joins) ? h.joins : null, withFriend', 'joins: null, withFriend', 'TO-9'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
   /* lane/teach-first-hunt: the first Sewer hunt's lessons, for a party only, on the hunt's own clock, naming the real heroes */
   ['the Sewer lessons teach a lone hero (TO-10)', 'src/data/hunt-tutorial.js', "const SEWER_AT = (s) => [{ kind: 'in_party' }, ", 'const SEWER_AT = (s) => [', 'TO-10'],

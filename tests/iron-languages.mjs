@@ -28,7 +28,7 @@
 //         name is typed, a plate's state stands whole beside its role, and a Heroes row holds its name, role, readiness and party whole;
 //         a guide's price stands inside its press (in Polish it ran out of the window)
 //   IL-13 a locked slot of the action bar holds its skill, the padlock and the Level whole (town review 2026-12-23 T102: "Corpo a corpo" takes
-//         two lines, and the slot's top cut the first)
+//         two lines, and the slot's top cut the first), and the weapon type an ability needs ("Machado" lost its last letter)
 //   IL-14 at 1366 after a deep hunt, Hunts' three Depth readings and its records stand whole and apart with nothing to scroll sideways, and Friends' Invite to
 //         Party holds its words (town review 2026-12-23 T130, T131)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -178,13 +178,13 @@ const ONE_LINE = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.ge
   return r.getBoundingClientRect().height > lh * 1.5;
 }).map((e) => 'on two lines: ' + e.textContent.trim().slice(0, 40));
 const SKILLS = { 'pt-BR': PT_HUD, 'pl-PL': PL_HUD };
-/* In the page: a slot of the bar drawn locked by each skill in turn at Level 20, and what of it leaves the slot */
-const LOCK = (skills) => {
+/* In the page: a slot of the bar drawn locked by each skill in turn at Level 20, or by the weapon it needs, and what of it leaves the slot */
+const LOCK = ([skills, arm]) => {
   const lock = document.querySelector('.hb-slot > .hi-lock');
   if (!lock) return ['the bar draws no slot'];
   const [word, , level] = lock.children, box = lock.getBoundingClientRect.bind(lock);
-  lock.parentElement.classList.add('st-lock'); lock.classList.remove('is-arm'); level.textContent = '20';
-  const past = (s) => { word.textContent = s; const b = box(), over = [...lock.children].map((e) => e.getBoundingClientRect()).map((r) => Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right)); return b.height < 1 ? 99 : Math.round(Math.max(...over) * 10) / 10; };
+  lock.parentElement.classList.add('st-lock'); lock.classList.toggle('is-arm', !!arm); level.textContent = arm ? '' : '20';
+  const past = (s) => { word.textContent = s; const b = box(), over = [...lock.children].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()).map((r) => Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right)); return b.height < 1 ? 99 : Math.round(Math.max(...over) * 10) / 10; };
   return skills.map((s) => [s, past(s)]).filter(([, px]) => px > 0.5).map(([s, px]) => 'cut by the slot: ' + s + ' by ' + px + ' px');
 };
 /* a title on its plate: inside the window, clear of the cells, and not hidden by the plate */
@@ -197,8 +197,9 @@ const TITLE = (id) => {
   return cells.some((c) => Math.min(plate.right, c.right) - Math.max(plate.left, c.left) > 1) ? 'its plate lies over a cell: ' + name.textContent : '';
 };
 
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     for (const lang of ['pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const at = ' in ' + lang + ' at ' + viewport.width;
       const A = await open({ viewport, shippedFonts: true, mutateEnv: inTown, residue: { huntSummaries: [CARD] },
@@ -209,7 +210,18 @@ async function checks(overrides, shots, opts) {
       if (!A.up || (await page.evaluate(() => document.documentElement.lang)) !== lang) { fails.push('IL-1 the game did not open' + at); await A.ctx.close(); continue; }
       await page.evaluate(() => document.fonts.ready);
       if (runs('IL-2')) say('IL-2', await page.evaluate(FIT, { sel: '.hi-dock-g .hs-launch-word', apart: '.hi-dock-g .hs-launch-word' }));
-      if (runs('IL-13')) say('IL-13', await page.evaluate(LOCK, ['sk_melee', 'sk_ranged', 'sk_magic', 'sk_defense'].map((k) => SKILLS[lang][k])));
+      if (runs('IL-13')) {
+        const words = (k) => Object.keys(SKILLS[lang]).filter((x) => x.startsWith(k)).map((x) => SKILLS[lang][x]);
+        const locks = async (where) => { for (const arm of [false, true]) say('IL-13' + where, await page.evaluate(LOCK, [words(arm ? 'arm_' : 'sk_'), arm])); };
+        await locks('');
+        if (viewport.width === 1366) {   /* the smaller slot of a 1280 px page (hunting review H159) */
+          await page.setViewportSize({ width: 1280, height: 720 });
+          await page.waitForTimeout(300);
+          await locks(' on a 1280 px page');
+          await page.setViewportSize(viewport);
+          await page.waitForTimeout(300);
+        }
+      }
       if (runs('IL-9')) {
         await page.evaluate(() => document.querySelector('.hi-sup').click());
         const cols = '.hi-supwin.is-open .hi-rules :is(.hi-gives, .hi-when, .hi-stock)', offer = '.hi-supwin.is-open .hi-offers :is(.hh-seg > b, .hi-gives > *, .hi-stock > *)';
@@ -435,9 +447,11 @@ const MUTANTS = [
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
+  ['IL-13 a long weapon is written in the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }', '  '],
+  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }', ''],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }', ''],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
-  ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }', ''],
+  ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-mamddo, 2026-12-23), for v0.3.40 or later: a saved loadout keeps its gear. hr_setup_gear_write and hr_hunt_preset_apply restated from 1074 (md5 pinned), hr_setup_gear_follow moved from player_equipment to hunt_sessions (a hunt opened or ended), hr_setup_piece_follow and its trigger dropped, hr_setup_arm new and internal. An equip in town writes no loadout; the hunt a hero plays in one does, for its own weapon type only. 13-security-list.md S-249. ORDER: after 1074. EDGE: none for this file; the branch's hr-accrue change (upgrade-pick.js loadoutNeeds, Start Hunt leaves a saved loadout's pieces with their hero) goes in either order. CLIENT: either; the new UI says Unsaved Gear."
+}

@@ -351,7 +351,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    Key Warden's bundle bid. ORDER: after every v0.2.135 file and 2027-05-02-tower-items-catalogue.generated.sql; before the Tower's session-modes file. */
 /* NATURAL WINS BEFORE THE CALL (lane/c-entry-gates, backend-architect, 2026-11-18; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X
    times before you can call them out"): 2027-05-02-tower-hunt-sessions-catalogue (applied with v0.2.135) is the file before this one and this one carries it
-   whole. hr_boss_calls gains boss_id (the call's `of`) and wins (BOSS_CALL_RULES.winsToCall); no other row, bound, limit or shape moves. ORDER: after
+   whole. hr_boss_calls gains boss_id (the call's `of`) and wins (the call's `wins`); no other row, bound, limit or shape moves. ORDER: after
    everything applied with v0.2.137, before 2027-05-05-entry-gates.sql (whose quote reads both). */
 /* DROP HOMES (lane/d-drop-homes, designer 2026-11-18; Tyler 2026-11-18: armor, weapons and shields drop at every tier, a bench makes none):
    2027-05-05-entry-gates-hunt-sessions-catalogue (applied with v0.2.138) is the file before this one and this one carries it whole. Only kill bounds'
@@ -470,15 +470,16 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
    carries it whole. The vendor's bids gain the five new pieces; no row moves but world_max_bytes, 16384 -> 32768 (1680-world-save-room.sql). EDGE: before the engine. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1595-journeyman-hunt-sessions-catalogue.generated.sql is history; the hunt sessions catalogue whole: ten Thicket and Wickstead monsters' coin and XP bounds rise with their Levels. */
-/* 1653-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21, brought onto v0.3.39 2026-12-22; Tyler: "I don't want there to be a limit on how long a
-   person can train"): 1595 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null:
-   no longest training session. No ground, spawn, bid or end reason moves. Then 1654-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
-   yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-/* 1666-training-limits-hunt-sessions-catalogue (iron-fs-server, 2026-12-23; the player's own training limits): 1641 and 1653 are STAGED before it and this forward file
-   carries both whole, 1641's Levels and max_hours null with them. END_ORDER's gold_reserve (after gold_out) and target_level (before hours) join hr_hunt_end_reasons and
-   hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). 1653 was cut before 1595 gained world_max_bytes 32768 and
-   the Cauldron's 325 h, and before 1641, so this file is also what puts all three back before 1680 reads the first. ORDER: right before 1667-training-limits.sql. EDGE: either. */
-export const OUT_NAME = '1666-training-limits-hunt-sessions-catalogue.generated.sql';
+/* 1686-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h; Tyler: "I don't want there to be a limit on how long a person can
+   train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
+   training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
+   past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
+/* 1708-training-limits-hunt-sessions-catalogue (iron-fs-server, 2026-12-23; the player's own training limits): 1686 is STAGED before it and this forward file
+   carries it whole, 1641's Levels and max_hours null with it. END_ORDER's gold_reserve (after gold_out) and target_level (before hours) join hr_hunt_end_reasons and
+   hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). ORDER: right before 1709-training-limits.sql. EDGE: either. */
+/* 1793-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1708 is STAGED before it and this forward file carries it whole. Only the
+   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690 and 1709. EDGE-ORDER: either. */
+export const OUT_NAME = '1793-tool-fittings-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1055,16 +1056,14 @@ function calledRows(S) {
     throw new Error(`BOSS_CALL_RULES ${JSON.stringify(rules)}: a limit of 1 to 60 minutes, a slider top of 1 to 1000 fights, no party size (a hero alone may call) and no daily cap (stamina is the limit)`);
   }
   /* NATURAL WINS BEFORE THE CALL (lane/c-entry-gates; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before you can call them
-     out"): one whole count of 1 to 1000 for every call (hr_boss_calls.wins), counted on the boss the call copies (hr_boss_calls.boss_id, the row's `of`):
+     out"): a whole count of 1 to 1000 a call (its row's `wins`, hr_boss_calls.wins), counted on the boss the call copies (hr_boss_calls.boss_id, the row's `of`):
      a boss row, never a called one, fielded on the press's ground (checked above), so his kills there are the counter's (ev:kill_monster:<of>). */
-  if (!(whole(rules.winsToCall) && rules.winsToCall >= 1 && rules.winsToCall <= 1000)) {
-    throw new Error(`BOSS_CALL_RULES.winsToCall ${rules.winsToCall}: the natural wins a call needs is a whole count of 1 to 1000`);
-  }
   for (const c of Object.values(S.calls)) {
+    if (!(whole(c.wins) && c.wins >= 1 && c.wins <= 1000)) throw new Error(`call ${c.id} wins ${c.wins}: the natural wins a call needs is a whole count of 1 to 1000`);
     const of = S.monsters[c.of];
     if (!(of && of.boss === true && of.called !== true && !/_called$/.test(c.of))) throw new Error(`call ${c.id} copies ${c.of}, which is no ground boss: its wins could never be counted`);
   }
-  return rows.map((c) => ({ ...c, limitMs: rules.limitMs, maxFights: rules.maxFights, bossId: S.calls[c.id].of, wins: rules.winsToCall }));
+  return rows.map((c) => ({ ...c, limitMs: rules.limitMs, maxFights: rules.maxFights, bossId: S.calls[c.id].of, wins: S.calls[c.id].wins }));
 }
 
 /* THE KEYED HALLS, AT THE GENERATOR (tests/boss-hall.mjs drives it): the rows of hr_boss_halls, or a throw. A hall PAYS, so none of its rows is called;
@@ -1302,11 +1301,11 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1641-early-levels-hunt-sessions-catalogue and
---   1653-train-no-limit-hunt-sessions-catalogue (both STAGED) whole, 1653's max_hours null (no longest session) with them. END_ORDER's gold_reserve, right after gold_out, and target_level, right before hours, join
---   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins hr_hunt_limits (src/data/training.js stopHoursMax).
---   These read as 1641 has them, not as 1653 (cut before both): the early grounds' Levels and their bounds, world_max_bytes 32768, which
---   1680-world-save-room.sql asks for, and the called Chief Coppercap's Cauldron. No other row moves. ORDER: the sequence in its name, right before 1667-training-limits.sql, which writes the two ends. EDGE: either.
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
+--   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
+--   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins
+--   hr_hunt_limits (src/data/training.js stopHoursMax). No other row moves. ORDER: the sequence in its name, right before
+--   1709-training-limits.sql, which writes the two ends. EDGE: either.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
@@ -1440,7 +1439,7 @@ export function render(src) {
 -- CARRIED FROM 2027-05-05-entry-gates-hunt-sessions-catalogue (lane/c-entry-gates, backend-architect, 2026-11-18; Tyler 2026-11-18: "you have to beat the
 -- boss in the hunting ground X times before you can call them out"), whole. It carries 2027-05-02-tower-hunt-sessions-catalogue (applied 2026-11-17 with v0.2.135) whole. hr_boss_calls gains boss_id (the
 -- ground boss the call copies, src/data/boss-calls.js \`of\`: his kills on his ground, player_progress ev:kill_monster:<boss_id>, are the count) and wins
--- (BOSS_CALL_RULES.winsToCall, ${r.bossCalls.length ? r.bossCalls[0].wins : '-'}: the natural wins a hero, and every seat of its party, needs before the call), each NOT NULL behind
+-- (each call's own: ${r.bossCalls.map((c) => c.id + ' ' + c.wins).join(', ') || '-'}: the natural wins a hero, and every seat of its party, needs before the call), each NOT NULL behind
 -- hr_boss_calls_wins_ck. No other row, bound, limit, end reason or world shape moves. ORDER: after everything applied with v0.2.137
 -- (2027-05-04-setup-swap-mid-hunt.sql), then 2027-05-05-entry-gates-tower-catalogue.generated.sql, then 2027-05-05-entry-gates.sql (whose quote reads
 -- both columns; until it nothing reads them, so this file alone moves no behaviour). EDGE: either side of the deploy (the engine reads neither column).
@@ -2263,10 +2262,10 @@ ${r.abilities.filter((a) => a.area).map((a) => `    (${sq(a.id)}, ${sq(a.lane)},
                  or exists (select 1 from jsonb_array_elements(c.drops) d
                              where jsonb_typeof(d.value->'ppm') is distinct from 'number' or (d.value->>'ppm') !~ '^[0-9]{1,7}$' or (d.value->>'ppm')::int not between 1 and 1000000)) then
     raise exception 'a call lists a drop its kill bound does not hold, or odds that are not whole parts per million'; end if;
-  -- NATURAL WINS BEFORE THE CALL (lane/c-entry-gates): each call's count is the data's one number, on a boss its press's ground fields (so a normal hunt
+  -- NATURAL WINS BEFORE THE CALL (lane/c-entry-gates): each call's count is its row's own number, on a boss its press's ground fields (so a normal hunt
   -- there is what counts it), never on a called row.
   if exists (select 1 from public.hr_boss_calls c
-              where c.wins is distinct from ${r.bossCalls.length ? r.bossCalls[0].wins : 0}
+              where c.wins is distinct from ${r.bossCalls.length ? 'case c.call_id ' + r.bossCalls.map((c) => `when ${sq(c.id)} then ${c.wins}`).join(' ') + ' end' : 0}
                  or not exists (select 1 from public.hr_hunt_ground_spawns s where s.hunt_id = c.from_hunt and s.monster_id = c.boss_id)
                  or exists (select 1 from public.hr_hunt_ground_spawns s where s.monster_id = c.boss_id and s.hunt_id = c.hunt_id)) then
     raise exception 'a call''s natural wins are not the data''s, or are counted on a boss its press''s ground does not field'; end if;
@@ -2483,8 +2482,8 @@ function selftest() {
       rat_king_called: { ...MONSTERS.rat_king_called, drops: MONSTERS.rat_king_called.drops.map((d) => (d.id === 'crown_shard' ? { ...d, ch: 0.0140005 } : d)) } } }),
     'a party size on the call (a hero alone may call)': () => ({ callRules: { ...BOSS_CALL_RULES, partyMin: 2 } }),
     /* NATURAL WINS BEFORE THE CALL (lane/c-entry-gates): a whole count of 1 to 1000, on a ground boss the press's ground fields */
-    'a call that needs no natural wins': () => ({ callRules: { ...BOSS_CALL_RULES, winsToCall: 0 } }),
-    'a call that needs no whole count of wins': () => ({ callRules: { ...BOSS_CALL_RULES, winsToCall: 2.5 } }),
+    'a call that needs no natural wins': () => ({ calls: { ...BOSS_CALLS, rat_king: { ...BOSS_CALLS.rat_king, wins: 0 } } }),
+    'a call that needs no whole count of wins': () => ({ calls: { ...BOSS_CALLS, rat_king: { ...BOSS_CALLS.rat_king, wins: 2.5 } } }),
     'a call counted on his called copy': () => ({ calls: { ...BOSS_CALLS, rat_king: { ...BOSS_CALLS.rat_king, of: 'rat_king_called' } } }),
     'no shield arm (no worn set plays the tank)': () => ({ shieldArm: {} }),
     /* THE DEFENSE BOUND AND A MONSTER'S SPELL: the least windup x block_mult covers the swing interval, and no row winds up faster than the least */

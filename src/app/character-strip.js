@@ -45,7 +45,7 @@ import { lowerFirst } from '../render/format.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { uiIron } from '../render/ui-skin.js';
 import { recruitsOf } from '../session/recruit-sections.js';
-import { companyOf, inviteAll, inviting, boldAsk, groupedLine } from '../shell/own-party.js';
+import { companyOf, inviteAll, inviting, inviteAsk, groupedLine } from '../shell/own-party.js';
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
@@ -211,6 +211,7 @@ function patchUnopened(li, x, limit, full) {
   cls(b, 'is-full', full);
   text(li.querySelector('.char-tab-name'), heroName(x));
   text(li.querySelector('.char-tab-doing'), unopenedLine(x));
+  attr(li, 'data-level', Number.isInteger(x.level) ? String(x.level) : null);
   text(li.querySelector('.char-unopened-play'), full ? '' : t('controls.play'));
   attr(b, 'title', full ? fullLine(x, limit) : t('heroes.strip_play_title', { name: heroName(x) }));
 }
@@ -379,10 +380,10 @@ export function mountCharacterStrip(host, o) {
     if (x) say(slot, why === 'full' ? fullLine(x, o.account.limit()) : t('heroes.strip_open_failed', { name: heroName(x) }));
   }
 
-  /** INVITE ALL PRESSED (boot.js). A hero who did not pick Bold hears that it would hunt at Bold first, and the next press goes while that line stands. */
+  /** INVITE ALL PRESSED (boot.js). A hero who trains would stop, one who did not pick Bold would hunt at Bold: said first, and the next press goes while that line stands. */
   let asked = '', askedAt = 0;
   async function invitePressed() {
-    const ask = boldAsk(companyOf(o.account)), now = win.performance.now();
+    const ask = inviteAsk(companyOf(o.account)), now = win.performance.now();
     if (ask && !(ask === asked && note.classList.contains('is-on') && now - askedAt < ASK_STANDS_MS)) {
       asked = ask; askedAt = now;
       say('', ask, ASK_STANDS_MS);

@@ -112,7 +112,8 @@ export function gearPicks(o) {
   const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && x.price <= o.purse && ITEMS[x.item] && ITEMS[x.item].slot);
   if (!offers.length) return [];
   const price = new Map(offers.map((x) => [x.item, x.price])), offer = new Map(offers.map((x) => [x.item, x.offer]));
-  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
+  /* a ring for each finger: one of each left the second bare until the next round of Buy and Equip All (town review 2026-12-23) */
+  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
   const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));
   /* POWER FIRST (critics 2026-12-13 C1-F7, C2-F14: "Banded Signet (390 gp)" named from Level 10 to 21 while the Iron Warhammer, +16 damage,
@@ -334,7 +335,7 @@ const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows
 /* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
    rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
 const SMALL_CHANGE = 20;
-const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
+export const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):

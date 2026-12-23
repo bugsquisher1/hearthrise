@@ -76,8 +76,8 @@ async function dataArm(db, M) {
   /* the keys: each wing's metal, the Tower's doors and odds, the lean */
   const CK = M.CH.CATACOMB_KEYS;
   const sum = CK.map((k) => [k.id, k.ground, k.from, k.weaponPm, k.helmetPm, k.gear, k.family].join(':')).join('|');
-  /* the Tower's doors and odds: generated (src/data/chests.js landingForLevel, KEY_ODDS; lane/tower-boss-formula), Bronze 40 to Platinum 140 */
-  const want = ['waterlogged', 'bone'].flatMap((lean) => [['bronze', 40, 160], ['silver', 80, 80], ['gold', 120, 40], ['platinum', 140, 20]]
+  /* the Tower's doors and odds: generated (src/data/chests.js landingForLevel, KEY_ODDS; lane/tower-boss-formula), Bronze 40 to Platinum 130 */
+  const want = ['waterlogged', 'bone'].flatMap((lean) => [['bronze', 40, 160], ['silver', 70, 80], ['gold', 120, 40], ['platinum', 130, 20]]
     .map(([m, from, pm]) => [lean + '_' + m, lean === 'bone' ? bo.hunt : fl.hunt, from, pm, lean === 'bone' ? 700 : 300, 'armor', 'catacomb'].join(':'))).join('|');
   if (sum !== want) bad.push('CB-DATA the Catacomb keys read ' + sum);
   const ready = CK.filter((k) => Object.keys(k.armor).length === 6).map((k) => k.id).sort().join(',');

@@ -26,6 +26,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 
@@ -260,6 +261,7 @@ R.ok(!shots, 'shot-spell-words: ' + shots);
 let locked = null;
 try { locked = await underSkill(ROOT); } catch (e) { locked = 'threw ' + (e && e.stack || e); }
 R.ok(!locked, 'under-skill: ' + locked);
+casesDone(R);
 const SKILL_MUTANTS = [
   { name: 'the engine shoots ammo under its skill', edits: [['src/core/hunt/abilities.js', "function shotLocked(h, id) {\n", "function shotLocked(h, id) {\n  if (h) return false;\n"]] },
   { name: 'the store sells ammo under its skill', edits: [['src/core/hunt/abilities.js', "shotLocked(h, id) ? { why: 'level' } : resolveLine(h && h.hs, id, undefined);", 'resolveLine(h && h.hs, id, undefined);']] },

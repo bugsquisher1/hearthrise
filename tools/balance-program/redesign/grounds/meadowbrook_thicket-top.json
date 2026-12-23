@@ -1,12 +1,12 @@
 {
  "ground": "meadowbrook_thicket",
  "levels": [
-  15,
-  18,
+  14,
+  17,
   70
  ],
  "seeds": 4,
- "hours": 10,
+ "hours": 12,
  "settleFromH": 4,
  "levers": {
   "DANGER": {
@@ -16,7 +16,8 @@
    "respawnMs": 15000,
    "stepMax": 4000,
    "readyPm": 800,
-   "startMargin": 20
+   "startMargin": 20,
+   "woundsMs": 60000
   },
   "CLIMB": {
    "cleanRun": 2,
@@ -40,7 +41,8 @@
     "fallPm": 80,
     "cleanPm": 300,
     "afterDeath": "steady",
-    "breakOff": false
+    "breakOff": false,
+    "lastPm": 70
    }
   }
  },
@@ -49,214 +51,310 @@
    "id": "base:steady",
    "variant": "base",
    "risk": "steady",
-   "L": 15,
+   "L": 14,
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 1.25,
-    "sd": 0.01,
+    "mean": 1.3812,
+    "sd": 0.024,
     "n": 4,
     "perSeed": [
-     1.26,
-     1.25,
-     1.24,
-     1.26
+     1.3994,
+     1.3832,
+     1.3955,
+     1.3468
+    ],
+    "exact": [
+     1.39944,
+     1.38322,
+     1.39553,
+     1.34676
     ],
     "fromH": 4,
-    "windowH": 6
+    "windowH": 8
    },
    "held": {
-    "mean": 168.3,
-    "sd": 8.5,
-    "se": 4.3,
+    "mean": 164.1,
+    "sd": 4.7,
+    "se": 2.3,
     "perSeed": [
-     181,
-     164,
-     162,
-     167
+     168,
+     165,
+     166,
+     157
     ]
    },
-   "drift": -10.8,
-   "within10": 56.7,
-   "within20": 87.9,
-   "changesPerH": 12.2,
-   "fallsPerH": 0.9,
-   "reachH": 1,
-   "pullsPerH": 56,
-   "killsPerH": 440,
-   "xpPerHeroH": 54652,
+   "drift": 4.3,
+   "within10": 63.1,
+   "within20": 93.8,
+   "changesPerH": 11.7,
+   "fallsPerH": 0.8,
+   "reachH": 0.8,
+   "pullsPerH": 56.1,
+   "killsPerH": 442,
+   "xpPerHeroH": 62683,
    "gold": {
     "coinPerHeroH": {
-     "mean": 17209,
-     "sd": 110,
+     "mean": 17151,
+     "sd": 285,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 17599,
-     "sd": 117,
+     "mean": 17850,
+     "sd": 254,
      "n": 4
     },
     "storePerHeroH": {
-     "mean": 6427,
-     "sd": 91,
+     "mean": 3917,
+     "sd": 18,
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 157,
+     "mean": 159,
      "sd": 3,
      "n": 4
     },
     "uncommonPerHeroH": {
      "mean": 28,
-     "sd": 3,
+     "sd": 1,
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 205,
+     "mean": 90,
      "sd": 14,
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 0,
-     "sd": 0,
+     "mean": 422,
+     "sd": 45,
      "n": 4
     }
    },
    "kit": {
-    "meal": 51,
-    "drink": 4107,
-    "charge": 1397,
-    "shot": 872
+    "meal": 28,
+    "drink": 2754,
+    "charge": 698,
+    "shot": 436
    },
    "kitIds": {
-    "thin_turnip_juice": 456.3,
-    "salted_shrimp": 8.5,
-    "plain_steel_arrows": 872,
-    "plain_fire_rune": 79.5,
-    "plain_etched_fire_rune": 93.2,
-    "plain_etched_ice_rune": 174.2,
-    "plain_earth_rune": 0.5,
-    "plain_etched_poison_rune": 79.7,
-    "plain_etched_water_rune": 244.8,
-    "plain_etched_earth_rune": 66.8
+    "thin_turnip_juice": 459.1,
+    "salted_shrimp": 9.3,
+    "plain_steel_arrows": 436.1,
+    "plain_fire_rune": 39.8,
+    "plain_etched_fire_rune": 46.3,
+    "plain_etched_ice_rune": 87.6,
+    "plain_earth_rune": 0,
+    "plain_etched_poison_rune": 38.9,
+    "plain_etched_earth_rune": 33.5,
+    "plain_etched_water_rune": 122.9
    },
    "deaths": 0,
    "wipes": 0,
    "seedsWithADeath": 0,
-   "huntedH": 10,
-   "fourH": 6,
+   "huntedH": 12,
+   "fourH": 8,
    "firstDeathH": [],
-   "nearWipes": 0,
+   "nearWipes": 1,
    "nearWithDeath": 0,
    "nearWarned": 0,
-   "nearFellAfter": 0,
+   "nearFellAfter": 1,
    "whys": {
-    "hold": 1690,
-    "climb": 518,
-    "fall": 29
+    "hold": 2055,
+    "climb": 602,
+    "fall": 31
    },
    "takenShare": [
     {
      "style": "hammer",
-     "mean": 0.789
+     "mean": 0.767
     },
     {
      "style": "bow",
-     "mean": 0.195
+     "mean": 0.209
     },
     {
      "style": "mage",
-     "mean": 0.003
+     "mean": 0
     },
     {
      "style": "healer",
-     "mean": 0.013
+     "mean": 0.024
     }
    ],
    "causes": {
-    "fall:briarcoat_wolf@0": 11,
-    "fall:gray_whelp@0": 18
+    "fall:dire_gray@3": 1,
+    "fall:gray_whelp@0": 12,
+    "fall:briarcoat_wolf@0": 18
    },
    "seats": [
     {
      "style": "hammer",
-     "dps": 5.93,
-     "landedPct": 54.75,
-     "dmgPerSwing": 14.53,
-     "swingsPerH": 4199,
-     "takenPerH": 61011.5
+     "dps": 5.9,
+     "landedPct": 54.88,
+     "dmgPerSwing": 13.88,
+     "swingsPerH": 4181.25,
+     "takenPerH": 58046,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "turning_cut": 338.8,
+      "power_strike": 433.7,
+      "mend": 50.4
+     },
+     "dealtByRole": {
+      "swarm": 460,
+      "brute": 322,
+      "stalker": 217
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "bow",
-     "dps": 7.36,
-     "landedPct": 60.22,
-     "dmgPerSwing": 6.67,
-     "swingsPerH": 2266.25,
-     "takenPerH": 15127.75
+     "dps": 7.33,
+     "landedPct": 60.3,
+     "dmgPerSwing": 6.49,
+     "swingsPerH": 2442.75,
+     "takenPerH": 15853.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 318.3,
+      "hunters_mark": 279.5,
+      "raking_shot": 289.8,
+      "precision_shot": 373.1
+     },
+     "dealtByRole": {
+      "stalker": 555,
+      "swarm": 268,
+      "brute": 177
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "mage",
-     "dps": 9.73,
-     "landedPct": 59.28,
-     "dmgPerSwing": 5.43,
-     "swingsPerH": 38.25,
-     "takenPerH": 205
+     "dps": 9.65,
+     "landedPct": 64.65,
+     "dmgPerSwing": 11.75,
+     "swingsPerH": 2.25,
+     "takenPerH": 15.25,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 370.3,
+      "hoarfrost": 275.3,
+      "frost_lance": 425.9,
+      "arcane_barrier": 0.1
+     },
+     "dealtByRole": {
+      "stalker": 449,
+      "swarm": 310,
+      "brute": 241
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "healer",
      "dps": 4.64,
-     "landedPct": 74.6,
-     "dmgPerSwing": 28.04,
-     "swingsPerH": 37.5,
-     "takenPerH": 1031.75
+     "landedPct": 62.52,
+     "dmgPerSwing": 15.39,
+     "swingsPerH": 117,
+     "takenPerH": 1798.5,
+     "healOutPerH": 61398.5,
+     "castsPerH": {
+      "green_sickness": 311.5,
+      "protective_ward": 268.1,
+      "greater_mend": 804,
+      "circle_of_renewal": 178.9,
+      "mend": 0
+     },
+     "dealtByRole": {
+      "stalker": 410,
+      "swarm": 324,
+      "brute": 265
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     }
    ],
    "kinds": {
     "gray_whelp": {
      "role": "swarm",
-     "killsPerH": 183,
-     "ttkS": 26.9,
-     "takenPerKill": 184
+     "killsPerH": 183.7,
+     "ttkS": 27.1,
+     "takenPerKill": 178
     },
     "gray_wolf": {
      "role": "stalker",
-     "killsPerH": 156.2,
-     "ttkS": 52.4,
+     "killsPerH": 156.7,
+     "ttkS": 49.2,
      "takenPerKill": 97
     },
     "briarcoat_wolf": {
      "role": "brute",
-     "killsPerH": 64.4,
-     "ttkS": 37.3,
-     "takenPerKill": 308
+     "killsPerH": 64.6,
+     "ttkS": 37.9,
+     "takenPerKill": 300
     },
     "dire_gray": {
      "role": "brute",
-     "killsPerH": 27.6,
-     "ttkS": 33,
-     "takenPerKill": 274
+     "killsPerH": 27.7,
+     "ttkS": 31.1,
+     "takenPerKill": 261
     },
     "grayjaw": {
      "role": "brute",
      "killsPerH": 9.2,
-     "ttkS": 15.6,
+     "ttkS": 15.4,
      "takenPerKill": 127
     }
    },
    "abs": {
-    "level": 3.7,
-    "depth": 20
+    "level": 2.6,
+    "depth": 8
    },
    "sustain": {
-    "freePm": 106,
-    "spellPm": 859,
-    "foodPm": 35,
-    "takenPmS": 17.32
+    "freePm": 107,
+    "spellPm": 854,
+    "foodPm": 38,
+    "takenPmS": 17.56
    }
   }
  },
- "wallS": 86,
+ "wallS": 69,
  "candidate": "top-free",
+ "worn": [
+  "apprentice_belt",
+  "apprentice_body",
+  "apprentice_boots",
+  "apprentice_gloves",
+  "apprentice_helmet",
+  "apprentice_pants",
+  "bronze_belt",
+  "bronze_boots",
+  "bronze_gauntlets",
+  "bronze_helm",
+  "bronze_platebody",
+  "bronze_platelegs",
+  "copper_ring",
+  "copper_studs",
+  "grayjaws_ruff",
+  "hunter_necklace",
+  "klappas_club",
+  "leather_belt",
+  "leather_body",
+  "leather_boots",
+  "leather_gloves",
+  "leather_helmet",
+  "leather_pants",
+  "practice_bow",
+  "practice_spellbook",
+  "practice_staff",
+  "practice_wand"
+ ],
  "moves": {
   "levels:careful": null,
   "weapon:careful": null,

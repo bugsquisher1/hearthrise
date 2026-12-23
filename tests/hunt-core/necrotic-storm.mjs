@@ -39,6 +39,7 @@ import { oneHero, supplySession, rngOf, loadData } from './fixtures/h4.js';
 import { H, E, inst2, sc2, world as world2, PARTY_GROUND } from './fixtures/h2.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 
@@ -470,6 +471,7 @@ if (!inMutantBatch()) {
     }
   } finally { home.done(); }
 }
+casesDone(R);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 /* ten mutants a process (tests/_mutant-batch.mjs): each loads two copies with the play trees, and one process held all 33 at 712 MB on
    GitHub's Node 20 */

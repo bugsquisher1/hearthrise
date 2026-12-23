@@ -19,7 +19,7 @@ import { attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { ACCOUNT_GRACE_DAYS } from '../../data/account-rules.js';
-import { patchRows, rowHtml } from './settings-iron/control.js';
+import { patchRows, pressOf, rowHtml } from './settings-iron/control.js';
 import { actCombat, combatHtml, patchCombat } from './settings-iron/combat.js';
 import { actPlan, patchPlan, planHtml } from './settings-iron/plan.js';
 import { actKeys, keysHtml } from './settings-iron/keys.js';
@@ -28,6 +28,8 @@ import { actAccount, changeHtml, patchAccount, signHtml, wipeHtml, dataHtml } fr
 import { footHtml, actRestore } from './settings-iron/restore.js';
 import { findHtml } from './settings-iron/find.js';
 import { actDesk, deskHtml, patchDesk } from './settings-iron/desk.js';
+import { patchSize } from './settings-iron/size.js';
+import { actPrivacy, patchPrivacy, privacyHtml } from './settings-iron/privacy.js';
 import { previewHtml, mountPreview } from './settings-iron/preview.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state
@@ -65,7 +67,7 @@ function relatedHtml(ctx, v) {
 const PARTS = Object.freeze({
   plan: planHtml, presets: combatHtml,
   related: () => '<div data-part="related"></div>', keys: () => '<div data-part="keys"></div>', guide: () => '<div data-part="guide" class="si-guide"></div>',
-  sign: signHtml, data: dataHtml, desk: deskHtml,
+  sign: signHtml, data: dataHtml, desk: deskHtml, privacy: privacyHtml,
 });
 const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guideHtml });
 
@@ -75,7 +77,6 @@ function pageHtml(ctx, v, name) {
   return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
     + (s.part ? PARTS[s.part](ctx, v, s) : s.rows.filter((id) => visible(ctx, ROWS[id])).map((id) => rowHtml(ROWS[id], { told: TOLD.has(v.cat), press: pressOf(ROWS[id]), say: { days: ACCOUNT_GRACE_DAYS } })).join(''))).join('');
 }
-const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.row_' + r.k + '_go'), { act: 'open', attrs: { 'data-sid': r.id } }) : '');
 
 /** Draw the window into its root. `want`: the live category a press elsewhere asked for. */
 export function patchIron(root, ctx, want) {
@@ -107,6 +108,8 @@ export function patchIron(root, ctx, want) {
   if (page.querySelector('.si-plan')) patchPlan(page, ctx);
   if (page.querySelector('.si-presets')) patchCombat(page, ctx, v);
   patchDesk(page, ctx);
+  patchSize(page, ctx);
+  patchPrivacy(page, ctx, v);
   if (!v.q && v.cat === 'account') patchAccount(page, ctx, v);
   markup(root.querySelector('.si-foot'), v.q ? '' : footHtml(ctx, v, name));
 }
@@ -120,7 +123,7 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     const r = ROWS[el.getAttribute('data-sid')];
     if (!r) return false;
     v.undo = null; v.copied = '';
-    write(ctx, r, r.type === 'slider' ? Number(el.value) : el.value);
+    if (!actPrivacy(ctx, v, r, el.value, repaint)) write(ctx, r, r.type === 'slider' ? Number(el.value) : el.value);
     return true;
   }
   if (action.startsWith('acc-')) return actAccount(ctx, root, v, action, ev, repaint);
@@ -129,7 +132,7 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     const r = ROWS[el.getAttribute('data-sid')];
     if (!r) return false;
     v.undo = null; v.copied = '';
-    if (actDesk(ctx, r, el.getAttribute('aria-checked') !== 'true', repaint)) return true;
+    if (actDesk(ctx, r, el.getAttribute('aria-checked') !== 'true', repaint) || actPrivacy(ctx, v, r, el.getAttribute('aria-checked') !== 'true', repaint)) return true;
     write(ctx, r, el.getAttribute('aria-checked') !== 'true');
     return true;
   }

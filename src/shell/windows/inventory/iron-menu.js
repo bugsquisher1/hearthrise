@@ -35,7 +35,7 @@ function wearWhy(st, id, block) {
   return h ? h.why || t('details.why_town') : block;
 }
 
-/* the viewed hero wears this item already, plain or as a Rare: Equip would change nothing */
+/* the viewed hero wears this very item: Equip would change nothing (over a Rare of it, it is a swap: 1716-plain-over-rare.sql) */
 const isCopy = (st, id) => heroRows(st, { id }).some((r) => r.copy && r.hero.slot === st.cs.slot);
 
 /** The menu for the stack `id`. */

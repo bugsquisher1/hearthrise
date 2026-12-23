@@ -30,8 +30,11 @@
 //   MW-10 THE READS: the bids read and the item page show other accounts' orders, anonymous, never the caller's own.
 //   MW-11 THE BOOKS: every open order holds exactly qty_left x max_each, and the gold of the run is conserved (purses + held + fees +
 //         cuts + the shop's pay); an account's 30-day sums (1550) agree with its purse, and what it received with its sale receipts.
+//   MW-12 EVERY SALE TELLS ITS SELLER ONCE (1803-market-sale-push.sql): over the whole run, and a plain purchase of a stack and of a Rare, one
+//         private message a sale on the seller's own inbox, its row held in the seller's History, its gold the purse that sale's ledger row
+//         names, its version rising; no message names the buyer or the seller's account; a send that fails leaves the sale standing.
 //
-// mutant-anchors: supabase/migrations/1457-market-wanted.sql
+// mutant-anchors: supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql
 // ci-step: db-replay-14 | Market Wanted orders - an order rests, fills both ways, Dispatch sells into it, cancel and expiry refund (1457)
 // ci-run: node tests/market-wanted-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate
@@ -129,6 +132,11 @@ export async function fixture(db) {
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 50), ($1, $3, 50), ($4, $2, 10)', [S, X.id, Y.id, B]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 5)', [D, X.id]);
   const cfg = await one(db, 'select to_jsonb(c) from public.hr_market_config c');
+  /* the live transport's shape (absent from the replay): every message kept, in the order sent (MW-12) */
+  await db.exec(`create schema if not exists realtime;
+    create table if not exists realtime.messages (n bigserial primary key, topic text not null, event text, payload jsonb, private boolean);
+    create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as
+      'insert into realtime.messages (topic, event, payload, private) values ($3, $2, $1, $4)';`);
   return { X, Y, cfg };
 }
 const cutOf = (cfg, gross) => Math.ceil(gross * Number(cfg.house_tax_bp) / 10000);
@@ -414,13 +422,13 @@ async function legs(db, problems) {
   const r10a = await want(db, B, X.id, 2, m1); const r10b = await want(db, D, X.id, 3, m2);
   const w10 = await wants(db, S, [X.id, Y.id]);
   const bx = w10 && w10.wants && w10.wants[X.id];
-  if (!ok(w10) || !bx || Number(bx.best_each) !== m1 || Number(bx.qty) !== 5 || bx.orders !== 2) bad('MW-10 the bids read for another account reads ' + short(w10));
+  if (!ok(w10) || !bx || Number(bx.best_each) !== m1 || Number(bx.best_qty) !== 2 || Number(bx.qty) !== 5 || bx.orders !== 2) bad('MW-10 the bids read for another account reads ' + short(w10));
   if (ok(w10) && (JSON.stringify(w10).match(UUID_RE) || []).length) bad('MW-10 the bids read names an id: ' + short(w10));
   const w10b = await wants(db, B, [X.id]);
   const bb = w10b && w10b.wants && w10b.wants[X.id];
-  if (!bb || Number(bb.best_each) !== m2 || Number(bb.qty) !== 3 || bb.orders !== 1) bad('MW-10 the bids read shows the caller its own order: ' + short(w10b));
+  if (!bb || Number(bb.best_each) !== m2 || Number(bb.best_qty) !== 3 || Number(bb.qty) !== 3 || bb.orders !== 1) bad('MW-10 the bids read shows the caller its own order: ' + short(w10b));
   const page = await itemPage(db, S, X.id);
-  if (!ok(page) || !page.bids || Number(page.bids.best_each) !== m1 || Number(page.bids.qty) !== 5 || page.bids.orders !== 2) bad('MW-10 the item page\'s bids read ' + short(page && page.bids));
+  if (!ok(page) || !page.bids || Number(page.bids.best_each) !== m1 || Number(page.bids.best_qty) !== 2 || Number(page.bids.qty) !== 5 || page.bids.orders !== 2) bad('MW-10 the item page\'s bids read ' + short(page && page.bids));
   for (const [u, r] of [[B, r10a], [D, r10b]]) if (ok(r) && r.wanted.id) await cancelW(db, u, r.wanted.id);
 
   /* MW-11 THE BOOKS */
@@ -440,6 +448,43 @@ async function legs(db, problems) {
       + (select coalesce(sum(gold_net), 0) from public.market_piece_sales where seller_user_id = $1)`, [u]));
     if (!t || Number(t.received) !== paid) bad(`MW-11 ${who}'s 30-day sums say ${t && t.received} received, the sale receipts ${paid}`);
   }
+
+  /* MW-12 EVERY SALE TELLS ITS SELLER ONCE: the run's sales, then the two plain purchases no leg above makes */
+  await fresh(db);
+  const buy = (u, listing, qty, max) => engine(db, "select public.hr_market_buy($1::uuid, 0, null, $2::uuid, $3::uuid, $4::bigint, $5::bigint, 'storage')", [u, idem(), listing, String(qty), String(max)]);
+  const l12 = await list(db, S, X.id, 2, X.f + 9);
+  const b12 = ok(l12) && l12.listed.listing_id ? await buy(B, l12.listed.listing_id, 2, X.f + 9) : l12;
+  if (!ok(b12)) bad('MW-12 a plain purchase answered ' + short(b12));
+  const free = await one(db, "select id from public.trait_pieces where user_id = $1 and escrow is null and session_id is null and rarity = 'rare' limit 1", [B]);
+  const band = await one(db, "select floor_ask::text from public.trait_pieces p, public.hr_market_piece_band(p.rarity, p.item_level, p.traits) where p.id = $1", [free]);
+  const p12 = await pieceList(db, B, free, Number(band));
+  const pb12 = ok(p12) && p12.listed.listing_id ? await engine(db, 'select public.hr_market_piece_buy($1::uuid, 0, $2::uuid, $3::uuid, $4::bigint)', [D, idem(), p12.listed.listing_id, String(band)]) : p12;
+  if (!ok(pb12)) bad('MW-12 a plain purchase of a Rare answered ' + short(pb12));
+  await fresh(db);
+  const told = (await db.query("select n, topic, payload, private from realtime.messages where event = 'market' order by n")).rows;
+  const sales = (await db.query(`select seller_user_id::text s, 'item' k, count(*)::int n from public.market_sales group by 1
+    union all select seller_user_id::text, 'piece', count(*)::int from public.market_piece_sales group by 1`)).rows;
+  if (!sales.some((x) => x.k === 'piece') || sales.reduce((n, x) => n + x.n, 0) < 10) bad('MW-12 the run sold too little to prove it: ' + JSON.stringify(sales));
+  /* History writes Dispatch's units as they left the bag, below zero; the page reads either as a count (market-news.js historyRowOf) */
+  for (const [who, u] of Object.entries(UID)) {
+    const mineTold = told.filter((m) => m.topic === 'chat:inbox:' + u), sold = sales.filter((x) => x.s === u).reduce((n, x) => n + x.n, 0);
+    if (mineTold.length !== sold) { bad(`MW-12 ${who} made ${sold} sales and was told of ${mineTold.length}`); continue; }
+    if (!sold) continue;
+    const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.topic = $1 and not exists (
+        select 1 from jsonb_array_elements($2::jsonb) h where h || jsonb_build_object('qty', abs((h->>'qty')::bigint)) @> (m.payload->'row'))`, ['chat:inbox:' + u, JSON.stringify((await mine(db, u)).history)]));
+    if (lost) bad(`MW-12 ${lost} of ${who}'s ${sold} messages say a row its History does not hold`);
+    const gold = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.topic = $1 and not exists (
+        select 1 from public.player_ledger l where l.user_id = $2::uuid and l.kind = 'trade' and l.intent like 'market\\_sold:%' and l.purse = (m.payload->>'gold')::bigint
+          and l.gold = (m.payload->'row'->>'gold')::bigint and l.at = (m.payload->'row'->>'at')::timestamptz)`, ['chat:inbox:' + u, u]));
+    if (gold) bad(`MW-12 ${gold} of ${who}'s messages say a purse no sale of it left`);
+    if (mineTold.some((m, i) => i && !(m.payload.gold_v > mineTold[i - 1].payload.gold_v))) bad(`MW-12 ${who}'s purse version does not rise from one message to the next`);
+  }
+  if (told.some((m) => m.private !== true || ACCOUNTS.some((u) => JSON.stringify(m.payload).includes(u)))) bad('MW-12 a message is public, or names an account');
+  await db.exec(`create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as
+    'begin raise exception ''the transport is down''; end'`);
+  const ld = await list(db, S, X.id, 1, X.f + 9), g12 = await purse(db, S);
+  const bd = ok(ld) && ld.listed.listing_id ? await buy(B, ld.listed.listing_id, 1, X.f + 9).catch((e) => ({ ok: false, error: String(e && e.message) })) : ld;
+  if (!ok(bd) || await purse(db, S) !== g12 + net(X.f + 9)) bad('MW-12 with the transport down a purchase answered ' + short(bd));
   return problems;
 }
 
@@ -452,10 +497,22 @@ const SETTLE = 'public.hr_market_wanted_settle(uuid,integer,jsonb,uuid,text)';
 const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
 const PLIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
+const PAGE = 'public.hr_market_item(uuid,integer,text)';
 const WANTS = 'public.hr_market_wants(uuid,integer,text[])';
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';
 const MINE = 'public.hr_market_mine(uuid,integer)';
+const TELL = 'public.hr_market_sale_tell()';
 const MUTANTS = [
+  { name: 'a Rare sold tells nobody (1803)', want: /^MW-12 \w+ made/,
+    plant: [[TELL, "    if tg_table_name = 'market_piece_sales' then\n", "    if tg_table_name = 'market_piece_sales' then return null;\n"]] },
+  { name: 'a sale\'s message says the price of the lot as the price of one (1803)', want: /^MW-12 .*History does not hold/,
+    plant: [[TELL, 'new.gold_gross / new.qty', 'new.gold_gross']] },
+  { name: 'a sale\'s message carries the purse before it (1803)', want: /^MW-12 .*a purse no sale/,
+    plant: [[TELL, 'select w.gold, w.version', 'select w.gold - new.gold_net, w.version']] },
+  { name: 'a sale\'s message names the buyer (1803)', want: /^MW-12 a message is public, or names an account/,
+    plant: [[TELL, "'cut', new.tax);", "'cut', new.tax, 'buyer', new.buyer_user_id);"]] },
+  { name: 'a send that fails fails the sale (1803)', want: /^MW-12 with the transport down/,
+    plant: [[TELL, "    raise warning 'hr_market_sale_tell: a sale was not told to its seller (%)', sqlerrm;\n", '    raise;\n']] },
   { name: 'the 30-day sums are wrong by the same gold on both sides', want: /^MW-11 .*sale receipts/,
     plant: [[MINE, "greatest(0, coalesce((meta->>'fee')::bigint, 0)) else 0 end", "greatest(0, coalesce((meta->>'fee')::bigint, 0)) when intent like 'market\\_sold:%' then 1 else 0 end"],
       [MINE, 'then greatest(0, gold) else 0 end', 'then 1 + gold else 0 end']] },
@@ -502,10 +559,14 @@ const MUTANTS = [
   { name: 'an order rests with no gold held', want: /^MW-2 the order took/,
     plant: [[WANT, '      v_purse := public.hr_purse_move(v_uid, -(v_held + v_fee), 0);\n', '      v_purse := public.hr_purse_move(v_uid, -v_fee, 0);\n']] },
   { name: 'the bids read names the buyer', want: /^MW-10 the bids read names/,
-    plant: [[WANTS, "jsonb_build_object('best_each', x.best, 'qty', x.qty, 'orders', x.n)", "jsonb_build_object('best_each', x.best, 'qty', x.qty, 'orders', x.n, 'who', x.who)"],
-      [WANTS, 'count(*) as n\n', 'count(*) as n, min(w.user_id::text) as who\n']] },
+    plant: [[WANTS, "jsonb_build_object('best_each', x.best, 'best_qty', x.best_qty, 'qty', x.qty, 'orders', x.n)", "jsonb_build_object('best_each', x.best, 'best_qty', x.best_qty, 'qty', x.qty, 'orders', x.n, 'who', x.who)"],
+      [WANTS, 'count(*) as n,\n', 'count(*) as n, min(w.user_id::text) as who,\n']] },
   { name: 'the bids read shows the caller its own orders', want: /^MW-10 the bids read shows the caller/,
-    plant: [[WANTS, ' and w.user_id <> v_uid\n', '\n']] },
+    plant: [[WANTS, ' and y.user_id <> v_uid) w\n', ') w\n']] },
+  { name: 'the quantity at the highest price counts every price (1705)', want: /^MW-10 the bids read for another/,
+    plant: [[WANTS, 'sum(w.qty_left) filter (where w.top) as best_qty', 'sum(w.qty_left) as best_qty']] },
+  { name: 'the item page counts every price (1705)', want: /^MW-10 the item page/,
+    plant: [[PAGE, 'sum(w.qty_left) filter (where w.top)', 'sum(w.qty_left)']] },
   { name: 'a piece list pays its ask, not the order\'s max', want: /^MW-9 the piece (list did not sell|seller was paid)/,
     plant: [[PLIST, "v_p.id, v_w.max_each, null, v_w.id, 'list');", "v_p.id, p_ask, null, v_w.id, 'list');"]] },
   { name: 'an arriving piece order pays its max, not the ask', want: /^MW-9 an arriving piece order/,
@@ -553,7 +614,7 @@ async function main() {
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'market-wanted-db: ' + problems.length + ' FAILED'
     : 'market-wanted-db: green (an order rests with its gold held, a listing sells into it at its max, an order takes the book at the asks, '
-      + 'Dispatch sells above the bid first, cancel and expiry refund once, the day\'s caps pass over a fill, pieces both ways, anonymous bids, the books balance)');
+      + 'Dispatch sells above the bid first, cancel and expiry refund once, the day\'s caps pass over a fill, pieces both ways, anonymous bids, the books balance, every sale tells its seller once)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

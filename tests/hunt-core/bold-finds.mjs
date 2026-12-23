@@ -1,7 +1,7 @@
 // tests/hunt-core/bold-finds.mjs — BOLD PAYS IN RARES, AND EVERY SEAT STARTS ON THE STYLE THAT FIGHTS WELL (the decision audit, 2026-12-22).
 //
 //   bold-likelier   the same Bold fight, with findPm and without it (a planted copy at 1000): more Rares, and not one point of XP, coin, kills
-//                   or supplies moved. Viewed (16 s settles) and closed (10 min settles) find the same pieces.
+//                   or supplies moved. Viewed (16 s settles) and closed (10 min settles) find the same pieces, earn the same and owe the same pity.
 //   steady-same     Steady with the row and without it finds the same pieces.
 //   bold-blows      Bold's monsters hit RISKS.bold.foeBlowPm of a Steady step's blow, on the same health, coin and drops; Steady's are the step's own.
 //   words           the Risk pick's lines, its tooltip and the coach's card name RISKS.bold.findPm, and the last two foeBlowPm.
@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadPlay } from './fixtures/play-ground.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesOnly } from '../_mutant-batch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const V = sourceQuery(ROOT);
@@ -40,12 +41,13 @@ async function load(root) {
     hunts: await imp('src/data/text/hunts.js'), coach: await imp('src/data/text/coach.js') };
 }
 
-/* An hour of the Glade with Rares due every 20 minutes, so a four finds enough to count (the Lab's own `hours` dial) */
+/* An hour of the Glade with Rares due every 20 minutes, so a four finds enough to count (the Lab's own `hours` dial). A hero who falls stays out, as on
+   the server (dropEnded): the tank dies near the end of this hour, and one who came back at the next settle was back after 16 s viewed and never closed */
 function play(M, risk, windowMs) {
   const td = { luckPm: {}, pity: {}, found: [], hours: { rare: 0.05, very_rare: 0.2 } };
-  const o = M.P.run('mosslight_glade', 22, FOUR, { fullSet: true, spanMs: 60 * MIN, windowMs, personalLoot: true, holdLevel: true, plan: { risk, danger: 40 }, gold: 1000000, traitDrops: td });
+  const o = M.P.run('mosslight_glade', 22, FOUR, { fullSet: true, spanMs: 60 * MIN, windowMs, personalLoot: true, holdLevel: true, dropEnded: true, plan: { risk, danger: 40 }, gold: 1000000, traitDrops: td });
   return { n: td.found.length, found: JSON.stringify(td.found.map((f) => [f.key, f.rarity, f.base, f.atMs])), falls: o.totals.falls,
-    plain: JSON.stringify([o.totals.levelXp, o.totals.coin, o.totals.kills, o.totals.falls, o.totals.store]) };
+    pity: JSON.stringify(td.pity), plain: JSON.stringify([o.totals.levelXp, o.totals.coin, o.totals.kills, o.totals.falls, o.totals.store]) };
 }
 
 let flat = null, even = null;
@@ -56,6 +58,7 @@ const CASES = {
     if (!(off.n > 60)) return 'fixture: ' + off.n + ' finds are too few to judge';
     if (!(on.n > off.n * 1.08)) return 'Bold found ' + on.n + ' with its bonus and ' + off.n + ' without';
     if (viewed.found !== on.found) return 'a viewed Bold hunt found another set than a closed one (' + viewed.n + ' and ' + on.n + ')';
+    if (viewed.plain !== on.plain || viewed.pity !== on.pity) return 'a viewed Bold hunt paid ' + viewed.plain + ' and a closed one ' + on.plain + ', or its pity differs';
     return null;
   },
   'steady-same': (M) => (play(M, 'steady', 10 * MIN).found === play(flat, 'steady', 10 * MIN).found ? null : 'Steady finds what Bold should'),
@@ -97,6 +100,7 @@ const CASES = {
 
 const MUTANTS = [
   { name: 'Bold pays nothing in Rares', case: 'bold-likelier', edits: [['src/core/hunt-rewards.js', '(RISKS[world.risk].findPm || 1000) / 1000 : 1', '1 : 1']] },
+  { name: 'a hero\'s roll follows where the settle was cut', case: 'bold-likelier', edits: [['src/core/combat-sim.js', "seedOf(ctx, 't:' + u, sw)", "seedOf(ctx, 't:' + u, sw + (startMs % 9973))"]] },
   { name: 'every Risk pays Bold\'s Rares', case: 'steady-same', edits: [['src/core/hunt-rewards.js', '(RISKS[world.risk].findPm || 1000)', '(RISKS.bold.findPm || 1000)']] },
   { name: 'the lines name another bonus', case: 'words', edits: [['src/data/danger.js', ', findPm: 1250, ', ', findPm: 1400, ']] },
   { name: 'the next pull forgets the stance', case: 'bold-blows', edits: [['src/core/combat-sim.js', 'heroCount(world), world.risk)', 'heroCount(world))'], ['src/core/hunt/danger.js', 'heroCount(inst.world), inst.world.risk)', 'heroCount(inst.world))']] },
@@ -112,11 +116,12 @@ const ep = plant([['src/data/danger.js', ', foeBlowPm: 1150 }', ' }']]);
 even = await load(ep.root);
 const M = await load(ROOT);
 for (const [name, fn] of Object.entries(CASES)) { let bad; try { bad = fn(M); } catch (e) { bad = 'threw ' + (e.stack || e); } if (bad) { failed++; console.log('FAIL  ' + name + ': ' + bad); } }
-for (const m of MUTANTS) {
+const PLANTED = casesOnly() ? [] : MUTANTS;
+for (const m of PLANTED) {
   let p = null, bad = null;
   try { p = plant(m.edits); bad = CASES[m.case](await load(p.root)); } catch (e) { failed++; console.log('FAIL  mutant "' + m.name + '" HARNESS ' + (e.stack || e)); continue; } finally { if (p) p.done(); }
   if (!bad) { failed++; console.log('FAIL  mutant "' + m.name + '" was NOT caught by ' + m.case); }
 }
 fp.done(); ep.done();
-console.log(failed ? 'bold-finds: ' + failed + ' FAILED' : '  ' + Object.keys(CASES).length + ' cases, ' + MUTANTS.length + ' mutants caught\nhunt-core/bold-finds: green');
+console.log(failed ? 'bold-finds: ' + failed + ' FAILED' : '  ' + Object.keys(CASES).length + ' cases, ' + PLANTED.length + ' mutants caught\nhunt-core/bold-finds: green');
 process.exit(failed ? 1 : 0);

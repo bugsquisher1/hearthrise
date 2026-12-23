@@ -60,6 +60,8 @@ export function goldFirstWords(cs) {
   const deed = home ? home.tiers.find((x) => !x.owned) : null;
   if (deed && deed.need <= home.tier && !deed.items.length && deed.gold <= purse) return inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) }) : t('coach.offer_goal', { name: deed.name });
   const wp = worksOpen(cs) ? nextWorkPrice(cs) : null;
+  /* a House step that also asks for materials is still the next one: a dearer Hall Work was named over it (town review T137) */
+  if (inIron() && deed && deed.need <= home.tier && deed.gold <= purse && wp && deed.gold <= wp) return t('coach.io_goal', { name: deed.name, price: gold(deed.gold) });
   return wp && wp <= purse ? (inIron() ? t('coach.io_goal_work', { price: gold(wp) }) : t('coach.offer_goal_work')) : null;
 }
 

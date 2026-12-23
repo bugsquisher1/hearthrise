@@ -51,6 +51,9 @@ export const againName = (ctx, cs, cur, route, own, words) => (ironOn(ctx) && (o
 const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
   lazySheet(new URL('../../styles/report.css', import.meta.url).href + new URL(import.meta.url).search, 'report'));
 
+/** Hunt History's rows: every hunt but the one on show, under the switch one row a hunt (./report-cards.js historyOf). */
+export const pastOf = (ctx, list, cur) => (ironOn(ctx) && STAGE.body ? STAGE.body.historyOf(ctx, list, cur) : list.filter((s) => s !== cur));
+
 /**
  * THE FIGURES IN THE GENRE'S WORDS (pure): the same three the card leads with (./hunt-summary.js resultOf), each with its unit, Gold Kept's
  * coins and supplies as two parts (the block stacks them, ../result-block.js subParts) and the time as Duration. `r` is resultOf(cur).

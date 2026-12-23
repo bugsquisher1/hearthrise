@@ -30,7 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BAR_SLOTS } from '../../data/hunt-hud.js';
 import { ABILITIES } from '../../data/abilities.js';
-import { huntOf, settingsOf, wireSlot } from '../../session/hunt-sections.js';
+import { huntOf, settingsOf, slotStock, wireSlot } from '../../session/hunt-sections.js';
 import { text, cls, attr, element, keyedChild, prop, style } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { glyphSvg, keyLabel } from '../launcher.js';
@@ -38,7 +38,7 @@ import { keyOf } from '../key-map.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml } from './bits.js';
-import { hubHtml, patchHub } from './vitals-hub.js';
+import { hubHtml, patchHub, spendable } from './vitals-hub.js';
 import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js';
 import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
 import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
@@ -182,9 +182,10 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
     keyedChild(li.querySelector('.hb-slot-ico'), key, () => element(ctx.doc, actionIconHtml(ctx.glyphs, s.action)));
     attr(li, 'draggable', s.empty ? null : 'true');
   }
-  /* The count: the server's own count for a slot naming one item (a store item has none); the loaded ammo's is the bag's. Either less the
-     uses the screen has played since that save (../hud-predict.js; display only). */
-  const n = s.empty || s.action.type === 'ability' ? null : Number.isInteger(s.count) && !KINDS.has(s.action.id) ? stockNow(s.count, used, s.action.id) : carried(s.action, bag);
+  /* The count: the server's own count of what the slot spends (slotStock: its one item, or the hero's own version of a Shop food); the loaded
+     ammo's is the bag's. Either less the uses the screen has played since that save (../hud-predict.js; display only). */
+  const own = s.empty || KINDS.has(s.action.id) ? null : slotStock(s);
+  const n = s.empty || s.action.type === 'ability' ? null : own ? stockNow(own.n, used, own.id) : carried(s.action, bag);
   /* WHY it cannot fire (slot-waits.js slotWhy): struck when the server would not fire it, a glyph either way. A `rest` reason
      is words only: the slot looks as it always does (a food slot at full health is not broken). */
   const seen = why && !why.rest ? why : null;
@@ -217,7 +218,7 @@ function tipHtml(i, ctx) {
   if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
   const facts = factsNow(ctx.character);
-  const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
+  const lines = hoverLines(wires[i], { bag: spendable(ctx.character, facts.bag, set), store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
   return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + t('widgets.slot', { i: i + 1 }) + '</small>'
     + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
 }
@@ -432,9 +433,20 @@ function ammoSlotOf(s) {
   return e >= 0 ? e : null;
 }
 
+/** Configure Action made ready on `cs`'s ammunition, for the door that opens it next (an alert's Select Ammo, ./alerts.js); false with no slot for it. */
+export function readyAmmo(cs) {
+  const s = settingsOf(cs), i = s ? ammoSlotOf(s) : null;
+  if (i !== null) readySlot(cs, i, 'ammo');
+  return i !== null;
+}
+
+function readySlot(cs, i, kind) {
+  openSlot(cs, i, kind);
+  resetConfigureView(cs);
+}
+
 function openOn(ctx, i, kind) {
-  openSlot(ctx.character, i, kind);
-  resetConfigureView(ctx.character);
+  readySlot(ctx.character, i, kind);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
 }

@@ -127,6 +127,13 @@ export function dressStrip(host, heroes, recruits) {
     /* on the two halves, not the press: the strip writes the press's own title at every patch */
     for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv));
   }
+  /* an own hero this page has not open: Play and its Level, whole at every width, and what it is doing on its hover ("Level 12, hunti…" at 1366) */
+  for (const li of box.querySelectorAll('.is-unopened')) {
+    const line = li.querySelector('.char-unopened-line'), doing = line.querySelector('.char-tab-doing').textContent, level = li.dataset.level;
+    if (!line.querySelector('.it-level')) line.append(element(doc, '<small class="char-tab-doing it-level"></small>'));
+    text(line.querySelector('.it-level'), level ? t('heroes.strip_level', { level }) : doing);
+    attr(li.querySelector('.char-tab-main'), 'title', li.querySelector('.char-unopened').title + '\n' + doing);
+  }
   /* another player's hero: its Level alone where the row is short of room, what it is doing on its hover (rowWidths) */
   for (const li of box.querySelectorAll('.is-ally')) {
     const main = li.querySelector('.char-tab-main'), name = main.querySelector('.char-tab-name'), level = li.dataset.level, doing = main.querySelector('.char-tab-doing').textContent;

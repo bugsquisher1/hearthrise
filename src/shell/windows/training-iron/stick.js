@@ -4,7 +4,8 @@
 //
 // A picture of three numbers its caller read; drawn at 1 art px and shown at 2. The flame steps with the window's own paint, no clock here.
 // ════════════════════════════════════════════════════════════════════════
-const HIGH = 17, NOTCHES = 12;
+export const HIGH = 17;
+const NOTCHES = 12;
 /* its colors, each a token (src/styles/tokens.css), read once a page: the wood and its grain, a notch, the brass, the char, the ember */
 const TOKENS = ['--k-void', '--k-mk-sack-0', '--k-mk-sack-1', '--k-map-ink', '--k-mk-gutter', '--k-mk-page-lo', '--k-mk-plate-ink', '--k-mk-sack-2', '--k-mk-coin-3', '--k-mk-coin-1', '--k-mk-brass', '--k-btn-sel', '--k-job-2', '--k-count-bg', '--k-ember-1', '--k-ember-3', '--k-new', '--k-mk-hide-0'];
 let INKS = null;

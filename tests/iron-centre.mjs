@@ -162,6 +162,7 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     await shut(page);
     await goto(page, id);
     if (id === 'hunt-summary') await page.waitForFunction(() => [...document.styleSheets].some((x) => /report\.css/.test(x.href || '')), null, { timeout: 8000 }).catch(() => {});   // its own sheet comes with the first opening
+    if (id === 'configure-action') await page.waitForSelector('.hs-win[data-hs-win="configure-action"] .cfa-foot', { timeout: 8000 }).catch(() => {});   // so does its body
     const a = await still(id), b = await page.evaluate(POP, id);
     if (shots) await shot(page, 'popup-' + id + '-' + viewport.width);
     if (!b || !a.w) { fails.push('IC-10 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
@@ -170,8 +171,8 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     if (!(b.foot < 0)) fails.push('IC-10 a strip of the World shows in the foot of ' + id + size);
     if (b.dock !== 'visible' || b.bar !== 'visible' || (id === 'hunt-summary') !== /brightness/.test(b.dim)) fails.push('IC-10 under ' + id + ' the dock and the action bar are ' + JSON.stringify(b) + size);
     if (id === 'configure-action') {
-      await page.waitForFunction(() => document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving) .ca:not(.is-empty)'), null, { timeout: 8000 }).catch(() => {});   // it reads "Loading..." until the hero's bar is in
-      const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('.ca-list > *')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
+      await page.waitForFunction(() => document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving) [data-x="pick"]'), null, { timeout: 8000 }).catch(() => {});   // its list waits for the hero's bar
+      const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('[data-x="pick"]')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
       if (ca[0] !== 'Configure Action' || !ca[1] || ca[2]) fails.push('IC-10 an empty slot is not its list under the window\'s name' + size + ': ' + JSON.stringify(ca));
     }
     if (id === 'hunt-summary') {   // longer than the screen (its details open): it scrolls inside, from the hunt's bar to the World's foot
@@ -355,7 +356,7 @@ const MUTANTS = [
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : [])', 'liftModal(w, layer, bars, gap)'],
   ['IC-10 a window over the hunt\'s bar takes Leave Hunt along', 'src/shell/shell.js', 'iron && !fightOn(opts) && plateUnder(', 'iron && plateUnder('],
   ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = r ? roomFor(', 'const room = true ? roomFor('],
-  ['IC-10 an empty slot tells the player to choose', 'src/styles/iron.css', '.ca.is-unpicked .ca-sentence { display: none; }', '.ca.is-unpicked .ca-sentence { gap: 0; }'],
+  ['IC-10 an empty slot shows no list', 'src/shell/windows/action-iron/list.js', "markup(host, h || (", "markup(host, (q.pick && h) || ("],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
   ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],

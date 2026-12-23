@@ -295,7 +295,7 @@ function pageClock(aheadMs) {
 }
 /* A STEP of a day skip. The page moves first and by at most a minute: a token a page still reads as lasting (src/net/auth.js
    TOKEN_MARGIN_MS, 60 s) is then good at the server for two steps (jwt.js SKEW_S, 60 s), so no call it sends across a step is
-   refused. With no page driven a step is one hunt settle's span (hunt-settle.js HUNT_SETTLE_SPAN_MS, 2 min). */
+   refused. With no page driven a step is at most one hunt settle's span (hunt-settle.js HUNT_SETTLE_SPAN_MS). */
 const PAGE_STEP_MS = 60000;
 const CLOCK_STEP_MS = 120000;
 

@@ -3,6 +3,12 @@
   "class": "beast",
   "style": "s1",
   "material": "unit",
+  "rim": {
+    "steps": 4,
+    "into": {
+      "shadow": "earth"
+    }
+  },
   "source": "camp_boar.png",
   "anchor_px": [
     32,

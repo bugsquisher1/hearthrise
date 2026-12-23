@@ -28,6 +28,7 @@ import { H, E, inst2, sc2, world } from './fixtures/h2.js';
 import { supplySession } from './fixtures/h4.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -660,6 +661,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutants')) for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   const p = plant(mu.edits, ['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures']);

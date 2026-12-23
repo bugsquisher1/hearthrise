@@ -269,7 +269,7 @@ export function actWanted(o, action, ev, el) {
   if (action === 'mw-pslot' && ev.type === 'change') { if (f.piece) { f.piece.slot = el.value; f.piece.traits = []; repaint(); } return false; }
   if (action === 'mw-prarity' && ev.type === 'change') { if (f.piece && WANT_PICKS.includes(el.value)) { f.piece.rarity = el.value; repaint(); } return false; }
   if (ev.type !== 'click' || !/^mw-/.test(action)) return false;
-  if (action === 'mw-open') { f.open = sc.pick; sc.msg = ''; repaint(); return true; }
+  if (action === 'mw-open') { f.open = sc.pick; sc.iron.bought = null; sc.msg = ''; repaint(); return true; }
   if (action === 'mw-back') { f.open = null; sc.msg = ''; repaint(); return true; }
   if (action === 'mw-post') { if (!sc.pending && !el.disabled && f.item) runWant(o); return true; }
   if (action === 'mw-popen') { f.piece = { slot: sc.rares.slot || '', rarity: WANT_PICKS.includes(sc.rares.rarity) ? sc.rares.rarity : 'rare', traits: [], rank: 1, max: '' }; sc.msg = ''; repaint(); return true; }

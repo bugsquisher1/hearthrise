@@ -73,7 +73,7 @@ export const SHOP = {
   bless_cost_free: 'Custo: grátis.',
   bless_cost_next_free: 'Próxima Bênção: grátis.',
   market_closed_head: 'Comércio Pausado',
-  market_closed_body: 'Os anúncios são mantidos e podem ser retirados em Anúncios.',
+  market_closed_body: 'Os anúncios são mantidos e podem ser retirados em Seus Anúncios.',
   market_empty_head: 'A balança está vazia',
   market_empty_body: 'Anuncie itens da bolsa ou do Depósito.',
   seed_needs_farming: 'Requer Agricultura {level}',

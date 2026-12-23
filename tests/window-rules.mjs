@@ -23,6 +23,9 @@
 //   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
 //   density         words + numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again. A number
 //                   counts as one word, no more (HEARTHRISE-LANGUAGE-GUIDE.md §2: a labeled value replaces a sentence, so rows must not read as filling up)
+//   density         words + 2 × numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again
+// A CREATURE'S PAGE opens only from a link, so no walk of the icons reads one: for every item with three uses or more (Bones, Grave Dust), the page of
+// a creature that drops it is opened at both sizes and must show every use.
 // NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
 // they stand mid-hunt, in a party or a clan, a press whose words say sign out, delete or reload, Portuguese and Polish on screen.
 // Exit: 0 green · 1 a rule broke · 2 harness error.
@@ -38,6 +41,10 @@ import { winDrawn } from './_client-harness.mjs';
 import { judge, owedTexts, SCREEN_RULES } from './plain-words.mjs';
 
 const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an overhaul lane owes a re-word (plain-words OWED): not red on screen either
+import { judge } from './plain-words.mjs';
+import { MONSTERS } from '../src/data/monsters.js';
+import { isMet, monsterFactsOf } from '../src/shell/monster-facts.js';
+import { factsTarget, gotoKey } from '../src/shell/goto.js';
 
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };
@@ -56,6 +63,17 @@ const ALLOW = Object.freeze({
   'we-voice faction-join': 'Venn speaks for the company in the faction\'s own words: a character in the world, the narrative voice (CLAUDE.md §11; plain-words ALLOW)',
   'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });
+
+/** The creatures' pages to open: { id, link, uses }, one for each item with three uses or more; `uses` is what the page must say. */
+const longUses = () => {
+  const seen = new Set(), pages = new Map();
+  for (const m of Object.keys(MONSTERS).filter(isMet)) for (const d of monsterFactsOf(m).drops) {
+    if (d.uses.length < 3 || seen.has(d.id)) continue;
+    seen.add(d.id);
+    pages.set(m, [...(pages.get(m) || []), ...d.uses.map((u) => u.words)]);
+  }
+  return [...pages].map(([m, uses]) => ({ id: 'monster', link: gotoKey(factsTarget(m)), uses }));
+};
 
 /** Over its baseline by more than a short line and a press? Pure. */
 export const tooDense = (score, was) => was === undefined || score > was * 1.15 + 10;
@@ -90,6 +108,7 @@ try {
       await p.page.setViewportSize({ width, height });
       await town();   // each size from a fresh page: no tab left open, no crier's line that came while another size was read
       walks.push([size, await read({})]);
+      if (IDS.includes('monster')) walks.push([size + ' creature', await creatures(read)]);
       console.log(size + ' read: ' + took());
     }
     /* the presses last: one may put the heroes in a party or leave a tab open, and the scores above are of the account as it was settled */
@@ -102,6 +121,17 @@ try {
 } catch (e) { console.error('window-rules harness error:', e && e.stack || e); code = 2; } finally { await world.close().catch(() => {}); }
 process.exit(code);
 
+/* the creatures' pages with the longest rows, each showing every use its rows name: a page that opened empty would prove nothing */
+async function creatures(read) {
+  const pages = longUses(), r = await read({ ids: [], links: pages });
+  if (!pages.length) throw new Error('no creature drops an item with three uses: this walk reads nothing');
+  for (const p of pages) {
+    const v = r.views.find((x) => x.view === p.link.split('|').filter(Boolean).join('/')), lines = v ? v.lines.join('\n') : '';
+    for (const u of p.uses) if (!lines.includes(u)) throw new Error('the page ' + p.link + ' does not say ' + JSON.stringify(u) + (v ? '' : ' (it did not open)'));
+  }
+  return r;
+}
+
 function gate(walks) {
   const base = argv.includes('--write') ? {} : JSON.parse(readFileSync(BASE, 'utf8'));
   const used = new Set(), out = new Map();
@@ -113,14 +143,15 @@ function gate(walks) {
     out.set(line, [...(out.get(line) || []), size]);
   };
   for (const [size, r] of walks) {
-    if (!r.views.length || (size !== 'new hero' && !only && r.views.length < 50)) throw new Error(size + ': only ' + r.views.length + ' windows opened');
+    const aside = size === 'new hero' || size === 'pressed' || size.endsWith(' creature');   // walks with no baseline of their own
+    if (!r.views.length || (!aside && !only && r.views.length < 50)) throw new Error(size + ': only ' + r.views.length + ' windows opened');
     views += r.views.length; pressed += r.pressed;
     const told = new Set();
     for (const v of r.views) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
       for (const h of judge(v.lines.filter((l) => !told.has(l) && !OWED_TEXTS.has(l.trim())).map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES)) hit(size, v.view, h.rule, JSON.stringify(h.text));
       v.lines.forEach((l) => told.add(l));
-      if (size === 'new hero' || size === 'pressed') continue;
+      if (aside) continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }

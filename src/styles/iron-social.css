@@ -145,6 +145,9 @@
 :root[data-ui="iron"] .so-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .so-row.is-head { height: 24px; }
 :root[data-ui="iron"] .so-row b { color: var(--k-value); }
+:root[data-ui="iron"] .so-sent .so-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .so-sent .so-row:has(b.is-long) { gap: 4px; }
+:root[data-ui="iron"] .so-sent b.is-long { font-size: var(--t-micro); letter-spacing: -.01em; }
 :root[data-ui="iron"] .so-row > i { font-style: normal; color: var(--k-meta); }
 :root[data-ui="iron"] .so-seg { display: flex; gap: 4px; align-items: center; }
 :root[data-ui="iron"] .so-warn { color: var(--k-loss); }

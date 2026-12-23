@@ -9,6 +9,8 @@ export const WORLD_BOSS = {
   health: 'Zdrowie bossa',
   defeated: 'Pokonany',
   points: 'Punkty wydarzenia',
+  loot: 'Złoto i łupy',
+  loot_none: 'Brak',
   rewards: 'Nagrody',
   no_rewards: 'Brak w wydarzeniach testowych',
   at_points: 'Punkty: {n}',

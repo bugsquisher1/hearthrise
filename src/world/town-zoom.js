@@ -35,7 +35,8 @@ function newestPick(heroes) {
 
 /**
  * @param {{win: Window, doc: Document, stage: HTMLElement, character?: object, peers?: () => object[], mq?: MediaQueryList|null,
- *          onChange: () => void}} o  peers: the account's open heroes. onChange: the zoom changed (the World draws a frame)
+ *          wide?: () => number|null, onChange: () => void}} o  peers: the account's open heroes. wide: the step a hunt drew out to by itself
+ *          (canvas-backend.js wideStep). onChange: the zoom changed (the World draws a frame)
  */
 export function createTownZoom(o) {
   const { doc, stage, character, mq } = o;
@@ -46,8 +47,9 @@ export function createTownZoom(o) {
     const p = newestPick(heroes());
     return p ? p.z : local;
   }
-  /** The town's zoom now: the pick, else the desktop default; null on the phone (the screen class's). */
-  const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);
+  /** The zoom the control steps from: the pick, else a hunt's own wide step, else the desktop default; null on the phone (the screen class's). */
+  let over = null;   // the scene under the control (show)
+  const current = () => (phone() ? null : picked() ?? ((over === 'hunt' && o.wide && o.wide()) || TOWN_ZOOM.desktop));
 
   const box = doc.createElement('div');
   box.className = 'world-zoom';
@@ -113,8 +115,11 @@ export function createTownZoom(o) {
       const p = kind === 'hunt' && !phone() ? picked() : null;
       return p !== null && p < TOWN_ZOOM.desktop ? p : null;
     },
+    /** Has the viewer picked a step? A pick of the top step holds a hunt there, where no pick may draw a party one step out (camera.js AUTO_WIDE_TILES). */
+    own: () => !phone() && picked() !== null,
     /** Show the control over the town and a hunt, never on the phone. */
     show(kind) {
+      over = kind;
       const on = (kind === 'town' || kind === 'hunt') && !phone();
       if (box.hidden === on) { box.hidden = !on; wheel = 0; }
       if (on) paint();

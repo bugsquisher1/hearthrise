@@ -240,8 +240,11 @@ export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(ed
  *  crosses them, for they are drawn over it and lay on its Help and X (hunting review 2026-12-23 H155). Pure. */
 export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
 
-/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. */
+/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. A part that scrolls inside the body and asks to
+ *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19). */
 function spillOf(w) {
+  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? part.scrollHeight - part.clientHeight : 0;
+  if (hid > CUT_MIN_PX) return hid;
   const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
   return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;
 }

@@ -6,14 +6,8 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] > .hs-win-body:not(.is-page):not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; }
-/* Configure Action on Loadouts' own size, whatever a slot holds: its list and its detail scroll inside it (window-head.js showPage) */
+/* Configure Action on Loadouts' own size, whatever a slot holds (window-head.js showPage; its own sheet is iron-action.css) */
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"].has-page { height: var(--hs-own-h); }
-:root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="hunt-prep"] > .is-page[data-hs-win="configure-action"] { display: flex; flex-direction: column; overflow: hidden; }
-:root[data-ui="iron"] .is-page[data-hs-win="configure-action"] :is(.ca, .ca-form) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .is-page[data-hs-win="configure-action"] .ca-mid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .is-page[data-hs-win="configure-action"] .ca-pick { flex: 1 0 112px; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-:root[data-ui="iron"] .is-page[data-hs-win="configure-action"] .ca-well { max-height: none; }
-:root[data-ui="iron"] .is-page[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; }
 :root[data-ui="iron"] .ld-host { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 :root[data-ui="iron"] .ld { --ld-cell: 48px; --ld-rack: 112px; --ld-gap: 6px; flex: 1; display: flex; flex-direction: column; min-height: 0; color: var(--k-label); font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ld[data-low="1"] { --ld-rack: 90px; --ld-gap: 5px; }
@@ -47,6 +41,7 @@
 :root[data-ui="iron"] .ld-ready > .ik-row { gap: 6px; padding: 0; font-size: var(--t-micro); line-height: 21px; cursor: help; }
 :root[data-ui="iron"] .ld-ready > .ik-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row > b { font-size: var(--t-micro); white-space: nowrap; }
+:root[data-ui="iron"] .ld-ready > .ik-row > b > .hh-tool { min-height: 0; padding: 0; font-size: inherit; line-height: 1.2; }
 :root[data-ui="iron"] .ld:is([data-low="1"], [data-low="2"]) .ld-ready { padding-top: 1px; }
 :root[data-ui="iron"] .ld:is([data-low="1"], [data-low="2"]) .ld-ready > .ik-sec { margin: 0; line-height: 17px; }
 :root[data-ui="iron"] .ld:is([data-low="1"], [data-low="2"]) .ld-ready > .ik-row { line-height: 17px; }

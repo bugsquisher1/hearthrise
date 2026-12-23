@@ -16,8 +16,9 @@
 //   ground-shadow.png     24x5: the shadow a creature stands on in a window (shadow at half alpha)
 //   std-frame-rare.png     7x7, slice 3: the Rare frame under an item's icon (frost and water; hunt.css .hh-std)
 //   (iron/map/paper.png is the drawn region maps' own sheet since 2026-12-22, painted with them and not by this file)
+//   std-frame-very-rare.png 9x9, slice 4: the Very Rare frame (arcane; two studs a corner, one a Trait)
+//   std-frame-signature.png 9x9, slice 4: the Signature frame (gold, bronze and a torch-lit corner point)
 //   iron/map/tack.png      6x6: the bronze tack in each corner of the map (?ui=iron)
-//   std-frame-signature.png 7x7, slice 3: the Signature frame (gold, bronze and a torch-lit corner point)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createImage, encodePNG, decodePNG } from './world-art/png.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -73,11 +74,13 @@ function thin() {
    under an item's icon one art px outside it (hunt.css .hh-std). 7x7, slice 3; the edge is two art px (an outline and one lit
    line), so the icon keeps its room, and the corners carry the mark.
    Rare: a frost line (frost 1 up-left, water 2 down-right) and a 2x2 frost stud in each corner that bulges inward, lit at its
-   top-left (frost 2), like the thin steel frame's studs. Signature: a gold band two art px deep (gold up-left, bronze 3
+   top-left (frost 2), like the thin steel frame's studs. Very Rare (12-targets 8.14): the same line in arcane, deeper by a stud: each
+   corner carries two, the second inside the first, one for each of its two Traits. Signature: a gold band two art px deep (gold up-left, bronze 3
    down-right, then bronze 2 inside), each outer corner cut and a torch-lit point where the lines meet. Two cues beside colour:
-   line against band, square stud against cut corner (ART_DIRECTION §8: colour is never the only cue). */
+   line against band, one stud against two against a cut corner (ART_DIRECTION §8: colour is never the only cue). */
 const STD = {
   rare: { lit: '#4fa8e8', shade: '#2b4a6a', hi: '#a8e4ff' },
+  veryRare: { lit: '#9b72d0', shade: '#4a3370', hi: '#b8a0e2' },
   signature: { lit: '#e8c547', shade: '#cfa25c', hi: '#ffd36a' },
 };
 function rareFrame() {
@@ -88,6 +91,20 @@ function rareFrame() {
   }
   for (const [ox, oy] of [[1, 1], [4, 1], [1, 4], [4, 4]]) {
     im.put(ox, oy, C.hi); im.put(ox + 1, oy, C.lit); im.put(ox, oy + 1, C.lit); im.put(ox + 1, oy + 1, C.shade);
+  }
+  return im;
+}
+/* 9x9, slice 4: the Rare's line in arcane (tokens.css --rar-epic, lit by --chat-role-mage's arcane 3), a 2x2 stud on the line in each corner
+   and a second one art px further in. */
+function veryRareFrame() {
+  const S = 9, C = STD.veryRare, im = img(S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const d = ring(S, x, y), lit = litAt(S, x, y, d);
+    im.put(x, y, d === 0 ? P.out : d === 1 ? (lit ? C.lit : C.shade) : null);
+  }
+  for (const [ox, oy, nx, ny] of [[1, 1, 3, 3], [6, 1, 5, 3], [1, 6, 3, 5], [6, 6, 5, 5]]) {
+    im.put(ox, oy, C.hi); im.put(ox + 1, oy, C.lit); im.put(ox, oy + 1, C.lit); im.put(ox + 1, oy + 1, C.shade);
+    im.put(nx, ny, C.hi);
   }
   return im;
 }
@@ -173,6 +190,7 @@ const ART = {
   'steel-arrow.png': arrow,
   'ground-shadow.png': groundShadow,
   'std-frame-rare.png': rareFrame,
+  'std-frame-very-rare.png': veryRareFrame,
   'std-frame-signature.png': signatureFrame,
   'iron/map/tack.png': tack,
 };

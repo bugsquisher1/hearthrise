@@ -42,7 +42,7 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js';
+import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js'; import { workSwitchOn } from '../session/work-switch.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -142,7 +142,7 @@ function carryParts() {
 }
 /** Is this item one Carry over spends? */
 export const carrySpends = (id) => carryParts().has(id);
-export const benchSpends = (id) => BENCH_GOODS.includes(id);   // does a workstation tier take this item?
+export const benchSpends = (id) => workSwitchOn() && BENCH_GOODS.includes(id);   // does a workstation tier take this item? None does while the server's Work switch is off
 /** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
 export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 
@@ -401,13 +401,13 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions. The three damage numbers say where they count: on the open
+/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The three damage numbers say where they count: on the open
    grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
   ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('shell.magic_damage')],
-  ['critB', t('shell.critical_chance'), 'pct'], ['steadyPm', t('shell.damage_taken'), 'cut'],
+  ['critB', t('shell.critical_chance'), 'pct'], ['mightPm', t('shell.damage_healing'), 'more'], ['steadyPm', t('shell.damage_taken'), 'cut'],
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's) */
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
@@ -442,7 +442,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : kind === 'more' ? cutWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -471,7 +471,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);

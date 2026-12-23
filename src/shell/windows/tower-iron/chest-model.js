@@ -18,7 +18,7 @@ import { ITEMS } from '../../../data/items.js';
 import { boostRow, chancePpm, sureBoost, cindersOf, mostPaid, lowerBoost, sharesOf } from '../../../core/chest-odds.js';
 import { hasText, t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
-import { shortTime, whole } from '../../../render/format.js';
+import { shortTime, whole, listWords } from '../../../render/format.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { busyWords } from '../../training-words.js';
 import { keyFamilyWord } from '../../tower-words.js';
@@ -76,8 +76,8 @@ export function piecesOf(cs, tw, k) {
   });
 }
 
-/** Everything the tab shows, or null with no chest from the server. `sc.key` is the key picked, `sc.icN` how many chests. */
-export function readOf(cs, sc) {
+/** Everything the tab shows, or null with no chest from the server. `sc.key` is the key picked, `sc.icN` how many chests; `heroes`: the account's open ones. */
+export function readOf(cs, sc, heroes = []) {
   const tw = towerOf(cs);
   if (!tw || !tw.chest || !tw.chest.keys.length) return null;
   const c = tw.chest, groups = groupsOf(tw), all = groups.flatMap((g) => g.keys);
@@ -88,7 +88,7 @@ export function readOf(cs, sc) {
   /* what a boost is paid from, the server's own count: the bag and Storage */
   const cinders = c.cinders ? c.cinders.bag + c.cinders.storage : 0;
   const most = useAllCount(tw, k), n = Math.max(1, Math.min(sc.icN || 1, most)), sum = cindersOf(k, boost, n);
-  const m = { why: null, cs, tw, c, groups, group, k, fam, dry, boost, armor, cinders, most, n, sum, metal: metalOf(k), sure: sureBoost(k, dry), kind: armor ? 'armor' : 'weapon',
+  const m = { why: null, cs, heroes, tw, c, groups, group, k, fam, dry, boost, armor, cinders, most, n, sum, metal: metalOf(k), sure: sureBoost(k, dry), kind: armor ? 'armor' : 'weapon',
     /* the saved boost's chance is the server's own; every other is the same sum on its rows */
     ppm: k.chancePpm !== null ? k.chancePpm : chancePpm(k, dry, boost), warmPm: warmthPm(dry), stepPm: warmthPm(1) - warmthPm(0),
     left: fam ? Math.max(0, fam.maxWeek - fam.openedWeek) : null, resetsIn: c.weekEnds === null ? null : c.weekEnds - (cs.serverNow ? cs.serverNow() : Date.now()) };
@@ -97,11 +97,17 @@ export function readOf(cs, sc) {
 }
 const itemMany = (id) => itemNameFor(id, 2) || itemName(id);
 
+/* Who of the account's other heroes holds the key this one lacks (town review T120: "No Bronze Keys owned" while three heroes held one each), in one line, or none */
+function holders(m) {
+  const names = m.heroes.filter((o) => o !== m.cs && ((towerOf(o) || {}).chest ? towerOf(o).chest.keys : []).some((x) => x.key === m.k.key && x.heldAll > 0)).map(nameOf).filter(Boolean);
+  return names.length ? [t('summary.rp_held', { name: listWords(names, 4) }) + '.'] : [];
+}
+
 /** Why Open is off: { id, words, fewer, lower } (`fewer` chests the Cinders cover, 0 for none; `lower` the boost they cover for this many), or null. */
 function whyOff(m) {
   const h = huntOf(m.cs), short = m.sum.upfront - m.cinders;
   if (h && !h.ended) return { id: 'out', words: busyWords(m.cs, t('hearthchest.off_hunting', { name: nameOf(m.cs) || t('away.your_hero') })) };
-  if (m.k.heldAll < 1) return { id: 'none', words: t('hearthchest.off_none', { keys: itemMany(m.k.item) }) };
+  if (m.k.heldAll < 1) return { id: 'none', words: [t('hearthchest.off_none', { keys: itemMany(m.k.item) }), ...holders(m)].join(' ') };
   if (!m.k.ready) return { id: 'soon', words: t(m.armor ? 'catacomb.not_ready' : 'tower.not_ready') };
   if (m.left === 0) return { id: 'week', words: m.resetsIn === null ? t('tower.off_week', { max: m.fam.maxWeek }) : t('hearthchest.off_week', { time: spanWords(m.resetsIn) }) };
   if (m.most < 1) return { id: 'wait', words: t('tower.not_ready') };

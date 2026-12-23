@@ -25,6 +25,12 @@ const ACCOUNT = 'ready', LEAD = 'Aldric', MATES = ['Maela', 'Corin', 'Brannoc'],
 /* Storage: what the trades take and make, a few hundred of each (an id this build does not have is left out) */
 const STORED = { oak_log: 600, willow_log: 400, maple_log: 300, iron_ore: 500, coal: 500, mithril_ore: 200, iron_bar: 200, steel_bar: 200, mithril_bar: 80,
   raw_trout: 300, raw_salmon: 200, cooked_trout: 200, cooked_salmon: 150, cooked_lobster: 150, bones: 400, wheat: 300, turnip: 200, carrot: 150 };
+/* THE MARKET OPENS IN THIS WORLD ONLY (it is closed in the released settings), with one other seller so Browse has goods: [item, how many, gp each]. The seller is a
+   real second account; its goods are faked into its Storage and listed by the server's own listing body, at its fee and its price limits */
+const SELLER = { account: 'stall', hero: 'Wickham' };
+const STALL = [['mithril_ore', 180, 44], ['mithril_bar', 40, 265], ['rune_ore', 90, 56], ['rune_bar', 12, 540], ['coal', 400, 11], ['maple_log', 250, 17], ['oak_log', 300, 9],
+  ['cooked_lobster', 150, 12], ['cooked_shark', 80, 31], ['mithril_temper_salts', 10, 115], ['mithril_whetstone', 25, 14], ['mithril_sword', 1, 1650], ['mithril_sword_fine', 1, 2100],
+  ['mithril_platebody', 1, 4700], ['mithril_platelegs', 1, 3400], ['mithril_hatchets_true', 1, 1900], ['rune_helm', 1, 5600], ['rune_gauntlets_fitted', 1, 3450], ['rune_platebody', 1, 14200]];
 /* what stays in the bags between the two hunts: food, ammunition, runes, salts, stones, seeds, Caches and keys. The jump's gear and the first hunt's go, so the last
    hunt's loot leaves room (played on the owner's PC 2026-12-23: 81 to 97 of 100 kinds, and the next hunt opened on a full-bag warning) */
 const stays = (id) => { const it = ITEMS[id] || {}; return it.slot === 'ammo' || !!it.heal || /^cooked_|^cache_|_key$|temper|whetstone|_seed$|_rune$/.test(id); };
@@ -57,6 +63,8 @@ try {
   for (const [name, way] of [[LEAD, 'tank'], [MATES[0], 'healer'], [MATES[1], 'ranger'], [MATES[2], 'club']]) await boost(name, way, level);
   const uid = (await s.sql('select user_id from public.character_names where name = $1', [LEAD]))[0].user_id;
   for (const [id, n] of Object.entries(STORED)) if (ITEMS[id]) await s.sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict do nothing', [uid, id, n]);
+  /* the purse is faked, so its one offer (Extra Hunting Time, src/shell/time-offer-card.js) is answered Not Now here */
+  await s.sql("insert into public.account_time_offers (user_id, kind, up_to, purse) values ($1, 'hunt', 0, $2) on conflict do nothing", [uid, GOLD * 100]);
   await back();
 
   /* each hero wears the better pieces, at the Inventory's own press */
@@ -74,7 +82,7 @@ try {
   for (const [ground, h] of [['the_icehouse', Math.ceil(hours / 3)], [null, hours]]) {
     at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
     await open('KeyH', 'hunts');
-    if (ground) { await page.click(`[data-hs-win="hunts"] [data-hunt="${ground}"]`); await wait(800); }
+    await page.locator(ground ? `[data-hs-win="hunts"] [data-hunt="${ground}"]` : '[data-hs-win="hunts"] .hw-hunt-list .hw-hunt').first().click(); await wait(800);   // the recommended ground leads the list
     await page.click('[data-hs-win="hunts"] button:has-text("Start Hunt")'); await wait(1500);
     const anyway = await page.$('[data-hs-win="hunts"] button:has-text("Enter Anyway")'); if (anyway) await anyway.click();   // a ground above their Level, a full bag: it asks once
     await page.waitForSelector('[data-hs-widget="hunt-topbar"]'); await wait(3000);
@@ -89,7 +97,17 @@ try {
       await s.sql('delete from public.player_inventory where user_id = $1 and item_id = any($2)', [uid, held]);
     }
     await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(2500);
-    const offer = await page.$('[data-hs-act="time-offer"]:not([data-go])'); if (offer) { await offer.click(); await wait(1500); }   // the purse is faked, so its one offer is too
+  }
+  at = 'open the Market';
+  await s.sql('update public.hr_market_config set enabled = true where only_row and not enabled');
+  const other = await session({ port, account: SELLER.account, profile: mkdtempSync(join(tmpdir(), 'hr-stall-')) });
+  await other.ensureSignedIn(); await other.createHero(SELLER.hero, 'club'); await other.close();
+  await boost(SELLER.hero, 'club', level);
+  const seller = (await s.sql('select user_id from public.character_names where name = $1', [SELLER.hero]))[0].user_id;
+  for (const [id, n, each] of STALL) {
+    await s.sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict do nothing', [seller, id, n]);
+    const r = (await s.sql("select public.hr_market_place($1, 0, null, gen_random_uuid(), 'storage', $2, $3, $4, null) as r", [seller, id, n, each]))[0].r;
+    if (!r.ok) throw new Error(id + ' was not listed: ' + r.error);
   }
 } catch (e) {
   failed = true; console.error('NOT READY at "' + at + '": ' + String((e && e.message) || e).slice(0, 400));

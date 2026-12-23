@@ -21,7 +21,8 @@ const countOf = (ctx, cat) => (cat === 'controls' ? keysChanged(ctx) : changedOn
 
 const tipOf = (cat, name) => {
   const page = t('setwin.cat_' + cat), first = t('setwin.restore_tip', { page });
-  return cat === 'interface' ? first + ' ' + t('setwin.restore_tip_interface') : cat === 'combat' ? first + ' ' + t('setwin.restore_tip_combat', { name }) : cat === 'social' ? first + ' ' + t('setwin.restore_tip_social') : first;
+  if (cat === 'hud') return t('setwin.restore_tip_combat', { name }) + ' ' + t('setwin.restore_tip_hud');
+  return cat === 'combat' ? first + ' ' + t('setwin.restore_tip_combat', { name }) : ['interface', 'social'].includes(cat) ? first + ' ' + t('setwin.restore_tip_' + cat) : first;
 };
 
 export function footHtml(ctx, v, name) {

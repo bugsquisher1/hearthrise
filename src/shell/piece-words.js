@@ -20,7 +20,8 @@
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
 //                         `cue`: a sealed Very Rare or Signature is a big moment, with a chime of its own (sounds.js `find`) and its words in
-//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal
+//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal;
+//                         one found opened (Auto-Open Seals) reads its standing and hero, its name and its Traits there
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -38,6 +39,9 @@ import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { shownLevel } from './iron-stats.js';
 
+/** The press that opens a hunt's report, by its window's own title: Hunt Report in the new interface, Hunt summary in today's (src/data/shell-windows.js). */
+export const reportWord = (doc = typeof document === 'undefined' ? null : document) => t(uiIron(doc) ? 'summary.ir_title' : 'away.card_summary');
+
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 /* the rarities a piece stands as, each read as its item.rarity_ row */
@@ -47,6 +51,9 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
 /* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
 export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
+
+/* the class a piece's row wears for its standing's ink (summary.css) */
+export const standingClass = (p) => 'is-' + standingOf(p);
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
 export function standingWord(p) {
@@ -65,6 +72,9 @@ export function nameWithTraits(p) {
 export function traitRules(p) {
   return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
+/** What a found piece does, in one line: each Trait's rule, or a Signature's own ('' for a plain piece). */
+export const ruleWords = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].tip || ''
+  : traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
@@ -99,9 +109,10 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => { const place = p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : ''; return {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
-    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: t('away.card_summary'),
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: reportWord(),
       ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
-      : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
+      : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
+        ...(isBigFind(p) ? { cue: 'find', find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } } : {}) }),
     hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS

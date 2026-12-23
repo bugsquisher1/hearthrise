@@ -121,17 +121,20 @@ export const HUNTS_TEXT = Object.freeze({
   loot_more: { one: '+{count} more', other: '+{count} more' },
   head_rares: 'Rare Drops',
   head_best: 'Personal Best',
-  head_go_as: 'Loadout',
+  head_go_as: 'Go as',
+  ir_go_as: 'Loadout',
   edit_loadouts: 'Edit Loadouts',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as Next Hunt',
   /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_is: '✓ Next Hunt',
-  plan_tip: 'Sets the next hunt. Start it with "Continue" in the Hunt Report.',
+  plan_tip: 'Sets the next hunt. Press Continue to start it.',
+  ir_plan_tip: 'Sets the next hunt. Start it with "Continue" in the Hunt Report.',
   plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
-  plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
+  ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
   plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
@@ -142,7 +145,7 @@ export const HUNTS_TEXT = Object.freeze({
   level_band: 'Levels {lo}–{hi}',
   /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells), said as what they are:
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
-  traits_line: 'Rare gear found here can carry one of these bonuses: {names}.',
+  traits_line: 'Rare and Very Rare gear found here has one of these bonuses: {names}.',
   /* the lead line over the list */
   lead_hunting: 'You\'re hunting {ground}. Leave to pick another hunt.',
   lead_leaving: 'Leaving {ground}',

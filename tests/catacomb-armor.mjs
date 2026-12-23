@@ -11,9 +11,10 @@
 //   CA3  THE TWIN: a row's twin is the gear ladder's piece of its slot and weight at its key's tier, and the shipped row is that twin
 //        with every field copied: no extra armor, no lost penalty, the same Level, book value, rarity and tier.
 //   CA4  ONE ATTRIBUTE, ON A FIELD THE ENGINE READS, UNDER THE BUDGET: exactly one field beyond the twin's (and the row's tier tag),
-//        on +skill (the engine's SKILL_PLUS_FIELDS when it exports them), resistPm of a real element, or steadyPm; at most the
-//        special-attribute catalogue's size (+Defense 1, + the style's skill 2 to tier 4 and 3 from tier 5, an element 10%, steady 3%);
-//        never smaller at a higher key; and the same kind at every tier of a slot and weight.
+//        on mightPm (damage and healing), steadyPm (damage taken), +skill (the engine's SKILL_PLUS_FIELDS) or resistPm of a real element; at
+//        most 3% of either share, else the special-attribute catalogue's size (+Defense 1, + the style's skill 2 to tier 4 and 3 from tier
+//        5, an element 10%); never smaller at a higher key; and the same kind on every tier AND weight of a slot (owner 2026-12-23: a
+//        player learns two, and no armor weight's piece is the weak one).
 //   CA5  A NAME OF ITS OWN: none of the banned filler words, and the name names its slot (a helmet word or a boots word).
 //   CA6  THE CARD SAYS WHAT IT DOES FIRST: the first sentence carries the attribute's number, and no line uses a semicolon or a dash.
 //   CA7  THE LEAN: each wing's key leans its own slot (Bone helmets, Waterlogged boots) and its two shares make 1000.
@@ -37,7 +38,7 @@ import { CATACOMB_ARMOR, CATACOMB_ATTRS, CATACOMB_TIERS, WING_LEAN, CATACOMB_ARM
 /* THE CARD as the design reads it (the attribute's sentence with its number first, then the row's line). Composed here since the twelve shipped
    (lane/c-catacombs): the item description is the line alone (the house's flavour rule: no digit), and the client's card reads the item's own
    field with CATACOMB_ATTRS `say`, so the data file keeps no composed copy nothing ships. A skill reads as levels, a permille as a percent. */
-const shown = (field, size) => (field === 'resistPm' || field === 'steadyPm' ? String(size / 10) : String(size));
+const shown = (field, size) => (field === 'resistPm' || field === 'steadyPm' || field === 'mightPm' ? String(size / 10) : String(size));
 function cardOf(row, attrs = CATACOMB_ATTRS, tiers = CATACOMB_TIERS) {
   const at = attributeOf(row, attrs, tiers);
   return attrs[row.slot + ':' + row.weight].say.replace('{n}', shown(at.field, at.size)) + ' ' + row.line;
@@ -48,7 +49,7 @@ const BANNED = /\b(shadow|void|ancient|eternal|dark|forgotten)\b|of doom|of the 
 /* The +skill fields: the engine's own once it exports them (lane/d-tower-weapons), the same four names until then. */
 const SKILL_FIELDS = new Set(COMBAT.SKILL_PLUS_FIELDS ? Object.values(COMBAT.SKILL_PLUS_FIELDS) : ['meleePlus', 'rangedPlus', 'magicPlus', 'defensePlus']);
 /* THE BUDGET: the special-attribute catalogue's sizes (lane/d-special-attributes) a piece may not pass. */
-const BUDGET = Object.freeze({ defensePlus: () => 1, skill: (tier) => (tier <= 4 ? 2 : 3), resistPm: () => 100, steadyPm: () => 30 });
+const BUDGET = Object.freeze({ defensePlus: () => 1, skill: (tier) => (tier <= 4 ? 2 : 3), resistPm: () => 100, steadyPm: () => 30, mightPm: () => 30 });
 const SLOT_WORDS = Object.freeze({ helmet: /\b(helm|hood|hat|cap|kettle|visor)\b/i, boots: /\b(boots|slippers|shoes)\b/i });
 const WEIGHTS = ['plate', 'leather', 'cloth'], SLOTS = ['helmet', 'boots'];
 
@@ -111,7 +112,7 @@ export function problems(d, gen = catacombArmorItems, files = srcTexts()) {
     if (extra.length !== 1) { out.push('CA4 ' + r.id + ': ' + extra.length + ' attributes (' + extra.join(', ') + '), not one'); continue; }
     const f = extra[0], v = it[f];
     const kind = f === 'resistPm' ? 'resistPm:' + Object.keys(v || {}).join() : f;
-    const slotKind = r.slot + ':' + r.weight;
+    const slotKind = r.slot;
     if (kindOf[slotKind] && kindOf[slotKind] !== kind) out.push('CA4 ' + r.id + ': ' + kind + ' where the other ' + slotKind + ' pieces carry ' + kindOf[slotKind]);
     kindOf[slotKind] = kindOf[slotKind] || kind;
     let size = null, cap = null;
@@ -120,7 +121,7 @@ export function problems(d, gen = catacombArmorItems, files = srcTexts()) {
       const ks = Object.keys(v || {});
       if (ks.length !== 1 || !ELEMENTS.includes(ks[0])) out.push('CA4 ' + r.id + ': resistPm names ' + (ks.join() || 'nothing') + ', not one element');
       size = ks.length ? v[ks[0]] : null; cap = BUDGET.resistPm(t);
-    } else if (f === 'steadyPm') { size = v; cap = BUDGET.steadyPm(t); }
+    } else if (f === 'steadyPm' || f === 'mightPm') { size = v; cap = BUDGET[f](t); }
     else { out.push('CA4 ' + r.id + ': ' + f + ' is no field the engine reads'); continue; }
     if (!Number.isInteger(size) || size <= 0 || size > cap) out.push('CA4 ' + r.id + ': ' + f + ' ' + size + ' is not a whole number in 1..' + cap);
   }
@@ -174,14 +175,15 @@ const MUTANTS = [
   ['the builder drops a penalty', 'CA3', (d) => d, null, (items, ...a) => { const o = catacombArmorItems(items, ...a); delete o.vault_cutters_helm.magicAtkB; return o; }],
   ['a second attribute', 'CA4', (d) => d, null, (items, ...a) => { const o = catacombArmorItems(items, ...a); o.almoners_hat.critB = 0.05; return o; }],
   ['a field the engine does not read', 'CA4', (d) => { d.attrs['helmet:leather'].field = 'skillB'; return d; }],
-  ['+Melee over the budget at tier 7', 'CA4', (d) => { d.attrs['helmet:plate'].size['7'] = 4; return d; }],
+  ['damage over 3%', 'CA4', (d) => { d.attrs['helmet:plate'].size['7'] = 50; return d; }],
   ['+Defense over its budget of 1', 'CA4', (d) => { d.attrs['helmet:plate'].field = 'defensePlus'; return d; }],
-  ['+skill over the budget at tier 2', 'CA4', (d) => { d.attrs['helmet:leather'].size['2'] = 3; d.attrs['helmet:leather'].size['4'] = 3; return d; }],
-  ['a resistance to no element', 'CA4', (d) => { d.attrs['boots:cloth'].element = 'ice'; return d; }],
-  ['a resistance over 10%', 'CA4', (d) => { d.attrs['boots:leather'].size['6'] = 150; d.attrs['boots:leather'].size['7'] = 150; return d; }],
+  ['+skill over the budget at tier 2', 'CA4', (d) => { for (const w of WEIGHTS) d.attrs['helmet:' + w] = { field: 'rangedPlus', size: { 2: 3, 4: 3, 6: 3, 7: 3 }, say: 'Ranged +{n}.' }; return d; }],
+  ['one weight on another attribute', 'CA4', (d) => { d.attrs['helmet:cloth'] = { field: 'resistPm', element: 'ember', size: { 2: 65, 4: 65, 6: 65, 7: 65 }, say: 'Fire damage taken −{n}%.' }; return d; }],
+  ['a resistance to no element', 'CA4', (d) => { d.attrs['boots:cloth'].field = 'resistPm'; d.attrs['boots:cloth'].element = 'ice'; return d; }],
+  ['a resistance over 10%', 'CA4', (d) => { Object.assign(d.attrs['boots:leather'], { field: 'resistPm', element: 'poison', size: { 2: 65, 4: 65, 6: 150, 7: 150 } }); return d; }],
   ['steady over 3%', 'CA4', (d) => { d.attrs['boots:plate'].size['7'] = 50; return d; }],
   ['a higher key smaller', 'CA4', (d) => { d.attrs['boots:plate'].size['6'] = 5; return d; }],
-  ['one piece a different kind', 'CA4', (d) => d, null, (items, ...a) => { const o = catacombArmorItems(items, ...a); o.fishwifes_slippers.resistPm = { poison: 100 }; return o; }],
+  ['one piece a different kind', 'CA4', (d) => d, null, (items, ...a) => { const o = catacombArmorItems(items, ...a); delete o.fishwifes_slippers.steadyPm; o.fishwifes_slippers.resistPm = { poison: 100 }; return o; }],
   ['a banned word', 'CA5', (d) => { row(d, 'woodwards_hood').name = 'Dark Hood'; return d; }],
   ['a name that is no helmet', 'CA5', (d) => { row(d, 'coffer_guards_helm').name = 'Coffer-Guard\'s Mantle'; return d; }],
   ['a card with no number first', 'CA6', (d) => { d.attrs['helmet:cloth'].say = 'You take less fire damage.'; return d; }],

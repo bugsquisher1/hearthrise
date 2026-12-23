@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/tool-icons.mjs — THE NINE TRADE TOOLS AND THEIR HAFT, DRAWN BY RULE (09-crafting 4.19, 2026-12-22)
+// tools/world-art/tool-icons.mjs — THE NINE TRADE TOOLS, THEIR HAFT AND THE THREE FITTINGS, DRAWN BY RULE (09-crafting 4.19 and 4.20, 2026-12-23)
 //
 // STAND-INS for the Art Director: the tools are dark behind hr_flags work_benches, and each is replaced by a generated pick when there are
 // generations for them. One family: iron on oak, on the up-right diagonal, the working end at the top. A tool is a list of polygons
@@ -26,6 +26,10 @@ const RAMP = Object.freeze({
   edge: ['#4a4d54', '#969aa1', '#969aa1', '#c4ccd2'],
   oak: ['#3d2a1d', '#553a26', '#7a4f26', '#a8743a'],
   cord: ['#4f4e52', '#6a6865', '#8a867d', '#8a867d'],
+  leather: ['#2a1c14', '#3d2a1d', '#553a26', '#6e4c30'],
+  copper: ['#7a4f26', '#a8743a', '#cfa25c', '#ffd36a'],
+  strap: ['#553a26', '#6e4c30', '#8a6440', '#a88457'],
+  whisker: ['#8a867d', '#c9bfa0', '#e6dcbc', '#e6dcbc'],
 });
 
 /** A bar from (x0, y0) to (x1, y1), `w` wide: the haft, a tang, a blade's spine. */
@@ -34,6 +38,8 @@ const bar = (mat, x0, y0, x1, y1, w) => {
   return { mat, pts: [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]] };
 };
 const poly = (mat, ...pts) => ({ mat, pts });
+const box = (mat, x, y, r) => poly(mat, [x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]);
+const buckle = (x, y) => [bar('strap', x - 4.5, y - 4.5, x + 4.5, y + 4.5, 2.4), box('copper', x, y, 3), box('leather', x, y, 1)];
 const haft = (x0 = 4, y0 = 28, x1 = 24, y1 = 8) => bar('oak', x0, y0, x1, y1, 3.6);
 
 const SHAPES = Object.freeze({
@@ -46,6 +52,9 @@ const SHAPES = Object.freeze({
   smithing_hammer: [haft(5, 28, 22, 11), poly('iron', [12, 8], [18, 2], [29, 13], [23, 19])],
   handsaw: [poly('edge', [3, 24], [20, 5], [26, 11], [25, 14], [23, 14], [22, 17], [20, 17], [19, 20], [17, 20], [16, 23], [14, 23], [13, 26], [11, 26], [10, 29], [8, 29], [7, 28]), poly('oak', [19, 6], [24, 2], [30, 8], [26, 13], [23.6, 10.6], [26, 8], [24, 6], [21.4, 8.4])],
   stone_chisel: [bar('oak', 19, 13, 27, 5, 6.4), bar('iron', 17, 15, 20, 12, 7), bar('iron', 9, 23, 18, 14, 3.8), poly('edge', [4, 24], [9, 20], [12, 23], [8, 28])],
+  buckled_grip: [bar('leather', 5, 27, 26, 6, 10), bar('iron', 4, 23, 9, 28, 3), bar('iron', 23, 4, 28, 9, 3), ...buckle(12, 20), ...buckle(20, 12)],
+  copper_gauge: [poly('copper', [4, 4], [10, 4], [10, 22], [28, 22], [28, 28], [4, 28]), ...[7, 11, 15].map((y) => poly('leather', [7, y], [10, y], [10, y + 1], [7, y + 1])), ...[14, 18, 22].map((x) => poly('leather', [x, 22], [x + 1, 22], [x + 1, 25], [x, 25]))],
+  marking_brush: [bar('oak', 12, 20, 27, 5, 3), bar('iron', 9.5, 22.5, 14, 18, 5), poly('whisker', [8, 19], [13, 24], [9, 28], [3, 29], [4, 23])],
   graver: [poly('oak', [20, 7], [24, 4], [28, 8], [25, 12], [20, 15], [17, 12]), bar('iron', 16.5, 15.5, 19.5, 12.5, 4.6), bar('edge', 5, 27, 17, 15, 2.4)],
 });
 

@@ -85,7 +85,7 @@ function ironTopbar(hud) {
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.ir_report') + '</button>' + hud.wayBackHtml()
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
     + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
@@ -195,7 +195,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const msg = el.querySelector('.hh-intent-msg');
   if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
-  const sure = leave.hasAttribute('data-sure') && !train;
+  const sure = leave.hasAttribute('data-sure') && (!train || !!iron);
   const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
   /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
   const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
@@ -216,7 +216,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   if (iron && going !== !!leave.style.minWidth) leave.style.minWidth = going ? leave.offsetWidth + 'px' : '';
   if (going) for (const w of leave.querySelectorAll('span:not(.ht-leaving)')) prop(w, 'hidden', true);
   if (iron) prop(leave.querySelector('.ht-leave-q'), 'hidden', going);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + (sure ? '?' : '') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
   attr(leave, 'aria-label', going ? null : says);
   attr(leave, 'title', going ? null : keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
   attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
@@ -336,9 +336,11 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action !== 'leave' || btn.hasAttribute('data-pending') || btn.hasAttribute('data-leaving')) return;
   clearTimeout(SURE.get(btn));
   const asked = btn.hasAttribute('data-sure');
-  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt: its Stop asks once, and is told so
+  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt, and is told so
+  /* its Stop takes one press today; ?ui=iron asks as Leave Hunt does, for the hour paid ahead is not given back (town review 2026-12-23) */
   attr(btn, 'data-sure', null);
-  if (!asked && !train) {
+  /* Training stops at the first press; ?ui=iron asks there too when an hour is paid for, since it is not refunded (review T113's note, 2026-12-23) */
+  if (!asked && (!train || (ironHud(ctx.doc) && train.feeH > 0))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);

@@ -15,6 +15,7 @@
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
 // build's; here the running page says so too (it holds no file of a window nobody opened).
+//   WD-WARM    a creature's page comes by itself once the town stands (renderers.js warmWindows), and no window opens
 //   WD-MARKET  the bag's "List on the market" is the Market's first open: while market-model.js is lost it says so, then the Sell tab
 //              stands on that stack, with no reload and nothing the page held fetched again; shut and opened again it is the window,
 //              at once. The alert's Open Trade as a first open lands on the Trade tab, its offer drawn
@@ -167,6 +168,17 @@ export async function checks(overrides, shots, opts = {}) {
         if (lost.again.length) fails.push('WD-MARKET modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
         const bad = errors.filter((e) => !/market-model|ERR_FAILED|Failed to fetch/.test(e));
         if (bad.length) fails.push('WD-MARKET console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    if (runs('WD-WARM')) { // WD-WARM: a creature's page comes by itself behind the town, after it and never beside it
+      const asked = [];
+      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => { p.on('requestfinished', (r) => { if (/windows\/monster\.js/.test(r.url())) asked.push(r.url()); }); } });
+      if (!up) fails.push('HARNESS WD-WARM the screen did not mount');
+      else {
+        for (const t0 = Date.now(); !asked.length && Date.now() - t0 < 9000;) await page.waitForTimeout(100);
+        if (!asked.length) fails.push('WD-WARM a creature\'s page did not come behind the town');
+        if (await page.evaluate(() => !!document.querySelector('[data-hs-win="monster"]'))) fails.push('WD-WARM its window opened by itself');
       }
       await ctx.close();
     }
@@ -790,6 +802,7 @@ export async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      load(ctx.refresh);', '      ctx.wm.takeTab(id); load(ctx.refresh);'],
+  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', ''],
   ['WD-MARKET the bag\'s stack is dropped on the way in', 'src/shell/windows/market/state.js', "  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);\n", ''],
   ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
   ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],

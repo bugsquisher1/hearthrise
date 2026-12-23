@@ -71,11 +71,12 @@ const KEYLESS = Object.freeze({
      is the caller's push memo set to the copy it read (a second ask reads again and, at a version already handed, leaves the memo) */
   hr_boot: 'the start read: the roster, the open heroes and the social reads; nothing charged, the same again reads again',
   hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
+  hr_work_fit_set: 'sets a trade\'s tool fitting or none: the same again is the same',
   hr_mount_pick: 'sets an owned mount or none: the same again is the same',
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
-  hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
+  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
   /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
   hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',

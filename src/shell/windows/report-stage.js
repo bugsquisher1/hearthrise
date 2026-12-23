@@ -55,6 +55,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
+export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';

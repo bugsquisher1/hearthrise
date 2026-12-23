@@ -82,7 +82,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_cost_free: 'Cost: Free.',
   bless_cost_next_free: 'Next Blessing: Free.',
   market_closed_head: 'Trading Paused',
-  market_closed_body: 'Listings are kept and can be withdrawn under My Listings.',
+  market_closed_body: 'Listings are kept and can be withdrawn under Your Listings.',
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'List items from Inventory or Storage.',

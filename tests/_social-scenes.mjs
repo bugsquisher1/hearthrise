@@ -20,7 +20,7 @@ export const alone = (e) => {
 export const party = (o = {}) => (e) => {
   alone(e);
   const more = o.hunting ? { hunting: true } : {};
-  e.party = { id: PARTY, hunt: 'mill_cellar', max: 4, self_seat: 0, leader_seat: o.friendLeads ? 2 : 0, hold_seat: null, leave_together: false, invited: o.invited || [],
+  e.party = { id: PARTY, hunt: 'mill_cellar', max: 4, self_seat: 0, leader_seat: o.friendLeads ? 2 : 0, hold_seat: null, leave_together: false, invited: o.invited || [], ...(o.invites ? { invites: o.invites } : {}),
     members: [seat(0, 'Maela', 14, 'staff', more), seat(1, 'Bram', 13, 'sword', more), seat(2, 'Rook', 15, 'bow', more), seat(3, 'Tamsyn', 12, 'wand', more)].slice(0, o.size || 4) };
   e.party_people = [{ seat: 2, user: ROOK, slot: 0, name: 'Rook', player: 'Rook' }, { seat: 3, user: ROOK, slot: 1, name: 'Tamsyn', player: 'Rook' }].slice(0, Math.max(0, (o.size || 4) - 2));
 };

@@ -27,12 +27,12 @@
 // Rares. Each body drops one Scarce weapon at most (loot-bands.js SLOT_LIMITS), and only a body the reference four kills about 13 times an hour can carry a Scarce row at a 5% chance or under (lane/v0312-grounds-design, the designer 2026-12-14): the Buckers and the Hurlers carry them, the Pines and the Hounds
 // only parts, Commons and Rares. Each body drops its own part and a Common of its own (imbuements.js rule). HOBB'S CROSSCUT, a named
 // mithril sword with Bane: Undead, is the sword's answer at the Pyre Field, as Brill's Crossbow is the bow's at the Ford. No body
-// drops a jewel (09-crafting.md 4.13, tests/jewelry-sources.mjs JS1): the Warlord's Necklace stays `later`.
-// TRAIT HOMES (traits.js movesTo; the list is its header): one from the Ox Road on a necklace made with the Fell's parts (the crew
+// drops a plain jewel (tests/jewelry-sources.mjs JS1; a Rare one is found, 09-crafting.md 4.21): the Warlord's Necklace stays `later`.
+// TRAIT HOMES (traits.js movesTo; the list is its header): one from the Ox Road on a necklace found here (the crew
 // starts at first light) and one from Krell's Hold on the shield (the camp's stockade), two seats (melee and tank), moving here THE
 // DAY THE FELL OPENS (tests/content-coherence.mjs CC-9). The Ox Road keeps two seats, Krell's Hold two.
-// STAGED until its art lands (the pine-slope tileset, the flume and the sawpit, four new bodies: art/briefs/ground-hobbs_fell.txt).
-// The grid is the Ford's walk under the Fell's names until the art lane draws the slope.
+// THE MAP IS ITS OWN: a climb. Three terraces up the slope, back and forth, and the skid chute, a run of sawdust, straight back down
+// from the Bunkhouse to the road in. STAGED: opening it is the owner's call.
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 
@@ -51,24 +51,24 @@ export default definePack({
       { monster: PP, w: 2, rarity: 'uncommon' }, { monster: HB, w: 1, rarity: 'rare' }],
     family: 'Humanoid', art: BK, travelS: 0, pull: 4, respawnMs: 60000,
   },
-  /* THE ROUTE: up the Skid Road to the Sawpit, east along the Flume, over to the Pitch Kilns where the tapped pines stand, up to the
-     Stacks where the hurlers work, and back west to Hobb's Bunkhouse at the top of the slope. */
+  /* THE ROUTE: up the Skid Road to the Sawpit, round the Flume to the second terrace, west past the Pitch Kilns where the tapped pines
+     stand to the Stacks where the hurlers work, up to Hobb's Bunkhouse at the top of the slope, and down the skid chute to the road. */
   ground: {
     map: 'hobbs_fell',
     start: [[1, 30], [1, 29], [2, 30], [1, 31]],
     pockets: [
       /* P0 the Skid Road: the buckers cut the logs to length where the road comes in */
-      box([3, 25, 18, 37], [10, 31], [BK, BK], [FH, BK, HU, BK, FH, BK]),
+      box([3, 27, 20, 36], [12, 32], [BK, BK], [FH, BK, HU, BK, FH, BK]),
       /* P1 the Sawpit: the long saw over the pit, and the hogs that root in the sawdust */
-      box([19, 25, 37, 35], [28, 30], [FH, BK], [BK, FH, BK, HU, FH, BK]),
+      box([29, 27, 45, 36], [37, 32], [FH, BK], [BK, FH, BK, HU, FH, BK]),
       /* P2 the Flume: the log chute down to the carts */
-      box([40, 23, 56, 37], [49, 29], [HU, BK], [PP, BK, HU, BK, FH, BK]),
+      box([46, 17, 57, 36], [51, 25], [HU, BK], [PP, BK, HU, BK, FH, BK]),
       /* P3 the Pitch Kilns: the tapped pines walk out of the smoke */
-      box([22, 3, 38, 15], [29, 9], [PP, BK], [BK, FH, PP, HU, BK, FH]),
+      box([30, 12, 46, 20], [37, 16], [PP, BK], [BK, FH, PP, HU, BK, FH]),
       /* P4 the Stacks: the hurlers throw split logs down off the stacks */
-      box([40, 3, 57, 11], [48, 7], [HU, HU], [BK, FH, BK, BK, HU, FH]),
+      box([3, 11, 16, 22], [9, 16], [HU, HU], [BK, FH, BK, BK, HU, FH]),
       /* P5 Hobb's Bunkhouse: the foreman, at the top of the slope */
-      box([6, 4, 20, 11], [15, 8], [HB, BK, HU], [BK, FH, BK, FH, HU]),
+      box([8, 2, 28, 9], [18, 6], [HB, BK, HU], [BK, FH, BK, FH, HU]),
     ],
     route: [0, 1, 2, 3, 4, 5],
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
@@ -156,11 +156,10 @@ export default definePack({
     melee: { heal: { id: 'cooked_lobster', qty: 100 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 80 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
-  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the four the ground is built for (one-hunt-ladder.md),
+  /* THE PACK'S TEST FACTS. No bridge: the walk loops, with no single choke. dropRef: the four the ground is built for (one-hunt-ladder.md),
      at the floor in the harness's own-tier set, as the Muster's (lane/v0312-grounds-design, the designer 2026-12-14). valueToday is COMPUTED
      the Muster's way, not a pre-conversion pin: that four's expected coin a head (4,724 g/h) and commons (657, the Camp Boar's Wheat) plus the
      gear-faucet's half of the coin (2,362), the most the hour's worn gear may sell for. */
-  checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 7743 },
+  checks: { dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 7743 },
   map,
 });

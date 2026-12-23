@@ -10,7 +10,7 @@
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it. An order the server quotes open is never drawn short
 //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
-//   train after      "Train After This Job" and the skill (1654-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
+//   train after      "Train After This Job" and the skill (1687-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
 //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
 //                    stopped early trains nothing
 // Every number is the server's. An amount is the server's own order for it (job-quotes.js pickAmount, hr_trade_order_quote) and Start sends
@@ -190,7 +190,8 @@ function toolInHtml(g, st, trade, lenMs) {
   const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null;
   if (!item) return '';
   const life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null, left = tr && life ? Math.max(0, life - tr.wornMs) : null;
-  const line = left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
+  const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
+  const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
   return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + esc(line) + '</small></div>';
 }
 
@@ -218,6 +219,7 @@ function toolWords(st, r, f) {
     if (stored) return t('bench.tool_mixed', { stored: whole(stored), bought: whole(bought), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
     return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
   }
+  if (w.tool && w.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(w.tool.wearsFrom) });
   const tr = w.trades && w.trades[r.trade], life = tr && tr.lifeMs ? tr.lifeMs : w.tool ? w.tool.lifeMs : null;
   return tr && life ? t('bench.tool_left', { name: itemName(item), time: span(Math.max(0, life - tr.wornMs)) }) : '';
 }

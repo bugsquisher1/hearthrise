@@ -624,8 +624,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!(first > 20) || got !== want) fails.push('CT-1 from Room ' + best + ' the next key is at door ' + got + ', want ' + want);
     }
     /* a wing's name comes from the server in English and is read in the player's language, by the words the tables hold for it */
-    const { BUILD } = await import(new URL('../src/build-info.js', import.meta.url).href);
-    const L = await import(new URL('../src/data/lang.js?v=' + BUILD.version, import.meta.url).href);
+    const L = await import(new URL('../src/data/lang.js', import.meta.url).href);
     for (const [code, words] of [['pt-BR', 'Ala dos Ossos || Ala Inundada'], ['pl-PL', 'Skrzydło Kości || Zalane Skrzydło']]) {
       const table = Object.values(await import(new URL('../src/data/text/' + code + '/data/more-words.js', import.meta.url).href)).find((t) => t && t['Bone Wing']);
       L.setLang(code, { rows: {}, src: table });

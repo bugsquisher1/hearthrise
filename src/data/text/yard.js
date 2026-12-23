@@ -103,7 +103,7 @@ export const YARD_TEXT = Object.freeze({
   at_end: 'At the End',
   time_left: 'Time Left',
   total_cost: 'Total Cost',
-  remaining_cost: 'Remaining Cost',
+  remaining_cost: 'Left to Pay',
   gold_left: 'Gold Left',
   xp_gained: 'XP Gained',
   ends_when: 'Ends When',

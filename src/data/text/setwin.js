@@ -138,7 +138,7 @@ export const SETWIN_TEXT = Object.freeze({
   flt_bleed_badge: 'Bleed Stacks',
   pre_std: 'Default',
   pre_std_h: 'The starting settings.',
-  pre_mine: 'Viewed Hero Only',
+  pre_mine: 'Viewed Hero',
   pre_mine_h: 'The starting settings, for the viewed hero only. Damage, healing and XP of other heroes are hidden.',
   pre_all: 'Everything',
   pre_all_h: 'Every type, over monsters and bosses.',

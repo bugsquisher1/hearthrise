@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f4ac3d938f29b93a",
+ "authored": "09b4a3d909730c1f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -16219,13 +16219,13 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 51,
-     "text": "priceHourPm: 2000,",
+     "line": 53,
+     "text": "priceHourPm: 2150,",
      "binding": "TIME_BLOCKS"
     }
    ],
-   "definition": "block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4 then 6 hours of the hero's wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day's blocks",
-   "range": "04 section 11: 2.0 hours of wage a block hour (band 1.5 to 2.5); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero's Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)",
+   "definition": "block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4.3 then 6.45 hours of the hero's wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day's blocks",
+   "range": "2.15 hours of wage a block hour (band 1.5 to 2.5, 04 section 11; 2.0 until imbuements lost their fee, S-266); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero's Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)",
    "touches": "a gold sink and the hours past the 10 h day (14 h at most, 16 h with Premium)",
    "outcomes": [],
    "formulas": [],
@@ -16277,7 +16277,7 @@
     }
    ],
    "definition": "permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)",
-   "range": "0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block's band floor",
+   "range": "0 to 250, never falling with size: 250 leaves the block at 1.61 hours of wage, over the band floor of econ.hunt-block (1.5)",
    "touches": "what a deed past the House is worth to a company that buys hunting",
    "outcomes": [],
    "formulas": [
@@ -16319,7 +16319,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 56,
+     "line": 58,
      "text": "work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),",
      "binding": "TIME_BLOCKS"
     }
@@ -16371,7 +16371,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 85,
+     "line": 87,
      "text": "reserveHours: 20,",
      "binding": "STANDING"
     }
@@ -16426,7 +16426,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 86,
+     "line": 88,
      "text": "offerDays: 0.75,",
      "binding": "STANDING"
     }

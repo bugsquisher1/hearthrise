@@ -24,6 +24,7 @@
 //         the training Level the switch is off and says the Level; a server without the section draws no switch
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
 //         (town review T109: the window ended above the bar and the order was cut in half)
+//   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
@@ -325,6 +326,23 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: account });
+      const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
+      if (!up || !(await openWork(page))) say('the Work window did not open'); else {
+        await page.waitForTimeout(300);
+        const at = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), pic = (e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1];
+          return { trade: root.querySelector('.wk-tool[aria-selected="true"] ').innerText, station: pic(root.querySelector('.wk-station')), cut: Array.from(root.querySelectorAll('.wk-order .wk-facts .ik-row, .wk-facts .ik-row')).filter((e) => e.offsetParent).map((e) => e.lastElementChild).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }, W);
+        if (/Cooking/.test(at.trade)) say('the window is still in English');
+        if (at.station !== 'kitchen-1.png') say('the workstation\'s picture is ' + at.station);
+        if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
+        await shot(page, 'work-iron-' + code);
+        await click(page, '[data-hs-act="wtiers"]', 500);
+        const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
+        if (!tiers.includes('forge-1.png') || !tiers.includes('library-1.png') || !tiers.includes('workshop-1.png')) say('the workstations\' pictures are ' + tiers.join());
+      }
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -342,6 +360,7 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
     ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],
     ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],

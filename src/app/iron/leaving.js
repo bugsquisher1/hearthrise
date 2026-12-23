@@ -15,8 +15,8 @@ import { t } from '../../render/player-text.js';
 import { messageHtml, node } from './parts.js';
 
 const HOUR = 3600000, DAY = 24 * HOUR;
-/** How long is left, in whole days while there are two or more. */
-const left = (ms) => (ms >= 2 * DAY ? t('annex.ac_days', { count: Math.floor(ms / DAY) }) : shortTime(ms));
+/** How long is left, to the nearest day while there are two or more: a week asked for a minute ago is 7 days. */
+const left = (ms) => (ms >= 2 * DAY ? t('annex.ac_days', { count: Math.round(ms / DAY) }) : shortTime(ms));
 
 function rowsHtml(purgeAt, started) {
   const at = Date.parse(String(purgeAt || '')), ms = at - Date.now();

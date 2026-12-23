@@ -35,7 +35,7 @@ const DIR = 'src/shell/windows/small-iron/';
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const LINE = { id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'sell me gold cheap or ill find you', level: 15, created_at: '2026-12-22T18:00:00Z' };
 const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', risk: 'bold', lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
-const PURGE = new Date(Date.now() + 5.2 * 86400000).toISOString();
+const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // asked for a minute ago
 /* a hero in town whose plan the server holds: other than the code's in its ground, Risk and what follows a fall */
 const town = (e) => {
   S.alone(e);
@@ -160,7 +160,7 @@ async function accountRules(open, shot, fails) {
       await page.waitForTimeout(700);
       await shot(page, 'small-leaving-1366');
       const card = (await page.$eval('.id-win', (e) => e.innerText)).replace(/\s+/g, ' '), day = new Date(PURGE).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      if (!new RegExp('Account Pending Deletion Permanent Deletion In 5 days Date ' + day + ' Deleted So Far Nothing Heroes All suspended After Keep Account Every hero in town Sign Out Keep Account', 'i').test(card)) fails.push('SM-3 the way back reads ' + JSON.stringify(card));
+      if (!new RegExp('Account Pending Deletion Permanent Deletion In 7 days Date ' + day + ' Deleted So Far Nothing Heroes All suspended After Keep Account Every hero in town Sign Out Keep Account', 'i').test(card)) fails.push('SM-3 the way back reads ' + JSON.stringify(card));
       await page.click('[data-leaving="keep"]');
       if (!(await wait(page, () => !document.querySelector('.id-leaving') && document.querySelector('[data-app="play"], .hs-launchers .hs-launch'), null, 15000))) fails.push('SM-3 Keep Account did not bring the account back');
       if (srv.sent(/keep/).length !== 1 || !srv.sent(/keep/)[0][1].p_idem) fails.push('SM-3 Keep Account sent ' + JSON.stringify(srv.sent(/keep/)));
@@ -327,6 +327,7 @@ const MUTANTS = [
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],
   ['SM-3 Keep Account sends without waiting', 'src/app/iron/leaving.js', "if (r.code === 'purge_started') {", "if (r.code === 'never') {"],
+  ['SM-3 a week just asked for reads as six days', 'src/app/iron/leaving.js', 'Math.round(ms / DAY)', 'Math.floor(ms / DAY)'],
   ['SM-3 the way back forgets the date', 'src/app/iron/leaving.js', "IK.row(t('annex.lv_date'), localDay(at))", "''"],
   ['SM-4 Reset does not ask', DIR + 'layout.js', "markup(root.querySelector('.sm-hl-do'), asks ?", "markup(root.querySelector('.sm-hl-do'), true ?"],
   ['SM-4 the question makes the window taller', 'src/styles/iron-small.css', '.sm-hl > .sm-foot { min-height: 42px; }', '.sm-hl > .sm-foot { min-height: 30px; }'],

@@ -38,5 +38,8 @@ renderFarm.act = function actFarm(ctx, el, action, ev, target) {
   const host = hostOf(el);
   return door.body && host && host.hasAttribute('data-farm-built') ? door.body.renderFarm.act(ctx, el, action, ev, target) : false;
 };
+/* fetched behind the town under the new interface (../renderers.js warmWindows) */
+renderFarm.warm = () => door.load();
+renderFarm.owed = door.owed;
 /* the pointer over a bed or a seed (./farm-iron.js, under the new interface; today's Farm answers a click and a change) */
 renderFarm.events = Object.freeze(['mouseover', 'mouseout']);

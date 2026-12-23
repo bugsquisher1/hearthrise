@@ -30,12 +30,13 @@ import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-l
 import { placeLink, patchParts } from '../../goto.js';
 import { roleName } from '../../role-name.js';
 import { itemOf } from '../../item-verdicts.js';
+import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem } from './item-place.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 
-/** The rarity gem's class for a socket of item `id` ('' for common and for anything with none). */
-export const gemOf = (id) => { const r = ITEMS[id] && ITEMS[id].rarity; return r && r !== 'common' ? ' r-' + r : ''; };
+/** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
+export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
 /** The kit's rarity class for a Rare, by its standing. */
 export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
 

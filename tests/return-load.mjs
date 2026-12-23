@@ -241,6 +241,7 @@ const RULES = {
     await page.waitForLoadState('networkidle').catch(() => {});
     const asked = [];
     await page.addInitScript(() => {
+      performance.setResourceTimingBufferSize(2000);   // the browser keeps 250 by default, and pictures that came first pushed the scripts RL-3 counts out of the record
       window.__bar = 0;
       new MutationObserver(() => { const f = document.querySelector('.boot-shell-fill'); if (f) window.__bar = Math.max(window.__bar, parseInt(f.style.width, 10) || 0); })
         .observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
@@ -259,7 +260,7 @@ const RULES = {
     if (last.filter((r) => r.path === '/play.html' && r.dest === 'document').length !== 1) return 'the page\'s HTML did not come from the server exactly once: ' + last.filter((r) => r.path === '/play.html').length;
     if (last.filter((r) => r.path === BRAKE).length !== 1) return 'the brake was not asked of the server: it must never hang on the worker';
     const viaWorker = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.workerStart > 0 && /\.js\?v=/.test(e.name)).length);
-    if (viaWorker < 200) return 'only ' + viaWorker + ' scripts came through the worker';
+    if (viaWorker < 500) return 'only ' + viaWorker + ' scripts came through the worker';
     const bar = await page.evaluate(() => window.__bar);
     if (!(bar > 0)) return 'the loading bar did not move with the worker answering: ' + bar;
     return !errors.length || 'console errors on a return: ' + errors[0];

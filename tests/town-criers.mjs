@@ -17,7 +17,7 @@
 //         words the text home's and its link the stand's window; it counts unread while Chat is closed; it is never
 //         sent (no rpc but the chat's own read)
 //   TC-3  THE CLOCK: no second line inside the gap; the next line comes from ANOTHER crier; a hero with nothing left
-//         undone hears nothing (never noise); a tip is said once while its situation stands, and a new situation (a new
+//         undone hears pointers alone, each once (TC-10); a tip is said once while its situation stands, and a new situation (a new
 //         task) is said once (QA pass 16 A)
 //   TC-4  QUIET IN A VIEWED HUNT: a hunt open on the viewed hero holds every line; back in town they return
 //   TC-5  THE SWITCH SILENCES THEM: "Show tips" off (the residue pick) holds every line; on again, they return; the
@@ -25,6 +25,9 @@
 //   TC-6  THE LINES SURVIVE A RE-READ: the chat's history read replaces the server's lines and keeps a crier's
 //   TC-8  THE BAG LINE WAITS FOR A FILLING BAG: an empty Storage and the bag at CRIER_BAG_FULL_PM of its stacks, never at 19 of 100 (QA pass 16 B)
 //   TC-9  THE SMITH calls only a hero holding the salts its first Temper rank takes, in the bag or Storage
+//   TC-10 THE POINTERS (Tyler 2026-12-23: "Town crier needs to say different shit than just talking about blessings ... a bunch of them"):
+//         a Level 12 hero with nothing left undone hears many tips, none twice, no faster than pointerMs, each inside its Levels and with no
+//         {placeholder} left in its words; a reload carries on with the tips this device has not heard; the Blessing is one tip among them
 //   TC-7  NO TIP IS MANDATORY: every card offers Got it and Don't show tips; Got it on a card a server fact finishes
 //         hides it, now and after a reload (the residue the server holds), the card it would raise waits for the next
 //         visit (QA pass 16 A: a tip holds until its situation changes), and the next card then shows; Don't show
@@ -53,7 +56,7 @@ const MODULES = {
   shell: 'src/shell/town-criers.js', data: 'src/data/town-criers.js', facts: 'src/session/crier-facts.js', store: 'src/social/chat-store.js',
   stations: 'src/data/world/stations.js', windows: 'src/data/shell-windows.js', text: 'src/render/player-text.js', launcher: 'src/shell/launcher-coach.js', tutorial: 'src/data/hunt-tutorial.js', accountCoach: 'src/session/account-coach.js',
   settings: 'src/data/settings.js', model: 'src/shell/settings-model.js', tips: 'src/data/tips.js', residue: 'src/session/residue.js',
-  items: 'src/data/items.js', bless: 'src/data/blessings.js',
+  items: 'src/data/items.js', farm: 'src/core/farm.js', bless: 'src/data/blessings.js',
 };
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
@@ -69,8 +72,8 @@ function sections(M, o = {}) {
   const done = o.done === true;
   return {
     name: 'Odalys',
-    level: { xp: done ? 500 : 0, level: o.lv || 1, into: 0, need: 100 },
-    state: { level_xp: done ? 500 : 0 },
+    level: { xp: o.xp || (done ? 500 : 0), level: o.lv || 1, into: 0, need: 100 },
+    state: { level_xp: o.xp || (done ? 500 : 0) },
     hunt: o.hunt === undefined ? null : o.hunt,
     tally: { held: o.held || (done ? [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 25, target: 25, done: true }] : []),
       paid_today: 0, per_day: 3, held_max: 2, weight: null, order: [], recent: [] },
@@ -122,7 +125,7 @@ function mounted(M, acct, o = {}) {
   let now = 0;
   let hidden = false;
   const timers = { setTimer: (fn) => fn, clearTimer: () => {} };
-  const m = M.shell.mountTownCriers({}, acct, { timers, now: () => now, hidden: () => hidden });
+  const m = M.shell.mountTownCriers({}, acct, { timers, now: () => now, hidden: () => hidden, rand: o.rand });
   const chat = acct.social.chat, said = new Map();
   return {
     at(ms) { now = ms; m.tick(); const on = chat.lines('global').filter((l) => l.npc); for (const l of on) said.set(l.id, l); return on; },
@@ -230,7 +233,7 @@ async function pureRules(M) {
     /* EVERY TIP WHOSE SITUATION HOLDS, ONCE (QA pass 16 A and B, 12-targets 24.3): the hero's own facts name the tips, so a fresh hero with an
        empty bag hears no "Bag getting full?" (its bag_filling is false), and every other tip it has is said exactly once */
     const holds = (f) => { const x = M.facts.crierFactsOf(cs) || {}; return !!x[f]; };
-    const want = TOWN_CRIERS.flatMap((c) => c.lines.filter((l) => holds(l.when)).map((l) => c.id + '/' + l.id)).sort();
+    const want = TOWN_CRIERS.flatMap((c) => c.lines.filter((l) => holds(l.when) && SH.lineFact(l, M.facts.crierFactsOf(cs))).map((l) => c.id + '/' + l.id)).sort();
     if (want.length < 4) fail('TC-3 CONTROL: the fresh hero holds only ' + want.length + ' tips, so the hour proves nothing');
     if (ids.length !== want.length || ids.slice().sort().join() !== want.join()) fail('TC-3 an hour in town says a tip more than once, or not every tip: ' + ids.join(' > ') + ' (its tips: ' + want.join(', ') + ')');
     if (ids.includes('crier/storage')) fail('TC-3 an empty bag hears "Bag getting full?"');
@@ -259,24 +262,60 @@ async function pureRules(M) {
     if (!m.lines().some((l) => l.id.startsWith('crier:tamsin:owe:'))) fail('TC-3 CONTROL: Tamsin\'s open task is not in the chat');
     cs.set('tally', Object.assign({}, cs.read('tally'), { held: [] }));
     const after = m.at(now + 82 * MIN).map((l) => l.id);
-    if (after.some((id) => /^crier:(tamsin:owe|crier:blessing):/.test(id))) fail('TC-3 a line still stands after its task was paid or its Blessing bought: ' + after.join(', '));
+    if (after.some((id) => /^crier:(tamsin:owe|crier:bless_free):/.test(id))) fail('TC-3 a line still stands after its task was paid or its Blessing bought: ' + after.join(', '));
     bless(false);
     for (let s = now + 84 * MIN; s <= now + 110 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
-    const told = m.said().filter((l) => l.id.startsWith('crier:crier:blessing:'));
+    const told = m.said().filter((l) => l.id.startsWith('crier:crier:bless_free:'));
     if (told.length !== 2) fail('TC-3 a Blessing that ran out is told ' + told.length + ' times in all, want 2 (once, and once on its return)');
     /* the pure pick, where only the turn rule tells: A spoke last and has a line never said, B's line was said once; B speaks */
     const A = { id: 'a', name: 'A', stand: 'tally', everyMs: CRIER_CLOCK.everyMs, lines: [{ id: 'x', when: 'no_task' }, { id: 'y', when: 'no_task' }] };
     const B = { id: 'b', name: 'B', stand: 'tally', everyMs: CRIER_CLOCK.everyMs, lines: [{ id: 'z', when: 'no_task' }] };
     const turn = SH.pickCry([A, B], { no_task: true }, { lastCrier: 'a', lastAt: 0, saidAt: {}, said: { 'a/x': 1, 'b/z': 1 }, started: 0 }, 10 * MIN);
     if (!turn || turn.crier.id !== 'b') fail('TC-3 the crier who spoke last speaks again while another has a line: ' + JSON.stringify(turn && [turn.crier.id, turn.line.id]));
-    /* nothing left undone: nothing said, however long the hero stands there */
-    const all = hero(M, { done: true });
-    const { acct: a2 } = account(M, [all]);
-    a2.social.chat.start();
-    await tick();
-    const m2 = mounted(M, a2);
-    m2.at(0);
-    if (m2.at(CRIER_CLOCK.firstMs).length || m2.at(30 * MIN).length) fail('TC-3 a hero with nothing left undone still hears a crier (noise)');
+  }
+
+  // TC-10
+  {
+    const HEAR = 6 * 60 * MIN, kept = new Map(), had = globalThis.HearthriseStorage;
+    globalThis.HearthriseStorage = { getJSON: (k, d) => (kept.has(k) ? JSON.parse(kept.get(k)) : d), setJSON: (k, v) => { kept.set(k, JSON.stringify(v)); return true; } };
+    try {
+      const keyOf = (l) => l.id.split(':').slice(1, 3).join('/');
+      /* one page's life in town, `ms` long: the lines said, in order, and when */
+      const visit = async (o, ms) => {
+        const cs = hero(M, o), { acct } = account(M, [cs]);
+        acct.social.chat.start();
+        await tick();
+        const m = mounted(M, acct), seen = new Set(), out = [];
+        for (let at = 0; at <= ms; at += 20 * SEC) { m.at(at); for (const l of m.said()) if (!seen.has(l.id)) { seen.add(l.id); out.push({ key: keyOf(l), at, words: l.parts.map((p) => p.text).join('') }); } }
+        return { out, facts: M.facts.crierFactsOf(cs) };
+      };
+      const { out, facts } = await visit({ done: true, lv: 12 }, HEAR);
+      const fits = TOWN_CRIERS.flatMap((c) => c.lines.filter((l) => SH.lineFact(l, facts)).map((l) => c.id + '/' + l.id));
+      if (fits.length < 25) fail('TC-10 a Level 12 hero has only ' + fits.length + ' tips to hear');
+      if (out.map((x) => x.key).sort().join() !== fits.slice().sort().join()) fail('TC-10 a long stay does not say every tip once: ' + out.map((x) => x.key).join(' > '));
+      for (let i = 1; i < out.length; i++) if (out[i].at - out[i - 1].at < CRIER_CLOCK.pointerMs) { fail('TC-10 two pointers ' + (out[i].at - out[i - 1].at) / SEC + ' s apart'); break; }
+      for (const x of out) if (/[{}]|undefined|NaN/.test(x.words)) fail('TC-10 a line says a raw placeholder: ' + x.words);
+      if (SH.NUMBERS.hours !== M.farm.WATER_WINDOW_H) fail('TC-10 the crop tip says ' + SH.NUMBERS.hours + ' h of watering, the Farm gives ' + M.farm.WATER_WINDOW_H);
+      /* the Levels: a tip is quiet under its `from` and from its `below` on */
+      for (const c of TOWN_CRIERS) for (const l of c.lines) {
+        const at = (level) => SH.lineFact(l, { level, [l.when]: true });
+        if (l.from > 1 && (at(l.from - 1) || !at(l.from))) fail('TC-10 ' + l.id + ' does not start at Level ' + l.from);
+        if (l.below && (at(l.below) || !at(l.below - 1))) fail('TC-10 ' + l.id + ' does not stop at Level ' + l.below);
+      }
+      /* A RELOAD CARRIES ON: short visits, a page each, hear a new tip every time until all are heard (the Blessing tip came first on every load) */
+      kept.clear();
+      const loads = [];
+      for (let i = 0; i < 12; i++) loads.push((await visit({ done: true, lv: 12 }, CRIER_CLOCK.firstMs)).out.map((x) => x.key).join());
+      if (new Set(loads).size !== loads.length || loads.includes('')) fail('TC-10 twelve page loads repeat a tip: ' + loads.join(' > '));
+      /* ...and with no Blessing held too, where the Blessing line is one among them */
+      kept.clear();
+      const bare = [];
+      for (let i = 0; i < 12; i++) bare.push((await visit({ lv: 12, xp: 500, salts: 0, held: [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 25, target: 25, done: true }] }, CRIER_CLOCK.firstMs)).out.map((x) => x.key).join());
+      if (bare.filter((k) => /bless/.test(k)).length > 1) fail('TC-10 the Blessing line comes on more than one of twelve loads: ' + bare.join(' > '));
+      /* a line that can't wait goes ahead of every pointer */
+      const urgent = SH.pickCry(TOWN_CRIERS, { level: 12, hunted: true, bag_filling: true }, { lastCrier: null, lastAt: null, saidAt: {}, said: { 'crier/storage': 9 }, told: {}, started: 0 }, CRIER_CLOCK.firstMs);
+      if (!urgent || urgent.line.id !== 'storage') fail('TC-10 a filling bag waits behind a pointer: ' + JSON.stringify(urgent && urgent.line.id));
+    } finally { globalThis.HearthriseStorage = had; }
   }
 
   // TC-4
@@ -430,7 +469,11 @@ const MUTANTS = [
   ['a re-read drops the crier\'s lines', 'src/social/chat-store.js', "(tab === 'system' && l.system) || l.npc === true", "tab === 'system' && l.system"],
   ['the same crier twice in a row', 'src/shell/town-criers.js', 'const pool = others.length ? others : fits;', 'const pool = fits;'],
   ['a tip said is said again', 'src/shell/town-criers.js', 'if (fact && !(clock.told && clock.told[key] === factMark(fact))) fits.push(', 'if (fact) fits.push('],
-  ['a new task is never said', 'src/shell/town-criers.js', 'if (!facts[l.when]) delete clock.told[', 'if (false) delete clock.told['],
+  ['a new task is never said', 'src/shell/town-criers.js', 'if (!lineFact(l, facts)) delete clock.told[', 'if (false) delete clock.told['],
+  ['a reload starts the tips over (Tyler 2026-12-23)', 'src/shell/town-criers.js', 'said: heard(), told', 'said: {}, told'],
+  ['the pointers come as fast as the calls', 'src/shell/town-criers.js', 'now - clock.lastAt < CRIER_CLOCK.pointerMs) continue;', 'false) continue;'],
+  ['a tip ignores its Levels', 'src/shell/town-criers.js', '!(facts.level < line.from) && !(facts.level >= line.below) && ', ''],
+  ['a full bag waits its turn', 'src/shell/town-criers.js', 'urgent.length ? urgent : pool', 'pool'],
   ['no gap between lines', 'src/shell/town-criers.js', "const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : CRIER_CLOCK.everyMs;", 'const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : 0;'],
   ['the criers talk over a viewed hunt', 'src/shell/town-criers.js', '|| (h && !h.ended) ||', '|| false ||'],
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],

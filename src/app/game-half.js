@@ -49,7 +49,6 @@ export { mountOfferWatch } from '../shell/offer-watch.js';
 export { mountSplitWatch } from '../shell/own-party.js';
 /* the social watch says a clan's word in the game's own words (the whole text table): game half, never the sign-in screen's (lane/signin-weight) */
 export { mountSocialWatch } from '../shell/social-watch.js';
-export { mountTownCriers } from '../shell/town-criers.js';
 export { SocialSession } from '../social/social-session.js';
 export { createSocialRealtime } from '../social/realtime.js';
 export { arriveByLink } from '../social/friend-link.js';
@@ -58,6 +57,6 @@ export { coachFactsOf } from '../shell/launcher-coach.js';
 export { loadIronHud, mountIronWatch } from '../shell/widgets/iron-door.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
-export { mountSoundWatch, mountPicturesBack } from '../shell/watch-doors.js';
+export { mountSoundWatch, mountPicturesBack, mountTownCriers } from '../shell/watch-doors.js';
 /* the new interface's first screens: only their door ships with the game half (SITE-10) */
 export { loadEntry, entryOf } from './iron/entry-door.js';

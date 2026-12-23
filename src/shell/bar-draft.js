@@ -45,7 +45,7 @@ export function moveOffWeapon(discipline, abilityId) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, from: '', ask: false, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -76,6 +76,8 @@ function openSlotFrom(cs, i, bar, kind) {
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
+  s.from = JSON.stringify(slotForSave(s.draft));
+  s.ask = false;
   s.error = null;
   s.msg = '';
 }
@@ -99,7 +101,7 @@ export function hosted(cs) { return HOST.has(cs); }
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.ask = false; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -360,6 +362,18 @@ export function keepInHost(cs) {
   h.write(s.open, JSON.parse(JSON.stringify(slotForSave(s.draft))));
   h.after();
   return true;
+}
+
+/**
+ * MAY CONFIGURE ACTION BE SHUT NOW? (?ui=iron; owner 2026-12-22 on Supplies: "should be a save button here, clicking the x isn't intuitive".)
+ * With a change not saved, the X, Escape and its key ask first, Save or Discard, as Supplies does (widgets/iron-draft.js), and the window stays.
+ * A builder's copy has every change already (keepInHost), and a slot with no action picked has nothing to save.
+ */
+export function mayShutSlot(cs) {
+  const s = draftOf(cs);
+  if (HOST.has(cs) || s.pending || s.open === null || !s.draft || !s.draft.action || !s.draft.action.id || JSON.stringify(slotForSave(s.draft)) === s.from) return true;
+  s.ask = true;
+  return false;
 }
 
 /** Cancel: a host's slot goes back to what it held when it opened (keepInHost may have written it since), then the slot closes. */

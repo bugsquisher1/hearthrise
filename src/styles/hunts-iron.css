@@ -327,9 +327,10 @@
 :root[data-ui="iron"] .is-iron .hp-who { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: center; }
 :root[data-ui="iron"] .is-iron .hp-who b { display: block; font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .is-iron .hp-who small { white-space: nowrap; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .is-iron .hp-cell { display: grid; justify-items: center; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hp-cell { display: grid; align-self: start; justify-items: center; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hp-cell.is-none > * { visibility: hidden; }
 :root[data-ui="iron"] .is-iron .hp-cell > small { font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hp-cell > .hp-gives { font-weight: 500; color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="gold"] { color: var(--k-gold); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="loss"] { color: var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="ok"] { color: var(--k-gain); }

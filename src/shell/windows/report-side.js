@@ -4,8 +4,8 @@
 //   THE HEADER   Hunt Complete or Hunting Now, the ground, why it ended and at which Depth, and four figures: Duration, XP Gained, Net Profit
 //                and Kills. The party's sums when every seat's card is this account's to read, else the hero on screen's own, with its name.
 //   THE COLUMN   Seals (one stack a rarity, the Rares opened or found), Deaths, Loot Kept with its Deposit and a cache's Open, Net Profit, Hunt Highlights; the
-//                card's own Town Tasks, details and Hunt History stand between and under them, the same nodes with the same presses.
-//   THE FOOT     the gold, the stamina left, Sell Spare Gear, Continue Hunting.
+//                tasks it paid, the card's own details and Hunt History stand between and under them, the same nodes with the same presses.
+//   THE FOOT     its presses: Inventory, Hunt Again or the way on, Continue Hunting. Gold and Stamina are the top bar's and the HUD's.
 // Display and presses only: every number is a stored summary's or a section's (the server's), and one the server never sent leaves its row out.
 //
 //   dressReport(root, ctx) · cardsOf(ctx, cur, mates) · patchSide(root, ctx, v) · deathsOf(cs, card) · lootKept(cards, order)
@@ -17,12 +17,14 @@ import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
-import { nameOf, bagOf, goldOf } from '../../session/item-sections.js';
-import { staminaOf, huntBestsOf, huntOf } from '../../session/hunt-sections.js';
+import { nameOf, bagOf } from '../../session/item-sections.js';
+import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
-import { goldKeptOf } from '../../hunt-view/summary-model.js';
+import { liveSummaryOf, summariesOf } from '../../hunt-view/summary-recorder.js';
+import { goldKeptOf, sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
+import { paidHtml, patchPaid } from './report-next.js';
+import { tallyOf } from '../../session/tally-sections.js';
 import { cacheOpenHtml, cacheBoxHtml, patchReportCache } from './report-cache.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -61,31 +63,33 @@ export function dressReport(root, ctx) {
   loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'), make(cacheBoxHtml()));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
+  const tasks = sec('rp-tasks', t('early.nx_task'));
+  tasks.append(make('<ul class="rp-pays"></ul>'), make('<div class="rp-rows"></div>'));
+  const facts = sec('rp-facts', t('early.nx_stats'));
+  facts.append(make('<div class="rp-rows"></div>'));
   const high = sec('rp-high', t('summary.rp_highlights'));
   high.append(make('<div class="rp-rows"></div>'));
   const others = sec('rp-others', t('early.wb_others'));
   others.append(make('<ul class="rp-rest"></ul>'), make('<button type="button" class="hh-tool is-link" data-hs-act="rare-away">' + t('early.wb_details') + '</button>'));
-  left.append(seals, deaths, loot, net, high, others);
+  left.append(seals, deaths, loot, net, tasks, facts, high, others);
   const actions = root.querySelector('.hsum-actions');
-  actions.prepend(make('<p class="rp-purse"><span class="rp-coin"><i aria-hidden="true"></i><b></b></span><span class="rp-stam"><i aria-hidden="true"></i><span class="rp-stam-w">' + t('ironhud.stamina_left') + '</span> <b></b></span></p>'));
-  /* a longer language draws the pip alone (report.css), so the words stay its name */
-  attr(actions.querySelector('.rp-stam'), 'title', t('ironhud.stamina_left'));
   const again = actions.querySelector('[data-hs-act="again"]');
-  again.before(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
   again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
+  actions.append(make('<button type="button" class="hh-tool rp-close" data-hs-close="hunt-summary">' + t('controls.close') + '</button>'));
 }
 
 /** Each own hero's card of this hunt, by slot: the card shown, and its party's others (`mates`, ../party-result.js; a hunt still on reads each
-    hero's own analyzer). */
+    hero's own analyzer, whenever it joined: one that fell and came back is in it too, and one still down has the card it fell with). */
 export function cardsOf(ctx, cur, mates) {
   const cs = ctx.character, out = new Map();
   if (!cur) return out;
   out.set(cs.slot, cur);
   const party = cur.live ? partyMembershipOf(cs) : null;
   if (party && party.seats.length > 1) for (const o of ctx.peers()) {
-    const c = o === cs || (partyMembershipOf(o) || {}).id !== party.id ? null : liveSummaryOf(o);
-    if (c && c.hunt === cur.hunt && Math.abs(c.since - cur.since) < SAME_START_MS) out.set(o.slot, c);
+    if (o === cs || (partyMembershipOf(o) || {}).id !== party.id) continue;
+    const c = liveSummaryOf(o), here = c && c.hunt === cur.hunt ? c : sanitizeSummaries(summariesOf(o)).find((x) => x.hunt === cur.hunt && Math.abs(x.at - x.ms - cur.since) < SAME_START_MS);
+    if (here) out.set(o.slot, here);
   }
   for (const m of mates || []) if (m.card) out.set(m.hero.slot, m.card);
   return out;
@@ -140,36 +144,37 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
   build: () => element(doc, IK.row('', '')),
   patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
 
-/* the four figures: [key, label, value, line under it, hover] */
-function figures(cards, cur, list, lost) {
+/* the four figures: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
+   on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next). */
+export function figures(list, lost) {
+  const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
   const sum = (read) => sumOf(list, read), many = list.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
   const ups = sum((c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
   const xp = sum((c) => c.xp), xpH = rated ? sum((c) => c.xpH) : null, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
-    fin(cur.ms) && cur.ms > 0 ? ['ms', t('panes.for_how_long'), shortTime(cur.ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
+    ms > 0 ? ['ms', t('panes.for_how_long'), shortTime(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
     xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
-    /* a party's kills are every hero's: the one on screen's own count, never the sum */
-    cur.kills > 0 ? ['kills', t('summary.fig_kills'), whole(cur.kills), rated && cur.ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(cur.kills * 3600000 / cur.ms)) }) : ''] : null,
+    /* a party's kills are every hero's: the count of the one there longest, never the sum */
+    kills > 0 ? ['kills', t('summary.fig_kills'), whole(kills), rated && ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(kills * 3600000 / ms)) }) : ''] : null,
   ].filter(Boolean) };
 }
 
 /**
  * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `loot` the card's Top loot rows,
- * `newest` whether it is the last hunt, `town` the Town Tasks, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
+ * `newest` whether it is the last hunt, `first` the only one, `paid` its tasks paid (./report-next.js), `recruiting` whether the recruits stand on the stage, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
  * hunt), `finds` the opened Rares on the shelf, `sealed` whether the seal is picked, `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, st, stacks, finds, sealed, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, paid = [], recruiting, st, stacks, finds, sealed, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
-  const party = cur ? partyMembershipOf(cs) : null, seats = party && (cards.size > 1 || cur.live) ? party.seats.length : 1;
-  const list = cur ? (cards.size >= seats ? [...cards.values()] : [cur]) : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(cards, cur, list, lost) : null;
+  const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(list, lost) : null;
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? 'summary.live_row' : 'summary.rp_done'));
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? 'summary.live_row' : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const d = cur && cur.report && cur.report.depth, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
   /* a reason longer than the line takes its own, so nothing divides it from the Depth */
@@ -222,7 +227,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   prop(sec2, 'hidden', !kept.length);
   if (!kept.some((r) => r.it === st.loot)) st.loot = ((here && kept.find((r) => holds(r).length)) || kept[0] || { it: null }).it;
   const cells = [...kept.map((r) => Object.assign({ k: r.it }, r))];
-  while (cells.length < LOOT_SOCKETS || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
+  while (cells.length < (first ? SHELF : LOOT_SOCKETS) || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
   rows(sec2.querySelector('.rp-shelf'), cells, { key: (r) => r.k,
     build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
     patch: (li, r) => {
@@ -249,16 +254,19 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, town, s
   const lines = highlightsOf(cur, cards, heroes);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
+  /* ── the hunting tasks this hunt paid, and while the recruits stand where the hero's results were, the two figures those said ── */
+  const tasks = left.querySelector('.rp-tasks'), tally = paid.length ? tallyOf(cs) : null, facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
+  prop(tasks, 'hidden', !paid.length);
+  rows(tasks.querySelector('.rp-pays'), paid, { key: (x) => x.claim, build: () => element(doc, paidHtml()), patch: patchPaid });
+  factRow(tasks.querySelector('.rp-rows'), doc, tally ? [[t('early.nx_today'), whole(tally.paidToday) + ' / ' + whole(tally.perDay)]] : []);
+  prop(facts, 'hidden', !two.length);
+  factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
   /* ── the foot ── */
-  const purse = goldOf(cs), stam = staminaOf(cs), foot = q('.rp-purse');
-  prop(foot.querySelector('.rp-coin'), 'hidden', purse === null); text(foot.querySelector('.rp-coin b'), purse === null ? '' : whole(purse)); attr(foot.querySelector('.rp-coin'), 'title', purse === null ? null : gold(purse));
-  prop(foot.querySelector('.rp-stam'), 'hidden', !stam); text(foot.querySelector('.rp-stam b'), stam ? shortTime(stam.shownMs) : ''); cls(foot.querySelector('.rp-stam'), 'is-out', !!stam && stam.shownMs <= 0);
-  const spare = town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, sell = q('.rp-spare');
-  prop(sell, 'hidden', !spare); text(sell, spare ? t('summary.rp_spare') : ''); attr(sell, 'title', spare ? spare.title + '\n' + spare.words : null);
   prop(q('.rp-on'), 'hidden', !cur || !cur.live);
   const leave = q('.rp-leave'), home = q('.rp-home'), again = q('[data-hs-act="again"]');
   prop(leave, 'hidden', !ret || !cur || !cur.live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   prop(home, 'hidden', !ret || !cur || !!cur.live); cls(home, 'is-primary', again.hidden || again.disabled);
+  prop(q('.rp-close'), 'hidden', !home.hidden);   // Return to Town closes the report
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */

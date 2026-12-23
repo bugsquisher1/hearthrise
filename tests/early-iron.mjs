@@ -406,7 +406,8 @@ async function fullBagRule({ fails, open, shot }) {
     } });
     if (!o.up || !(await openReport(o))) fails.push('EI-19 CONTROL: no report, ' + name);
     else {
-      await o.page.waitForTimeout(500);
+      await wait(o.page, ([w, say]) => [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length).map((b) => b.textContent + (b.classList.contains('is-primary') && !b.disabled ? '*' : '')).join(' ') === say, [HS, want], 6000);   // the foot settles once the bag is known
+      await o.page.waitForTimeout(300);
       await shot(o.page, 'early-bag-' + name);
       const at = await o.page.evaluate((w) => {
         const foot = document.querySelector(w + '.hsum-foot').getBoundingClientRect(), l = [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length);

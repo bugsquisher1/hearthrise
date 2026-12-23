@@ -65,9 +65,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1695-capes-and-jewelry-trait-pieces-catalogue (claude/project-thread-m51mlm, 2026-12-23; owner: capes and jewelry "drop from monsters like other
    blues"): 1654 and 1663 are staged before it and this forward file carries both whole. hr_piece_bases: the cape, ring, necklace and earrings a Rare lands
    on at each ground; hr_piece_traits: Early Start is at the Slake until Hobb's Fell opens, Bolting Team at the Icehouse until the Ox Road opens. */
-/* 1717-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1695 is STAGED before it and this forward file carries it whole:
+/* 1807-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1695 is STAGED before it and this forward file carries it whole:
    the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
-export const OUT_NAME = '1717-weapon-abilities-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '1807-weapon-abilities-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

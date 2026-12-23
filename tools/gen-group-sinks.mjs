@@ -27,9 +27,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1713-weapon-abilities-group-sinks-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1367 is APPLIED history and this forward file carries it whole.
-   One row joins hr_reroll_only: Long Draw helps a crossbow as it helps a bow, and a crossbow is a weapon type of its own (1710). */
-export const OUT_NAME = '1713-weapon-abilities-group-sinks-catalogue.generated.sql';
+/* 1803-weapon-abilities-group-sinks-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1367 is APPLIED history and this forward file carries it whole.
+   One row joins hr_reroll_only: Long Draw helps a crossbow as it helps a bow, and a crossbow is a weapon type of its own (1800). */
+export const OUT_NAME = '1803-weapon-abilities-group-sinks-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 /* hr_apply's c_max_gold_delta: no price may reach it (at the scale's last step a wage is past it alone, so the pins stop at PIN_TOP) */
@@ -102,8 +102,8 @@ export function buildSql(r) {
 -- twice: hr_reroll_terms, hr_reroll_only, hr_guides, hr_guide_terms, rewritten whole; hr_reroll_fee and hr_guide_fee, internal, the SQL
 -- twins of the core's two prices (hours of hr_wage, grown, rounded up), pinned at ${r.rerolls.length} rerolls and ${r.shares.length} shares.
 -- NEW IN THIS FILE (2026-12-23, over 1367-group-sinks-catalogue, APPLIED): Long Draw's weapon types are the bow and the crossbow, two keys since
---   1710-weapon-abilities-hunt-sessions-catalogue; before it a crossbow's key was the bow's, so the offer a crossbow is shown does not move.
--- ORDER: the sequence in its name, after 1710; after 1072 (hr_wage) and the Trait catalogue (hr_piece_traits). Idempotent: the tables are
+--   1800-weapon-abilities-hunt-sessions-catalogue; before it a crossbow's key was the bow's, so the offer a crossbow is shown does not move.
+-- ORDER: the sequence in its name, after 1800; after 1072 (hr_wage) and the Trait catalogue (hr_piece_traits). Idempotent: the tables are
 --   made if missing, their rows rewritten whole, the functions restated. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 --   client role. No value moves here. ON THE PRE-EA SECURITY LIST as the prices of both sinks (13-security-list.md).

@@ -8,12 +8,17 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: d99954572a853482d7037596b5e6490747dd0a0fd974d06a63bc5b42b54903bf
---   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
---   1410 vendor values, 48 store supplies paid per use, 5 target modes,
+--   digest: 49de4b00eb6ce7be05f1971539ba11cb7683084811cf77b8750437936b80fdd7
+--   62 supplies, 224 hunts (named + training), 46 limits, 23 end reasons,
+--   1407 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 35 hunt grounds
 --
--- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
+--   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
+--   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins
+--   hr_hunt_limits (src/data/training.js stopHoursMax). No other row moves. ORDER: the sequence in its name, right before
+--   1709-training-limits.sql, which writes the two ends. EDGE: either.
+-- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,
 --   5400). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
@@ -422,7 +427,7 @@ begin
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%death_xp_base%') then
     raise exception 'PRECONDITION: apply 2027-03-25-death-share.sql first (a hunt body still reads hr_hunt_limits.death_xp_base)'; end if;
   -- AN END REASON END_ORDER DROPS (1480-stamina-keep-out.sql moved every stamina_kept end to stamina): the CHECK below would refuse the row
-  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server')) then
+  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server')) then
     raise exception 'PRECONDITION: a hunt ended by a reason END_ORDER no longer holds (apply 1480-stamina-keep-out.sql first)'; end if;
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%stamina_keep%') then
     raise exception 'PRECONDITION: apply 1480-stamina-keep-out.sql first (a hunt body still reads the stamina keep)'; end if;
@@ -2031,6 +2036,7 @@ insert into public.hr_hunt_limits (key, value) values
   ('stamina_low_min', 60),
   ('stamina_premium_min', 720),
   ('swing_interval_ms', 2000),
+  ('training_stop_hours_max', 168),
   ('value_headroom', 3),
   ('world_max_bytes', 32768);
 delete from public.hr_hunt_end_reasons;
@@ -2045,17 +2051,19 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('ammo_out', 8, true),
   ('runes_out', 9, true),
   ('gold_out', 10, true),
-  ('bag_full', 11, true),
-  ('rule', 12, true),
-  ('stamina', 13, true),
-  ('hours', 14, true),
-  ('boss_time', 15, true),
-  ('floor_time', 16, true),
-  ('left', 17, false),
-  ('changed', 18, false),
-  ('no_fight', 19, true),
-  ('no_kills', 20, true),
-  ('server', 21, true);
+  ('gold_reserve', 11, true),
+  ('bag_full', 12, true),
+  ('rule', 13, true),
+  ('stamina', 14, true),
+  ('target_level', 15, true),
+  ('hours', 16, true),
+  ('boss_time', 17, true),
+  ('floor_time', 18, true),
+  ('left', 19, false),
+  ('changed', 20, false),
+  ('no_fight', 21, true),
+  ('no_kills', 22, true),
+  ('server', 23, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -2064,7 +2072,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
+  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -2273,7 +2281,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('bronze_sword', 25),
   ('brook_bear_tooth', 6),
   ('brute_plate', 26),
-  ('buckled_grip', 22),
   ('burners_rake_tine', 29),
   ('burnmasters_maul', 149),
   ('burnt_food', 1),
@@ -2400,7 +2407,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('cooked_shark', 10),
   ('cooked_swordfish', 6),
   ('cooked_trout', 2),
-  ('copper_gauge', 22),
   ('copper_ore', 1),
   ('copper_ring', 60),
   ('copper_studs', 30),
@@ -2867,7 +2873,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('maple_wand_fine', 105),
   ('maple_wand_heavy', 70),
   ('maple_wand_true', 70),
-  ('marking_brush', 22),
   ('marls_billhooks', 103),
   ('marls_thorn_crown', 28),
   ('midwifes_hat', 33),
@@ -3560,9 +3565,9 @@ begin
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 62
      or (select count(*) from public.hr_hunt_travel) <> 224
-     or (select count(*) from public.hr_hunt_limits) <> 45
-     or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1410
+     or (select count(*) from public.hr_hunt_limits) <> 46
+     or (select count(*) from public.hr_hunt_end_reasons) <> 23
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1407
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -3592,7 +3597,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 19 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 21 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1

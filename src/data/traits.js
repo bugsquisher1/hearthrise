@@ -138,7 +138,7 @@ export const TRAITS = Object.freeze({
   ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'meadowbrook_thicket', seat: 'ranger',
     when: W('allies_below', 'eq', 0, 'under_90'), tip: '+{pct}% damage while no party member is below 90% health' }),
   carters_flight: T({ n: 20, name: 'Carter\'s Flight', slot: 'boots', raises: 'defense', key: 'retreat', source: 'hasks_ford', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while total party health is below 75%' }),
+    when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while the party is below 75% health' }),
   /* gloves */
   scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'meadowbrook_thicket', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 70), tip: '+{pct}% damage below 70% health' }),
@@ -153,7 +153,7 @@ export const TRAITS = Object.freeze({
   numbed: T({ n: 25, name: 'Numbed', slot: 'belt', raises: 'defense', key: 'status_guard', source: 'the_slake', seat: 'tank',
     when: on('chill'), tip: '−{pct}% damage taken from chilled enemies' }),
   long_rite: T({ n: 26, name: 'Long Rite', slot: 'belt', raises: 'heal', key: 'mass_heal', source: 'muster_barrows', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% healing done while total party health is below 80%' }),
+    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% healing while the party is below 80% health' }),
   /* cape */
   captains_due: T({ n: 27, name: 'Captain\'s Due', slot: 'cape', raises: 'offense', key: 'boss', source: 'muster_barrows', seat: 'melee_dps',
     when: W('target_is_boss', 'eq', true), tip: '+{pct}% damage vs bosses',
@@ -186,7 +186,7 @@ export const TRAITS = Object.freeze({
   stair_bearer: T({ n: 38, name: 'Stair Bearer', slot: 'earrings', raises: 'heal', key: 'rescue', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 50, 'tank'), tip: '+{pct}% healing on your tank below 50% health' }),
   bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'the_icehouse', movesTo: 'ox_road', seat: 'melee_dps',
-    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage dealt while total party health is below 50%' }),
+    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
     when: on('sickness'), tip: '−{pct}% damage taken from poisoned enemies' }),
   /* THE ICEHOUSE (the designer, 2026-12-15, next-grounds-2026-12-15.md section 2): the steel ground at 45-54 drops helmets and boots, so
@@ -214,7 +214,7 @@ export const TRAITS = Object.freeze({
   slaked_lime: T({ n: 47, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
     when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
   kiln_watch: T({ n: 48, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing done while total party health is below 87%' }),
+    when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing while the party is below 87% health' }),
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
@@ -224,7 +224,7 @@ export const TRAITS = Object.freeze({
   seam_sense: T({ n: 52, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',
     when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health' }),
   hangmans_knot: T({ n: 53, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
-    when: W('allies_below', 'gte', 1, 'under_65'), tip: '−{pct}% damage taken while any party member is below 65% health' }),
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
   short_drop: T({ n: 54, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% damage while you\'re below 75% health' }),
   /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground
@@ -253,7 +253,7 @@ export const TRAITS = Object.freeze({
   briar_salve: T({ n: 62, name: 'Briar Salve', slot: 'pants', raises: 'heal', key: 'rescue', source: 'meadowbrook_thicket', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 60, 'tank'), tip: '+{pct}% healing on your tank below 60% health' }),
   sluice_rush: T({ n: 63, name: 'Sluice Rush', slot: 'pants', raises: 'offense', key: 'rally', source: 'millrace_sewer', seat: 'melee_dps',
-    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% damage dealt while total party health is below 80%' }),
+    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% damage while the party is below 80% health' }),
   down_the_drain: T({ n: 64, name: 'Down the Drain', slot: 'helmet', raises: 'offense', move: 'spell', key: 'execute', source: 'millrace_sewer', seat: 'mage',
     when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% spell damage vs targets below 50% health' }),
   high_and_dry: T({ n: 65, name: 'High and Dry', slot: 'body', raises: 'heal', key: 'dry_heal', source: 'millrace_sewer', seat: 'healer',

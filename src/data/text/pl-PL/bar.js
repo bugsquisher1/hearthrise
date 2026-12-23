@@ -39,7 +39,6 @@ export const BAR = {
   target_party: 'Bohater i pobliscy sojusznicy',
   target_ward: 'Osłania sojusznika z najmniejszym zdrowiem',
   target_party_shield: 'Osłania każdego bohatera obok ciebie',
-  target_status_ring_chill: 'Wychładza potwory obok ciebie',
   target_status_enemy_parried: 'Paruje cios celu',
   effect_mark: 'Cel otrzymuje o {pct}% więcej obrażeń przez {secs} s',
   effect_blow: 'Każdy trafiony potwór: {pct}% obrażeń zwykłego ataku',

@@ -8,8 +8,8 @@
 -- (20), hr_cache_rows (612), hr_cache_traits (68), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
---   1710-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
--- ORDER: the sequence in its name: after the items catalogue that names the caches (1435) and after 1710. Idempotent: the tables are made if
+--   1800-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
+-- ORDER: the sequence in its name: after the items catalogue that names the caches (1435) and after 1800. Idempotent: the tables are made if
 --   missing, their rows rewritten whole. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA SECURITY
 --   LIST as what an opened cache may hold (13-security-list.md S-140).
@@ -71,11 +71,11 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_cache_terms is '1714-weapon-abilities-ground-caches-catalogue.generated.sql: the offers an opened cache shows, one in how many offers a Trait piece, the day fuse, the most one press opens. Generated; no client read.';
-comment on table public.hr_cache_grounds is '1714-weapon-abilities-ground-caches-catalogue.generated.sql: each ground''s cache, what opening it costs and what its coin offer pays. Generated; no client read.';
-comment on table public.hr_cache_rows is '1714-weapon-abilities-ground-caches-catalogue.generated.sql: the gear, parts and bench goods a cache may offer; keys, the role keys that wear a gear row. Generated; no client read.';
-comment on table public.hr_cache_traits is '1714-weapon-abilities-ground-caches-catalogue.generated.sql: the rank 1 Trait pieces a cache may offer. Generated; no client read.';
-comment on table public.hr_cache_plans is '1714-weapon-abilities-ground-caches-catalogue.generated.sql: the order each loot plan takes a cache''s offers in. Generated; no client read.';
+comment on table public.hr_cache_terms is '1804-weapon-abilities-ground-caches-catalogue.generated.sql: the offers an opened cache shows, one in how many offers a Trait piece, the day fuse, the most one press opens. Generated; no client read.';
+comment on table public.hr_cache_grounds is '1804-weapon-abilities-ground-caches-catalogue.generated.sql: each ground''s cache, what opening it costs and what its coin offer pays. Generated; no client read.';
+comment on table public.hr_cache_rows is '1804-weapon-abilities-ground-caches-catalogue.generated.sql: the gear, parts and bench goods a cache may offer; keys, the role keys that wear a gear row. Generated; no client read.';
+comment on table public.hr_cache_traits is '1804-weapon-abilities-ground-caches-catalogue.generated.sql: the rank 1 Trait pieces a cache may offer. Generated; no client read.';
+comment on table public.hr_cache_plans is '1804-weapon-abilities-ground-caches-catalogue.generated.sql: the order each loot plan takes a cache''s offers in. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 insert into public.hr_cache_terms (id, offers, trait_one_in, day_max, press_max) values (true, 3, 15, 200, 25)

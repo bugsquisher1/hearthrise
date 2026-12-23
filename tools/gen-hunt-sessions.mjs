@@ -474,13 +474,16 @@ export const WORLD_FIELDS_READ = Object.freeze({
    train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
    training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
    past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-/* 1694-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1686 is STAGED before it and this forward file carries it whole. Only the
-   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690. EDGE-ORDER: either. */
-/* 1710-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
-   1694 is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
+/* 1708-training-limits-hunt-sessions-catalogue (iron-fs-server, 2026-12-23; the player's own training limits): 1686 is STAGED before it and this forward file
+   carries it whole, 1641's Levels and max_hours null with it. END_ORDER's gold_reserve (after gold_out) and target_level (before hours) join hr_hunt_end_reasons and
+   hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). ORDER: right before 1709-training-limits.sql. EDGE: either. */
+/* 1793-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1708 is STAGED before it and this forward file carries it whole. Only the
+   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690 and 1709. EDGE-ORDER: either. */
+/* 1800-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
+   1793 is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
-export const OUT_NAME = '1710-weapon-abilities-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1800-weapon-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -721,6 +724,8 @@ export function catalogueRows(src = {}) {
     no_fight_min: NO_FIGHT_END_MIN,
     /* The no-kill end's span (1096-no-kills.sql: hr_hunt_settle_session proves a no_kills end against it). */
     no_kill_min: NO_KILL_END_MIN,
+    /* The longest time limit a training start may ask for while a session has no last hour (training.js stopHoursMax; hr_training_start). */
+    training_stop_hours_max: S.training.rules.stopHoursMax,
     max_concurrent: S.maxConcurrent,
     /* The hero's regen rates the hunt section shows (abilities.js / hunt-tuning.js, one source). */
     mana_regen_pct_min: S.manaRegenPct,
@@ -1182,6 +1187,7 @@ function trainingRows(S, groundRowsOut) {
   /* NO LONGEST SESSION (Tyler 2026-12-21): null, or a whole number of hours inside a session's hours limit */
   if (!(R.maxHours === null || (whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max))) throw new Error(`training: maxHours ${R.maxHours} is neither null nor 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
   if (R.hourMs !== 3600000) throw new Error('training: an hour is 3600000 ms');
+  if (!(whole(R.stopHoursMax) && R.stopHoursMax >= 1 && R.stopHoursMax <= 720)) throw new Error(`training: stopHoursMax ${R.stopHoursMax} is not 1..720`);
   const home = T.homes.findIndex((h) => h.id === R.houseTier);
   if (home < 1) throw new Error(`training: houseTier ${R.houseTier} is no property tier past the first`);
   const places = Object.keys(T.places).sort();
@@ -1300,12 +1306,17 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
+--   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
+--   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins
+--   hr_hunt_limits (src/data/training.js stopHoursMax). No other row moves. ORDER: the sequence in its name, right before
+--   1709-training-limits.sql, which writes the two ends. EDGE: either.
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
---   1595-journeyman-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
+--   1793-tool-fittings-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
 --   the fifteen moves that took over from one several weapon types shared, and gains \`takes\`, the shared move each took over from (read by
---   hr_hunt_move_of, 1712-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
+--   hr_hunt_move_of, 1802-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
 --   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
---   1711-weapon-abilities-rune-spells (its self-check compares the two) and 1712. EDGE: before the engine that carries the same src.
+--   1801-weapon-abilities-rune-spells (its self-check compares the two) and 1802. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
@@ -1392,7 +1403,7 @@ export function render(src) {
 --
 -- CARRIED FROM 2027-05-25-tank-runes-hunt-sessions-catalogue (lane/b-tank-runes, systems-engineer, 2026-11-19; Tyler 2026-11-19: "tanks should have rune spells that are tank spells", "Tank
 -- spells should be party only I think"). It carries 2027-05-22-cookbook-cut-hunt-sessions-catalogue (APPLIED with v0.2.141) whole. hr_hunt_abilities gains
--- frost_slam (Ice, a ring that only chills) and shelter (Earth, a shell on every hero near the tank), both the shield discipline's, so a tank's bar slot
+-- frost_slam (Ice, a ring that strikes and chills) and shelter (Earth, a shell on every hero near the tank), both the shield discipline's, so a tank's bar slot
 -- naming either is accepted (hr_hunt_slot_check) and projected. Party only is the engine's rule (abilities.js party: true); no column carries it, as none
 -- carries Undertow's alone: true. A unit now carries who cast its shell (shieldBy, src/core/hunt/abilities.js PERSISTED: a recast refunds only the caster's
 -- own), so hr_hunt_world_shape MOVES (its shape and fields). No ground, spawn, kill bound, limit, bid or end reason moves. ORDER: after
@@ -2516,6 +2527,7 @@ function selftest() {
     'a skill with no rate': () => ({ training: { ...S_TRAINING, ratePm: { melee: 1000, ranged: 1000, magic: 1000 } } }),
     'a free yard': () => ({ training: { ...S_TRAINING, places: { ...S_TRAINING.places, yard: { fee: false } } } }),
     'a session longer than an hours limit': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, maxHours: 25 } } }),
+    'a time limit with no cap': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, stopHoursMax: null } } }),
   };
   /* The fixture ground itself must pass (the arm proves the ground path is live). It stands beside the grounds the catalogue's rooms hang off: each call's
      press ground and each OPEN keyed hall's own ground. (Since the Barrow March opened Krell's Hold, a fixture without the hall's ground threw here, before one

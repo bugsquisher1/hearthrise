@@ -9,7 +9,7 @@
 -- hr_piece_depths (400), hr_piece_bases (502), hr_piece_signatures (52), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 473 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
--- ORDER: 1717 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
+-- ORDER: 1807 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 -- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the bounds of N-13 (what a found piece may be).
@@ -82,11 +82,11 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
 end $mig$;
-comment on table public.hr_piece_rules is '1717-weapon-abilities-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
-comment on table public.hr_piece_traits is '1717-weapon-abilities-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
-comment on table public.hr_piece_grounds is '1717-weapon-abilities-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
-comment on table public.hr_piece_depths is '1717-weapon-abilities-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
-comment on table public.hr_piece_bases is '1717-weapon-abilities-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
+comment on table public.hr_piece_rules is '1807-weapon-abilities-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
+comment on table public.hr_piece_traits is '1807-weapon-abilities-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
+comment on table public.hr_piece_grounds is '1807-weapon-abilities-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
+comment on table public.hr_piece_depths is '1807-weapon-abilities-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
+comment on table public.hr_piece_bases is '1807-weapon-abilities-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 -- THE STEPS MOVED (1631-piece-depth-hold.sql): only when a Depth's first step really changes, so the engine that still reads the old
@@ -300,7 +300,7 @@ delete from public.hr_piece_grounds;
 insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare) values
   ('ash_gardens', 3, 80, 974286, 97429),
   ('bellstone_cut', 1, 20, 1082540, 108254),
-  ('charwood', 3, 140, 1091200, 109121),
+  ('charwood', 3, 140, 995621, 99563),
   ('cobalt_delvings', 3, 140, 1091200, 109121),
   ('coppercap_warrens', 1, 40, 1136667, 113667),
   ('gallowgate', 3, 160, 960564, 96057),
@@ -628,13 +628,13 @@ insert into public.hr_piece_signatures (signature_id, slot) values
 create or replace function public.hr_piece_depth_of(p_hunt text, p_step int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1717-weapon-abilities-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
+  -- TRAIT-PIECES (1807-weapon-abilities-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
   return (select max(d.depth) from public.hr_piece_depths d where d.hunt_id = p_hunt and d.step_from <= greatest(p_step, 0));
 end $fn$;
 create or replace function public.hr_piece_top_rank(p_hunt text, p_depth int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1717-weapon-abilities-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
+  -- TRAIT-PIECES (1807-weapon-abilities-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
   -- the ground's max_rank); 0 where none is.
   return (select coalesce(max(i), 0)::int from public.hr_piece_grounds g cross join public.hr_piece_rules r
            cross join lateral generate_subscripts(r.rank_depths, 1) i

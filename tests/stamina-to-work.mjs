@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/stamina-to-work.mjs — WHEN THE STAMINA IS SPENT, THE HERO GOES BACK TO ITS LAST TOWN JOB (systems audit item 7, 2026-12-22).
-// supabase/migrations/1575-stamina-to-work.sql, src/shell/hunt-after.js, src/data/text/away.js.
+// supabase/migrations/1575-stamina-to-work.sql, 1795-party-stamina-to-work.sql, src/shell/hunt-after.js, src/data/text/away.js.
 //
 //   node tests/stamina-to-work.mjs              the guard (the replayed chain, the real engine, the real client modules)
 //   node tests/stamina-to-work.mjs --arm=closed one arm
@@ -10,7 +10,7 @@
 // ci-step: db-replay-14 | Stamina to work - a hero out of stamina goes back to its last town job, once, for no more gold
 // ci-run: node tests/stamina-to-work.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
-// mutant-anchors: supabase/migrations/1575-stamina-to-work.sql src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1575-stamina-to-work.sql supabase/migrations/1795-party-stamina-to-work.sql src/shell/hunt-after.js
 //
 //   SW-CLOSED  THE BROWSER CLOSED: a hero works a job to its end, hunts, and the world tick's engine ends the hunt on stamina. The after-hunt
 //              sweep starts the same job, at most as many sets, for at most that job's fee; a second sweep starts nothing
@@ -18,6 +18,10 @@
 //              after while it runs, and says the hero went back to work once the sweep ran
 //   SW-PARTY   two own heroes in one party, one with a last job and one that never worked: the hunt ends on stamina, the first goes back to its
 //              job and the second waits in town
+//   SW-MATES   four own heroes set to All come home, and ONE runs out of stamina, the browser closed: the two it sent home, seated before and after it,
+//              go back to their own jobs too, once each, and the one set to wait waits. The hunt page of a hero sent home says so. (Live, 2026-12-23:
+//              only the hero that ran out went; the others stood in town 8 to 14 hours)
+//   SW-CAUSE   a companion's stamina or hours are the only ends that send the others to work, whichever hero the settle answers first
 //   SW-ENDS    every other end that sends a hero home leaves it in town; so does a hero set to wait, one that moved first, a dearer job and one
 //              whose materials are gone
 //
@@ -220,6 +224,92 @@ async function partyArm(db, M) {
   });
 }
 
+/* ── SW-MATES ──────────────────────────────────────────────────────────── */
+/* `n` own heroes at Level 6, each back from a job of its own, in one party on the Thicket */
+async function company(db, n) {
+  await heroes(db, A, n);
+  for (let s = 0; s < n; s++) { await levelTo(db, A, s, 6); await worked(db, A, s); }
+  for (let s = 1; s < n; s++) {
+    const r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, $1, $2::uuid)', [s, idem()]);
+    if (!r || r.ok !== true) throw new Error('HARNESS: own invite: ' + JSON.stringify(r));
+  }
+}
+const setOut = async (db) => {
+  const r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
+  if (!r || r.ok !== true) throw new Error('HARNESS: party start: ' + JSON.stringify(r));
+};
+async function matesArm(db, M) {
+  return H.inTx(db, async () => {
+    const bad = [], DRY = 2, WAITS = 1;
+    const C = await imp('src/session/character-session.js');
+    const HA = await imp('src/shell/hunt-after.js');
+    const HS = await imp('src/session/hunt-sections.js');
+    await company(db, 4);
+    await db.query("update public.player_state set after_choice = 'wait' where user_id = $1 and slot = $2", [A, WAITS]);
+    await setOut(db);
+    await backdate(db, A, 30, 36000000);
+    await db.query('update public.player_state set stamina_ms = 300000 where user_id = $1 and slot = $2', [A, DRY]);
+    await tickUntilHome(db, M, A);
+    const ends = [];
+    for (let s = 0; s < 4; s++) ends.push(await lastOf(db, A, s));
+    if (ends.some((e, s) => e.end_reason !== (s === DRY ? 'stamina' : 'party_member_left'))) return ['SW-MATES HARNESS: the ends ' + JSON.stringify(ends)];
+    const page = async () => {
+      const cs = new C.CharacterSession({ slot: 0, uid: A, server: bridge(db, A), setTimer: () => 0, clearTimer: () => {}, viewed: true });
+      await cs.load();
+      return HA.afterDoneWords(cs, HS.huntOf(cs).sessionId, NAMES[0]);
+    };
+    const going = await page();
+    if (going !== `${NAMES[0]} is going back to work. Job: ${JOB_NAME}.`) bad.push('SW-MATES before the sweep the page of a hero sent home reads ' + JSON.stringify(going));
+    await sweep(db);
+    await sweep(db);
+    for (let s = 0; s < 4; s++) {
+      const jobs = await jobsOf(db, A, s), done = (await lastOf(db, A, s)).after_done;
+      if (s === WAITS) {
+        if (jobs.length !== 1 || !done || done.why !== 'chose_wait') bad.push(`SW-MATES the hero set to wait reads ` + JSON.stringify({ jobs, done }));
+      } else if (jobs.length !== 2 || !jobs[0].open || jobs[0].recipe !== JOB || !done || done.state !== 'started') {
+        bad.push(`SW-MATES hero ${s} (${ends[s].end_reason}) stands in town: ` + JSON.stringify({ jobs, done }));
+      }
+    }
+    const went = await page();
+    if (went !== `${NAMES[0]} went back to work. Job: ${JOB_NAME}.`) bad.push('SW-MATES after the sweep the page of a hero sent home reads ' + JSON.stringify(went));
+    return bad;
+  });
+}
+
+/* ── SW-CAUSE ──────────────────────────────────────────────────────────── */
+async function causeArm(db) {
+  return H.inTx(db, async () => {
+    const bad = [];
+    const { RESUME_AFTER_END } = await imp('src/data/hunt-sessions.js');
+    await company(db, 2);
+    await setOut(db);
+    const ids = [];
+    for (const s of await q(db, 'select id from public.hunt_sessions where user_id = $1 and ended_at is null order by slot', [A])) ids.push(s.id);
+    await db.query("update public.hunt_sessions set entered_at = now() - interval '1 hour', hunt_from = now() - interval '1 hour' where id = any($1)", [ids]);
+    /* hero 0 ends by `end`; hero 1 is sent home by it. The settle answers `first` before the other is closed, as hr_hunt_apply_instance does */
+    const after = async (end, first) => {
+      await db.query('savepoint sw');
+      try {
+        for (const s of first === 0 ? [0, 1] : [1, 0]) {
+          const why = s === 0 ? end : 'party_member_left';
+          await db.query("select public.hr_hunt_close($1, $2, now() - interval '30 minutes', true)", [ids[s], why]);
+          await db.query('select public.hr_hunt_resume($1, $2, $3, $4, 0)', [A, s, ids[s], why]);
+        }
+        await sweep(db);
+        return { open: (await jobsOf(db, A, 1)).some((j) => j.open), done: (await lastOf(db, A, 1)).after_done };
+      } finally { await db.query('rollback to savepoint sw'); }
+    };
+    for (const end of RESUME_AFTER_END) {
+      if (end === 'party_member_left' || end === 'party_member_died') continue;
+      for (const first of [0, 1]) {
+        const got = await after(end, first), want = end === 'stamina' || end === 'hours';
+        if (got.open !== want) bad.push(`SW-CAUSE a companion's ${end} (${first === 0 ? 'its own hero' : 'the hero sent home'} answered first) left ` + JSON.stringify(got) + ', want ' + (want ? 'the job' : 'town'));
+      }
+    }
+    return bad;
+  });
+}
+
 /* ── SW-ENDS ───────────────────────────────────────────────────────────── */
 async function endsArm(db) {
   return H.inTx(db, async () => {
@@ -296,12 +386,16 @@ async function endsArm(db) {
   });
 }
 
-const ARMS = { closed: closedArm, viewed: viewedArm, party: partyArm, ends: endsArm };
+const ARMS = { closed: closedArm, viewed: viewedArm, party: partyArm, mates: matesArm, cause: causeArm, ends: endsArm };
 const START = 'public.hr_hunt_after_trade_start(uuid)', RESUME = 'public.hr_hunt_resume(uuid,integer,uuid,text,bigint)';
 const MUTANTS = [
   { name: 'the end never marks the job (every hero waits, as before)', arm: 'closed', want: /SW-CLOSED the end left/, fn: RESUME, find: 'when v_tj is not null then jsonb_build_object', replace: 'when false then jsonb_build_object' },
   { name: 'the sweep forgets the town job', arm: 'closed', want: /SW-CLOSED the sweep left/, fn: 'public.hr_hunt_after_start(uuid)', find: 'then return public.hr_hunt_after_trade_start(p_session); end if;', replace: 'then return null; end if;' },
-  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: ' and p_end in (', replace: ' and v_home is not null or p_end in (' },
+  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: "v_spent := p_end in ('stamina', 'hours')", replace: 'v_spent := true' },
+  { name: 'only the hero that ran out goes to work (live, 2026-12-23)', arm: 'mates', want: /SW-MATES hero 3/, fn: RESUME, find: "or p_end = 'party_member_left' and exists", replace: 'or false and exists' },
+  { name: 'a hero answered before the one that ran out waits', arm: 'mates', want: /SW-MATES hero 0/, fn: RESUME, find: "if p_end in ('stamina', 'hours') then", replace: 'if false then' },
+  { name: 'the marking overrules a hero set to wait', arm: 'mates', want: /SW-MATES the hero set to wait/, fn: RESUME, find: "coalesce(m.after_choice, v_def) and c.runs = 'job'", replace: 'v_def' },
+  { name: "any companion's end sends the others to work", arm: 'cause', want: /SW-CAUSE a companion's bag_full/, fn: RESUME, find: "and o.end_reason in ('stamina', 'hours'));", replace: ');' },
   { name: 'a hero that moved first is overruled', arm: 'ends', want: /SW-ENDS a hero that moved first/, fn: START, find: "v_why := 'moved_on';", replace: 'null;' },
   { name: 'a dearer job is paid', arm: 'ends', want: /SW-ENDS a dearer job/, fn: START, find: "elsif v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) > (v_j->>'fee')::bigint then v_why := 'dearer';", replace: '' },
   { name: 'a tool due reads as a dearer job', arm: 'ends', want: /SW-ENDS a job with a tool due/, fn: START, find: "v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) >", replace: 'v_gold >' },

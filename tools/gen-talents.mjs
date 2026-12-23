@@ -53,9 +53,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it).
    NO BORROWED MOVES (owner 2026-12-23): 1701-talents-no-borrowing-catalogue, the 28 nodes that lent another weapon's move are gone and no
    suggested step moves. 1702-talents-no-borrowing.sql then hands back the points of any build that held one. */
-/* EACH WEAPON'S OWN MOVES (claude/project-thread-b3aj5x, 2026-12-23): 1715-weapon-abilities-talents-catalogue: the crossbow is a discipline of its own, so
+/* EACH WEAPON'S OWN MOVES (claude/project-thread-b3aj5x, 2026-12-23): 1805-weapon-abilities-talents-catalogue: the crossbow is a discipline of its own, so
    it has its own suggested steps and open road (those of the shared moves its own took over from). Every other row is 1701's. */
-export const OUT_NAME = '1715-weapon-abilities-talents-catalogue.generated.sql';
+export const OUT_NAME = '1805-weapon-abilities-talents-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 

@@ -8,17 +8,16 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 1fb61144dad102f31f7784d9198ccd70512e26cff789db7aaf2ba45f973343f3
---   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
+--   digest: c064d223e8e817cb4863940a79236da903e5dc52d4855d8664411bcfa875c52d
+--   62 supplies, 224 hunts (named + training), 46 limits, 23 end reasons,
 --   1410 vendor values, 48 store supplies paid per use, 5 target modes,
---   4 lanes, 38 abilities, 10 action-set options, 35 hunt grounds
+--   4 lanes, 24 abilities, 10 action-set options, 35 hunt grounds
 --
--- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
---   1595-journeyman-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
---   the fifteen moves that took over from one several weapon types shared, and gains `takes`, the shared move each took over from (read by
---   hr_hunt_move_of, 1712-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
---   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
---   1711-weapon-abilities-rune-spells (its self-check compares the two) and 1712. EDGE: before the engine that carries the same src.
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
+--   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
+--   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins
+--   hr_hunt_limits (src/data/training.js stopHoursMax). No other row moves. ORDER: the sequence in its name, right before
+--   1709-training-limits.sql, which writes the two ends. EDGE: either.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,
@@ -428,7 +427,7 @@ begin
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%death_xp_base%') then
     raise exception 'PRECONDITION: apply 2027-03-25-death-share.sql first (a hunt body still reads hr_hunt_limits.death_xp_base)'; end if;
   -- AN END REASON END_ORDER DROPS (1480-stamina-keep-out.sql moved every stamina_kept end to stamina): the CHECK below would refuse the row
-  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server')) then
+  if exists (select 1 from public.hunt_sessions h where h.end_reason is not null and h.end_reason not in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server')) then
     raise exception 'PRECONDITION: a hunt ended by a reason END_ORDER no longer holds (apply 1480-stamina-keep-out.sql first)'; end if;
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%stamina_keep%') then
     raise exception 'PRECONDITION: apply 1480-stamina-keep-out.sql first (a hunt body still reads the stamina keep)'; end if;
@@ -557,9 +556,6 @@ create table if not exists public.hr_hunt_abilities (
   ord         int  not null default 0 check (ord >= 0)
 );
 alter table public.hr_hunt_abilities add column if not exists ord int not null default 0;
--- TAKES (abilities.js, owner 2026-12-23: no weapon types share a move): the shared move this row took over from. A bar saved with that
--- move's id plays, and is shown, the worn weapon's own row (hr_hunt_move_of); the stored slot is never rewritten.
-alter table public.hr_hunt_abilities add column if not exists takes text check (takes is null or (takes ~ '^[a-z0-9_]{1,64}$' and takes <> ability_id));
 -- A universal row (the self-heal Mend) names every discipline (abilities.js DISCIPLINES, seven since the club and the
 -- sword alone have their own lists): no fixed cap on how many disciplines share a row.
 alter table public.hr_hunt_abilities drop constraint if exists hr_hunt_abilities_disciplines_check;
@@ -1152,45 +1148,31 @@ insert into public.hr_hunt_target_modes (mode) values
   ('strongest'),
   ('weakest');
 delete from public.hr_hunt_abilities;
-insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes) values
-  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 31, null),
-  ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 23, 'mend'),
-  ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0, null),
-  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 33, null),
-  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 34, null),
-  ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 12, 'power_strike'),
-  ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 8, 'turning_cut'),
-  ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 13, 'mend'),
-  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 28, null),
-  ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 26, 'flame_volley'),
-  ('flame_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3, null),
-  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 20, null),
-  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 29, null),
-  ('frost_slam', array['shield']::text[], 'support', 6000, 6, 'chalked_ice_rune', 0, true, 1, null),
-  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 17, null),
-  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 32, null),
-  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 36, null),
-  ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 14, 'turning_cut'),
-  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 30, null),
-  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 19, null),
-  ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 7, 'flame_strike'),
-  ('lunge', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 6, 'power_strike'),
-  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 10, null),
-  ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null),
-  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 21, null),
-  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 37, null),
-  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 22, null),
-  ('red_harvest', array['dual_axe']::text[], 'offense', 12000, 10, null, 0, true, 15, 'mend'),
-  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 16, null),
-  ('reprisal', array['sword']::text[], 'offense', 10000, 10, null, 0, true, 9, 'mend'),
-  ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2, null),
-  ('siege_bolt', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 24, 'precision_shot'),
-  ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 25, 'raking_shot'),
-  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 35, null),
-  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 18, null),
-  ('stand_fast', array['shield']::text[], 'heal', 12000, 12, null, 0, true, 5, 'mend'),
-  ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 27, 'mend'),
-  ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 11, null);
+insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord) values
+  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 17),
+  ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0),
+  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 19),
+  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 14),
+  ('flame_strike', array['shield', 'sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3),
+  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 11),
+  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 15),
+  ('frost_slam', array['shield']::text[], 'support', 6000, 6, 'chalked_ice_rune', 0, true, 1),
+  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 8),
+  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 18),
+  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 21),
+  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 16),
+  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 10),
+  ('mend', array['club', 'destruction', 'dual_axe', 'ranged', 'restoration', 'shield', 'sword']::text[], 'heal', 6000, 15, null, 0, true, 23),
+  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 5),
+  ('power_strike', array['club', 'shield', 'sword']::text[], 'offense', 6000, 6, null, 0, true, 4),
+  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 12),
+  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 22),
+  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 13),
+  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 7),
+  ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2),
+  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 20),
+  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 9),
+  ('turning_cut', array['club', 'dual_axe', 'sword']::text[], 'offense', 8000, 8, null, 0, true, 6);
 delete from public.hr_hunt_ground_spawns;
 delete from public.hr_hunt_grounds;
 insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn_ms, seats, density_max, ends_at_level) values
@@ -1459,7 +1441,7 @@ delete from public.hr_hunt_weapons;
 insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('apprentice_staff', 'staff'),
   ('apprentice_wand', 'wand'),
-  ('banded_crossbow', 'crossbow'),
+  ('banded_crossbow', 'ranged'),
   ('banded_hatchets', 'axe'),
   ('banded_longbow', 'ranged'),
   ('banded_staff', 'staff'),
@@ -1470,7 +1452,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('bonesetters_staff', 'staff'),
   ('bramble_blade', 'sword'),
   ('brannocks_hornbow', 'ranged'),
-  ('brills_crossbow', 'crossbow'),
+  ('brills_crossbow', 'ranged'),
   ('bronze_sword', 'sword'),
   ('burnmasters_maul', 'hammer'),
   ('chandlers_wand', 'wand'),
@@ -1488,7 +1470,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('cobalt_warhammer_heavy', 'hammer'),
   ('cobalt_warhammer_true', 'hammer'),
   ('cordwood_hatchets', 'axe'),
-  ('crales_drop', 'crossbow'),
+  ('crales_drop', 'ranged'),
   ('dawn_hatchets', 'axe'),
   ('dawn_hatchets_fine', 'axe'),
   ('dawn_hatchets_heavy', 'axe'),
@@ -1502,15 +1484,15 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('dawn_warhammer_heavy', 'hammer'),
   ('dawn_warhammer_true', 'hammer'),
   ('demoncaller_staff', 'staff'),
-  ('drovers_crossbow', 'crossbow'),
+  ('drovers_crossbow', 'ranged'),
   ('duskwood_bow', 'ranged'),
   ('duskwood_bow_fine', 'ranged'),
   ('duskwood_bow_heavy', 'ranged'),
   ('duskwood_bow_true', 'ranged'),
-  ('duskwood_crossbow', 'crossbow'),
-  ('duskwood_crossbow_fine', 'crossbow'),
-  ('duskwood_crossbow_heavy', 'crossbow'),
-  ('duskwood_crossbow_true', 'crossbow'),
+  ('duskwood_crossbow', 'ranged'),
+  ('duskwood_crossbow_fine', 'ranged'),
+  ('duskwood_crossbow_heavy', 'ranged'),
+  ('duskwood_crossbow_true', 'ranged'),
   ('duskwood_staff', 'staff'),
   ('duskwood_staff_fine', 'staff'),
   ('duskwood_staff_heavy', 'staff'),
@@ -1535,7 +1517,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('ferrymans_bow', 'ranged'),
   ('first_keepers_staff', 'staff'),
   ('firstfell_hatchets', 'axe'),
-  ('flue_watch_crossbow', 'crossbow'),
+  ('flue_watch_crossbow', 'ranged'),
   ('fowling_bow', 'ranged'),
   ('heartgarnet_maul', 'hammer'),
   ('hearth_masons_maul', 'hammer'),
@@ -1555,10 +1537,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('juniper_bow_fine', 'ranged'),
   ('juniper_bow_heavy', 'ranged'),
   ('juniper_bow_true', 'ranged'),
-  ('juniper_crossbow', 'crossbow'),
-  ('juniper_crossbow_fine', 'crossbow'),
-  ('juniper_crossbow_heavy', 'crossbow'),
-  ('juniper_crossbow_true', 'crossbow'),
+  ('juniper_crossbow', 'ranged'),
+  ('juniper_crossbow_fine', 'ranged'),
+  ('juniper_crossbow_heavy', 'ranged'),
+  ('juniper_crossbow_true', 'ranged'),
   ('juniper_staff', 'staff'),
   ('juniper_staff_fine', 'staff'),
   ('juniper_staff_heavy', 'staff'),
@@ -1576,15 +1558,15 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('longbow_fine', 'ranged'),
   ('longbow_heavy', 'ranged'),
   ('longbow_true', 'ranged'),
-  ('lychgate_crossbow', 'crossbow'),
+  ('lychgate_crossbow', 'ranged'),
   ('maple_bow', 'ranged'),
   ('maple_bow_fine', 'ranged'),
   ('maple_bow_heavy', 'ranged'),
   ('maple_bow_true', 'ranged'),
-  ('maple_crossbow', 'crossbow'),
-  ('maple_crossbow_fine', 'crossbow'),
-  ('maple_crossbow_heavy', 'crossbow'),
-  ('maple_crossbow_true', 'crossbow'),
+  ('maple_crossbow', 'ranged'),
+  ('maple_crossbow_fine', 'ranged'),
+  ('maple_crossbow_heavy', 'ranged'),
+  ('maple_crossbow_true', 'ranged'),
   ('maple_staff', 'staff'),
   ('maple_staff_fine', 'staff'),
   ('maple_staff_heavy', 'staff'),
@@ -1609,10 +1591,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('mithril_warhammer_true', 'hammer'),
   ('mourners_staff', 'staff'),
   ('nibbs_pickblade', 'sword'),
-  ('oak_crossbow', 'crossbow'),
-  ('oak_crossbow_fine', 'crossbow'),
-  ('oak_crossbow_heavy', 'crossbow'),
-  ('oak_crossbow_true', 'crossbow'),
+  ('oak_crossbow', 'ranged'),
+  ('oak_crossbow_fine', 'ranged'),
+  ('oak_crossbow_heavy', 'ranged'),
+  ('oak_crossbow_true', 'ranged'),
   ('oak_practice_blade', 'sword'),
   ('oak_staff', 'staff'),
   ('oak_staff_fine', 'staff'),
@@ -1623,12 +1605,12 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('oak_wand_heavy', 'wand'),
   ('oak_wand_true', 'wand'),
   ('old_ash_rake', 'staff'),
-  ('orchard_keepers_crossbow', 'crossbow'),
+  ('orchard_keepers_crossbow', 'ranged'),
   ('palisade_sword', 'sword'),
   ('passing_bell_hammer', 'hammer'),
   ('practice_bow', 'ranged'),
   ('practice_club', 'hammer'),
-  ('practice_crossbow', 'crossbow'),
+  ('practice_crossbow', 'ranged'),
   ('practice_hatchets', 'axe'),
   ('practice_staff', 'staff'),
   ('practice_sword', 'sword'),
@@ -1640,10 +1622,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('rowan_bow_fine', 'ranged'),
   ('rowan_bow_heavy', 'ranged'),
   ('rowan_bow_true', 'ranged'),
-  ('rowan_crossbow', 'crossbow'),
-  ('rowan_crossbow_fine', 'crossbow'),
-  ('rowan_crossbow_heavy', 'crossbow'),
-  ('rowan_crossbow_true', 'crossbow'),
+  ('rowan_crossbow', 'ranged'),
+  ('rowan_crossbow_fine', 'ranged'),
+  ('rowan_crossbow_heavy', 'ranged'),
+  ('rowan_crossbow_true', 'ranged'),
   ('rowan_staff', 'staff'),
   ('rowan_staff_fine', 'staff'),
   ('rowan_staff_heavy', 'staff'),
@@ -1668,10 +1650,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('runewood_bow_fine', 'ranged'),
   ('runewood_bow_heavy', 'ranged'),
   ('runewood_bow_true', 'ranged'),
-  ('runewood_crossbow', 'crossbow'),
-  ('runewood_crossbow_fine', 'crossbow'),
-  ('runewood_crossbow_heavy', 'crossbow'),
-  ('runewood_crossbow_true', 'crossbow'),
+  ('runewood_crossbow', 'ranged'),
+  ('runewood_crossbow_fine', 'ranged'),
+  ('runewood_crossbow_heavy', 'ranged'),
+  ('runewood_crossbow_true', 'ranged'),
   ('runewood_staff', 'staff'),
   ('runewood_staff_fine', 'staff'),
   ('runewood_staff_heavy', 'staff'),
@@ -1704,10 +1686,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('void_censer', 'staff'),
   ('wasp_sting', 'wand'),
   ('westwood_hatchets', 'axe'),
-  ('willow_crossbow', 'crossbow'),
-  ('willow_crossbow_fine', 'crossbow'),
-  ('willow_crossbow_heavy', 'crossbow'),
-  ('willow_crossbow_true', 'crossbow'),
+  ('willow_crossbow', 'ranged'),
+  ('willow_crossbow_fine', 'ranged'),
+  ('willow_crossbow_heavy', 'ranged'),
+  ('willow_crossbow_true', 'ranged'),
   ('willow_longbow', 'ranged'),
   ('willow_longbow_fine', 'ranged'),
   ('willow_longbow_heavy', 'ranged'),
@@ -1736,10 +1718,10 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('yew_bow_fine', 'ranged'),
   ('yew_bow_heavy', 'ranged'),
   ('yew_bow_true', 'ranged'),
-  ('yew_crossbow', 'crossbow'),
-  ('yew_crossbow_fine', 'crossbow'),
-  ('yew_crossbow_heavy', 'crossbow'),
-  ('yew_crossbow_true', 'crossbow'),
+  ('yew_crossbow', 'ranged'),
+  ('yew_crossbow_fine', 'ranged'),
+  ('yew_crossbow_heavy', 'ranged'),
+  ('yew_crossbow_true', 'ranged'),
   ('yew_staff', 'staff'),
   ('yew_staff_fine', 'staff'),
   ('yew_staff_heavy', 'staff'),
@@ -1753,7 +1735,7 @@ insert into public.hr_hunt_weapon_roles (weapon_type, roles, discipline, with_sh
   ('axe', array['melee_dps']::text[], 'dual_axe', null),
   ('bow', array['ranger']::text[], 'ranged', null),
   ('club', array['melee_dps']::text[], 'club', null),
-  ('crossbow', array['ranger']::text[], 'crossbow', null),
+  ('crossbow', array['ranger']::text[], 'ranged', null),
   ('dual_axe', array['melee_dps']::text[], 'dual_axe', null),
   ('hammer', array['melee_dps']::text[], 'club', null),
   ('neutral', array['melee_dps']::text[], 'club', 'shield'),
@@ -1780,7 +1762,7 @@ insert into public.hr_hunt_shields (item_id) values
   ('wolfram_shield');
 delete from public.hr_hunt_roles;
 delete from public.hr_hunt_world_shape;
-insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 1325444397, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb);
+insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 2309823670, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb);
 delete from public.hr_premium_login_reward;
 insert into public.hr_premium_login_reward (id, item_id, qty) values (true, 'oak_practice_blade', 1);
 delete from public.hr_hunt_travel;
@@ -2054,6 +2036,7 @@ insert into public.hr_hunt_limits (key, value) values
   ('stamina_low_min', 60),
   ('stamina_premium_min', 720),
   ('swing_interval_ms', 2000),
+  ('training_stop_hours_max', 168),
   ('value_headroom', 3),
   ('world_max_bytes', 32768);
 delete from public.hr_hunt_end_reasons;
@@ -2068,17 +2051,19 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('ammo_out', 8, true),
   ('runes_out', 9, true),
   ('gold_out', 10, true),
-  ('bag_full', 11, true),
-  ('rule', 12, true),
-  ('stamina', 13, true),
-  ('hours', 14, true),
-  ('boss_time', 15, true),
-  ('floor_time', 16, true),
-  ('left', 17, false),
-  ('changed', 18, false),
-  ('no_fight', 19, true),
-  ('no_kills', 20, true),
-  ('server', 21, true);
+  ('gold_reserve', 11, true),
+  ('bag_full', 12, true),
+  ('rule', 13, true),
+  ('stamina', 14, true),
+  ('target_level', 15, true),
+  ('hours', 16, true),
+  ('boss_time', 17, true),
+  ('floor_time', 18, true),
+  ('left', 19, false),
+  ('changed', 20, false),
+  ('no_fight', 21, true),
+  ('no_kills', 22, true),
+  ('server', 23, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -2087,7 +2072,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
+  check (end_reason in ('died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -3583,8 +3568,8 @@ begin
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 62
      or (select count(*) from public.hr_hunt_travel) <> 224
-     or (select count(*) from public.hr_hunt_limits) <> 45
-     or (select count(*) from public.hr_hunt_end_reasons) <> 21
+     or (select count(*) from public.hr_hunt_limits) <> 46
+     or (select count(*) from public.hr_hunt_end_reasons) <> 23
      or (select count(*) from public.hr_hunt_vendor_value) <> 1410
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
@@ -3596,7 +3581,7 @@ begin
      or (select count(*) from public.hr_hunt_lanes) <> 4
      or (select count(*) from public.hr_hunt_set_options) <> 10
      or (select count(*) from public.hr_hunt_kill_bounds) <> 219
-     or (select count(*) from public.hr_hunt_abilities) <> 38
+     or (select count(*) from public.hr_hunt_abilities) <> 24
      or (select count(*) from public.hr_hunt_grounds) <> 35
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
      or (select count(*) from public.hr_hunt_ground_spawns) <> 119
@@ -3615,7 +3600,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 19 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 21 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1
@@ -3631,7 +3616,7 @@ begin
                (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('hasks_ford', 6, 12), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
-  if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
+  if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
      or exists (select 1 from unnest(array['id', 'side', 'kind', 'alive', 'x', 'y', 'hp', 'maxHp', 'target', 'mana', 'maxMana', 'shield', 'otHp', 'otMana', 'role', 'dist', 'chase', 'tmode', 'stance']) n
                  where not ((select fields->'unit' from public.hr_hunt_world_shape) ? n)) then
     raise exception 'hr_hunt_world_shape.fields is not world-state.js FIELDS'; end if;
@@ -3653,35 +3638,21 @@ begin
      or public.hr_hunt_limit('spell_windup_min_ms') * public.hr_hunt_limit('block_mult') < public.hr_hunt_limit('swing_interval_ms') then
     raise exception 'the least spell windup (%) x block_mult (%) is under the swing interval (%): a spell''s blows outrun the Defense bound',
       public.hr_hunt_limit('spell_windup_min_ms'), public.hr_hunt_limit('block_mult'), public.hr_hunt_limit('swing_interval_ms'); end if;
-  -- TAKES (2026-12-23): no weapon type shares a move, a row takes over from one its weapon no longer holds, and once a weapon type.
-  select string_agg(ability_id, ', ') into v_t from public.hr_hunt_abilities where cardinality(disciplines) <> 1;
-  if v_t is not null then raise exception 'several weapon types share %', v_t; end if;
-  select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
-   where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
-           and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
-  if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,
   -- Hoarfrost and Spring Tide among them).
   select want.ability_id into v_t from (values
     ('circle_of_renewal', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
-    ('clear_spring', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
-    ('cross_cut', 'offense', array['sword']::text[], null::text, 0),
     ('fireball', 'offense', array['destruction']::text[], 'chalked_fire_rune', 0),
-    ('firepot', 'offense', array['crossbow']::text[], 'chalked_fire_rune', 1),
     ('flame_volley', 'offense', array['ranged']::text[], 'chalked_fire_rune', 3),
     ('frost_slam', 'support', array['shield']::text[], 'chalked_ice_rune', 0),
     ('gash', 'offense', array['dual_axe']::text[], 'chalked_rupture_rune', 0),
     ('green_sickness', 'offense', array['restoration']::text[], 'chalked_poison_rune', 0),
-    ('harrow', 'offense', array['dual_axe']::text[], null::text, 0),
     ('hoarfrost', 'offense', array['destruction']::text[], 'chalked_ice_rune', 0),
-    ('lunge', 'offense', array['sword']::text[], null::text, 0),
     ('raking_shot', 'offense', array['ranged']::text[], null::text, 2),
-    ('red_harvest', 'offense', array['dual_axe']::text[], null::text, 0),
     ('shelter', 'support', array['shield']::text[], 'chalked_earth_rune', 0),
-    ('skewer', 'offense', array['crossbow']::text[], null::text, 1),
     ('spring_tide', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
-    ('turning_cut', 'offense', array['club']::text[], null::text, 0)
+    ('turning_cut', 'offense', array['club', 'dual_axe', 'sword']::text[], null::text, 0)
   ) want (ability_id, lane, disciplines, rune, ammo)
    where not exists (select 1 from public.hr_hunt_abilities a where a.ability_id = want.ability_id and a.active and a.lane = want.lane
                        and a.disciplines = want.disciplines and a.rune is not distinct from want.rune and a.ammo = want.ammo)

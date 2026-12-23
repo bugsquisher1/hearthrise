@@ -5,6 +5,8 @@ export const HUNT_SESSIONS = {
   'Left the hunt': 'Saiu da caçada',
   'Out of stamina': 'Sem Vigor',
   "You're down to the gold you wanted to keep.": 'Só resta o ouro que você queria guardar.',
+  'Stopped to keep the Gold Reserve': 'Parou para não mexer na Reserva de Ouro',
+  'Target Level reached': 'Nível desejado alcançado',
   'Bag full': 'Bolsa cheia',
   'Out of {item}': 'Sem {item}',
   'Ground outgrown': 'Área superada',

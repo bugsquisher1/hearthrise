@@ -56,7 +56,7 @@ const cases = {
       [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'neither heal nor shield'],
       [{ id: 'zz_both_party', target: 'party', radius: 8, healPm: 500, shieldPm: 1000 }, 'one number'],
       [{ id: 'zz_blind_party', target: 'party', shieldPm: 1000 }, 'radius'],
-      [{ id: 'zz_empty_ring', target: 'ring', maxHits: 8 }, 'no hitPm and no status'],
+      [{ id: 'zz_empty_ring', target: 'ring', maxHits: 8 }, 'a shape with no hitPm'],
       [{ id: 'zz_frost_ring', target: 'ring', maxHits: 8, status: 'chill', element: 'frost' }, 'lands no blow'],
       [{ id: 'zz_empty_hit', target: 'enemy' }, 'a damaging target with no hitPm and no status'],
       /* THE ANSWERS TO A WIND-UP (wave 3): only on a row that reaches monsters, a push in whole sub-steps under the bound */
@@ -76,7 +76,7 @@ const cases = {
       const got = plant(r);
       if (!got.some((m) => m.includes(want))) return r.id + ' was not refused for "' + want + '": ' + JSON.stringify(got);
     }
-    for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
+    for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, hitPm: 300, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
       /* (one target that lands only its status, Parry; a strike that answers a wind-up, Stagger) */
       { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 },
       /* (a strike that lands double alone, Green Sickness's rule) */
@@ -908,7 +908,8 @@ const cases = {
     const L = M.AD.ABILITY_LANES;
     if (L.offense !== 2000 || L.support !== 2000 || L.heal !== 1000 || Object.keys(L).length !== 3) return 'the lanes are ' + JSON.stringify(L);
     for (const r of Object.values(M.AD.ABILITIES)) {
-      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) ? 'offense' : 'support';
+      /* (a party-only ability holds first and hits second: Frost Slam stays beside the Challenge, 2026-12-23) */
+      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) && r.party !== true ? 'offense' : 'support';
       if (r.lane !== want) return r.id + ' rides ' + r.lane + ', want ' + want;
     }
     const hs = supplySession(M, { bag: { iron_arrows: { loaded: 50 } } });
@@ -1016,9 +1017,9 @@ const cases = {
      kill, no HP lost), a monster further off untouched. PIECE 3, CHILL BY RUNE TIER: the version is the rune tier, so a Scored Ice
      Rune at Melee 15 chills 35% (slowAt, the stack's scale fixed as it lands), and a landing on a monster already chilled weaker lifts
      it (never lowers). The store rune chills at its version's full strength: a status is never cut by the store's share. */
-  'frost-slam-chills-without-a-blow': (M) => {
+  'frost-slam-hits-and-chills': (M) => {
     const row = M.AD.ABILITIES.frost_slam, chill = M.AD.ABILITIES.hoarfrost && M.status.statusRow('chill');
-    if (!row || row.target !== 'ring' || M.AD.landsBlow(row) || row.status !== 'chill' || row.party !== true) return 'Frost Slam is no party-only ring of chill: ' + JSON.stringify(row);
+    if (!row || row.target !== 'ring' || row.hitPm !== 300 || row.lane !== 'support' || row.status !== 'chill' || row.party !== true) return 'Frost Slam is no party-only ring of blow and chill: ' + JSON.stringify(row);
     const want = [300, 350, 400, 450, 500];
     for (let tier = 1; tier <= 5; tier++) {
       const got = M.ST.slowAt(chill, M.status.stackScale(chill, { runeTier: tier }));
@@ -1039,7 +1040,9 @@ const cases = {
     };
     const a = run({ chalked_ice_rune: { loaded: 3 } }, row.unlock);
     if (!a.cast || a.cast.ability !== 'frost_slam' || a.cast.version !== 1) return 'Frost Slam did not cast version I in a party: ' + JSON.stringify(a.cast);
-    if (a.ev.some((e) => e.type === 'dmg' || e.type === 'kill' || e.type === 'death') || a.ms.some((m) => m.hp !== 500)) return 'Frost Slam struck a blow: ' + JSON.stringify(a.ev.filter((e) => e.type !== 'cast'));
+    /* 2026-12-23: 30% of the tank's own largest blow on each monster beside it, never on the one 4 tiles off, and the store's rune lands its share */
+    const hits = (r) => r.ev.filter((e) => e.type === 'dmg' && e.ability === 'frost_slam');
+    if (JSON.stringify(hits(a).map((e) => e.t)) !== '[10,11,12]' || a.ms[3].hp !== 500) return 'Frost Slam struck ' + JSON.stringify(hits(a).map((e) => [e.t, e.amount])) + ', want each of the three beside the tank once';
     if (JSON.stringify(a.slows) !== '[[300],[300],[300],[]]') return 'the chill landed ' + JSON.stringify(a.slows) + ', want 30% on the three beside the tank and none on the one 4 tiles off';
     if (M.damage.slowed(a.ms[0], 2000) !== 2600) return 'a chilled 2 s swing waits ' + M.damage.slowed(a.ms[0], 2000);
     const b = run({ scored_ice_rune: { loaded: 3 } }, 15);
@@ -1078,7 +1081,7 @@ const cases = {
     const { factsOf, aloneReason, aloneNote } = M.shell.facts;
     const slam = factsOf({ type: 'ability', id: 'frost_slam' }), shell = factsOf({ type: 'ability', id: 'shelter' });
     const say = (f) => [f.type, f.alone, ...f.effect, f.unlock].join(' | ');
-    if (say(slam) !== 'Chills monsters next to you | Party only | Causes chill for 4 s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
+    if (say(slam) !== 'Hits up to 8 adjacent monsters | Party only | Each monster in range: 45% of basic attack damage as Ice | Causes chill for 4 s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
     /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read) */
     if (say(shell) !== 'Shields every hero near you | Party only | Shield: 578% of basic attack damage | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
     const deep = factsOf({ type: 'ability', id: 'frost_slam', store: 'plain_graven_ice_rune' }, { bag: [], skills: { melee: { level: M.runes.versionLevel(5, 'melee') } }, store: M.SB.BASIC_SUPPLIES.filter((b) => b.id === 'plain_graven_ice_rune') });
@@ -1561,7 +1564,7 @@ const mutants = [
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
   { name: '[tank runes] a shape with nothing to land passes validate', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "&& r.hitPm === undefined && !r.status) {", "&& false) {"]] },
+    edits: [['src/data/abilities.js', "&& r.hitPm === undefined && (AREA_TARGETS.includes(r.target) || !r.status)) {", "&& false) {"]] },
   { name: '[alone rule] the alone rule on a party-only row passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "&& landsBlow(r) && !r.universal && r.party === undefined)) {", "&& landsBlow(r) && !r.universal)) {"]] },
   { name: '[alone rule] the retired alone gate passes validate', case: 'rows-validate',
@@ -1578,15 +1581,15 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', "  if (!u || u.shieldBy !== u.id) return 0;\n", '']] },
   { name: '[tank runes] a shell does not say who cast it', case: 'party-shield-shells-the-party',
     edits: [['src/core/hunt/shields.js', "  t.shieldBy = by ? by.id : null;\n", '']] },
-  { name: '[tank runes] a status-only ring strikes a blow', case: 'frost-slam-chills-without-a-blow',
-    edits: [['src/core/hunt/abilities.js', "        if (!blows) { afflict(m); continue; }\n", "        if (!blows) { landHit(inst, sc, u, m, 1, el, hitTag, sg); afflict(m); continue; }\n"]] },
-  { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] Frost Slam deals no damage again', case: 'frost-slam-hits-and-chills',
+    edits: [['src/core/hunt/abilities.js', "      for (const m of reached) {\n        strike(m);\n", "      for (const m of reached) {\n        if (row.id !== 'frost_slam') strike(m);\n"]] },
+  { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status.js', "  if (!ticks(row)) return row.tierPermille[tier - 1];\n", "  if (!ticks(row)) return 1000;\n"]] },
-  { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status-effects.js', '  slowPm: (u, row, st) => slowAt(row, st.scale),', '  slowPm: (u, row) => row.slowPm,']] },
-  { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status.js', "    if (!ticks(row)) for (const st of list) if (st.s === row.id && scale > st.scale) st.scale = scale;\n", '']] },
-  { name: '[tank runes] the store\'s chill is cut by its share', case: 'frost-slam-chills-without-a-blow',
+  { name: '[tank runes] the store\'s chill is cut by its share', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/abilities.js', "runeTier: (v && v.version) || 1 }", "runeTier: v && v.pm < 1000 ? 1 : (v && v.version) || 1 }"]] },
   { name: '[tank runes] the slot fires alone (Tyler 2026-11-19: party only)', case: 'party-only-waits-alone',
     edits: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']] },

@@ -2391,14 +2391,14 @@ function rules(M) {
   }
 
   { // LV-TANK: THE TANK RUNE SPELLS, BOTH PATHS (Tyler 2026-11-19: "tanks should have rune spells that are tank spells", "Tank spells should be
-    // party only I think"; lane/b-tank-runes). A sword and shield at Melee 20 with Frost Slam (a ring that only chills) and Shelter (a shell on
+    // party only I think"; lane/b-tank-runes). A sword and shield at Melee 20 with Frost Slam (a ring that strikes and chills) and Shelter (a shell on
     // every hero near it) on the store's Plain runes, in the Thicket's full box (8 a pull), WATCHED BY ITS PARTNER: the tank is the browser's
     // frozen peer, so its level (both unlocks, the rune versions) and its runes reach the prediction only through its frozen row. Browser
-    // closed: both spells cast, every Frost Slam chills with no blow, Shelter shells both heroes. Viewed: every commit matches the prediction.
+    // closed: both spells cast, every Frost Slam strikes and chills, Shelter shells both heroes. Viewed: every commit matches the prediction.
     // ALONE (party only): the same tank, viewed by itself, casts neither on the server's commits, and every commit matches.
     const slam = M.ENGINE_ABILITIES.frost_slam, shell = M.ENGINE_ABILITIES.shelter;
-    ok('LV-TANK', slam && shell && slam.party === true && shell.party === true && slam.target === 'ring' && !slam.hitPm && shell.target === 'party' && shell.shieldPm > 0,
-      'the tank rune spells are no longer a party-only chill ring and party shell: ' + JSON.stringify([slam, shell]));
+    ok('LV-TANK', slam && shell && slam.party === true && shell.party === true && slam.target === 'ring' && slam.hitPm > 0 && shell.target === 'party' && shell.shieldPm > 0,
+      'the tank rune spells are no longer a party-only striking chill ring and party shell: ' + JSON.stringify([slam, shell]));
     const bar = [{ action: { type: 'ability', id: 'frost_slam', store: 'plain_ice_rune' }, conditions: slam.trigger || [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and' },
       { action: { type: 'ability', id: 'shelter', store: 'plain_earth_rune' }, conditions: [], join: 'and' }];
     const tankOf = (seat, partyRoles) => {
@@ -2419,7 +2419,7 @@ function rules(M) {
     const rp = run(M, pair, 96000, { viewer: { user: 'a', slot: 0 } });
     const t = look(rp, pair[1].unitId);
     console.log(`  LV-TANK beside a partner (Melee ${shell.unlock}): ${t.slams} Frost Slams, ${t.chills} chills, ${t.blows} blows; ${t.shelters} Shelters, shells on ${t.shelled} hero(es); ${rp.verdicts.length - t.off.length} of ${rp.verdicts.length} commits matched`);
-    ok('LV-TANK', t.slams >= 3 && t.chills >= t.slams && t.blows === 0, `a tank beside a partner: browser closed: ${t.slams} Frost Slams landing ${t.chills} chills and ${t.blows} blows in 96 s (want some, each chilling, none striking)`);
+    ok('LV-TANK', t.slams >= 3 && t.chills >= t.slams && t.blows >= t.slams, `a tank beside a partner: browser closed: ${t.slams} Frost Slams landing ${t.chills} chills and ${t.blows} blows in 96 s (want some, each striking and chilling)`);
     ok('LV-TANK', t.shelters >= 1 && t.shelled === 2, `a tank beside a partner: browser closed: ${t.shelters} Shelters shelled ${t.shelled} hero(es), want both`);
     ok('LV-TANK', rp.verdicts.length >= 5 && t.off.length === 0, `a tank beside a partner: viewed: ${t.off.length} of ${rp.verdicts.length} commits did not match the prediction (first at +${t.off.length ? t.off[0].t - T0 : 0} ms)`);
     const lone = into([tankOf(0, [])]);

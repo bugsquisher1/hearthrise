@@ -13,6 +13,7 @@ export const TRAINING_TEXT = Object.freeze({
   lead: 'Pay gold to train a skill while not hunting.',
   lead_house: 'The home dummy trains {skill} with no fee.',
   lead_gold_out: '{name} ran out of gold while training {skill}.',
+  lead_gold_reserve: '{name} stopped training {skill}. Another hour would have cut into the gold you\'re keeping.',
   lead_hours: '{name} trained {skill} for the full {hours}.',
   lead_run: '{name} is training {skill}.',
   lead_run_left: '{name} is training {skill} and stops in {time}.',
@@ -39,6 +40,10 @@ export const TRAINING_TEXT = Object.freeze({
   covers_all: 'Gold covers the full {max} h, paid hourly in advance',
   covers_open: 'Gold covers {hours}h, paid hourly in advance',
   covers_week: 'Gold covers more than a week, paid hourly in advance',
+  /* 1790-training-gold-reserve.sql: the gold a start keeps (the server's Gold Reserve, said as the hunt's "Gold to keep"), then the yard's cost an hour and a day, every training hero of the account together */
+  reserve: 'Gold to keep: {gold} gp',
+  cost: 'Cost: {hour} gp/h, {day} gp/day',
+  cost_all: 'Cost for {count} heroes: {hour} gp/h, {day} gp/day',
 
   /* The press and its answer. */
   press_start: 'Start training',
@@ -54,6 +59,7 @@ export const TRAINING_TEXT = Object.freeze({
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
+  ended_gold_reserve: 'Training stopped before it spent the gold you\'re keeping',
   ended_hours: 'Training ended ({hours} h reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
@@ -79,6 +85,9 @@ export const TRAINING_TEXT = Object.freeze({
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
   in_party: 'You can\'t train in a party. Open Social, go to Party and press Leave party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
+  bad_hours: 'Duration must be {min} to {max} hours.',
+  bad_level: 'Target Level must be {min} to {max}.',
+  bad_reserve: 'Gold Reserve must be {min} to {max} gp.',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
 

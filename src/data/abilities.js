@@ -42,9 +42,8 @@
 //   hitPm (above); element (an elements.js id), hits, maxHits, status (a statuses.js id, H3), bonusPct +
 //     durMs (mark), shieldPm, healPm or healHpPm (above), whenBelowPct, minHurt,
 //   radius (party heal or party shield, tiles)
-//     A SHAPE (area, line, ring) with a `status` and no hitPm lands only its status: no blow,
-//     no kill, no weapon XP (Frost Slam). So does ONE TARGET (`enemy`) with a `status` and no hitPm (Parry): it
-//     takes the hero's own target first, never a monster still holding that status (src/core/hunt/abilities.js
+//     ONE TARGET (`enemy`) with a `status` and no hitPm lands only its status: no blow, no kill, no weapon XP (Parry).
+//     A shape always strikes. Parry takes the hero's own target first, never a monster still holding that status (src/core/hunt/abilities.js
 //     targetFor). A `party` row heals or shields every living hero in its
 //     radius, never both; a party shield never lowers a bigger shell already standing.
 //   aloneHitPm: THE ALONE RULE (23-spell-audit.md section 4): permille its hits land while no other living hero shares
@@ -196,14 +195,16 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'challenge', n: 'Challenge', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 8000, mana: 0, target: 'taunt',
     trigger: [{ metric: 'self_hp_pct', op: 'gte', value: 60 }] }),
   /* THE TANK'S RUNE SPELLS (Tyler 2026-11-19: "tanks should have rune spells that are tank spells", "Tank spells should be party only
-     I think"; the designer's board section "2026-11-19 Tank rune spells"). They hold and protect, never kill: a tank alone levels
-     slowly on purpose (Tyler 2026-11-19), so both are PARTY ONLY (`party`) and neither is on a default bar (the new-spell prompt
+     I think"; the designer's board section "2026-11-19 Tank rune spells"). A tank alone levels slowly on
+     purpose (Tyler 2026-11-19), so both are PARTY ONLY (`party`) and neither is on a default bar (the new-spell prompt
      offers each at its `unlock`). Their versions read Melee, the shield's skill (I-V at the Melee rune gates).
-     FROST SLAM: an ICE rune spell, every monster beside the tank (up to 8) Chilled for 4 s, no damage (a ring that lands only its
-     status); its version is the rune tier, so its chill is 30 / 35 / 40 / 45 / 50% (statuses.js chill tierPermille) at the
+     FROST SLAM: an ICE rune spell, every monster beside the tank (up to 8) hit for 30% of its own largest blow and Chilled for 4 s. It landed
+     no blow until 2026-12-23: a four without a Wand did better with a second Bow in the Sword and Shield's place (6 to 20% more XP on four
+     grounds), and hitting the pack it holds is the shape that helps, where a flat raise helps the best four most. MEASURED on the same bar,
+     4 grounds x 2 seeds: +5 to 8% XP with a Wand and without. Its version is the rune tier, so its chill is 30 / 35 / 40 / 45 / 50% (statuses.js chill tierPermille) at the
      version's full strength (a status is never cut by the store's share). Every 6 s: chilled two thirds of the time. */
   ab({ id: 'frost_slam', n: 'Frost Slam', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 6000, mana: 6, rune: 'chalked_ice_rune', unlock: 8,
-    target: 'ring', maxHits: 8, status: 'chill', magicXpMult: 250, versions: [6, 7, 8, 10, 12] }),
+    target: 'ring', maxHits: 8, hitPm: 300, base: [2, 4], element: 'frost', status: 'chill', magicXpMult: 250, versions: [6, 7, 8, 10, 12] }),
   /* SHELTER: an EARTH rune spell, the stone shields' family. Every living hero within 8 tiles, the tank too, gets a shell of 289% of
      the tank's own largest blow (version I; the step a deeper rune buys on top, runes.js; the store's rune lands 75%), never lowering a
      bigger shell already standing: 0.85 of a same-Level monster's largest blow at Level 60 on a Graven rune, as before the spell rule.
@@ -604,8 +605,8 @@ export function validate(rows = ABILITIES) {
     if (nums.length > 1) bad('a cast lands one number: ' + nums.join(' and '));
     /* A damaging target lands a share of the hero's own largest blow (hitPm). A SHAPE or ONE TARGET may land only its status instead
        (Frost Slam, Parry: no blow, no kill); a row with neither numbers nor a status does nothing. */
-    if (DAMAGING.includes(r.target) && r.hitPm === undefined && !r.status) {
-      bad(AREA_TARGETS.includes(r.target) ? 'a shape with no hitPm and no status' : 'a damaging target with no hitPm and no status');
+    if (DAMAGING.includes(r.target) && r.hitPm === undefined && (AREA_TARGETS.includes(r.target) || !r.status)) {
+      bad(AREA_TARGETS.includes(r.target) ? 'a shape with no hitPm' : 'a damaging target with no hitPm and no status');
     }
     /* THE ANSWERS TO A WIND-UP (the header): on a row that reaches monsters; a push is whole sub-steps, at most pushMaxMs */
     if (r.interrupts !== undefined && !(r.interrupts === true && DAMAGING.includes(r.target))) bad('interrupts is true on a row that reaches monsters, or absent');

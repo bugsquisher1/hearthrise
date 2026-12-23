@@ -39,7 +39,6 @@ export const BAR = {
   target_party: 'Herói e aliados próximos',
   target_ward: 'Protege o aliado com menos vida',
   target_party_shield: 'Protege todos os heróis perto de você',
-  target_status_ring_chill: 'Esfria monstros ao seu lado',
   target_status_enemy_parried: 'Apara o ataque do alvo',
   effect_mark: 'O alvo sofre {pct}% mais dano por {secs} s',
   effect_blow: 'Cada monstro atingido: {pct}% do dano de um ataque básico',

@@ -221,7 +221,8 @@ const cases = {
   },
   'status-strength': (M) => {
     const k = H(M, 1, 12, 3, 'tank', { mana: 500, maxMana: 500, maxHit: 40 }), other = H(M, 2, 9, 3, 'ranger');
-    const m = E(M, 10, 0, 13, 3, 1);
+    /* (Frost Slam strikes too since 2026-12-23: a monster that outlives five of them) */
+    const m = E(M, 10, 0, 13, 3, 1, { hp: 9000, maxHp: 9000 });
     const inst = fight(M, [k, other, m]);
     inst.heroes = { 1: entry(M, ['frost_slam']) };
     const slam = (x1, x2) => {

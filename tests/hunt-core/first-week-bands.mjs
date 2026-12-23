@@ -424,7 +424,7 @@ const mutants = [
      the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
      hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
   { name: 'Steady fights on past its line like Bold, against monsters that hit three times as hard: a fresh four dies on the stance that promises it never will', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, foeBlowPm: 3000 }),"]] },
+    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, lastPm: 1 }),"], ['src/data/amount.js', "  pressurePm: 450,", "  pressurePm: 1350,"]] },
   { name: 'Wickstead\'s monsters carry four times their Health (hpPm 4000): a fresh four earns under half the pace of record', case: 'four-wickstead',
     edits: [['src/data/danger.js', "wickstead: ground({ refStep: 72,", "wickstead: ground({ hpPm: 4000, refStep: 72,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,

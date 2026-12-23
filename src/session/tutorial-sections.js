@@ -45,7 +45,7 @@ import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
 import { talentsOf } from './talent-sections.js';
-import { dangerOf, depthOf, onScale } from './danger-sections.js';
+import { dangerOf, depthNow, onScale } from './danger-sections.js';
 import { huntReportOf } from './report-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -144,7 +144,7 @@ function talentFacts(cs) {
 function depthFact(cs, open) {
   const d = dangerOf(cs);
   const p = d && d.playing;
-  return p && open && p.hunt === open.huntId ? depthOf(p.hunt, p.step) : null;
+  return p && open && p.hunt === open.huntId ? depthNow(p) : null;
 }
 
 /* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"

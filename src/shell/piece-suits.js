@@ -11,6 +11,7 @@
 import { traitSeat } from '../render/source-names.js';
 import { roleOf, nameOf, equipmentOf, skillsOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 import { meets } from '../core/upgrade-pick.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
@@ -66,8 +67,8 @@ export function pieceGoesOn(heroes, p, viewed) {
   const gains = (h) => {
     const role = h ? (roleOf(h) || {}).id : null, eq = h ? equipmentOf(h) : null, lv = h ? levelOf(h) : null;
     if (!role || !eq || WEIGHT_FOR_ROLE[role] !== weight || !meets(it, skillsOf(h), lv ? lv.level : null)) return false;
-    const on = wornPiecesOf(h)[it.slot], worn = on && Number.isInteger(on.il) ? on.il : eq[it.slot] ? itemLevelOf(ITEMS[eq[it.slot]]) : 0;
-    return (Number.isInteger(p.il) ? p.il : itemLevelOf(it)) > worn;
+    const on = wornPiecesOf(h)[it.slot], id = eq[it.slot], worn = id ? (on && Number.isInteger(on.il) ? on.il : itemLevelOf(ITEMS[id])) + plusOf(id, on) : 0;
+    return (Number.isInteger(p.il) ? p.il : itemLevelOf(it)) + plusOf(p.base, p) > worn;
   };
   const cs = [viewed].concat((Array.isArray(heroes) ? heroes : []).filter((h) => h !== viewed)).find(gains);
   return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;

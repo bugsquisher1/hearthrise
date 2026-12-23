@@ -279,6 +279,16 @@
 :root[data-ui="iron"] .is-iron .hf-pen [data-tone="ok"] b { color: var(--k-gain); }
 :root[data-ui="iron"] .is-iron .hf-pen [data-tone="warn"] b { color: var(--k-warn); }
 :root[data-ui="iron"] .is-iron .hf-pen:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
+/* how deep Bold may go, and how deep this party has been: one line of label and value under what a death takes (windows/depth-limit.js) */
+:root[data-ui="iron"] .is-iron .hw-limit:not([hidden]) { display: flex; align-items: center; justify-content: space-between; column-gap: calc(3 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hw-limit > * { display: flex; align-items: center; column-gap: calc(2 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .is-iron .hw-limit > [hidden] { display: none; }
+:root[data-ui="iron"] .is-iron .hw-limit b { font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step { background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { min-width: calc(10 * var(--m-ap)); font-size: var(--t-small); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg { min-width: 0; min-height: 0; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0; padding: 0; border: 1px solid var(--k-bronze-dd); border-image: none; background: var(--k-mk-hide-1); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-btn); cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg:not(:disabled):is(:hover, :focus-visible) { color: var(--k-btn-hover); border-color: var(--k-btn-sel); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-seg:disabled { opacity: .4; cursor: default; }
 :root[data-ui="iron"] .is-iron .hw-stance-note { margin: 0 0 calc(1.5 * var(--m-ap)); font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-stance-note:empty { display: none; }
 

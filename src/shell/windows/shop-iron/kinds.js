@@ -7,12 +7,12 @@ import { ITEMS } from '../../../data/items.js';
 import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { kindOf } from '../../bag-model.js';
 import { kindWords } from '../../item-lore.js';
-import { shownLevel } from '../../iron-stats.js';
+import { shownLevel, plusOf } from '../../iron-stats.js';
 import { typeWords as gearWords } from '../inventory/item-facts.js';
 import { t } from '../../../render/player-text.js';
 
 /** The item Level a piece of gear shows, as Item Details says it, or null (ammunition, or not gear). */
-export const levelOfItem = (id) => (ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot !== 'ammo' ? shownLevel(itemLevelOf(ITEMS[id])) : null);
+export const levelOfItem = (id) => (ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot !== 'ammo' ? shownLevel(itemLevelOf(ITEMS[id])) + plusOf(id) : null);
 
 const GROUP = Object.freeze({ gear: 'gear', food: 'supply', drink: 'supply', ammo: 'supply', rare: 'valuable' });
 /** The Sell tray's groups of stacks in order: [id, its head]. */

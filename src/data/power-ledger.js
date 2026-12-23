@@ -39,6 +39,8 @@ export const POWER_LEDGER = Object.freeze({
   rampLevel: 200,
   buildStepsMax: 14,
   consumableStepsMax: 12,
+  /* the most a damage meal adds, alone or beside them: what it did before the imbuements doubled */
+  mealStepsMax: 6,
   temperStepsMax: 5,
   temperGearStepsMax: 10,
   rankStepsMax: 4,

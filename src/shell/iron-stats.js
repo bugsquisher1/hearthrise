@@ -3,6 +3,8 @@
 // (windows/inventory/iron-sums.js), the item tip and every swap's gains and losses (bag-model.js statLabel, windows/report-stage.js). Armor of
 // every weight is Defense, as in Item Details; the weight itself stands in the kind line (weightWords).
 // ════════════════════════════════════════════════════════════════════════
+import { ITEMS } from '../data/items.js';
+import { plusLevelsOf } from '../core/gear-level.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 
@@ -14,6 +16,10 @@ export const weightWords = (w) => (w !== 'none' && typeof document !== 'undefine
 
 /** A piece's item Level as shown: the catalogue gives the starter helms, hoods and robes none, and gear at 0 would read as a step down (H33). */
 export const shownLevel = (il) => il || 1;
+
+/** The item Levels `id` adds over its tier, worn as the piece `piece` or plain: a rarity's, or a Tower's or Catacombs piece's own (src/core/gear-level.js). Every
+    item Level the interface says is the tier and these, as the fight counts it. */
+export const plusOf = (id, piece = null) => plusLevelsOf(id, ITEMS[id], piece ? piece.rarity : null);
 
 /** The new interface's name for stat `k` (`vars`: its blanks), or null: today's word stands. */
 export const ironStat = (k, vars) => (NAMES[k] && typeof document !== 'undefined' && uiIron(document) ? t(NAMES[k], vars) : null);

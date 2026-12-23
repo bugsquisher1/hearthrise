@@ -499,7 +499,7 @@ const mutants = [
   { name: 'a narrowed Trait counts on any move', case: 'every-trait', edits: [[TR, '  if (t.move && !moveIs(t.move, cx)) return false;\n', '']] },
   { name: 'a trade has no cost', case: 'every-trait', edits: [[TR, " put('defense', -steps); }", ' }']] },
   { name: 'a boss Trait reads the hero\'s own target, not the blow', case: 'every-trait', edits: [[TR, "    case 'target_is_boss':", "    case 'target_is_boss_x':"]] },
-  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
+  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
   { name: 'any weapon type counts as the weak one', case: 'weapon-weak', edits: [[TR, 'cx.tag.answerPm > 1000', 'cx.tag.answerPm >= 1000']] },
   { name: 'the area count is never put on the cast', case: 'real-settle', edits: [['src/core/hunt/abilities.js', '      hitTag.area = reached.length;\n', '']] },
   { name: 'a party Trait reaches its wearer only', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w.alive !== true || w !== u) continue;']] },

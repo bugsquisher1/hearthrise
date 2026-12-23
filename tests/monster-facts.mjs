@@ -68,7 +68,7 @@ const { atTier } = await src('src/core/hunt/dial.js');
 const { huntPlayOf, swingRows } = await src('src/core/hunt/play-rows.js');
 const { MONSTER_ROLES } = await src('src/data/monster-roles.js');
 const { AMOUNT } = await src('src/data/amount.js');
-const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioAt, heldMorePct } = await src('src/core/hunt/amount.js');
+const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioAt } = await src('src/core/hunt/amount.js');
 const { nameOf } = await src('src/render/source-names.js');
 /* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
 const { lootFitOf } = await src('src/core/prize-fit.js');
@@ -95,7 +95,7 @@ function expected(id, hunt) {
   const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
   const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',
-    { pct: row.elements[e] > 0 ? row.elements[e] : heldMorePct(-row.elements[e] * 10), element: t('monster.el_' + e) }));
+    { pct: row.elements[e] > 0 ? row.elements[e] : -row.elements[e], element: t('monster.el_' + e) }));
   return {
     name: row.name,
     kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: shownLevelOf(row) }),
@@ -110,7 +110,7 @@ function expected(id, hunt) {
     /* the page has no Tier row (the tiers retired), so a fact that asks for one is red */
     tierRow: false,
     swing: COMBAT_BALANCE.tickMs / 1000 + 's',
-    weak: t('monster.weak_' + row.weaponWeak, { pct: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
+    weak: t('monster.weak_' + row.weaponWeak, { pct: Math.round((WEAKNESS_BONUS.damage - 1) * 100), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
     takes: els.length ? (els.length > 1 ? els.slice(0, -1).join(', ') + ' and ' + els.at(-1) : els[0]) : t('monster.takes_all'),
     /* a walking boss pays by his Health on the four grounds whose row says so (danger.js bossXpPm, restXpPm), read off the row here */
     xp: whole(Math.floor(levelShareXp(level, step, ground) * wholePullPay(ground, step, 1) * ((row.boss ? scale.bossXpPm : scale.restXpPm) || 1000) / 1000 + 1e-9)),
@@ -367,7 +367,7 @@ const MUTANTS = [
   ['the Attack Speed row goes back to a sentence', 'src/data/text/monster.js', "  swing: 'Attack Speed',", "  swing: 'It attacks',"],
   ['a kill\'s Level XP is the catalogue\'s again', 'src/shell/monster-facts.js', '    xp: fight.xp,', '    xp: Math.round(row.xp),'],
   ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
-  ['a weakness says the old formula\'s 20%', 'src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;'],
+  ['a weakness says a part of what a hit gains', 'src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct', 'damagePct: 7, accuracyPct'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
   ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] })', '({ step: depthAt(cs, hunt), size, findMult: finds[hunt] })'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],

@@ -34,6 +34,7 @@ import { ratioAt, ammoStepsOf } from '../core/hunt/amount.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 import { traitUse, traitSeat, itemTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
@@ -60,7 +61,7 @@ const round = (v) => Math.round(v * 1e4) / 1e4;
 /** An item as this file reads one: a catalogue id, or one of the account's Rares (piece-sections.js). `worn`: where it is worn, or null. */
 export function itemOf(x, worn = null) {
   const p = x && typeof x === 'object' ? x : null, id = p ? p.base : x;
-  return { id, piece: p ? p.id : null, traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0, worn };
+  return { id, piece: p ? p.id : null, traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: (p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0) + plusOf(id, p), worn };
 }
 
 /** The hero as this file reads one, over the server's sections (in a hunt: the worn set with the pieces already on their way), or null. */

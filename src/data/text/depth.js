@@ -12,7 +12,7 @@ export const DEPTH_TEXT = Object.freeze({
   now: 'Current Depth',
   deep: 'Deepest Reached',
   start: 'Starting Depth',
-  intro: 'Every hunting ground has {of} Depths. Your party automatically advances when fights go well and retreats when overwhelmed. Deeper hunts bring stronger enemies and greater rewards.',
+  intro: 'Every hunting ground has {of} Depths, and Bold can go past them. Your party automatically advances when fights go well and retreats when overwhelmed. Deeper hunts bring stronger enemies and greater rewards.',
   returns: 'Your last hunt ended at Depth {last}. Your party will return at Depth {start} and advance automatically.',
   select: 'Select a Depth to preview its difficulty and rewards.',
   stays_start: 'Preview only. Starting Depth stays {at}.',
@@ -70,6 +70,17 @@ export const DEPTH_TEXT = Object.freeze({
   pen_skill: 'Skill Progress Lost',
   pen_depths: 'Depths Lost',
   pen_rule: 'A death can cost a Level, but never more than {hours} hours of hunting XP. Blessings reduce the loss.',
+
+  /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
+  limit: 'Depth Limit',
+  limit_tip: 'The deepest Depth your party can reach on Bold. On Careful and Steady it is always {of}.',
+  limit_less: 'Lower Depth Limit',
+  limit_more: 'Raise Depth Limit',
+  limit_now: 'Depth Limit {n} this hunt',
+  best_depth: 'Deepest Held',
+  best_depth_tip: 'The deepest Depth every one of your heroes here has held in a fight.',
+  last_death: 'Last Death',
+  death_at: 'Depth {n}, {ago}',
 
   /* THE CREATURES TAB */
   spawns: 'Spawns',
@@ -199,7 +210,7 @@ export const DEPTH_TEXT = Object.freeze({
   tab_rewards: 'Depth & Rewards',
   tab_moves: 'Progression & Risk',
   tab_records: 'Strategy & Records',
-  about: 'Every hunting ground has {of} Depths. Deeper monsters are stronger and give greater rewards.',
+  about: 'Every hunting ground has {of} Depths, and Bold can go past them. Deeper monsters are stronger and give greater rewards.',
   for_one: 'For one hero at Level {lo}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',
   for_same: 'For your party of {n} at Level {lo}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',
   for_party: 'For your party of {n}, Levels {lo}–{hi}. Depth 1 is 1.00×. Rare Loot Chance covers Rare and Very Rare equipment.',

@@ -17,7 +17,7 @@ import { itemName } from '../widgets/bits.js';
 import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
-import { shownLevel } from '../iron-stats.js';
+import { shownLevel, plusOf } from '../iron-stats.js';
 import { standingOf } from '../item-standing.js';
 import { traitRules, pieceName, nameWithTraits } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
@@ -75,10 +75,11 @@ export function tipHtml(id, o) {
      time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
      Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
   const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
-  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, il = (gear && iron ? shownLevel(own) : own) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, plus = gear ? plusOf(id, opt.piece) : 0, il = (gear && iron ? shownLevel(own) : own) + plus + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   /* a short fact is a label and value row (`is-row`: the new interface, ?ui=iron, lays it label left, value right; CLAUDE.md §11) */
   const tl = (k, v) => '<p class="hw-tip-line is-row"><small>' + esc(t(k)) + '</small>' + esc(v) + '</p>';
   if (gear && il && (tp || !opt.piece)) h += tl('item.item_level', whole(il));
+  if (plus && opt.piece) h += tl('item.rarity_bonus', t('item.rarity_bonus_of', { n: plus }));
   if (tp && tp.rank) h += tl('item.temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: TEMPER_STEPS.ranks }));
   if (opt.imbue) h += tl('item.imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:

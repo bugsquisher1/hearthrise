@@ -590,6 +590,9 @@ export const REASONS = Object.freeze({
     { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('estate.daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
+  'src/shell/windows/depth-limit.js': [
+    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and Party Leader Chooses stands under the Risk' },
+  ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
     { cond: "!f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },

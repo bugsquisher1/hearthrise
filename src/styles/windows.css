@@ -663,6 +663,12 @@
 .hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
 .hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
+/* how deep Bold may go and how deep this party has been (depth-limit.js), on the foot's second line */
+.hw-limit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-limit[hidden], .hw-limit > [hidden] { display: none; }
+.hw-limit > * { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.hw-limit b { color: var(--ink); font-weight: 700; }
+.hw-hd-foot .hw-limit .hh-seg { min-height: 26px; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own

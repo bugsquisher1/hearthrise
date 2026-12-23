@@ -15,7 +15,7 @@ import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { shownLevel } from '../../iron-stats.js';
+import { shownLevel, plusOf } from '../../iron-stats.js';
 import { statTip } from '../../stat-names.js';
 import { text } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
@@ -39,7 +39,7 @@ export const wornSum = (eq, key) => Object.values(eq || {}).reduce((s, id) => s 
 export function wornItemLevel(eq, pieces = {}, temper = {}) {
   const W = GEAR_STEPS.slotPm, all = Object.entries(eq || {}).filter(([slot, id]) => W[slot] && ITEMS[id]).map(([slot, id]) => {
     const p = pieces[slot], tp = temper[slot];
-    const il = shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : itemLevelOf(ITEMS[id])) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+    const il = shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : itemLevelOf(ITEMS[id])) + plusOf(id, p) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
     return il * (slot === 'weapon' && ITEMS[id].twoHanded ? GEAR_STEPS.twoHand.reduce((n, k) => n + W[k], 0) : W[slot]);
   });
   return all.length ? Math.max(1, Math.round(all.reduce((a, b) => a + b, 0) / 1000)) : null;

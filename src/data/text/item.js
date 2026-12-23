@@ -16,6 +16,8 @@ export const ITEM_TEXT = Object.freeze({
   piece_item_level: 'Item Level {level}',
   /* a card's item Level, a worn slot's Temper and imbuement (src/shell/windows/item-tip.js; fast-forward playtest 2026-12-06 B) */
   item_level: 'Item Level',
+  rarity_bonus: 'Rarity Bonus',
+  rarity_bonus_of: '+{n} Item Levels',
   temper: 'Temper',
   temper_of: '{rank} of {cap}',
   temper_unseated: '{rank} / {cap}, inactive',

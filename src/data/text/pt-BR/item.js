@@ -11,6 +11,8 @@ export const ITEM = {
   rarity_signature: 'Exclusivo',
   piece_item_level: 'Nível de Item {level}',
   item_level: 'Nível de Item',
+  rarity_bonus: 'Bônus de Raridade',
+  rarity_bonus_of: '+{n} Níveis de Item',
   temper_of: '{rank} de {cap}',
   temper_unseated: '{rank} / {cap}, inativa',
   imbued: 'Com imbuição',

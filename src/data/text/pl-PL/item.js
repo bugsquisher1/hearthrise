@@ -11,6 +11,8 @@ export const ITEM = {
   rarity_signature: 'Unikatowy',
   piece_item_level: 'Poziom przedmiotu {level}',
   item_level: 'Poziom przedmiotu',
+  rarity_bonus: 'Premia za rzadkość',
+  rarity_bonus_of: '+{n} do poziomu przedmiotu',
   temper_of: '{rank} z {cap}',
   temper_unseated: '{rank} / {cap}, nieaktywny',
   imbued: 'Nasycony',

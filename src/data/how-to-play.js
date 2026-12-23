@@ -102,7 +102,7 @@ export const HELP_NOTES = Object.freeze([
     + RULED.hunt.perDay + ' a day.'),
   note('depth', 'Depth and Risk',
     'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
-    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
+    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
     'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nAuto-Allocate spends each point on the recommended talents.\n'
     + 'Plan Route spends each point on the talents you pick, in order.\nBoth also work while the game is closed. Change them in Character, under Talents.'),

@@ -21,7 +21,7 @@ import { connection } from '../../net/connection.js';
 import { t } from '../../render/player-text.js';
 import { trainingNowOf } from '../training-now.js';
 import { patchTowerBar } from './tower-bar.js';
-import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthNow } from '../../session/danger-sections.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -97,7 +97,7 @@ function ironTopbar(hud) {
     `danger` section, as depthMark reads it. Pure. */
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
@@ -249,7 +249,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
     server's `danger` section ("Steady, Depth 7 of 20"), never the raw step; '' off the scale. */
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
 }
@@ -280,7 +280,7 @@ export function groundSteps(cs, hunt) {
     return { pips, on, end: t('hud.steps_level', { n: ends }), words: t('hud.steps_level_aria', { n: ends, at: lv.level }) };
   }
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   if (!at) return null;
   return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
 }

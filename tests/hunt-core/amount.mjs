@@ -403,8 +403,8 @@ cases.imbue = (M) => {
   if (d(cond(knight, bare), cond(knight, worn)) !== 0) return 'Fire Ward moves a plain blow at its hero';
   if (!(d(cond(fed, pike), cond(bare, pike)) > 0)) return 'CONTROL: a damage meal alone moves nothing';
   if (d(cond(both, pike), cond(worn, pike)) !== 0 || d(cond(both, knight), cond(worn, knight)) !== 0) return 'a damage meal on top of three imbuements adds ' + d(cond(both, pike), cond(worn, pike)) + ' steps: the room rule is gone (21 D-11)';
-  /* THE CONVERSION (21 D-18, lane/imbue-engine): Fire Edge resolves 5% of a plain blow at the target's percent for Fire. Muster's Undead
-     take Fire at 1150: +2 steps (stepsOf 1.0075), its rated size; a stone golem resists it (750): a whole cost, -4 (stepsOf 0.9875); a
+  /* THE CONVERSION (21 D-18, lane/imbue-engine): Fire Edge resolves 10% of a plain blow at the target's percent for Fire. Muster's Undead
+     take Fire at 1150: +4 steps (stepsOf 1.015), its rated size; a stone golem resists it (750): a whole cost, -7 (stepsOf 0.975); a
      Fire blow at the Undead converts nothing; and the clamp holds the gain (with the Ward and the Leech waiting and a meal, the four reads
      the slice's 6) */
   const golem = { side: 'mon', id: 5, kind: 'stone_golem', alive: true };
@@ -413,19 +413,19 @@ cases.imbue = (M) => {
   if (el(knight, 'ember') !== 1150 || el(golem, 'ember') !== 750 || el(knight, 'physical') !== 1000 || el(golem, 'physical') !== 1000) return 'CONTROL: Muster\'s knight takes Fire at ' + el(knight, 'ember') + ' and the golem at ' + el(golem, 'ember');
   const blowCond = (src, t, element, pm) => { const tr = {}; const e = pm || (element ? el(t, element) : 1000); A.blowAmount(inst, { source: src, target: t, mean: 1000, el: e, ward: !!element, element, rng: LOW, trace: tr }); return tr.cond; };
   const conv = (t, element, pm) => blowCond(fireEdge, t, element, pm), plainOf = (t, element, pm) => blowCond(bare, t, element, pm);
-  if (d(conv(knight), plainOf(knight)) !== 2) return 'Fire Edge on an Undead (Fire 1150) moves a plain blow ' + d(conv(knight), plainOf(knight)) + ' steps, want +2';
-  if (d(conv(golem), plainOf(golem)) !== -4) return 'Fire Edge on a stone golem (Fire 750) moves a plain blow ' + d(conv(golem), plainOf(golem)) + ' steps, want a whole -4';
+  if (d(conv(knight), plainOf(knight)) !== 4) return 'Fire Edge on an Undead (Fire 1150) moves a plain blow ' + d(conv(knight), plainOf(knight)) + ' steps, want +4';
+  if (d(conv(golem), plainOf(golem)) !== -7) return 'Fire Edge on a stone golem (Fire 750) moves a plain blow ' + d(conv(golem), plainOf(golem)) + ' steps, want a whole -7';
   if (d(conv(knight, 'ember'), plainOf(knight, 'ember')) !== 0) return 'Fire Edge moves a Fire blow ' + d(conv(knight, 'ember'), plainOf(knight, 'ember')) + ' steps: converting Fire to Fire changes nothing';
   /* a blow the Undead takes at half (500): 5% of it at Fire's 1150 is stepsOf(1.065) = 18, a gain the slice's cap holds to 6 */
-  if (d(conv(knight, null, 500), plainOf(knight, null, 500)) !== 6) return 'Fire Edge on a blow at 500 against Fire 1150 moves it ' + d(conv(knight, null, 500), plainOf(knight, null, 500)) + ' steps, want the slice\'s cap of 6 (a gain the clamp holds)';
+  if (d(conv(knight, null, 500), plainOf(knight, null, 500)) !== 12) return 'Fire Edge on a blow at 500 against Fire 1150 moves it ' + d(conv(knight, null, 500), plainOf(knight, null, 500)) + ' steps, want the slice\'s cap of 12 (a gain the clamp holds)';
   const full = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }, { id: 'fire_ward', band: L, kind: 'ward' }, { id: 'life_leech', band: L, kind: 'leech' }] });
   const fullCond = (() => { const tr = {}; A.blowAmount(inst, { source: full, target: knight, mean: 1000, el: 1000, rng: LOW, trace: tr }); return tr.cond; })();
-  if (d(fullCond, plainOf(knight)) !== 2) return 'Fire Edge beside a waiting Ward, Leech and a meal reads ' + d(fullCond, plainOf(knight)) + ' steps on an Undead, want 2 (the slice of 6 less two rooms of 2)';
+  if (d(fullCond, plainOf(knight)) !== 4) return 'Fire Edge beside a waiting Ward, Leech and a meal reads ' + d(fullCond, plainOf(knight)) + ' steps on an Undead, want 4 (the slice of 12 less two rooms of 4)';
   /* A CONVERSION WAITS ON A BLOW IT DOES NOT CHANGE (21 D-22, lane/imbue-d21-d22): on a Fire blow at the Undead the Edge converts nothing
      but still takes its room of 2, so a damage meal beside it reads 4 of the slice's 6 (a meal alone reads the 6) */
   const fedEdge = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }] });
   if (d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'CONTROL: a damage meal alone on a Fire blow reads ' + d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the slice\'s 6';
-  if (d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) !== 4) return 'a damage meal beside a Fire Edge on a Fire blow reads ' + d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want 4 (the Edge waits on its room of 2, 21 D-22)';
+  if (d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'a damage meal beside a Fire Edge on a Fire blow reads ' + d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the meal\'s own 6 (the Edge waits on its room of 4, 21 D-22: the slice of 12 holds both)';
   return null;
 };
 /* THE LEECH IN THE FIGHT (21 D-18, lane/imbue-engine; src/core/hunt/imbue-leech.js through damage.js landHit, the one door every blow takes):
@@ -457,13 +457,13 @@ cases.leech = (M) => {
   h.leechMilli = 500;
   const n0 = events.length;
   M.damage.landHit(inst, sc, h, m, 3000, null, { id: 'bleed', dot: true, exact: true });
-  if (events.slice(n0).some((e) => e.type === 'heal') || h.leechMilli !== 500 || h.hp !== 102) return 'a status tick leeched (carry ' + h.leechMilli + ', HP ' + h.hp + ')';
+  if (events.slice(n0).some((e) => e.type === 'heal') || h.leechMilli !== 500 || h.hp !== 105) return 'a status tick leeched (carry ' + h.leechMilli + ', HP ' + h.hp + ')';
   /* a Mana Leech */
   h.imbues = [{ id: 'mana_leech', band: 55, kind: 'leech', untilMs: null }]; h.maxMana = 100; h.mana = 0; h.leechMilli = 0;
   const n1 = events.length;
   M.damage.landHit(inst, sc, h, m, 1000, null, { id: 'basic', exact: true }, false);
   const dmg = events.slice(n1).find((e) => e.type === 'dmg');
-  if (!dmg || dmg.back !== 10 || h.mana !== 10 || h.hp !== 102 || events.slice(n1).some((e) => e.type === 'heal')) return 'a Mana Leech on a 1,000 HP blow wrote ' + JSON.stringify(dmg) + ' (mana ' + h.mana + ', HP ' + h.hp + '), want back 10, 10 mana and no heal';
+  if (!dmg || dmg.back !== 20 || h.mana !== 20 || h.hp !== 105 || events.slice(n1).some((e) => e.type === 'heal')) return 'a Mana Leech on a 1,000 HP blow wrote ' + JSON.stringify(dmg) + ' (mana ' + h.mana + ', HP ' + h.hp + '), want back 20, 20 mana and no heal';
   /* dark: nothing worn */
   delete h.imbues; h.leechMilli = 0;
   const n2 = events.length;

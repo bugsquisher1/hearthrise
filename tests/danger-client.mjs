@@ -13,6 +13,7 @@
 //   DC-8 the top bar's depth sits in its own quiet mark (.ht-mark, the body face), never inside the ground's Cinzel name
 //   DC-12 a saved Risk says "from next hunt" only while the hero is hunting (audit 2026-11-30 P4-c)
 //   DC-14 the Risk pick stands in the Hunts page's foot with Enter, never below the scrolled page's fold (newcomer audit 2026-12-05)
+//   DC-17 Best Depth and Last Death over the party's own heroes   DC-18 the Depth Limit's one intent and its two presses
 //   DC-15 a leader home while its own heroes hunt on: the saved Risk says "(from next hunt)" and the pick reads the party's hunt now
 //   DC-16 the leader's one press: another ground is Move party here, another Risk on the hunted ground is Restart on Bold, off while
 //        another account's seat hunts; the press sends one Leave per own hero out and reads them home (newcomer audit 2026-12-11 #3)
@@ -27,15 +28,17 @@
 //  THE DANGER SCALE'S CLIENT HALF (1056-danger-scale.sql): the Risk pick is one intent, the depth reads
 //  "Depth N of 20" on the ground's band and never the raw step.
 // ════════════════════════════════════════════════════════════════════════
-import { dangerOf, parseDanger, depthOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
-import { setRisk, riskOk } from '../src/session/danger-intents.js';
+import { dangerOf, parseDanger, depthOf, depthsOn, recordsOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
+import { setRisk, setDepthLimit, riskOk } from '../src/session/danger-intents.js';
 import { depthMark } from '../src/shell/widgets/hunt-topbar.js';
-import { DANGER_GROUNDS, DEPTHS, DEFAULT_RISK } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, DEFAULT_RISK } from '../src/data/danger.js';
 import { REFUSAL_WORDS } from '../src/data/refusal-words.js';
 import { HUNTS_TEXT } from '../src/data/text/hunts.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
-import { levelShareXp } from '../src/core/hunt/danger.js';
+import { levelShareXp, deepestStep } from '../src/core/hunt/danger.js';
+import { stepAt } from '../src/shell/depth-math.js';
+import { limitStep } from '../src/shell/windows/depth-limit.js';
 import { readFileSync } from 'node:fs';
 
 let fails = 0;
@@ -54,7 +57,7 @@ check('DC-1', parseDanger({ risk: 'reckless', held: {}, playing: null }).risk ==
 // DC-2
 check('DC-2', onScale(M) && !onScale('the_burning_tower') && depthOf('the_burning_tower', 600) === null, 'only the scale grounds read a depth');
 check('DC-2', depthOf(M, band.floorStep).depth === 1 && depthOf(M, band.topStep).depth === DEPTHS && depthOf(M, band.topStep).of === 20
-  && depthOf(M, 0).depth === 1 && depthOf(M, 4000).depth === DEPTHS && depthOf(M, band.refStep).depth > 1 && depthOf(M, band.refStep).depth < DEPTHS,
+  && depthOf(M, 0).depth === 1 && depthOf(M, 4000).depth === DEPTH_LIMIT.max && depthOf(M, band.refStep).depth > 1 && depthOf(M, band.refStep).depth < DEPTHS,
   'floor is Depth 1, top Depth 20, middle between, held to the band: ' + JSON.stringify(depthOf(M, band.refStep)));
 check('DC-2', depthOf(M, 590).depth !== 590 && depthOf(M, -1) === null && depthOf(M, 1.5) === null, 'never the raw step, a bad step reads null');
 
@@ -149,12 +152,33 @@ for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|')
 const held = pickOf({ risk: null, held: { [M]: 590 }, playing: null }).depth;
 check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.test(held), 'the held line reads ' + JSON.stringify(held));
 
-// DC-10 (critics 2026-12-13 C1-F11, C2-F16): held at the ground's top Depth, Bold goes no deeper there and the pick says so
+// DC-10 (owner 2026-12-23: past Depth 20 on Bold alone): a Depth past the top is DEEP.stepsPerDepth steps, the engine's deepest step on each Risk is the Depth
+// the page says it may reach, and an open Bold hunt reads "of" the limit it froze
 const topStep = DANGER_GROUNDS[M].topStep;
-const atTop = pickOf({ risk: 'steady', held: { [M]: topStep }, playing: null }), boldTop = pickOf({ risk: 'bold', held: { [M]: topStep }, playing: null });
-const belowTop = pickOf({ risk: 'steady', held: { [M]: topStep - 1 }, playing: null });
-check('DC-10', /^Last held Depth 20 of 20\. Bold goes no deeper here\.$/.test(atTop.depth) && boldTop.lines[2] === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
-  'the top held reads ' + JSON.stringify([atTop.depth, boldTop.lines, belowTop.depth]));
+for (const [risk, limit] of [['bold', 25], ['bold', 22], ['bold', 20], ['steady', 25], ['careful', 25]]) {
+  const deep = deepestStep(HUNT_GROUNDS[M], risk, limit), said = depthsOn(risk, limit);
+  check('DC-10', depthOf(M, deep).depth === said && said === (risk === 'bold' ? limit : 20) && stepAt(M, said) === deep, risk + ' limited to ' + limit + ' reaches step ' + deep + ', said Depth ' + said + ', read at ' + stepAt(M, said));
+}
+check('DC-10', depthOf(M, topStep).of === 20 && depthOf(M, topStep + DEEP.stepsPerDepth).depth === 21 && depthOf(M, topStep + DEEP.stepsPerDepth).of === 25, 'the first Depth past the top');
+const out = { hunt: M, from: 'bold', risk: 'bold', start: topStep, step: topStep, cool: 0, limit: 23 };
+const said = pickOf({ risk: 'bold', limit: 25, held: {}, playing: out });
+check('DC-10', /Depth 20 of 23$/.test(said.depth) && /Depth Limit 23 this hunt/.test(said.note) && /Depth 20 of 20$/.test(pickOf({ risk: 'bold', held: {}, playing: { ...out, risk: 'steady' } }).depth), 'an open hunt reads ' + JSON.stringify(said));
+const odd = parseDanger({ risk: 'bold', limit: 99, held: {}, deepest: { [M]: 700, bad: -1 }, deaths: { [M]: [710, 5], x: 'y' } });
+check('DC-10', odd.limit === 25 && Object.keys(odd.deepest).join() === M && odd.deaths[M].step === 710 && Object.keys(odd.deaths).length === 1, 'a bad row is dropped, a bad limit is the start: ' + JSON.stringify(odd));
+
+// DC-17: THE PARTY'S RECORD: Best Depth the lowest of its heroes' deepest, Last Death the latest of theirs
+const hero = (deepest, deaths) => ({ read: (k) => (k === 'danger' ? { risk: 'bold', held: {}, deepest: deepest ? { [M]: deepest } : {}, deaths: deaths ? { [M]: deaths } : {}, playing: null } : undefined) });
+const rec = recordsOf([hero(topStep + 24, [topStep, 100]), hero(topStep, [topStep + 40, 90])], M);
+check('DC-17', rec.best === 20 && rec.death.depth === 20 && rec.death.at === 100, 'the party reads ' + JSON.stringify(rec));
+check('DC-17', recordsOf([hero(topStep), hero(null)], M).best === null && recordsOf([hero(topStep)], M).death === null, 'a hero with no record leaves the party without one');
+
+// DC-18: the Depth Limit's intent and its two presses
+sent.length = 0;
+const lim = await setDepthLimit(account, cs, 22);
+check('DC-18', lim.ok && sent.length === 1 && sent[0][0] === 'hr_hunt_depth_limit_set' && Object.keys(sent[0][1]).sort().join() === 'p_idem,p_limit,p_slot' && sent[0][1].p_limit === 22, 'one intent, slot and Depth only: ' + JSON.stringify(sent));
+sent.length = 0;
+for (const v of [19, 26, 22.5, '22', null]) { const x = await setDepthLimit(account, cs, v); check('DC-18', !x.ok && x.error === 'bad_intent' && !sent.length, 'a Depth Limit of ' + v + ' was sent'); }
+check('DC-18', limitStep({}, { limit: 25 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_line_careful', 'stance_line_steady', 'stance_line_bold', 'stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);

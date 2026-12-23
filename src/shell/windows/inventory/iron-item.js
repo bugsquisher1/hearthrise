@@ -31,7 +31,7 @@ import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-wor
 import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
-import { shownLevel } from '../../iron-stats.js';
+import { shownLevel, plusOf } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
@@ -59,6 +59,7 @@ function headHtml(st, ctx, sub, price, sold) {
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
   if (il) out.push(IK.row(t('item.item_level'), whole(il)));
+  if (piece && plusOf(id, piece)) out.push(IK.row(t('item.rarity_bonus'), t('item.rarity_bonus_of', { n: plusOf(id, piece) }), { sub: true }));
   if (it.slot && it.reqLv > 0) {
     const short = sub.unmet;
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
@@ -210,7 +211,7 @@ export function patchItem(root, st, ctx) {
   tellHud(pane, ctx);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il); };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : shownLevel(itemOf(sub.piece || sub.id).il); };
 /* the worn piece it is read against, marked on the doll */
 function versus(root, slot) { for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-versus', s.getAttribute('data-slot') === slot); }
 

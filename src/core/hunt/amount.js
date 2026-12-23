@@ -39,6 +39,7 @@ import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
 import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
 import { ledgerSteps, clampLedger } from '../power-ledger.js';
+import { POWER_LEDGER } from '../../data/power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { plusLevelsOn } from '../gear-level.js';
 import { auraRowsOn } from './auras.js';
@@ -164,12 +165,14 @@ export function damageRange(snap, critMult) {
   const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
   return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };
 }
+/* a damage meal's steps for +`pm` permille, at its own most inside the slice */
+const mealSteps = (pm) => Math.min(POWER_LEDGER.mealStepsMax, stepsOf(1 + pm / 1000));
 /** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
 export function mealPct(type, magnitude) {
   if (type !== 'defense' && type !== 'damage') return null;
   const defense = type === 'defense', pm = Math.round(magnitude * 10);
-  const row = defense ? { slice: 'temper', raises: 'defense', steps: cutStepsOf(pm), key: 'steady' } : { slice: 'consumable', raises: 'offense', steps: stepsOf(1 + pm / 1000), key: 'food' };
+  const row = defense ? { slice: 'temper', raises: 'defense', steps: cutStepsOf(pm), key: 'steady' } : { slice: 'consumable', raises: 'offense', steps: mealSteps(pm), key: 'food' };
   const steps = clampLedger([row], 1)[row.raises];
   return defense ? (1 - 1 / ratioOf(steps)) * 100 : (ratioOf(steps) - 1) * 100;
 }
@@ -220,7 +223,7 @@ function heroRows(u, channel, c, inst, other) {
   const rows = u.imbues ? imbueRows(u.imbues, channel, { role: other ? roleIdOf(inst, other) : null, element: c.element || null, convert }, u.heroLv) : [];
   const add = (slice, steps, key) => { if (steps) rows.push({ slice, raises: channel, steps, key }); };
   if (channel === 'offense' || channel === 'heal') {
-    add('consumable', stepsOf(1 + int(u.buffDmgPm) / 1000), 'food');
+    add('consumable', mealSteps(int(u.buffDmgPm)), 'food');
   }
   if (channel === 'defense') add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), 'steady');
   return rows;

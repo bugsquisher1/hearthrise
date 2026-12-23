@@ -5143,6 +5143,12 @@ jobs:
         run: |
           node tests/chest-signatures-db.mjs
           node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
+      # tests/crossbow-bolts.mjs
+      - name: A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/crossbow-bolts.mjs
+          node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}

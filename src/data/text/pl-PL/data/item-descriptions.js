@@ -151,7 +151,7 @@ export const ITEM_DESCRIPTIONS = {
   'Short bolts with hard steel points. A crossbow drives them deep': 'Krótkie bełty z twardymi stalowymi grotami. Kusza wbija je głęboko',
   'Light mithril bolts, hard enough to go through a shield': 'Lekkie mithrilowe bełty, dość twarde, by przebić tarczę',
   'Heavy bolts with rune-carved points. Few monsters stand up after one': 'Ciężkie bełty z grotami rzeźbionymi w runy. Mało który potwór wstaje po takim trafieniu',
-  'Bolts with emberforged heads, still glowing when they hit': 'Bełty z żarokutymi grotami, które świecą jeszcze, gdy trafiają',
+  'Bolts with emberforged heads, still glowing when they hit': 'Bełty z żarokutymi grotami, wciąż rozżarzonymi w chwili trafienia',
   'Bolts with dawnsteel points, the best a crossbow can fire': 'Bełty ze świtostalowymi grotami, najlepsze, jakie można załadować do kuszy',
   'Two small copper earrings, the kind a village smith makes for weddings. Fighters wear them for luck in a scrap': 'Dwa małe miedziane kolczyki, jakie wiejski kowal robi na wesela. Wojownicy noszą je na szczęście w bójce',
   'Wolf fangs capped in bronze and worn as earrings. Trackers wear them for an edge in every fight': 'Wilcze kły oprawione w brąz i noszone jako kolczyki. Tropiciele noszą je dla przewagi w każdej walce',

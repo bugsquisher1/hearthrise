@@ -1451,7 +1451,7 @@ const mutants = [
   { name: 'a shot ability reads only the worn ammo (Andy 10-23: Precision Shot never cast)', case: 'shot-ability-looses-the-bar-arrows',
     edits: [['src/core/hunt/abilities.js', "    const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;", '    const id = h.ammo;']] },
   { name: 'a shot ability looses a whetstone from the bar', case: 'shot-ability-looses-the-bar-arrows',
-    edits: [['src/core/hunt/abilities.js', '    if (!id || !shootsItem(hero.role, itemRow(h, id))) return null;', '    if (!id) return null;'],
+    edits: [['src/core/hunt/abilities.js', '    if (!id || !shootsItem(hero.role, itemRow(h, id), h.arm)) return null;', '    if (!id) return null;'],
       /* the bar's own door (conditions.js attackItem, Andy a41) opened too: two doors keep a whetstone from a bow */
       ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a heal is not capped at the missing HP', case: 'heal-capped',

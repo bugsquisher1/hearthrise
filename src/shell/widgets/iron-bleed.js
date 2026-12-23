@@ -16,6 +16,7 @@ import { secondsWords, whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { hideTip, showHtml } from '../windows/item-tip.js';
+import '../../data/text/late/ironhud.js';
 
 const BLEED = STATUSES.bleed;
 const WATCHED = new WeakMap();   // CharacterSession -> { hunt, on: Map }
@@ -57,7 +58,7 @@ export function patchBleed(el, doc, n) {
     for (const e of ['mouseenter', 'focus']) el.addEventListener(e, on);
     for (const e of ['mouseleave', 'blur']) el.addEventListener(e, () => hideTip(doc));
   }
-  if (!n && !el.hidden && el.matches(':hover, :focus')) hideTip(doc);
+  if (!n && !el.hidden && (el.matches(':hover') || el.matches(':focus'))) hideTip(doc);
   prop(el, 'hidden', !n);
   if (!n) return;
   attr(el, 'data-n', String(n));

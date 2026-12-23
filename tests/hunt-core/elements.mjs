@@ -16,6 +16,7 @@ import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
 import { oneHero, rngOf, loadData, supplySession } from './fixtures/h4.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -192,6 +193,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   const p = plant(mu.edits);

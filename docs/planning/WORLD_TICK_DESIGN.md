@@ -2371,7 +2371,7 @@ revert is caught.
 the migration raises `HR_TICK_NO_PGCRYPTO` when `vault.decrypted_secrets`
 exists and the resolution comes back NULL, so a Supabase-shaped database
 cannot take this file and then quietly stop ticking.
-`tests/world-tick-token-failclosed.mjs` builds all three states.
+`tests/world-tick-token-leak.mjs` X-8 and X-9 build all three states.
 
 `@electric-sql/pglite` ships without pgcrypto (measured, 2026-09-22), so the
 credential-free replay cannot execute the derivation. The self-check is honest

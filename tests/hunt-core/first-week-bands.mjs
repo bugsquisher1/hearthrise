@@ -46,6 +46,7 @@ import { readFileSync } from 'node:fs';
 import { makeReport, ROOT, plant, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { loadCellRunner } = await import(pathToFileURL(join(ROOT, 'tools/balance-sim/cell.mjs')).href);
@@ -455,6 +456,7 @@ if (!inMutantBatch()) for (const [cn, fn] of Object.entries(cases).filter(([k]) 
   try { why = fn(RUN); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
 const NAMED = PICKED.filter((mu) => cases[mu.case]);

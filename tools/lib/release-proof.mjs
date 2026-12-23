@@ -3,8 +3,9 @@
 //
 // Pure decisions over GitHub's answers (an injectable `get(path)` returning the parsed JSON of /repos/<repo><path>), used by
 // tools/release-proven.mjs in three places:
-//   smoke.yml release-proven   proven=true skips the matrix: this commit's own green release run, or a docs-only commit over a
-//                              proven one (planDocsOnly); a run that is not a release waits for the release runs in flight first
+//   smoke.yml release-proven   proven=true skips the matrix: this commit's own green release run, or a commit of prose and apply notes
+//                              over a proven one (planDocsOnly; the notes are judged by RECORD_CHECKS in that same job); a run that
+//                              is not a release waits for the release runs in flight first
 //                              (releasesInFlight)
 //   smoke.yml gate             one verdict on every job's result (gateVerdict): the check a ruleset on main can require
 //   pages.yml proof            the site deploys only a proven commit (deployVerdict), with the allowed cases and a logged bypass
@@ -93,10 +94,15 @@ export function provenItself({ sha, get, repo, own = '', rules = PROOF_RULES }) 
  * commit runs no job. paths-ignore started NO run at all on a big first push (GitHub reads 300 files of a push: v0.2.93, v0.3.7,
  * v0.3.9, v0.3.10), and a commit with no run can never be proven. Now every push starts a run, and this is its first job.
  */
-export function planDocsOnly({ sha, get, repo, own, served, allow = isDocs(served), base: how = {} }) {
+export function planDocsOnly({ sha, get, repo, own, served, allow = (f) => isDocs(served)(f) || isNote(f), base: how = {} }) {
   const base = provenBase({ sha, get, repo, own, allow, ...how });
-  return base ? { proven: true, why: `only prose (${base.files.length} file(s)) over ${base.sha.slice(0, 9)}, which run ${base.id} on ${base.branch} proved green: every job is skipped` } : null;
+  if (!base) return null;
+  const records = base.files.some(isNote);
+  return { proven: true, records, why: `only ${records ? 'apply notes and prose' : 'prose'} (${base.files.length} file(s)) over ${base.sha.slice(0, 9)}, which run ${base.id} on ${base.branch} proved green: every other job is skipped${records ? ', and this one runs the record checks' : ''}` };
 }
+/** What an apply's notes can break (Tyler, 2026-12-23): the order they give, their names, the release they plan, and the hashes they
+    say production holds. A note commit on main ran the whole matrix for them, 89 to 287 minutes each (12-20 to 12-22). */
+export const RECORD_CHECKS = Object.freeze(['tests/apply-order-honesty.mjs', 'tests/migration-names.mjs', 'tests/release-plan.mjs', 'tests/live-hash-drift.mjs']);
 
 /** The smoke.yml runs of release/** still going, this run apart: [{ id, branch, status }]. One call. Throws when unread. */
 export function releasesInFlight({ get, repo, own = '' }) {

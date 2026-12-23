@@ -71,7 +71,7 @@ export async function plantFuelRuns(db) {
 export function plantEdgeFuelRuns(fuelRuns) {
   if (!fuelRuns || typeof fuelRuns !== 'object') throw new Error('plantEdgeFuelRuns: no FUEL_RUNS object');
   /* idempotent, a row at a time: an instance planted already keeps its rows (GitHub's Node 20 refused a second Object.assign over
-     them, "Cannot redefine property: fuel_bones", in tests/bench-cut-window.mjs; lane/sig-flame, run 47617974531) */
+     them, "Cannot redefine property: fuel_bones", in tests/bench-cut-window.mjs (retired); lane/sig-flame, run 47617974531) */
   for (const id of Object.keys(FIXTURE_FUEL_RUNS)) if (!Object.prototype.hasOwnProperty.call(fuelRuns, id)) fuelRuns[id] = FIXTURE_FUEL_RUNS[id];
   return fuelRuns;
 }

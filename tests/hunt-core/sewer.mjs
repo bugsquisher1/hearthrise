@@ -370,7 +370,7 @@ const cases = {
     const { blockPrice } = await import(pathToFileURL(join(M.root, 'src/core/wage.js')).href + V);
     const { TIME_BLOCKS } = await import(pathToFileURL(join(M.root, 'src/data/time-blocks.js')).href + V);
     const BLOCK = { available: true, price: blockPrice({ kind: 'hunt', level: 20, n: 1 }), blockMs: TIME_BLOCKS.hunt.blockMin * 60000 };
-    const TOP_UP = 'Press + beside stamina to buy ' + BLOCK.blockMs / 3600000 + ' h for ' + BLOCK.price.toLocaleString('en-US') + ' gp';
+    const TOP_UP = 'Press + beside stamina to buy ' + BLOCK.blockMs / 3600000 + 'h for ' + BLOCK.price.toLocaleString('en-US') + ' gp';
     const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotCost: 50000, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null,
       /* the ground the Hunts window recommends (src/shell/hunt-list.js advisedHunt: the server's pay) */
       advised: charLevel < 5 ? 'mill_cellar' : 'wickstead', ...more });

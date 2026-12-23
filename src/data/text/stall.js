@@ -168,7 +168,7 @@ export const STALL_TEXT = Object.freeze({
   auto_off: 'Off',
   auto_day: '{hours} a Day',
   auto_when: 'Buys a stamina refill when stamina runs out during a hunt.',
-  auto_when_party: 'Buys a stamina refill for the whole party when the selected hero runs out of stamina during a hunt.',
+  auto_when_party: 'Buys a stamina refill for all your heroes in the party when the selected hero runs out of stamina during a hunt.',
   stam_buy: 'Buy {hours} — {price}',
   stam_buy_party: { one: 'Buy {hours} for 1 Hero — {price}', other: 'Buy {hours} for {count} Heroes — {price}' },
   buy: 'Buy',

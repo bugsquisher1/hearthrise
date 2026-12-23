@@ -53,7 +53,7 @@ export const BARE_WORDS = {
   '{who} calls out {boss} on {risk}': '{who} wyzywa: {boss}, {risk}',
   '{who} opens {boss}’s hall on {risk}': '{who} otwiera salę: {boss}, {risk}',
   'Your party returned to town. {member} ran out of stamina.': 'Drużyna wróciła do miasta. {member} nie ma już wigoru.',
-  'Your party returned to town. {member} is down to the gold they wanted to keep.': 'Drużyna wróciła do miasta. {member} ma już tylko złoto do odłożenia.',
+  'Your party returned to town. {member} reached the Gold Reserve.': 'Drużyna wróciła do miasta. {member} ma już tylko rezerwę złota.',
   'Your party returned to town. {member} ran out of healing food.': 'Drużyna wróciła do miasta. {member} nie ma już jedzenia, które leczy.',
   'Your party returned to town. {member} ran out of ammunition.': 'Drużyna wróciła do miasta. {member} nie ma już amunicji.',
   'Your party returned to town. {member} ran out of runes.': 'Drużyna wróciła do miasta. {member} nie ma już run.',

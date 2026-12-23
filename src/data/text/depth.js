@@ -142,7 +142,7 @@ export const DEPTH_TEXT = Object.freeze({
   rare_seal: 'Rare Seal',
   very_rare_seal: 'Very Rare Seal',
   second_trait: 'Second Trait',
-  any_ground: 'Any hunting ground',
+  any_ground: 'From any hunting ground',
   per_kill: 'Chance per Kill',
   dropped_by: 'Dropped By',
   any_creature: 'Any creature here',

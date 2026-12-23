@@ -6,7 +6,7 @@ export const SERVER_WORDS = {
   'found {item} in {hunt}.': 'encontrou {item} em {hunt}.',
   'found a {rarity}: {item} ({traits}).': 'encontrou {item} ({traits}) · {rarity}.',
   'found a {rarity}: {item}.': 'encontrou {item} · {rarity}.',
-  'found a {rarity} Seal.': 'encontrou um Lacre · {rarity}.',
+  'found a {rarity} Seal.': 'encontrou um Lacre {rarity}.',
   'found the {item} in the Hearth Chest ({key})': 'encontrou {item} no Baú da Fogueira ({key})',
   'fed the Great Hearth a {item}.': 'alimentou a Grande Fogueira com {item}.',
   'threw {show} on the Great Hearth.': 'jogou {show} na Grande Fogueira.',

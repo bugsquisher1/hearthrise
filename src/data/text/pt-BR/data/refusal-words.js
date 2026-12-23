@@ -300,7 +300,7 @@ export const REFUSAL_WORDS = {
   'Character closed': 'Personagem encerrado',
   'The action could not be completed. Nothing changed.': 'Não foi possível concluir a ação. Nada mudou.',
   'The game is starting up. Try again in a moment.': 'O jogo está iniciando. Tente de novo daqui a pouco.',
-  'The action could not be completed. Nothing was sent.': 'Não foi possível concluir a ação. Nada foi enviado.',
+  'The action was not completed. Nothing changed.': 'A ação não foi concluída. Nada mudou.',
   'Job results are still updating. Try again.': 'O resultado do serviço ainda está se atualizando. Tente de novo.',
   'Shop doesn\'t buy that': 'A loja não compra isso',
   'Not food': 'Não é comida',

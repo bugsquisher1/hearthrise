@@ -36,7 +36,7 @@ export const WORK = {
   block_quote: 'Você comprou {n} de {max} hoje. Cada um custa mais que o anterior.',
   block_quote_short: 'Faltam {short} para comprar {hours}.',
   block_used: 'Limite Diário Atingido ({max}), Reinicia em {left}',
-  block_day_ending: 'Hoje não resta tempo para usar mais {hours}. Reinicia em {left}.',
+  block_day_ending: 'O dia termina antes que mais {hours} possam ser usadas. Reinicia em {left}.',
   block_buy_off: 'Comprar tempo de serviço',
   block_confirm_label: 'Confirmar a compra de tempo de serviço',
   block_ask: 'Comprar mais {hours} de tempo de serviço hoje por {price}?',

@@ -42,7 +42,7 @@ const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', 
    home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
 const CAME_HOME_BECAUSE = loc(Object.freeze({
   stamina: 'Your party returned to town. {member} ran out of stamina.',
-  gold_out: 'Your party returned to town. {member} is down to the gold they wanted to keep.',
+  gold_out: 'Your party returned to town. {member} reached the Gold Reserve.',
   heals_out: 'Your party returned to town. {member} ran out of healing food.',
   ammo_out: 'Your party returned to town. {member} ran out of ammunition.',
   runes_out: 'Your party returned to town. {member} ran out of runes.',

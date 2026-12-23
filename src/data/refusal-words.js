@@ -608,7 +608,7 @@ export const REFUSAL_WORDS = Object.freeze({
   body_too_large: 'Too much at once',
   method_not_allowed: 'The action could not be completed. Nothing changed.',
   bad_option: 'Not available yet',
-  bad_intent: 'The action could not be completed. Nothing was sent.',
+  bad_intent: 'The action was not completed. Nothing changed.',
   /* Items, gold and the bag. */
   insufficient_item: 'Not enough left',
   insufficient_gold: 'Not enough gold',

@@ -44,7 +44,7 @@ export const CHESTS = {
   one: 'Sztuka',
   stack: 'Stos',
   materials: 'Odłóż materiały',
-  matching: 'Odłóż takie same',
+  matching: 'Odłóż pasujące przedmioty',
   bag_grow: 'Powiększ torbę (+{n}) — {price}',
   bag_ask: 'Dodać miejsca w torbie ({n}) za {price}?',
   bag_slots: 'Miejsca w torbie',

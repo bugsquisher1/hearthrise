@@ -124,7 +124,7 @@ export const DEPTH = Object.freeze({
   rare_seal: 'Lacre Raro',
   very_rare_seal: 'Lacre Muito Raro',
   second_trait: 'Segundo Traço',
-  any_ground: 'Qualquer área',
+  any_ground: 'De qualquer área',
   per_kill: 'Chance por Abate',
   dropped_by: 'Obtido de',
   any_creature: 'Qualquer criatura daqui',

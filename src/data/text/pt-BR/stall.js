@@ -154,7 +154,7 @@ export const STALL = {
   auto_off: 'Desligada',
   auto_day: '{hours} por Dia',
   auto_when: 'Compra uma recarga de Vigor quando ele acaba durante uma caçada.',
-  auto_when_party: 'Compra uma recarga de Vigor para todo o grupo quando o Vigor do herói selecionado acaba durante uma caçada.',
+  auto_when_party: 'Compra uma recarga de Vigor para todos os seus heróis no grupo quando o Vigor do herói selecionado acaba durante uma caçada.',
   stam_buy: 'Comprar {hours} — {price}',
   stam_buy_party: { one: 'Comprar {hours} para 1 Herói — {price}', other: 'Comprar {hours} para {count} Heróis — {price}' },
   buy: 'Comprar',

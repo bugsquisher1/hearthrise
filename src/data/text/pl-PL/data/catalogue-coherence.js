@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/data/catalogue-coherence.js — sentences the game's data holds (src/data/catalogue-coherence.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const CATALOGUE_COHERENCE = {
-  Keep: 'Zachowaj',
+  Keep: 'Warownia',
   Coal: 'Węgiel',
   Plant: 'Zasadź',
   Defense: 'Obrona',

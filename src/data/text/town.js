@@ -20,7 +20,7 @@ export const TOWN_TEXT = Object.freeze({
     seat_carried: 'Carried up',
     alert_carried: '{name} was carried up from the Catacombs and lost no XP.',
     /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Your party returned to town. {member} was carried up and lost no XP.',
+    alert_home: 'Your party returned to town. {member} was carried up from the Catacombs and lost no XP.',
     end_rooms: 'Rooms cleared: {rooms}',
   }),
   clan: Object.freeze({

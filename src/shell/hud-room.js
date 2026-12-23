@@ -280,7 +280,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* ?ui=iron: an open window is in its way too, and the dock with the zoom over it is its floor (it lay over the Supplies window's X; review 2026-12-23
          H50); it hangs from no ring, the icons it names being the dock's. Where the windows leave it no place it waits for them: they lie over the World for a moment, and its words are about the next thing to open. */
       const doc = worldHud.ownerDocument, iron = uiIron(doc), wins = iron ? [...layer.querySelectorAll('.hs-win:not(.is-leaving)'), ...worldHud.querySelectorAll('.hi-supwin.is-open')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()) : [];
-      const way = shown.concat(wins).filter((q) => q.left < right + gap && q.right > right - w - gap).sort((a, b) => a.top - b.top);
+      const pad = iron ? gap : 0, way = shown.concat(wins).filter((q) => q.left < right + pad && q.right > right - w - pad);
       let top = wb.top + gap;
       for (let moved = true, n = 0; moved && n <= way.length; n++) {
         moved = false;

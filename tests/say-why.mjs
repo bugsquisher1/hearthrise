@@ -41,7 +41,7 @@
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, waitWin, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -546,6 +546,7 @@ export const REASONS = Object.freeze({
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
   'src/shell/windows/work-iron/order.js': [
+    { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
     { cond: "!f.max || (n !== 'max' && Number(n) > f.max && f.max < f.lot)", words: "markup(shortBox, shortNow ||", where: 'an amount past what can be made: the ingredient rows under the order read Required, Owned and Missing, and Start says any other rule' },
     { cond: "!f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
     { cond: '!f.max', words: "markup(shortBox, shortNow ||", where: 'nothing can be made: the ingredient rows read what is missing, and Start says any other rule' },
@@ -790,10 +791,7 @@ async function screens(overrides) {
       });
       const shot = async (n) => { if (SHOTS) await page.screenshot({ path: join(ROOT, SHOTS, n + '-' + w + 'x' + h + '.png') }); };
       await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-      await page.fill('input[name=email]', 'qa@example.test');
-      await page.fill('input[name=password]', 'not-a-real-password');
-      await page.click('.auth-submit');
+      await signIn(page);
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.click('[data-app="play"][data-slot="0"]');
       if (!(await wait(page, () => document.querySelector('.hs-launchers')))) { fails.push('SW-4 the game did not open'); await ctx.close(); continue; }

@@ -411,7 +411,7 @@ export function mountShell(root, o) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });
     }
-    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
+    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
   }
   function publishInset() {
     const inset = insetNow();

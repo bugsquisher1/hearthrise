@@ -11,8 +11,9 @@
 :root[data-ui="iron"] .hs-win:is([data-hs-win="hunt-party"], [data-hs-win="friends"], [data-hs-win="clan"], [data-hs-win="honor"], [data-hs-win="inspect"]) .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
 /* ══ WHAT THEY SHARE ══ */
-:root[data-ui="iron"] .so-host { flex: 0 1 auto; display: flex; min-height: 0; margin: 0; }
-:root[data-ui="iron"] .so { flex: 1; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.3 var(--f-ui); image-rendering: pixelated; }
+:root[data-ui="iron"] .so-host { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+/* its height is the most it takes: a screen between the short form and 1080 (1911×936) gives it less, and its foot stays in the window */
+:root[data-ui="iron"] .so { flex: 0 1 auto; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.3 var(--f-ui); image-rendering: pixelated; }
 :root[data-ui="iron"] .so [hidden] { display: none; }
 :root[data-ui="iron"] .so :is(p, h3, h4, hr) { margin: 0; }
 :root[data-ui="iron"] .so-top { flex: none; display: flex; align-items: flex-end; gap: 10px; height: 38px; border-bottom: 1px solid var(--k-rule-dark); }

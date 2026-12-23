@@ -8,7 +8,7 @@
 //   node tests/social-iron.mjs --mutate      every planted defect must turn its rule RED
 //   ... --shots DIR                          the windows at each size, for the visual gate
 //
-//   SO-1  at 1366×768 and 1920×1080: each window and tab is drawn from its own pictures, its foot in view, no press or name cut off
+//   SO-1  at 1366×768, 1600×900, 1911×936 and 1920×1080: each window and tab is drawn from its own pictures, its foot in view, no press or name cut off
 //   SO-2  Party: a removal, a guide's share and a disbanding ask first, Cancel sends nothing, the yes sends ONE intent; a typed name is invited;
 //         an invitation joins with the heroes the server says can come, and one nobody can take says why with Join off
 //   SO-3  Friends: a star and a note send that friend's mark once; a request is answered; a picked friend's heroes are read once; and a server that
@@ -28,6 +28,8 @@ import { waitWin } from './_client-harness.mjs';
 import * as S from './_social-scenes.mjs';
 
 const SMALL = { width: 1366, height: 768 }, SIZES = [SMALL, { width: 1920, height: 1080 }];
+/* the screens between them, where a window has its tall form and less room than it asks for: the plain Party, Friends and Leaderboards are read there too */
+const BETWEEN = [{ width: 1911, height: 936 }, { width: 1600, height: 900 }], TALL = [0, 2, 5];
 const KEY = { 'hunt-party': 'y', friends: 'n', honor: 'z', clan: null };
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
@@ -92,10 +94,12 @@ const LOOK = (q) => {
 async function looks(open, shot, fails) {
   const VIEWS = [['hunt-party', S.party(), {}, ['[data-tab="invites"]']], ['hunt-party', S.invited, {}, ['[data-tab="invites"]']], ['friends', S.party(), {}, ['[data-tab="requests"]', '[data-tab="blocked"]']],
     ['clan', S.alone, {}, ['[data-tab="requests"]', '[data-tab="sent"]']], ['clan', rich, { hr_clan_roster: S.clanless }, ['[data-tab="found"]']], ['honor', S.alone, {}, ['[data-board="gold_given"]', '[data-board="trade:mining"]']]];
-  for (const viewport of SIZES) {
+  for (const viewport of [...SIZES, ...BETWEEN]) {
+    const between = BETWEEN.includes(viewport);
     for (const [i, [id, env, rpc, tabs]] of VIEWS.entries()) {
+      if (between && !TALL.includes(i)) continue;
       const r = await up(open, fails, 'SO-1', id, env, { viewport, rpc, fonts: true });
-      for (const tab of r.ok ? [null, ...tabs] : []) {
+      for (const tab of r.ok ? [null, ...(between ? [] : tabs)] : []) {
         if (tab) await r.click(tab);
         await r.page.waitForTimeout(300);
         const l = await r.page.evaluate(LOOK, w(id)), name = id + '-' + i + (tab ? '-' + tab.replace(/\W+/g, '') : '');
@@ -233,6 +237,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['SO-1 the foot hangs under the window', 'src/styles/iron-social.css', '.so-foot { flex: none; display: flex;', '.so-foot { flex: none; display: flex; position: relative; top: 60px;'],
+  ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],

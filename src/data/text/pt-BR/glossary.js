@@ -12,7 +12,7 @@ export const GLOSSARY = {
   tip_stamina: 'Tempo diário de caça: {free} horas, ou {premium} com Premium. Quando acaba, os heróis podem voltar ao último serviço na cidade.',
   word_hunting_block: 'Bloco de caça',
   tip_hunting_block: 'Mais {hours} horas de Vigor, compradas com ouro. Cada bloco custa mais que o anterior, até {perDay} por dia.',
-  tip_target: 'Qual monstro o herói ataca primeiro. Defina a ordem em Preparação.',
+  tip_target: 'Qual monstro o herói ataca primeiro.',
   tip_distance: 'A que distância do alvo o herói fica. Com Perseguir ligado, o herói avança até o alvo.',
   word_dps: 'DPS',
   tip_dps: 'Dano por segundo. O painel do grupo mostra o de cada herói.',

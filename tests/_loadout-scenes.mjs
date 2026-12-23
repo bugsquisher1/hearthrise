@@ -18,6 +18,12 @@ const BAG = { cooked_trout: 140, goldenroot_tea: 60, bronze_arrows: 300, cooked_
 const LEVEL = 28, SKILL = { xp: 90000, level: 28, frac: 0 };
 const skills = Object.fromEntries(['defense', 'magic', 'ranged', 'swords', 'axes', 'clubs', 'shielding', 'healing'].map((k) => [k, SKILL]));
 
+/* what a hero does not wear is in its bag, one of each, as a hero who saved these loadouts has them */
+const spare = (worn) => Object.fromEntries([...new Set(Object.values(KITS).flatMap((k) => Object.values(k)))].filter((id) => id !== 'bronze_arrows' && !Object.values(worn).includes(id)).map((id) => [id, 1]));
+/** Two Rares and a cape: the boots on the hero in place 2, the ring in Storage, the cape at the Market. */
+export const RARES = Object.freeze({ boots: '00000000-0000-4000-8000-0000000000b1', ring1: '00000000-0000-4000-8000-0000000000b2', cape: '00000000-0000-4000-8000-0000000000b3' });
+const rare = (slot, base, o) => ({ id: RARES[slot], base, slot: slot.replace(/\d$/, ''), rarity: 'rare', traits: [], signature: null, il: 20, worn: null, escrow: null, stored: false, sell: null, ...o });
+
 /** One loadout's bar and rules, hr_hunt_settings_view's shape. */
 export function setOf(e, preset, discipline, role, o = {}) {
   const bar = basicBar({ discipline, skills, carried: Object.entries(BAG).map(([id, qty]) => ({ id, qty })), level: LEVEL }) || [];
@@ -29,12 +35,19 @@ const row = (preset, name, gear, discipline, wearing) => ({ preset, name, action
 /** In town with Packs in use, Boss Nights and Long Shots saved beside it. */
 export const kits = (o = {}) => (e) => {
   for (const k of HUNT) delete e[k];
-  Object.assign(e, { gold: 90000, party_invites: [], equipment: clone(KITS.axes), inventory: clone(BAG), skills: Object.assign({}, e.skills, skills), stamina: { ms: 14400000, at: e.now, max_ms: 36000000, hunting: false }, setup_slots: { count: 5, max: 5 } });
+  Object.assign(e, { gold: 90000, party_invites: [], equipment: clone(KITS.axes), inventory: { ...clone(BAG), ...spare(KITS.axes) }, skills: Object.assign({}, e.skills, skills), stamina: { ms: 14400000, at: e.now, max_ms: 36000000, hunting: false }, setup_slots: { count: 5, max: 5 } });
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(LEVEL), gold: 90000, gold_v: 9 });
   e.hunt_presets = o.none ? [] : [row(0, 'Packs', clone(KITS.axes), 'dual_axe', true), row(1, 'Boss Nights', clone(KITS.shield), 'shield', false), row(2, 'Long Shots', clone(KITS.bow), 'ranged', false)];
   if (o.twin) e.hunt_presets.push(row(3, 'Wide Swings', clone({ ...KITS.axes, boots: 'leather_boots' }), 'dual_axe', false));
+  /* Boss Nights' sword is in Storage and its shield is gone; Long Shots holds the three Rares. `o.rares`: all three at hand, as this client last heard */
+  if (o.away) { delete e.inventory.iron_sword; delete e.inventory.bronze_rimmed_shield; e.bank = { iron_sword: 1 }; }
+  if (o.away || o.rares) {
+    e.hero_slots = [0, 2];
+    e.hunt_presets[2].pieces = { ...RARES };
+    e.pieces = { sell_left: 5, give_left: 0, pieces: [rare('boots', 'leather_boots', { worn: o.away ? { slot: 2, equip_slot: 'boots' } : null }), rare('ring1', 'copper_ring', { stored: true }), rare('cape', 'traveler_cape', { escrow: o.away ? 'market' : null })] };
+  }
   if (o.healer) e.hunt_presets.push(row(3, 'Vespers', clone(KITS.staff), 'restoration', false));
-  if (o.long) { e.name = 'Wolframbartholomewed'; if (o.long === 'bare') { e.equipment = { weapon: 'practice_bow' }; delete e.inventory.bronze_arrows; } }   // a name of twenty letters, and a bow with nothing to shoot
+  if (o.long) { e.name = 'Wolframbartholomewed'; if (o.long === 'bare') { e.equipment = { weapon: 'practice_bow' }; Object.assign(e.inventory, spare(e.equipment)); delete e.inventory.bronze_arrows; } }   // a name of twenty letters, and a bow with nothing to shoot
   e.hunt_settings = Object.assign(setOf(e, 0, o.long === 'bare' ? 'ranged' : 'dual_axe', o.long === 'bare' ? 'ranger' : 'melee_dps'), { presets: o.none ? [{ preset: 0, name: 'Setup 1' }] : e.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })) });
 };
 /** The same hero out in its hunt. */
@@ -60,7 +73,11 @@ export function serve(s) {
     /* a use puts the gear on in town; in a hunt the bar alone changes */
     hr_hunt_preset_apply: (b) => {
       const e = s.env, r = at(b.p_preset), hunting = !!e.hunt, { store } = e.hunt_settings;
-      if (!hunting) e.equipment = clone(r.gear);
+      if (!hunting) {
+        const bag = e.inventory, was = e.equipment, one = (id, n) => { bag[id] = (bag[id] || 0) + n; if (bag[id] <= 0) delete bag[id]; };
+        for (const k of new Set([...Object.keys(was), ...Object.keys(r.gear)])) if (was[k] !== r.gear[k]) { if (was[k]) one(was[k], 1); if (r.gear[k]) one(r.gear[k], -1); }
+        e.equipment = clone(r.gear);
+      }
       for (const p of e.hunt_presets) p.wearing = p === r && !hunting;
       e.hunt_settings = Object.assign(clone(setFor(b.p_preset)), { store });
       return list();

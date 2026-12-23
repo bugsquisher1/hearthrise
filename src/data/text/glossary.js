@@ -18,7 +18,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_hunting_block: 'Hunting block',
   tip_hunting_block: '{hours} more hours of stamina, bought with gold. Each one costs more than the last, up to {perDay} a day.',
   word_target: 'Target',
-  tip_target: 'Which monster the hero attacks first. Set the order in Hunt prep.',
+  tip_target: 'Which monster the hero attacks first.',
   word_distance: 'Distance',
   tip_distance: 'How far the hero stays from its target. With Chase on, the hero closes in instead.',
   word_dps: 'DPS',

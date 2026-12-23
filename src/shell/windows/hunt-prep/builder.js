@@ -20,6 +20,7 @@ import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } fro
 import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
+import { heldBy } from '../../setup-words.js';
 import { HUNT_ROLES, ROLE_ORDER } from '../../../data/hunt-roles.js';
 import { HUNT_STANCES, TARGET_MODES, HERO_DISTANCE } from '../../../data/rule-subjects.js';
 import { targetOptionsHtml, followOf, patchFollow } from '../../widgets/settings-intent.js';
@@ -254,14 +255,15 @@ export async function saveDraft(ctx, sc, repaint, andUse) {
   const opts = optionsOf(sc.draft);
   const keep = keepAsSetup(cs, preset);
   const name = ((presetsOf(cs) || []).find((p) => p.preset === preset) || keep || {}).name || t('prep.setup_n', { n: preset + 1 });
-  return runIntent(sc, repaint, async () => {
+  const send = async () => {
     const r = await cs.setHuntOptions(preset, opts);
     if (!r.ok) return r;
     if (keep) { const k = await cs.savePreset(preset, keep.name); if (!k || !k.ok) return k || { ok: false, error: 'network' }; }
     if (!andUse) return r;
     await settleTownActivity(cs);
     return cs.applyPreset(preset);
-  }, t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
+  };
+  return runIntent(sc, repaint, () => send().then((r) => heldBy(r, ctx)), t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
 }
 
 const hunting = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };

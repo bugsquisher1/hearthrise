@@ -11,7 +11,7 @@ import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLES } from '../../../data/consumables.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
-import { equipmentOf, skillsOf, skillLevelsOf, carriedOf } from '../../../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf, skillsOf, skillLevelsOf, carriedOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { pieceById, wornPieceOf } from '../../../session/piece-sections.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -28,7 +28,7 @@ import { KIND_NAME, foodTipHtml } from '../../widgets/iron-supplies.js';
 import { emptyTipHtml, whenRows } from '../../widgets/iron-waits.js';
 import { slotNumbers } from '../../widgets/iron-slots.js';
 import { gem } from '../character/iron-parts.js';
-import { showTip } from '../item-tip.js';
+import { showHtml, showTip, tipHtml } from '../item-tip.js';
 
 const SUPPLY_COLS = 3, ABILITY_COLS = 5, ROWS = 2;
 /** The sockets in the order a hero is dressed: the hands, the armor, the jewelry. */
@@ -49,23 +49,46 @@ const keyOf = (g) => (g ? g.id + ':' + (g.piece ? g.piece.id : '') : '');
 /** The sockets that Equip Loadout would change, by slot: one the loadout leaves empty is taken off too (1074-setup-pieces.sql hr_hunt_preset_apply). */
 export const changesOf = (gear, now) => GEAR.filter((slot) => keyOf(gear[slot]) !== keyOf(now[slot]));
 
+/**
+ * THE PIECES EQUIP LOADOUT COULD NOT PUT ON, by slot: { name, where }. A Rare comes straight out of Storage (1512-rare-storage.sql), so only
+ * another hero or a listing keeps it; a plain item must be in this hero's bag, one for each socket (1074-setup-pieces.sql hr_hunt_preset_apply). Read
+ * from the server's own sections, and none while the bag is not known. `nameAt`: a hero's name by its slot.
+ */
+export function awayOf(cs, gear, changed, nameAt) {
+  const bag = bagOf(cs), out = /** @type {Record<string, { name: string, where: string }>} */ ({});
+  if (!bag) return out;
+  const left = new Map(bag.map((r) => [r.id, r.qty])), kept = new Set((bankOf(cs) || []).map((r) => r.id));
+  for (const slot of changed) {
+    const g = gear[slot], p = g && g.piece;
+    if (!g || g.gone) continue;
+    if (p) {
+      const where = p.worn && p.worn.slot !== cs.slot ? t('annex.ld_at_hero', { name: nameAt(p.worn.slot) }) : p.escrow ? t(p.escrow === 'market' ? 'annex.ld_at_sale' : 'annex.ld_at_other') : '';
+      if (where) out[slot] = { name: nameOfGear(g), where };
+    } else if ((left.get(g.id) || 0) > 0) left.set(g.id, left.get(g.id) - 1);
+    else out[slot] = { name: nameOfGear(g), where: t(kept.has(g.id) ? 'annex.ld_at_storage' : 'annex.ld_at_none') };
+  }
+  return out;
+}
+
 const nameOfGear = (g) => (g.piece ? pieceName(g.piece) : itemName(g.id));
 const slotLabel = (slot) => EQUIP_SLOT_META[slot].label;
-export function gearHtml(ctx, gear, changed) {
+export function gearHtml(ctx, gear, changed, away) {
   return GEAR.map((slot) => {
     const g = gear[slot], tip = ' data-hs-act="ld-tip" data-tip="gear.' + slot + '" tabindex="0" role="img"';
     if (!g) return IK.sock({ eq: true, sil: slot, cls: changed.includes(slot) ? 'is-new' : '', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'gear.' + slot, role: 'img', 'aria-label': t('annex.ld_no_gear', { slot: slotLabel(slot) }) } });
-    return '<div class="ik-sock is-eq' + gem(g.piece, g.id) + (changed.includes(slot) ? ' is-new' : '') + (g.gone ? ' is-gone' : '') + '"' + tip + ' aria-label="' + esc(slotLabel(slot) + ', ' + nameOfGear(g)) + '">' + itemIconHtml(ctx.glyphs, g.piece || g.id) + '</div>';
+    return '<div class="ik-sock is-eq' + gem(g.piece, g.id) + (changed.includes(slot) ? ' is-new' : '') + (g.gone || away[slot] ? ' is-gone' : '') + '"' + tip + ' aria-label="' + esc(slotLabel(slot) + ', ' + nameOfGear(g)) + '">' + itemIconHtml(ctx.glyphs, g.piece || g.id) + '</div>';
   }).join('');
 }
 /** A socket's tooltip: the item's own, or the empty slot's name. */
-export function gearTip(ctx, el, gear, slot, changed = []) {
+export function gearTip(ctx, el, gear, slot, changed = [], away = {}) {
   const g = gear[slot], cs = ctx.character;
   const off = !g && changed.includes(slot) ? gearOfLoadout(cs, null, true)[slot] : null;
   if (!g) return () => IK.tip({ name: slotLabel(slot), sub: t('ironhud.slot_empty') }, off ? IK.row(t('annex.ld_takes_off'), nameOfGear(off)) : '');
   if (g.gone) return () => IK.tip({ name: itemName(g.id), sub: slotLabel(slot) }, IK.row(t('annex.ld_sold'), t('annex.ld_sold_v'), { tone: 'loss' }));
   const lv = levelOf(cs), eq = equipmentOf(cs) || {};
-  showTip(ctx.doc, el, g.id, { worn: eq[slot] || null, equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) });
+  const o = { worn: eq[slot] || null, equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) }, at = away[slot];
+  if (at) showHtml(ctx.doc, el, 'away|' + slot + '|' + g.id + '|' + at.where, () => tipHtml(g.id, o) + '<p class="hw-tip-line is-row"><small>' + esc(t('annex.ld_at')) + '</small>' + esc(at.where) + '</p>');
+  else showTip(ctx.doc, el, g.id, o);
   return null;
 }
 

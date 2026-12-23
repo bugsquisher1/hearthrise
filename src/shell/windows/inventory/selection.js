@@ -34,6 +34,9 @@ function setAnchor(sc, id) { sc.anchor = id; sc.base = new Set(sc.sel); }
 
 function toggle(sc, id) { if (sc.sel.has(id)) sc.sel.delete(id); else sc.sel.add(id); }
 
+/* `picking`: the last gesture selected (Ctrl, Shift, Space, all shown), so the new Inventory keeps Item Details shut (item-facts.js subjectOf);
+   a plain press or a plain arrow puts one stack in hand again. */
+
 /** Nothing selected (the anchor stays: a Shift press after it still ranges from there). */
 export function clearSelection(sc) { sc.sel.clear(); sc.base = null; }
 
@@ -49,6 +52,7 @@ export function settleSelection(sc, r) {
 export function selectAll(sc, shown) {
   const ids = idsOf(shown);
   if (!ids.length) return;
+  sc.picking = true;
   if (ids.every((id) => sc.sel.has(id))) sc.sel.clear();
   else for (const id of ids) sc.sel.add(id);
 }
@@ -59,10 +63,11 @@ export function selectOutgrown(sc, ids, locked) {
   for (const id of ids) if (!(locked && locked.has(id))) sc.sel.add(id);
   sc.anchor = null;
   sc.base = null;
+  sc.picking = true;
 }
 
 /** Ctrl+press or Space on `id`: toggled, and the anchor moves there. */
-export function toggleSelect(sc, id) { toggle(sc, id); setAnchor(sc, id); }
+export function toggleSelect(sc, id) { sc.picking = true; toggle(sc, id); setAnchor(sc, id); }
 
 /**
  * Shift: the selection becomes the range from the anchor to `id` in the shown order (with `ctrl`, added to what was
@@ -73,6 +78,7 @@ export function rangeTo(sc, id, shown, o) {
   const ids = idsOf(shown);
   const b = ids.indexOf(id);
   if (b < 0) return;
+  sc.picking = true;
   const held = sc.anchor && ids.includes(sc.anchor);
   const from = held ? sc.anchor : o && o.from && ids.includes(o.from) ? o.from : id;
   if (!held) setAnchor(sc, from);
@@ -89,6 +95,7 @@ export function pressSelect(sc, id, shown, mods) {
   const m = mods || {};
   sc.many = !!(m.shift || m.ctrl);   // several are being picked: the Item Details of one never cover the bag (iron.js)
   if (m.shift) { rangeTo(sc, id, shown, { ctrl: !!m.ctrl, from: sc.cursor }); return; }
+  sc.picking = !!m.ctrl;
   if (m.ctrl) toggle(sc, id);
   else if (sc.sel.size) { sc.sel.clear(); sc.sel.add(id); }
   setAnchor(sc, id);

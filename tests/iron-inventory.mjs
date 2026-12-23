@@ -13,7 +13,7 @@
 //   II-5  the words: with the switch off every shared line is today's; with it on it is the brief's, and each is a real line in three languages
 //   II-6  at 1366 the bag and Storage it is opened from both stay open, inside the World, their frames apart (IRON_LAP only narrower); a placed
 //         window takes its short form to clear the action bar, and lies over it only where even that cannot
-//   II-7  a Rare's row has Deposit with the switch on (Withdraw, and no Sell or Break Down, on a stored one) and nothing new with it off; the
+//   II-7  a Rare's row has Deposit (Withdraw, and no Sell or Break Down, on a stored one), the switch on or off; the
 //         press sends one intent for that piece alone, a stored one too
 //   II-10 This Hunt and Key Ring pressed with a slot's list open show their page, the list shut (final walkthrough 2026-12-22 #10)
 //   II-9  a window's title plate under a centred window over it (the Hunt Report over the bag at 1920) is hidden, and only then
@@ -123,6 +123,8 @@ export function checks(o = {}) {
   const plain = S.wornItemLevel({ helmet: 'iron_helm' });
   must('II-3', S.wornItemLevel({ helmet: 'iron_helm', body: 'iron_platebody' }, { helmet: { il: plain + 10 } }) === Math.round((plain + 10 + S.wornItemLevel({ body: 'iron_platebody' })) / 2), 'a worn Rare\'s own item level is not read');
   must('II-3', S.wornItemLevel({ helmet: 'iron_helm' }, {}, { helmet: { rank: 2, seated: true } }) > plain, 'Temper does not raise Item Level');
+  /* the first upgrade never reads as a step down (hunting review 2026-12-23 H33: 1 became 0) */
+  must('II-3', S.wornItemLevel({ weapon: 'practice_sword' }) === 1 && S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }) === 1, 'a Bronze Helm put on takes Item Level to ' + S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }));
   must('II-3', S.wornItemLevel({}) === null && S.wornItemLevel({ ammo: 'iron_arrow' }) === null, 'nothing worn must have no Item Level');
   /* II-4 */
   must('II-4', P.snapOf(10, 880, 1348) === 'left' && P.snapOf(456, 880, 1348) === 'right' && P.snapOf(200, 880, 1348) === null, 'a drop docks at ' + JSON.stringify([P.snapOf(10, 880, 1348), P.snapOf(456, 880, 1348), P.snapOf(200, 880, 1348)]));
@@ -156,7 +158,7 @@ export function checks(o = {}) {
     /* II-7 */
     const html = o.pieceFitHtml || Doll.pieceFitHtml, rare = { id: 'p1', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }] };
     const acts = (p) => [...html(null, p).matchAll(/data-hs-act="([a-z-]+)"/g)].map((m) => m[1]);
-    page(false); must('II-7', !acts(rare).includes('store-piece'), 'the Deposit press shows with the switch off');
+    page(false); must('II-7', acts(rare).includes('store-piece'), 'a Rare has no Deposit with the switch off (Rares go into Storage in both interfaces since v0.3.38)');
     page(true); must('II-7', acts(rare).includes('store-piece') && acts(rare).includes('sell-piece') && html(null, rare).includes(t('controls.deposit')), 'a free Rare has no Deposit: ' + acts(rare));
     const kept = { ...rare, stored: true };
     must('II-7', acts(kept).includes('store-piece') && acts(kept).includes('wear-piece') && !acts(kept).some((a) => /^(sell|break|carry|reroll|market)-piece$/.test(a)) && html(null, kept).includes(t('controls.withdraw')), 'a stored Rare offers ' + acts(kept));
@@ -218,6 +220,7 @@ async function selftest() {
   say(red({ wornSum: (eq, k) => Sums.wornSum({ helmet: eq.helmet }, k) }, 'II-3'), 'II-3: one piece read for the set is red');
   say(red({ wornItemLevel: (eq, p, tp) => Sums.wornItemLevel(eq, {}, tp) }, 'II-3'), 'II-3: a Rare read as its base is red');
   say(red({ wornItemLevel: (eq, p) => Sums.wornItemLevel(eq, p) }, 'II-3'), 'II-3: Temper left out is red');
+  say(red({ wornItemLevel: (eq, p, tp) => (eq.helmet === 'bronze_helm' ? 0 : Sums.wornItemLevel(eq, p, tp)) }, 'II-3'), 'II-3: a starter piece counted as 0 is red');
   say(red({ pageShows: (st, set, tab) => (st.sc.tab === tab ? 'bag' : tab) }, 'II-10'), 'II-10: a foot page left under the slot\'s list is red');
   say(red({ snapOf: () => null }, 'II-4'), 'II-4: a window that never docks is red');
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');

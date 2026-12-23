@@ -40,8 +40,7 @@
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js';
-import { markup } from '../render/paint.js';
+import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';

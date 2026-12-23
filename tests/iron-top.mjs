@@ -232,7 +232,7 @@ const MUTANTS = [
   ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', "...worldHud.querySelectorAll('.hi-supwin.is-open')", ''],
   ['IT-8 the tip\'s arrow points at the gold', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(', 'const tip = hangFromRing('],
   ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
-  ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'was.top === w.style.top ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
+  ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'heldTop(held ? was.put : w.offsetTop', 'heldTop(false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];
 

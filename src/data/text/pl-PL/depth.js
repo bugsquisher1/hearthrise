@@ -188,7 +188,7 @@ export const DEPTH = Object.freeze({
   by_depth: '{what} według Głębi',
   select_row: 'Wybierz wiersz powyżej',
   advancing: 'Schodzenie głębiej',
-  advancing_1: 'Wygraj dwie walki z rzędu, w których zdrowie każdego bohatera pozostaje powyżej progu zejścia, a drużyna zejdzie głębiej. Jeśli dalej tak wygrywasz, każde następne zejście jest większe od poprzedniego. Walka, w której zdrowie bohatera spadnie poniżej progu, zeruje ten postęp.',
+  advancing_1: 'Wygraj dwie walki z rzędu, w których zdrowie każdego bohatera pozostaje powyżej progu zejścia, a drużyna zejdzie głębiej. Każde kolejne takie zejście jest większe od poprzedniego, aż do ustalonego limitu. Walka, w której zdrowie bohatera spadnie poniżej progu, przerywa serię: wygrane liczą się od nowa, a następne zejście znów jest najmniejsze.',
   retreating: 'Odwrót',
   retreating_1: 'Gdy zdrowie bohatera spadnie poniżej progu odwrotu, drużyna przerywa walkę i cofa się, zwykle o 2–3 Głębie. Następne {n} walk nie liczy się do zejścia głębiej.',
   returning: 'Powrót na łowisko',

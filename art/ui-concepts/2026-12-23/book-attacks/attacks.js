@@ -5,7 +5,7 @@
 const RISKS=['Careful','Steady','Bold'];
 /* [attack, what it does, ability, weapon type, icon]; a boss teaches them in the order of RISKS. `kills` is what a regular creature asks */
 const ATTACKS={
- rat_king:{a:[['Down the Drain','Cannot be hit, then bites from behind','Hunter\u2019s Mark','Bow','hunters_mark'],['Sewer Fever','Poisons the whole party','Clear Spring','Staff','clear_spring'],['Tail Lash','Heavy damage to one hero','Stand Fast','Sword and Shield','stand_fast']]},
+ rat_king:{a:[['Drain Ambush','Cannot be hit, then bites from behind','Hunter\u2019s Mark','Bow','hunters_mark'],['Sewer Fever','Poisons the whole party','Clear Spring','Staff','clear_spring'],['Tail Lash','Heavy damage to one hero','Stand Fast','Sword and Shield','stand_fast']]},
  rook_poacher:{a:[['Moss Dressing','Restores Health','Rend','Axe','rend'],['Dipped Arrows','Poisons the whole party','Clear Spring','Staff','clear_spring'],['The Whistle','Heavy damage to the whole party','Siege Bolt','Crossbow','siege_bolt']]},
  chief_coppercap:{a:[['Slag Crust','Reduces damage taken','Crack Plate','Hammer','crack_plate'],['Polished Cauldron','Reflects Ice damage','Fireball','Wand','fireball'],['Slag Pour','Heavy damage to the whole party','Siege Bolt','Crossbow','siege_bolt']]},
  captain_hask:{a:[['Behind the File','Cannot be hit, then strikes the back row','Hunter\u2019s Mark','Bow','hunters_mark'],['Hask\u2019s Price','Curses the whole party','Clear Spring','Staff','clear_spring'],['Officer\u2019s Cut','Heavy damage to one hero in the back row','Parry','Sword','parry']]},
@@ -13,7 +13,7 @@ const ATTACKS={
  culvert_bat:{kills:1000,a:[['Roost','Cannot be hit, then bites from behind','Hunter\u2019s Mark','Bow','hunters_mark']]},
  drain_rat:{kills:1000,a:[['Feed','Restores Health','Rend','Axe','rend']]},
  sump_slime:{kills:1000,a:[['Thick Skin','Reduces damage taken','Crack Plate','Hammer','crack_plate']]},
- kobold_tosher:{kills:1000,a:[['Hook','Heavy damage to one hero','Stand Fast','Sword and Shield','stand_fast']]},
+ kobold_tosher:{kills:1000,a:[['Hook Swing','Heavy damage to one hero','Stand Fast','Sword and Shield','stand_fast']]},
  cistern_spider:{kills:200,a:[['Venom','Poisons the whole party','Clear Spring','Staff','clear_spring']]}};
 const A={wins:new Set((Q.wins??'Careful').split(',').filter(r=>RISKS.includes(r))),kills:Q.kills!=null?+Q.kills:140};
 if(!Q.scene)V.scene='adv';Q.pick=Q.pick||'rat_king';Q.rev='0';

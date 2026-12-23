@@ -792,7 +792,7 @@ export const UNREAD_PATCHERS = {
   '1706-party-invite-cancel.sql': { patches: ['hr_hunt_party_view'],
     why: 'the same loop as 1705, over one body; hr_hunt_party_invite_cancel is a plain create or replace' },
   '1707-party-closed-while-waiting.sql': { patches: ['hr_party_invite_core', 'hr_party_seat_own', 'hr_hunt_party_leave'],
-    why: 'the same loop as 1705; its self-check swaps hr_hunt_party_of for a probe and puts the original back, rolled back with it' },
+    why: 'the same loop as 1705, over three bodies' },
 };
 
 /**

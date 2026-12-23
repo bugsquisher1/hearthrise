@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/1716-plain-over-rare.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1074-setup-pieces.sql, 1079-one-town-work-cut.sql and 1490-hunt-equip-pieces.sql.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-250 (a plain unit leaves the bag, a piece goes back to the account's free pieces).
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-252 (a plain unit leaves the bag, a piece goes back to the account's free pieces).
 -- NOT RESTATED: hr_apply is one patch deep and 166 KB; this is ONE line of its equip loop, and a restatement would collide with every lane that reads it.
 --
 -- WHY. The equip doors compared item NAMES. A worn Trait piece has its base's name, so plain Steel Boots over Rare Steel Boots read as "already worn": the

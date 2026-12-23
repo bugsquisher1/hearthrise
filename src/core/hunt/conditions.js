@@ -387,9 +387,8 @@ export function placeBar(stored, role, allowed, level = 1) {
   if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
-  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still
-     holds its lane (the player set that lane up: no defaults stand in for it) but never fires. A store food or
-     drink whose own version stands on a slot switched OFF only `buys` (consumables.js ownVersionOf). */
+  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
+     defaults stand in for it) but never fires; a store food whose own version it names only `buys` (consumables.js ownVersionOf). */
   const buys = (s) => s.action.type === 'consume' && ownVersionOf(s.action.id) !== ownVersionOf(s.action.id, list);
   list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
   out.push(DEFAULT_ATTACK_ROW);

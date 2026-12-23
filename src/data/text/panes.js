@@ -46,7 +46,7 @@ export const PANES_TEXT = Object.freeze({
   muted: 'Muted',
   level_2: '{name}, Level {level}',
   gold_2: '{gold} gp',
-  on_this_hunt_s_behind_the_server_seat: 'On this hunt, running {lags}s behind, seat {seat}',
+  on_this_hunt_s_behind_the_server_seat: 'On this hunt: party slot {seat}, {lags}s delay',
   hunted_ended: 'Hunted {name}, ended: {endreason}',
   refused_today_x: 'Refused today: {intent} {code} x{n}',
   nobody_is_online_or_playing: 'Nobody is online or playing.',

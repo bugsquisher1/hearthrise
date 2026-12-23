@@ -77,7 +77,7 @@ export const MONSTER_TEXT = Object.freeze({
   ix_slain: 'Killed {slain} / {total}',
   ix_band: 'Level {lo}–{hi}',
   ix_level: 'Lv {level}',
-  ix_boss: 'Lv. {level} Boss',
+  ix_boss: 'Level {level} Boss',
   band_cache: 'Cache',
   band_signature: 'Signature',
 });

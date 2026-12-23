@@ -16,7 +16,7 @@ export const TALLY = {
   say_done_hunting: 'To już wszystkie {count}. Wróć do miasta, to zapłacę.',
   say_done_town: 'To już wszystkie {count}. Już szykuję zapłatę.',
   say_done_bag: 'To już wszystkie {count}, ale masz pełną torbę. Zrób miejsce, to zapłacę.',
-  say_paid: 'Proszę bardzo, {gold} gp i {pick}. Chcesz następne?',
+  say_paid: 'Proszę bardzo: {gold} gp i {pick}. Chcesz następne zlecenie?',
   say_paid_cache: 'Proszę bardzo: {gold} gp, {pick} i {cache}. Chcesz następne zlecenie?',
   say_capped: 'Na dziś to {n}, a za więcej nie płacę. Zapłata ({label}) będzie jutro.',
   say_capped_none: 'Na dziś to {n}, a za więcej nie płacę. Wróć jutro.',

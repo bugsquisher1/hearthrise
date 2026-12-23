@@ -49,7 +49,7 @@ export const WORK = {
   rule_on: 'Kupuje do {n} dziennie',
   rule_off_done: 'Codzienne kupowanie wyłączone',
   skill_next: 'Poz. {level}: {name}',
-  skill_next_work: 'Na poziomie {level} odblokujesz „{name}”. To jeszcze około {time} pracy.',
+  skill_next_work: 'Na Poziomie {level} odblokujesz „{name}”. To jeszcze około {time} pracy.',
   skill_next_gate: '{name} · {gate}',
   row_level: 'Wymaga: {skill} {level}',
   job_now: '{name}: zostało {left}',

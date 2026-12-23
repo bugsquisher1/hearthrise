@@ -328,7 +328,7 @@ export const AWAY_TEXT = Object.freeze({
   needs_regear: 'Equip upgrades and go back in',
   /* ...while it runs: {s} the seconds to the server's leave instant */
   regear_busy: 'Coming home…',
-  regear_in: 'Home in {s}s. Keep this page open.',
+  regear_in: 'Returning to town in {s}s. Keep this page open.',
   regear_soon: 'Coming home. Keep this page open.',
   regear_going: 'Going back in…',
   regear_dress: 'Equipping and going back in. Keep this page open.',

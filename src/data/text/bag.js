@@ -221,7 +221,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_plain: 'Imbue',
   imbue_ask: 'Replace {name} for {gold}?',
   imbue_busy: 'Imbuing…',
-  imbue_done: '{name} on, {hours}h',
+  imbue_done: '{name} applied for {hours}h.',
   imbue_needs_level: 'Requires Level {level}',
   imbue_needs_piece: 'Wear a piece here first',
   imbue_short_gold: 'Not enough gold',

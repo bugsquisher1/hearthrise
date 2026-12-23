@@ -231,7 +231,7 @@ export const SUMMARY_TEXT = Object.freeze({
   forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
   forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
   forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
-  stamina_now: '{why}. You have {left} back now, and you get 1h of stamina back every hour.',
+  stamina_now: '{why}. Stamina now: {left}. It recovers 1h every hour.',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Your party is hunting somewhere else.',
   again_leader: 'Your party leader picks the hunt.',

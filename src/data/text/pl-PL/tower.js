@@ -54,7 +54,7 @@ export const TOWER = {
   story_5: 'Opiekunka Rowe mówi, że każdy klucz, do którego sięgniesz, jest twój. Harry mówi, że od lat wozi drewno do tego Paleniska i nigdy nie widział, żeby ktoś wniósł tam choć jedno polano, więc chętnie by się dowiedział, co tam się pali.',
   havora_open: 'Płonąca Wieża',
   start_head: 'Piętro Startowe',
-  week_resets: 'Tydzień odnawia się za {left}',
+  week_resets: 'Nowy tydzień za {left}',
   run_now: '{name} jest na piętrze {floor}.',
   run_ready: '{name} wchodzi na piętro {floor}.',
   started: '{name} zaczyna wspinaczkę.',

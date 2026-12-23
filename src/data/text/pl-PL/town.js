@@ -76,7 +76,7 @@ export const TOWN = {
   updated_just_now: 'Zaktualizowano przed chwilą',
   updated_minutes_ago: 'Zaktualizowano {m} [minutę|minuty|minut] temu',
   updated_hours_ago: 'Zaktualizowano {h} [godzinę|godziny|godzin] temu',
-  total_level: 'Łączny poziom {level}',
+  total_level: 'Łączny Poziom {level}',
   you: 'Ty',
   same_account: 'To samo konto',
   board: 'Ranking',

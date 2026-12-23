@@ -245,7 +245,7 @@ export const SHOP_TEXT = Object.freeze({
   /* the sale notices (src/shell/market-news.js): one sale seen as it happens, several at once, what sold while away, a stack sent home */
   news_sold: 'The Weighhouse sold {qty} {item} for {price} gp. Received: {got} gp',
   news_sold_lots: { one: 'The Weighhouse sold {count} lot for {price} gp. Received: {got} gp', other: 'The Weighhouse sold {count} lots for {price} gp. Received: {got} gp' },
-  news_sold_away: { one: 'While away, the Weighhouse sold {count} lot for {price} gp. Received: {got} gp', other: 'While away, the Weighhouse sold {count} lots for {price} gp. Received: {got} gp' },
+  news_sold_away: { one: 'The Weighhouse sold {count} lot for {price} gp while you were away. Received: {got} gp', other: 'The Weighhouse sold {count} lots for {price} gp while you were away. Received: {got} gp' },
   news_back: '{qty} {item} unsold, back in storage',
   /* A SINGLE PIECE ON THE WEIGHHOUSE (src/shell/market-pieces.js, windows/market/rares.js and sell-pieces.js; 1271-market-pieces.sql): a
      Rare, Very Rare or Signature listed, browsed and bought as itself, its numbers the server's. Unsold, it comes back to the account's

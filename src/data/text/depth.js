@@ -207,7 +207,7 @@ export const DEPTH_TEXT = Object.freeze({
   advancing: 'Advancing',
   advancing_1: 'Your party advances after two consecutive fights in which every hero remains above their advancement threshold. Continued success makes each advance longer, up to several Depths at a time.',
   retreating: 'Retreating',
-  retreating_1: 'If a hero’s health falls below their retreat threshold, your party withdraws from combat and retreats, usually 2–3 Depths. Your party must complete another {n} fights before it can begin progressing again.',
+  retreating_1: 'If a hero\'s health falls below their retreat threshold, your party withdraws from combat and retreats, usually 2–3 Depths. Your party must complete another {n} fights before it can begin progressing again.',
   returning: 'Returning to a Hunting Ground',
   returning_1: 'Your party resumes hunting a few Depths shallower than where your previous hunt ended. Bringing a hero who has never hunted here resets your Starting Depth to 1.',
   resulting: 'Resulting Depth',
@@ -221,7 +221,7 @@ export const DEPTH_TEXT = Object.freeze({
   key_advance: 'Advance',
   death_risk: 'Death Risk',
   bold_head: 'Death on Bold',
-  bold_1: 'Your party retreats about 10 Depths or more, often to Depth 1, and switches to Steady for the rest of the hunt.',
+  bold_1: 'Your party retreats about 10 Depths, often to Depth 1, and switches to Steady for the rest of the hunt.',
 
   weakest: 'Strengthen Your Weakest Hero',
   weakest_1: 'A single struggling hero can prevent your entire party from advancing. Improve their equipment, supplies or healing to help your party reach greater Depths.',

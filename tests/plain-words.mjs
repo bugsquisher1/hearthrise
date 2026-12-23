@@ -43,6 +43,10 @@ export const RULES = [
     hit: { en: (s) => /(?:\d|\}) (?:h|m|s|min|mins|sec|secs|hr|hrs)(?![\p{L}\p{N}_])/u.test(s) },
     bad: [['en', 'Lasts {hours} h'], ['en', 'Duration 2 h 35 m'], ['en', 'Paid (Last 24 h)'], ['en', '{d} min ago']],
     good: [['en', 'Lasts {hours}h'], ['en', 'Duration 2h 35m'], ['en', '{d}m ago'], ['en', 'Hunt 10 minutes to set a record.']] },
+  { id: 'clock-ahead', why: 'Anything still to come is a length, never a clock time (Tyler 2026-12-22, HEARTHRISE-LANGUAGE-GUIDE.md §14).', instead: 'Resets in 4h 12m',
+    hit: { en: (s) => /\b(?:resets?|refreshes|renews) at\b|\bmidnight\b/i.test(s), 'pt-BR': (s) => /\b(?:reinicia|renova) às\b|meia-noite/i.test(s), 'pl-PL': (s) => /odnowienie o \S*\d|(?<!\p{L})o północy|(?<!\p{L})o \{time\}, reset/iu.test(s) },
+    bad: [['en', 'Resets at {time}'], ['en', 'New tasks at midnight.'], ['pt-BR', 'Reinicia às {time}'], ['pl-PL', 'Nowe zlecenia o północy.']],
+    good: [['en', 'Resets in {left}'], ['en', 'Last sold at 6:12 PM'], ['pt-BR', 'Reinicia em {left}'], ['pl-PL', 'Odnowienie za {left}']] },
   { id: 'arrow-trail', why: 'A trail of arrows is a map for a machine. A person says where to go.', instead: 'Put the setting where it is changed, as a labeled row: Risk   Steady.',
     hit: each((s) => /→/.test(s) && !CHANGE.test(s)),
     bad: [['en', 'Tip: Hunts → Risk → Steady'], ['en', 'Work → Collect'], ['en', 'Press {slot} → {tab} → {spell}'], ['pt-BR', 'Loja → Serviços → Abençoar'], ['pl-PL', 'Sklep → Usługi']],
@@ -143,6 +147,7 @@ export const APPROVED = Object.freeze(/** @type {[string, string][]} */ ([
   ['Consumed upon death', 'stiff'], ['consumed upon death', 'stiff'],
   ['Servers Online', 'machinery'], ['Servers Offline', 'machinery'], ['Servers Open', 'machinery'], ['Servers are not open yet', 'machinery'],
   ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
+  ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
 ]));
 const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
 const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
@@ -164,12 +169,10 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
   'en panes.i_clicked_leave_hunt_and_the_screen': ['i-voice', 'the example in the bug report box: the player is the one speaking'],
   /* second-person: a line that names the player because it must, each by name (Tyler 2026-12-21: errors and warnings keep the sentence they need) */
-  'en hunts.fit_under': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.tip_preview': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.tip_preview_one': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.weakest': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.wisely': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
-  'en depth.above': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.ideal': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en crew.you': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: the banner over this account\'s seats and its row on a board'],
   'en crew.in_your_party': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: a friend in this party, not in another one'],

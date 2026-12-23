@@ -101,11 +101,11 @@ export const BAR_TEXT = Object.freeze({
   effect_status: 'Causes {status}',
   effect_status_for: 'Causes {status} for {secs}s',
   effect_status_for_slow: 'Causes {status} for {secs}s: enemy deals {pct}% less damage',
-  effect_status_for_taken: 'Causes {status} for {secs}s, {pct}% more damage taken',
-  effect_status_for_parry: 'You take no damage from its next attack within {secs}s',
+  effect_status_for_taken: 'Causes {status} for {secs}s: enemy takes {pct}% more damage',
+  effect_status_for_parry: 'You take no damage from the target\'s next attack within {secs}s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
-  effect_push: 'Delays its next attack by {secs}s',
+  effect_push: 'Delays the target\'s next attack by {secs}s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */

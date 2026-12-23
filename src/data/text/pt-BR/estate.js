@@ -38,7 +38,7 @@ export const ESTATE = {
   seed_grows: 'Cresce em {hours} h, rende {range}',
   vine_free: 'Não Precisa de Semente',
   vine_left: { one: 'Cresce de novo em {hours} h, resta {count} colheita', other: 'Cresce de novo em {hours} h, restam {count} colheitas' },
-  vine_endless: 'Cresce de novo em {hours} h',
+  vine_endless: 'Cresce de Novo em {hours} h',
   water_plots: 'Canteiros para Regar',
   sec_empty: 'Canteiros que Ficam Vazios',
   sec_farming: 'Agricultura',

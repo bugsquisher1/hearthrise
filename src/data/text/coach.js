@@ -123,7 +123,7 @@ export const COACH_TEXT = Object.freeze({
   depth: 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
   fell_back_title: 'Party Retreated',
-  fell_back: 'The party retreated one Depth to avoid a death. The Risk setting decides when this happens.',
+  fell_back: 'The party retreated to a lower Depth to avoid a death. The Risk setting decides when this happens.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Choose a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',

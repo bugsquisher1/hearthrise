@@ -116,8 +116,8 @@ function trainHtml() {
 }
 
 const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.train_tip_sub') },
-  [['train_tip_starts', 'train_tip_starts_v'], ['train_tip_stops', 'train_tip_stops_v'], ['train_tip_long', 'train_tip_long_v'], ['train_tip_cost', 'train_tip_cost_v']]
-    .map(([k, v]) => IK.row(t('bench.' + k), t('bench.' + v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
+  [['bench.train_tip_starts', 'bench.train_tip_starts_v'], ['bench.train_tip_stops', 'bench.train_tip_stops_v'], ['bench.train_tip_long', 'bench.train_tip_long_v'],
+    ['bench.train_tip_cost', 'bench.train_tip_cost_v']].map(([k, v]) => IK.row(t(k), t(v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
 
 /* the switch as the server holds it; hidden on a server without the setting */
 function patchTrain(order, cs, sc) {

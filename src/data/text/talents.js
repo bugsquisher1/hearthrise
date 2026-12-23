@@ -94,7 +94,7 @@ export const TALENTS_TEXT = Object.freeze({
   kind_crossing: 'Borrowed skill',
   rank_name: '{move} step',
   /* a rank stone's rule (core/talents.js grantsOf: an idle point costs a third of a step; a rank of a move the hero casts is not idle) */
-  rank_tip: 'Each rank gives {bonus} and leads to the next talent choice. Unspent points lower offense and defense.',
+  rank_tip: 'Each rank gives {bonus} and leads to the next talent choice. A hero with unspent points has lower offense and defense.',
   rank_damage: '{value}% more damage',
   rank_heal: '{value}% more healing',
   rank_shield: 'a {value}% stronger shield',
@@ -171,7 +171,7 @@ export const TALENTS_TEXT = Object.freeze({
   total_reach: 'Reach {value}',
   total_hits: 'Max Targets {value}',
   total_status: 'Effect {value}s',
-  total_hold: 'Hold {value}s',
+  total_hold: 'Taunt {value}s',
   total_borrowed: 'Borrowed at {value}%',
   total_idle: 'Unspent Points',
   total_none: 'None',

@@ -7,7 +7,7 @@ export const BOSS_HALLS = {
   'Healer: Circle of Renewal when # are under #%': 'Curandeiro: Círculo da Renovação quando # estão abaixo de #%',
   'Healer: Greater Mend under #%': 'Curandeiro: Cura Maior abaixo de #%',
   'Party: a tank, a healer, a hammer and a mage': 'Grupo: um tanque, um curandeiro, um martelo e um mago',
-  'Boss Hall': 'Salão do chefe',
+  'Boss Hall': 'Salão do Chefe',
   'Open {hall}': 'Abrir {hall}',
   'Requires {key}{source}': 'Requer {key}{source}',
   '{key}: #': '{key}: #',

@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/carry.js — src/data/text/carry.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const CARRY = {
   lead: 'Traços: {traits}',
-  lead_none: 'Nenhum item pode receber {traits}',
+  lead_none: 'Nenhum Item Pode Receber {traits}',
   lead_done: 'Traços transferidos para {base}: {traits}.',
   none_help: 'Requer um item do mesmo espaço, sem Traço e de categoria igual ou superior, na bolsa ou no Depósito.',
   book: 'Ver no Livro',
@@ -13,9 +13,9 @@ export const CARRY = {
   rank_aria: 'Grau {rank} de 3',
   rank_up_aria: 'Grau {rank} de 3, antes era {from}',
   onto: 'Item de Destino',
-  row_parts: 'Partes insuficientes',
-  row_gold: 'Ouro insuficiente',
-  cant: { one: '1 item não pode receber', other: '{count} itens não podem receber' },
+  row_parts: 'Partes Insuficientes',
+  row_gold: 'Ouro Insuficiente',
+  cant: { one: '1 Item Incompatível', other: '{count} Itens Incompatíveis' },
   cant_lower: 'Categoria inferior à de {name}',
   parts: 'Partes',
   parts_of: '{need} de {ground}',

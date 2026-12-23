@@ -12,7 +12,7 @@ export const ITEM = {
   piece_item_level: 'Nível de Item {level}',
   item_level: 'Nível de Item',
   temper_of: '{rank} de {cap}',
-  temper_unseated: '{rank} / {cap}, inativo',
+  temper_unseated: '{rank} / {cap}, inativa',
   imbued: 'Com imbuição',
   imbue_left: '{name} · restam {left}',
   piece_found_depth: '{ground}, Profundidade {depth}',

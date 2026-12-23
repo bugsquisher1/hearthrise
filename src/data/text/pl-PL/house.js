@@ -82,7 +82,7 @@ export const HOUSE = {
   works_head: 'Budowle przy Domu',
   works_count: '{owned} z {count}',
   works_all: 'Wszystkie budowle już stoją',
-  works_day_cap: 'Dziennie możesz postawić {n} [budowlę|budowle|budowli]. Odnowienie za {left}.',
+  works_day_cap: 'Osiągnięto dzienny limit budowli ({n}). Odnowienie za {left}.',
   works_short: 'Kosztuje {price}, a masz {purse}.',
   works_lead: 'Budowle stają na podwórzu twojego domu i nie dają statystyk.',
   deed_beds: 'Grządki: +{count}',

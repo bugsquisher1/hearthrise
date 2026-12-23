@@ -3,7 +3,7 @@ export const WORLD_BOSS = {
   heading: 'Boss świata',
   rehearsal: 'Wydarzenie testowe',
   location: 'Miejsce',
-  level: 'Wymagany poziom',
+  level: 'Wymagany Poziom',
   ends: 'Koniec za',
   starts: 'Początek za',
   health: 'Zdrowie bossa',
@@ -28,5 +28,5 @@ export const WORLD_BOSS = {
   got_buff: 'Znak Mossbacka aktywny',
   off_hunting: 'Trwa polowanie',
   off_member: 'Tylko przywódca drużyny',
-  off_level: 'Za niski poziom',
+  off_level: 'Za niski Poziom',
 };

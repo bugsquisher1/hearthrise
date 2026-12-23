@@ -314,7 +314,7 @@ export const ROADS = {
   price_back: 'Cena początkowa wróci za',
   premium: 'Premium',
   premium_free: 'Pierwszy reset dnia za darmo',
-  price_tip: 'Resety są darmowe do Poziomu {level}, a pierwszy po nim też jest darmowy. Kolejne kosztują więcej na wyższych Poziomach, a każdy płatny reset podwaja cenę do dziennego odnowienia, za {time}.',
+  price_tip: 'Resety są darmowe do Poziomu {level}, a pierwszy po nim też jest darmowy. Kolejne kosztują więcej na wyższych Poziomach, a każdy płatny reset podwaja cenę do końca dnia. Odnowienie za {time}.',
   confirm_reset: 'Potwierdź reset',
   saved: 'Zapisane',
   saved_none: 'Brak zapisanych buildów',

@@ -148,7 +148,7 @@ export const HUNT_TUTORIAL = {
   'Press Enter on The Sewer.': 'Kliknij Wejdź przy Kanałach.',
   'View Talents and spend Talent Points.': 'Pokaż talenty i wydaj Punkty Talentów.',
   'Open Heroes and recruit # heroes for the party.': 'Otwórz okno Bohaterowie i zrekrutuj # bohaterów do drużyny.',
-  'The party retreated one Depth to avoid a death. The Risk setting decides when this happens.': 'Drużyna cofnęła się o jedną Głębię, żeby nikt nie zginął. O tym, kiedy to następuje, decyduje Ryzyko.',
+  'The party retreated to a lower Depth to avoid a death. The Risk setting decides when this happens.': 'Drużyna cofnęła się na mniejszą Głębię, żeby nikt nie zginął. O tym, kiedy to następuje, decyduje Ryzyko.',
   'Press + beside stamina to buy more hunting time.': 'Kliknij + przy wigorze, aby kupić więcej czasu polowania.',
   'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.': 'Otwórz Sklep, przejdź do Usług i kliknij Pobłogosław. Błogosławieństwo zmniejsza stratę XP po śmierci.',
   'Press Bless.': 'Kliknij Pobłogosław.',

@@ -512,7 +512,7 @@ async function jobWordRules(base) {
   want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }));
   /* a running job that leaves no stamp is a red here, not a throw (the caller, away-recap.js, reads no line without one) */
   if (!stamp) fails.push('AW-J2 a running job leaves no away stamp'); else {
-  const span = (ms) => Math.round(ms / 3600000) + ' h';
+  const span = (ms) => Math.round(ms / 3600000) + 'h';
   const back = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 3600000), over = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 6 * 3600000);
   want('the away line, running', (AW.awayWorkLineOf(back, stamp, span) || {}).text, 'Away 1h · Marlow at work: Catch Shrimp · 3h left');
   want('the away line, done', (AW.awayWorkLineOf(over, stamp, span, last) || {}).text, 'Away 6h · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, +35,964 Fishing XP');
@@ -696,7 +696,7 @@ async function checks(overrides, shots, opts) {
         let row = await jobRow();
         for (let i = 0; i < 20 && row && !/^Makes /.test(row.quote); i++) { await page.waitForTimeout(150); row = await jobRow(); }
         await page.waitForTimeout(600); row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp\. Takes 4\u00a0h/.test(row.quote) || !/^Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row) + ', want the whole day (10 over 4h)');
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp\. Takes 4h/.test(row.quote) || !/^Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row) + ', want the whole day (10 over 4h)');
         /* the board opens on the category with a job to start (Cooking), the shut Fire Ward under Crafting */
         const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
           list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
@@ -786,7 +786,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(400);
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp: \d+\u00a0h(\u00a0\d+\u00a0m)? Remaining$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp: \d+h(\u00a0\d+m| \d+m)? Remaining$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         /* playtest loop 9: "A hero does one job at a time" was printed over the job's own name */
         const over = await page.evaluate((w) => { const one = document.querySelector(w + ' .hw-jobs-detail .hw-job-one').getBoundingClientRect();
           return [...document.querySelectorAll(w + ' .hw-jobs-detail :is(.hw-job-name, .hw-job-about, .hw-job-inputs, .hw-work-go)')].filter((e) => { const q = e.getBoundingClientRect(); return q.height && one.height && q.top < one.bottom - 2 && one.top < q.bottom - 2 && q.left < one.right && one.left < q.right; }).map((e) => e.className).concat(one.height ? [] : ['unsaid']); }, W);

@@ -7,7 +7,7 @@ export const LINK = {
   a_hunt: 'uma caçada',
   hunting_in: 'Caçando em {hunt}',
   not_read_yet: 'Ainda não carregado',
-  in_town_idle: 'Sem atividade em {town}',
+  in_town_idle: 'Sem Atividade em {town}',
   idle: 'Sem atividade',
   in_town: 'Na cidade, {what}',
   in: '{label} em {where}',

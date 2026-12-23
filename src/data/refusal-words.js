@@ -692,7 +692,7 @@ export const REFUSAL_WORDS = Object.freeze({
   block_limit: 'You\'ve bought all the stamina you can today. Resets in {reset}.',
   stamina_ahead: 'Stamina full',
   /* Bought town work (1071-work-blocks.sql): a work block is today's, sold only while today can still use it whole. */
-  day_ending: 'There\'s not enough of today left to use it. Resets in {reset}.',
+  day_ending: 'Not enough time is left today to use this purchase. Resets in {reset}.',
   /* The block rule's one offer (1071 hr_time_offer_answer): already answered, or not offered on this server yet. */
   offer_answered: 'Already answered',
   offer_closed: 'Not offered yet',

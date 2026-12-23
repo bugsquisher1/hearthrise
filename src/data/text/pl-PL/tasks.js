@@ -32,6 +32,6 @@ export const TASKS = {
   hunt_go: 'Wyrusz',
   buy: 'Sugerowany zakup',
   bless: 'Przyjmij błogosławieństwo',
-  bless_free: 'Za darmo do poziomu {level}',
+  bless_free: 'Za darmo do Poziomu {level}',
   bless_go: 'Pobłogosław',
 };

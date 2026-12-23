@@ -15,7 +15,7 @@ export const CARRY = {
   onto: 'Przedmiot docelowy',
   row_parts: 'Za mało części',
   row_gold: 'Za mało złota',
-  cant: '{count} [przedmiot się nie nadaje|przedmioty się nie nadają|przedmiotów się nie nadaje]',
+  cant: '{count} [niepasujący przedmiot|niepasujące przedmioty|niepasujących przedmiotów]',
   cant_lower: 'Niższy stopień niż {name}',
   parts: 'Części',
   parts_of: '{need} {ground:z}',

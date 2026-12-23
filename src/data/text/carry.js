@@ -24,7 +24,7 @@ export const CARRY_TEXT = Object.freeze({
   onto: 'Target Item',
   row_parts: 'Not Enough Parts',
   row_gold: 'Not Enough Gold',
-  cant: Object.freeze({ one: '1 Item Can\'t Take It', other: '{count} Items Can\'t Take It' }),
+  cant: Object.freeze({ one: '1 Incompatible Item', other: '{count} Incompatible Items' }),
   cant_lower: 'Lower Tier than {name}',
   /* the price and the press */
   parts: 'Parts',

@@ -83,7 +83,7 @@ export const HOUSE = {
   works_head: 'Obras do Salão',
   works_count: '{owned} de {count}',
   works_all: 'Todas as obras construídas',
-  works_day_cap: 'Você pode construir {n} obras por dia. Reinicia em {left}.',
+  works_day_cap: 'Limite diário de obras atingido ({n}). Reinicia em {left}.',
   works_short: 'Custa {price} e você tem {purse}.',
   works_lead: 'Cada obra fica no quintal da sua casa e não dá atributos.',
   room_opens_with_does: 'Requer {tier}\nEfeito: {does}',

@@ -284,7 +284,7 @@ export const MARKET = {
   mi_min_rank: 'Minimalna ranga',
   mi_statistics: 'Statystyki',
   mi_item_level: 'Poziom przedmiotu',
-  mi_req_level: 'Wymagany poziom',
+  mi_req_level: 'Wymagany Poziom',
   mi_traits: 'Cechy',
   mi_signature: 'Unikatowy efekt',
   mi_origin: 'Pochodzenie',

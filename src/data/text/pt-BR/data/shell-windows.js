@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/data/shell-windows.js — sentences the game's data holds (src/data/shell-windows.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
 export const SHELL_WINDOWS = {
   'Hunt summary': 'Resumo da caçada',
-  'Choose a Side': 'Escolher um lado',
+  'Choose a Side': 'Escolher um Lado',
   'Storage': 'Depósito',
   'Heroes': 'Heróis',
   'Training': 'Treino',
@@ -31,8 +31,8 @@ export const SHELL_WINDOWS = {
   'Inspect': 'Inspecionar',
   'Settings': 'Ajustes',
   'Bestiary': 'Bestiário',
-  'Share Plan': 'Compartilhar plano',
-  'Report Player': 'Denunciar jogador',
+  'Share Plan': 'Compartilhar Plano',
+  'Report Player': 'Denunciar Jogador',
   'Cache': 'Baú',
   'Account': 'Conta',
 };

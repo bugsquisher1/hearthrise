@@ -82,7 +82,7 @@ export const SATCHEL = {
   loot_held: 'Na Bolsa {inBag}',
   dispatch_loot_stores_and_sells_by_plan: 'Na cidade, as regras de espólios depositam ou vendem os itens',
   inventory: 'Inventário',
-  advanced_view: 'Visão avançada',
+  advanced_view: 'Visão Avançada',
   bag_spaces_used: 'Espaços usados na bolsa',
   bag_full_sell_or_deposit_to_make_room: 'Bolsa cheia: venda ou deposite para abrir espaço',
   of_spaces: '{used} / {cap} Espaços',

@@ -66,7 +66,7 @@ const POURS = Object.freeze({
 /** The bodies: source sheet, pour, and whether the hedge's texture and a berry every n pixels go over it. */
 export const BODIES = Object.freeze({
   quickthorn: { from: 'ashfolk/ash_briar' },
-  rosehip: { from: 'ashfolk/seed_spitter', headAt: [8, 11] },   // the shipped head is the whole plant's thorns, so this one is the body's own standing frame
+  rosehip: { from: 'ashfolk/seed_spitter', headAt: [8, 11], plain: true },   // the shipped head is the whole plant's thorns, so this one is the body's own standing frame
   topiary_bull: { from: 'tanfolk/yard_bull', clip: true },
   sir_yew: { from: 'muster/captain_hask', clip: true, berries: 41 },
   lost_visitor: { from: 'oxroadfolk/dead_teamster' },
@@ -144,6 +144,6 @@ export function hedgeFace(w = 128, h = 20) {
 
 /** Every file this writes: path -> bytes. */
 export const outputs = () => repours({ set: SET, ground: 'Quickthorn Maze', tool: 'tools/world-art/quickthorn-maze-2026-12-23.mjs', icons: ICONS,
-  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, after: b.clip ? (img, cell) => clip(img, cell, b.berries || 0) : undefined }])) });
+  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, plain: b.plain, after: b.clip ? (img, cell) => clip(img, cell, b.berries || 0) : undefined }])) });
 
 if (isMain(import.meta.url)) process.exit(runRepour('quickthorn-maze', outputs()));

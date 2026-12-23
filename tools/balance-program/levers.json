@@ -7931,7 +7931,7 @@
      "tests/gold-estimate.mjs",
      "tests/hunt-core/danger.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {

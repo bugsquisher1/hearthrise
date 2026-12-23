@@ -451,7 +451,7 @@ async function reportRule({ fails, open, shot }) {
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
     if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
-    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the next ground', /Recommended Hunt Meadowbrook Thicket Travel to Meadowbrook Thicket/], ['its Levels', /Recommended Level 5–15/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/],
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the next ground', /Recommended Hunt The Sewer Travel to The Sewer/], ['its Levels', /Recommended Level 5–9/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/],
       ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['the first task', /Giant Rats Defeated 9 \/ 9/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
     const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
@@ -461,7 +461,7 @@ async function reportRule({ fails, open, shot }) {
     else await o.page.click('[data-hs-close="recruit"]');
     if (await openReport(o)) {
       await o.page.click(HS + '.rn-go');
-      if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /Meadowbrook Thicket/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
+      if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /The Sewer/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
       else { await o.page.click('[data-hs-close="hunts"]'); await o.page.waitForTimeout(400); }
     } else fails.push('EI-6 the report did not open again after the recruits');
     if (await openReport(o)) {
@@ -632,7 +632,7 @@ async function noAmmoRule({ fails, open, shot }) {
     await o.page.waitForTimeout(300);
     await shot(o.page, 'early-select-ammo');
     const at = await o.page.evaluate((w) => ({ hero: (document.querySelector('.hi-name') || {}).textContent, tab: (document.querySelector(w + '[role="tab"][aria-selected="true"]') || {}).textContent }), CA);
-    if (!there || at.hero !== 'Liss' || !/^Ammo/.test(at.tab || '')) fails.push('EI-21 Select Ammo opens ' + JSON.stringify(at) + ' ' + (await text(o.page, CA)).slice(0, 160));
+    if (!there || at.hero !== 'Liss' || !/^Ammunition$/.test(at.tab || '')) fails.push('EI-21 Select Ammo opens ' + JSON.stringify(at) + ' ' + (await text(o.page, CA)).slice(0, 160));
   }
   if (o.errors.length) fails.push('EI-21 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();

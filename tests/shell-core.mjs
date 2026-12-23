@@ -1467,7 +1467,7 @@ async function runTests(mods) {
     slot: 0, writes: [], record: { residue: { awaySeen: { s: 's-1', at: T0, xp: XP.charXpForLevel(10), lv: 10, gold: 0, kills: 0 } } },
     setResidue(f, v) { this.writes.push([f, v]); return true; },
     serverNow: () => now,
-    read: (k) => ({ name: 'Wrenna', state, level: { xp: XP.charXpForLevel(11), level: 11, into: 0, need: 1 }, stamina: { ms: now - END, max_ms: 8 * H },
+    read: (k) => ({ name: 'Wrenna', state, level: { xp: XP.charXpForLevel(11), level: 11, into: 0, need: 1 }, stamina: { ms: now - END + (o.left || 0), max_ms: 8 * H },
       hunt: { session_id: o.session || 's-1', hunt_id: o.hunt || 'meadowbrook_thicket', ended: o.open !== true,
         session: o.open ? {} : { end_reason: reason, ended_at: iso(END) }, hero: {}, pose: { units: [] } },
       inventory: o.inventory || null, hunt_settings: o.settings || null,
@@ -1533,21 +1533,28 @@ async function runTests(mods) {
      gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
      the away card alike. */
   t('R3p a party end names the party rule, never the gathering tip', () => {
-    const BOX = PT.t('away.next_party');
+    const BOX = PT.t('away.next_party'), LEFT = { left: 2 * H };   // two hours of stamina left when the party came home
     /* the switch by its own label and pick, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
     ok(BOX.includes(PT.t('away.line_falls')) && BOX.includes(PT.t('away.line_hunt_on')), 'the line names the switch as the party board labels it: ' + BOX);
     for (const reason of ['party_member_left', 'party_member_died']) {
-      eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason), 's-1'), BOX, 'the end card after ' + reason);
-      const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason)) || {}).text || '';
+      eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 's-1'), BOX, 'the end card after ' + reason);
+      const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason, LEFT)) || {}).text || '';
       ok(away.includes(BOX.replace(/\.$/, '') + ' · ') && !/When the hunt ends/.test(away), 'the away card after ' + reason + ': ' + away);
       /* R3p-member (QA pass 9): the switch is the leader's, so a member is never told to flip it (its leader's Leave brought the party home
          under All come home, the setting the party picked); the leader still is */
       const seated = (cs, self) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'party' ? { id: '22222222-2222-4222-8222-222222222222', max: 4,
         open: false, leader_seat: 0, self_seat: self, leave_together: true, members: [{ seat: 0, name: 'Bramwell' }, { seat: 1, name: 'Wrenna' }] } : r(k)) }); };
-      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason), 1), 's-1'), '', 'R3p-member a member\'s end card after ' + reason);
-      const said = (AR.awayRecapOf(seated(wrenna(NOW, idleSince(END), reason), 1)) || {}).text || '';
+      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 1), 's-1'), '', 'R3p-member a member\'s end card after ' + reason);
+      const said = (AR.awayRecapOf(seated(wrenna(NOW, idleSince(END), reason, LEFT), 1)) || {}).text || '';
       ok(!said.includes(BOX) && !/When the hunt ends/.test(said), 'R3p-member a member\'s away card after ' + reason + ': ' + said);
-      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason), 0), 's-1'), BOX, 'R3p-member the leader\'s end card after ' + reason);
+      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 0), 's-1'), BOX, 'R3p-member the leader\'s end card after ' + reason);
+      /* R3p-dry (played 2026-12-23): with the rest out of stamina too, "The rest hunt on" would have hunted nobody. The stamina end's line, to every hero */
+      for (const [now, own] of [[END + MIN, 0], [NOW, 0], [NOW, 50 * MIN]]) {
+        for (const seat of [0, 1]) {
+          const card = AH.endCardAfter(seated(wrenna(now, idleSince(END), reason, { left: own }), seat), 's-1');
+          ok(card.endsWith(STAMINA_NEXT) && !card.includes(BOX), 'R3p-dry seat ' + seat + ' with ' + own / MIN + ' min left after ' + reason + ': ' + card);
+        }
+      }
     }
   });
   /* R3t (walk row 7): a 12-hour yard session ended "Set a longer hunt next time, up to the stamina you have." Training uses no stamina
@@ -2696,6 +2703,9 @@ const MUTANTS = [
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party',", to: ',' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: next === 'away.next_party' && !leads ? null : next };", to: 'next };' },
+  /* R3p-dry: the party tip where nobody had stamina to hunt on with, and the stamina line where the hero had */
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: 'if (false) next' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: "if (next === 'away.next_party') next" },
   /* R6y (QA pass 9; fit bar C2): an away line is never saved as told when it comes up, only when it is closed */
   { test: 'R6', file: 'src/shell/alerts.js', from: " && c.kind !== 'away') keepSeenByAll(", to: ') keepSeenByAll(' },
   { test: 'R3t', file: 'src/shell/after-hunt.js', from: "  if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };\n", to: '' },

@@ -312,10 +312,11 @@ export const ZONE_GROUNDS = Object.freeze({
     fills: () => ({ M: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_1111.png`), C: rd(`${G14}/the_tanyards/tiles/7d0bb45c-751f-47de-992c-a04ea89e39cb/wang_0000.png`),
       L: slagFill(rd(`${G14}/charwood/tiles/8c4a7375-f427-45f9-88dc-6e2bef3b1cf0/wang_0000.png`)), A: clinkerFill(tile('fell-tiles/duff-rock2', '651a18d4-b529-45c5-94b0-60d08be1e1a7')) }),
     mats: { L: { z: 0 }, M: { z: 1 }, C: { z: 1 }, A: { z: 2 } },
-    pairs: [{ a: 'L', b: 'M', style: 'bank', sweep: 7, warp: 6 }, { a: 'L', b: 'C', style: 'bank', sweep: 4, warp: 3 }, { a: 'L', b: 'A', style: 'bank', sweep: 8, warp: 7 },
+    /* the walked floors hold the slag off a hero's feet (bias: [wet]) */
+    pairs: [{ a: 'L', b: 'M', style: 'bank', bias: { M: 0.25 }, sweep: 7, warp: 6 }, { a: 'L', b: 'C', style: 'bank', bias: { C: 0.25 }, sweep: 4, warp: 3 }, { a: 'L', b: 'A', style: 'bank', sweep: 8, warp: 7 },
       { a: 'M', b: 'C', style: 'ragged', sweep: 6, warp: 6 }, { a: 'M', b: 'A', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 11, drop: 5 },
       { a: 'C', b: 'A', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 11, drop: 5 }],
-    tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '8c4a7375-f427-45f9-88dc-6e2bef3b1cf0', '9fc58670'],
+    tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '8c4a7375-f427-45f9-88dc-6e2bef3b1cf0', '9fc58670-9a4a-47ac-9a5e-f89783ee38b9'],
   }),
 });
 

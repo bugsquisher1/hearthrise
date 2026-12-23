@@ -62,7 +62,8 @@ const floorOf = (g) => DANGER_GROUNDS[g].floorStep;
 const holdOf = (g, L, shape = 'four') => { const r = GROUND_PAY[g][shape]; return (r.find((x) => x[0] >= L) || r[r.length - 1])[7]; };
 export const CELLS = Object.freeze([
   ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead'].map((g) => ['GA-NEW', g, 15, 'four', 'given', floorOf(g)]),
-  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade'].map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
+  /* the Quickthorn Maze (18 to 27) joins them the day it opens: a new four at 20 is then sent there */
+  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade', 'quickthorn_maze'].filter((g) => !HUNT_INDEX[g].staged).map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
   ['GA-NEW', 'muster_barrows', 60, 'four', 'given', floorOf('muster_barrows')],
   ['GA-NEW', 'wickstead', 12, 'pair', 'given', floorOf('wickstead')],
   ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 12, s, 'given', floorOf('wickstead')]),

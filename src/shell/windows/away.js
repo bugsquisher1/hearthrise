@@ -47,7 +47,7 @@ import { runRulesOf } from '../../data/tower.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { roomsCleared } from '../../hunt-view/summary-model.js';
 import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPressOf } from '../carry-on.js';
-import { renderNeeds, patchNeeds } from '../needs-you.js';
+import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
@@ -260,7 +260,8 @@ renderAway.patch = function patchAway(body, ctx) {
   /* ...each row's words, and its press only where the card's one press is not the same move (needs-you.js pressHeld) */
   const blocks = new Map(list.map((a) => [a, awayBlockOf(own(a), a)]));
   const idle = ctx.peers().filter((p) => assignmentOf(p).kind === 'idle').map((p) => ({ slot: p.slot, name: nameOf(p) || t('away.your_hero') }));
-  const next = nextOf(list, own, idle), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
+  const needCtx = { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn }, ranked = rankNeeds(needsRowsOf(needCtx));
+  const next = nextOf(list, own, idle, ranked.shown.length ? ranked.shown[0].text : ''), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
   /* the plan stands only over its own press (playtest loop 8: a paragraph a hero on what to pack, over a press that went nowhere) */
   const carrying = lead.act === 'away-carry';
   cls(root, 'is-carry', carrying);
@@ -273,20 +274,19 @@ renderAway.patch = function patchAway(body, ctx) {
     attr(el, 'data-alert', a.key);
     prop(el, 'disabled', !!a.pending);
   };
-  patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
-    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx), regearNow(ctx)));
+  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needStateOf(ctx), { held }, { ranked }, regearArmed(ctx), regearNow(ctx)));
   /* THE RESULTS (../away-party.js): how long (the party's, one head), what ended, the tables, the best find, can they hunt now */
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
   text(root.querySelector('.haway-lead'), endedLineOf(list, own));
   /* a row a hero, hunters and workers alike (../away-party.js heroesOf): what it is doing now, then what the absence changed */
-  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }), {
+  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own), {
     key: (r) => r.key,
     build: () => element(ctx.doc, '<li class="haway-row"><b></b><span class="haway-said"></span><small class="haway-nums"></small></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.name); text(li.querySelector('.haway-said'), r.said); text(li.querySelector('.haway-nums'), r.nums); },
   });
   /* two hunters or more: the gold summed, never the Levels, which are each hero's own (qa-mid-1211, "Party +20" in the Level column) */
-  const res = resultsOf(list), totalEl = root.querySelector('.haway-total');
+  const res = resultsOf(list, own), totalEl = root.querySelector('.haway-total');
   text(totalEl, res.total && res.total.gold !== null ? t('away.total_gold', { gold: goldWords(res.total.gold) }) : '');
   prop(totalEl, 'hidden', !totalEl.textContent);
   /* a Trait piece the absence found leads it, its standing in that standing's ink, its Traits and who found it (blind newcomer audit v0.3.10) */

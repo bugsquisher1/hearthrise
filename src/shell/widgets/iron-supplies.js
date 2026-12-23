@@ -131,7 +131,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
     const n = ((bag || []).find((r) => r.id === worn) || { qty: 0 }).qty;
     if (n > 0) next = { slot: null, sl: null, on: true, some: true, hone: true, id: worn, n, price: null, sheaf: 1 };
   }
-  const low = !!next && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
+  const low = !!next && !set.free && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
   return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed };
 }

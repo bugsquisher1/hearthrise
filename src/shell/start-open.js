@@ -23,7 +23,6 @@ import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
 import { uiIron } from '../render/ui-skin.js';
 import { mayShutSlot } from './bar-draft.js';
-import { mayShutPrep } from './windows/hunt-prep.js';
 
 /* A startsOpen row's switch: its residue field, on until the player closes it; a row with a small form (`peek`: Chat, 8b.4) starts in it,
    shut until the player opens it. The new interface's Chat (?ui=iron) is a small see-through box, so there it starts open. */
@@ -42,12 +41,13 @@ export function keepStart(ctx, row, open) {
   return setSwitch(heroes, sw, open === true, serverNowOf(ctx.character));
 }
 
-/* the windows that hold changes until they are saved: may each shut on this hero? */
-const ASKS = Object.freeze({ 'configure-action': mayShutSlot, 'hunt-prep': mayShutPrep });
+/* the windows that hold changes until they are saved: may each shut on this hero? One whose code loads at its first open says so then. */
+const ASKS = new Map([['configure-action', mayShutSlot]]);
+export const askBeforeShut = (id, may) => { ASKS.set(id, may); };
 
 /** May the player's press (Esc, the X, the window's key) shut `id` now? One with a change not saved asks, Save or Discard, and stays. */
 export function shutAsk(ctx, id) {
-  if (!Object.hasOwn(ASKS, id) || !uiIron(ctx.doc) || !ctx.character || ASKS[id](ctx.character)) return true;
+  if (!ASKS.has(id) || !uiIron(ctx.doc) || !ctx.character || ASKS.get(id)(ctx.character)) return true;
   ctx.refresh(id);
   return false;
 }

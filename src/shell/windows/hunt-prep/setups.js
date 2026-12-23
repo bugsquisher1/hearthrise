@@ -184,7 +184,7 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'apply') {
     if (!setup) return true;
     pickSetup(sc, setup.preset);
-    putOn(ctx, sc, repaint, preset);
+    useSetup(ctx, sc, repaint, preset);
     return true;
   }
   if (action === 'use-equipped') {
@@ -208,10 +208,10 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
 
 /** USE: ONE hr_hunt_preset_apply. In a hunt the server swaps the bar only (the gear stays on), and the words say so; `busy` and `done`: the town's own
     words (the new interface names the loadout, ./loadouts.js). */
-export function putOn(ctx, sc, repaint, preset, busy = t('prep.putting_on'), done = t('prep.put_on')) {
+export function useSetup(ctx, sc, repaint, preset, busy = '', done = '') {
   const cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended;
-  return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)), hunting ? t('prep.swapping') : busy,
-    () => { dropDraft(sc); return hunting ? t('prep.bar_swapped') : done; }, cs);
+  return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)), hunting ? t('prep.swapping') : busy || t('prep.putting_on'),
+    () => { dropDraft(sc); return hunting ? t('prep.bar_swapped') : done || t('prep.put_on'); }, cs);
 }
 
 /* New: ONE hr_hunt_preset_save on the first free number, named from the field (else "Setup N"); the new setup is then the one picked. */
@@ -219,7 +219,7 @@ function saveNew(ctx, body, sc, repaint) {
   const cs = ctx.character;
   const free = firstFree(presetsOf(cs));
   const input = body.querySelector('.hw-preset-name');
-  const name = input.value.trim() || input.getAttribute('data-unnamed') || t('prep.setup_n', { n: free + 1 });
+  const name = input.value.trim() || sc.unnamed || t('prep.setup_n', { n: free + 1 });
   if (free >= MAX_PRESETS || sc.pending) return true;
   runIntent(sc, repaint, () => cs.savePreset(free, name), t('prep.saving'), () => { input.value = ''; sc.adding = false; pickSetup(sc, free); return t('prep.saved', { name }); }, cs);
   return true;

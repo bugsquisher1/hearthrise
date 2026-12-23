@@ -15,6 +15,7 @@ export const WINDOWS = {
   help_prep: 'Wybierz zestaw i kliknij Użyj przed polowaniem.',
   help_loadouts: 'Wybierz zestaw, aby go zmienić. Załóż zestaw zakłada jego ekwipunek i Pasek akcji.',
   loadouts: 'Zestawy',
+  loadouts_line: 'Zapisuj, zmieniaj i przełączaj zestawy',
   key_to: 'do',
   profile: 'Profil postaci',
   help_configure: 'Wybierz, co robi to miejsce, a potem kiedy ma zadziałać.',

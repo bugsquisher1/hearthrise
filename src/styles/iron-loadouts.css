@@ -5,15 +5,17 @@
    One page, never scrolled: [data-low] closes its rows up on a low screen and in a hunt (loadouts.js fit).
    ════════════════════════════════════════════════════════════════════════ */
 
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-prep"] > .hs-win-body:not(.is-page):not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; }
 :root[data-ui="iron"] .ld-host { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 :root[data-ui="iron"] .ld { --ld-cell: 48px; --ld-rack: 112px; --ld-gap: 6px; flex: 1; display: flex; flex-direction: column; min-height: 0; color: var(--k-label); font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ld[data-low="1"] { --ld-rack: 90px; --ld-gap: 5px; }
 :root[data-ui="iron"] .ld[data-low="2"] { --ld-rack: 90px; --ld-gap: 1px; --ld-cell: 44px; }
 :root[data-ui="iron"] .ld :is(h3, h4, p, ul, ol, li) { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .ld [hidden] { display: none; }
-:root[data-ui="iron"] .ld h4 { font: 700 var(--t-micro)/18px var(--f-label); letter-spacing: .07em; color: var(--k-head); white-space: nowrap; }
-:root[data-ui="iron"] .ld-page { flex: none; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ld h4 { font: 700 var(--t-micro) var(--f-label); line-height: 18px; letter-spacing: .07em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .ld-mid { position: relative; flex: none; }
+:root[data-ui="iron"] .ld-page { display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ld.is-supplies .ld-page { visibility: hidden; }   /* its room stays: a window never changes size under the pointer */
 :root[data-ui="iron"] .ld-quiet { flex: 1; color: var(--k-count); }
 
 /* ── the boards ── */
@@ -24,13 +26,14 @@
 :root[data-ui="iron"] .ld-stand { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; box-shadow: none; cursor: pointer; }
 :root[data-ui="iron"] .ld-stand:is(:disabled, .is-none) { cursor: default; }
 :root[data-ui="iron"] .ld-stand:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -3px; }
-:root[data-ui="iron"] .ld-hero { position: absolute; left: -9px; top: -27px; width: 128px; height: 128px; image-rendering: pixelated; filter: brightness(.62) saturate(.8); pointer-events: none; clip-path: inset(0 0 calc(125px - var(--ld-rack)) 0); }   /* cut where the step's front begins */
+:root[data-ui="iron"] .ld-stands .ld-hero { position: absolute; left: -9px; top: -27px; width: 128px; height: 128px; image-rendering: pixelated; filter: brightness(.62) saturate(.8); pointer-events: none; clip-path: inset(0 0 calc(125px - var(--ld-rack)) 0); }   /* cut where the step's front begins */
 :root[data-ui="iron"] .ld-stand:hover > .ld-hero { filter: brightness(.9); }
 :root[data-ui="iron"] .ld-stand.is-on > .ld-hero { filter: none; }
-:root[data-ui="iron"] .ld-stand > span { position: absolute; left: 3px; right: 3px; bottom: 1px; overflow: hidden; font: 700 var(--t-micro)/20px var(--f-ui); color: var(--k-label); text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] .ld-stand > span { position: absolute; left: 3px; right: 3px; bottom: 1px; overflow: hidden; font: 700 var(--t-micro) var(--f-ui); line-height: 20px; color: var(--k-label); text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
 :root[data-ui="iron"] .ld-stand.is-none > span { color: var(--k-meta); }
 :root[data-ui="iron"] .ld-stand:is(.is-on, .is-new:hover:not(:disabled)) > span { color: var(--k-btn-sel); }
-:root[data-ui="iron"] .ld-stand > em { position: absolute; right: 4px; top: 4px; padding: 0 6px 1px; font: 700 var(--t-micro)/18px var(--f-ui); color: var(--k-gain); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px color-mix(in srgb, var(--k-gain) 45%, var(--k-void)); }
+:root[data-ui="iron"] .ld-stand.is-new > span { left: -5px; right: -5px; }
+:root[data-ui="iron"] .ld-stand > em { position: absolute; right: 4px; top: 4px; padding: 0 6px 1px; font: 700 var(--t-micro) var(--f-ui); line-height: 18px; color: var(--k-gain); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px color-mix(in srgb, var(--k-gain) 45%, var(--k-void)); }
 :root[data-ui="iron"] .ld-ready { position: absolute; left: 552px; right: 0; top: 0; bottom: 0; padding: 5px 10px 0 13px; background: color-mix(in srgb, var(--k-body) 94%, transparent); box-shadow: inset 2px 0 0 var(--k-void), inset 3px 0 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .ld-ready > .ik-sec { margin: 0 0 3px; font-size: var(--t-micro); line-height: 18px; white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row { gap: 6px; padding: 0; font-size: var(--t-micro); line-height: 21px; cursor: help; }
@@ -77,7 +80,7 @@
 :root[data-ui="iron"] .ld-cell.is-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none; background: linear-gradient(var(--k-lamp-1), var(--k-ember-2)) 50% / 4px 16px no-repeat, linear-gradient(var(--k-lamp-1), var(--k-ember-2)) 50% / 16px 4px no-repeat; }
 :root[data-ui="iron"] .ld-cell[data-slot]:hover { filter: brightness(1.18); }
 :root[data-ui="iron"] .ld-cell:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 0; }
-:root[data-ui="iron"] .ld-ico { position: absolute; inset: 2px; display: block; overflow: hidden; }
+:root[data-ui="iron"] .ld-ico { position: absolute; inset: 2px; display: block; overflow: hidden; pointer-events: none; }
 :root[data-ui="iron"] .ld-ico > .hh-icon { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 :root[data-ui="iron"] .ld-grp[data-cols="3"] .ld-ico > .hh-icon { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 :root[data-ui="iron"] .ld-cell.is-off > .ld-ico { filter: grayscale(1) brightness(.62) contrast(.9); }
@@ -91,18 +94,20 @@
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost { position: absolute; left: 0; top: 0; z-index: 5; width: var(--ld-cell); height: var(--ld-cell); overflow: hidden; background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; box-shadow: 0 6px 12px var(--k-void); pointer-events: none; }
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 :root[data-ui="iron"] .ld-edits { position: absolute; right: 0; top: calc(var(--ld-gap) - 2px); display: flex; gap: 12px; }
+/* a healer's last group is named for two things (Support and Offense): there the edits stand over the group before it */
+:root[data-ui="iron"] .ld-barwrap.is-named-long > .ld-edits { right: calc(5 * var(--ld-cell) + 32px); }
 :root[data-ui="iron"] .ld-edits > .hh-tool { min-width: 0; min-height: 0; height: 18px; padding: 0; }
 
 /* ── the combat rules, on one line ── */
-:root[data-ui="iron"] .ld-rules { display: flex; justify-content: space-between; gap: 14px; margin-top: var(--ld-gap); padding-top: calc(var(--ld-gap) - 2px); border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ld-rules { display: flex; justify-content: space-between; gap: 8px; margin-top: var(--ld-gap); padding-top: calc(var(--ld-gap) - 2px); border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ld-rules h4[data-tip] { cursor: help; }
 :root[data-ui="iron"] .ld-line { display: flex; align-items: center; gap: 3px; height: 35px; }
 :root[data-ui="iron"] .hs-win .ld .ld-line > .hh-tool { min-width: 0; padding-inline: 4px; }
-:root[data-ui="iron"] .hs-win .ld .ld-line > .hh-tool.ld-step { width: 32px; padding-inline: 0; }
+:root[data-ui="iron"] .hs-win .ld .ld-line > .hh-tool.ld-step { width: 28px; padding-inline: 0; }
 :root[data-ui="iron"] .ld-dist { width: 18px; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-value); cursor: help; }
 :root[data-ui="iron"] .ld-target { flex: 1; min-width: 0; max-width: 190px; }
 :root[data-ui="iron"] .ld-target select { width: 100%; min-width: 0; height: 30px; min-height: 0; margin: 0 2px; padding: 0 6px; border: 0; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .ld-gold .ld-well { width: 76px; }
+:root[data-ui="iron"] .ld-gold .ld-well { width: 72px; }
 :root[data-ui="iron"] .ld-gold input { text-align: right; }
 
 /* ── the foot: what is so on the left, the presses on the right; the line has its room whether it speaks or not ── */
@@ -114,12 +119,11 @@
 
 /* New Loadout: the same page, held under the name it is saved by */
 :root[data-ui="iron"] .ld.is-form :is(.ld-gear, .ld-bar, .ld-rules) { filter: brightness(.82); }
-:root[data-ui="iron"] .ld.is-form :is(.ld-bar, .ld-rules) { pointer-events: none; }
 :root[data-ui="iron"] .ld.is-form .ld-cell.is-plus::after { display: none; }
 
 /* ── Hunt Supplies ── */
-:root[data-ui="iron"] .ld-sup { flex: 1; min-height: 0; margin-top: var(--ld-gap); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
-:root[data-ui="iron"] :is(.ld-sup-head, .ld-sup-row) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 76px 76px 246px; align-items: center; gap: 10px; }
+:root[data-ui="iron"] .ld-sup { position: absolute; inset: var(--ld-gap) 0 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] :is(.ld-sup-head, .ld-sup-row) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 76px 76px 268px; align-items: center; gap: 10px; }
 :root[data-ui="iron"] .ld-sup-head { font-size: var(--t-micro); color: var(--k-count); }
 :root[data-ui="iron"] .ld-sup .ld-sup-row { padding: 4px 0; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ld-sup-row b { display: block; color: var(--k-value); }

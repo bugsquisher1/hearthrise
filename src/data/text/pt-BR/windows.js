@@ -15,6 +15,7 @@ export const WINDOWS = {
   help_prep: 'Escolha uma montagem e pressione Usar antes da caçada.',
   help_loadouts: 'Escolha uma predefinição para alterá-la. Equipar veste o equipamento e usa a Barra de Ação dela.',
   loadouts: 'Predefinições',
+  loadouts_line: 'Salve, altere e troque predefinições',
   key_to: 'para',
   profile: 'Perfil do Personagem',
   help_configure: 'Escolha o que este espaço faz e depois quando ele dispara.',

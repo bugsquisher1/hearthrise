@@ -41,6 +41,7 @@ import { assignToBar, barKind } from '../bar-assign.js';
 import { runIntent } from '../intent-words.js';
 import { ironDoor } from './social-iron/door.js';
 import { lazySheet } from '../lazy-sheet.js';
+import { askBeforeShut } from '../start-open.js';
 
 /* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
 const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
@@ -192,9 +193,10 @@ Object.defineProperty(renderHuntPrep, 'events', { get: () => (IRON.body ? IRON_E
 renderHuntPrep.title = (ctx) => (IRON.on(ctx && ctx.doc) ? t('windows.loadouts') : null);
 
 /** ?ui=iron: may the player's press shut the window now? With changes not saved the page asks (Cancel, Discard, Save) and it stays (../start-open.js shutAsk). */
-export function mayShutPrep(cs) {
+function mayShutPrep(cs) {
   const sc = SCRATCH.get(cs);
   if (!sc || sc.pending || !draftDirty(sc)) return true;
   sc.leave = { to: 'close' };
   return false;
 }
+askBeforeShut('hunt-prep', mayShutPrep);

@@ -34,24 +34,26 @@ import { nameKey } from '../../inline-name.js';
 import { draftKey } from '../../prep-draft.js';
 import { readinessOf } from '../../readiness.js';
 import { roleName } from '../../role-name.js';
-import { setupFullWords } from '../../setup-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { targetOptionsHtml } from '../../widgets/settings-intent.js';
 import { figureHtml, paintFigures } from '../social-iron/figures.js';
 import { drawFor } from '../town-iron/brush.js';
-import { STAND_W, loadoutRack } from '../town-iron/loadout-rack.js';
+import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
-import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft } from './builder.js';
+import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
 import { changesOf, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
-import { firstFree, keepPick, midHuntUse, putOn, sendName } from './setups.js';
+import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
 /* the boards' height at each step of room (fit below), art px; the figures stand on the step's front */
 const TALL = Object.freeze([56, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
-const WAYS = Object.freeze([['tank', 'ld_arm_shield'], ['melee_dps', 'ld_arm_melee'], ['ranger', 'ld_arm_ranged'], ['mage', 'ld_arm_destruction'], ['healer', 'ld_arm_restoration']]);
+/** @type {ReadonlyArray<[string, () => string]>} */
+const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_ranged')], ['mage', () => t('annex.ld_arm_destruction')],
+  ['healer', () => t('annex.ld_arm_restoration')]]);
 const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'destruction', 'restoration']);
-const SHORT = Object.freeze({ loading: 'ld_rd_loading', weapon: 'ld_rd_weapon', ammo: 'ld_rd_ammo', stamina: 'ld_rd_stamina', food_weak: 'ld_rd_food_weak' });
+const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
+  food_weak: () => t('annex.ld_rd_food_weak') });
 
 /* ── WHAT IS SO: the hero's loadouts, the picked one, and what the page is asking ── */
 function readOf(ctx, sc, repaint) {
@@ -109,7 +111,7 @@ function patchRack(host, ctx, sc, s, low) {
 function shortWord(cs, r) {
   if (r.ready) return t('annex.ld_ok');
   const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
-  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : t('annex.' + (SHORT[c.id] || 'ld_rd_other'));
+  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
 const readyHtml = (ctx) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
   const r = readinessOf(cs);
@@ -125,7 +127,7 @@ function checkRow(c) {
 function headHtml(sc, s) {
   const held = sc.pending || !!asking(sc, s), x = s.on;
   if (s.form) return '<label class="ld-name-l" for="ld-new-name">' + esc(t('annex.ld_name')) + '</label><span class="ld-well"><input type="text" id="ld-new-name" class="hw-preset-name" maxlength="24" autocomplete="off" data-hs-act="preset-name" placeholder="'
-    + esc(t('annex.ld_n', { n: s.next })) + '" data-unnamed="' + esc(t('annex.ld_n', { n: s.next })) + '"></span>';
+    + esc(t('annex.ld_n', { n: s.next })) + '"></span>';
   if (!x) return '<p class="ld-quiet">' + esc(t('annex.ld_all_loading')) + '</p>';
   if (sc.naming === x.preset) return '<span class="ld-well"><input type="text" class="ld-rename" maxlength="24" autocomplete="off" data-hs-act="ld-name" value="' + esc(x.name) + '" aria-label="' + esc(t('annex.ld_name')) + '"></span>'
     + IK.btn(t('controls.cancel'), { act: 'ld-unname' }) + IK.btn(t('controls.rename'), { act: 'ld-named' });
@@ -149,7 +151,7 @@ function rulesHtml() {
 }
 function patchRules(host, ctx, sc, s) {
   if (!host.firstChild) markup(host, rulesHtml());
-  const d = sc.draft, off = sc.pending || s.form, blank = (v) => !d || v === null;
+  const d = sc.draft, off = sc.pending, blank = (v) => !d || v === null;
   patchDraftTarget(host.querySelector('select'), d, off, s.cs);
   for (const b of host.querySelectorAll('[data-hs-act="d-stance"]')) { attr(b, 'aria-pressed', String(!!d && d.stance === b.getAttribute('data-val'))); prop(b, 'disabled', off || blank(d && d.stance)); }
   const chase = host.querySelector('[data-hs-act="d-chase"]');
@@ -167,7 +169,7 @@ function footHtml(sc, s) {
   const x = s.on, ask = asking(sc, s), P = (words, o) => IK.btn(words, { ...o, off: sc.pending || o.off }), say = (words, tone = '') => '<p class="ld-say' + tone + '" role="status" aria-live="polite">' + esc(words) + '</p>';
   const cancel = (act) => P(t('controls.cancel'), { act });
   if (sc.page === 'supplies' && s.hunting) return say(sc.msg) + P(t('controls.back'), { act: 'ld-back' });
-  if (s.form) return say(sc.msg || '') + (s.saved.length ? cancel('ld-noform') : '') + P(t('annex.ld_save_new'), { act: 'save-new', primary: true, attrs: { 'data-coach-hook': 'setup-save' } });
+  if (s.form) return say(sc.msg || t('annex.ld_saves_line')) + (s.saved.length ? cancel('ld-noform') : '') + P(t('annex.ld_save_new'), { act: 'save-new', primary: true, attrs: { 'data-coach-hook': 'setup-save' } });
   if (!x) return say(sc.msg);
   if (ask === 'delete') return say(t('annex.ld_delete_ask', { name: x.name }), ' is-ask') + cancel('keep') + P(t('controls.delete'), { act: 'delete', primary: true, attrs: { 'data-preset': x.preset } });
   if (ask === 'overwrite') return say(t('annex.ld_overwrite_ask', { name: x.name }), ' is-ask') + cancel('keep-equipped') + P(t('annex.ld_overwrite'), { act: 'use-equipped', primary: true });
@@ -175,7 +177,7 @@ function footHtml(sc, s) {
   const swap = s.hunting && !x.inUse ? midHuntUse(x.row, s.inUse, s.set) : null, arm = x.row && ARMS.includes(x.row.discipline) ? x.row.discipline : 'other';
   const requires = swap && !swap.ok ? t('annex.ld_requires', { weapon: t('annex.ld_arm_' + arm) }) : '';
   const words = sc.msg ? [sc.msg] : s.reading === 'refused' ? [refusalWords(sc.read.error), ' is-bad'] : s.reading ? [t('annex.ld_loading')] : sc.stale ? [t('prep.changed'), ' is-bad'] : s.dirty ? [t('ironhud.unsaved')]
-    : requires ? [requires, ' is-bad'] : s.hunting ? [t('annex.ld_town')] : s.full && s.saved.length ? [setupFullWords(s.count)] : [''];
+    : requires ? [requires, ' is-bad'] : s.hunting ? [t('annex.ld_town')] : s.full && s.saved.length ? [t('annex.ld_full', { n: s.count })] : [''];
   const wear = !x.inUse || (!!x.row && x.row.wearing === false && !s.hunting);
   return say(...words) + (s.hunting ? P(t('annex.ld_supplies'), { act: 'ld-supplies' }) : '')
     + (sc.stale ? P(t('prep.load_again'), { act: 'load-again' }) : s.dirty ? P(t('annex.ld_revert'), { act: 'load-again' }) : '')
@@ -197,8 +199,8 @@ function suppliesHtml(ctx, sc) {
 
 /* ── THE PAGE ── */
 const PAGE = '<div class="ld"><div class="ld-rack"><div class="ld-wall" aria-hidden="true"></div><div class="ld-stands"></div><section class="ld-ready"></section></div>'
-  + '<div class="ld-page"><header class="ld-head"></header><div class="ld-gear"></div><div class="ld-barwrap"><div class="ld-bar"></div><div class="ld-edits"></div></div><div class="ld-rules"></div></div>'
-  + '<section class="ld-sup" hidden></section><footer class="ld-foot"></footer></div>';
+  + '<div class="ld-mid"><div class="ld-page"><header class="ld-head"></header><div class="ld-gear"></div><div class="ld-barwrap"><div class="ld-bar"></div><div class="ld-edits"></div></div><div class="ld-rules"></div></div>'
+  + '<section class="ld-sup" hidden></section></div><footer class="ld-foot"></footer></div>';
 
 /* AN ANSWER LEAVES ONCE THE COPY MOVES ON: "Saved Packs" is not said over a bar changed after it */
 function agesMsg(sc) {
@@ -214,16 +216,21 @@ export function patchLoadouts(host, ctx, sc, repaint) {
   agesMsg(sc);
   cls(root, 'is-form', s.form);
   cls(root, 'is-pending', sc.pending);
-  prop(q('.ld-page'), 'hidden', sup);
+  /* under New Loadout the bar and the rules are what it will save, not a thing to change */
+  for (const c of ['.ld-bar', '.ld-rules']) attr(q(c), 'inert', s.form ? '' : null);
+  cls(root, 'is-supplies', sup);
   prop(q('.ld-sup'), 'hidden', !sup);
   markup(q('.ld-ready'), readyHtml(ctx));
   if (sup) markup(q('.ld-sup'), suppliesHtml(ctx, sc));
   else {
     markup(q('.ld-head'), headHtml(sc, s));
+    sc.unnamed = s.form ? t('annex.ld_n', { n: s.next }) : '';   // what a loadout saved with no name is called (setups.js saveNew)
     const field = q('.ld-head .hw-preset-name');
     if (field) prop(field, 'disabled', sc.pending);
     markup(q('.ld-gear'), gearHtml(ctx, s.gear, s.changes));
-    patchBar(q('.ld-bar'), ctx, readBar(s.cs, sc.draft, s.view), sc.drag, sc.pending || !sc.draft);
+    const bar = readBar(s.cs, sc.draft, s.view);
+    patchBar(q('.ld-bar'), ctx, bar, sc.drag, sc.pending || !sc.draft);
+    cls(q('.ld-barwrap'), 'is-named-long', bar.groups[bar.groups.length - 1].id === 'group_support_attack');
     const bp = basicPress(s.view, sc.draft, gearOf(s.cs, sc)), off = sc.pending || !sc.draft;
     markup(q('.ld-edits'), s.form ? '' : IK.btn(t('annex.ld_basic'), { act: 'basic', link: true, off: off || bp.off, cls: bp.lead ? 'is-lead' : '', attrs: { 'data-tip': 'basic', 'data-off-why': bp.off && sc.draft ? t('prep.basic_none') : null } })
       + IK.btn(t('controls.sort'), { act: 'sort', link: true, off }) + IK.btn(t('controls.clear'), { act: 'clear', link: true, off }));
@@ -260,7 +267,7 @@ function tipFor(ctx, sc, s, el, key) {
     return r ? () => IK.tip({ name: r.name, sub: lv ? t('annex.ld_level', { n: lv.level }) : '' }, r.checks.map(checkRow).join('')) : null;
   }
   if (kind === 'style') return HUNT_STANCES[id] ? () => tip(HUNT_STANCES[id].label, t('prep.stance'), [[t('estate.damage_dealt'), moved(HUNT_STANCES[id].dealt)], [t('roads.damage_taken'), moved(HUNT_STANCES[id].taken)]]) : null;
-  if (kind === 'role') return () => tip(t('annex.ld_role'), t('annex.ld_role_sub'), WAYS.map(([r, w]) => [roleName(r), t('annex.' + w)]));
+  if (kind === 'role') return () => tip(t('annex.ld_role'), t('annex.ld_role_sub'), WAYS.map(([r, w]) => [roleName(r), w()]));
   if (kind === 'new') return () => tip(t('annex.ld_new'), '', [saves, [t('annex.ld_cost'), t('annex.ld_free')], [t('annex.ld_limit'), whole(s.count)]].concat(only));
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));
   if (kind === 'sold') return () => tip(t('annex.ld_sold'), s.on ? s.on.name : '', [[t('annex.ld_overwrite'), t('annex.ld_sold_v')]]);
@@ -290,7 +297,7 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (ev.type === 'mouseover') {
     const on = ev.target && ev.target.closest ? ev.target.closest('[data-tip]') : null, key = on && host.contains(on) ? on.getAttribute('data-tip') : null;
-    if (!key || (sc.drag && sc.drag.on)) return false;
+    if (!key || on.disabled || (sc.drag && sc.drag.on)) return false;
     const s = readOf(ctx, sc, repaint), html = tipFor(ctx, sc, s, on, key);
     if (html) showHtml(ctx.doc, on, 'ld|' + key + '|' + sc.picked + '|' + (sc.draft ? draftKey(sc.draft) : '') + '|' + s.hunting, html);
     return false;
@@ -339,12 +346,12 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
     case 'ld-save-go': {
       const to = sc.leave;
       sc.leave = null;
-      saveDraft(ctx, sc, repaint, false).then((r) => { if (to && r && r.ok) { goOn(ctx, sc, to); repaint(); } });
+      saveCopy(ctx, sc, repaint, false).then((r) => { if (to && r && r.ok) { goOn(ctx, sc, to); repaint(); } });
       return true;
     }
     case 'ld-supplies': sc.page = 'supplies'; sc.msg = ''; repaint(); return true;
     case 'ld-back': sc.page = ''; sc.msg = ''; repaint(); return true;
-    case 'apply': if (x) putOn(ctx, sc, repaint, x.preset, t('annex.ld_equipping', { name: x.name }), t('annex.ld_equipped', { name: x.name })); return true;
+    case 'apply': if (x) useSetup(ctx, sc, repaint, x.preset, t('annex.ld_equipping', { name: x.name }), t('annex.ld_equipped', { name: x.name })); return true;
     case 'load-again': case 'delete': case 'use-equipped': sc.msg = ''; return undefined;
     default: return undefined;
   }

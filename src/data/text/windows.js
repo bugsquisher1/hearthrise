@@ -29,6 +29,7 @@ export const WINDOWS_TEXT = Object.freeze({
   help_prep: 'Pick a setup and press Use before a hunt.',
   help_loadouts: 'Pick a loadout to change it. Equip Loadout puts its gear and Action Bar on.',
   loadouts: 'Loadouts',
+  loadouts_line: 'Save, change and switch loadouts',
   key_to: 'to',
   profile: 'Character Profile',
 });

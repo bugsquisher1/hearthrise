@@ -81,7 +81,7 @@ export function readBar(cs, draft, view) {
   for (const s of view ? view.slots : []) if (s && !s.empty && Number.isInteger(s.count)) counts.set(keyOfAction(s.action), s.count);
   const { food, drink, ammo } = plan.supplies;
   return { slots, free: plan.free, rank: plan.rank, counts, store: (view && view.store) || [], role: view ? view.role : null, set: view,
-    groups: [{ id: 'supplies', at: food.concat(drink, ammo), per: SUPPLY_COLS, add: null }].concat(plan.groups.map((g, i) => ({ id: 'group_' + g.id, at: g.at, per: ABILITY_COLS, add: offers[i].add }))) };
+    groups: [{ id: 'supplies', name: t('ironhud.supplies'), at: food.concat(drink, ammo), per: SUPPLY_COLS, add: null }].concat(plan.groups.map((g, i) => ({ id: 'group_' + g.id, name: t('ironhud.group_' + g.id), at: g.at, per: ABILITY_COLS, add: offers[i].add }))) };
 }
 
 /* what a tile shows in its corner: how many are carried, a coin for one bought at each use, 0 for one that has run out */
@@ -105,7 +105,7 @@ function tileHtml(ctx, b, g, i) {
 }
 function groupHtml(ctx, b, g) {
   const last = g.at.length ? g.at[g.at.length - 1] : -1, next = b.free.find((i) => i > last) ?? b.free[0] ?? null;
-  const cells = Math.max(ROWS, Math.ceil((g.at.length + (next === null ? 0 : 1)) / g.per)) * g.per, title = t('ironhud.' + g.id), more = next !== null && (!g.add || g.add.length > 0);
+  const cells = Math.max(ROWS, Math.ceil((g.at.length + (next === null ? 0 : 1)) / g.per)) * g.per, title = g.name, more = next !== null && (!g.add || g.add.length > 0);
   let h = g.at.map((i) => tileHtml(ctx, b, g, i)).join('');
   for (let k = g.at.length; k < cells; k++) {
     const first = k === g.at.length && next !== null;

@@ -311,7 +311,7 @@ export const MARKET = {
   mi_match_shop: 'Igualar à Loja: {n}',
   mi_shop_more: 'Loja Paga Mais',
   mi_match: 'Igualar: {gold}',
-  mi_in_loadout: 'Usado no Conjunto',
+  mi_in_loadout: 'Usado na Predefinição',
   mi_each_at: '{gold} cada',
   mi_fee_note: '* Sem reembolso. Itens não vendidos voltam ao Depósito.',
   mi_fee_note_rare: '* Sem reembolso. Um Raro não vendido volta aos Raros.',

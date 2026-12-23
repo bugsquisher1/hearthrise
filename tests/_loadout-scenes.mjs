@@ -11,6 +11,7 @@ const PLATE = { helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platel
 export const KITS = Object.freeze({
   axes: { weapon: 'iron_hatchets', ...PLATE, ...JEWELS },
   shield: { weapon: 'iron_sword', shield: 'bronze_rimmed_shield', ...PLATE, ...JEWELS },
+  staff: { weapon: 'practice_staff', body: 'cloth_robe', boots: 'leather_boots', ...JEWELS },
   bow: { weapon: 'practice_bow', ammo: 'bronze_arrows', boots: 'leather_boots', ...JEWELS },
 });
 const BAG = { cooked_trout: 140, goldenroot_tea: 60, bronze_arrows: 300, cooked_lobster: 24, wolf_pelt: 3 };
@@ -32,20 +33,45 @@ export const kits = (o = {}) => (e) => {
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(LEVEL), gold: 90000, gold_v: 9 });
   e.hunt_presets = o.none ? [] : [row(0, 'Packs', clone(KITS.axes), 'dual_axe', true), row(1, 'Boss Nights', clone(KITS.shield), 'shield', false), row(2, 'Long Shots', clone(KITS.bow), 'ranged', false)];
   if (o.twin) e.hunt_presets.push(row(3, 'Wide Swings', clone({ ...KITS.axes, boots: 'leather_boots' }), 'dual_axe', false));
+  if (o.healer) e.hunt_presets.push(row(3, 'Vespers', clone(KITS.staff), 'restoration', false));
   e.hunt_settings = Object.assign(setOf(e, 0, 'dual_axe', 'melee_dps'), { presets: o.none ? [{ preset: 0, name: 'Setup 1' }] : e.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })) });
 };
 /** The same hero out in its hunt. */
-export const kitsInHunt = (o = {}) => inHunt(kits(o));
+export const kitsInHunt = (o = {}) => (e) => {
+  inHunt(kits(o))(e);
+  e.hunt.session = { bag: [{ item: 'cooked_trout', left: 60, loaded: 80, essential: false }, { item: 'goldenroot_tea', left: 20, loaded: 30, essential: false }] };
+};
 
 /** The verbs, answered and applied to `s.env` as the server does. */
 export function serve(s) {
-  const ROLES = { dual_axe: 'melee_dps', shield: 'tank', ranged: 'ranger' }, at = (n) => s.env.hunt_presets.find((p) => p.preset === n);
+  const ROLES = { dual_axe: 'melee_dps', shield: 'tank', ranged: 'ranger', restoration: 'healer' }, at = (n) => s.env.hunt_presets.find((p) => p.preset === n);
   const sets = {};
   const setFor = (n) => { const p = at(n); return sets[n] || (sets[n] = setOf(s.env, n, p.discipline, ROLES[p.discipline])); };
+  const list = () => { s.env.hunt_settings.presets = s.env.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })); return { ok: true }; };
   s.answer = Object.assign(s.answer || {}, {
+    /* a save keeps the worn gear and the bar in use on that number, a new one or one written over */
+    hr_hunt_preset_save: (b) => {
+      const e = s.env, d = e.hunt_settings.discipline, r = row(b.p_preset, b.p_name, clone(e.equipment), d, b.p_preset === e.hunt_settings.preset), i = e.hunt_presets.findIndex((p) => p.preset === b.p_preset);
+      if (i < 0) e.hunt_presets.push(r); else e.hunt_presets[i] = r;
+      return list();
+    },
+    /* a use puts the gear on in town; in a hunt the bar alone changes */
+    hr_hunt_preset_apply: (b) => {
+      const e = s.env, r = at(b.p_preset), hunting = !!e.hunt, { store } = e.hunt_settings;
+      if (!hunting) e.equipment = clone(r.gear);
+      for (const p of e.hunt_presets) p.wearing = p === r && !hunting;
+      e.hunt_settings = Object.assign(clone(setFor(b.p_preset)), { store });
+      return list();
+    },
+    hr_action_set_options: (b) => {
+      const e = s.env, now = b.p_preset === e.hunt_settings.preset ? e.hunt_settings : setFor(b.p_preset), { slots, ...rules } = b.p_opts;
+      Object.assign(now, rules, { slots: Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, count: BAG[slots[i].action.id], ...slots[i] } : { empty: true })) });
+      return { ok: true };
+    },
+    hr_hunt_restock: () => ({ ok: true }),
     hr_hunt_preset_read: (b) => { const r = clone(setFor(b.p_preset)); delete r.store; delete r.presets; return Object.assign({ ok: true, name: at(b.p_preset).name, in_use: false }, r); },
-    hr_hunt_preset_rename: (b) => { at(b.p_preset).name = b.p_name; return { ok: true }; },
-    hr_hunt_preset_delete: (b) => { s.env.hunt_presets = s.env.hunt_presets.filter((p) => p.preset !== b.p_preset); return { ok: true }; },
+    hr_hunt_preset_rename: (b) => { at(b.p_preset).name = b.p_name; return list(); },
+    hr_hunt_preset_delete: (b) => { s.env.hunt_presets = s.env.hunt_presets.filter((p) => p.preset !== b.p_preset); return list(); },
   });
   return s;
 }

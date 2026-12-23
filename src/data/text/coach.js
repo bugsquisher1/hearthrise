@@ -294,4 +294,7 @@ export const COACH_TEXT = Object.freeze({
   iron_start_in: 'Select {ground}, then Start Hunt.',
   iron_start_party: 'Open Hunts, pick {ground} and press Start Hunt. Its monsters are harder and made for a party of four.',
   iron_start_party_in: 'Press Start Hunt. The monsters here are harder and made for a party of four.',
+  iron_loadout_head: 'Save a Loadout',
+  iron_loadout: 'Open Loadouts (P), then press New Loadout and Save Loadout.',
+  iron_loadout_in: 'Press New Loadout and name it, then Save Loadout.',
 });

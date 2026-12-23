@@ -144,7 +144,7 @@ export function renderTraining(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; sc.view = null; }
   if (ctx && uiIron(ctx.doc)) return '<div class="tw-train is-iron tr"></div>';
   return '<div class="tw-train">'
-    + '<p class="tw-lead"></p>'
+    + '<p class="tw-lead"></p><p class="tw-line tw-run-keeps"></p>'
     + '<div class="tw-form">'
     + '<div class="tw-skills" role="radiogroup" aria-label="' + esc(t('training.skill_head')) + '"></div>'
     + '<div class="tw-where" role="radiogroup" aria-label="' + esc(t('training.where_head')) + '" hidden>'
@@ -302,6 +302,8 @@ renderTraining.patch = function patchTraining(body, ctx) {
   cls(root, 'is-locked', !!locked);
   cls(root, 'is-running', !!run);
   text(root.querySelector('.tw-lead'), locked ? t('training.lead_locked', { level: locked }) : headline(cs, tr, skill, where));
+  /* what "until the gold runs out" leaves in the purse (played on v0.3.40: Start said it, and the run did not) */
+  text(root.querySelector('.tw-run-keeps'), run && run.where === 'yard' && run.reserve ? t('training.reserve', { gold: whole(run.reserve) }) : '');
   patchSkills(root.querySelector('.tw-skills'), cs, tr, skill);
   const q = quoteFor(tr, run ? run.skill : skill);
   text(root.querySelector('.tw-to-level'), q && q.hoursToNext !== null && q.level !== null

@@ -324,6 +324,20 @@ async function checks() {
       if (errors.length) fails.push('TR-2 console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    /* TR-13 THE RUN KEEPS SAYING IT (played on v0.3.40, 2026-12-23: Start said the gold to keep, and "until the gold runs out" did not) */
+    for (const [reserve, want] of [[2600, 'Gold to keep: 2,600 gp'], [null, '']]) {
+      const yard = Object.assign(clone(BASE_ENV.hunt), { session_id: '00000000-0000-4000-a000-0000000000b1', hunt_id: 'training_yard_melee', ended: false });
+      yard.session = { id: yard.session_id, hunt: 'training_yard_melee', phase: 'hunting' };
+      const run = { skill: 'melee', where: 'yard', since: iso(Date.now() - 20 * 60000), fee_h: 272, paid: 272 };
+      const { ctx, page, errors } = await open(world({ hunt: yard, training: SECTION({ run: reserve ? { ...run, stop: { reserve } } : run }) }));
+      if (!await openTraining(page)) fails.push('TR-13 the Training window did not open on a running yard session');
+      else {
+        const keeps = await q(page, '.tw-run-keeps');
+        if (keeps !== want) fails.push('TR-13 a run that keeps ' + reserve + ' reads ' + JSON.stringify(keeps));
+      }
+      if (errors.length) fails.push('TR-13 the run\'s console: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     /* TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423: the sheet stands above the action bar while the yard runs, 275 px, and the sticky
        foot, Stop and its answer, covered the status box's last lines): the headline is whole above Stop, and Stop is whole in the sheet's view.
        The sheet must be as short as the gate's (the CONTROL): a hunt's sheet is full height since set v0.3.9 (d0115472a3), 371 px at 922x423,

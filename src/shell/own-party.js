@@ -15,7 +15,7 @@
 //   splitWords(s)           the line: who hunts where, what a party gives, and the Risk when the press would change somebody's
 //   splitWhy(s)             the ground page's longer why: the same, then what its tank and its healer do for the others
 //   splitHere, pressSplit   the ground page's two halves of it (windows/hunts.js)
-//   groupedWords(c, r)      what came of it
+//   groupedWords(c, r)      what came of it; groupedLine(c, r, why) the alert that says it
 //   mountSplitWatch(account, alerts)  the alert: up while the split stands, gone with it, and once CLOSED silent for those heroes until they
 //                           have hunted together again (the close is kept in their saved alerts list, alert-prefs.js)
 // Display only: every step is the server's own answer to its own intent.
@@ -163,17 +163,23 @@ export function splitHere(account, cs, hunt) {
   return s && s.hunt === hunt && s.heroes.includes(cs) ? s : null;
 }
 /** The page's own press, its words on the window's line (intent-words.js runIntent). */
-export function pressSplit(account, cs, sc, repaint) {
-  if (splitOf(account)) runIntent(sc, repaint, () => inviteAll(account), t('party.split_going'), (r) => groupedWords(r.c, r), cs);
+export function pressSplit(account, cs, sc, repaint, iron = false) {
+  if (splitOf(account)) runIntent(sc, repaint, () => inviteAll(account), t('party.split_going'), (r) => groupedWords(r.c, r, iron), cs);
   return true;
 }
 
-export function groupedWords(s, r) {
+export function groupedWords(s, r, iron = false) {
   if (!s) return '';
   if (r && r.ok && !r.seated) return r.left ? partyWentWords(s.hunt, r) : t('party.split_done', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) });
   /* home and seated, but the Start was refused: the way on is the party's own Enter */
-  const p = partyMembershipOf(s.lead);
-  return p && p.seats.length > 1 && !s.stay && !p.anyHunting ? t('party.split_home') : '';
+  return metAtHome(s) ? t(iron ? 'party.split_formed' : 'party.split_home') : '';
+}
+const metAtHome = (s) => { const p = partyMembershipOf(s.lead); return !!p && p.seats.length > 1 && !s.stay && !p.anyHunting; };
+
+/** The line that says so in the alerts, `why` before it (a refused Start's). A party that formed and stands in town opens Hunts on its leader (?ui=iron). */
+export function groupedLine(s, r, why, iron) {
+  const text = [why, groupedWords(s, r, iron)].filter(Boolean).join(' '), hunts = !!s && iron && !(r && r.ok && !r.seated) && metAtHome(s);
+  return text ? { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text, ...(hunts ? { action: 'hunts', button: t('party.open_hunts'), go: s.lead.slot } : {}) } : null;
 }
 
 /* ── THE CLOSE, KEPT ── a closed line is closed for its heroes and for any fewer of them (one that comes home first asks nothing new). */

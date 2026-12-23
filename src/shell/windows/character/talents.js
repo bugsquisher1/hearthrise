@@ -14,7 +14,7 @@
 // The full map (Vows, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
-import { tipWords } from '../../talent-tips.js';
+import { effectRows, tipWords } from '../../talent-tips.js';
 import { setTalentAuto, saveBuild, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -144,7 +144,7 @@ function patchSkills(root, ctx, sc, v) {
     key: (s) => s.move,
     /* its own class first: window-fit.js takes rows alike by tag and first class, and an open skill and its options are read by scrolling, never put off whole */
     build: (s) => element(ctx.doc, '<li class="is-' + s.move + ' hw-tl-skill"><button type="button" class="hw-tl-head" data-hs-act="tl-skill" data-move="' + s.move + '" aria-expanded="false">'
-      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small></span></button>'
+      + '<span class="hw-ico" aria-hidden="true">' + actionIconHtml(ctx.glyphs, { type: 'ability', id: s.move }) + '</span><span class="hw-line-name"><b></b><small></small>' + '</span></button>'
       + '<div class="hw-tl-body">' + s.choices.map((id) => '<section data-choice="' + id + '"><h4></h4><ul class="hw-ledger">'
         + optionsOf(NODE_INDEX[id]).map((o) => '<li class="is-' + o.id + ' hw-line" data-pick="' + o.id + '"><span class="hw-line-name"><b></b><small class="hw-tl-says"></small></span>'
           + '<span class="hw-tl-flag"></span><button type="button" class="hh-tool" data-hs-act="tl-pick" data-node="' + id + '" data-pick="' + o.id + '"></button></li>').join('') + '</ul></section>').join('')
@@ -167,8 +167,7 @@ function patchSkills(root, ctx, sc, v) {
           const o = pickOf(id, row.getAttribute('data-pick')), mine = got === o.id || (!got && want === o.id);
           cls(row, 'is-current', mine);
           text(row.querySelector('b'), o.id === best ? t('talents.recommended', { name: o.n }) : o.n);
-          /* what it does, in words. Its numbers grow with the Level and are the map's (Advanced): "+0.3% damage" at Level 2 told a new player nothing */
-          text(row.querySelector('.hw-tl-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level));
+          text(row.querySelector('.hw-tl-says'), effectRows(NODE_INDEX[id], o, v.tl.level) || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : tipWords(NODE_INDEX[id], o, v.tl.level)));
           text(row.querySelector('.hw-tl-flag'), !mine || (v.planning && !got) ? '' : got ? t('talents.owned') : t('talents.level', { level: whole(v.levels[id] || 0) }));
           const b = row.querySelector('button');
           text(b, mine ? t('talents.unpick') : t('talents.pick'));

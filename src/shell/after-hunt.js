@@ -46,7 +46,7 @@ import { itemName } from './widgets/bits.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { trainingOf } from '../session/training-sections.js';
 import { farmFieldOf } from '../session/farm-sections.js';
-import { listWords } from '../render/format.js';
+import { listWords, shortTime } from '../render/format.js';
 import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 
 /* Shorter than this in town is the walk home settling, not time the hero waited (the away card's own shortest absence). */
@@ -78,8 +78,7 @@ export function spanWords(ms) {
   if (ms > SPAN_DAYS_OVER_MS) return t('away.span_days', { count: Math.floor(ms / (24 * 3600 * 1000)) });
   /* under a minute says seconds (QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min") */
   if (!(ms >= 60000)) return t('away.span_seconds', { count: Math.max(0, Math.floor(ms / 1000) || 0) });
-  const m = Math.floor(ms / 60000);
-  return m >= 60 ? t('shell.h_min', { m: Math.floor(m / 60), m2: m % 60 }) : t('shell.min', { m });
+  return shortTime(ms);   // "1h 58m", "25m", and a whole hour "12h", as every other screen says it
 }
 
 /**
@@ -150,8 +149,6 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   const idleMs = Math.max(0, nowMs - home);
   if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
-  /* the event sends its hunts home as a Leave, which starts no "When the hunt ends" choice: no tip names one */
-  if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */

@@ -507,10 +507,14 @@ export function moveOf(d, id) {
   const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
   return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
 }
-/** MOVES THAT ARE GONE, id -> the name a player knew one by: an old hunt's report and a saved slot this weapon has nothing for still name it. */
-export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ n: 'Mend' }) });
+/** MOVES THAT ARE GONE, id -> the row a player knew one by. An old hunt's report and a saved slot this weapon has nothing for still name it,
+    and its Talents still word themselves from it (every weapon's own recovery `takes` them). Nothing casts one: it is no row of ABILITIES. */
+export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ id: 'mend', n: 'Mend', disciplines: DISCIPLINE_IDS, skill: 'magic', lane: 'heal', cdMs: 6000, mana: 15,
+  target: 'self', healHpPm: 110, whenBelowPct: 50 }) });
+/** The row a Talent names its move by, gone or not; null for an id that never was one. */
+export const moveRow = (id) => ABILITIES[id] || RETIRED_MOVES[id] || null;
 /** What a move's id is called, gone or not; null for an id that never was one. */
-export const moveName = (id) => (ABILITIES[id] || RETIRED_MOVES[id] || { n: null }).n;
+export const moveName = (id) => (moveRow(id) || { n: null }).n;
 /** The Counters of discipline `d`: every row marked `counter` (the Wand's two, one by element). */
 export const countersOf = (d) => Object.values(ABILITIES).filter((a) => a.counter === true && a.disciplines.includes(d)).map((a) => a.id);
 

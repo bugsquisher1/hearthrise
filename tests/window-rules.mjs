@@ -21,7 +21,8 @@
 //   small-type      nothing under 12 px
 //   on-screen       the window is all on the glass · sideways: nothing in it scrolls sideways but a strip of tabs · hidden-row: no list folds a row away over an empty strip · covered: no press lies under another
 //   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
-//   density         words + 2 × numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again
+//   density         words + numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again. A number
+//                   counts as one word, no more (HEARTHRISE-LANGUAGE-GUIDE.md §2: a labeled value replaces a sentence, so rows must not read as filling up)
 // A CREATURE'S PAGE opens only from a link, so no walk of the icons reads one: for every item with three uses or more (Bones, Grave Dust), the page of
 // a creature that drops it is opened at both sizes and must show every use.
 // NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
@@ -36,10 +37,12 @@ import { settleHero } from '../tools/qa/settled-hero.mjs';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { readWindows } from './_window-rules-page.mjs';
 import { winDrawn } from './_client-harness.mjs';
-import { judge } from './plain-words.mjs';
+import { judge, owedTexts, SCREEN_RULES } from './plain-words.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMet, monsterFactsOf } from '../src/shell/monster-facts.js';
 import { factsTarget, gotoKey } from '../src/shell/goto.js';
+
+const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an overhaul lane owes a re-word (plain-words OWED): not red on screen either
 
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };
@@ -53,6 +56,9 @@ const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes
 /* A hit that is right as it stands: "<rule> <window or window/tab>": why. A row that excuses nothing is red (a whole walk only). */
 const ALLOW = Object.freeze({
   'details-closed skills-trade': 'why a job is worth doing stands open until that kind of job has been done three times (tests/job-whys.mjs JW-FACTS)',
+  'i-voice tally': 'Tamsin\'s own words on her board: a character may say "I" (HEARTHRISE-LANGUAGE-GUIDE.md §2 rule 10). A drawn line has no key; plain-words still holds every other line of the window by its key',
+  'i-voice faction-join': 'Holly and Venn in their own words: a character may say "I"',
+  'we-voice faction-join': 'Venn speaks for the company in the faction\'s own words: a character in the world, the narrative voice (CLAUDE.md §11; plain-words ALLOW)',
   'details-closed tower': 'the plan for when the hunt ends opens itself when it is more than waiting in town: a yard\'s fee is gold, never folded away (DESIGN_STANDARDS 3)',
 });
 
@@ -141,7 +147,7 @@ function gate(walks) {
     const told = new Set();
     for (const v of r.views) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
-      for (const h of judge(v.lines.filter((l) => !told.has(l)).map((text) => ({ lang: 'en', id: v.view, text })), {})) hit(size, v.view, h.rule, JSON.stringify(h.text));
+      for (const h of judge(v.lines.filter((l) => !told.has(l) && !OWED_TEXTS.has(l.trim())).map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES)) hit(size, v.view, h.rule, JSON.stringify(h.text));
       v.lines.forEach((l) => told.add(l));
       if (aside) continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
@@ -176,7 +182,7 @@ async function mutate(read) {
   ]);
   let bad = 0;
   const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) bad++; };
-  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}).map((h) => h.rule)]));
+  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES).map((h) => h.rule)]));
   const clean = rulesOf(await read({ ids: ['chat'], plant: {} }));
   say(!clean.size, 'the window as it ships breaks no rule' + (clean.size ? ': ' + [...clean] : ''));
   for (const [rule, plant] of PLANTS) {

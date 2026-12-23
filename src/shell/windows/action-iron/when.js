@@ -1,0 +1,98 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/action-iron/when.js — USE WHEN (Configure Action, ?ui=iron; the owner's leftover screens, 2026-12-22).
+//
+// Up to three conditions, a line each, all of which must hold: what is tested, whose, how it is compared, the value, and under a number the part of
+// the bar it holds for (red for Health, blue for Mana, pips for a count). A share's line can be dragged; under Health the largest hit the hunt lands is
+// marked on it. Every test, comparison and range is src/data/condition-metrics.js's row; the picks are the draft's (../../bar-draft.js) until Save.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/configure.js';
+import '../../../data/text/late/ironhud.js';
+import { MAX_CONDITIONS, METRICS, VALUE_IDS } from '../../../data/condition-metrics.js';
+import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { STATUSES } from '../../../data/statuses.js';
+import { IK } from '../../../render/iron-kit.js';
+import { whole } from '../../../render/format.js';
+import { t } from '../../../render/player-text.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { valueName } from '../../bar-draft.js';
+import { roleName } from '../../role-name.js';
+
+const METRIC = new Map(METRICS.map((m) => [m.id, m]));
+export const metricOf = (c) => METRIC.get(c.metric) || METRICS[0];
+/* the most pips a count draws; more (a supply's thousands) has none */
+const PIPS = 8;
+const isShare = (m) => m.value === 'pct', isNumber = (m) => m.value === 'pct' || m.value === 'count';
+
+/* A subject's name: a role, a share of Health, or its own row. */
+function whoName(m, k) {
+  if (m.id === 'allies_below') return t('configure.under', { pct: k.replace('under_', '') });
+  if (m.id === 'target_stacks') return STATUSES[k] ? STATUSES[k].name : k;
+  if (Object.hasOwn(HUNT_ROLES, k)) return roleName(k);
+  if (m.id === 'enemy_casting') return t('configure.at_' + k);
+  if (m.id === 'item_qty') return t('configure.left_' + k);
+  return m.id === 'effect_missing' ? t('configure.on_' + k) : t('configure.who_' + k);
+}
+function opName(m, op) {
+  if (m.value === 'effect') return op === 'has_effect' ? t('configure.has_effect') : t('configure.lacks_effect');
+  if (m.value === 'pct') return t('configure.pct_' + op);
+  return m.value === 'count' ? t('configure.num_' + op) : t('configure.val_' + op);
+}
+
+const select = (f, i, list, value, label, c = '') => '<select class="cfa-sel' + (c ? ' ' + c : '') + '" data-hs-act="cfg-f" data-f="' + f + '" data-i="' + i + '" data-focus="' + f + '.' + i + '" aria-label="' + esc(label) + '">'
+  + list.map(([v, words]) => '<option value="' + esc(v) + '"' + (v === value ? ' selected' : '') + '>' + esc(words) + '</option>').join('') + '</select>';
+const press = (x, i, sign, label, off, c) => IK.btn(sign, { act: 'cfg', cls: c, attrs: { 'data-x': x, 'data-i': i, 'data-focus': x + '.' + i, 'data-off': !!off, 'aria-label': label } });
+
+/** The part of a share's bar a condition holds for: [from, to], percent. */
+export function spanOf(op, v) {
+  if (op === 'lt' || op === 'lte') return [0, v];
+  return op === 'gt' || op === 'gte' ? [v, 100] : op === 'eq' ? [Math.max(0, v - 1), Math.min(100, v + 1)] : [0, 100];
+}
+const holds = Object.freeze({ lt: (n, v) => n < v, lte: (n, v) => n <= v, gt: (n, v) => n > v, gte: (n, v) => n >= v, eq: (n, v) => n === v, ne: (n, v) => n !== v });
+
+/* the line under a number: a share's bar with its mark (and `hit`, the largest hit as a share of Health), or a count's pips */
+function gauge(m, c, i, hit) {
+  if (isShare(m)) {
+    const [from, to] = spanOf(c.op, c.value);
+    return '<div class="cfa-gauge ' + (/mana/.test(m.id) ? 'is-mana' : 'is-hp') + '" data-hs-act="cfg-drag" data-i="' + i + '" aria-hidden="true"><i style="left:' + from + '%;width:' + (to - from) + '%"></i><u style="left:' + c.value + '%"></u>'
+      + (hit === null ? '' : '<s style="left:' + hit.toFixed(1) + '%"></s>') + '</div>';
+  }
+  if (m.range[1] > 100) return '';
+  const n = Math.min(PIPS, m.range[1]);
+  return '<div class="cfa-gauge is-pips" aria-hidden="true">' + Array.from({ length: n }, (_, k) => '<i' + (holds[c.op](k + 1, c.value) ? ' class="is-on"' : '') + '></i>').join('') + '</div>';
+}
+
+function lineHtml(c, i, bad, hit) {
+  const m = metricOf(c), num = isNumber(m), ids = VALUE_IDS[m.value] || null, subject = m.subject ? Object.keys(m.subject) : null;
+  const who = subject ? select('subject', i, subject.map((k) => [k, whoName(m, k)]), c.subject || subject[0], t('configure.whose'), 'is-who') : '';
+  const [lo, hi] = m.range || [0, 0];
+  return '<li class="cfa-line' + (bad ? ' is-bad' : '') + '" data-cond="' + i + '"><span class="cfa-glue">' + (i ? esc(t('ironhud.and')) : '') + '</span>'
+    + select('metric', i, METRICS.map((x) => [x.id, t('configure.test_' + x.id)]), m.id, t('configure.test', { n: i + 1 }), 'is-test')
+    + (m.subjectAfter ? '' : who)
+    + (m.value === 'bool' ? '' : select('op', i, m.ops.map((o) => [o, opName(m, o)]), c.op, t('configure.compared'), 'is-op'))
+    + (num ? press('dec', i, '−', t('configure.less'), Number(c.value) <= lo, 'cfa-step') + '<label class="cfa-val"><input type="text" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" data-focus="value.' + i + '" aria-label="' + esc(t('configure.value')) + '" value="' + esc(c.value) + '">'
+      + (isShare(m) ? '<small>%</small>' : '') + '</label>' + press('inc', i, '+', t('configure.more'), Number(c.value) >= hi, 'cfa-step') : '')
+    + (m.subjectAfter ? who : '')
+    + (ids ? select('effect', i, ids.map((id) => [id, valueName(m, id)]), String(c.value), t(m.value === 'move' ? 'configure.move' : 'configure.effect'), 'is-effect') : '')
+    + (num || ids ? '' : '<span class="cfa-fill"></span>')
+    + press('drop', i, '×', t('ironhud.remove'), false, 'is-link cfa-drop') + (num ? gauge(m, c, i, hit) : '') + '</li>';
+}
+
+/**
+ * The block. `d`: the draft; `risk`: ../../action-facts.js healRisk's { hit, at } with `max` the hero's Health, or null; `note`: ../../slot-waits.js
+ * setupState's; `bad`: the condition the server refused, or null. { head, list }: written apart, so a warning that changes never redraws a box being typed in.
+ */
+export function whenHtml(d, { risk, note, bad }) {
+  const shot = d.action.type === 'attack_with_item', c = d.conditions;
+  const at = risk ? c.findIndex((x) => x.metric === 'self_hp_pct' && (x.op === 'lt' || x.op === 'lte')) : -1;
+  const said = risk ? '<span class="cfa-note is-bad" tabindex="0" data-hs-act="cfg-tip" data-tip="risk">' + esc(t('configure.hit_taken')) + ' <b>' + whole(risk.hit) + '</b> ' + esc(t('configure.at_use')) + ' <b>' + whole(risk.at) + '</b></span>'
+    : note.k ? '<span class="cfa-note' + (note.k === 'waits' ? '' : ' is-bad') + '" tabindex="0" data-hs-act="cfg-tip" data-tip="note">' + esc(note.k === 'waits' ? t('configure.waits', { n: note.need }) : t('configure.never')) + '</span>' : '';
+  const add = c.length < MAX_CONDITIONS ? '<li class="cfa-line is-add">' + (c.length ? '<span class="cfa-glue"></span>' : '<b>' + esc(t(shot ? 'ironhud.every_shot' : 'ironhud.when_ready')) + '</b>')
+    + IK.btn('+ ' + t('configure.add'), { act: 'cfg', link: true, cls: 'cfa-add', attrs: { 'data-x': 'add', 'data-focus': 'add' } }) + '</li>' : '';
+  return { head: IK.sec(t('ironhud.use_when')) + said, list: d.action.id ? c.map((x, i) => lineHtml(x, i, bad === i, i === at ? Math.min(100, (risk.hit / risk.max) * 100) : null)).join('') + add : '' };
+}
+
+/** A typed or dragged value kept inside its test's range. */
+export function within(c, v) {
+  const [lo, hi] = metricOf(c).range || [0, 0];
+  return Math.max(lo, Math.min(hi, Math.round(Number(v)) || 0));
+}

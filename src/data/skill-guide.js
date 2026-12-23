@@ -30,7 +30,7 @@ export const SKILL_GUIDE = Object.freeze({
   smithing: row('uiAnvil', 'Bars, arrowheads, whetstones and tempering salts', 'Smelt, Forge, Grind and Mix jobs in the Work window.'),
   woodcrafting: row('uiHammer', 'Planks, arrows and bolts', 'Saw and Fletch jobs in the Work window.'),
   runecutting: row('uiGem', 'Runes for spells, better than the store’s', 'Cut jobs in the Work window.'),
-  artificing: row('uiRing', 'Imbuements for your gear', 'Imbuement jobs in the Work window.'),
+  artificing: row('uiRing', 'Imbuements for gear', 'Imbuement jobs in the Work window.'),
 });
 
 /* WHAT A TRADE IS, in a sentence where a player first meets it (Tyler 2026-12-19, at "Needs Woodcrafting 11": "what is wood crafting?"): the

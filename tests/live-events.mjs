@@ -614,7 +614,7 @@ async function runArms(db, M, only) {
 /* DB mutants: one anchored edit of a live body (every occurrence), the arm that must go red. Engine mutants: one anchored edit of a temp copy. */
 const SIG = { apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', windows: 'public.hr_live_xp_windows(uuid,text,timestamp with time zone,timestamp with time zone)',
   fee: 'public.hr_live_fee_of(uuid,text,timestamp with time zone)', quote: 'public.hr_boss_call_quote(uuid,integer,text)', view: 'public.hr_live_events_view(uuid,integer)',
-  announce: 'public.hr_live_events_announce(timestamp with time zone)', best: 'public.hr_hunt_best_fold(uuid)', read: 'public.hr_hunt_instance_read(uuid,integer)',
+  announce: 'public.hr_live_events_announce(timestamp with time zone)', best: 'public.hr_hunt_figures(uuid)', read: 'public.hr_hunt_instance_read(uuid,integer)',
   verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)',
   finds: 'public.hr_live_find_windows(uuid,text,timestamp with time zone,timestamp with time zone)' };
 const DB_MUTANTS = [
@@ -628,7 +628,7 @@ const DB_MUTANTS = [
   { arm: 'LE-CLOSED', name: 'the event\'s part is never kept on the tally', fn: SIG.apply,
     find: 'xp_event = t.xp_event + coalesce((p_hunt->>\'xp_event\')::bigint, 0),\n           dealt = case', replace: 'dealt = case' },
   { arm: 'LE-CLOSED', name: 'a best keeps the event\'s part', fn: SIG.best,
-    find: ' - coalesce((select t.xp_event from public.hunt_session_tally t where t.session_id = p_session), 0) / v_wall_h', replace: '' },
+    find: ' - coalesce(v_t.xp_event, 0) / v_wall_h', replace: '' },
   { arm: 'LE-CLOSED', name: 'the instance read hands the engine no windows', fn: SIG.read,
     find: "'live_xp', public.hr_hunt_xp_windows(h.id, h.user_id, v_i.hunt_id, v_i.settled_to, now() + interval '1 hour')", replace: "'live_xp', '[]'::jsonb" },
   { arm: 'LE-SWITCH', name: 'the XP windows never ask the switch', fn: SIG.windows, find: 'public.hr_feature_on(t.switch_id, p_user)', replace: 'true' },

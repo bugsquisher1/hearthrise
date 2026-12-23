@@ -22,7 +22,7 @@
 // SHEET_RETRY_MS.length more times, each LOAD_TRIES requests (src/render/images.js), then only by retry(): never a loop.
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
-import { atlasPaths, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
+import { atlasPaths, openManifest, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
 import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/terrain.js';
 import { createBook, STUB_SPRITE } from './core/book.js';
 /* Each atlas image loads once per page (src/render/images.js): a remounted pane and the Character
@@ -45,7 +45,7 @@ export function loadAtlasManifest(o, set) {
   const url = urlOf(o, atlasPaths(set).manifest), win = o.doc.defaultView;
   const get = (n) => (o.getJson || heldJson)(url).catch((e) => (n < MANIFEST_TRIES && win && !(e && e.status === 404)
     ? new Promise((k) => win.setTimeout(k, MANIFEST_WAIT_MS * n)).then(() => get(n + 1)) : Promise.reject(e)));
-  return get(1);
+  return get(1).then(openManifest);
 }
 
 /** One sheet's image URL, keyed by the pixel hash its set's manifest names (art-budget.js sheetQuery), so a sheet is never read

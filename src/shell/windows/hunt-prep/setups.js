@@ -19,7 +19,7 @@ import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { runIntent } from '../../intent-words.js';
 import { ACTION_SET_LIMITS } from '../../../data/rule-subjects.js';
 import { renameSetup, deleteSetup } from '../../../session/preset-intents.js';
-import { setupFullWords } from '../../setup-words.js';
+import { heldBy, setupFullWords } from '../../setup-words.js';
 import { nameEditorHtml, openNameEditor, nameKey } from '../../inline-name.js';
 import { settleTownActivity } from '../../../session/party-intents.js';
 import { t, hasText } from '../../../render/player-text.js';
@@ -45,6 +45,11 @@ export function firstFree(presets) {
   let free = 0;
   while (used.has(free) && free < MAX_PRESETS) free++;
   return free;
+}
+
+/** THE PICKED SETUP: the one the player pressed, else the one in use. A deleted pick falls back to the one in use. */
+export function keepPick(sc, presets, inUse) {
+  if (sc.picked === null || (presets && sc.picked !== inUse && !presets.some((p) => p.preset === sc.picked))) sc.picked = inUse;
 }
 
 /** The column's skeleton; 'more' is the builder's own press that fills the picked setup (its Basic setup, builder.js basicPressHtml), beside Use equipped. */
@@ -78,8 +83,7 @@ export function patchSetups(root, ctx, sc, hunting) {
   const presets = presetsOf(cs);
   const set = settingsOf(cs);
   const inUse = set ? set.preset : null;
-  /* The picked setup: the one the player pressed, else the one in use. A deleted pick falls back to the one in use. */
-  if (sc.picked === null || (presets && sc.picked !== inUse && !presets.some((p) => p.preset === sc.picked))) sc.picked = inUse;
+  keepPick(sc, presets, inUse);
   const dirty = draftDirty(sc);
   rows(root.querySelector('.hpb-sets'), presets || [], {
     key: (p) => String(p.preset),
@@ -180,10 +184,7 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'apply') {
     if (!setup) return true;
     pickSetup(sc, setup.preset);
-    /* In a hunt the server swaps the bar only (the gear stays on): the words say so. */
-    const h = huntOf(cs), hunting = !!h && !h.ended;
-    runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)), t(hunting ? 'prep.swapping' : 'prep.putting_on'),
-      () => { dropDraft(sc); return t(hunting ? 'prep.bar_swapped' : 'prep.put_on'); }, cs);
+    useSetup(ctx, sc, repaint, preset);
     return true;
   }
   if (action === 'use-equipped') {
@@ -205,12 +206,20 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
   return undefined;
 }
 
+/** USE: ONE hr_hunt_preset_apply. In a hunt the server swaps the bar only (the gear stays on), and the words say so; `busy` and `done`: the town's own
+    words (the new interface names the loadout, ./loadouts.js). */
+export function useSetup(ctx, sc, repaint, preset, busy = '', done = '') {
+  const cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended;
+  return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)).then((r) => heldBy(r, ctx)), hunting ? t('prep.swapping') : busy || t('prep.putting_on'),
+    () => { dropDraft(sc); return hunting ? t('prep.bar_swapped') : done || t('prep.put_on'); }, cs);
+}
+
 /* New: ONE hr_hunt_preset_save on the first free number, named from the field (else "Setup N"); the new setup is then the one picked. */
 function saveNew(ctx, body, sc, repaint) {
   const cs = ctx.character;
   const free = firstFree(presetsOf(cs));
   const input = body.querySelector('.hw-preset-name');
-  const name = input.value.trim() || t('prep.setup_n', { n: free + 1 });
+  const name = input.value.trim() || sc.unnamed || t('prep.setup_n', { n: free + 1 });
   if (free >= MAX_PRESETS || sc.pending) return true;
   runIntent(sc, repaint, () => cs.savePreset(free, name), t('prep.saving'), () => { input.value = ''; sc.adding = false; pickSetup(sc, free); return t('prep.saved', { name }); }, cs);
   return true;
@@ -234,9 +243,13 @@ function renameKey(ctx, ev, el, sc, repaint) {
   sc.naming = null;
   repaint();
   el.blur();
-  const setup = (presetsOf(ctx.character) || []).find((x) => x.preset === preset);
-  if (k === 'commit' && setup && name.trim() && name.trim() !== setup.name) {
-    runIntent(sc, repaint, () => renameSetup(ctx.account, ctx.character, preset, name), t('prep.renaming'), () => t('prep.renamed', { name: name.trim() }), ctx.character);
-  }
+  if (k === 'commit') sendName(ctx, sc, repaint, preset, name);
   return true;
+}
+
+/** ONE hr_hunt_preset_rename, when the name is a new one. */
+export function sendName(ctx, sc, repaint, preset, name) {
+  const setup = (presetsOf(ctx.character) || []).find((x) => x.preset === preset);
+  if (!setup || !name.trim() || name.trim() === setup.name) return;
+  runIntent(sc, repaint, () => renameSetup(ctx.account, ctx.character, preset, name), t('prep.renaming'), () => t('prep.renamed', { name: name.trim() }), ctx.character);
 }

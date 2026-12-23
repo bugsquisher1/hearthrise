@@ -20,10 +20,10 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, abilitySkill, disciplineAbilities, moveName, moveOf } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
-import { t } from '../render/player-text.js';
+import { t, hasText } from '../render/player-text.js';
 
 export const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const METRIC = new Map(METRICS.map((m) => [m.id, m]));
@@ -41,10 +41,19 @@ export function moveOffWeapon(discipline, abilityId) {
   return !!discipline && moveName(abilityId) !== null && moveOf(discipline, abilityId) === null;
 }
 
+/** THE BAR OF ANOTHER WEAPON TYPE: `set`'s bar (settingsOf) holds abilities that need a weapon type, and the worn weapon can use none of them (2026-12-23: a bow
+    put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. The small
+    heal does not count: every weapon type has its own (Red Harvest reads as Bind Wounds with a bow on), so it plays on while every attack is locked. */
+export function barForAnother(set) {
+  const held = set && set.discipline ? set.slots.filter((/** @type {any} */ sl) => sl && !sl.empty && sl.enabled !== false && sl.action.type === 'ability').map((/** @type {any} */ sl) => sl.action.id) : [];
+  const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal && !isMove(id, 'mend'));
+  return typed.length > 0 && typed.every((id) => moveOffWeapon(set.discipline, id));
+}
+
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, go: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -61,12 +70,13 @@ export function openSlot(cs, i, kind) {
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
-export function openSlotIn(cs, i, host) {
+export function openSlotIn(cs, i, host, kind) {
   HOST.set(cs, host);
-  openSlotFrom(cs, i, host.bar());
+  openSlotFrom(cs, i, host.bar(), kind);
 }
 
-/* `kind` 'ammo': an empty slot opens as an ammo pick (the bar's Ammo socket, action-bar.js), so Configure action opens on its Ammo tab. */
+/* `kind`: what an EMPTY slot is opened for, so Configure action opens on its tab: 'ammo' as an ammo pick (the bar's Ammo socket, action-bar.js), 'food' and
+   'spells' from the new interface's groups (hunt-prep/loadout-bar.js, iron-bar.js). Without one it opens on the tab last used. */
 function openSlotFrom(cs, i, bar, kind) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
@@ -75,8 +85,16 @@ function openSlotFrom(cs, i, bar, kind) {
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
+  s.tab = !cur && kind ? kind : null;
+  s.from = JSON.stringify(slotForSave(s.draft));
+  s.ask = false; s.go = null;
   s.error = null;
   s.msg = '';
+}
+
+/** Open another slot of the bar the open one belongs to, the host's draft or the server's bar (?ui=iron: windows/action-iron/strip.js). */
+export function openOther(cs, i, kind) {
+  openSlotFrom(cs, i, editBar(cs), kind);
 }
 
 /** The bar the open slot belongs to, in the wire shape: the host's draft, else the server's bar. */
@@ -98,7 +116,7 @@ export function hosted(cs) { return HOST.has(cs); }
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.ask = false; s.go = null; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -227,6 +245,11 @@ export function opWords(op, m) {
   return (o && (m && (m.value === 'pct' || m.value === 'count') ? o[m.value] : o.say)) || op;
 }
 
+/** What a picker's list is known by, so it is rebuilt only when it changes: its values AND their words (fin3, the owner's "Cast Mend when
+    your HP fewer than 50%": a percent and a count take the same six operators in different words, and a list known by its values alone
+    kept a count's "fewer than" when the line turned to a percent). `pairs`: [[value, label]]. */
+export const pickerKey = (pairs) => pairs.map((p) => p[0] + '\u0001' + p[1]).join('|');
+
 /** A number's unit, read right after it: '%' for a percent ("50%"), a count's noun by the number (" monster", " monsters"), else ''. */
 export function unitWords(m, value) {
   if (!m || !m.unit) return '';
@@ -238,20 +261,20 @@ export function valueName(m, id) {
   return (m && m.value === 'move' ? moveName(id) : m && m.value === 'effect' && STATUSES[id] ? STATUSES[id].name : null) || String(id);
 }
 
-/* Whose effect, as the subject of a sentence (an effect test reads "my target lacks Burn", "I have Shielded"). */
+/* Whose effect, as the subject of a sentence (an effect test reads "your target lacks Burn", "you have Shielded"). */
 const EFFECT_WHO = Object.freeze({ target: 'bar.cond_who_target', ally: 'bar.cond_who_ally' });
 const whoOf = (subject) => (subject === 'self' ? t('bar.cond_who_self') : t(EFFECT_WHO[subject] || EFFECT_WHO.target));
 /* A yes/no test denied: its " is " read " is not " (every true/false `say` and `tip` holds " is "). */
 const denied = (s) => s.replace(new RegExp(' (' + t('bar.cond_is') + ') '), (_, is) => ' ' + t('bar.cond_is_not', { is }) + ' ');
 
 /** One condition as a plain sentence, word for word what Configure action's picker reads (Tyler 2026-11-08, "at or above 2
-    what?"): "my HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
+    what?"): "your HP is at most 50%", "the HP of the lowest ally is below 60%", "it would hit at least 2 monsters", "the party
     has at least 2 heroes under half health". A count names its noun after the number; never a form label. */
 export function conditionWords(c) {
   const m = METRIC.get(c.metric);
   if (!m) return c.metric;
   if (m.value === 'bool') return (c.op === 'eq') === (c.value === true) ? m.say : denied(m.say);
-  /* "my last move is Rend" */
+  /* "your last move is Rend" */
   if (m.value === 'move') return m.say + ' ' + opWords(c.op, m) + ' ' + valueName(m, c.value);
   if (m.value === 'effect') {
     const who = whoOf(c.subject);
@@ -259,9 +282,34 @@ export function conditionWords(c) {
     return who + ' ' + verb + ' ' + valueName(m, c.value);
   }
   /* the subject the picker shows: the condition's, else the first (conditionFor's default) */
-  const key = m.subject ? (c.subject && Object.prototype.hasOwnProperty.call(m.subject, c.subject) ? c.subject : Object.keys(m.subject)[0]) : null;
+  const key = subjectKey(m, c.subject);
   const subject = key ? ' ' + m.subject[key] : '';
+  const tail = countTail(m, c.value, key);
+  if (tail !== null) return m.say + ' ' + opWords(c.op, m) + ' ' + tail;
   return m.say + (m.subjectAfter ? '' : subject) + ' ' + opWords(c.op, m) + ' ' + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');
+}
+
+/* The subject a condition reads: its own when the metric has it, else the metric's first (conditionFor's default); null with none. */
+const subjectKey = (m, k) => (m.subject ? (k && Object.prototype.hasOwnProperty.call(m.subject, k) ? k : Object.keys(m.subject)[0]) : null);
+const countRow = (m) => 'bar.cond_n_' + m.id;
+/* A COUNT READ WITH ITS NOUN (fin3, the owner's "Cast Mend when your HP fewer than 50%"): the text row bar.cond_n_<metric id> holds the
+   number, its noun and the subject read after it, picked by the number, so a language with more plural forms than English writes them
+   ("2 potwory", "5 potworów"); {who} is the subject's label, {name} a stacking status's name. Null for a metric with no row (it reads its
+   data unit). */
+function countTail(m, value, key) {
+  if (m.value !== 'count' || !hasText(countRow(m))) return null;
+  const st = key ? /** @type {Record<string, any>} */ (STATUSES)[key] : null;
+  return t('bar.cond_n_' + m.id, { count: Number(value), who: key ? m.subject[key] : '', name: (st && (st.n || st.name)) || '' });
+}
+
+/** The noun Configure action's picker reads after its number box ("monsters", "heroes under"): the count's own row with no subject, the
+    number taken off, so the picker and the sentence say the same words; else the data unit (unitWords). '' when the metric has none. */
+export function countNoun(m, value) {
+  if (!m || m.value !== 'count' || !m.unit) return '';
+  const row = countRow(m);
+  if (!hasText(row)) return unitWords(m, value).trim();
+  const words = t('bar.cond_n_' + m.id, { count: Number(value), who: '', name: '' }).trim();
+  return words.startsWith(String(value)) ? words.slice(String(value).length).trim() : words;
 }
 
 /** One condition as its short label (condition-metrics.js `tip`), the slot's tooltip: "Target health below 30%", "Target is Marked",
@@ -337,6 +385,23 @@ export function keepInHost(cs) {
   h.write(s.open, JSON.parse(JSON.stringify(slotForSave(s.draft))));
   h.after();
   return true;
+}
+
+/**
+ * MAY CONFIGURE ACTION BE SHUT NOW? (?ui=iron; owner 2026-12-22 on Supplies: "should be a save button here, clicking the x isn't intuitive".)
+ * With a change not saved, the X, Escape and its key ask first, Save or Discard, as Supplies does (widgets/iron-draft.js), and the window stays.
+ * A builder's copy has every change already (keepInHost), and a slot with no action picked has nothing to save.
+ */
+export function mayShutSlot(cs) {
+  const s = draftOf(cs);
+  if (HOST.has(cs) || s.pending || !slotChanged(cs)) return true;
+  s.ask = true; s.go = null;
+  return false;
+}
+/** Does the open slot hold a pick or a condition its Save would change? */
+export function slotChanged(cs) {
+  const s = draftOf(cs);
+  return s.open !== null && !!s.draft && !!s.draft.action && !!s.draft.action.id && JSON.stringify(slotForSave(s.draft)) !== s.from;
 }
 
 /** Cancel: a host's slot goes back to what it held when it opened (keepInHost may have written it since), then the slot closes. */

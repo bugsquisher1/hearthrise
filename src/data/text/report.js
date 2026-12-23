@@ -10,7 +10,7 @@
 
 export const REPORT_TEXT = Object.freeze({
   /* THE RISK BLOCK: its head carries the one word */
-  risk_head: 'How close it came',
+  risk_head: 'Survival Analysis',
   word_safe: 'Safe',
   word_close: 'Close',
   word_near: 'Near death',
@@ -37,7 +37,7 @@ export const REPORT_TEXT = Object.freeze({
   ran_runes_out: 'The hunt ended when you ran out of runes',
   death: 'Death cost {xp}',
   death_hours: 'Death cost {xp} (about {time} of hunting)',
-  death_saved: 'Blessings saved {xp}',
+  death_saved: 'Saved by Blessings: {xp}',
   death_unblessed: 'No Blessing was active.',
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */
@@ -46,21 +46,21 @@ export const REPORT_TEXT = Object.freeze({
   depth_held: 'Held Depth {depth} of {of} on {stance}',
   depth_held_top: 'Held Depth {depth} of {of} on {stance}, the deepest you reached',
   depth_deep: 'Deepest reached: Depth {deep} of {of}',
-  fell_none: 'Never fell back',
-  fell_one: 'Fell back once, when {monster} took {name} to {pct}% health',
+  fell_none: 'Never retreated',
+  fell_one: 'Retreated once, when {monster} took {name} to {pct}% health',
   /* a fall at 0% is a death, never a fall back (QA pass 7: "Bold … Fell back once") */
   fell_one_died: '{name} was killed by {monster}',
-  fell_many: 'Fell back {count} times, last when {monster} took {name} to {pct}% health',
-  fell_many_died: 'Fell back {count} times, last when {monster} killed {name}',
-  fell_many_more: 'Fell back {count}+ times, last when {monster} took {name} to {pct}% health',
-  fell_many_more_died: 'Fell back {count}+ times, last when {monster} killed {name}',
+  fell_many: 'Retreated {count} times, last when {monster} took {name} to {pct}% health',
+  fell_many_died: 'Retreated {count} times, last when {monster} killed {name}',
+  fell_many_more: 'Retreated {count}+ times, last when {monster} took {name} to {pct}% health',
+  fell_many_more_died: 'Retreated {count}+ times, last when {monster} killed {name}',
   /* ...and on a party's card the falls are the party's, said so beside the hero's own lowest health (qa-late-1211 d) */
-  fell_none_party: 'The party never fell back',
-  fell_one_party: 'The party fell back once, when {monster} took {name} to {pct}% health',
-  fell_many_party: 'The party fell back {count} times, last when {monster} took {name} to {pct}% health',
-  fell_many_died_party: 'The party fell back {count} times, last when {monster} killed {name}',
-  fell_many_more_party: 'The party fell back {count}+ times, last when {monster} took {name} to {pct}% health',
-  fell_many_more_died_party: 'The party fell back {count}+ times, last when {monster} killed {name}',
+  fell_none_party: 'The party never retreated',
+  fell_one_party: 'The party retreated once, when {monster} took {name} to {pct}% health',
+  fell_many_party: 'The party retreated {count} times, last when {monster} took {name} to {pct}% health',
+  fell_many_died_party: 'The party retreated {count} times, last when {monster} killed {name}',
+  fell_many_more_party: 'The party retreated {count}+ times, last when {monster} took {name} to {pct}% health',
+  fell_many_more_died_party: 'The party retreated {count}+ times, last when {monster} killed {name}',
   fell_hero: 'Hero',
   fell_monster: 'unknown',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */
@@ -82,10 +82,10 @@ export const REPORT_TEXT = Object.freeze({
   ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',
 
   /* THE RULES BLOCK */
-  rules_head: 'What the bar did',
+  rules_head: 'Ability Usage',
   fired: { one: '{what} used once', other: '{what} used {n} times' },
-  fired_dealt: { one: '{what} used once, for {pct}% of your damage', other: '{what} used {n} times, for {pct}% of your damage' },
-  fired_healed: { one: '{what} used once, for {pct}% of your healing', other: '{what} used {n} times, for {pct}% of your healing' },
+  fired_dealt: { one: '{what} used once, for {pct}% of damage dealt', other: '{what} used {n} times, for {pct}% of damage dealt' },
+  fired_healed: { one: '{what} used once, for {pct}% of healing done', other: '{what} used {n} times, for {pct}% of healing done' },
   never: '{what} never used ({why})',
   why_never_true: 'condition never met',
   why_mana: 'not enough mana',
@@ -102,8 +102,8 @@ export const REPORT_TEXT = Object.freeze({
   why_party_only: 'party only',
   changed: 'Slot {n} changed to {what}, now {pct}% of {kind}',
   changed_was: 'Slot {n} changed to {what}, now {pct}% of {kind} (was {was}%)',
-  kind_d: 'your damage',
-  kind_h: 'your healing',
+  kind_d: 'damage dealt',
+  kind_h: 'healing done',
 
   /* NEEDS YOU on the return card (designer D-2 section 2.3 rule 4: a new kind takes the band "costs progress", last in it) */
   needs_near: '{monster} took {name} down to {pct}% health.',

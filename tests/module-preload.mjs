@@ -65,8 +65,10 @@ const HEAD = BEGIN + ' (generated: node tests/module-preload.mjs --write). The s
 const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
 /* MP-6: measured 2026-11-13 at 34 modules + 3 classic scripts, 430 KB on disk (the 520-file 5.6 MB first load before the split).
    About a fifth of headroom: a few small modules pass, one big table or the session's graph does not.
-   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 520 * 1024 });
+   2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands.
+   2026-12-22 (merge7 of the iron UI): 48 files, 520.3 KB: the game-half list (game-modules.js) names the lanes' new modules, chat-channels.js
+   gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 521 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',
@@ -82,6 +84,7 @@ export const ON_NEED = Object.freeze({
   'src/core/personal-loot.js': 'personal loot dealing (the engine\'s)',
   'src/shell/windows/talents/index.js': 'the Roads map: src/shell/windows/talents.js loads it on the window\'s first open',
   'src/session/clan-intents.js': 'the clan\'s intents: the Clan window loads them, and a clan invite\'s Accept (src/shell/widgets/alerts.js) by URL (lane/signin-weight)',
+  'src/styles/heroes.css': 'the Heroes window\'s stylesheet under ?ui=iron, loaded with the window',
   'src/styles/roads.css': 'the Roads map\'s stylesheet, loaded with the map',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
@@ -97,6 +100,8 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/tower-chest.js': 'the Hearth Chest, loaded with the Tower',
   'src/shell/windows/tower-catacombs.js': 'the Catacombs, loaded with the Tower',
   'src/shell/tower-stage.js': 'the Tower drawn, loaded with the Tower or a climb\'s end card',
+  'src/shell/windows/report-stage.js': 'the Hunt Report\'s stage: src/shell/windows/hunt-summary-iron.js loads it with the first report under the new interface',
+  'src/shell/windows/report-parchment.js': 'the parchment and the wax: src/shell/rare-square.js loads it when the first unopened Rare waits, or the stage does',
   'src/shell/tower-end-card.js': 'a climb\'s end card: src/shell/windows/climb-card-door.js loads it when the hunt summary first shows a climb',
   'src/shell/windows/boss-call-pane.js': 'Call out: src/shell/windows/boss-door.js loads it on the first ground whose boss can be called',
   'src/shell/windows/boss-hall-pane.js': 'a keyed hall: src/shell/windows/boss-door.js loads it on the first ground that has one',
@@ -136,6 +141,12 @@ export const ON_NEED = Object.freeze({
   'src/shell/action-table.js': 'Configure action\'s rows table, loaded with it',
   'src/core/hunt/pull-cycle.js': 'the hunt\'s hardest blow, which Configure action\'s heal warning reads (the engine\'s too)',
   'src/core/hunt/roles.js': 'the pull cycle\'s roles, loaded with it (the engine\'s too)',
+  'src/shell/windows/hunts-iron.js': 'the Hunts window of the new interface: src/shell/windows/hunts.js loads it on the window\'s first open while the switch is on',
+  'src/shell/windows/hunt-iron-page.js': 'the ground\'s page of that window, loaded with it',
+  'src/shell/windows/hunt-iron-face.js': 'the heroes\' faces in that window, loaded with it',
+  'src/shell/windows/hunt-chart.js': 'the map of that window, loaded with it',
+  'src/shell/windows/hunt-facts.js': 'the stat rows of that window, loaded with it',
+  'src/data/hunt-chart.js': 'the map\'s charts and pins, loaded with it',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare
@@ -144,9 +155,11 @@ const STATIC_RE = /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.{1,2}\/[^'"
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
 const LATE = 'src/utils/late-import.js';
-/* The one built import() that needs no second ask: the tables in another language (src/app/in-language.js, in-polish.js), which the game half waits for. Lost,
+/* The two built import()s that need no second ask. The zoomed frame of an Interface Size (src/render/size-frame.js): lost, the game starts at 100 %
+   (boot.js). And the tables in another language (src/app/in-language.js, in-polish.js), which the game half waits for. Lost,
    the game half is lost with it and the page itself reloads (boot.js gameFailed). Never in the list: an English page loads none of it. */
-const LANGUAGE_LOAD = Object.freeze(['src/app/boot.js', "import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href)"]);
+const BOOT_LOADS = Object.freeze(['src/app/boot.js', "import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href)",
+  "import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search)"]);
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
@@ -277,7 +290,7 @@ export function check(html, read, query, list, size, specRe = SPEC) {
   back.push(...Object.keys(ON_NEED).filter((f) => f.endsWith('.css') && sheets.has(f)));
   if (back.length) problems.push('MP-7 ' + back.join(', ') + ' now load(s) with the page, not on need (' + ON_NEED[back[0]] + '): import it by URL where it is needed, never statically or by a literal import()');
   const inside = boot.concat(game);
-  const built = inside.filter((f) => f !== LATE && (strip(read(f)).noC.replace(f === LANGUAGE_LOAD[0] ? LANGUAGE_LOAD[1] : '', '').match(BUILT_RE) || []).some((m) => !/type:\s*['"]json['"]/.test(m)));
+  const built = inside.filter((f) => f !== LATE && ((f === BOOT_LOADS[0] ? BOOT_LOADS.slice(1) : []).reduce((s, x) => s.replace(x, ''), strip(read(f)).noC).match(BUILT_RE) || []).some((m) => !/type:\s*['"]json['"]/.test(m)));
   if (built.length) problems.push('MP-8 ' + built.join(', ') + ' import()s a URL it built: a file lost once would stay lost until a reload. Load it with lateImport (' + LATE + ')');
   const spec = (src) => Array.from(src.matchAll(specRe), (m) => m[2].split('?')[0]);
   const unread = graphOf(entry, read).concat(Object.keys(ON_NEED).filter((f) => f.endsWith('.js'))).filter((f) => {
@@ -342,7 +355,7 @@ if (process.argv.includes('--selftest')) {
     ['the dynamic import not followed (the World pane)', html, (f) => (f === 'src/app/world-pane.js' ? readFile(f).replace(/import\('\.\.\/world\/world-boot\.js(?:\?v=[^']*)?'\)/, "import(name)") : readFile(f)), list, sizeOf, 'MP-5'],
     ['a new dynamic import, not in the list', html, withBoot("\nconst late = () => import('./never-listed.js" + version + "');\n"), list, sizeOf, 'MP-5'],
     ['a reader that stops at the first level', html, (f) => (f === 'src/app/boot.js' ? readFile(f) : ''), list, sizeOf, 'MP-3'],
-    ['a door that import()s its own URL again', html, (f) => (f === 'src/shell/windows/character/glow.js' ? readFile(f).replace('lateImport(BODY_URL)', 'import(BODY_URL)') : readFile(f)), list, sizeOf, 'MP-8'],
+    ['a door that import()s its own URL again', html, (f) => (f === 'src/shell/widgets/iron-door.js' ? readFile(f).replace('lateImport(BODY_URL)', 'import(BODY_URL)') : readFile(f)), list, sizeOf, 'MP-8'],
     ['the sign-in half import()s another built URL', html, withBoot("\nimport(new URL('./never-listed.js', import.meta.url).href);\n"), list, sizeOf, 'MP-8'],
     ['late-import blind to a bare import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from)\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['late-import blind to a minified import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from|import)\s+(["'])(\.{1,2}\/[^"'\n]+)\1/g],

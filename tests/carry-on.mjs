@@ -572,7 +572,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -580,11 +580,11 @@ async function wordsArm() {
     const at = (go, ...states) => I.planOf({ go, gold: 0, heroes: states.map((state, slot) => ({ slot, state, name: 'H' + slot, hunt: CELLAR })) });
     const said = [S.carryGoWords(at(3, 'go', 'go', 'go', 'no')), S.carryGoWords(at(3, 'go', 'parked', 'go', 'go')), S.carryGoWords(at(4, 'go', 'go', 'go', 'go')),
       S.carryGoWords(at(3, 'go', 'go', 'go', 'busy')), S.carryGoWords(at(3, 'go', 'go', 'go', 'no'), [3]), S.carryGoWords(at(1, 'go')), S.carryGoWords(null)];
-    if (said.join('|') !== 'Carry on (3 of 4)|Carry on (3 of 4)|Carry on|Carry on|Carry on|Carry on|Carry on') bad.push('CO-WORDS the press reads ' + JSON.stringify(said));
+    if (said.join('|') !== 'Continue (3 of 4 Heroes)|Continue (3 of 4 Heroes)|Continue|Continue|Continue|Continue|Continue') bad.push('CO-WORDS the press reads ' + JSON.stringify(said));
     const plan = at(3, 'go', 'go', 'go', 'no'), hero = { slot: 0, read: () => undefined };
     const ctx = { character: hero, peers: () => [hero], account: { characters: () => [hero], character: () => null, server: { rpc: async () => ({ ok: true, body: { ok: true, go: 3, gold: 0, heroes: plan.heroes } }) } } };
     await new Promise((done) => S.followCarry(ctx, done, true));
-    if (S.carryPressOf(ctx).label !== 'Carry on (3 of 4)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
+    if (S.carryPressOf(ctx).label !== 'Continue (3 of 4 Heroes)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
     /* ...AND WHERE IT SENDS WHOM (QoL audit 2026-12-18: four heroes sent off, no ground named): one ground once, the one who stays unnamed */
     if (!/^H0: Mill Cellar \(Steady\)\. /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
   }
@@ -696,6 +696,35 @@ async function wordsArm() {
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }
+  /* A HUNT THAT WOULD END AT ONCE IS ASKED ABOUT (played 2026-12-23: with no food and 250 gp the four's own Hunt Again went unasked and was home 10 s later): under
+     the new interface the press says it first, once; a hero with food in the bag, or gold over its reserve, is never asked */
+  {
+    const store = [{ id: 'salted_shrimp', kind: 'heal', heals: 30, price: 3 }], had = globalThis.document;
+    const hero = (gold, floor, item, stamina = 3600000) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 }, stamina: { ms: stamina, max_ms: 43200000, hunting: false },
+      hunt_settings: { preset: 0, role: 'tank', discipline: 'melee', gold_floor: floor, store, slots: [{ id: 'eat', action: { type: 'consume', id: item }, ...(item === FOOD ? { count: 9 } : {}) }] } })[k] });
+    const ask = async (h, beside = []) => {
+      const sent = [], sc = { pending: false, msg: '' };
+      const acct = { characters: () => [h], character: (s) => (s === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }, ...beside] } }; } } };
+      const press = () => S.againAll({ account: acct, character: h, peers: () => [h] }, h, sc, () => {}, [0]), went = () => sent.filter((n) => n === 'hr_carry_on').length;
+      await press();
+      const first = [sc.msg, went()];
+      await press();
+      return [...first, went()];
+    };
+    try {
+      globalThis.document = { documentElement: { getAttribute: () => 'iron', dataset: { ui: 'iron' } } };
+      const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
+      if (!/^No supplies can be bought below the 300 gp Gold Reserve\. .*\.$/.test(dry[0]) || /Press again/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+      if (/Gold Reserve/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
+      /* ...a hero whose Stamina reads 0m is said first too, before its food (review 2026-12-23: the party was home 10 s later); one minute is enough to go */
+      const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
+      if (!/^\S.* ran out of stamina\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+      if (!/ ran out of stamina\. No supplies can be bought below /.test(both[0]) || /stamina/i.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
+      /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
+      const yard = await ask(hero(301, 300, 'salted_shrimp'), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
+      if (yard[0] !== 'Nim is training.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
+    } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
+  }
   /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
      there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
   for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from the World Boss panel\.$/]]) {
@@ -784,6 +813,13 @@ export function layOf(f) {
   if (!parts.length) throw new Error('CO-APPLY HARNESS: superseded ' + f + ' lays no watched body');
   return parts.join('\n');
 }
+/** One function's create statement as file `f` writes it. Throws when the file no longer does. */
+function bodyOf(f, fn) {
+  const text = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
+  const m = new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.${fn}\\s*\\([\\s\\S]*?\\$fn\\$[\\s\\S]*?\\$fn\\$\\s*;`, 'i').exec(text);
+  if (!m) throw new Error('CO-APPLY HARNESS: ' + f + ' no longer restates ' + fn);
+  return m[0];
+}
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -803,7 +839,9 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    try { for (const f of files) await db.exec(layOf(f)); }
+    /* 1687-job-then-train.sql restated hr_hunt_enter_for whole (a party hero trains) after 1203-tally-own-take.sql, the newest image 1127's §0 accepts:
+       1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
+    try { await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) await db.exec(layOf(f)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -1308,7 +1346,7 @@ async function controlsArm(db, M) {
        one press, no hunt without one): a job's end starts nothing; the plan waits for Carry on, and the answer's line says so. */
     const PT = await imp('src/render/player-text.js');
     const said = PT.t('hunts.plan_saved', { ground: 'Mill Cellar' });
-    if (!/Carry on/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
+    if (!/\bContinue\b/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
     const job = await tradeJobOf(db, A, 1);
     if (!job) bad.push('CO-CONTROLS HARNESS: no trade job would start for hero 1');
     else {
@@ -2180,6 +2218,8 @@ const MUTANTS = [
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
   { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
+  { name: 'a hero with no Stamina goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
+  { name: 'Hunt again with nothing to eat goes unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again/, src: ['src/shell/go-ask.js', "own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)", "''"] },
   { name: 'Hunt again sends a hero with no Stamina unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina left/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
   { name: 'Hunt again sends a hero with no food and no gold unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with nothing to eat/, src: ['src/shell/go-ask.js',
     'own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)', "''"] },
@@ -2284,7 +2324,7 @@ const MUTANTS = [
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
   /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
   { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
-    "  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',", "  plan_saved: 'Next Start: {ground}',"] },
+    "  plan_saved: 'Next hunt: {ground}. Press Continue to start it.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

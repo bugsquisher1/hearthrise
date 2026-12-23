@@ -148,7 +148,7 @@ export function nextSuggested(nodesIn, discipline, plan) {
  * THE DRAFT: saved build `draft` (the server's, for the hero's ground) laid over the build `nodes` the hero holds (the server's): every
  * owned node as owned (an open road the larger count), then every planned node the hero does not hold. What a Plan route extends.
  */
-function draftOf(nodesIn, draftIn) {
+export function draftOf(nodesIn, draftIn) {
   const nodes = normalize(nodesIn), out = normalize(draftIn);
   for (const [k, v] of Object.entries(nodes)) out[k] = NODE_INDEX[k].kind === 'open' && Number.isInteger(out[k]) ? Math.max(v, out[k]) : v;
   return out;

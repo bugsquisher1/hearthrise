@@ -40,13 +40,9 @@ import { RECRUITS } from './recruits.js';
 
 const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role, weapons: Object.freeze(weapons), name, does, uses });
 
-/* The lead line above the rows: the rule itself. The sword and shield are WORN, not in the bag (start-kit.js
-   START_EQUIPMENT). Every sentence ends: the line under it is the account's hero slots, the SERVER'S line (hero-create.js; QA audit
-   2026-11-18 N8: "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran on, and its numbers were typed here). */
-export const HOW_YOU_FIGHT_LEAD = 'No classes. Every weapon is yours. The one in hand sets how this hero fights. Switch any time in town.';
-/* THE STARTING PURSE is every way's, so it is said once under the lead, never on one card (audit 2026-11-29 R-20: only the Wand's card said it).
-   The number is the kit's (start-kit.js START_CURRENCY), never typed here. */
-export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleString('en-US') + ' gold.';
+/* The rule above the cards as rows (CLAUDE.md §11): [label key, value key] in src/data/text/heroes.js; the purse is the kit's number */
+export const HOW_YOU_FIGHT_ROWS = Object.freeze([['class', 'class_none'], ['role', 'role_by'], ['swap', 'swap_when']]);   // heroes.create_<k>
+export const START_GOLD = START_CURRENCY.gold;
 
 /* ── THE WEAPON PICK AT CREATION (GR-24; designer ruling D-1, review/05-designer-rulings.md sections 1.2 and 1.5) ──
    One card for each STARTER_SETS row (a new way to fight is one more row there and here). `does` and `uses` say what the way
@@ -59,15 +55,15 @@ export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleS
    playtest 2026-12-06; tests/hero-creation.mjs H-C8). It names only what a way alone spends: arrows, mana and drinks. */
 const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses: uses || null, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
 export const STARTER_PICKS = Object.freeze([
-  pick('tank', 'Sword and shield', 'Holds monsters off the party', null),
+  pick('tank', 'Sword and Shield', 'Holds monsters off the party', null),
   /* the two up-close ways read apart (audit 2026-11-29 R-20: both cards said "Hits hardest, up close", and the Hatchets card named runes, which
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
   pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
-  pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Good first hero' }),
-  pick('ranger', 'Bow and crossbow', 'Shoots from range', 'Free Bronze Arrows'),
+  pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Recommended' }),
+  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
-  pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
+  pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
@@ -77,16 +73,16 @@ export const STARTER_PICKS = Object.freeze([
 /* Heroes two to four are RECRUITS (Tyler RD-Q6 a, 2026-11-22): their jobs are src/data/recruits.js RECRUITS.jobs, the server's to pick. */
 
 export const HOW_YOU_FIGHT = Object.freeze([
-  style('hold', 'tank', ['practice_sword', 'practice_shield'], 'Sword and shield',
+  style('hold', 'tank', ['practice_sword', 'practice_shield'], 'Sword and Shield',
     'Holds monsters off the party', null),
   /* Each name says the weapons the hero holds, by their item names (fresh-account play 11-13: this said "Two axes or a hammer"
      while the bag tip said "Hatchets or a club" over Practice Hatchets and a Practice Club). Ruling 4 (10-24) names the crush
      family Hammer; the starter item is still a Club, so the item's name wins here until the item is renamed. */
-  style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or a club',
+  style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or Club',
     'Hits hardest, up close', null),
-  style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or crossbow',
+  style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or Crossbow',
     'Shoots from range', 'Free Bronze Arrows'),
-  style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and spellbook',
+  style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),
@@ -97,7 +93,7 @@ const note = (id, label, text) => Object.freeze({ id, label, text });
 export const HELP_NOTES = Object.freeze([
   /* Each line is one short sentence a person would say (Tyler 2026-12-19: no "Label: fragment" telegrams, no arrow trails). */
   note('idle', 'Auto-fight',
-    'Pick a hunt and your hero walks, fights and loots on its own.\nThe action bar decides what your hero uses and when.'),
+    'Pick a hunt and your hero walks, fights and loots on its own.\nThe Action Bar decides what your hero uses and when.'),
   note('away', 'Offline hunting',
     'Hunts keep running with the game closed.\nA hunt ends when you run out of stamina, die, can\'t pay for supplies, or press Leave hunt.'),
   note('stamina', 'Stamina',
@@ -108,16 +104,16 @@ export const HELP_NOTES = Object.freeze([
     'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
     + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
-    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nChoose "Auto-pick recommended route" and each point is spent for you.\n'
-    + 'Choose "Plan a route" to line up your own picks, and each point goes to the next one.\nBoth keep spending while you\'re away. You can change it in Character, under Talents.'),
+    'You get a Talent point at every Level, starting at Level ' + TALENT_RULES.opensAt + '.\nAuto-Allocate spends each point on the recommended talents.\n'
+    + 'Plan Route spends each point on the talents you pick, in order.\nBoth also work while the game is closed. Change them in Character, under Talents.'),
   note('weapon', 'Weapons and styles',
     'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
     'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
-  note('bar', 'Action bar',
+  note('bar', 'Action Bar',
     'Each slot holds one spell, food or drink, with up to 3 conditions.\nThe first slot that can fire, fires.\nPut your most important slot first.'),
   note('loot', 'Selling and keeping loot',
-    'Loot goes into your bag as it drops.\nMaterials are used by recipes, the House or Tempering.\nIn the Shop, Sell all junk sells your junk in one press.\nSell spare gear sells armor and weapons too weak for you now, never what you wear or anything Rare.\nSet an item to Sell or Deposit once in its menu, and that\'s its plan.\nDispatch loot carries out every plan in one press, in town.'),
+    'Loot goes into your bag as it drops.\nMaterials are used in recipes, the House and Tempering.\nIn the Shop, the Sell All Junk button sells all your junk in one press.\nThe Sell Spare Gear button sells armor and weapons that are now too weak for you, but never equipped or Rare items.\nChoose Sell or Deposit once in an item\'s menu to set its loot rule.\nIn town, the Apply Loot Rules button carries out every rule in one press.'),
   note('gold', 'Gold',
     'Store supplies cost gold as you use them.\nThe Shop sells starter weapons, gloves, belts, capes, jewelry and seeds.\nServices sells stamina and Blessings.'),
   note('armour', 'Armor and Defense',
@@ -132,7 +128,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. On Careful and Steady, your heroes fall back first.\nWhen you die, the hunt ends and your hero returns to town.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

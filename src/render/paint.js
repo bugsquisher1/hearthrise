@@ -25,7 +25,7 @@
 //                        host.innerHTML (the browser writes an SVG's <path/> back as <path></path>
 //                        and an &#39; as ', so that test was never equal and every paint rebuilt it);
 //                        a host rebuilt while it holds the focus gives it back to the same control
-//                        (its data-hs-open, data-hs-group or data-hs-act)
+//                        (its data-focus, where many controls share one act; data-hs-open, data-hs-group or data-hs-act)
 //
 // writes() counts every DOM write this module made (tests read it to prove an
 // unchanged repaint writes nothing). PURE apart from the elements it is handed.
@@ -155,11 +155,11 @@ export function markup(host, html) {
   WRITES++;
   /* a card that moved on, or a section that landed late, redraws the row under a player walking the open menu by keyboard */
   const back = had && host.querySelector(had);
-  if (back && typeof back.focus === 'function') back.focus();
+  if (back && typeof back.focus === 'function') back.focus(had.startsWith('[data-focus') ? { preventScroll: true } : undefined);
   return true;
 }
-/* A control's own name in its markup, the same after a rebuild: the window it opens, its group, or its act. */
-const KEY_ATTRS = ['data-hs-open', 'data-hs-group', 'data-hs-act'];
+/* A control's own name in its markup, the same after a rebuild: its data-focus, the window it opens, its group, or its act. */
+const KEY_ATTRS = ['data-focus', 'data-hs-open', 'data-hs-group', 'data-hs-act'];
 function keyOf(el) {
   for (const a of KEY_ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v) return '[' + a + '="' + v.replace(/["\\]/g, '') + '"]'; }
   return null;

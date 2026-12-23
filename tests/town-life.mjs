@@ -77,9 +77,10 @@ import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = (set) => JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+const manifest = (set) => openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
 const MANIFESTS = Object.fromEntries(ATLAS_SETS.map((s) => [s, manifest(s)]));
 const sheets = new Map();
 const sheet = (set) => { if (!sheets.has(set)) sheets.set(set, decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png')))); return sheets.get(set); };

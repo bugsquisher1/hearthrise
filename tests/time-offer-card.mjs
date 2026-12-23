@@ -84,7 +84,8 @@ async function client(base, db, uid) {
 /* A shell box whose every control is on screen (ringCoach's roots): the ring lands on the first selector of the card's way. */
 const ringRoot = () => {
   const el = { getClientRects: () => [1], closest: () => null, parentElement: null, hasAttribute: () => false, setAttribute: () => {}, removeAttribute: () => {} };
-  return { querySelector: () => el, querySelectorAll: () => [] };
+  /* no card waits for room (?ui=iron, iron-tip.js: `.is-coach-waiting`), or the ring would rightly stay away */
+  return { querySelector: (q) => (q === '.is-coach-waiting' ? null : el), querySelectorAll: () => [] };
 };
 /* A press on one of the card's buttons, as the shell hands it to the coach's act. */
 const pressOn = (go) => ({ type: 'click', target: { closest: (q) => (q === '[data-hs-act="time-offer"]' ? { hasAttribute: (a) => a === 'data-go' && go } : null) } });
@@ -108,9 +109,9 @@ const ARMS = {
     await c.cs.load();
     const html = card.offerCardHtml(c.cs);
     const buttons = buttonsOf(html);
-    if (js(buttons) !== js(['Open Services', 'Not now'])) p.push('the offered card reads ' + html.slice(0, 200));
+    if (js(buttons) !== js(['Open Services', 'Not Now'])) p.push('the offered card reads ' + html.slice(0, 200));
     /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
-    if (!/Your purse covers the House\. Gold can also buy extra hunting time every day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
+    if (!/Enough gold for the House\. Gold also buys extra hunting time each day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
     if (!coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) p.push('the coach box shows a tip, not the offer: ' + coach.pointerFor(c.ctx).slice(0, 120));
     /* while the offer owns the coach's box no ring marks a tip's control: neither the icon row's (rowRing) nor the shell's (ringCoach) */
     const tip = HUNT_TUTORIAL.find((k) => k.id === 'to_the_cellar');
@@ -190,7 +191,7 @@ const ARMS = {
     c = await client(base, db, Z);
     const html = shown(c);
     const buttons = buttonsOf(html);
-    if (js(buttons) !== js(['Open Services', 'Not now']) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
+    if (js(buttons) !== js(['Open Services', 'Not Now']) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
       p.push('a week on at 3x the card reads ' + html.slice(0, 200));
       return p;
     }

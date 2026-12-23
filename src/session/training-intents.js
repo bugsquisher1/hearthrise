@@ -39,14 +39,15 @@ function rereadOthers(account, cs) {
   return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
 }
 
-/** Start training one skill. Resolves to { ok: true, skill } or the refusal { ok: false, error, verb, ... }. */
+/** Start training one skill. Resolves to { ok: true, skill } or the refusal { ok: false, error, verb, ... }.
+ *  `o.stop` { hours, level, reserve }, each a whole number or null: what ends the session first, sent only when given (the caller asks the section's `limits`). */
 export function startTraining(account, cs, o) {
   const skill = o && o.skill, where = o && o.where, feeSeen = o && o.feeSeen;
   if (!usable(account, cs) || !WORD.test(String(skill)) || !PLACES.includes(where) || !Number.isSafeInteger(feeSeen) || feeSeen < 0) {
     return Promise.resolve({ ok: false, error: 'bad_intent', verb: 'training_start' });
   }
   return askVia(cs, 'training_start', async () => {
-    const ans = await quoted(cs, () => account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem() }))();
+    const ans = await quoted(cs, () => account.server.rpc('hr_training_start', { p_slot: cs.slot, p_skill: skill, p_where: where, p_fee_seen: feeSeen, p_idem: newIdem(), ...(o.stop && { p_stop: o.stop }) }))();
     if (!(ans && ans.ok && bodyOf(ans).ok === true)) return refused(ans, 'training_start');
     if (typeof cs.load === 'function') await cs.load();
     return { ok: true, skill };

@@ -6,7 +6,7 @@
 //                     weightOf on the target). The sound watch (src/shell/sound-watch.js) hears it and plays the row
 //                     ./hunt-sounds.js cueSoundOf gives, only while the scene is on screen and never for a catch-up replay.
 //                     An event, not an import: the watch, the rules, the rows and the player load behind an import() after
-//                     sign-in (src/shell/sound-door.js), off the town stage (SITE-10). Until they land a cue is silent.
+//                     sign-in (src/shell/watch-doors.js), off the town stage (SITE-10). Until they land a cue is silent.
 // Display only: reads the scene's own reads, writes nothing (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { weightOf } from './combat-juice.js';

@@ -38,10 +38,12 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { TOWN_WORKS as TOWN_WORKS_DATA } from '../src/data/town-works.js';
+import { openManifest } from '../src/data/world/art-budget.js';
 /* THE WEIGHHOUSE'S DAY, read from the row (78,000 since lane/a29-sinks): every cap the DB arms walk is this, never a typed number */
 const CAP = TOWN_WORKS_DATA.weighhouse.perDay;
 
@@ -171,7 +173,7 @@ export const MUTANTS = {
   oak_back: { arm: 'TW-MAP', why: 'the oak still stands on the lot',
     js: ['src/data/world/town/greenery.js', [["export const GREENERY = Object.freeze([\n", "export const GREENERY = Object.freeze([\n  ['oak', 98, 58],\n"]]] },
   compose_ignores_swap: { arm: 'TW-MAP', why: 'the stage\'s art is never drawn',
-    js: ['src/world/core/compose.js', [["place(swap || o.id, o.x, o.y, { fp: [o.fw, o.fh] });", 'place(o.id, o.x, o.y, { fp: [o.fw, o.fh] });']]] },
+    js: ['src/world/core/compose.js', [["place(swap || o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });", 'place(o.id, o.x, o.y, { alpha, fp: [o.fw, o.fh] });']]] },
   lot_is_an_effect: { arm: 'TW-MAP', why: 'the lot draws over everyone, as the fire does',
     js: ['src/data/world/town/sites.js', [["export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }),", "export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }), Object.freeze({ id: 'havora_weighhouse_staked', x: 98, y: 60, lift: 0 }),"]]] },
   /* THE TAPS */
@@ -205,7 +207,7 @@ export const MUTANTS = {
     js: ['src/data/honor-roll.js', [["join: 'Give gold to Havora through the Works, powders, rounds or the Crier.'", "join: 'Give gold to Havora through powders, rounds or the Crier.'"]]] },
   tab_hidden: { arm: 'TW-WINDOW', why: 'the Works tab stays hidden', js: ['src/shell/windows/havora/works.js', [["label: t('town.works'), shown: true", "label: t('town.works'), shown: false"]]] },
   answer_in_the_flow: { arm: 'TW-WINDOW', why: 'a refusal is drawn under the fold, where a short window never shows it', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hh-intent-msg'), sc.msg);\n", "  text(pane.querySelector('.hv-works-msg'), sc.msg);\n"]]] },
-  day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w) : '');\n"]]] },
+  day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w, serverNowOf(cs)) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w, serverNowOf(cs)) : '');\n"]]] },
   gift_over_purse_on: { arm: 'TW-WINDOW', why: 'a gift the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/works.js', [["prop(b, 'disabled', off || short > 0 || over);", "prop(b, 'disabled', off || over);"]]] },
   max_ignores_purse: { arm: 'TW-WINDOW', why: 'the last button offers today\'s room over a short purse', js: ['src/shell/windows/havora/works.js', [['return Number.isSafeInteger(purse) ? Math.max(0, Math.min(w.maxGift, purse)) : w.maxGift;', 'return w.maxGift;']]] },
   purse_unsaid: { arm: 'TW-WINDOW', why: 'nothing under the buttons says why they are off', js: ['src/shell/windows/havora/works.js', [["  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts) || offLine);\n", '']]] },
@@ -860,7 +862,7 @@ const ARMS = {
     /* ONLY THE WORKS' OWN CLIENT MODULES READ IT: no price, gate or number a player can act on */
     /* (src/app/game-modules.js is the generated list of every module's path, tests/module-preload.mjs --write: it names the file, it reads nothing; src/app/word-tables.js, tests/lang-pack.mjs --write, names the tables whose words a language replaces) */
     // The Market window reads the Weighhouse's Works only to show the building closed or open (a gate the Works itself raises, like sites.js); it reads no price, XP or drop (v0.2.135, Coordinator).
-    const CLIENT_READERS = new Set(['src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
+    const CLIENT_READERS = new Set(['src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', /* the new interface's Havora (?ui=iron) draws the same tab from the same answer */ 'src/shell/windows/havora-iron.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
     const client = X.clientFiles.concat(mutant && mutant.plant === 'clientFile' ? [['src/shell/windows/shop.js', 'const discount = town.extras();']] : []);
     for (const [rel, text] of client) if (/\.extras\(\)|data\/town-works\.js|readWorks|hr_town_works/.test(text) && !CLIENT_READERS.has(rel)) out.push(rel + ' reads the Works');
     if (client.length < 50) out.push('the scan of the client read ' + client.length + ' files');
@@ -893,13 +895,13 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, verb: 'town_works', project: P, ...o }, null);
     const want = [
-      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.'],
+      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Resets in {left}.'],
       [{ error: 'works_over', left: 4200 }, 'You can give 4,200 gp more today.'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
       [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(`${r.error} reads "${R(r)}"`);
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [GIVE])) + String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [FAULT]));
     for (const m of def.matchAll(/'error', '((?:works_|not_a_|bad_a)[a-z_]+)'/g)) if (!X.RW.REFUSAL_WORDS[m[1]]) out.push('no words for ' + m[1]);
@@ -923,7 +925,7 @@ const ARMS = {
        The patch itself, on the elements it reads: the walk measures them in a browser */
     if (/hv-works-today|hv-works-msg/.test(X.WK.worksHtml())) out.push('the pane draws its own day\'s line or answer, in the flow');
     const footed = await footOf(X, await as(db, A, 'select public.hr_town_works_view(0)'));
-    if (footed.day !== 'You can give ' + (CAP).toLocaleString('en-US') + ' gp more today.') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
+    if (footed.day !== 'Remaining Today: ' + (CAP).toLocaleString('en-US') + ' gp') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
     if (footed.said !== 'Minimum gift: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
     /* A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (v0.2.97 gate: a 500 gp purse saw "Give 1,000 gp", "Give 5,000 gp" and "Give the 25,000 gp left
        today" live, and "Not enough gold." only after the press). The purse is the envelope's; the room is the server's; the last button gives the smaller. */
@@ -946,7 +948,7 @@ const ARMS = {
     if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Give the ' + (CAP).toLocaleString('en-US') + ' gp left today' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
     const empty = await giftsOf(X, room, 0), crumbs = await giftsOf(X, room, 50);
     if (empty.gifts.some((g) => !g.off) || !empty.max.hidden || !empty.typed || empty.why !== 'Not enough gold' || empty.sent.length) out.push('an empty purse reads ' + JSON.stringify(empty));
-    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum gift: 100 gp, have 50 gp') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
+    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum Gift: 100 gp (Gold: 50 gp)') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
     /* THE SERVER'S ANSWER, read field by field */
     await give(db, A, 0, 2000);
     const view = await as(db, A, 'select public.hr_town_works_view(0)');
@@ -959,13 +961,13 @@ const ARMS = {
       if (X.WK.maxWords(w) !== 'Give the ' + (CAP - 2000).toLocaleString('en-US') + ' gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
       if (X.WK.stageWords(w, row) !== `Staked out: 2,000 of ${gp(GOAL)} gp`) out.push('the stage line reads ' + X.WK.stageWords(w, row));
       if (X.WK.nextWords(w, row) !== `${gp(ST[1] - 2000)} gp more and it has its footings.`) out.push('the next line reads ' + X.WK.nextWords(w, row));
-      if (X.WK.todayWords(w) !== 'You can give ' + (CAP - 2000).toLocaleString('en-US') + ' gp more today.') out.push('today\'s line reads ' + X.WK.todayWords(w));
+      if (X.WK.todayWords(w) !== 'Remaining Today: ' + (CAP - 2000).toLocaleString('en-US') + ' gp') out.push('today\'s line reads ' + X.WK.todayWords(w));
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
-      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
+      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }, Date.UTC(2027, 2, 4, 19, 48)) !== 'Daily gift limit reached (25,000 gp). Resets in 4h 12m.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
-      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: none yet') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
+      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));
       /* QA pass 4: the give's answer goes on screen at once (the old totals stood ~2 s after "Gave 75,000"), the view's own max_gift rule */
       const after = X.WK.worksAfterGift(w, { ok: true, project: w.project, amount: 3000, total: 5000, goal: GOAL, stage: 0, givenToday: 5000, leftToday: CAP - 5000 });
@@ -1062,7 +1064,7 @@ async function loadReaders(root) {
   const u = (p) => pathToFileURL(join(root, p)).href + sourceQuery(root);
   const [bookm, sets, terrain, path] = await Promise.all(['src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/world/core/path.js'].map((p) => import(u(p))));
   const manifests = {};
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return {
     TWD: await import(u('src/data/town-works.js')),
     ST: await import(u('src/data/world/sink-taps.js')),

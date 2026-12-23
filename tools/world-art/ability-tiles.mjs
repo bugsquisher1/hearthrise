@@ -14,19 +14,19 @@
 //
 // The shape of each emblem is data and its shading is a rule, as in longbow-icon.mjs; nothing is read from a
 // shipped file, so the output is fixed by this script (tests/pixel-icons.mjs rule `drawn`).
+//   MEND  one leaf, torn and sewn back up: Greater Mend's green and its white plus, but a single stitched leaf
+//         rather than a plant in leaf, so the humble spell reads as the humble spell.
 //   REND  three torn gashes and the drops they shed: Challenge's reds. Nothing else on the bar is a wound, and
 //         Cleave's hatchet is one tile away, so this one shows what the axes do, not the axes.
 //   WARD  a gold-rimmed heater shield with a leaf on it inside a pale bubble: a shield put on someone else, not
 //         Challenge's steel one held up, and not the Barrier's blue disc.
-//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4; MEND's leaf with Mend, 2026-12-23: every weapon
-//   has its own recovery, weapon-ability-tiles.py.)
+//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4.)
 //   FROST SLAM (2026-11-19) the tank's steel sabaton stamping down, ice bursting out from under it every way.
 //   SHELTER    (2026-11-19) the earth's dome over the party: the tank's great helm in front, a mage's hat and a healer's hood.
 //         These two draw their emblems from the world palette only (ON_WORLD_PALETTE; the writer refuses a stray colour).
 //   STAGGER (2026-11-23, wave 3: Quarry Blow reworked, the same tile) the hammer coming down on a quarried stone, split under it.
-//   PARRY   (2026-11-23, wave 3) a sword held across, a blow glancing off its blade in a spark: the sword's guard.
 //   GASH    (2026-11-23, wave 3) a hatchet's head in the middle and its cut swept round it in four red slashes: the axes' ring.
-//         The three wave-3 tiles draw on the world palette only, as the tank's two.
+//         The two wave-3 tiles draw on the world palette only, as the tank's two.
 //
 //   TURNING BLOW, POWER STRIKE (2026-12-19, Tyler) every weapon that shares them: a sweep round the hero's helm, a heavy blow's burst. No
 //         weapon on either: the set's two showed a sword to a hammer hero.
@@ -92,7 +92,36 @@ function lens([ax, ay], [bx, by], width, fn) {
   return out;
 }
 
+const LEAF = { lit: '#a6e8da', hi: '#7dcf4c', mid: '#5fb83f', low: '#379638', deep: '#21802e', dark: '#0c552f', stem: '#0a452c' };
 const THREAD = '#fdfeff';
+
+function mend() {
+  const g = frame();
+  const A = [8, 25], B = [25, 7];
+  const len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+  /** The pixel `d` across the rib (positive = the lit, upper-left side) at `t` along it. */
+  const P = (t, d) => [Math.round(A[0] + (B[0] - A[0]) * t + d * uy), Math.round(A[1] + (B[1] - A[1]) * t - d * ux)];
+  const leaf = lens(A, B, (t) => 7.4 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8), (t, d, w) => {
+    const e = Math.abs(d) / w;
+    if (d > 0) return e > 0.78 ? (t > 0.3 && t < 0.72 ? LEAF.lit : LEAF.hi) : e > 0.2 ? LEAF.hi : LEAF.mid;
+    return e > 0.78 ? LEAF.dark : e > 0.45 ? LEAF.deep : LEAF.low;
+  });
+  stamp(g, leaf);
+  // veins: dark steps off the rib on the lit half, light steps on the shaded half
+  for (const t of [0.24, 0.4, 0.56, 0.72]) {
+    for (const d of [1, 2, 3, 4]) { const [x, y] = P(t + d * 0.024, d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
+    for (const d of [1, 2, 3]) { const [x, y] = P(t + d * 0.024, -d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
+  }
+  // the torn rib: a dark seam, and white stitches across it
+  for (let t = 0.04; t < 0.95; t += 0.01) { const [x, y] = P(t, 0); if (g[y][x] !== INK) g[y][x] = LEAF.dark; }
+  for (const t of [0.3, 0.5, 0.7]) for (const d of [-1, 0, 1]) { const [x, y] = P(t, d); g[y][x] = THREAD; }
+  // the stem
+  stamp(g, [[7, 25, LEAF.deep], [6, 26, LEAF.deep], [5, 27, LEAF.dark], [6, 25, LEAF.dark], [5, 26, LEAF.dark]]);
+  // the plus, Greater Mend's: white on a dark halo
+  for (const [x, y] of [[9, 4], [8, 5], [9, 5], [10, 5], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [8, 7], [9, 7], [10, 7], [9, 8]]) g[y][x] = LEAF.dark;
+  for (const [x, y] of [[9, 5], [8, 6], [9, 6], [10, 6], [9, 7]]) g[y][x] = THREAD;
+  return g;
+}
 
 const GASH = { core: '#fe0010', mid: '#d10011', low: '#87001c' };
 
@@ -283,32 +312,10 @@ function quarryBlow() {
 
 /* ── THE WAVE-3 ANSWERS (lane/moves-wave-3, 2026-11-23; docs/design/redesign/23-spell-audit.md section 4) ─────────────────────────
    STAGGER is Quarry Blow reworked (the hammer's Earth rune strike that ends a wind-up), so it keeps Quarry Blow's tile above: the hammer
-   coming down on the stone. PARRY and GASH are new, both on the world palette only. */
+   coming down on the stone. GASH is new, on the world palette only. Parry's tile is the action bar's own picture now
+   (the owner's pick, 2026-12-22), a finished PNG no script draws. */
 const SPARK = { core: STUD, hot: '#ffd36a', warm: '#f2a03a' };                                     // white, the torch ramp
-const GUARD = { lit: '#e8c547', mid: '#cfa25c', dark: '#7a4f26' };                                 // gold, bronze
 const CUT = { lit: '#c23a2a', mid: '#8e1f1f', deep: '#5e1a1f' };                                    // blood, cloth's dark red
-
-/* PARRY: a sword held across the tile, point up and to the right, a blow glancing off the blade in a spark, the strike's two streaks
-   thrown off past it. The sword's guard, not Challenge's shield held up and not Power Strike's star on its own: the blade is the verb. */
-function parry() {
-  const g = frame();
-  // the blade: a long steel lens from the guard to the point, lit on its upper edge
-  stamp(g, lens([10, 22], [26, 6], (t) => (t > 0.86 ? 1.6 * (1 - t) / 0.14 + 0.3 : 1.6), (t, d, w) => (d > 0.35 * w ? STEEL.a : d > -0.45 * w ? STEEL.b : STEEL.c)));
-  // the fuller: a dark line down the blade's middle
-  for (let t = 0.1; t < 0.78; t += 0.02) { const x = Math.round(10 + 16 * t), y = Math.round(22 - 16 * t); if (g[y][x] === STEEL.b) g[y][x] = STEEL.d; }
-  // the crossguard across the blade, gold, and the grip and pommel below it
-  stamp(g, lens([7, 19], [13, 25], () => 1.1, (t, d) => (d > 0.2 ? GUARD.lit : d > -0.4 ? GUARD.mid : GUARD.dark)));
-  stamp(g, lens([9, 23], [5, 27], () => 1, (t, d) => (d > 0.2 ? HAFT.lit : d > -0.4 ? HAFT.mid : HAFT.dark)));
-  stamp(g, [[4, 27, GUARD.lit], [4, 28, GUARD.mid], [5, 28, GUARD.dark]]);
-  // the blow glancing off: a spark on the blade's edge, white at its heart, torch light round it
-  const sx = 18, sy = 12;
-  for (const [dx, dy, c] of [[0, 0, SPARK.core], [-1, 0, SPARK.core], [0, -1, SPARK.core], [1, 0, SPARK.hot], [0, 1, SPARK.hot], [-2, 0, SPARK.hot], [0, -2, SPARK.hot],
-    [-1, -1, SPARK.hot], [1, -1, SPARK.hot], [-1, 1, SPARK.hot], [-3, 0, SPARK.warm], [-4, 0, SPARK.warm], [0, -3, SPARK.warm], [0, -4, SPARK.warm],
-    [-2, -2, SPARK.warm], [-3, -3, SPARK.warm], [2, -2, SPARK.warm], [3, -3, SPARK.warm], [-2, 2, SPARK.warm], [2, 2, SPARK.warm]]) g[sy + dy][sx + dx] = c;
-  // the strike's streaks, thrown off up and away from the blade
-  for (const [x, y] of [[14, 5], [15, 6], [16, 7], [11, 7], [12, 8], [13, 9]]) g[y][x] = STEEL.a;
-  return g;
-}
 
 /* GASH: the axes' cut swept round the hero in four red slashes, each swelling in its middle and running to a point, with the hatchet's
    head in the middle and a drop shed off each slash. Rend's three gashes are one target's wounds; this is a ring. */
@@ -380,10 +387,10 @@ function powerStrike() {
   return g;
 }
 
-export const DRAW = Object.freeze({ rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
+export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, gash, turning_cut: turningBlow, power_strike: powerStrike });
 
 /** The tiles whose emblems are locked to the world palette (the four above them wear their sibling tiles' colours, as the header says). */
-const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash', 'turning_cut', 'power_strike']);
+const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'gash', 'turning_cut', 'power_strike']);
 
 /** The colours in tile `id` that are neither the world palette's nor the family frame's (frame, field, ink, white): [] when it is locked. */
 function offPalette(id) {

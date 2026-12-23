@@ -1,0 +1,64 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/report-foot.js — THE HUNT REPORT'S FOOT (?ui=iron; the approved early game prototype's; review 2026-12-23 H26).
+//
+//   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), the Risk Hunt Again plays, and why it is off. The line that
+//                answers a press stands in their place, so the window never grows and no press moves under the pointer.
+//   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
+//                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
+//                stands nowhere another press closes the report. With the hero's bag full those two stand in Return to Town's place, Open Inventory the main
+//                one, until there is room: the server keeps that hero home (1205-full-bag-stays-home.sql).
+// Display and presses only; the presses are hunt-summary.js's and report-stage.js's.
+//
+//   dressFoot(root, make) · patchFoot(root, ctx, v)
+// ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/early.js';
+import '../../data/text/late/ironhud.js';
+import { text, prop, cls, attr, style } from '../../render/paint.js';
+import { gold, shortTime } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
+import { nameOf, bagRoomOf } from '../../session/item-sections.js';
+import { staminaOf } from '../../session/hunt-sections.js';
+import { askStands, askUp } from '../armed-ask.js';
+import { townAsk, spareWords } from '../back-in-town.js';
+import { kindOf } from './report-kind.js';
+
+/** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
+export function dressFoot(root, make) {
+  const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
+  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
+  actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
+  again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
+  again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
+  /* a climb's own two (hunt-summary.js) close the row, the chest its keys open last */
+  for (const act of ['tower-climb', 'tower']) { const b = actions.querySelector('[data-hs-act="' + act + '"]'); b.classList.remove('is-link'); actions.append(b); }
+  actions.append(make('<button type="button" class="hh-tool rp-close" data-hs-close="hunt-summary">' + t('controls.close') + '</button>'));
+}
+
+/**
+ * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
+ * `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
+ */
+export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes }) {
+  const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
+  const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
+  cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
+  prop(purse, 'hidden', !now || first || least === null);
+  text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
+  attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
+  prop(q('.rp-risk'), 'hidden', live || !risk); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
+  /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
+  const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
+  if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
+  if (!asked) style(spare, 'min-width', '');
+  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
+  const room = now && !live ? bagRoomOf(ctx.character) : null, full = !!room && room.used >= room.cap;
+  const bag = q('.hsum-actions > [data-hs-act="bag"]');
+  cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
+  const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
+  prop(q('.rp-on'), 'hidden', !live || run);
+  const leave = q('.rp-leave');
+  prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
+  /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
+  prop(home, 'hidden', !now || live || first || full || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
+  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run));   // Return to Town closes the report, and so does Continue Hunting
+}

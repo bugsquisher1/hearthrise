@@ -110,20 +110,22 @@ export const SDK_STUB = `(function () {
           return Promise.resolve({ data: { session: cur } });
         },
         signInWithPassword: function (c) {
+          if (c.password === 'wrong-password') return Promise.resolve({ data: { session: null }, error: { name: 'AuthApiError', status: 400, code: 'invalid_credentials', message: 'Invalid login credentials' } });
           var s = { access_token: 'jwt-' + c.email, user: { id: UID, email: c.email } };
           st.setItem(sk, JSON.stringify(s)); localStorage.setItem('sb-stub-auth-token', '1'); fire('SIGNED_IN', s);
           return Promise.resolve({ data: { session: s }, error: null });
         },
         signUp: function () { return Promise.resolve({ data: {}, error: null }); },
         resetPasswordForEmail: function () { return Promise.resolve({ error: null }); },
-        updateUser: function () { return Promise.resolve({ data: {}, error: null }); },
+        /* window.__authCalls: the changes asked of the login; window.__authSays: the error it answers them with */
+        updateUser: function (u) { (window.__authCalls = window.__authCalls || []).push(u); return Promise.resolve({ data: {}, error: window.__authSays || null }); },
         /* window.__refuseRefresh: the server refuses the refresh token (a session that has ended). */
         refreshSession: function () {
           if (window.__refuseRefresh) return Promise.resolve({ data: { session: null, user: null }, error: { name: 'AuthApiError', status: 400, message: 'Invalid Refresh Token' } });
           var s = Object.assign({}, read(), { access_token: 'jwt-refreshed' }); st.setItem(sk, JSON.stringify(s)); fire('TOKEN_REFRESHED', s);
           return Promise.resolve({ data: { session: s }, error: null });
         },
-        signOut: function () { fire('SIGNED_OUT', null); return Promise.resolve({ error: null }); },
+        signOut: function (o) { (window.__authCalls = window.__authCalls || []).push({ out: o && o.scope }); if (o && o.scope === 'others') return Promise.resolve({ error: null }); fire('SIGNED_OUT', null); return Promise.resolve({ error: null }); },
         onAuthStateChange: function (f) { cbs.push(f); return { data: { subscription: { unsubscribe: function () {} } } }; },
       },
       realtime: { setAuth: function () {} },
@@ -140,6 +142,18 @@ export const SDK_STUB = `(function () {
   } };
 })();`;
 
+
+/** Sign in on the first screen the page draws: today's form, or the new interface's own (?ui=iron: src/app/iron/account-forms.js), which takes the
+ *  place of today's once its code is in, so it is waited for. A phone draws today's whatever the switch says. */
+export async function signIn(page, email = 'qa@example.test', password = 'not-a-real-password', timeout = 60000) {
+  const form = await (await page.waitForFunction(() => {
+    const at = document.documentElement.getAttribute('data-ui') === 'iron' ? '[data-id-screen="sign-in"] form' : 'form[data-auth="sign-in"]';
+    return document.querySelector(at) ? at : null;
+  }, null, { timeout })).jsonValue();
+  await page.fill(form + ' input[name=email]', email);
+  await page.fill(form + ' input[name=password]', password);
+  await page.click(form + ' button[type=submit]');
+}
 
 /** Open the Hunts list's far grounds (hunts.js foldRows: the ones more than 10 Levels above the hero wait behind one line), as a player's press does.
     Nothing to do when none is folded. */

@@ -364,7 +364,7 @@ const cases = {
     const pct = Math.round((fb.hitPm * 1.5 * cast.power) / 10000);
     if (row.n !== 'Scored Fire Rune') return 'the store\'s tier-2 Fire rune is named ' + JSON.stringify(row.n) + ', not by its tier ("Scored Fire Rune")';
     const want = ['Cost: ' + cast.mana + ' mana, 1 Scored Fire Rune per 2 casts (' + row.price + ' g)', 'Each monster hit: ' + pct + '% of basic attack damage as Fire',
-      (fb.cdMs / 1000) + ' s cooldown', 'When it would hit at least 2 monsters'];
+      (fb.cdMs / 1000) + 's cooldown', 'When it would hit at least 2 monsters'];
     const said = M.shell.facts.hoverLines(slot, ctx, null, null).map((l) => l.text);
     if (JSON.stringify(said) !== JSON.stringify(want)) return 'the hover reads ' + JSON.stringify(said) + ', the engine cast ' + JSON.stringify(want);
     if (hits.length !== 2 || hits.some((n) => n < lo || n > hi)) return 'the engine landed ' + JSON.stringify(hits) + ' where its share of a blow of 40 is ' + lo + '–' + hi;
@@ -372,7 +372,7 @@ const cases = {
     const f = M.shell.facts.factsOf(slot.action, ctx);
     if (f.cost !== want[0] || f.effect[0] !== want[1] || f.effect.length !== 1 || f.cooldown !== want[2]) return 'Configure action reads other facts: ' + JSON.stringify(f);
     const short = M.shell.facts.reasonOf({ action: slot.action, conditions: cond }, { discipline: 'destruction', store, supplySource: 'mine', onEmpty: 'switch' }, [], { mana: cast.mana - 1 }, null, ctx.skills, null);
-    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (you have ' + (cast.mana - 1) + ')' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
+    return short && short.code === 'mana' && short.text === 'Needs ' + cast.mana + ' mana (' + (cast.mana - 1) + ' available)' ? null : 'a hero 1 mana short of the cast reads ' + JSON.stringify(short);
   },
   /* THE NUMBER ON THE LINE IS WHAT THE FIGHT LANDS (owner's brief 2026-12-22, section 7). The lines promised "half to all of" a share of Max Hit and
      "never less than" the beginner's floor; a hunting ground lands neither (amount.js: the average, 20% each way, no floor). 500 real casts over
@@ -1081,11 +1081,11 @@ const cases = {
     const { factsOf, aloneReason, aloneNote } = M.shell.facts;
     const slam = factsOf({ type: 'ability', id: 'frost_slam' }), shell = factsOf({ type: 'ability', id: 'shelter' });
     const say = (f) => [f.type, f.alone, ...f.effect, f.unlock].join(' | ');
-    if (say(slam) !== 'Hits up to 8 adjacent monsters | Party only | Each monster in range: 45% of basic attack damage as Ice | Causes chill for 4 s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
+    if (say(slam) !== 'Hits up to 8 adjacent monsters | Party only | Each monster in range: 45% of basic attack damage as Ice | Causes chill for 4s: enemy deals 7% less damage | Unlocks at Melee 8') return 'Frost Slam reads ' + say(slam);
     /* (THE SPELL RULE: its shell is a share of the tank's blow, version I with no rune read) */
     if (say(shell) !== 'Shields every hero near you | Party only | Shield: 578% of basic attack damage | Unlocks at Melee 20') return 'Shelter reads ' + say(shell);
     const deep = factsOf({ type: 'ability', id: 'frost_slam', store: 'plain_graven_ice_rune' }, { bag: [], skills: { melee: { level: M.runes.versionLevel(5, 'melee') } }, store: M.SB.BASIC_SUPPLIES.filter((b) => b.id === 'plain_graven_ice_rune') });
-    if (!deep.effect.includes('Causes chill for 4 s: enemy deals 7% less damage')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
+    if (!deep.effect.includes('Causes chill for 4s: enemy deals 7% less damage')) return 'a Graven slam reads ' + JSON.stringify(deep.effect);
     const sl = { action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' };
     const greyed = aloneReason(sl, true);
     if (!greyed || greyed.code !== 'party_only' || greyed.text !== 'Party only' || !greyed.strike) return 'a party spell alone reads ' + JSON.stringify(greyed);
@@ -1149,15 +1149,15 @@ const cases = {
       ['raking_shot', 'Hits every monster on a 4-tile line', ['Each monster in the line: 120% of basic attack damage'], 'Unlocks at Ranged 5'],
       ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], 'Unlocks at Melee 5'],
       /* THE SPELL RULE: a share of the hero's blow, said against its basic attack; the element by its own word, never its id */
-      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4 s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
+      ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
       ['spring_tide', 'Hero and nearby allies', ['Heals for 1902% of basic attack damage'], 'Unlocks at Magic 20'],
     ];
     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
     /* a status with no slow and no mark still says how long it lasts, and Sickness what it does */
-    if (!f('rend').effect.some((w) => w.startsWith('Causes bleed for 6 s')) || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+    if (!f('rend').effect.some((w) => w.startsWith('Causes bleed for 6s')) || !f('green_sickness').effect.includes('Causes sickness for 6s: enemy takes 7% more damage')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
     /* a Mark says what the hunt lands (amount.js heldMorePct: its 200 permille held to one tier), never its row's 20% */
-    if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8 s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
+    if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
     /* a shot spell's cost line says what each cast shoots (Raking Shot looses two of the bar's ammo), a plain one only mana */
     const src = ['raking_shot', 'power_strike'].map((id) => f(id).cost);
     if (src.join('|') !== 'Cost: 10 mana, 2 ammo|Cost: 6 mana') return 'the cost lines read ' + JSON.stringify(src);
@@ -1181,7 +1181,7 @@ const cases = {
     if (conditionsAfterPick(mine, cutA, fish) !== mine) return 'a pick threw away the player’s own conditions';
     /* the area conditions, picked: each starts on a test that can hold, in plain words */
     const said = ['party_hp_pct', 'enemy_casting', 'in_fight', 'target_weak', 'target_resists'].map((id) => conditionWords(conditionFor(id)));
-    const want = ['the party’s HP is below 50%', 'the pack has at least 1 monster casting at me', 'the fight is on', 'my target is weak to it', 'my target is resistant to it'];
+    const want = ['the party’s HP is below 50%', 'the pack has at least 1 monster casting at you', 'the fight is on', 'your target is weak to it', 'your target is resistant to it'];
     if (JSON.stringify(said) !== JSON.stringify(want)) return 'the area conditions read ' + JSON.stringify(said);
     /* THE ROADS' FOUR (lane/bar-metrics): the sentence the picker reads and the short label the slot's title reads (conditionTip) */
     const { conditionTip } = M.shell.draft;
@@ -1190,9 +1190,9 @@ const cases = {
       /* (wave 3's test: the moment Stagger and Parry answer) */
       { metric: 'target_winding_up', op: 'eq', value: true }];
     const words = roads.map((c) => [conditionWords(c), conditionTip(c)]);
-    const wantWords = [['my target’s HP is below 30%', 'Target health below 30%'], ['my target is Marked', 'Target is Marked'],
-      ['my target has at least 3 Bleed stacks', 'Target Bleed stacks 3+'], ['my last move is Rend', 'Last move: Rend'], ['my last move is not Stagger', 'Last move: not Stagger'],
-      ['my target is winding up', 'Target winding up']];
+    const wantWords = [['your target’s HP is below 30%', 'Target health below 30%'], ['your target is Marked', 'Target is Marked'],
+      ['your target has at least 3 Bleed stacks', 'Target Bleed stacks 3+'], ['your last move is Rend', 'Last move: Rend'], ['your last move is not Stagger', 'Last move: not Stagger'],
+      ['your target is winding up', 'Target is winding up']];
     return JSON.stringify(words) === JSON.stringify(wantWords) ? null : 'the Roads\' tests read ' + JSON.stringify(words);
   },
   /* TURNING BLOW IS THE HAMMER'S (owner 2026-12-23: "No weapons should share skills"; every melee weapon without a shield before): only a club or
@@ -1346,8 +1346,8 @@ const mutants = [
   { name: 'a parry is never spent', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/status.js', '  unit.statuses = list.filter((s) => s !== st);\n', '']] },
   { name: 'a parried wind-up lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/monster-spells.js', "  const parried = struck.length > 0 && spendFlag(u, 'parry', sc);", '  const parried = false;']] },
   { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));', '      const fresh = near;']] },
-  { name: 'Parried outlives its 2 s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
-  { name: 'Parried misses a 2 s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
+  { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
+  { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
   { name: 'the real settle ends no wind-up', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(m, sc);\n', '']] },
@@ -1389,7 +1389,8 @@ const mutants = [
   { name: '[names] the store\'s Scored rune is "Plain Scored Fire Rune" again', case: 'the-bar-states-the-cast-the-engine-makes', also: ['src'],
     edits: [['src/data/supply-basics.js', "  t.tier === 1 ? 'Plain ' + RUNE_FAMILIES[family].label + ' Rune' : runeName(family, t.tier),", "  t.tier === 1 ? 'Plain ' + RUNE_FAMILIES[family].label + ' Rune' : 'Plain ' + runeName(family, t.tier),"]] },
   { name: '[conditions] the When line reads a count with no noun ("at or above 2 what?")', case: 'the-bar-states-the-cast-the-engine-makes', also: ['src'],
-    edits: [['src/shell/bar-draft.js', " + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');", " + c.value + (m.subjectAfter ? subject : '');"]] },
+    edits: [['src/data/text/bar.js', "  cond_n_enemies_in_aoe: { one: '{count} monster', other: '{count} monsters' },", "  cond_n_enemies_in_aoe: { one: '{count}', other: '{count}' },"],
+      ['src/shell/bar-draft.js', " + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');", " + c.value + (m.subjectAfter ? subject : '');"]] },
   { name: '[conditions] a count reads the old "is at or above"', case: 'the-bar-states-the-cast-the-engine-makes', also: ['src'],
     edits: [['src/data/condition-metrics.js', "  gte: Object.freeze({ pct: 'is at least', count: 'at least' }),", "  gte: Object.freeze({ pct: 'is at least', count: 'is at or above' }),"]] },
   { name: 'a food slot saves its ignore list', case: 'ignore-only-where-it-aims', also: ['src'],

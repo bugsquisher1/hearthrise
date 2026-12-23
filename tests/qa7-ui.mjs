@@ -113,13 +113,13 @@ async function run(base) {
   /* the two are sentences now, each closed by its own full stop, with a space between */
   const awayText = read('src/data/text/away.js');
   ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' ')")
-    && /\n  after_hunting: '[^'\n]*\.',/.test(awayText) && (awayText.match(/\n  then_\w+: '[^'\n]*',/g) || []).length === 5 && (awayText.match(/\n  then_\w+: '[^'\n]*\.',/g) || []).length === 5, 'the after line runs its two labels together');
+    && /\n  after_hunting: '[^'\n]*\.',/.test(awayText) && (awayText.match(/\n  then_\w+: '[^'\n]*',/g) || []).length === 6 && (awayText.match(/\n  then_\w+: '[^'\n]*\.',/g) || []).length === 6, 'the after line runs its two labels together');
   ok('Q7-6', /\.hb-count \{ z-index: 2;/.test(css) && /\n  \.hb-cd-s \{ place-items: start end;/.test(phone), 'a cooling slot\'s seconds cover its count');
 
   /* Q7-8 */
   const BM = await imp('src/shell/bag-model.js');
   const d = BM.compare('studded_body', 'iron_platebody', { level: 20, equipment: { body: 'iron_platebody' } });
-  const weights = d.filter((x) => / armor$/.test(x.label)).length;
+  const weights = d.filter((x) => / Armor$/.test(x.label)).length;
   const hp = d.find((x) => x.label === 'Max health');
   ok('Q7-8', weights === 2 && !!hp && hp.delta < 0, 'Studded vs a worn Iron Platebody reads ' + JSON.stringify(d));
   ok('Q7-8', read('src/shell/windows/item-tip.js').includes('{ level: opt.level, equipment: opt.equipment }'), 'the tooltip does not hand the compare the hero');

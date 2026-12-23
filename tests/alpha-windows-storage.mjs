@@ -110,7 +110,7 @@ async function checks(overrides, shots, opts) {
       const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
       const W65 = '[data-hs-win="storage"] ';
       const STACK = W65 + '[data-side="bag"] .hw-pocket[data-item="copper_ore"]';
-      const stored = Object.fromEntries(Object.keys(ITEMS).slice(0, 60).map((i) => [i, 3]));
+      const stored = Object.fromEntries(Object.keys(ITEMS).slice(0, 200).map((i) => [i, 3]));
       const bagFull = Object.fromEntries(Object.keys(ITEMS).slice(60, 100).map((i) => [i, 14]));
       const long = (e) => { e.bank = Object.assign({}, stored); e.inventory = Object.assign({}, e.inventory, bagFull, { copper_ore: 14 }); };
       /* The line as a player sees it: its words, in the scrolled body's view or not, and whether it lies on the stack. The bag scrolled into
@@ -220,7 +220,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { button: 'right', force: true });
           await page.waitForTimeout(150);
           const asked = await lineNow(page);
-          if (!/back to town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
+          if (!/can only be used in town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
           /* Home: the line no longer holds. */
           const away = clone(s.env);
           for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete s.env[k];
@@ -237,7 +237,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { force: true });
           await page.waitForTimeout(150);
           const said = await lineNow(page);
-          if (!/back to town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
+          if (!/can only be used in town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
           if (sent(s, 'hr_bank_move').length) fails.push('AW-65 a hero out hunting sent a move');
         }
         if (errors.length) fails.push('AW-65 console errors (hunting): ' + errors.slice(0, 2).join(' | '));
@@ -449,7 +449,7 @@ async function checks(overrides, shots, opts) {
         const now = [await side(page, 'bank'), await side(page, 'bag')].join(' / '), said = await page.$eval(STO + '.hh-intent-msg', (m) => m.textContent);
         const boots = 'Rare Leather Boots · Ram\'s Head I', helm = 'Rare Iron Helm · Ram\'s Head I, Requires Level 10';
         const want = scene === 'town' ? [helm + ': withdraw; ' + boots + ': withdraw / ', helm + ': withdraw / ' + boots + ': deposit', 'Withdrew Leather Boots', 'in helm, out boots']
-          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Come back to town to use Storage.', ''];
+          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Storage can only be used in town.', ''];
         const got = [was, now, said, asks()];
         if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('AW-18r in the ' + scene + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         if (errors.length) fails.push('AW-18r console errors: ' + errors.slice(0, 3).join(' | '));
@@ -549,7 +549,7 @@ const MUTANTS = [
   ['AW-18q the queued whole stacks go one ask each (audit A8)', 'src/shell/windows/storage.js', '    const r = live.length > 1 && account ?', '    const r = false ?'],
   ['AW-18m Deposit all materials sends nothing (audit A8)', 'src/shell/windows/storage.js', "ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));", 'ids.length && ctx.account) void ids;'],
   ['AW-18m Deposit all materials takes a locked stack (audit A8)', 'src/shell/storage-model.js', "if (kindOf(r.id) !== 'material' || (locked && locked.has(r.id))) continue;", "if (kindOf(r.id) !== 'material') continue;"],
-  ['the Storage chip and sort are not applied', 'src/shell/windows/storage.js', '  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort,', "  const o = { cat: 'all', query: sc.query, sort: 'name',"],
+  ['the Storage chip and sort are not applied', 'src/shell/windows/storage.js', '  const o = { cat: catShown(prefs.cat, both), query: sc.query, sort: prefs.sort,', "  const o = { cat: 'all', query: sc.query, sort: 'name',"],
   /* (the fuel run's three, Bury on the bones, Stop collecting and the Hearth's level gate, retired with the fuel runs and the old Inner
      Flame skill, lane/cloud-retire-flame-skill 2026-12-05: AW-19 now holds that no Burn all is offered) */
   ['raw food offers no Cook', 'src/shell/bag-model.js', "      if (j.trade !== 'cooking' || kindOf(j.face) !== 'food') continue;", '      continue;'],

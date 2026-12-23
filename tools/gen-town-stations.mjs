@@ -35,6 +35,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The dated file this generator writes. A NEW catalogue (a new town) is a new dated file; an applied one stays as
@@ -429,7 +430,7 @@ export async function walkableFrom(root) {
   const [mapc, bookm, terrain, sets, maps, path] = await Promise.all(['src/world/core/map-compile.js', 'src/world/core/book.js',
     'src/data/world/terrain.js', 'src/data/world/atlas-sets.js', 'src/data/world/maps/index.js', 'src/world/core/path.js'].map((p) => import(u(p))));
   const manifests = {};
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(root, 'assets', 'world', 'atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(root, 'assets', 'world', 'atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES,
     lights: terrain.LIGHTS, terrains: book.terrains };

@@ -42,7 +42,7 @@ export const CATACOMB_ARMOR = {
   'The pothunters kept the town fed that first winter for as long as there was anything to shoot.': 'Tamtej pierwszej zimy myśliwi karmili miasto tak długo, jak długo było do czego strzelać.',
   'Almoner\'s Hat': 'Kapelusz Jałmużnika',
   'He handed out bread and coals from the Hearth that winter until there wasn\'t any of either.': 'Tamtej zimy rozdawał chleb i węgle z Paleniska, aż zabrakło jednego i drugiego.',
-  'Ice-Cutter\'s Boots': 'Buty Lodziarza',
+  'Ice-Cutter\'s Boots': 'Buty Rębacza Lodu',
   'They have iron spikes on the soles, for standing on the frozen river all day.': 'Mają na podeszwach żelazne kolce, żeby cały dzień stać na zamarzniętej rzece.',
   'Dyer\'s Boots': 'Buty Farbiarza',
   'Havora\'s dyers stood in the vats to the knee. These came out stained and whole.': 'Farbiarze z Havory stali w kadziach po kolana. Te wyszły z nich poplamione, ale całe.',

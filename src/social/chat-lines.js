@@ -30,8 +30,8 @@ import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say, whenLocale } from '../data/lang.js';
-import { inLang } from '../render/format.js';
-import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
+import { inLang, timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -101,14 +101,14 @@ export function partsOf(body, notice) {
 /* A found piece's notice says its standing in that standing's own ink, as its link is drawn: the words become a part of their own, { text, std }
    (std is a src/shell/item-standing.js standing). The words are the ones noticeLine wrote, in the player's language. A sealed find names no
    piece, only its Seal (1511-rare-sealed.sql: "found a Very Rare Seal."), in the server's English. */
-const standingOf = (name) => name.toLowerCase().replace(' ', '_');
+const serverName = (std) => std.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');   // very_rare: the server's own "Very Rare"
 const SEALED = /^found a (Very Rare|Rare|Signature) Seal\.$/;
 function standingInked(parts) {
   const found = parts.find((p) => p.piece);
   const seal = !found && parts.length === 1 ? SEALED.exec(parts[0].text || '') : null;
-  const std = found ? found.piece.rarity : seal ? standingOf(seal[1]) : null;
+  const std = found ? found.piece.rarity : seal ? seal[1].toLowerCase().replace(' ', '_') : null;
   if (!std) return parts;
-  const words = NOTICE_NAMES[Object.keys(NOTICE_NAMES).find((name) => standingOf(name) === std)];
+  const words = NOTICE_NAMES[serverName(std)];
   const i = parts.findIndex((p) => typeof p.text === 'string' && p.text.includes(words));
   if (i < 0) return parts;
   const at = parts[i].text.indexOf(words);
@@ -141,6 +141,36 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
+const TIMED = / UTC$/;
+/** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
+export const partsAt = (l, now) => (l.reads && Number.isFinite(now) ? l.reads(now) : l.parts || []);
+
+/* The server's line of a found Rare, Very Rare or Signature (1511-rare-sealed.sql v_body): `finds` on its line names the finder. */
+const FOUND = /^found a (?:Rare|Very Rare|Signature)\b/;
+/* How far the finder's own alert and the server's line of one find may stand apart (piece-words.js PIECE_NEWS_MS: an alert is told that long). */
+const FIND_MS = 10 * 60 * 1000;
+
+/** `lines` with each find said once: an own alert of a find (`foundBy`, chat-store.js) goes where the server's line says the same find ("Orla found a
+ *  Rare Seal."), one for one; with the server's line missing (it tells only so many a day, and none of a hero who asked for quiet) it stays. Pure. */
+export function findsOnce(lines) {
+  const told = lines.filter((l) => l.finds);
+  if (!told.length) return lines;
+  return lines.filter((l) => {
+    const i = l.foundBy ? told.findIndex((s) => s.finds === l.foundBy && Math.abs(s.at - l.at) <= FIND_MS) : -1;
+    if (i >= 0) told.splice(i, 1);
+    return i < 0;
+  });
+}
+
+/** An own find no server line tells, in that line's own words (hunting review 2026-12-23, H121): the finder, its standing in its ink, piece `p`
+ *  (src/session/piece-sections.js) a link. Pure. */
+export function findParts(name, p) {
+  const std = serverName(p.rarity), traits = (p.traits || []).map((x) => '[[trait:' + x.id + ':' + x.rank + ']]').join(' · ');
+  const what = p.rarity === 'signature' && p.signature ? '[[signature:' + p.signature + ']]' : '[[' + p.rarity + ':' + p.base + ']]' + (traits ? ' (' + traits + ')' : '');
+  return [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, findBody(std, p.unopened ? null : what)), true)];
+}
+
 /**
  * One server row as a display line, or null.
  * @param {any} row
@@ -165,9 +195,10 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
-      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
-        : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
+    const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
+      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
+      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {
@@ -216,7 +247,7 @@ export function npcLine(id, name, parts, at, o = {}) {
 
 /** Which fixed tab a chat line belongs to, given the party and clan channels the server named (there is no Local tab, GR-69). */
 export function tabOfChannel(channel, party, clan) {
-  if (channel === 'global') return 'global';
+  if (channel === 'global' || channel === 'trade') return channel;
   if (channel === 'system') return 'system';
   if (party && channel === party) return 'party';
   if (clan && channel === clan) return 'clan';

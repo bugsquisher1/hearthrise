@@ -22,6 +22,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { replaceQuote, takeWork } from './job-quotes.js';
+import { openJobOf } from './trade-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -48,6 +49,15 @@ export function startTradeJob(account, cs, recipe, count, fee) {
       || !Number.isSafeInteger(fee) || fee < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'trade_job', () => press(cs, 'trade_job', () => account.server.rpc('hr_trade_job_start',
     { p_slot: cs.slot, p_recipe: recipe, p_count: count, p_fee: fee, p_idem: newIdem() }), recipe));
+}
+
+/** START AN ORDER BY AMOUNT (the new Work screen; the Work economy lane's hr_trade_order_start): `amount` of the recipe's goods as the server's
+    order quoted it, `gold` all that start takes (order.work.gold, 0 while the benches are dark) echoed so a moved price is refused. */
+export function startTradeOrder(account, cs, recipe, amount, gold) {
+  if (!ready(account, cs) || typeof recipe !== 'string' || !RECIPE.test(recipe) || !Number.isSafeInteger(amount) || amount < 1
+      || !Number.isSafeInteger(gold) || gold < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'trade_job', () => press(cs, 'trade_job', () => account.server.rpc('hr_trade_order_start',
+    { p_slot: cs.slot, p_recipe: recipe, p_amount: amount, p_gold: gold, p_idem: newIdem() }), recipe));
 }
 
 /** BUY THE NEXT TIER OF A WORKSTATION (1502-work-benches.sql §5 hr_bench_buy): `tier` the next one the server named, `price` its price echoed, so a
@@ -92,7 +102,7 @@ export async function landTradeJob(account, cs) {
 /** Stop the job of each of `heroes`, one Stop each, in order; a job already settled is no refusal, any other stops there with the server's word. */
 export async function stopTradeJobs(account, heroes) {
   for (const h of heroes) {
-    const r = await endTradeJob(account, h, true);
+    const job = openJobOf(h), r = await endTradeJob(account, h, !(job && job.due));   // a finished job is collected, not stopped
     if (!r.ok && r.error !== 'no_job') return r;
   }
   return { ok: true };

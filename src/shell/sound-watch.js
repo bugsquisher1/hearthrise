@@ -13,16 +13,21 @@
 //                                   on the blow's instant
 //     a big find                    the same event raised by src/shell/alerts.js with `find`: a Very Rare or Signature this account found
 //     a chime (boss, Level, rare, buy, sell) that played also leaves its line in the chat's System tab (./sound-lines.js)
-//                                   Loaded by an import() after sign-in (src/shell/sound-door.js), never on the boot path.
+//                                   Loaded by an import() after sign-in (src/shell/watch-doors.js), never on the boot path.
 //   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET, ASK_LATE_MS } from '../data/sounds.js';
 import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
+import { SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK } from '../data/play-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
-import { cueLine, askLine } from './sound-lines.js';
+import { cueLine, askLine, createBlessedNote, createLevelNote } from './sound-lines.js';
+import { nameOf } from '../session/item-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
@@ -43,13 +48,30 @@ export function askSoundOf(entry, pressed) {
 /** @returns {{ destroy(): void }} */
 export function mountSoundWatch(win, account) {
   const heroes = () => (account && typeof account.characters === 'function' ? account.characters() : []);
-  mountSoundPlayer(win, () => soundLevelOf(heroes()));
+  /* the shares, and sound behind another window: a pick anyone made counts; the new interface's default is on */
+  mountSoundPlayer(win, () => {
+    const hs = heroes(), picked = hs.some((h) => h.record && h.record.residue && h.record.residue[SOUND_BACK.field]);
+    return Object.assign(soundLevelOf(hs), { shares: { fight: switchValue(hs, SFX_FIGHT), loot: switchValue(hs, SFX_LOOT), ui: switchValue(hs, SFX_UI) },
+      back: picked || uiIron(win.document) ? switchOn(hs, SOUND_BACK) : undefined });
+  });
   const say = (text, news) => { const chat = account && account.social && account.social.chat; if (text && chat && chat.note) chat.note(text, news); };
   const onCue = (e) => {
     const d = e && e.detail;
     if (d && d.find) { playSound(d.find); return; }   // a big find (alerts.js raises it): its alert's own line is the chat's already
-    const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true);   // a hunt cue (sound-cues.js raises it, SITE-10)
+    const id = cueSoundOf(d); if (!id || !playSound(id, d.at.start - d.at.now)) return;   // a hunt cue (sound-cues.js raises it, SITE-10)
+    const line = cueLine(id, d, heroes());
+    if (id !== 'levelup' || levels.heard(line) || !uiIron(win.document)) say(line, true);
   };
+  /* ?ui=iron: a Level whose hunt was over before its scene played it */
+  const levels = createLevelNote({ chime: () => playSound('levelup'), say: (line) => say(line, true) }), eyes = new Map();
+  const look = (cs) => { const h = huntOf(cs); if (uiIron(win.document)) levels.read(cs.slot, nameOf(cs), (levelOf(cs) || {}).level, !!h && !h.ended); };
+  const follow = (why, slot) => {
+    const cs = (why === 'opening' || why === 'opened') && !eyes.has(slot) ? account.character(slot) : null;
+    if (cs) { eyes.set(slot, cs.subscribe(look)); look(cs); }
+    if (why === 'closed' && eyes.has(slot)) { eyes.get(slot)(); eyes.delete(slot); levels.forget(slot); }
+  };
+  const offHeroes = account && typeof account.subscribe === 'function' ? account.subscribe(follow) : () => {};
+  if (account && account.character) for (const cs of heroes()) follow('opened', cs.slot);
   win.addEventListener(SOUND_CUE, onCue);
   const doc = win.document;
   let armed = false;   // a press's event is being handled: an ask begun now is that press's
@@ -63,15 +85,17 @@ export function mountSoundWatch(win, account) {
   const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') arm(); };
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('keydown', onKey, true);
+  const blessed = createBlessedNote({ later: (fn, ms) => win.setTimeout(fn, ms), drop: (id) => win.clearTimeout(id), say: (line) => say(line, false) });
   const off = account && account.intents && typeof account.intents.subscribe === 'function'
     ? account.intents.subscribe((kind, entry) => {
+      if (uiIron(doc)) blessed(kind, entry, nameOf(heroes().find((cs) => cs.slot === entry.slot)));
       if (kind === 'begin') { if (armed) pressedAsks.add(entry.id); return; }
       const pressed = pressedAsks.delete(entry.id);
       const id = askSoundOf(entry, pressed);
-      if (id && playSound(id)) say(askLine(id, entry), false);   // the window already answers a press: no unread dot
+      if (id && playSound(id)) say(askLine(id, entry, uiIron(doc)), false);   // the window already answers a press: no unread dot
     })
     : () => {};
   return {
-    destroy() { off(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
+    destroy() { off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
   };
 }

@@ -14,7 +14,7 @@
 // (1043-hearthrise.sql: the Hearthrise sized by the fire, a world boss row with no dial; Open Halls is retired by D-7).
 //   LW-OFF    SWITCHED OFF IS INVISIBLE: with the section null (every switch off), or not sent at all, there is no plate, no Hunts
 //             line, no line on a ground's page, no line for the plate in HUD layout or Settings, and Call out is today's
-//   LW-PLAY   THE HEARTHRISE END TO END (lit at +16%): the plate says what the server's row says ("+16% Level XP ends Sat 6:00 AM",
+//   LW-PLAY   THE HEARTHRISE END TO END (lit at +16%): the plate says what the server's row says ("+16% Level XP ends in 2d 12h",
 //             the event's own words as the tooltip); a world-wide event writes no Hunts line; the ground's page says it; the next
 //             answer's dial replaces the plate's percent (+22%); a reload with the switches off takes every piece away
 //   LW-FREE   A FREE CALL CAN BE PRESSED (Call out costs no gold since 2026-11-20): the line and the warning say no gold, the confirm
@@ -25,9 +25,10 @@
 //             loot, and offers Enter; at 1366x768 the picked ground keeps its name and the list a second ground; and he comes and goes on the
 //             server's clock under an open page: past the edge ONE read, no reload
 //   LW-GROUND A GROUND WEEKEND (MM-42) names its ground on the plate as a gain, writes one Hunts line, on its own ground, and says so on that
-//             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives
+//             ground's page and no other's; its press opens Hunts there; days off, the quiet plate names it and what it gives; the day before, the
+//             plate says what it gives and when, and from a week before so does its own ground's page
 //   LW-CLOCK  THE SERVER'S CLOCK: an event starting within a day is a quiet "starts" plate and nothing in Hunts; in its last hour it
-//             counts down ("ends in 42 min"); when the window closes on the server's clock the plate goes at once
+//             counts down ("ends in 42m"); when the window closes on the server's clock the plate goes at once
 //
 // Exit: 0 green · 1 red · 2 harness.
 //
@@ -104,7 +105,7 @@ async function checks(overrides) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   /* A hero in town, alone, with these events (`events`: the section, or undefined for none sent) and this quote. */
-  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }) => {
+  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }, more = null) => {
     const ctx = await browser.newContext({ viewport, timezoneId: 'UTC', locale: 'en-US' });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
@@ -116,6 +117,7 @@ async function checks(overrides) {
     if (level) env.level = { ...env.level, level };
     if (boss !== undefined) env.world_boss = boss;
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
+    if (more) Object.assign(env, more);
     const s = { env, version: 1, calls: [], view, t0: Date.now() };
     await stub(page, s);
     await signInAndPlay(page, 'http://127.0.0.1:' + port);
@@ -147,6 +149,7 @@ async function checks(overrides) {
     await openFar(page);
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
     await page.waitForTimeout(500);
+    await wait(page, () => { const e = document.querySelector('.hw-hd-call .hw-call-line'); return !!e && !!e.textContent && !/^Checking/.test(e.textContent); }, null, 20000);   // the price asked of the server is in (a loaded machine: over 6 s, 2026-12-23)
   };
   const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
   /* The plate's own settings: its line in HUD layout (key U) and its toggle in Settings, Interface. */
@@ -169,7 +172,7 @@ async function checks(overrides) {
       const lines = Object.entries(r.rows).filter(([, l]) => l.length);
       if (lines.length) fails.push('LW-OFF ' + label + ': Hunts lines say ' + JSON.stringify(lines));
       if (r.page.length) fails.push('LW-OFF ' + label + ': the page says ' + JSON.stringify(r.page));
-      if (r.press !== 'Call out the Rat King' || r.line !== 'A fight costs 2 min of stamina and 50 gp.' || r.off !== false) fails.push('LW-OFF ' + label + ': Call out reads ' + JSON.stringify({ line: r.line, press: r.press, off: r.off }));
+      if (r.press !== 'Call Out the Rat King' || r.line !== 'A fight costs 2m of stamina and 50 gp.' || r.off !== false) fails.push('LW-OFF ' + label + ': Call out reads ' + JSON.stringify({ line: r.line, press: r.press, off: r.off }));
       const set = await settingsLines(page);
       if (set.hud || set.settings) fails.push('LW-OFF ' + label + ': the plate\'s setting is listed ' + JSON.stringify(set));
       if (errors.length) fails.push('LW-OFF console errors: ' + errors.join(' | ').slice(0, 300));
@@ -179,25 +182,25 @@ async function checks(overrides) {
     {
       const { ctx, page, errors, s } = await open([XP()], FREE({}));
       let r = await read(page);
-      if (!r.plateShown || r.plates.length !== 1 || r.plates[0].head !== '+16% Level XP' || r.plates[0].when !== 'ends Sat 6:00 AM' || !r.plates[0].gain || r.plates[0].soon)
+      if (!r.plateShown || r.plates.length !== 1 || r.plates[0].head !== '+16% Level XP' || r.plates[0].when !== 'ends in 2d 12h' || !r.plates[0].gain || r.plates[0].soon)
         fails.push('LW-PLAY the plates read ' + JSON.stringify(r.plates));
-      if (!r.plates[0] || r.plates[0].title !== '+16% Level XP on every hunt until Saturday 6:00 AM')
+      if (!r.plates[0] || r.plates[0].title !== '+16% Level XP on every hunt. Ends in 2d 12h.')
         fails.push('LW-PLAY the XP plate\'s tooltip reads ' + JSON.stringify(r.plates[0] && r.plates[0].title));
       await hunts(page);
       r = await read(page);
       const others = Object.entries(r.rows).filter(([, l]) => l.length);
       if (others.length) fails.push('LW-PLAY a world-wide XP event writes on every line: ' + JSON.stringify(others));
-      const pageWant = [{ text: '+16% Level XP this weekend Ends Saturday 6:00 AM', plain: false }];
+      const pageWant = [{ text: '+16% Level XP this weekend Ends in 2d 12h', plain: false }];
       if (JSON.stringify(r.page) !== JSON.stringify(pageWant)) fails.push('LW-PLAY the page reads ' + JSON.stringify(r.page));
-      if (r.line !== 'A fight costs 2 min of stamina and no gold.') fails.push('LW-PLAY Call out\'s line reads ' + JSON.stringify(r.line));
-      if (r.press !== 'Call out the Rat King') fails.push('LW-PLAY the press reads ' + JSON.stringify(r.press));
+      if (r.line !== 'A fight costs 2m of stamina and no gold.') fails.push('LW-PLAY Call out\'s line reads ' + JSON.stringify(r.line));
+      if (r.press !== 'Call Out the Rat King') fails.push('LW-PLAY the press reads ' + JSON.stringify(r.press));
       if (r.off !== false) fails.push('LW-FREE a free call\'s press is off');
       await press(page, '[data-hs-act="call-warn"]', 'LW-PLAY');
       await page.waitForTimeout(200);
       r = await read(page);
       if (sent(s, 'hr_boss_call').length) fails.push('LW-PLAY the first press called');
-      if (!r.warn || r.warn.q !== 'Call out the Rat King?' || r.warn.go !== 'Call him out once' || r.warn.cost !== 'Cost: no gold'
-        || r.warn.stamina !== 'Stamina: 2 min a fight' || r.warn.total !== 'Total: 2 min of stamina')
+      if (!r.warn || r.warn.q !== 'Call Out the Rat King?' || r.warn.go !== 'Call Out Once' || r.warn.cost !== 'Cost: no gold'
+        || r.warn.stamina !== 'Stamina: 2m a fight' || r.warn.total !== 'Total: 2m of stamina')
         fails.push('LW-PLAY the warning reads ' + JSON.stringify(r.warn));
       /* the next answer (the load after the call) carries a moved dial: the plate shows the server's, not the data's */
       s.env.live_events = [XP({ pm: 1220 })];
@@ -218,7 +221,7 @@ async function checks(overrides) {
       await page.waitForTimeout(400);
       await hunts(page);
       r = await read(page);
-      if (r.plateShown || Object.values(r.rows).some((l) => l.length) || r.page.length || r.line !== 'A fight costs 2 min of stamina and 50 gp.')
+      if (r.plateShown || Object.values(r.rows).some((l) => l.length) || r.page.length || r.line !== 'A fight costs 2m of stamina and 50 gp.')
         fails.push('LW-PLAY switched off after a reload, still shows ' + JSON.stringify({ plates: r.plates, page: r.page, line: r.line }));
       if (errors.length) fails.push('LW-PLAY console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
@@ -277,7 +280,7 @@ async function checks(overrides) {
       const { ctx, page } = await open([BOSS()], QUOTE({}));
       await hunts(page);
       const r = await read(page);
-      if (r.plates.length !== 1 || r.plates[0].head !== 'Mossback' || r.plates[0].gain || r.plates[0].soon || r.plates[0].title !== 'Mossback is at the Mill Pond until Saturday 6:00 AM')
+      if (r.plates.length !== 1 || r.plates[0].head !== 'Mossback' || r.plates[0].gain || r.plates[0].soon || r.plates[0].title !== 'Mossback is at the Mill Pond. Leaves in 2d 12h.')
         fails.push('LW-BOSS the boss weekend reads ' + JSON.stringify(r.plates));
       if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-BOSS the boss writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
       await ctx.close();
@@ -290,18 +293,28 @@ async function checks(overrides) {
       const list = document.querySelector('.hw-hunt-list'), name = document.querySelector('.hw-hd-name');
       return { facts: Object.fromEntries(Array.from(box.querySelectorAll('.hw-boss-rows > div'), (d) => [d.children[0].textContent, d.children[1].textContent])),
         marks: Array.from(box.querySelectorAll('.hw-boss-marks li'), (li) => Array.from(li.children, (e) => e.textContent).join('|')),
+        kind: say(box.querySelector('.hw-boss-kind')), tip: (box.querySelector('.hw-boss-rows > div[title]') || { title: '' }).title, why: say(box.querySelector('.hw-boss-why')), bar: say(box.querySelector('.hw-boss-bar')) !== null,
+        after: (() => { const p = box.querySelector('[data-hs-act="after"]'); return p && p.offsetParent !== null ? p.value + ' of ' + Array.from(p.options, (o) => o.textContent).join('|') : null; })(),
         marksShown: say(box.querySelector('.hw-boss-marks')) !== null, enter: say(box.querySelector('[data-hs-act="boss-enter"]')), claim: say(box.querySelector('[data-hs-act="boss-claim"]')),
         grounds: Array.from(list.querySelectorAll('.hw-hunt')).filter((li) => whole(li, list)).length, title: whole(name, name.closest('.hw-hd-page') || name.parentElement) };
     });
     {
-      const { ctx, page, errors } = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 });
+      const { ctx, page, errors, s } = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 },
+        { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'ore_b0', left: 1 }, now: null, last: null } });
       await page.click('[data-hs-open="hunts"]');
       await wait(page, () => document.querySelector('.hw-boss-rows > div'));
       await page.waitForTimeout(300);
       const r = await pond(page);
-      const facts = { Location: 'The Mill Pond', 'Required Level': '13', Ends: 'Sat 6:00 AM', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None' };
+      const facts = { 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None', Supplies: 'Full price' };
       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts)) fails.push('LW-POND his facts read ' + JSON.stringify(r && r.facts));
       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
+      if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned each time Mossback falls. A stronger Mossback pays more.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
+      /* "When the hunt ends", picked where he is entered (played 2026-12-23: only another ground's page had it, and the event's end runs it) */
+      if (r && r.after !== 'job of Repeat last job: Mine Copper Ore|Wait in town') fails.push('LW-AFTER the choice beside Enter reads ' + JSON.stringify(r.after));
+      await page.selectOption('.hw-boss [data-hs-act="after"]', { label: 'Wait in town' }).catch(() => fails.push('LW-AFTER the choice cannot be picked'));
+      await page.waitForTimeout(400);
+      const set = s.calls.filter((c) => c.name === 'hr_hunt_after_set').map((c) => c.body.p_choice);
+      if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in town sent ' + JSON.stringify(set));
       if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
@@ -321,8 +334,17 @@ async function checks(overrides) {
       /* his three weeks away: where and when, and no more, unless a reward still waits */
       const { ctx, page } = await open([], QUOTE({}), 20, POND({ live: false, starts: null, ends: null, due }), { width: 1366, height: 768 });
       await hunts(page);
-      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Location,Required Level,Next Event' && !r.marksShown && r.claim === null;
-      if (!r || r.enter !== null || (due ? few || r.claim !== 'Claim Rewards' || !r.marksShown : !few)) fails.push('LW-POND away with ' + due + ' reward(s) waiting his panel reads ' + JSON.stringify(r));
+      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Required Level,Starts In' && !r.marksShown && r.claim === null;
+      if (!r || r.enter !== null || r.after !== null || r.bar || (due ? Object.keys(r.facts).join() !== 'Required Level,Starts In,Event Points,Rewards Expire In' || r.claim !== 'Claim Rewards' || !r.marksShown : !few)) fails.push('LW-POND away with ' + due + ' reward(s) waiting his panel reads ' + JSON.stringify(r));
+      await ctx.close();
+    }
+    {
+      /* driven off with days left: he still falls and pays, so nothing here reads as over, and until when is said; a hero under his Level is told */
+      const { ctx, page } = await open([BOSS()], QUOTE({}), 12, POND({ pool: { size: 12000, left: 0, fell: true } }), { width: 1366, height: 768 });
+      await hunts(page);
+      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478', 'Scoring Ends In': '2d 12h', 'Gold and Loot': 'None', Supplies: 'Full price' };
+      if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts) || r.bar || r.enter !== 'Enter') fails.push('LW-POND after he is driven off his panel reads ' + JSON.stringify(r));
+      if (!r || !/ is below Level 13$/.test(String(r.why)) || r.after !== null) fails.push('LW-POND a Level 12 hero at his door reads ' + JSON.stringify(r && [r.why, r.after]));
       await ctx.close();
     }
     for (const late of [false, true]) {
@@ -330,7 +352,7 @@ async function checks(overrides) {
       const soon = iso(NOW + 12000), { ctx, page, s } = await open([BOSS({ starts: soon })], QUOTE({}), 20, POND({ live: false, starts: null, ends: null, next: soon, pool: null, points: 0, due: 0 }));
       await hunts(page);
       const before = await pond(page), loads = sent(s, 'hr_load').length;
-      if (!before || before.enter !== null || !before.facts['Next Event']) fails.push('LW-POND before he comes his panel reads ' + JSON.stringify(before));
+      if (!before || before.enter !== null || !before.facts['Starts In']) fails.push('LW-POND before he comes his panel reads ' + JSON.stringify(before));
       if (!late) s.env.world_boss = POND({ starts: soon, pool: null, points: 0, due: 0 });
       const came = late ? await page.waitForTimeout(Math.max(0, s.t0 + 16000 - Date.now())).then(() => false)
         : await wait(page, () => { const b = document.querySelector('.hw-boss [data-hs-act="boss-enter"]'); return !!b && b.offsetParent !== null; }, null, 24000);
@@ -356,11 +378,11 @@ async function checks(overrides) {
       await wait(page, () => !!document.querySelector('.hw-hd-event'));
       const r = await read(page);
       const p = r.plates[0] || {};
-      if (r.plates.length !== 1 || p.head !== 'Mosslight Glade: +25% Rare Drop Chance' || !p.gain || p.soon || p.when !== 'ends Sat 6:00 AM'
-        || p.title !== '+25% Rare, Very Rare and Signature drop chance in Mosslight Glade until Saturday 6:00 AM') fails.push('LW-GROUND the plate reads ' + JSON.stringify(r.plates));
+      if (r.plates.length !== 1 || p.head !== 'Mosslight Glade: +25% Rare Drop Chance' || !p.gain || p.soon || p.when !== 'ends in 2d 12h'
+        || p.title !== '+25% Rare, Very Rare and Signature drop chance in Mosslight Glade. Ends in 2d 12h.') fails.push('LW-GROUND the plate reads ' + JSON.stringify(r.plates));
       const lines = Object.entries(r.rows).filter(([, l]) => l.length);
       if (JSON.stringify(lines) !== JSON.stringify([['mosslight_glade', ['+25% Rare Drop Chance this weekend']]])) fails.push('LW-GROUND Hunts lines read ' + JSON.stringify(lines));
-      if (r.page.length !== 1 || r.page[0].text !== '+25% Rare Drop Chance this weekend Ends Saturday 6:00 AM') fails.push('LW-GROUND the press opened a page that reads ' + JSON.stringify(r.page));
+      if (r.page.length !== 1 || r.page[0].text !== '+25% Rare Drop Chance this weekend Ends in 2d 12h') fails.push('LW-GROUND the press opened a page that reads ' + JSON.stringify(r.page));
       const odds = await rareOdds(page), rows = Object.keys(odds);
       if (!rows.length || !rows.some((id) => plain[id] && Math.abs(odds[id] / plain[id] - 1.25) < 0.04) || rows.some((id) => plain[id] && odds[id] / plain[id] > 1.3)) fails.push('LW-GROUND the page prints ' + JSON.stringify(odds) + ', any other day ' + JSON.stringify(plain));
       await page.click('.hw-hunt[data-hunt="millrace_sewer"]').catch(() => fails.push('LW-GROUND the Sewer is not on the list'));
@@ -375,16 +397,35 @@ async function checks(overrides) {
       await hunts(page);
       const r = await read(page);
       if (r.plates.length !== 1 || r.plates[0].head !== 'Next: Mosslight Glade Weekend in 6 days' || r.plates[0].when !== '+25% Rare Drop Chance for 3 days' || r.plates[0].gain) fails.push('LW-GROUND six days off reads ' + JSON.stringify(r.plates));
-      if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-GROUND a weekend not on yet writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
+      if (Object.values(r.rows).some((l) => l.length)) fails.push('LW-GROUND a weekend not on yet writes in the Hunts list: ' + JSON.stringify(r.rows));
+      /* WHAT IT GIVES, BEFORE IT STARTS (played 2026-12-23: the sign and the Glade's page the day before said only when): its page says so from a week before, and no other's does */
+      const pageOf = async (id) => { await page.click('.hw-hunt[data-hunt="' + id + '"]').catch(() => fails.push('LW-GROUND ' + id + ' is not on the list')); await page.waitForTimeout(200); return (await read(page)).page; };
+      const glade = await pageOf('mosslight_glade'), sewer = await pageOf('millrace_sewer');
+      if (glade.length !== 1 || glade[0].text !== '+25% Rare Drop Chance Starts in 5d 18h' || sewer.length) fails.push('LW-GROUND six days off the pages read ' + JSON.stringify([glade, sewer]));
       await ctx.close();
+    }
+    {
+      /* the day before (the sign), and eight days off (nothing yet) */
+      const { ctx, page } = await open([FIND({ starts: iso(NOW + 17 * H), ends: iso(NOW + 77 * H), live: false })], QUOTE({}), 10);
+      const p = (await read(page)).plates[0] || {};
+      if (p.head !== 'Mosslight Glade Weekend' || p.when !== '+25% Rare Drop Chance, starts in 17h' || !p.soon || p.gain
+        || p.title !== '+25% Rare, Very Rare and Signature drop chance in Mosslight Glade. Starts in 17h.') fails.push('LW-GROUND the day before the plate reads ' + JSON.stringify(p));
+      await ctx.close();
+      const far = await open([FIND({ starts: iso(NOW + 8 * 24 * H), ends: iso(NOW + 11 * 24 * H), live: false })], QUOTE({}), 10);
+      await hunts(far.page);
+      await far.page.click('.hw-hunt[data-hunt="mosslight_glade"]').catch(() => fails.push('LW-GROUND the Glade is not on the list'));
+      await far.page.waitForTimeout(200);
+      const early = (await read(far.page)).page;
+      if (early.length) fails.push('LW-GROUND eight days off the Glade\'s page reads ' + JSON.stringify(early));
+      await far.ctx.close();
     }
     /* LW-CLOCK: soon, the last hour, and a window closing on the server's clock */
     {
       const { ctx, page, errors } = await open([XP({ starts: iso(NOW + 17 * H), ends: iso(NOW + 89 * H), live: false, lit: false, pm: 1130 })], QUOTE({}));
       await hunts(page);
       const r = await read(page);
-      if (r.plates.length !== 1 || r.plates[0].head !== 'Hearthrise' || r.plates[0].when !== 'starts Thu 11:00 AM' || !r.plates[0].soon || r.plates[0].gain
-        || r.plates[0].title !== 'Hearthrise starts Thursday 11:00 AM')
+      if (r.plates.length !== 1 || r.plates[0].head !== 'Hearthrise' || r.plates[0].when !== 'starts in 17h' || !r.plates[0].soon || r.plates[0].gain
+        || r.plates[0].title !== 'Hearthrise starts in 17h')
         fails.push('LW-CLOCK soon reads ' + JSON.stringify(r.plates));
       if (Object.values(r.rows).some((l) => l.length) || r.page.length) fails.push('LW-CLOCK an event not on yet writes in Hunts: ' + JSON.stringify({ rows: r.rows, page: r.page }));
       if (errors.length) fails.push('LW-CLOCK console errors: ' + errors.join(' | ').slice(0, 300));
@@ -394,8 +435,8 @@ async function checks(overrides) {
       const { ctx, page } = await open([XP({ ends: iso(NOW + 42 * MIN) })], QUOTE({}));
       await hunts(page);
       const r = await read(page);
-      if (r.plates.length !== 1 || r.plates.some((p) => p.when !== 'ends in 42 min' || !p.ending)) fails.push('LW-CLOCK the last hour reads ' + JSON.stringify(r.plates));
-      if (!r.page.some((p) => p.text === '+16% Level XP this weekend Ends in 42 min')) fails.push('LW-CLOCK the page in the last hour reads ' + JSON.stringify(r.page));
+      if (r.plates.length !== 1 || r.plates.some((p) => p.when !== 'ends in 42m' || !p.ending)) fails.push('LW-CLOCK the last hour reads ' + JSON.stringify(r.plates));
+      if (!r.page.some((p) => p.text === '+16% Level XP this weekend Ends in 42m')) fails.push('LW-CLOCK the page in the last hour reads ' + JSON.stringify(r.page));
       await ctx.close();
     }
     {
@@ -428,15 +469,22 @@ const MUTANTS = [
   { name: 'a world XP event writes on every Hunts line', file: 'src/shell/live-events-view.js', from: "if (ON.has(x.state) && gains(x.e) && x.e.scope.includes(hunt))", to: "if (ON.has(x.state) && x.e.dial === 'xpPm' && reaches(x.e, hunt))", want: /LW-PLAY/ },
   { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
   { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
+  { name: 'the day before, the sign says only when', file: 'src/shell/live-events-view.js', from: "e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts'", to: "'events.plate_starts'", want: /LW-GROUND the day before/ },
+  { name: 'before it starts its ground says nothing', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: 'false', want: /LW-GROUND six days off the pages/ },
+  { name: 'its ground says it months before', file: 'src/shell/live-events-view.js', from: "x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS", to: "x.e.dial === 'findPm'", want: /LW-GROUND eight days off/ },
   { name: 'he comes and an open page never asks', file: 'src/shell/windows/world-boss-pane.js', from: '  settleBossEdge(cs);\n', to: '', want: /LW-POND he came/ },
   { name: 'an open page asks for his edge on every pass', file: 'src/session/world-boss.js', from: 'if (a.busy || now - a.at < Math.min(EDGE_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', to: '', want: /LW-POND he came/ },
   { name: 'the finished event keeps its rows for three weeks', file: 'src/shell/windows/world-boss-pane.js', from: 'const awayLong = (b, now) => !b.live', to: 'const awayLong = (b, now) => false && !b.live', want: /LW-POND away with 0/ },
   { name: 'the page prints any day\'s chances under +25%', file: 'src/shell/windows/hunt-detail.js', from: 'size, findMult: findsOn(ctx.character)[r.hunt] }', to: 'size }', want: /LW-GROUND the page prints/ },
-  { name: 'his panel says nothing of gold and loot', file: 'src/shell/windows/world-boss-pane.js', from: "    !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,\n", to: '', want: /LW-POND his facts/ },
+  { name: 'his panel says nothing of gold and loot', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,\n", to: '', want: /LW-POND his facts/ },
+  { name: 'the choice for after the hunt is off his panel', file: 'src/shell/windows/world-boss-pane.js', from: 'c = on ? afterChoices(cs) : null;', to: 'c = null;', want: /LW-AFTER the choice beside Enter/ },
+  { name: 'the event over, his health still stands there', file: 'src/shell/windows/world-boss-pane.js', from: 'left !== null && !away && !gone ?', to: 'left !== null && !away ?', want: /LW-POND away with 1/ },
+  { name: 'driven off, nothing says the points stay open', file: 'src/shell/windows/world-boss-pane.js', from: "    fell ? { id: 'until',", to: "    false ? { id: 'until',", want: /LW-POND after he is driven off/ },
+  { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,\n", to: '', want: /LW-POND his facts/ },
   { name: 'his facts stand one under another again', file: 'src/styles/windows.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
   { name: 'on a phone his panel leaves the grounds no room', file: 'src/styles/windows.css', from: '.hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) { display: block; overflow-y: auto; }', to: '', want: /LW-POND on a phone/ },
   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
-  { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "hud.rows().filter(listed).map(line)", to: 'hud.rows().map(line)', want: /LW-OFF/ },
+  { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "return ctx.hud.rows().filter((row) => !row.section || ", to: 'return ctx.hud.rows().filter((row) => true || ', want: /LW-OFF/ },
   { name: 'Settings lists the plate with the switches off', file: 'src/data/settings.js', from: "...('section' in w && w.section ? { visibleWhen:", to: "...(false ? { visibleWhen:", want: /LW-OFF/ },
 ];
 

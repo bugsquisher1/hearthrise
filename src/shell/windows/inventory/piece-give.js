@@ -21,6 +21,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { givePiece } from '../../../session/piece-intents.js';
+import { tw } from './iron-words.js';
 
 /** Is `user` on the account's friend list as the server last sent it? false until that list has been read (fail safe: no press). */
 export function friendsOf(account) {
@@ -69,6 +70,6 @@ export function actGive(st, el, repaint, send) {
   sc.sellPiece = null; sc.breakPiece = null;
   if (sc.givePiece !== key) { sc.givePiece = key; repaint(); return true; }
   sc.givePiece = null;
-  send(() => givePiece(st.account, st.cs, p, to), t('bag.giving'), () => t('bag.piece_given_to', { name: to.name }), 'slot');
+  send(() => givePiece(st.account, st.cs, p, to), t('bag.giving'), () => tw('bag.piece_given_to', { name: to.name }), 'slot');
   return true;
 }

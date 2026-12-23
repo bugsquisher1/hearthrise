@@ -97,7 +97,8 @@
 //        that slot with the typed name, the picked colours and the set plays it. A RELOAD REOPENS
 //        THE TAB'S HEROES (designer 10-30 #8: a hero picked once is never re-picked):
 //        the shown hero is shown again and the other plays beside it, nothing pressed;
-//        a fresh tab lists both heroes by name; once the server no longer holds the
+//        a fresh tab reopens the heroes the device played last (critic 12-21 P2-11), a device
+//        with no record lists both heroes by name; once the server no longer holds the
 //        shown hero a reload falls back to the characters screen. EVERY HERO IN THE
 //        STRIP (Andy 2026-11-09: "refreshed ... only showed 3 chars"): a reload of a
 //        tab that had only Tester open lists Fennick beside it as not open (Level from
@@ -140,6 +141,7 @@ import { withServerLevel } from './_server-level.mjs';
 import { pressBar, rowIcon, pressAccount } from './_bar.mjs';
 import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
 /* B-18's hero stands at the Thicket's floor: under it a Got it quiets nothing (src/shell/coach-rest.js firstHourOf), so nothing would wait in the debounce */
@@ -159,7 +161,7 @@ async function sheetsOf(mapId) {
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, ss] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
     'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/scene-sets.js'].map(imp));
   const manifests = {};
-  for (const s of ATLAS_SETS) manifests[s] = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8'));
+  for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: ter.MATERIALS, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || bookm.STUB_SPRITE }), openClasses: ter.OPEN_CLASSES, lights: ter.LIGHTS };
   const row = WORLD_MAPS.find((m) => m.id === mapId);
@@ -181,7 +183,7 @@ async function townStands() {
     'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
     'src/data/world/town/folk.js', 'src/world/core/shadows.js', 'src/world/core/camera.js'].map(imp));
   const manifests = {};
-  for (const s of ATLAS_SETS) manifests[s] = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8'));
+  for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: ter.MATERIALS, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || bookm.STUB_SPRITE }), openClasses: ter.OPEN_CLASSES, lights: ter.LIGHTS };
   const map = mapc.compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), tables);
@@ -429,7 +431,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const back = await until(s.page, () => Array.from(document.querySelectorAll('link[href*="styles/windows.css"]')).some((l) => { try { return l.sheet.cssRules.length > 0; } catch (e) { return false; } }));
         const got = (await s.page.evaluate(order)).join(' ');
         if (!back) fails.push('B-19 [a stylesheet] a lost windows.css never comes back: ' + got);
-        else if (!/hunt\.css windows\.css tower\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
+        else if (!/hunt\.css windows\.css app\.css/.test(got)) fails.push('B-19 [a stylesheet] the sheets changed order: ' + got);
         if (docs.n !== 1) fails.push('B-19 [a stylesheet] the page reloaded under the player (' + docs.n + ' document loads)');
         if (hits < 2) fails.push('B-19 [a stylesheet] CONTROL: the route answered ' + hits + ' time(s)');
         await s.ctx.close();
@@ -736,7 +738,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await dead.page.goto(base + '/play.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired', { waitUntil: 'load' });
       await wait(dead.page, () => document.querySelector('form[data-auth="sign-in"]'));
       const said = await dead.page.evaluate(() => ({ line: document.querySelector('.auth-message')?.textContent || '', hash: location.hash }));
-      if (!/expired or was already used/.test(said.line) || !/Forgot your password/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
+      if (!/expired or was already used/.test(said.line) || !/Forgot password\?/.test(said.line)) fails.push('B-6 a dead email link lands on sign-in with ' + JSON.stringify(said.line));
       if (said.hash) fails.push('B-6 a dead email link stays in the address: ' + JSON.stringify(said.hash));
       /* The email typed once stays typed: a wrong password, then Forgot your password, never asks for it again. */
       await dead.page.fill('input[name=email]', 'stranger@example.test');
@@ -786,7 +788,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return out;
       });
       if (again.first || again.wrong || !again.unconfirmed || again.asked.join() !== 'a@b.co' || again.said !== 'on its way') fails.push('B-6 a new confirmation link: ' + JSON.stringify(again));
-      const R = 'Send the email again', WANT = ['none', 'none', R + ' (60 s) off', 0, R + ' on', 'c@d.co', 'again', R + ' (60 s) off', R + ' (42 s) off', R + ' on', 'an hour'];
+      const R = 'Send the email again', WANT = ['none', 'none', R + ' (60s) off', 0, R + ' on', 'c@d.co', 'again', R + ' (60s) off', R + ' (42s) off', R + ' on', 'an hour'];
       if (JSON.stringify(again.up) !== JSON.stringify(WANT)) fails.push('B-6 the email again after a sign-up: ' + JSON.stringify(again.up));
       await dead.ctx.close();
     }
@@ -829,7 +831,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.fill('input[name=password]', 'not-a-real-password');
         await page.fill('input[name=confirm]', 'not-a-real-password');
         for (const [which, title, wants] of [['terms', 'Terms of Service', [/Gold, items and purchases/, /Testing and wipes/, /erased before Hearthrise opens on Steam Early Access/]],
-          ['privacy', 'Privacy Policy', [/Share session recordings to help fix bugs/, /on by default/, /Session recordings/, /erased before Hearthrise opens on Steam Early Access/]]]) {
+          ['privacy', 'Privacy Policy', [/Share Session Recordings/, /off by default/, /Session recordings/, /erased before Hearthrise opens on Steam Early Access/]]]) {
           if (!(await page.$('[data-auth-legal="' + which + '"]'))) { fails.push('B-20 ' + tag + 'there is no link to the ' + title + ' on the screen'); continue; }
           await page.click('[data-auth-legal="' + which + '"]');
           if (!(await wait(page, () => { const b = document.querySelector('.auth-doc-body'); return !!b && b.innerText.length > 200; }, null, 15000))) { fails.push('B-20 ' + tag + title + ' did not load'); continue; }
@@ -1446,7 +1448,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return { lit, ways, said, before, sent, mark };
       });
-      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Pick how this hero fights first' || pick.sent.join() !== 'club' || pick.mark !== 'Good first hero')
+      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
         fails.push('B-9 the first hero\'s pick reads ' + JSON.stringify(pick));
       /* THE PRESS MOVES ON (friends' panel 2026-11-01): off with its words while the server is out; a lost answer's retry keeps its key; once made, no press asks again. */
       const press = await page.evaluate(async () => {
@@ -1567,7 +1569,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const quietFrom = errors.length;
         o.loadDown = true;
         await page.reload({ waitUntil: 'load' });
-        const waits = await wait(page, () => /couldn.t connect/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const waits = await wait(page, () => /couldn.t connect/i.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
         const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
         if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
         o.loadDown = false;
@@ -1592,14 +1594,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           if (!opened) fails.push('B-9 one press on Fennick, not open, did not play Fennick beside Tester: ' + JSON.stringify(await page.evaluate(() => ({
             shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot, tabs: Array.from(document.querySelectorAll('.char-tab, .char-unopened')).map((t) => t.className + ':' + t.getAttribute('data-slot')) }))));
         }
-        /* A fresh tab (its own tab store) starts at the characters screen, both heroes by name. */
+        /* A FRESH TAB (its own tab store) REOPENS WHAT THIS DEVICE PLAYED LAST (critic 2026-12-21 P2-11: four heroes, every load stopped on four
+           Play presses): Tester and Fennick, Fennick shown, with no list and no press. A device with no record lists both heroes by name. */
         const tab = await ctx.newPage();
         await stubServer(tab, o);
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        await wait(tab, () => document.querySelectorAll('[data-app="play"]').length === 2);
-        const after = await tab.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
-        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab lists the heroes as ' + JSON.stringify(after));
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
+          tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();
+        await page.evaluate(() => window.HearthriseStorage.remove('hr-open'));
+        const tab2 = await ctx.newPage();
+        await stubServer(tab2, o);
+        await tab2.goto(base + '/play.html', { waitUntil: 'load' });
+        await wait(tab2, () => document.querySelectorAll('[data-app="play"]').length === 2);
+        const after = await tab2.evaluate(() => Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.replace(/\s+/g, ' ').trim()));
+        if (after.length !== 2 || !/^Tester/.test(after[0]) || !/^Fennick/.test(after[1])) fails.push('B-9 a fresh tab on a device with no record lists the heroes as ' + JSON.stringify(after));
+        await tab2.close();
         /* The server no longer holds Fennick: the reload falls back to the characters screen. */
         delete o.heroes[1];
         await page.reload({ waitUntil: 'load' });
@@ -1769,7 +1780,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!(await landOnNotice(page))) fails.push('B-7 the closed answer did not show the closed notice');
       else if (notice) {
         const said = await page.evaluate((q) => document.querySelector(q).innerText, NOTICE);
-        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this account id to your inviter/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
+        if (!/Hearthrise is invite only, and this account isn.t on the list yet/.test(said) || !/signed up/i.test(said) || !/Send this Account ID to the player who sent the invite/.test(said)) fails.push('B-7 the notice does not say what is going on and what to do: ' + JSON.stringify(said));
         if (!said.includes(UID)) fails.push('B-7 the notice does not show the account id: ' + JSON.stringify(said));
         if (/qa@example\.test/.test(said)) fails.push('B-7 the notice shows more of the account than its id');
 
@@ -1783,7 +1794,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('refused')); document.execCommand = () => false; getSelection().removeAllRanges(); });
         await page.click(COPY);
         await wait(page, (q) => /couldn.t copy it/.test(document.querySelector(q + ' .auth-message').textContent), NOTICE, 3000);
-        if (!/couldn.t copy it/.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
+        if (!/couldn.t copy the ID/i.test(await lineOf(page))) fails.push('B-7 a refused copy did not say why: ' + JSON.stringify(await lineOf(page)));
         if ((await page.evaluate(() => String(getSelection()))) !== UID) fails.push('B-7 a refused copy did not leave the id selected');
 
         /* Check again: off while it asks, a no says why, no answer says so. */
@@ -1794,7 +1805,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^I couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 
@@ -1901,11 +1912,13 @@ const MUTANTS = [
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
   ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
-  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['a fresh tab forgets what the device played last (B-9, critic 12-21 P2-11)', 'src/session/account-session.js', 'return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true });', 'return openOf(this._tab, this.userId, this.config);'],
+  ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],
-  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot);\n", ''],
-  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) a.view(slot);\n', '    if (r.ok) void slot;\n'],
+  ['a press on a hero not open does nothing (B-9)', 'src/app/boot.js', "    else if (what === 'open-hero') openHero(slot, t.getAttribute('data-win'));\n", ''],
+  ['a hero opened from the strip is not shown (B-9)', 'src/app/boot.js', '    if (r.ok) { openAfter = winId; a.view(slot); }\n', '    if (r.ok) { openAfter = winId; void slot; }\n'],
   ['a hero not open shows live bars (B-9)', 'src/app/character-strip.js', `<small class="char-tab-doing"></small></span></span></button></li>';`,
     `<small class="char-tab-doing"></small></span><span class="char-bars"><i class="char-bar is-hp"><i></i></i></span></span></button></li>';`],
   ['the heroes a reload reopens show Play on the way (B-9)', 'src/app/boot.js', ', soon: () => soon });', ' });'],
@@ -1954,7 +1967,7 @@ const MUTANTS = [
   ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "}, (e) => {\n        console.warn('[world] atlas", "}, (e) => {\n        throw e;\n        console.warn('[world] atlas"],
   ['a scene shows before its sheets arrive', 'src/world/world-boot.js', "could not be prepared', e));\n      }\n      return null;",
     "could not be prepared', e));\n      }"],
-  ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (panel', '    if (panel'],
+  ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (running)', '    if (running)'],
   /* B-20: the Privacy Policy and the Terms from the sign-in screens */
   ['the sign-up says nothing of the Terms or the Privacy Policy (B-20)', 'src/app/sign-in.js', "(LEGAL_LINE[mode] || '')", "''"],
   ['the reader takes the form away, and what was typed with it (B-20)', 'src/app/legal-reader.js', '  box.appendChild(host);\n', "  box.innerHTML = '';\n  box.appendChild(host);\n"],

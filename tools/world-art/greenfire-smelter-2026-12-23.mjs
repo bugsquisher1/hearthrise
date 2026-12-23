@@ -6,7 +6,7 @@
 //
 // Copper makes a fire burn green, so every ember, coal and torch pixel of the sources turns to one green fire ramp (GREENFIRE) and the metal round it
 // to copper. Every sheet keeps its frames, clips, anchor and class; only colours change (tools/world-art/repour.mjs).
-//   slagling          kiln_mote (kilnfolk)           its orange cracks to green fire
+//   slagling          kiln_mote (kilnfolk)           its orange cracks to green fire, its stone to copper slag: black glass, blue-green where the light falls
 //   crucible          pan_fire (saltfolk)            the pan to copper, its coals to green fire
 //   the_old_furnace   chalk_golem (kilnfolk)         the chalk to copper with verdigris in its shade, the fire in its belly to green
 //   goblin_coaler     goblin_scavenger (warren)      the pot on its head to iron, its sack to coal
@@ -14,6 +14,7 @@
 //   gs_furnace        lk_draw_kiln (kilns)           the chalk tower sooted, green fire in its mouth
 //   gs_copper_crane   lk_chalk_crane (kilns)         its load to copper blocks
 //   gs_fire_grate     tower_ember_grate (tower)      the embers to green fire
+//   gs_scorch_mark    ty_scorch (yard)               a pour of copper burnt into the floor: soot, scorched brown, verdigris specks
 // `slagFill` and `clinkerFill` are the Charwood's cracked ember ground and the Fell's rock: zone-grounds-2026-12-14.mjs paints the slag runs and heaps with them.
 // Every colour written is a palette colour. Then: build.mjs --set smeltfolk, --set smelter, anim-audit --check, tests/world-assets.mjs, tests/pixel-icons.mjs.
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
@@ -31,8 +32,12 @@ const hot = (c, s0 = 0.55) => { const [h, s] = hueSat(c); return s > s0 && (h < 
 const fire = (c) => at(GREENFIRE, (lum(c) - 0.12) / 0.66);
 const slag = (c) => (hot(c, 0.6) ? fire(c) : lum(c) < 0.05 ? INK : at([R.shadow[1], R.stone[0], R.stone[0], R.stone[1], R.stone[2]], (lum(c) - 0.05) / 0.45));
 
+/* a slagling's body: on the paving it was the same gray as the floor and only its cracks showed (2026-12-23, seen in play), so it is darker than
+   every floor here, with a lit side that shows on a dark window too */
+const slagBody = (c) => { const l = lum(c); return hot(c, 0.6) ? fire(c) : l < 0.12 ? INK : l < 0.27 ? R.shadow[1] : l < 0.36 ? R.mithril[0] : R.mithril[1]; };
+
 const POURS = Object.freeze({
-  slagling: slag,
+  slagling: slagBody,
   crucible: (c) => { const l = lum(c); return hot(c, 0.6) ? fire(c) : l < 0.06 ? INK : at(COPPER.slice(1, 5), (l - 0.06) / 0.5); },
   the_old_furnace: (c) => { const [h, s] = hueSat(c), l = lum(c); return hot(c, 0.45) && l > 0.2 && !(h > 0.1 && s < 0.5) ? fire(c) : l < 0.06 ? INK : l > 0.36 && l < 0.48 ? R.mithril[1] : at([R.bronze[0], R.bronze[0], R.bronze[1], R.bronze[1], R.bronze[2], R.skin[0]], (l - 0.06) / 0.88); },
   goblin_coaler: (c, x, y) => {
@@ -47,6 +52,9 @@ const POURS = Object.freeze({
 const BODIES = Object.freeze({
   slagling: 'kilnfolk/kiln_mote', crucible: 'saltfolk/pan_fire', the_old_furnace: 'kilnfolk/chalk_golem', goblin_coaler: 'warren/goblin_scavenger', turncoat_smelter: 'pyrefolk/stoker',
 });
+
+/* a black body's edge catches blue-green light, not the kiln mote's gray: a gray ring drew a sticker */
+const RIMS = Object.freeze({ slagling: { steps: 1, into: { shadow: ['mithril', 1] } } });
 
 const metal = (ramp) => (c) => { const l = lum(c); return l < 0.06 ? INK : hot(c, 0.6) ? fire(c) : at(ramp, (l - 0.06) / 0.62); };
 /* ── the icons: [the icon it is poured from, the pour] ── */
@@ -65,6 +73,7 @@ const PROPS = Object.freeze({
   gs_furnace: ['kilns/lk_draw_kiln', (c) => { const l = lum(c); return hot(c, 0.55) && l > 0.16 ? fire(c) : l < 0.06 ? INK : at([R.shadow[1], R.shadow[2], R.stone[0], R.stone[1], R.stone[2], R.stone[3]], (l - 0.06) / 0.86); }],
   gs_copper_crane: ['kilns/lk_chalk_crane', (c) => { const [, s] = hueSat(c), l = lum(c); return l > 0.45 && s < 0.35 ? at([R.bronze[0], R.bronze[1], R.bronze[2], R.skin[0]], (l - 0.45) / 0.5) : c; }],
   gs_fire_grate: ['tower/tower_ember_grate', (c) => (hot(c, 0.55) ? fire(c) : c)],
+  gs_scorch_mark: ['yard/ty_scorch', (c) => { const l = lum(c); return l < 0.09 ? R.shadow[2] : l < 0.16 ? R.shadow[3] : l < 0.5 ? R.bronze[0] : R.mithril[1]; }],
 });
 
 /** The slag's surface, 32 x 32: the Charwood's cracked ground turned round, a black crust with green fire in every crack. */
@@ -74,6 +83,6 @@ export const clinkerFill = (rockTile) => pour(rockTile, (c) => { const l = lum(c
 
 /** Every file this writes: path -> bytes. */
 export const outputs = () => repours({ set: SET, ground: 'The Greenfire Smelter', tool: 'tools/world-art/greenfire-smelter-2026-12-23.mjs', icons: ICONS, props: PROPS, propSet: 'smelter',
-  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, from]) => [id, { from, pour: POURS[id] }])) });
+  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, from]) => [id, { from, pour: POURS[id], rim: RIMS[id] }])) });
 
 if (isMain(import.meta.url)) process.exit(runRepour('greenfire-smelter', outputs()));

@@ -202,7 +202,7 @@ const ARMS = {
     if (!same(await stock(db, uid), { bag: 0, storage: 2 * PER })) p.push('after the stop the bag and Storage hold ' + js(await stock(db, uid)) + ', want every set in Storage');
     const list = await P.read();
     const line = list.last ? C.WJ.lastLineOf(null, list.last, list.rows) : null;
-    const want = 'Last job: Cook Shrimp stopped. You got the fee back. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage). '
+    const want = 'Last job: Cook Shrimp stopped, fee refunded. Used ' + 2 * PER + ' Raw Shrimp (100 from the bag, ' + (2 * PER - 100) + ' from Storage). '
       + 2 * PER + ' Raw Shrimp back in Storage.';
     if (line !== want) p.push('the last line reads ' + js(line) + ', want ' + js(want));
     return p;
@@ -266,7 +266,7 @@ const DB_MUTANTS = [
   { arm: 'JT-VIEWED', fn: CLOSE, name: 'the result says nothing it took', find: "'took', j.took, 'back',", replace: "'back'," },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the result hands nothing back', find: "v_back := v_back || jsonb_build_object(l.item, v_n + l.per * coalesce((v_had->>'returned')::bigint, 0));", replace: 'null;' },
   { arm: 'JT-STOP', fn: CLOSE, name: 'the result forgets the bag', find: "'took', j.took, 'back',", replace: "'took', jsonb_build_object('bag', '{}'::jsonb, 'storage', j.took->'storage'), 'back'," },
-  { arm: 'JT-STOP', fn: CLOSE, name: 'the hand-back is said to go where it came from', find: "'back', jsonb_build_object('storage', v_back));", replace: "'back', jsonb_build_object('bag', v_back));" },
+  { arm: 'JT-STOP', fn: CLOSE, name: 'the hand-back is said to go where it came from', find: "'back', jsonb_build_object('storage', v_back))", replace: "'back', jsonb_build_object('bag', v_back))" },
   { arm: 'JT-CLOSED', fn: CLOSE, name: 'the sweep\'s settle says nothing it took', find: "'took', j.took, 'back',", replace: "'took', '{}'::jsonb, 'back'," },
 ];
 /* planted in a temp copy of src/ */

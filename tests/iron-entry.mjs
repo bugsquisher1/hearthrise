@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-entry.mjs — WHAT THE FIRST SCREENS SAY IS THE GAME'S OWN (?ui=iron: src/app/iron/, owner-approved prototype 2026-12-22).
+//
+//   node tests/iron-entry.mjs                          the rules
+//   node tests/iron-entry.mjs --mutate [--only <words>]   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | The new first screens - sign-in answers, starting kits, hero names, a hero's time away
+// ci-run: node tests/iron-entry.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-entry.mjs --mutate
+//
+// mutant-anchors: src/app/iron/account-forms.js src/app/iron/create.js src/app/iron/notices.js src/app/iron/servers.js src/session/roster-visit.js src/render/hero-name.js src/data/text/entry.js
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+//   IE-OWNER   the owner's own sentences stand word for word
+//   IE-WORDS   every answer of the sign-in service has this screen's line, and a wrong password never says which half was wrong
+//   IE-KIT     each weapon's gear, abilities and supplies are the rows the server grants, every ability has its line
+//   IE-NAME    a name's fault is said before it is sent, by the server's rule
+//   IE-SERVERS nothing is claimed before an answer; maintenance is a length of time
+//   IE-NOTES   the notice board reads the newest release of the real CHANGELOG.md
+//   IE-AWAY    a hero's gains are counted from the server's mark of the last look; a reload is no absence, and another hunt's kills are not claimed
+// Played in the real page by tests/iron-entry-world.mjs.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { newestNotes } from '../tools/build-site.mjs';
+import { ROOT, runPureGuard } from './_pure-guard.mjs';
+
+const GUARD = 'tests/iron-entry.mjs';
+const NOW = Date.parse('2026-12-22T20:00:00Z'), HOUR = 3600000;
+const OWNER = { tagline: 'Every adventure begins at the hearth.', genre: 'An idle MMORPG. Play solo or with friends.', rule_1: 'Your weapon determines how you fight.',
+  rule_2: 'Train any combat skill and switch weapons freely in town.', rule_3: 'Your hero can master them all.',
+  party_grow: 'Start with one hero. Reach Level {level} to recruit three more and build your own party of four.' };
+
+async function pure(base) {
+  const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const is = (rule, got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(rule + ' ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+  await imp('src/data/text/late/entry.js');
+  const { ENTRY_TEXT } = await imp('src/data/text/entry.js');
+
+  for (const [k, v] of Object.entries(OWNER)) is('IE-OWNER', ENTRY_TEXT[k], v, k);
+
+  { // IE-WORDS
+    const { wordsFor } = await imp('src/app/iron/account-forms.js'), { AUTH_COPY } = await imp('src/net/auth.js');
+    is('IE-WORDS', wordsFor(AUTH_COPY.signInFailed), 'Incorrect email or password.', 'a wrong password');
+    for (const k of ['badEmail', 'signInFailed', 'notConfirmed', 'rateLimited', 'network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'mismatch', 'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpFailed', 'linkSent', 'passwordFailed', 'linkExpired']) {
+      const said = wordsFor(AUTH_COPY[k]);
+      if (typeof AUTH_COPY[k] !== 'string' || !said || said === AUTH_COPY[k] || /[{}]/.test(said)) fails.push('IE-WORDS ' + k + ' has no line here: ' + JSON.stringify(said));
+    }
+    is('IE-WORDS', [wordsFor(''), wordsFor('Something new.')], ['', 'Something new.'], 'no answer, and one with no line');
+  }
+
+  { // IE-KIT
+    const C = await imp('src/app/iron/create.js'), K = await imp('src/data/start-kit.js'), { ITEMS } = await imp('src/data/items.js');
+    for (const set of Object.keys(K.STARTER_SETS)) {
+      const gear = C.firstGear(set), casts = C.firstAbilities(set);
+      if (!K.STARTER_SETS[set].concat(K.START_BODY[set]).every((id) => gear.includes(id))) fails.push('IE-KIT ' + set + ' leaves out gear the server grants');
+      for (const id of gear) if (!ITEMS[id]) fails.push('IE-KIT ' + set + ' shows ' + id + ', no item');
+      if (!casts.length) fails.push('IE-KIT ' + set + ' has no ability at Level 1');
+      for (const a of casts) if (!ENTRY_TEXT['ability_' + a.id]) fails.push('IE-KIT ' + a.id + ' has no line');
+      if (casts.some((a, i) => a.universal && casts.slice(i).some((b) => !b.universal))) fails.push('IE-KIT ' + set + ' lists an every-weapon ability before its own');
+    }
+    is('IE-KIT', C.firstGear('ranger').includes('bronze_arrows'), true, 'the Bow\'s arrows');
+    is('IE-KIT', Object.fromEntries(C.firstSupplies()), { ...K.HERO_KIT, ...K.ACCOUNT_KIT }, 'the first hero\'s supplies');
+  }
+
+  { // IE-NAME
+    const { nameProblem } = await imp('src/render/hero-name.js');
+    for (const ok of ['', 'Bob', 'Aldric Vane', "O'Rourke", 'a'.repeat(20)]) is('IE-NAME', nameProblem(ok), '', JSON.stringify(ok));
+    for (const no of ['ab', 'a'.repeat(21), 'Zoë', ' -Bob', 'Bob-']) if (!nameProblem(no)) fails.push('IE-NAME ' + JSON.stringify(no) + ' passes');
+    if (!nameProblem('Bob', ['bob'])) fails.push('IE-NAME a name in use passes');
+  }
+
+  { // IE-SERVERS
+    const { serverWords } = await imp('src/app/iron/servers.js');
+    const say = (up, notice = null) => { const w = serverWords({ up, notice }, NOW); return [w.kind, w.words]; };
+    is('IE-SERVERS', say(null), ['', ''], 'before any answer');
+    is('IE-SERVERS', [say(true), say(false)], [['on', 'Servers Online'], ['off', 'Servers Offline']], 'an answer');
+    is('IE-SERVERS', say(true, { phase: 'soon', at: NOW + 20 * 60000 }), ['soon', 'Maintenance in 20m'], 'maintenance ahead');
+    is('IE-SERVERS', say(true, { phase: 'now' })[0], 'off', 'maintenance underway');
+  }
+
+  { // IE-NOTES
+    const { notesOf } = await imp('src/app/iron/notices.js'), text = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), n = notesOf(text);
+    is('IE-NOTES', n && n.version, (/^## v(\d+\.\d+\.\d+)/m.exec(text) || [])[1], 'the newest release');
+    const two = notesOf('# x\n\n## v1.0.1 — 2026-12-22 (Two)\n\n**Bold.** Rest\nof it.\n\nPlain.\n\n## v1.0.0 — 2026-12-21 (One)\n\nOld.\n');
+    is('IE-NOTES', two && [two.title, two.lines], ['Two', [['Bold.', 'Rest of it.'], ['', 'Plain.']]], 'one release alone');
+    is('IE-NOTES', notesOf(''), null, 'no file');
+    is('IE-NOTES', notesOf(newestNotes(text)), n, 'the file as the site serves it');
+  }
+
+  { // IE-AWAY
+    const { visitOf } = await imp('src/session/roster-visit.js'), { detailHtml, doingOf } = await imp('src/app/iron/select.js');
+    const env = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
+    is('IE-AWAY', [visitOf(null), visitOf({ ok: false })], [null, null], 'no answer');
+    const body = Object.assign({ ok: true }, env, { now: new Date(NOW).toISOString() });
+    const lv = (await imp('src/session/character-sections.js')).levelOf({ read: (k) => body[k], serverNow: () => NOW });
+    const seen = (ago, more) => visitOf(Object.assign({}, body, { watched: Object.assign({ at: NOW - ago, xp: lv.xp - 500, lv: lv.level - 1, s: 'another hunt', kills: 0, gold: 0, sp: 0 }, more) }));
+    const v = seen(2 * HOUR);
+    is('IE-AWAY', v.away && [v.away.ms, v.away.xp, v.away.level, v.away.kills, v.away.gold], [2 * HOUR, 500, [lv.level - 1, lv.level], null, null], 'two hours away, another hunt since');
+    is('IE-AWAY', seen(5 * 60000).away, null, 'a reload five minutes on');
+    is('IE-AWAY', seen(2 * HOUR, { xp: lv.xp }).away, null, 'nothing gained');
+    /* the page's own stamp is the later look: a hunt started and left inside a minute never moves the server's mark */
+    const own = (stamp) => visitOf(Object.assign({}, body, { client_state: { awaySeen: stamp }, watched: { at: NOW - 3 * HOUR, xp: lv.xp - 500, lv: lv.level - 1, s: 'the hunt before', kills: 0, gold: 0, sp: 0 } })).away;
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'this-hunt', at: NOW - HOUR, xp: lv.xp - 400, lv: lv.level })), [HOUR, 400], 'the later look is the page\'s own');
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'idle', at: NOW - HOUR })), [HOUR, 500], 'an idle stamp moves the time only');
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'old', at: NOW - 4 * HOUR, xp: lv.xp - 900 })), [3 * HOUR, 500], 'an older stamp says nothing');
+    const h = detailHtml(v);
+    if (!h.includes('While Away (2h') || !h.includes('+500')) fails.push('IE-AWAY the list says ' + h);
+    if (detailHtml(null) !== '' || doingOf(null).text !== '') fails.push('IE-AWAY a hero with no answer is said to do something');
+  }
+  return fails;
+}
+
+const MUTANTS = [
+  ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
+  ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
+  ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows'] : []", '[]'],
+  ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
+  ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
+  ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],
+  ['IE-NOTES every release at once', 'src/app/iron/notices.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
+  ['IE-AWAY a reload is an absence', 'src/session/roster-visit.js', 'AWAY_FROM_MS = 10 * 60 * 1000', 'AWAY_FROM_MS = 1000'],
+  ['IE-AWAY only the server\'s mark is read', 'src/session/roster-visit.js', 'const was = lastLookOf(cs, page)', 'const was = watchedOf(cs)'],
+  ['IE-AWAY another hunt\'s kills claimed', 'src/session/roster-visit.js', 'h && h.sessionId === was.s ? analyzerOf', 'h ? analyzerOf'],
+];
+
+process.exit(await runPureGuard({ guard: GUARD, green: 'every line of the first screens is the game\'s own', pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));

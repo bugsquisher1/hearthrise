@@ -150,7 +150,7 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   rows(box.querySelector('.hw-hall-drops'), table, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
   /* WHAT WINS HERE (the hall's measured food and bar line, boss-halls.js food and words.bars): said before the key is spent, red when this bar's food is under it */
   /* ...the food this hero needs here (weak-food.js hallFood: the stronger of the hall's own floor and its Level's, the one food every page names) */
-  const advice = hall.storeFloor ? hallWords(W.food, hall).replace('{food}', storeName(hallFood(hall, heroVitalsOf(cs).level))) + (hall.bars ? ' ' + W.tips : '') : hall.bars ? W.tips : '';
+  const advice = hall.storeFloor ? hallWords(W.food, hall).replace('{food}', storeName(hallFood(hall, heroVitalsOf(cs).level))) + (hall.bars ? '\n' + W.tips : '') : hall.bars ? W.tips : '';
   const bars = box.querySelector('.hw-hall-bars');
   text(bars, advice);
   prop(bars, 'hidden', !advice);
@@ -209,7 +209,7 @@ function foodShortWords(cs, ctx, v, hall) {
     const theirs = said(p, nameOf(p) || BOSS_HALL_WORDS.someHero, null);
     if (theirs) out.push(theirs);
   }
-  return out.join('. ');
+  return out.join(' ');   // each is a sentence with its own full stop (H168: "Use Salted Shark.. Salted Lobster in Piet's slot 4")
 }
 
 /**

@@ -71,6 +71,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -82,7 +83,7 @@ const atlasImage = (set) => { if (!SHEETS.has(set)) SHEETS.set(set, decodePNG(re
 async function load(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + V);
   const [grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, sets, budget,
-    sceneSets, outfits, grounds, vfx, layouts, homeScene, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ] = await Promise.all([
+    sceneSets, outfits, grounds, vfx, layouts, homeScene, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough] = await Promise.all([
     'src/world/core/grid.js', 'src/world/core/zsort.js', 'src/world/core/roofs.js', 'src/world/core/shadows.js',
     'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/world/core/path.js', 'src/world/core/wang.js',
     'src/world/core/scene-route.js', 'src/world/core/compose.js', 'src/world/render/null-backend.js',
@@ -91,7 +92,7 @@ async function load(base) {
     'src/world/scene-sets.js', 'src/data/hunt-outfits.js', 'src/data/hunt-grounds.js', 'src/data/hunt-vfx.js',
     'src/data/world/house-layouts.js', 'src/world/home-scene.js', 'src/world/render/ground-chunks.js', 'src/world/render/canvas-backend.js',
     'src/world/core/plates.js', 'src/world/idle-banner.js', 'src/world/view-sheets.js', 'src/render/images.js', 'src/world/core/ground-variety.js', 'src/world/core/ground-rough.js', 'src/data/world/town/folk.js',
-    'src/data/world/stations.js', 'src/render/mobile-query.js',
+    'src/data/world/stations.js', 'src/render/mobile-query.js', 'src/world/walk-scene.js', 'src/world/core/see-through.js',
   ].map(imp));
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
   const townMaps = await imp('src/data/world/maps/town.js');
@@ -99,12 +100,12 @@ async function load(base) {
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   /* every client module importing ATLAS_SETS (every base-grid set, the worn ones included) (A3) */
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, townMaps, atlasM,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -264,7 +265,7 @@ async function check(M) {
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
        (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth \* size, dpr \/ size, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -379,6 +380,9 @@ async function check(M) {
       ok('C11', quiet === 3 && pull === 2, 'on a 1800 x 1000 World a close fight takes x3 (' + quiet + ') and a 13-tile pull x2 (' + pull + ')');
       ok('C11', C.autoHuntZoom(1100, 560, h, [], 2) === 2, 'a 1280x720 World (1100 x 560 uncovered) never closes in: under 13 x 7 tiles at x3');
       ok('C11', C.autoHuntZoom(1200, 700, h, [], 2) === 2, 'a World 12.5 tiles wide at x3 never closes in, even with a lone hero that fits');
+      /* THE WIDE STEP (hunting review 2026-12-23 H169): a party with the medallion 260 px up a World 641 px high is drawn one step out, at 768 it is not; no height said (a lone hero, a viewer's own pick, no medallion): never */
+      const wide = [381, 508, null].map((over) => C.autoHuntZoom(806, 336, h, [{ x: 11, y: 10 }], 2, over)).concat(C.autoHuntZoom(806, 336, h, [], 1, 381));
+      ok('C11', wide.join() === '1,2,2,1', 'a hunt over a medallion at 641 px, at 768 px, with no height said, and from x1: x' + wide.join(' x'));
       const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
       ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
       ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');
@@ -429,14 +433,16 @@ async function check(M) {
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
        showed the Hearth's chimney, banner and crest). The town's stages (the World's box and its action-bar inset):
-       on a new hero's first stand (hearth_square's first) the camera looks up the Hearth until its top shows, or until
-       the hero stands one tile over the bar (it can look no further; at 1440x900 the art, 390 px, is taller than the
+       on a new hero's first stand (hearth_square's first) the camera looks up the Hearth until its top shows, or a clean cut of it
+       (sites.js `cuts`: the banner's rod, or below its tail) does, or until the hero stands one tile over the bar (it can look no further; at 1440x900 the art, 390 px, is taller than the
        World over the bar, 325), and fits its width while the hero stays in the middle half. The owner 2026-12-22 put that stand
        before the fire (stations.js HEARTH_FRONT), three rows further south than the west flank beside it: at 1920x1080 it shows the
        Hearth from its banner's rod down (HEARTH_ROD_PX under the chimney's cap); from the flank there, and two rows north of it at
        1440x900, the whole top shows. A World over the bar under half its height (the phone's 139 px)
        frames nothing: the camera stays on the hero. On every tile near it the hero stands in the uncovered World, and
-       a walk across the framing's edge moves the camera smoothly (never more than 3 px a px walked). */
+       the walk off it hands the camera over smoothly. The framing is the ARRIVAL's (`arrival`, walk-scene.js; owner 2026-12-22, "hard to
+       walk south, camera angle sucks": it stayed on the chimney, the hero at the World's foot): once walked off, the camera is the hero's own.
+       Under ?ui=iron the medallion is a keep-only strip the hero stands clear of. */
     const town = compiled('town_common'), hs = town.shows.find((s) => s.id === 'great_hearth');
     /* its box is the art as compose.js places it (frameBox: the footprint's middle less the anchor across, the contact row less
        the measured height down), from the visible top, not the frame's */
@@ -448,12 +454,13 @@ async function check(M) {
     const TOWN_STAGES = [['1440x900', 1422, 828, 178], ['1280x800', 1262, 728, 178], ['922x423', 904, 371, 93], ['1920x1080', 1902, 1008, 178]];
     for (const [stage, W, H, bar] of hs ? TOWN_STAGES : []) {
       const vw = W / 2, vh = H / 2, ins = { bottom: bar / 2 }, u = vh - ins.bottom;
-      const at = (hx, hy) => M.camera.frameView({ x: hx, y: hy }, vw, vh, town, 2, T, { inset: ins, keep: { x: hx, y: hy } }).cam;
+      const at = (hx, hy) => M.camera.frameView({ x: hx, y: hy }, vw, vh, town, 2, T, { inset: ins, keep: { x: hx, y: hy }, arrival: { x: hx, y: hy, w: 1 } }).cam;
       const c = at(first[0], first[1]), hy = (first[1] + 0.5) * T - c.y, hx = (first[0] + 0.5) * T - c.x;
       ok('C10', hy >= T - 0.5 && hy <= u - T + 0.5 && hx >= T - 0.5 && hx <= vw - T + 0.5, stage + ': the new hero stands outside the World over the bar: ' + JSON.stringify([hx, hy]));
       if (2 * u < hs.box.h) ok('C10', Math.abs(hx - vw / 2) <= 0.5 && Math.abs(hy - u / 2) <= 0.5, stage + ': a World ' + u + ' px tall over the bar frames the Hearth anyway: hero ' + JSON.stringify([hx, hy]));
       else {
-        ok('C10', c.y <= hs.box.y + 0.5 || Math.abs(hy - (u - T)) <= 0.5, stage + ': the camera stops short of the Hearth\'s top with the hero ' + (u - T - hy).toFixed(0) + ' px over the lowest it may stand');
+        const cut = hs.cuts.some((k) => Math.abs(c.y - hs.box.y - k) <= 0.5);   // a clean cut (sites.js `cuts`): never through a line of the art
+        ok('C10', c.y <= hs.box.y + 0.5 || cut || Math.abs(hy - (u - T)) <= 0.5, stage + ': the camera stops short of the Hearth\'s top with the hero ' + (u - T - hy).toFixed(0) + ' px over the lowest it may stand');
         ok('C10', (c.x <= hs.box.x + 0.5 && c.x + vw >= hs.box.x + hs.box.w - 0.5) || Math.abs(hx - vw / 4) <= 0.5 || Math.abs(hx - 3 * vw / 4) <= 0.5,
           stage + ': the Hearth\'s width is cut with the hero ' + hx.toFixed(0) + ' px in, inside the middle half of ' + vw);
       }
@@ -471,16 +478,68 @@ async function check(M) {
         else if (px < vw / 4 - 0.5 || px > (3 * vw) / 4 + 0.5) bad = [x, y, px, py, 'out of the middle half across'];
       }
       ok('C10', !bad, stage + ': near the Hearth the hero stands ' + (bad ? bad[4] : '') + ': ' + JSON.stringify(bad));
-      let jump = null;
-      for (const [x0, y0, dx, dy] of [[first[0], first[1], 0, 1], [first[0], first[1], -1, 0], [n.x + n.w - 1, n.y + 6, 1, 0], [n.x + 9, n.y + n.h - 1, 0, 1]]) {
-        let prev = at(x0, y0);
-        for (let s = 1; s <= (f + 2) * T && !jump; s++) {
-          const q = at(x0 + (dx * s) / T, y0 + (dy * s) / T), d = Math.max(Math.abs(q.x - prev.x), Math.abs(q.y - prev.y));
-          if (d > 3) jump = [x0, y0, dx, dy, s, d];
-          prev = q;
-        }
+      /* the walk off: the shipped scene's own frames, a step south held from the arrival, at 60 a second */
+      const ws = M.walk.createWalkScene(town, { at: first, sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows });
+      const camOf = (fr, keep) => M.camera.frameView(fr.hero, vw, vh, town, 2, T, { inset: Object.assign({}, ins, keep ? { keep } : {}), keep: fr.hero, arrival: fr.arrival }).cam;
+      const still = ws.frame({ kind: 'town', walkers: [] }, 0);
+      ok('C10', still.arrival && still.arrival.w === 1 && ws.frame({ kind: 'town', walkers: [] }, 60000).arrival.w === 1, stage + ': a hero that has not moved lost its arrival frame');
+      ws.drive([0, 1], 60000);
+      let prev = camOf(ws.frame({ kind: 'town', walkers: [] }, 60000)), jump = null, fr = null;
+      for (let ms = 60016; ms < 62000; ms += 16) {
+        fr = ws.frame({ kind: 'town', walkers: [] }, ms);
+        const q = camOf(fr), d = Math.max(Math.abs(q.x - prev.x), Math.abs(q.y - prev.y)), py = (fr.hero.y + 0.5) * T - q.y;
+        if (d > 8 || py > u - T / 2) jump = jump || [ms, d, py];
+        prev = q;
       }
-      ok('C10', !jump, stage + ': walking out of the Hearth\'s framing the camera jumps: ' + JSON.stringify(jump));
+      ok('C10', !jump, stage + ': walking off the arrival the camera jumps, or the hero goes under the bar: ' + JSON.stringify(jump));
+      ok('C10', fr.arrival === null && Math.abs((fr.hero.y + 0.5) * T - prev.y - u / 2) <= 1, stage + ': two seconds south of the Hearth the camera is not the hero\'s own: ' + ((fr.hero.y + 0.5) * T - prev.y) + ' of ' + u);
+      /* the GAME's walk to the stand (a reload finds the hero off it): no step of the player's, so the Hearth is framed once it stands there */
+      const back = M.walk.createWalkScene(town, { at: [first[0], first[1] + 5], sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows });
+      back.goTo(first, 60000);
+      let bf = back.frame({ kind: 'town', walkers: [] }, 60000), hop = null;
+      ok('C10', bf.arrival === null, stage + ': the game walking the hero to its stand, the camera waits at the stand: ' + JSON.stringify(bf.arrival));
+      prev = camOf(bf);
+      for (let ms = 60016; ms < 64000; ms += 16) {
+        bf = back.frame({ kind: 'town', walkers: [] }, ms);
+        const q = camOf(bf), d = Math.max(Math.abs(q.x - prev.x), Math.abs(q.y - prev.y));
+        if (d > 8) hop = hop || [ms, d];
+        prev = q;
+      }
+      ok('C10', !hop && bf.arrival && bf.arrival.w === 1 && prev.x === c.x && prev.y === c.y, stage + ': walked back to its stand by the game, a hero does not see the Hearth as a new one does: ' + JSON.stringify([hop, bf.arrival, prev, c]));
+      const lift = ins.bottom + 60, m = camOf(still, { bottom: lift });
+      if (2 * u >= hs.box.h) ok('C10', (first[1] + 0.5) * T - m.y <= vh - lift - T + 0.5, stage + ': a new hero stands under the medallion');
+    }
+    /* C13 YOUR HERO IS NEVER LOST BEHIND A BUILDING (core/see-through.js; owner 2026-12-22: straight south of the Hearth the Barracks hid the hero whole) */
+    {
+      const S = M.seeThrough, walker = M.walk.createWalkScene(town, { at: first, sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows });
+      walker.frame({ kind: 'town', walkers: [] }, 0); walker.drive([0, 1], 0);
+      const end = walker.frame({ kind: 'town', walkers: [] }, 30000).hero, hides = S.coveredBy(town, end).map((i) => town.objects[i].id);
+      ok('C13', hides.includes('square_barracks'), 'walking south from the Hearth ends at ' + end.x + ',' + end.y + ' with nothing see-through over it: ' + hides);
+      ok('C13', S.coveredBy(town, { x: first[0], y: first[1] }).length === 0, 'a hero in the open at the Hearth fades something');
+      const fade = S.createSeeThrough(), i = town.objects.findIndex((o) => o.id === 'square_barracks');
+      fade.step(town, end, 0);
+      const a = fade.step(town, end, 50)[i], b = fade.step(town, end, 1000)[i];
+      ok('C13', a < 1 && a > b && b === S.SEE_THROUGH, 'the Barracks does not fade to see-through: ' + a + ', ' + b);
+      const drawn = M.compose.composeFrame(town, book, { hero: end, seeThrough: { [i]: b } }, { ox: end.x * T - 300, oy: end.y * T - 200, w: 600, h: 400 }, tables, T).sprites.find((d) => d.id === 'square_barracks');
+      ok('C13', drawn && drawn.alpha === b, 'the frame draws the Barracks at ' + (drawn && drawn.alpha));
+      ok('C13', fade.step(town, { x: first[0], y: first[1] }, 1000) === null, 'the Barracks stays see-through once the hero is out from behind it');
+    }
+    /* C14 A TAP ON THE FIRE'S CHIMNEY WALKS THE HERO BEFORE THE FIRE, never into the stonework (town review T15; the new interface's `front`) */
+    {
+      const stone = { id: 'great_hearth', tx: 112, ty: 45, ref: null }, up = { tile: [117, 41], hits: [stone] };
+      /* the fire, its own picture over the stonework, tapped at its foot and at its tip */
+      const fire = [[117, 46], [117, 44]].map((tile) => ({ tile, hits: [{ id: 'hearth_fire', tx: 117, ty: 48, ref: null }, stone] }));
+      const endOf = (front, tap = up) => {
+        const w = M.walk.createWalkScene(town, { at: [first[0], first[1] + 3], sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows, front });
+        w.frame({ kind: 'town', walkers: [] }, 0);
+        const act = w.tap(tap, 0);
+        const h = w.frame({ kind: 'town', walkers: [] }, 60000).hero;
+        return { kind: act.kind, x: h.x, y: h.y };
+      };
+      const now = endOf(() => true), off = endOf(() => false), foot = 45 + book.sprites.great_hearth.footprint[1];
+      ok('C14', now.kind === 'window' && now.y >= foot && now.y <= foot + 2 && Math.abs(now.x - 117) <= 2, 'a tap on the chimney ends with the hero at ' + JSON.stringify(now) + ', the fire\'s foot at row ' + foot);
+      for (const tap of fire) { const at = endOf(() => true, tap); ok('C14', at.kind === 'window' && at.y >= foot && at.y <= foot + 2 && Math.abs(at.x - 117) <= 2, 'a tap on the fire at row ' + tap.tile[1] + ' ends with the hero at ' + JSON.stringify(at)); }
+      ok('C14', off.y < foot, 'CONTROL: with the switch off the hero goes where it went: ' + JSON.stringify(off));
     }
     ok('C5', M.camera.fpsFor(true) === 30 && M.camera.fpsFor(false) === 60, '30 fps on the phone query, 60 elsewhere');
     ok('C5', M.mobileQ.MOBILE_QUERY === '(max-width: 540px), (max-height: 540px) and (max-width: 1024px)' && M.worldCss.includes('@media ' + M.mobileQ.MOBILE_QUERY),
@@ -824,6 +883,25 @@ async function check(M) {
     hb.sync(hs);
     ok('W5', hb.snapshot().z === 3, 'a hunt entered on a 1920x1080 World must open at its auto zoom x3, not cut to it later (first frame at x' + hb.snapshot().z + ')');
     hb.destroy();
+    /* W5 THE WIDE STEP (hunting review 2026-12-23 H169): the medallion's height comes with the shell, after the hunt's first frame. A party on a 641 px page then stands one
+       step out in the next frame, not a second and a half later; it stays so while a window hides the medallion; a hero alone keeps x2, and a viewer's own pick ends it at once. */
+    let ms = 0;   // the page's own clock, so the auto zoom's hold runs out between two frames (less motion: it cuts, no fade)
+    const low = Object.assign({}, win, { innerWidth: 1366, innerHeight: 641, performance: { now: () => (ms += 0.001) }, matchMedia: (q) => ({ matches: /reduced-motion/.test(q) }) }), RING = { left: 274, right: 286, top: 156, bottom: 149, medal: { left: 581, right: 781, top: 0, bottom: 260 } };
+    const huntAt = (mates) => {
+      const b = M.canvasM.createCanvasBackend({ win: low, doc, book, images, tables, css: tone }), n = canvases.length, box = () => ({ left: 0, top: 0, width: 1366, height: 641 });
+      b.mount({ appendChild() {}, getBoundingClientRect: box });
+      canvases[n].getBoundingClientRect = box;
+      b.setMap(cellar);
+      const st = { hero: hs.hero, mates, foes: [], fight: [], t: 0 }, z = [];
+      const frame = () => { let k = 0; while (!b.ready(st) && k < 10000) k++; b.sync(st); z.push(b.snapshot().z); };
+      frame(); b.setInset(RING); frame();
+      b.setInset(Object.assign({}, RING, { medal: undefined })); b.sync(st); ms += 2000; b.sync(st); frame();
+      b.setZoom(null, true); frame();
+      b.destroy();
+      return z.join();
+    };
+    const four = huntAt([{ x: hs.hero.x + 1, y: hs.hero.y }]), alone = huntAt([]);
+    ok('W5', four === '2,1,1,2' && alone === '2,2,2,2', 'a hunt on a 1366x641 page before the medallion, with it, with it hidden, and after a pick of the top step: a party x' + four + ', want 2,1,1,2; a hero alone x' + alone + ', want 2,2,2,2');
     q.length = 0;
   });
 
@@ -1407,7 +1485,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1444,14 +1522,14 @@ const MUTANTS = [
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],
-  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
+  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth * size, dpr / size, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
   ['C1', 'the sandbox grid drawn at the base density (its tile twice the town\'s)', 'src/world/core/camera.js', [['  const g = grid || GRIDS.base;', '  const g = GRIDS.base;']]],
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
-  ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule), o.sinceMs);', 'inset, null, margin, rule), o.sinceMs);']]],
+  ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule);', 'inset, null, margin, rule);']]],
   /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
   ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
   ['C7', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
-  ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
+  ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;', 'show = null;']]],
   ['C12', 'the camera keeps no fight in view: a healer at Distance 5 watches an empty corridor', 'src/world/core/camera.js', [['  const hold = fit ? (c) => fitted(held(c), u, k, fit, ea, eb) : held;', '  const hold = held;']]],
   ['C12', 'the fight wins where both cannot be framed: the hero leaves the screen', 'src/world/core/camera.js', [['  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;']]],
   ['C12', 'where both cannot be framed the camera stays put: the fight is no nearer', 'src/world/core/camera.js', [['  return w0 > h1 ? h1 : h0;', '  return Math.min(h1, Math.max(h0, c));']]],
@@ -1461,9 +1539,21 @@ const MUTANTS = [
   ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],
   ['C11', 'the auto zoom closes in on a small screen', 'src/world/core/camera.js', [['if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;', '']]],
+  ['C11', 'a party on a short page keeps the close view (H169)', 'src/world/core/camera.js', [['if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;', '']]],
+  ['W5', 'the wide step fades in a second and a half after the hunt opens', 'src/world/render/canvas-backend.js', [['if (!rise) { zoomSettled = false; hold = true; } ', '']]],
+  ['W5', 'a hero alone is drawn one step out too', 'src/world/render/canvas-backend.js', [['rise > 0 && !zoomOwn && state.mates && state.mates.length ?', 'rise > 0 && !zoomOwn ?']]],
+  ['W5', 'a window over the medallion ends the wide step', 'src/world/render/canvas-backend.js', [['rise = next.medal.bottom; }', 'rise = next.medal.bottom; } else rise = 0;']]],
+  ['W5', 'the viewer cannot step back in on a short page', 'src/world/render/canvas-backend.js', [['wide = own && wideStep() !== null;', 'wide = false;']]],
   ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
   ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
-  ['C10', 'the showpiece eases its wish, not the move the hero allows: the camera outruns the walk', 'src/world/core/camera.js', [['  if (k != null) aim = hold(Math.min(', '  if (false) aim = hold(Math.min(']]],
+  ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
+  ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
+  ['C10', 'the game walking the hero to its stand counts as the player\'s step: after a reload the fire is cut in half', 'src/world/walk-scene.js', [['sent = !steered;', 'steered = true;']]],
+  ['C14', 'a tap on the chimney sends the hero behind the fire', 'src/world/walk-scene.js', [['if (!under) return pick.tile;', 'if (under) return pick.tile;']]],
+  ['C14', 'a tap on the fire sends the hero behind the stonework it burns in', 'src/world/walk-scene.js', [["(o.front && o.front() && pick.hits) || []", "(o.front && o.front() && pick.hits.slice(0, 1)) || []"]]],
+  ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
+  ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
+  ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],
   ['C10', 'the showpiece shoves the hero to the World\'s side to fit the Hearth\'s width', 'src/world/core/camera.js', [['const SHOW_REACH_X = 0.25;', 'const SHOW_REACH_X = 0.5;']]],
   ['C10', 'a phone frames the Hearth too: the hero shoved to a corner for a sliver of it', 'src/world/core/camera.js', [['const SHOW_MIN_SHARE = 0.5;', 'const SHOW_MIN_SHARE = 0;']]],
   ['C10', 'the showpiece box taken from the frame\'s top, not the art\'s', 'src/world/core/map-compile.js', [['y: foot - s.height, w: s.frame[0], h: s.height', 'y: foot - s.anchor[1], w: s.frame[0], h: s.height']]],
@@ -1517,7 +1607,7 @@ const MUTANTS = [
   ['V1', 'the floor pick a fixed cycle again', 'src/world/core/ground-variety.js', [['export function subAt(x, y, seed) {\n', 'export function subAt(x, y, seed) {\n  return ((x % 4) + 4) % 4;\n']]],
   ['V2', 'the town grass and dirt drawn from one tile again', 'src/world/core/compose.js', [['const v = c[0] === c[1] && c[0] === c[2] && c[0] === c[3] ? VAR[c[0]] : null;', 'const v = null;']]],
   ['V3', 'a painted ground repeated tile drawn as painted', 'src/world/core/compose.js', [['const k = vkind ? vkind[y * map.w + x] : -1;', 'const k = -1;']]],
-  ['V4', 'a variety laid over another floor (its edges seam)', 'assets/world/atlas-common.json', [['"key": "0000"', '"key": "1111"']]],
+  ['V4', 'a variety laid over another floor (its edges seam)', 'assets/world/atlas-common.json', [['"key":"0000"', '"key":"1111"']]],
   ['V5', 'details laid side by side', 'src/world/core/ground-variety.js', [['if (rolls(x, y, seed) && !rolls(x - 1, y, seed) && !rolls(x, y - 1, seed))', 'if (rolls(x, y, seed))']]],
   ['E1', 'the rough rule redraws nothing', 'src/world/core/ground-rough.js', [['if (a === lo ? n > pSpill : n < pBite) out[y * W + x] = b;', 'void n;']]],
   ['E2', 'the rough rule narrows a two-wide road', 'src/world/core/ground-rough.js', [['for (let k = 1; k < deep; k++)', 'for (let k = 1; k < 1; k++)']]],

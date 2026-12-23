@@ -10,7 +10,7 @@
 // ci-run: node tests/qa12-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa12-words.mjs --mutate
 //
-// mutant-anchors: src/hunt-view/ src/shell/hunt-report.js src/shell/needs-you/death.js src/shell/death-popup.js src/shell/windows/character/deaths.js src/shell/windows/house-dummy.js src/shell/windows/away.js src/social/chat-store.js src/shell/widgets/party-panel.js src/shell/menu-providers.js src/shell/windows/havora/works.js src/data/
+// mutant-anchors: src/core/combat.js src/data/gear-steps.js src/hunt-view/ src/shell/hunt-report.js src/shell/needs-you/death.js src/shell/death-popup.js src/shell/windows/character/deaths.js src/shell/windows/house-dummy.js src/shell/windows/away.js src/social/chat-store.js src/shell/widgets/party-panel.js src/shell/menu-providers.js src/shell/windows/havora/works.js src/data/
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QV-DEATH   B3: a death that took skill XP says "+ skill XP" on the Hunt summary, the Deaths tab's closed row and Needs you, and only that death does; what a
@@ -20,6 +20,7 @@
 //   QV-SYSTEM  B7: a System line pushed late stands at its own time, and an alert's at the server's clock
 //   QV-PARTY   B4: the leader's menu removes another hero of its party and nobody else; Leave and Disband are off mid-hunt with their why
 //   QV-WORKS   B2: a gift of more than half the purse asks, a smaller one does not (the presses: tests/confirm-press.mjs CP-GOLD)
+//   QV-RATE    a number a tip writes out is the game's own: Critical Chance's 50% more damage and its 7% on a hunting ground, and a Tempering rank's Item Levels
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -42,10 +43,10 @@ async function pure(base) {
     const row = (o) => ({ id: 9, at: '2026-11-01T00:00:00Z', hunt: 'millrace_sewer', session: U(1), monster: 'rat_king', xp: 16349, xp_lost: { level: 15149, melee: 1200 }, saved: null, ...o });
     const both = row({}), bare = row({ xp: 15149, xp_lost: { level: 15149 } }), blest = row({ saved: { level: 300, melee: 20 }, blessings: 1 });
     const parsed = (r) => PO.deathLogOf(cs({ death_log: [r] }))[0];
-    const summary = (r) => RP.riskLines(HR.reportFacts(rep, { deaths: [parsed(r)], enteredMs: 0 }), null).map((l) => l.text).filter((x) => /Death cost|Blessings saved/.test(x));
+    const summary = (r) => RP.riskLines(HR.reportFacts(rep, { deaths: [parsed(r)], enteredMs: 0 }), null).map((l) => l.text).filter((x) => /Death cost|Saved by Blessings/.test(x));
     is('QV-DEATH', summary(both), ['Death cost 15,149 Level XP + skill XP'], 'the Hunt summary of a death that took Melee XP');
     is('QV-DEATH', summary(bare), ['Death cost 15,149 Level XP'], 'the Hunt summary of a death that took Level XP alone');
-    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Blessings saved 300 Level XP + skill XP'], 'the Hunt summary of a blessed death');
+    is('QV-DEATH', summary(blest), ['Death cost 15,149 Level XP + skill XP', 'Saved by Blessings: 300 Level XP + skill XP'], 'the Hunt summary of a blessed death');
     is('QV-DEATH', [both, bare].map((r) => DT.lostWords(parsed(r))), ['15,149 Level XP + skill XP lost', '15,149 Level XP lost'], 'the Deaths tab, closed');
     const dead = (r) => ND.rowOf({ peers: () => [cs({ name: 'Rook', death_log: [r], blessings: { held: [], tiers: [{ tier: 1, permille: 320, price: 110, held: false }], permille: 0 },
       hunt: { ended: true, session: { id: U(1), hunt: 'millrace_sewer', end_reason: 'died', phase: 'ended', entered_at: '2026-11-01T00:00:00Z', ended_at: '2026-11-01T00:20:00Z' }, session_id: U(1), hunt_id: 'millrace_sewer' } })] });
@@ -107,6 +108,15 @@ async function pure(base) {
     is('QV-WORKS', [[27449, 27449], [13725, 27449], [13724, 27449], [1000, 500000], [1000, null]].map(([a, p]) => W.giftAsks(a, p)), [true, true, true, true, true], 'every gift asks first (live audit 2026-12-07)');
     is('QV-WORKS', /data-hs-act="works-give"/.test(W.worksHtml()) && !/is-primary hv-buy" data-hs-act="works-give"/.test(W.worksHtml()), true, 'a gift is a secondary press');
   }
+
+  { // QV-RATE
+    const { COMBAT_BALANCE } = await imp('src/core/combat.js'), { DANGER } = await imp('src/data/danger.js'), { GEAR_STEPS } = await imp('src/data/gear-steps.js');
+    const C = (await imp('src/data/text/character.js')).CHARACTER_TEXT;
+    const crit = Math.round((COMBAT_BALANCE.critMult - 1) * 100), most = Math.round((Math.pow(1 + DANGER.powerStep, GEAR_STEPS.conditionalStepsMax) - 1) * 100);
+    is('QV-RATE', [C.tip_crit, C.tip_crit_2].map((l) => l.match(/\d+(?=%)/g)), [[String(crit)], [String(most)]], 'the Critical Chance tip');
+    const { TEMPER_STEPS } = await imp('src/data/temper.js'), { GLOSSARY_TEXT } = await imp('src/data/text/glossary.js');
+    is('QV-RATE', GLOSSARY_TEXT.tip_temper.includes('each rank is +' + TEMPER_STEPS.ilPerRank + ' Item Levels'), true, 'the Tempering tip');
+  }
   return fails;
 }
 
@@ -117,17 +127,20 @@ const MUTANTS = [
   ['QV-DEATH the Deaths row drops the skills', 'src/shell/windows/character/deaths.js', 'deathXp(level, anySkill(r.xpLost))', 'deathXp(level, false)'],
   ['QV-DEATH Needs you drops the skills', 'src/shell/needs-you/death.js', 'deathXp(xp, anySkill(row.xpLost))', 'deathXp(xp, false)'],
   ['QV-DEATH the Blessing drops the skills', 'src/shell/death-popup.js', 'deathXp(row.saved.level, anySkill(row.saved))', 'deathXp(row.saved.level, false)'],
-  ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('training.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
+  ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('house.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
   ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
-  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'That\\'s a boss room.", "call_only: 'Call him out, boss room."],
+  ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'This is a boss room.", "call_only: 'Call him out, boss room."],
   ['QV-SYSTEM a late line stands last', 'src/social/chat-store.js', 'while (at && list[at - 1].at > l.at) at--;', ''],
-  ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow()), true)", "a.text, this._now()), true)"],
+  ['QV-SYSTEM an alert stands at this browser\'s clock', 'src/social/chat-store.js', "a.text, this._serverNow())", "a.text, this._now())"],
   ['QV-PARTY Leave stays on mid-hunt', 'src/shell/widgets/party-panel.js', 'm.seat === r.selfSeat && m.hunting', 'false'],
   ['QV-PARTY Disband stays on mid-hunt', 'src/shell/widgets/party-panel.js', "r.anyHunting ? refusalWords('party_hunting') : ''", "''"],
   ['QV-PARTY a member reads Remove', 'src/shell/menu-providers.js', 'if (!p || !p.isLeader || ', 'if (!p || '],
   ['QV-PARTY the menu removes another hero of that player', 'src/shell/menu-providers.js', 'who.id === tg.id && who.slot === tg.slot &&', 'who.id === tg.id &&'],
   ['QV-WORKS a small gift asks nothing', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
+  ['QV-RATE a critical hit deals more than its tip', 'src/core/combat.js', 'critMult: 1.5,', 'critMult: 1.75,'],
+  ['QV-RATE critical hits add more than their tip', 'src/data/gear-steps.js', 'conditionalStepsMax: 20,', 'conditionalStepsMax: 30,'],
+  ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 2,', 'ilPerRank: 3,'],
   ['QV-WORKS a gift is the gold press again', 'src/shell/windows/havora/works.js', 'is-primary is-second hv-buy" data-hs-act="works-give"', 'is-primary hv-buy" data-hs-act="works-give"'],
 ];
 

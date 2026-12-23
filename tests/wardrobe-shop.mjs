@@ -143,7 +143,7 @@ async function checks(overrides) {
     if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="shop"] .hw-wd-tile canvas[data-sig]').length >= 16, null, 8000))) fails.push('WS-1 the portraits were not drawn');
     let p = await pane(page);
     if (!p) { fails.push('WS-1 no Wardrobe pane'); return fails; }
-    if (p.heads.join('|') !== 'Place looks|Showpieces|Other weapons') fails.push('WS-1 the shelves are ' + p.heads.join('|'));
+    if (p.heads.join('|') !== 'Regional Looks|Showpieces|Other Weapons') fails.push('WS-1 the shelves are ' + p.heads.join('|'));
     const byShelf = (sh) => p.tiles.filter((x) => x.shelf === sh).map((x) => x.look).sort().join();
     const want = (sh) => LOOKS.filter((id) => (sh === 'other' ? !hasVersion(id, 'melee_dps') : hasVersion(id, 'melee_dps') && OUTFIT_ROWS[id].shop === sh)).sort().join();
     if (['place', 'show', 'other'].some((sh) => byShelf(sh) !== want(sh))) fails.push('WS-1 the shelves hold ' + JSON.stringify([byShelf('place'), byShelf('show'), byShelf('other')]));

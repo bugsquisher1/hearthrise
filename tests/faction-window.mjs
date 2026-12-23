@@ -47,6 +47,9 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { pathToFileURL } from 'node:url';
+/* a claim's requirement line is the Faction text table's (§11 labels, lane 5: Standing reads as hours hunted) */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -188,7 +191,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (new Set(sides.map((x) => x.look)).size !== 1) fails.push('FW-2 the two Join presses are not drawn the same: ' + JSON.stringify(sides.map((x) => x.look)));
         /* the terms are labels, in the order they happen: the side lock runs from the join, then a swap's cost (QA 2026-11-19 #2, #7) */
         const terms = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="faction-join"] .hfx-terms [data-term]')).map((e) => e.textContent));
-        if (terms.join(' | ') !== 'Joining is free, and you can still hunt anywhere with anyone. | Hunting for your side earns Standing, which unlocks its outfits. | You stay with your side for at least 7 days. Swapping after that takes 10 h of hunting on the other side\'s grounds.')
+        if (terms.join(' | ') !== 'Joining is free, and you can still hunt anywhere with anyone. | Hunting for your side earns Standing, which unlocks its outfits. | You stay with your side for at least 7 days. Swapping after that takes 10h of hunting on the other side\'s grounds.')
           fails.push('FW-2 the join terms read ' + JSON.stringify(terms));
         if (shots) await page.screenshot({ path: join(shots, 'faction-join-desktop.png') });
         await page.click('[data-hs-act="fx-not-now"]');
@@ -204,7 +207,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (await promptOpen(page)) fails.push('FW-2 after Not now a reload asked again');
         if (!(await factionTab(page))) fails.push('FW-2 the Faction tab never drew');
         const t1 = await tabText(page);
-        if (!/^You have not chosen a side \|/.test(t1) || !/Choose a side/.test(t1) || !/You can choose one now\./.test(t1)) fails.push('FW-2 the neutral tab reads ' + t1.slice(0, 200));
+        if (!/^No Faction \|/.test(t1) || !/Choose Faction/.test(t1) || !/\| Available \|/.test(t1)) fails.push('FW-2 the neutral tab reads ' + t1.slice(0, 200));
         await page.click('[data-hs-act="fx-choose"]');
         if (!(await wait(page, () => document.querySelector('[data-hs-win="faction-join"] [data-side="first_flame"]')))) fails.push('FW-2 Choose a side opened no prompt');
         else {
@@ -215,7 +218,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(300);
           const asked = await asking();
           if (verbs(s).length) fails.push('FW-2 a Join press sent ' + verbs(s).map((c) => c.name) + ' before its Confirm');
-          if (asked !== 'Join the First Flame? | You stay with them for at least 7 days. | After that, swapping takes 10 h of hunting on the other side\'s grounds.') fails.push('FW-2 the Join confirm reads ' + JSON.stringify(asked));
+          if (asked !== 'Join the First Flame? | You stay with them for at least 7 days. | After that, swapping takes 10h of hunting on the other side\'s grounds.') fails.push('FW-2 the Join confirm reads ' + JSON.stringify(asked));
           await press(page, '[data-hs-act="fx-join-back"]', 'FW-2');
           await page.waitForTimeout(200);
           if (await asking() !== null || !(await page.isVisible('[data-hs-win="faction-join"] [data-side="first_flame"]'))) fails.push('FW-2 Back left the confirm up');
@@ -245,8 +248,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const { ctx, page, errors, s } = await open({ width: 1440, height: 900 }, { factions: section({ faction: 'first_flame', flame: 20 * H }) });
       await factionTab(page);
       let p = await pieces(page);
-      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== 'It unlocks at 25 h of First Flame Standing.') fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
-      if (!/First Flame \| Standing: 20 h/.test(await tabText(page))) fails.push('FW-3 the standing reads ' + (await tabText(page)).slice(0, 200));
+      if (!p.flamebearer || p.flamebearer.press !== 'off' || p.flamebearer.small !== t('factions.piece_needs', { side: 'First Flame', time: '25h' })) fails.push('FW-3 a piece short of standing reads ' + JSON.stringify(p.flamebearer));
+      if (!/First Flame \| Standing: 20h/.test(await tabText(page))) fails.push('FW-3 the standing reads ' + (await tabText(page)).slice(0, 200));
       await page.click('[data-hs-act="fx-claim"][data-piece="flamebearer"]', { force: true }).catch(() => {});
       await page.waitForTimeout(300);
       if (verbs(s).length) fails.push('FW-3 a Claim that was off sent ' + verbs(s).map((c) => c.name));
@@ -258,13 +261,13 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await wait(page, () => document.querySelector('.hs-launchers'));
       await factionTab(page);
       p = await pieces(page);
-      if (!p.flamebearer || p.flamebearer.press !== 'on' || !p.emberkeeper || p.emberkeeper.press !== 'off') fails.push('FW-3 with 30 h the claims read ' + JSON.stringify(p));
+      if (!p.flamebearer || p.flamebearer.press !== 'on' || !p.emberkeeper || p.emberkeeper.press !== 'off') fails.push('FW-3 with 30h the claims read ' + JSON.stringify(p));
       /* an add-on whose looks have no art yet is no claim on offer, and no line promises art to come (QA 2026-11-19 #6) */
       const addons = ['flamebearer_shield', 'flamebearer_light', 'emberkeeper_lantern', 'emberkeeper_coal'].filter((id) => p[id]);
       if (addons.length) fails.push('FW-3 add-ons with no art are offered: ' + addons.join(', '));
       if (/Art in progress|arrive later/.test(await tabText(page))) fails.push('FW-3 the tab still promises art: ' + (await tabText(page)).slice(-200));
       await page.click('[data-hs-act="fx-claim"][data-piece="flamebearer"]');
-      const said = await wait(page, () => /requires 25 h of First Flame Standing \(you have 24 h\)/.test(document.querySelector('.hw-cs-faction .hh-intent-msg')?.textContent || ''));
+      const said = await wait(page, () => /requires 25h of First Flame Standing \(you have 24h\)/.test(document.querySelector('.hw-cs-faction .hh-intent-msg')?.textContent || ''));
       const sent = verbs(s);
       const keys = sent.length ? Object.keys(sent[0].body).sort().join(',') : '';
       if (sent.length !== 1 || sent[0].name !== 'hr_faction_outfit_claim' || keys !== 'p_idem,p_piece,p_slot' || sent[0].body.p_piece !== 'flamebearer') fails.push('FW-3 Claim sent ' + JSON.stringify(sent));
@@ -313,7 +316,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await page.waitForTimeout(200);
       x = await state();
       if (verbs(s).length) fails.push('FW-4 a Swap press sent ' + verbs(s).map((c) => c.name) + ' before its Confirm');
-      if (x.ask !== 'Swap to the Last Ember? | Swapping takes 10 h of hunting on Last Ember grounds. | You stay with them for at least 7 days after the swap.' || x.swap !== 'none') fails.push('FW-4 the swap confirm reads ' + JSON.stringify(x));
+      if (x.ask !== 'Swap to the Last Ember? | Swapping takes 10h of hunting on Last Ember grounds. | You stay with them for at least 7 days after the swap.' || x.swap !== 'none') fails.push('FW-4 the swap confirm reads ' + JSON.stringify(x));
       await press(page, '.hw-cs-faction [data-hs-act="fx-back"]', 'FW-4');
       await page.waitForTimeout(200);
       if ((await state()).ask !== null || (await state()).swap !== 'on') fails.push('FW-4 Back left the confirm up: ' + JSON.stringify(await state()));
@@ -326,14 +329,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       s.calls.length = 0;
       /* AN OPEN SWAP: the hero is still on its side, so the lines say where the swap time comes from and never "no standing" (QA #3) */
       x = await again({ faction: 'first_flame', swap: { to: 'last_ember', started_at: iso(Date.now() - DAY), ms: 10 * H - (4 * H + 10 * 60000), need_ms: 10 * H } });
-      if (x.line !== 'Swap: 4 h 10 m left' || x.finish !== 'off' || x.swap !== 'none' || x.cancel !== 'on') fails.push('FW-4 an open swap reads ' + JSON.stringify(x));
+      if (x.line !== 'Swap: 4h 10m left' || x.finish !== 'off' || x.swap !== 'none' || x.cancel !== 'on') fails.push('FW-4 an open swap reads ' + JSON.stringify(x));
       if (x.to !== 'Swapping to: Last Ember' || x.from !== 'Hunt on Last Ember grounds to earn swap time.' || /no standing/i.test(await tabText(page))) fails.push('FW-4 an open swap says ' + JSON.stringify([x.to, x.from]) + ' in ' + (await tabText(page)).slice(0, 240));
       /* CANCEL (QA #4): asks first with the swap time it loses, then ONE hr_faction_swap_cancel naming the slot and a key */
       s.calls.length = 0;
       await press(page, '[data-hs-act="fx-cancel"]', 'FW-4');
       await page.waitForTimeout(200);
       x = await state();
-      if (verbs(s).length || x.ask !== 'Cancel the swap? | You lose the 5 h 50 m of swap time you\'ve earned.' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
+      if (verbs(s).length || x.ask !== 'Cancel the swap? | You lose the 5h 50m of swap time you\'ve earned.' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
       await press(page, '.hw-cs-faction [data-hs-act="fx-confirm"]', 'FW-4');
       await page.waitForTimeout(500);
       sent = verbs(s);
@@ -419,7 +422,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
   ['the tab shows with the switch off', 'src/shell/windows/character/index.js', "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', !fx);", "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', false);"],
-  ['the prompt never opens by itself', 'src/shell/windows/faction-join.js', '    if (!joinDue(cs) || ctx.wm.isOpen(\'faction-join\')) return;', '    if (true) return;'],
+  ['the prompt never opens by itself', 'src/shell/windows/faction-join.js', '    if (open || !joinDue(ctx)) return;', '    if (true) return;'],
   ['Not now is not kept', 'src/shell/windows/faction-join.js', '    if (!f0 || !f0.side) dismiss(cs);', '    if (!f0 || !f0.side) DISMISSED.add(cs);'],
   ['the sides come in the jsonb key order', 'src/session/faction-sections.js', '  const sides = [...new Set([...pieces.map((p) => p.side), ...Object.keys(standing)])];', '  const sides = Object.keys(standing);'],
   ['one side gets the gold plate', 'src/shell/windows/faction-join.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"fx-join\"", "      + '<button type=\"button\" class=\"hh-tool' + (s === 'first_flame' ? ' is-primary' : '') + '\" data-hs-act=\"fx-join\""],

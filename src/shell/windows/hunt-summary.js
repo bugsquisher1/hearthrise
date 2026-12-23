@@ -270,12 +270,12 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
-    const wall = wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const wall = ironOn(ctx) ? '' : wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(cur, nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
-    patchClimbCard(root.querySelector('.hsum-climb'), cs, tw, climb, () => ctx.refresh('hunt-summary'));
+    patchClimbCard(root.querySelector('.hsum-climb'), cs, tw, ironOn(ctx) ? null : climb, () => ctx.refresh('hunt-summary'));
     /* its presses: Open chest when it earned keys, Climb again (the Tower window's own door) */
     const toTower = root.querySelector('[data-hs-act="tower"]'), toClimb = root.querySelector('[data-hs-act="tower-climb"]');
     prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);
@@ -354,7 +354,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
-    patchIronReport(root, ctx, { cur: climb ? null : cur, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job)) cls(go, 'is-primary', false);
@@ -495,7 +495,7 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
 }
 
 /* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
-renderHuntSummary.title = ironReportTitle;
+renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || (liveSummaryOf(ctx.character) ? null : list[0]); });
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;

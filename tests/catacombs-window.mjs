@@ -459,7 +459,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
       /* QA pass 15 B: no greyed gold Hunt again on a descent: its own door, the Catacombs tab, is the card's press */
-      if (card.again !== 'hidden' || !/^on\*?:Descend again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
+      if (card.again !== 'hidden' || !/^on\*?:Descend Again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
       else {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');

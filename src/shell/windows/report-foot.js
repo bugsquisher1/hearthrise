@@ -29,6 +29,8 @@ export function dressFoot(root, make) {
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
+  /* a climb's own two (hunt-summary.js) close the row, the chest its keys open last */
+  for (const act of ['tower-climb', 'tower']) { const b = actions.querySelector('[data-hs-act="' + act + '"]'); b.classList.remove('is-link'); actions.append(b); }
   actions.append(make('<button type="button" class="hh-tool rp-close" data-hs-close="hunt-summary">' + t('controls.close') + '</button>'));
 }
 
@@ -36,7 +38,7 @@ export function dressFoot(root, make) {
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
  * `st` the stage's state, `town` the Town Tasks, `sc` the card's scratch, `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
  */
-export function patchFoot(root, ctx, { cur, newest, first, way, ret, st, town, sc, risk, heroes }) {
+export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, st, town, sc, risk, heroes }) {
   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
   cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg);
@@ -45,13 +47,14 @@ export function patchFoot(root, ctx, { cur, newest, first, way, ret, st, town, s
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
   prop(q('.rp-risk'), 'hidden', live || !risk); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
-  const spare = q('.rp-spare'), step = now && !live && !first && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
+  const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
   prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step && step.words ? step.words : null);
   prop(q('.rp-on'), 'hidden', !live);
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
-  prop(home, 'hidden', !now || live || first); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way);   // a press in flight turns nothing gold
+  /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
+  prop(home, 'hidden', !now || live || first || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || live);   // Return to Town closes the report, and so does Continue Hunting
 }

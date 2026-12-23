@@ -25,6 +25,7 @@ export { AccountSession } from '../session/account-session.js';
 export { createPressKeys } from '../session/press-keys.js';
 export { createTabBus } from '../session/tab-bus.js';
 export { channelFor } from './channel-for.js';
+export { mountPicturesBack } from './pictures-back.js';
 export { watchTabLeft } from './tab-left.js';
 export { reconnectDelay } from '../session/frame-channel.js';
 export { mountWorldPane } from './world-pane.js';

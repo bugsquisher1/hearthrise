@@ -433,6 +433,8 @@
     .char-tool-short { display: block; line-height: 18px; font-weight: 400; }
   }
 }
+/* a picture that never came shows nothing, not the browser's broken mark, until it is asked for again (src/app/pictures-back.js) */
+img[data-lost] { visibility: hidden; }
 /* The connection's one line (src/net/connection.js): solid, over everything, taking no press. */
 .conn-line { position: fixed; top: 56px; left: 50%; z-index: 70; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: 2px 10px 2px 14px; pointer-events: none;
   background: var(--bg-2); border: var(--art-3) solid transparent; border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated; box-shadow: inset 4px 0 0 var(--gold);

@@ -150,6 +150,12 @@ async function checks(overrides, shots, opts) {
         if (workCalls().length !== before || !/^Stop making Cooked Shrimp\?/.test(ask)) fails.push('WK-2 Stop' + at + ' sent ' + JSON.stringify(workCalls().slice(before).map((c) => c.name)) + ' and asked ' + JSON.stringify(ask));
         await click(page, '[data-hs-act="confirm-no"]', 300);
         if (workCalls().length !== before || (await page.$eval(W + '.wk-run-ask', (e) => e.textContent))) fails.push('WK-2 Cancel on Stop' + at + ' did not take the ask away');
+        /* FINISHED, not yet collected (town review T46: "Made So Far 0 of 100", Working, no XP): Made the whole amount, Sent To Storage, its Skill XP */
+        s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true, landed: { tries: 0, made: 0 } }); await pushEnvelope(page, s); await page.waitForTimeout(400);
+        const fin = await page.$eval(W + '.wk-board', (b) => { const f = (k) => { const r = b.querySelector('[data-f="' + k + '"]'); return r.hidden ? null : r.firstElementChild.textContent + '=' + r.lastElementChild.textContent; };
+          return { sofar: f('sofar'), sent: f('sent'), gain: f('gain'), end: b.querySelector('.wk-end').textContent }; });
+        const line = await page.$eval(W + '.wk-job[data-id="meal_b0"] .wk-job-line, ' + W + '[data-id="meal_b0"] .wk-job-line', (e) => e.textContent).catch(() => null);
+        if (fin.sofar !== 'Made=250 Cooked Shrimp' || fin.sent !== 'Sent To=Storage' || !/^Skill XP=[\d,]+ Cooking$/.test(fin.gain || '') || fin.end !== 'Collect' || line !== 'Finished') fails.push('WK-2 the finished job' + at + ' reads ' + JSON.stringify({ fin, line }));
       }
       if (runs('WK-3') && viewport.width === 1920) {
         /* the running job of WK-2 ends on the server first: the board is an order board again */
@@ -291,6 +297,7 @@ const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
     ['WK-1 the rack loses a trade\'s Level', 'src/shell/windows/work-iron/body.js', "text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');", "text(b.querySelector('.wk-lv'), '');"],
     ['WK-1 every preset lights when the amounts clamp alike', 'src/shell/windows/work-iron/order.js', "at === f.amount && full && !(isMax && same)", "at === f.amount"],
+    ['WK-2 a finished job reads what it has made so far', 'src/shell/windows/work-iron/order.js', "t(job.due ? 'bench.made' : 'bench.made_so_far')", "t('bench.made_so_far')"],
     ['WK-2 Stop ends the job without asking', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }", "if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; return actBoard(ctx, body, st, view, 'confirm-yes', ev, el, repaint); }"],
     ['WK-2 a running job is drawn short from the bag', 'src/shell/windows/work-iron/order.js', "running ? 'taken' : shortNow ? 'short' : 'held'", "running ? 'short' : shortNow ? 'short' : 'held'"],
     ['WK-2 a preset sends tries, not the amount', 'src/shell/windows/work-iron/order.js', "return pickAmount(ctx.account, cs, r.id, n, repaint);", "return pickAmount(ctx.account, cs, r.id, Math.ceil(n / Math.max(1, f.lot)) * 7, repaint);"],

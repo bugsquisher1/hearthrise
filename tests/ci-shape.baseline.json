@@ -397,6 +397,8 @@
     "node tests/lang-toggle.mjs": "client-guards",
     "node tests/lost-answers.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate": "client-guards",
+    "node tests/manifest-runs.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/manifest-runs.mjs --selftest": "client-guards",
     "node tests/market-pieces-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/market-pieces-client.mjs --mutate": "client-guards",
     "node tests/market-read-wait.mjs": "client-guards",

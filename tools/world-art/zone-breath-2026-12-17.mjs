@@ -7,6 +7,7 @@
 // mutant-anchors: none — a one-shot importer; tests/world-assets.mjs [live] judges its sheets
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePNG, encodePNG, crop, blit } from './png.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const SETS = { tanfolk: 'pit_rat tanyard_flesher hide_slinger yard_bull mother_brannock', kilnfolk: 'kiln_mote lime_burner chalk_golem quicklime_wight the_burnmaster',
   mossfolk: 'turf_imp bog_soldier marsh_light moss_hag peat_brute old_sallow', delvefolk: 'kobold_delver kobold_lamper blue_cap cobalt_beetle vein_creeper gaffer_nibb',
@@ -23,7 +24,7 @@ function settle(img, low) {
 const key = (im) => Buffer.from(im.data).toString('latin1');
 
 for (const [set, ids] of Object.entries(SETS)) {
-  const atlas = JSON.parse(readFileSync(`assets/world/atlas-${set}.json`, 'utf8'));
+  const atlas = openManifest(JSON.parse(readFileSync(`assets/world/atlas-${set}.json`, 'utf8')));
   for (const id of ids.split(' ')) {
     const sc = JSON.parse(readFileSync(`art/world/${set}/${id}.json`, 'utf8')), file = `art/world/${set}/${sc.source}`;
     const sheet = decodePNG(readFileSync(file)), [fw, fh] = atlas.sprites[id].frame, idle = sc.anims[0], done = [];

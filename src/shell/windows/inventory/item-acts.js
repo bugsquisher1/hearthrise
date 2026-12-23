@@ -135,7 +135,7 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
   if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
   sc.ask = null;
-  afterIt(st, sub, mine ? row.slot : null);
+  afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {
     if (!mine) return;
     /* the bag's own door asks the same of the other hand: this is its yes */

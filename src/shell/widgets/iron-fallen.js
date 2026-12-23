@@ -91,23 +91,25 @@ export function rejoinIronAsk(account, cs, way) {
 
 const PLATE = new WeakMap();   // the plate -> what its press asked and heard
 const PLATE_ASK = 'plate-back';
+const SAID = new WeakMap();   // the plate -> the line it wrote, so a leave's own line is never wiped
 export const wayBackHtml = () => '<button type="button" class="hh-tool is-link" data-hs-act="way-back" hidden></button>';
 
 export function patchWayBack(el, ctx) {
   const cs = ctx.character, way = outOf(ctx.account, cs), b = el.querySelector('[data-hs-act="way-back"]'), sc = PLATE.get(el);
   prop(b, 'hidden', !way);
-  if (sc && (way || sc.shown)) text(el.querySelector('.hh-intent-msg'), sc.shown = way ? sc.msg : '');
+  /* what the press asked or heard, else why it is off: a full party has no seat to come back to */
+  const line = !way ? '' : (sc && sc.msg) || (way.full ? refusalWords('party_full') : '');
+  if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }
   if (!way) return;
   text(el.querySelector('.ht-name'), t('ironhud.party_out', { ground: huntName(way.hunt) }));
   text(b, t(sc && askStands(sc, PLATE_ASK) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
   prop(b, 'disabled', way.full || !!(sc && sc.pending));
-  attr(b, 'title', way.full ? refusalWords('party_full') : null);
 }
 
 export function actWayBack(ctx, el, repaint) {
   const cs = ctx.character, way = outOf(ctx.account, cs);
   let sc = PLATE.get(el);
-  if (!sc) PLATE.set(el, sc = holdAsks('hunt-topbar', { pending: false, msg: '', shown: '' }));
+  if (!sc) PLATE.set(el, sc = holdAsks('hunt-topbar', { pending: false, msg: '' }));
   if (!way || sc.pending) return;
   const ask = rejoinIronAsk(ctx.account, cs, way);
   if (asksFirst(sc, ask && { key: PLATE_ASK, words: ask.words })) { repaint(); return; }

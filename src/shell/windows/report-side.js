@@ -26,7 +26,7 @@ import { toldOf } from './report-live.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
-import { wearerOf, wornBy } from './report-wear.js';
+import { wearerOf, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -241,7 +241,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   /* an upgrade goes on from here, for the hero who holds it; Deposit is for the rest (T103) */
   const on = pick && !cur.live ? wearerOf(mine, pick.it) : null, worn = pick && here && !cur.live && !mine.length ? wornBy(heroes, pick.it) : null;
   st.wear = on;
-  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || ''));
+  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   prop(stow, 'hidden', !here || !!on || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));

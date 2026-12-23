@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/windows/report-wear.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -151,6 +151,10 @@ async function pure(base) {
   const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
   is('RC-6 Loot Kept is every kind found', D.lootKept(new Map([[0, { loot: kept10 }]]), all).map((r) => [r.it, r.n]), ten);
   is('RC-6 every kind kept is judged for the heroes', all.map((r) => r.it), ten.map((r) => r[0]));
+  /* H171: the boss's own shield stood 22nd of 26 kinds, after 130 Bones, and its line was empty where Item Details said "Trade-off" for the tank */
+  const boss = [['bones', 130], ['copper_ore', 3], ['kingsgrate', 1]], RW = await load('src/shell/windows/report-wear.js'), geared = (slot, name, equipment) => Object.assign(hero({}, { name, equipment, inventory: { kingsgrate: 1 } }), { slot });
+  is('RC-6 a boss\'s drop stands before the materials', [LF.topLoot([], boss, [], 'a', 0).map((r) => r.it), LF.topLoot([], boss).map((r) => r.it)], [['kingsgrate', 'bones', 'copper_ore'], ['bones', 'copper_ore', 'kingsgrate']]);
+  is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
@@ -297,6 +301,9 @@ const MUTANTS = [
   ['RC-6 Loot Kept is a top list', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', '(list || []).slice(0, TOP_FINDS)'],
   ['RC-6 Top Loot lists the lot', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', 'list || []'],
   ['RC-6 the first kills follow the hero on screen', RD, '[...cards].sort(([a], [b]) => a - b).flatMap(', '[...cards].flatMap('],
+  ['RC-6 a boss\'s drop stands with the bones (H171)', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? 2.5 : ', ''],
+  ['RC-6 today\'s Top Loot moves too', 'src/shell/loot-for.js', 'at !== null && isRareOnly(it) ? 2.5 : ', 'isRareOnly(it) ? 2.5 : '],
+  ['RC-6 a trade-off is told as an upgrade (H171)', 'src/shell/windows/report-wear.js', "row.verdict === 'best' ? 'summary.for_upgrade'", "row ? 'summary.for_upgrade'"],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],

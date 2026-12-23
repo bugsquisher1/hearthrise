@@ -16,6 +16,8 @@ export const ROSTER_TEXT = Object.freeze({
   row_party_size: 'Party Size',
   row_stash: 'Bag Value',
   row_price: 'Price',
+  row_next: 'Later Renames',
+  row_needed: 'Gold Needed',
   row_cost: 'Cost',
   row_available: 'Available',
   after_hunt: 'After the Hunt',
@@ -29,6 +31,7 @@ export const ROSTER_TEXT = Object.freeze({
   stamina_bar: 'Stamina {time}',
   confirm_q: 'Rename {name} to {typed}?',
   confirm_note: 'No refund. The old name becomes available to other players.',
+  old_name: 'The old name becomes available to other players.',
   /* a name a Game Master took back: the next one costs nothing */
   name_reset: 'A Game Master reset this hero\'s name. Renaming is free of charge.',
   new_name: 'New Name',

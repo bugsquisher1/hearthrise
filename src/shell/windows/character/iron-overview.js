@@ -20,13 +20,14 @@ import { DOLL } from '../inventory/doll.js';
 import { wornItemLevel } from '../inventory/iron-sums.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
+import { QUILL } from './iron-rename.js';
 import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraits, xpBonuses } from './iron-facts.js';
 
 const SHOWN_TRAITS = 5;
 const at = (level) => t('character.at_level', { level: whole(level) });
 
 export function overviewHtml() {
-  return '<div class="ic-over"><div class="ic-a"><div class="ic-doll">' + nicheHtml('ic-portrait') + '<b class="ic-name"></b><span class="ic-title"></span>'
+  return '<div class="ic-over"><div class="ic-a"><div class="ic-doll">' + nicheHtml('ic-portrait') + '<b class="ic-name"></b><span class="ic-title"></span>' + QUILL
     + DOLL.map(([id, label]) => '<button type="button" class="ik-sock is-eq is-empty" data-hs-open="inventory" data-slot="' + id + '" aria-label="' + esc(label) + '"><span class="hw-ico"></span><span class="ik-sil" data-sil="' + id + '"></span></button>').join('')
     + '</div><div class="ic-level"></div><div class="ic-xp"></div></div><div class="ic-b"><div class="ic-hero-facts"></div><div class="ic-skills"></div></div><div class="ic-d"></div><div class="ic-c"></div></div>';
 }

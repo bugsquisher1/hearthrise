@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 49661,
+  "replay_ms": 42267,
   "counts": {
-    "tracked_names": 1534,
-    "entries": 1331
+    "tracked_names": 1535,
+    "entries": 1332
   },
   "functions": [
     {
@@ -24778,7 +24778,8 @@
         "1255-new-grounds-store-terms-catalogue.generated.sql",
         "1281-two-grounds-store-terms-catalogue.generated.sql",
         "1297-six-grounds-store-terms-catalogue.generated.sql",
-        "1605-early-levels-store-terms-catalogue.generated.sql"
+        "1605-early-levels-store-terms-catalogue.generated.sql",
+        "1720-closed-grounds-store-terms-catalogue.generated.sql"
       ],
       "live": {
         "md5": "00a58447be520b80f57795c7cdd6b66b",
@@ -24787,12 +24788,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "59bfcc0e2af8a86c4672aa2ed89827dc",
-        "norm_len": 1119,
+        "md5": "a41de418ff9495487310c261ffec269d",
+        "norm_len": 1121,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1061-store-step-catalogue.generated.sql, 1081-bench-cut-store-terms-catalogue.generated.sql, 1255-new-grounds-store-terms-catalogue.generated.sql, 1281-two-grounds-store-terms-catalogue.generated.sql, 1297-six-grounds-store-terms-catalogue.generated.sql, 1605-early-levels-store-terms-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1605-early-levels-store-terms-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.40 release by 1061-store-step-catalogue.generated.sql, 1081-bench-cut-store-terms-catalogue.generated.sql, 1255-new-grounds-store-terms-catalogue.generated.sql, 1281-two-grounds-store-terms-catalogue.generated.sql, 1297-six-grounds-store-terms-catalogue.generated.sql, 1605-early-levels-store-terms-catalogue.generated.sql, 1720-closed-grounds-store-terms-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1720-closed-grounds-store-terms-catalogue.generated.sql."
     },
     {
       "sig": "hr_store_prices(p_step integer)",
@@ -26462,6 +26463,7 @@
       ],
       "touched_by": [
         "1640-tick-save-pools.sql",
+        "1700-tick-rounds.sql",
         "2026-09-21-world-tick-cron.sql",
         "2026-09-22-world-tick-derived-token.sql",
         "2026-10-06-world-tick-channel-arm.sql",
@@ -26480,12 +26482,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "dd3f5d02de23e7dccfd390ea9e30115d",
-        "norm_len": 18715,
+        "md5": "bc34416bcfcef03d3029a033f673a1d6",
+        "norm_len": 20885,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1640-tick-save-pools.sql, which splices it (md5-pinned; the chain's touched_by misses a splice): one url a body, edge_url while hr_tick_config.save_pools is 0, a copy of the function by body number above it. Live is the current body, replay is the staged body from 1640-tick-save-pools.sql."
+      "why": "STAGED for the v0.3.40 release by 1640-tick-save-pools.sql, 1700-tick-rounds.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1700-tick-rounds.sql."
     },
     {
       "sig": "hr_tick_crypto_schema()",
@@ -26699,6 +26701,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_tick_rounds(p_copies integer, p_every_s integer)",
+      "name": "hr_tick_rounds",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1700-tick-rounds.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "260b183aa47a09a5bb7d676890032327",
+        "norm_len": 1748,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1700-tick-rounds.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1700-tick-rounds.sql."
     },
     {
       "sig": "hr_tick_session_owed(p_settled_to timestamp with time zone, p_leave_at timestamp with time zone, p_change_at timestamp with time zone, p_hunts_on boolean, p_flush_seconds integer)",

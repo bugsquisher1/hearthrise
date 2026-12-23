@@ -1468,6 +1468,11 @@
         "bytes": 4208283,
         "on": "2026-12-23",
         "why": "Start Hunt leaves a piece in the bag of the hero whose saved loadout wears it (upgrade-pick.js loadoutNeeds): it handed them to the other heroes"
+      },
+      {
+        "bytes": 4250539,
+        "on": "2026-12-23",
+        "why": "set/v0.3.40 joins: closed grounds m51mlm 6508ccf4f3 (Quickthorn Maze and Greenfire Smelter data rows, ~35.6 KB as raised on its branch), S-253 smaller hunt save 68887776ca (+3,162), item powers dbcdd03f6b (+1,155), party lineup correction 57d4521f1a (+562), Work 1799-1800"
       }
     ]
   }

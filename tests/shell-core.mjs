@@ -1608,14 +1608,15 @@ async function runTests(mods) {
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
     eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
     eq(came({ state: 'started', skill: 'melee' }, 's-0'), '', 'another hunt\'s summary says nothing of this one');
-    /* A PARTY HERO (first-day playthrough 2026-12-13 F10: "Train Melee at the yard" offered, then "heading to the yard" while he idled): the yard's
-       quote refuses a hero in a party, so it is offered none, a yard pick the server holds waits in town saying why, and a pending one is no walk */
+    /* A PARTY'S HERO TRAINS TOO (1687-job-then-train.sql; played 2026-12-23: the page read "Wait in town" while the server sent it to the yard for
+       gold): offered, priced and said like any other hero's */
     const PARTY = { id: '11111111-0000-4000-8000-0000000000aa', self_seat: 1, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Bramwick' }, { seat: 1, name: 'Wrenna' }] };
     const seat = (after) => ({ read: (k) => ({ hunt_after: after, training: TR, party: PARTY })[k] });
-    const inParty = HA.afterChoices(seat({ choice: 'train', skill: 'melee', job: null }));
-    eq(JSON.stringify(inParty.options.map((o) => o.value)) + ' · ' + inParty.picked + ' · ' + inParty.note, '["wait"] · wait · Leave the party to train.', 'a party hero\'s choices');
+    const pick = { choice: 'train', skill: 'melee', job: null }, inParty = HA.afterChoices(seat(pick)), alone = HA.afterChoices(hero(pick));
+    ok(inParty.options.some((o) => o.value === 'train:melee') && inParty.picked === 'train:melee' && /122 gp an hour/.test(inParty.note), 'a party hero\'s choices: ' + JSON.stringify(inParty));
+    eq(JSON.stringify(inParty), JSON.stringify(alone), 'a party hero\'s choices are a hero\'s own');
     eq(HA.afterDoneWords(seat({ choice: 'wait', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done: { state: 'pending', skill: 'melee', place: 'yard' } } }), 's-1', 'Wrenna'),
-      'Wrenna waited in town. Leave the party to train.', 'a party hero\'s yard pick never reads as heading there');
+      'Wrenna is heading to the yard to train Melee.', 'a party hero on its way to the yard');
   });
 
   /* ── R3g-R3j: THE RETURN NEVER LIES OR GOES SILENT (full-game audit 2026-11-18, A2 A6 A22 A23; src/shell/away-recap.js) ── */
@@ -2360,9 +2361,9 @@ const MUTANTS = [
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
   /* newcomer audit 2026-12-05: the yard offered under its Level */
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !party) {" },
-  /* ...and no yard choice for a party hero (first-day playthrough 2026-12-13 F10) */
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !underYard(tr)) {" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard') {" },
+  /* ...and none for a party's hero, which the server trains (1687-job-then-train.sql) */
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard' && !underYard(tr) && !cs.read('party')) {" },
   /* W17: rise (Hunt prep rises over the bar whenever it needs the room, Coordinator review 2026-11-17) */
   { test: 'W17', file: 'src/shell/window-manager.js', from: '(rise || cap < DOCK_ROOM_PX)', to: '(cap < DOCK_ROOM_PX)' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: 'over: true, rise: true,', to: 'over: true,' },

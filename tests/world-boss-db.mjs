@@ -25,8 +25,8 @@
 //             "Left the hunt"): a second hunt starts from nothing while the account's total goes on, every hero of the four reads its own session, a pressed
 //             Leave is no event's end, and the hunts his closing window sends home say when
 //   WB-AFTER  a hunt his event closed goes on to what its hero's player picked under "When the hunt ends" (1801-world-boss-after.sql), with the browser closed
-//             and with the hunt viewed: back to the last job (picked, or never picked), town for "Wait in town", the yard for a hero alone (one in a party is
-//             told to leave it first), each started once; the page says each. A Leave pressed before he went keeps its hero in town
+//             and with the hunt viewed: back to the last job (picked, or never picked), town for "Wait in town", the yard for a hero alone and
+//             for one in a party, each started once; the page says each. A Leave pressed before he went keeps its hero in town
 //   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's; a mark claimed mid-hunt plays from the next Enter
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -421,14 +421,15 @@ async function afterArm(boot) {
   const last = async (uid, slot) => (await q(db, 'select id, end_reason, after_done from public.hunt_sessions where user_id = $1 and slot = $2 and hunt_id = $3 order by entered_at desc limit 1', [uid, slot, ROOM]))[0];
   const jobs = (uid, slot) => num(db, 'select count(*) from public.trade_jobs where user_id = $1 and slot = $2 and settled_at is null and recipe = $3', [uid, slot, JOB]);
   const words = async (uid, slot) => { const st = await as(db, uid, 'select public.hr_state_of($1::uuid, $2)', [uid, slot]); return afterDoneWords({ read: (k) => st[k] }, (await last(uid, slot)).id, 'Hero'); };
-  const now = Math.floor(Date.now() / 1000) * 1000, start = now - 30 * 60000;
-  const out = async (uid, picks) => {
+  const window = (at) => db.query(`update public.hr_live_events set first_at = ${at} where event_id = $1`, [WORLD_BOSS.event]);
+  const now = Math.floor(Date.now() / 1000) * 1000, before = now - 80 * 60000, late = now - 30 * 60000;
+  const out = async (uid, picks, start) => {
     for (const [slot, [choice, skill]] of picks.entries()) await db.query('update public.player_state set after_choice = $3, after_skill = $4 where user_id = $1 and slot = $2', [uid, slot, choice, skill]);
     const r = await enter(db, uid);
     if (r.ok !== true) throw new Error('harness: ' + NAMES[uid] + ' did not get in: ' + short(r));
     await backdate(db, uid, start);
   };
-  const home = async (uid, door) => {
+  const home = async (uid, door, start) => {
     await hunt(db, M, uid, door, start, 6);
     await one(db, 'select public.hr_world_boss_tick()');
     await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::bigint) where user_id = $1 and ended_at is null', [uid, (start + 7 * 60000) / 1000]);
@@ -437,11 +438,24 @@ async function afterArm(boot) {
   for (const [uid, , picks] of who) {
     await four(db, M, uid, { heroes: picks.length });
     for (let s = 0; s < picks.length; s++) await worked(db, uid, s);
-    await out(uid, picks);
   }
-  await db.query("update public.hr_live_events set first_at = now() + interval '20 days' where event_id = $1", [WORLD_BOSS.event]);
+  /* a Leave pressed while he stood: his window closes on a hunt already leaving, and its hero waits in town with nothing done */
+  await out(A, PICKS, before);
+  for (let s = 0; s < 4; s++) await db.query('select public.hr_hunt_leave_pending($1::uuid, $2)', [A, s]);
+  await window("now() + interval '20 days'");
+  await home(A, 'closed', before);
+  await one(db, 'select public.hr_hunt_after_sweep(500)');
+  for (let s = 0; s < 4; s++) {
+    const l = await last(A, s), n = await jobs(A, s);
+    if (l.end_reason !== 'left' || l.after_done !== null || n || await inRoom(db, A)) bad.push('WB-AFTER a Leave pressed before he went left hero ' + s + ' at ' + JSON.stringify({ ...l, jobs: n }));
+  }
+  if (bad.length) return bad;
+  /* the event closes on the hunts nobody was leaving */
+  await window("date_trunc('hour', now()) - interval '3 hours 30 minutes'");
+  for (const [uid, , picks] of who) await out(uid, picks, late);
+  await window("now() + interval '20 days'");
   for (const [uid, door, picks] of who) {
-    await home(uid, door);
+    await home(uid, door, late);
     const ends = await Promise.all(picks.map((_, s) => last(uid, s)));
     if (ends.some((e) => e.end_reason !== 'left')) return [...bad, 'WB-AFTER harness: the ends ' + JSON.stringify(ends)];
     const going = await words(uid, 0), alone = picks.length === 1;
@@ -452,23 +466,9 @@ async function afterArm(boot) {
       const d = (await last(uid, s)).after_done, n = await jobs(uid, s), yard = await num(db, "select count(*) from public.hunt_sessions h join public.hr_training_grounds g on g.hunt_id = h.hunt_id where h.user_id = $1 and h.slot = $2 and h.ended_at is null", [uid, s]);
       const said = await words(uid, s), got = JSON.stringify({ done: d, jobs: n, yard, said });
       if (choice === 'wait') { if (n || yard || !d || d.why !== 'chose_wait' || said !== 'Hero waited in town') bad.push(`WB-AFTER ${door}: a hero set to wait reads ` + got); }
-      else if (choice === 'train' && alone) { if (n || yard !== 1 || !d || d.state !== 'started') bad.push(`WB-AFTER ${door}: a hero alone set to train reads ` + got); }
-      else if (choice === 'train') { if (n || yard || !d || d.why !== 'in_party' || said !== 'Hero waited in town. Leave the party to train.') bad.push(`WB-AFTER ${door}: a party's hero set to train reads ` + got); }
+      else if (choice === 'train') { if (n || yard !== 1 || !d || d.state !== 'started' || said !== 'Hero is training Melee at the yard.') bad.push(`WB-AFTER ${door}: a hero set to train reads ` + got); }
       else if (n !== 1 || yard || !d || d.state !== 'started' || said !== `Hero went back to work. Job: ${JOB_NAME}.`) bad.push(`WB-AFTER ${door}: a hero set to ${choice || 'nothing'} stands in town: ` + got);
     }
-  }
-  /* a Leave pressed while he stood: his window closes on a hunt already leaving, and its hero waits in town with nothing done */
-  await db.query("update public.hr_live_events set first_at = date_trunc('hour', now()) - interval '3 hours 30 minutes' where event_id = $1", [WORLD_BOSS.event]);
-  if (bad.length) return bad;
-  await db.query('delete from public.trade_jobs where user_id = $1 and settled_at is null', [A]);
-  await out(A, PICKS);
-  for (let s = 0; s < 4; s++) await db.query('select public.hr_hunt_leave_pending($1::uuid, $2)', [A, s]);
-  await db.query("update public.hr_live_events set first_at = now() + interval '20 days' where event_id = $1", [WORLD_BOSS.event]);
-  await home(A, 'closed');
-  await one(db, 'select public.hr_hunt_after_sweep(500)');
-  for (let s = 0; s < 4; s++) {
-    const l = await last(A, s), n = await jobs(A, s);
-    if (l.end_reason !== 'left' || l.after_done !== null || n) bad.push('WB-AFTER a Leave pressed before he went left hero ' + s + ' at ' + JSON.stringify({ ...l, jobs: n }));
   }
   return bad;
 }

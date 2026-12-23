@@ -206,7 +206,6 @@ export const AWAY_TEXT = Object.freeze({
   train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
   train_cost_open: 'Costs {fee} gp an hour until you stop it. If you run out of gold, your hero waits in town.',
   train_level: 'The yard opens at Level {level}.',
-  train_party: 'Leave the party to train.',
   after_hunting: 'You can change this when the hunt ends.',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */

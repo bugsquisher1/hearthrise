@@ -56,6 +56,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1335-bellstone-trait-pieces-catalogue is APPLIED history (v0.3.21); 1356-quick-cellar-trait-pieces-catalogue (2026-12-19): the Mill Cellar's kill rate 250 -> 120 raises its pity step. */
 /* 1604-wickstead-trait-pieces-catalogue (claude/project-thread-fshsik, 2026-12-22): 1406 is APPLIED (v0.3.35). No row moves: Wickstead's reference step 80 -> 72 (1602) is
    one more point the self-check pins the twins at. */
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1604-wickstead-trait-pieces-catalogue.generated.sql is history; the Trait piece catalogue whole: its pity steps on the three grounds follow their new steps. */
 /* 1654-very-rares-trait-pieces-catalogue (claude/project-thread-it94d5, 2026-12-23, 12-targets 8.14): Very Rares roll. The banned pairs are the ten no hero can use both halves of (1604's one, banned for being the best, drops), and
    every ground's Very Rare pity step follows its hours, 400 to 80. */
 export const OUT_NAME = '1654-very-rares-trait-pieces-catalogue.generated.sql';

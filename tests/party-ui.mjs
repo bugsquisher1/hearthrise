@@ -1191,7 +1191,7 @@ async function pureRules(M, base) {
       return marks.join() + '|' + said.join();
     };
     const got = [await press({ ok: false, error: 'invite_expired' }, true), await press({ ok: false, error: 'party_full' }, false), await press({ ok: true, joined: ['Wren'] }, true)];
-    const want = ['Invite expired|Mira invites Wren to their party. Invite expired', 'Party full|', '|Wren joined the party'];
+    const want = ['Invite expired|Mira invites Wren to their party. Invite expired', 'Party full|', '|Wren joined the party.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the toast\'s Join reads ' + JSON.stringify(got);
   });
 
@@ -1353,7 +1353,7 @@ async function pureRules(M, base) {
     if (!sent[0].startsWith('hr_hunt_leave_join:') || args.p_slot !== 0 || args.p_invite !== INV || JSON.stringify(args.p_bring) !== '[3,1,2]'
         || JSON.stringify(args.p_leave) !== '[3]' || typeof args.p_idem !== 'string' || Object.keys(args).length !== 5) return 'the Join from a hunt sent ' + sent[0] + ' (want the invite, the bring list healer first, and the mate that comes home)';
     if (!r.ok || r.cameHome !== true || r.joined.join() !== 'H0,H3' || r.pending) return 'the Join from a hunt read ' + JSON.stringify(r);
-    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
+    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party.') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
     if (!['load:1', 'load:2'].every((x) => log.slice(log.indexOf('sweep')).includes(x))) return 'the company left hunting was not read when the plan finished: ' + JSON.stringify(log);
     /* still walking home when the page stops reading: pending (the server joins when they are home), nothing more sent */
     log.length = 0; plan = null; reads = 0;
@@ -3311,7 +3311,7 @@ const PURE_MUTANTS = [
   ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
-  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
+  ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(ownVersionOf(id, s.slots)) || 0;', 'const stock = () => 0;'],
   ['the run-out line names no takeover', 'src/shell/hunt-event-alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
   ['another hero raises the run-out line', 'src/shell/hunt-event-alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],
   ["a party member's rare drop alerts this hero", 'src/shell/hunt-event-alerts.js', '  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;\n', '  if (!h) return null;\n'],

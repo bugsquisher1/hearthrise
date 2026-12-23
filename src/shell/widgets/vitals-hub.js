@@ -25,9 +25,9 @@
 // heroVitalsOf, the ONE reader the Character tab shares (r09: the two said Level 4
 // and 11), stamina from staminaOf, regen from the hunt section. Built once, patched in place.
 // ════════════════════════════════════════════════════════════════════════
-import { CONSUMABLES } from '../../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
-import { huntOf, huntBagOf, staminaOf, settingsOf } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, staminaOf, settingsOf, slotStock } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { shotPlan, mainShot } from '../ammo-plan.js';
@@ -76,7 +76,7 @@ export function hubHtml(glyphs) {
 /* ONLY WHAT THE BAR NAMES (fast-forward playtest 2026-12-06: "Food ×400" over 400 Cooked Shark no slot named while the hero ate store
    Lobster): with the server's bar read, a food no working slot names is `idle`, the largest such stack, said in the title. */
 export function foodOf(bag, set) {
-  const named = set ? new Set(set.slots.filter((s) => !s.empty && s.enabled && s.action.type === 'consume').map((s) => s.action.id)) : null;
+  const named = set ? new Set(set.slots.filter((s) => !s.empty && s.enabled && s.action.type === 'consume').flatMap((s) => [s.action.id, ownVersionOf(s.action.id, set.slots)])) : null;
   let n = 0, top = null, idle = null;
   for (const l of bag || []) {
     const c = CONSUMABLES[l.id];
@@ -96,9 +96,12 @@ export function foodStockOf(bag, bank, set) {
   if (!bank || !bank.length) return bag;
   const m = new Map();
   for (const l of (bag || []).concat(bank)) m.set(l.id, (m.get(l.id) || 0) + l.qty);
-  for (const s of set ? set.slots : []) if (!s.empty && s.action.type === 'consume' && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);
+  for (const s of set ? set.slots : []) { const own = !s.empty && s.action.type === 'consume' ? slotStock(s) : null; if (own && m.has(own.id)) m.set(own.id, own.n); }
   return [...m].map(([id, qty]) => ({ id, qty }));
 }
+
+/** What this hero's slots can spend of `bag` (carriedOf, or carriedNow's reading of it): a hunt's own bag, in town the Storage a start draws too. */
+export const spendable = (cs, bag, set) => (huntBagOf(cs) ? bag : foodStockOf(bag, bankOf(cs), set));
 
 /* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
 export function storeFoodOf(settings) {
@@ -147,7 +150,7 @@ export function patchHub(el, ctx) {
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
   const set = settingsOf(cs);
-  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
+  const food = foodOf(spendable(cs, carriedNow(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
   /* Out of own food with a store food on the bar, the socket says that's what the hero eats (blind playtest 2026-10-31:

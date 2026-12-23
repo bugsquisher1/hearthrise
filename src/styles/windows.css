@@ -1111,7 +1111,8 @@
   .hw-hd-head > .hw-hd-name { order: -2; }
   .hw-hd-head > .hw-hunt-warn { order: -1; }
   .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
-  .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; }
+  /* each line as tall as its own creatures (the Rat King's height under every one cut the Sewer's first line at the foot, PH-40) */
+  .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; align-self: end; height: auto; min-height: 50px; }
   .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }

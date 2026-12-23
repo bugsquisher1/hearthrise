@@ -557,7 +557,7 @@ const ARMS = {
     if (!X.IW.refusalWords('colors_limit') || X.IW.refusalWords('colors_limit') === X.RW.REFUSAL_FALLBACK) out.push('colors_limit has no plain line');
     /* THE TRY-ON TELLS THE TRUTH: every part by its name; the druid says why it has none, and that the colors stay */
     const knight = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, false);
-    if (!/^Dyeable here: Plume, Waist cloth$/.test(knight)) out.push('the knight\'s try-on says ' + knight);
+    if (!/^Dyeable here: Plume, Waist Cloth$/.test(knight)) out.push('the knight\'s try-on says ' + knight);
     const hidden = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, true);
     if (!/show only on other outfits/.test(hidden)) out.push('a save the knight can\'t show says ' + hidden);
     const druid = X.OW.showsWords(X.OF.OUTFIT_ROWS.druid, false);

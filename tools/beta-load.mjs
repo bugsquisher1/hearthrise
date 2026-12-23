@@ -16,6 +16,8 @@
 //                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
 //   --fold=<n>            a hunt no page watches is saved every n flushes (hr_tick_config.fold_windows; the chain's own is 1)
+//   --hunt=<ground>       --shape=krell4's fours on another ground (the band is Krell's Hold's)
+//   --dials=chain         the world tick on the chain's own dials, as --edge and --shape=lt run it (a thousand fours of --shape=krell4 ask it)
 //   --page-edge=<url>[,<url>...]            the open pages' own asks go to a real edge program too, each under its player's signed token;
 //                                           several urls = the copies pages are dealt over (hr-accrue cors.js, THE PAGE DOORS), one a page
 //
@@ -428,7 +430,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   /* --shape=lt runs the world tick on the chain's own dials (1004-tick-pack-heroes.sql's 16 instances / 16 heroes / 32 bodies a fire,
      the flush, the cadence, the lease): only the switch, the frames and the queue's URL are the bench's. The other shapes keep the 11-02
      rig's overrides (its hunt_body_max 4 predates 1004's 16; a four's body is 4 instances either way, so the heavy four's band is unmoved). */
-  if (shape === 'lt' || arg('edge', '')) await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
+  if (shape === 'lt' || arg('edge', '') || arg('dials', '') === 'chain') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
     shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
@@ -458,7 +460,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
     const PPC = await import('../tests/per-player-cost.mjs');
     for (let i = 0; i < accounts; i++) {
       const uid = uidOf(i);
-      const { slots } = await PPC.buildFour(db, M, uid, PPC.HEAVY_FOUR, { as: asUser });
+      const { slots } = await PPC.buildFour(db, M, uid, { ...PPC.HEAVY_FOUR, hunt: arg('hunt', PPC.HEAVY_FOUR.hunt) }, { as: asUser });
       out.push({ uid, slots, viewed: 0, kind: 'party', online: i / accounts < online, map: townMap });
     }
   }

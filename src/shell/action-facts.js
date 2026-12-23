@@ -33,7 +33,7 @@ import { itemName, itemNameFor, abilityName, runeWords, skillName } from './widg
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { storeOf, storeChoices, conditionWords } from './bar-draft.js';
-import { castOf, costLine, sharePct, floorWords } from './cast-facts.js';
+import { castOf, costLine, nextUse, sharePct, floorWords } from './cast-facts.js';
 import { listWords, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { dec, joinWords } from '../data/lang.js';
@@ -266,7 +266,7 @@ export function factsOf(a, ctx) {
   }
   const cost = costLine(a, ctx) || null;
   if (a.type === 'consume') {
-    const r = CONSUMABLES[a.id];
+    const r = CONSUMABLES[a.id] ? CONSUMABLES[nextUse(a.id, ctx)] : null;   // what a use lands is what it spends: the hero's own version of a Shop food first
     if (!r) return none;
     const restores = t(r.kind === 'drink' ? 'bar.restores_mana' : 'bar.restores_health', { amount: r.amount });
     return Object.assign({}, none, { type: r.kind === 'drink' ? t('bar.type_drink') : t('bar.type_food'), cost,

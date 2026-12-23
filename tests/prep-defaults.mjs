@@ -29,6 +29,8 @@
 //   PD-7  THE PRESS IS FOUND (Tyler 2026-11-17): it names the weapon type it loads under its name, from the server's discipline, for
 //         every one (bare hands on the club's list say Bare hands); before the read it is the feature's name and off; with no
 //         weapon type it says so and is off; it leads (the window's gold press) only while the copy's bar is empty
+//   PD-8  FOOD AND DRINK IN STORAGE (2026-12-23): a finished Work job's goods land in Storage and a start draws them, so the press keeps the
+//         hero's own most over bag and Storage together; in a hunt its hunt bag's own comes first, and Storage's only where that bag has none
 // Exit: 0 green · 1 a rule red · 2 harness error.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Prep defaults and new spell prompt - mutation proof"):
@@ -58,6 +60,8 @@ function hero(o = {}) {
     name: 'Basil',
     skills: o.skills === undefined ? { melee: lv(9), ranged: lv(1), magic: lv(1), defense: lv(5) } : o.skills,
     inventory: o.inventory || { cooked_shrimp: 20 },
+    ...(o.bank ? { bank: o.bank } : {}),
+    ...(o.hunt ? { hunt: o.hunt } : {}),
     hunt_settings: { preset: 0, role: o.role || 'melee_dps', discipline: o.discipline === undefined ? 'sword' : o.discipline, target_mode: 'nearest', stance: 'balanced',
       distance: 1, chase: true, gold_floor: 250, store: [], slots: o.slots || [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }, null,
         { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' }] },
@@ -190,6 +194,25 @@ export async function rules(base) {
     return JSON.stringify(sc2.draft.slots) === before && !sc2.basic ? true : 'with no weapon type the press made ' + ids(sc2.draft.slots);
   });
 
+  await t('PD-8', () => {
+    const el = { getAttribute: () => null, closest: () => null, blur() {} };
+    const press = (o) => {
+      const h = hero({ skills: { melee: { xp: 0, level: 20 } }, ...o }), view = H.settingsOf(h);
+      const sc = { pending: false, msg: '', picked: 0, draft: D.draftFrom(view), draftFor: 0, base: '', view, basic: false };
+      B.actBuilder({ character: h, account: {} }, {}, sc, () => {}, 'basic', { type: 'click' }, el);
+      return sc.draft.slots.filter((s) => s && s.action.type === 'consume').map((s) => s.action.id).join(' ');
+    };
+    const hunting = (bag) => ({ hunt: { session_id: 'one', session: { bag: Object.entries(bag).map(([item, left]) => ({ item, left })) } } });
+    for (const [name, o, want] of [
+      ['all of it in Storage', { inventory: {}, bank: { cooked_shrimp: 150, turnip_juice: 438, turnip: 900 } }, 'cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice'],
+      ['more in Storage than in the bag', { inventory: { cooked_shrimp: 5, turnip_juice: 5 }, bank: { cooked_trout: 90, cooked_shrimp: 10, turnip_juice: 1 } }, 'cooked_trout salted_shrimp turnip_juice thin_turnip_juice'],
+      ['the two together the most', { inventory: { cooked_shrimp: 60 }, bank: { cooked_shrimp: 60, cooked_trout: 90 } }, 'cooked_shrimp salted_shrimp thin_turnip_juice'],
+      ['a hunt that carries its own', { inventory: {}, bank: { cooked_trout: 900, turnip_juice: 7 }, ...hunting({ cooked_shrimp: 12 }) }, 'cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice'],
+      ['nothing anywhere', { inventory: {}, bank: {} }, 'salted_shrimp thin_turnip_juice'],
+    ]) { const got = press(o); if (got !== want) return name + ': the press names ' + got + ', want ' + want; }
+    return true;
+  });
+
   /* PD-7 THE PRESS IS FOUND (Tyler 2026-11-17: "i thought we were adding some defaults to this page?"; it was a small word beside Sort) */
   await t('PD-7', () => {
     const WORDS = { shield: 'Sword and shield', sword: 'Sword', dual_axe: 'Axes', club: 'Club or hammer', ranged: 'Bow or crossbow', destruction: 'Wand', restoration: 'Staff' };
@@ -305,7 +328,10 @@ const MUTANTS = [
   M('Basic setup leaves the old fight style on', 'src/shell/windows/hunt-prep/builder.js', '  sc.draft.stance = basicStance(sc.view.discipline) || sc.draft.stance;\n', ''),
   M('a move waits for no level', 'src/shell/basic-setup.js', '  return !r.unlock || levelIn(skills, abilitySkill(r)) >= r.unlock;', '  return true;'),
   M('another weapon\'s move goes on the bar', 'src/shell/basic-setup.js', '  if (!r || r.active === false || !(r.universal || r.disciplines.includes(d))) return false;', '  if (!r || r.active === false) return false;'),
-  M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownMost(o.carried, 'food'), Number.isInteger", '[Number.isInteger'),
+  M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownSupply(o, 'food'), Number.isInteger", '[Number.isInteger'),
+  M('the press never reads Storage (the 2026-12-23 bug)', 'src/shell/windows/hunt-prep/builder.js', ' stored: bankOf(cs),', ''),
+  M('a hunt eats what Storage holds most of', 'src/shell/windows/hunt-prep/builder.js', 'hunting: !!huntBagOf(cs)', 'hunting: false'),
+  M('the bag and Storage are not counted together', 'src/shell/basic-setup.js', '(m.get(l.id) || 0) + l.qty', 'l.qty'),
   M('a move loses its rule set\'s trigger', 'src/shell/basic-setup.js', 'conditions: ruled ? copy(ruled.conditions) : suggestedConditions(action)', 'conditions: suggestedConditions(action)'),
   M('the Healer gets Mend too', 'src/data/basic-setups.js', "  restoration: setup('healer', null),", "  restoration: setup('healer', 'mend'),"),
   M('a weapon type has no row', 'src/data/basic-setups.js', "  club: setup('melee_dps', 'mend'),\n", ''),

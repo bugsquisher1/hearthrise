@@ -672,6 +672,8 @@ async function mutate() {
     ['the units left over go to the higher slot', SPLIT, 'order by b.rem desc, b.want desc, b.slot::int)', 'order by b.rem desc, b.want desc, b.slot::int desc)', 'SF2-SPLIT'],
     ['a drink slot turned off still draws (the healer\'s drink to a bar that drinks none)', CLAIM,
       'and coalesce(s.e->>\'enabled\', \'true\') <> \'false\') x', 'and true) x', 'SF2-PARTY'],
+    ['the Shop\'s drink slot draws the drink a slot switched off keeps (1670-own-version-first.sql)', CLAIM,
+      "and not v_bar @> jsonb_build_array(jsonb_build_object('action', jsonb_build_object('id', w.partner), 'enabled', false))", '', 'SF2-PARTY'],
     ['a later line of a kind claims the hunt\'s worth, not its fill mark (two food lines take two hunts\' worth)', CLAIM,
       'row_number() over (partition by q.kind order by s.n) = 1 as first', 'true as first', 'SF1-RULE'],
   ]) {

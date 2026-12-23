@@ -24,6 +24,10 @@
 :root[data-ui="iron"] .char-bar.is-mana > i { background: var(--m-frost-0); }
 :root[data-ui="iron"] .char-bar.is-stamina > i { background: var(--m-leaf-5); }
 :root[data-ui="iron"] .char-place { border-left: 0; box-shadow: inset var(--m-ap) 0 0 var(--m-void), inset calc(2 * var(--m-ap)) 0 0 var(--m-iron-1); }
+/* the World's line while a hero trains: the banner over it says what and where, so its press stands alone, at the right of the Level medallion
+   (centred, the medallion lay over it) */
+:root[data-ui="iron"] #panel-world .world-idle:has(> .world-idle-said) { left: calc(50% + 112px); transform: none; max-width: none; padding: 0; border: 0; border-image: none; background: none; }
+:root[data-ui="iron"] #panel-world .world-idle-said { display: none; }
 :root[data-ui="iron"] .char-place .world-title { font: 700 var(--t-h2)/1 var(--f-display); letter-spacing: .04em; color: var(--m-bone-1); }
 :root[data-ui="iron"] .char-tool { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .char-tool:hover { color: var(--m-bone-1); }

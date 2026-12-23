@@ -15,10 +15,11 @@ import { roleIdOf } from '../../../session/party-sections.js';
 import { attr, cls, markup, text } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { t } from '../../../render/player-text.js';
+import { t, hasText } from '../../../render/player-text.js';
 import { DOLL } from '../inventory/doll.js';
 import { wornItemLevel } from '../inventory/iron-sums.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { bestiaryOf } from '../hunt-log.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
 import { QUILL } from './iron-rename.js';
 import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
@@ -81,7 +82,7 @@ function xpHtml(cs, book) {
 
 /** What each number means, by its row (the approved cards). */
 export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'physical', 'elemental', 'bag', 'bestiary']
-  .map((k) => [k, { lines: [t('character.tip_' + k), t('character.tip_' + k + '_2')] }])));
+  .map((k) => [k, { lines: ['', '_2'].filter((n) => hasText('character.tip_' + k + n)).map((n) => t('character.tip_' + k + n)) }])));
 
 /** Health, Mana, Stamina, Item Level and Role, each only when the server sent it. `only`: the rows asked for. */
 export function heroRows(cs, book, only) {
@@ -134,12 +135,12 @@ function traitsHtml(cs, book, glyphs) {
   }).join('');
 }
 
-/** Bestiary and this hero's best hour, as rows; '' with neither known. */
-export function huntingRows(cs, book) {
-  const b = (characterSheetOf(cs) || {}).bestiary, best = records(cs);
+/** Bestiary (the Book's own count, blank until it is known) and this hero's best hour, as rows; '' with neither known. */
+export function huntingRows(ctx, book) {
+  const cs = ctx.character, b = bestiaryOf(ctx, () => ctx.refresh('character')), best = records(cs);
   const money = best.length ? Math.max(...best.map((r) => r.balanceH)) : 0;
   return (best.length ? IK.row(t('character.best_xp'), whole(best[0].xpH)) + (money > 0 ? IK.row(t('character.best_profit'), whole(money) + ' gp') : '') : '')
-    + (b ? fact(t('sheet.bestiary'), whole(b.slain) + ' / ' + whole(b.total), CARDS.bestiary, book) : '');
+    + (b ? fact(t('sheet.bestiary'), b.slain === null ? '' : whole(b.slain) + ' / ' + whole(b.total), CARDS.bestiary, book) : '');
 }
 
 /** The parts a small screen stands in a column of their own (iron.js fitIron): the combat skills, then what the XP bar counts. */
@@ -150,7 +151,7 @@ export function formOverview(pane, short) {
 }
 
 export function patchOverview(root, ctx, sc, book) {
-  const cs = ctx.character, gap = '<div class="ic-gap"></div>', hunting = huntingRows(cs, book);
+  const cs = ctx.character, gap = '<div class="ic-gap"></div>', hunting = huntingRows(ctx, book);
   patchDoll(root, cs, ctx.glyphs);
   draw(root.querySelector('.ic-level'), levelHtml(cs));
   draw(root.querySelector('.ic-xp'), xpHtml(cs, book));

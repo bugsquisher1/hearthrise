@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -28,7 +29,7 @@ const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 async function sprites() {
   const { ATLAS_SETS } = await imp('src/data/world/atlas-sets.js');
   const out = {};
-  for (const set of ATLAS_SETS) Object.assign(out, JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+  for (const set of ATLAS_SETS) Object.assign(out, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
   return out;
 }
 

@@ -204,6 +204,10 @@ async function checks(overrides, shots, opts) {
         await ask.fill('44'); await page.waitForTimeout(250);
         const n = Number(await page.locator(W + '[data-hs-act="ms-qty"]').inputValue()), pays = await says(page, '.mk-sum'), sale = n * 45, cut = Math.ceil(sale * 0.04);
         if (!pays.includes('Listing Fee 0 gp') || !pays.includes((sale - cut).toLocaleString('en-US') + ' gp')) fails.push('IM-7 ' + n + ' at 44 to a Wanted at 45 pay ' + (sale - cut) + ' and no fee, but the sheet reads: ' + pays);
+        /* what a Wanted takes at once is a sale, not a listing; above its price it is a listing again */
+        const does = () => says(page, '[data-b="go"]'), sells = await does();
+        await ask.fill('46'); await page.waitForTimeout(250); const lists = await does(); await ask.fill('44'); await page.waitForTimeout(250);
+        if (!new RegExp('^Sell ' + n + ' for ', 'i').test(sells) || !new RegExp('^List ' + n + ' for ', 'i').test(lists)) fails.push('IM-7 at 44 and at 46 to a Wanted at 45 the button says ' + JSON.stringify([sells, lists]));
         const go = await page.locator(W + '[data-b="go"]').boundingBox(), press = () => page.mouse.click(go.x + go.width / 2, go.y + go.height / 2);
         await press(); await page.waitForTimeout(900); await press(); await page.waitForTimeout(500);
         const asked = bodies(s, 'market_list');
@@ -294,6 +298,7 @@ const MUTANTS = [
   ['IM-4 Gold Earned counts the listings still up', BOOKS, "gp(sum.received), 'gold']]", "gp(goods.reduce((n, l) => n + l.received, 0)), 'gold']]"],
   ['IM-7 the next stack takes the listed one\'s place', 'src/shell/windows/market/sell.js', 'f.pick = null; f.rest = true;', 'f.pick = null;'],
   ['IM-7 the first price is another player\'s', SELL, 'fillPrice(sc, id, s, null, bid, have.qty);', 'fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);'],
+  ['IM-7 a sale to a Wanted reads as a listing', SELL, 'sold: now > 0 && !rest', 'sold: false'],
   ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],

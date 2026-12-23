@@ -214,7 +214,7 @@ const FITTING = (q) => {
     scrolls: Math.max(0, pan.scrollHeight - pan.clientHeight), purse: box('.sp-purse').height > 0 };
 };
 async function wardrobeLooks(open, shot, fails) {
-  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? SIZES.slice(0, 1) : SIZES) {
+  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? [SIZES[0], { width: 1366, height: 740 }] : SIZES) {
     const at = ' (' + name + ') at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: name === 'hunt' ? hunting(wardrobe(o)) : wardrobe(o), shippedFonts: true });
     if (!up || !(await wardrobeUp(page))) fails.push('LO-7 the Wardrobe did not open' + at);
     else {
@@ -224,7 +224,7 @@ async function wardrobeLooks(open, shot, fails) {
       await page.waitForTimeout(900);
       const r = await page.evaluate(FITTING, S), tall = viewport.height >= 900;
       await shot(page, 'leftovers-wardrobe-' + name + '-' + viewport.width);
-      if (r.who !== '4 named under their faces' || !r.face || r.looks !== LOOKS.length || r.feet.join() !== '52' || r.cut.length || r.stage !== (name === 'hunt' ? 130 : name === 'open' ? (tall ? 298 : 156) : tall ? 316 : 174) || r.wall < r.stage - 2 || !r.front || !r.behind || !r.acts || r.scrolls > 1 || r.purse !== tall) fails.push('LO-7 the Wardrobe' + at + ' reads ' + JSON.stringify(r));
+      if (r.who !== '4 named under their faces' || !r.face || r.looks !== LOOKS.length || r.feet.join() !== '52' || r.cut.length || r.stage !== (viewport.height < 768 ? 130 : name === 'open' ? (tall ? 298 : 156) : tall ? 316 : 174) || r.wall < r.stage - 2 || !r.front || !r.behind || !r.acts || r.scrolls > 1 || r.purse !== tall) fails.push('LO-7 the Wardrobe' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-7 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();

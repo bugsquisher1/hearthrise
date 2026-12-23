@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { grantsOf, rankGives, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
-import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
+import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, UNIT_FIELDS } from '../data/talents.js';
 import { ABILITIES, DISCIPLINE_IDS, heals, shells } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
@@ -24,19 +24,17 @@ import '../data/text/late/talents.js';
    stands from the start and its words are left alone. */
 const FULL = POWER_LEDGER.rampLevel;
 const PM = /Pm$/;
-/* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) and, for a hybrid, a
-   crossroads in each country it asks for */
+/* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) */
 function loneBuild(n, pick) {
   const held = (m) => (PICK_KINDS.includes(m.kind) ? suggestedPick(m, 'party') : m.kind === 'open' ? 1 : true);
   const near = NODE_INDEX[n.after[0]], out = near && near.kind !== 'start' ? { [near.id]: held(near) } : {};
-  for (const c of (n.needs && n.needs.crossroadsIn) || []) { const x = TALENT_NODES.find((m) => m.kind === 'crossroads' && m.country === c); if (x) out[x.id] = held(x); }
   return { ...out, [n.id]: pick ? pick.id : held(n) };
 }
 /* the node's numbers that grow with the Level, by the engine's own field: a Map of key → value (percent, seconds or points of mana) */
 function grownAt(n, pick, level) {
   const out = new Map(), k = ramp(level), build = loneBuild(n, pick);
   const put = (key, unit, v) => { if (!out.has(key) || Math.abs(v) > Math.abs(out.get(key).v)) out.set(key, { unit, v }); };
-  const own = [n.country, ...(n.countries || []), ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
+  const own = [n.country, ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
   for (const d of new Set(own)) {
     const g = grantsOf(build, d, level);
     for (const [m, o] of Object.entries(g.mods)) for (const f of MOD_NUMBERS) {
@@ -121,11 +119,11 @@ export function effectRows(n, pick, level) {
   return /\d/.test(words) ? words.split(' · ').join('\n') : '';
 }
 
-/** Does a rank of `move` count for a hero of `discipline` with this build (core/talents.js grantsOf: a rank on a move the hero never casts
+/** Does a rank of `move` count for a hero of `discipline` (core/talents.js grantsOf: a rank on a move the hero never casts
     is an idle point still)? No discipline (no weapon in hand yet): it does. */
-export function rankCounts(nodes, move, discipline, level) {
+export function rankCounts(move, discipline) {
   if (!discipline || !ABILITIES[move]) return true;
-  return ABILITIES[move].disciplines.includes(discipline) || grantsOf(nodes, discipline, level).borrowed.includes(move);
+  return ABILITIES[move].disciplines.includes(discipline);
 }
 
 /** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open

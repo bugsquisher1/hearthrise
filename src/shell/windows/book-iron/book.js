@@ -18,8 +18,9 @@ import { whole } from '../../../render/format.js';
 import { LANG } from '../../../data/lang.js';
 import { IK } from '../../../render/iron-kit.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
-import { buyTitle } from '../../../session/title-intents.js';
+import { buyTitle, wearTitle } from '../../../session/title-intents.js';
 import { runIntent } from '../../intent-words.js';
+import { redrawn, trimEnds } from '../../window-fit.js';
 import { MASTERY } from '../../../data/mastery.js';
 import { slayerTitleId } from '../../../data/slayer-titles.js';
 import { hideTip } from '../item-tip.js';
@@ -46,7 +47,7 @@ const SCRATCH = new WeakMap();
 const NOBODY = {};
 function scratchOf(cs) {
   const key = cs || NOBODY;
-  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, pending: false, msg: '', claim: null });
+  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, look: false, led: new Set(), pending: false, msg: '', claim: null });
   return SCRATCH.get(key);
 }
 const listOf = (sec) => LISTS[sec]();
@@ -114,7 +115,7 @@ function layOut(el, w, h) {
 export function patchBook(host, ctx) {
   const doc = ctx.doc, sc = scratchOf(ctx.character);
   let el = host.querySelector('.bk');
-  if (!el) { el = skeleton(doc); host.replaceChildren(el); sc.past = []; }
+  if (!el) { el = skeleton(doc); host.replaceChildren(el); sc.past = []; sc.look = true; }
   wishes(ctx, sc);
   const again = () => { if (host.isConnected) patchBook(host, ctx); };
   const rec = recordOf(ctx, again), box = el.querySelector('.bk-pages'), w = box.clientWidth & ~1, h = box.clientHeight & ~1;
@@ -123,6 +124,7 @@ export function patchBook(host, ctx) {
   el.classList.toggle('is-waiting', waiting);
   el.querySelector('.bk-wait').textContent = waiting ? t('controls.loading') : '';
   if (waiting) return;
+  if (sc.look) lead(sc, rec);
   const id = pickOf(sc);
   if (!sc.shut) sc.shut = foldsFor(rec.level, pickOf(sc, 'bestiary'));
   const drawn = want(doc, artFor(sc.sec, id), again), marks = marksOf(ctx.character), size = w + 'x' + h, gilt = sc.sec === 'bestiary' && rec.rank(id) >= MASTERY.length;
@@ -132,7 +134,8 @@ export function patchBook(host, ctx) {
   if (el.bkPage === pageKey && el.bkIndex === indexKey) return;
   const held = heldBy(el), k = ink(doc);
   if (el.bkIndex !== indexKey) { drawIndex(k, el, o, el.bkAsk !== size + sc.sec + sc.q); el.bkIndex = indexKey; el.bkAsk = size + sc.sec + sc.q; }
-  if (el.bkPage !== pageKey) { drawPages(k, el, sc, o); el.bkPage = pageKey; }
+  /* fitted at once: the window's own pass comes a moment later, and a cut row would show until then */
+  if (el.bkPage !== pageKey) { drawPages(k, el, sc, o); el.bkPage = pageKey; trimEnds(el.closest('.hs-win')); }
   if (sc.turn && el.bkShown) turnLeaf(doc, box, el.bkAt, sc.turn);
   sc.turn = 0; el.bkShown = true;
   if (held && !doc.activeElement?.closest('.bk')) { const to = el.querySelector(held); if (to) to.focus({ preventScroll: true }); }
@@ -145,8 +148,17 @@ function wishes(ctx, sc) {
   const sec = tab === 'words' ? 'glossary' : tab || (find ? sc.sec : null);
   if (!sec || !PAGES[sec]) return;
   const trait = sec === 'traits' && find ? library().traits.find((x) => x.id === find) : null;
-  sc.q = '';
+  sc.q = ''; sc.look = false;
   open(sc, sec, trait ? trait.slot : find, { hl: trait ? trait.id : '', back: !tab });
+}
+
+/* the Book's icon says a Slayer title waits (widgets/iron-slayer.js): opened from it, the Book stands at that creature's page, once a title */
+function lead(sc, rec) {
+  sc.look = false;
+  const id = rec.ready.find((c) => !sc.led.has(c));
+  if (!id) return;
+  sc.led.add(id);
+  open(sc, 'bestiary', id, { back: true }); sc.turn = 0;
 }
 
 /** The art the open page draws. @returns {{ ids?: readonly any[], hunt?: any, items?: readonly any[] }} */
@@ -179,7 +191,7 @@ function drawPages(k, el, sc, o) {
   for (const b of el.querySelectorAll('.bk-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-sec') === (o.sec === 'items' ? 'bestiary' : o.sec)));
   const tops = [L.scrollTop, R.scrollTop];
   /* a page is measured at its full height as it is drawn (window-fit.js ends it on a whole row afterwards) */
-  for (const p of [L, R]) { p.replaceChildren(); p.classList.remove('is-gilt', 'is-tight', 'is-tighter'); p.style.maxHeight = ''; }
+  for (const p of [L, R]) { p.replaceChildren(); p.classList.remove('is-gilt', 'is-tight', 'is-tighter'); p.style.maxHeight = ''; redrawn(p); }
   el.classList.toggle('is-gilt', !!el.bkGilt);
   PAGES[o.sec](k, L, R, o);
   [L, R].forEach((p, n) => { p.scrollTop = same ? tops[n] : p.scrollTop; p.dispatchEvent(new (k.doc.defaultView.Event)('scroll')); });
@@ -231,18 +243,19 @@ export function actBook(ctx, host, action, ev, el) {
   else if (action === 'bk-rank') sc.rank = Number(get('rank')) || 1;
   else if (action === 'bk-sort') sc.sort = get('by');
   else if (action === 'bk-mark') mark(ctx.character, sc, get('pick'));
-  else if (action === 'bk-claim') { claim(ctx, host, sc, get('pick')); return true; }
+  else if (action === 'bk-claim' || action === 'bk-wear') { title(ctx, host, sc, get('pick'), action === 'bk-wear'); return true; }
   else if (action === 'bk-swap') { const was = get('pick'), now = sc.full; if (was && now) keepMarks(ctx.character, marksOf(ctx.character).map((id) => (id === was ? now : id))); sc.full = null; }
   else return false;
   patchBook(host, ctx);
   return true;
 }
 
-/* the Slayer title of creature `id`, at the price every one of them has: none. The server counts the kills; the page changes from its envelope */
-function claim(ctx, host, sc, id) {
+/* the Slayer title of creature `id`: put on (`wear`), or claimed at the price every one of them has, none. The server counts the kills; the page
+   changes from its envelope */
+function title(ctx, host, sc, id, wear) {
   if (sc.pending) return;
   sc.claim = id;
-  runIntent(sc, () => { if (host.isConnected) patchBook(host, ctx); }, () => buyTitle(ctx.account, ctx.character, slayerTitleId(id), 0), '', () => '', ctx.character);
+  runIntent(sc, () => { if (host.isConnected) patchBook(host, ctx); }, () => (wear ? wearTitle(ctx.account, ctx.character, slayerTitleId(id)) : buyTitle(ctx.account, ctx.character, slayerTitleId(id), 0)), '', () => '', ctx.character);
 }
 
 function step(sc, by) { const l = listOf(sc.sec), to = l[l.indexOf(pickOf(sc)) + by]; if (to) open(sc, sc.sec, to, { back: true }); }

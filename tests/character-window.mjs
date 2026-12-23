@@ -662,10 +662,11 @@ async function checks(overrides, shots) {
           const { FIGURE, FIGURE_WIDE } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
+          const { openManifest } = await import('/src/data/world/art-budget.js');
           const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
           let n = 0;
           for (const set of HERO_SETS) {
-            const man = await (await fetch('/assets/world/atlas-' + set + '.json')).json();
+            const man = openManifest(await (await fetch('/assets/world/atlas-' + set + '.json')).json());
             const img = new Image(); img.src = '/assets/world/atlas-' + set + '.png'; await img.decode();
             const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
             const g = c.getContext('2d'); g.drawImage(img, 0, 0);

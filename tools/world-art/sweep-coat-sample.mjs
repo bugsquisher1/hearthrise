@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, createImage } from './png.mjs';
 import { lightness } from '../../src/world/pour.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOOT = Object.freeze(['#17141a', '#231d1f', '#2f2723', '#3a3a3e', '#4f4e52']);
@@ -24,7 +25,7 @@ const OUTFITS = Object.freeze(['outfit_brute', 'outfit_sorcerer', 'outfit_witch'
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 function sheet(set) {
-  return { m: JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')), img: decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png'))) };
+  return { m: openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))), img: decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png'))) };
 }
 function frameOf(s, id, anim, dir, i) {
   const sp = s.m.sprites[id];

@@ -33,6 +33,7 @@ export const CREW = {
   unlocks: 'Od Poziomu {n}',
   leaves_when: 'Odejdzie, gdy dołączy {name}',
   promote: 'Mianuj przywódcą',
+  promote_ask: 'Mianować nowego przywódcę: {name}?',
   lead_reset: 'Zresetuj przywódcę',
   lead_reset_tip: 'Przywódcą zostaje pierwszy bohater w drużynie.',
   remove: 'Usuń z drużyny',

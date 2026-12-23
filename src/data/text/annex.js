@@ -153,7 +153,7 @@ export const ANNEX_TEXT = Object.freeze({
   cr_full: 'Full License Texts',
 
   /* HUD LAYOUT (small-iron/layout.js): a panel of src/data/hud-widgets.js by its id, and what it shows */
-  hud_always: 'Always Shown',
+  hud_always: 'In Town and Hunts',
   hud_hunts: 'During Hunts',
   hud_back: 'Put Back',
   hud_reset: 'Reset Layout',
@@ -167,9 +167,9 @@ export const ANNEX_TEXT = Object.freeze({
   hud_alerts: 'Alerts',
   hud_alerts_tip: 'Recent events for each hero, with available actions',
   hud_online: 'Players Online',
-  hud_online_tip: 'Number of players online',
-  hud_chat_peek: 'Chat Preview',
-  hud_chat_peek_tip: 'Last two messages while Chat is closed',
+  hud_online_tip: 'Total player count. Hover for heroes by activity.',
+  hud_chat_peek: 'Loot and Combat',
+  hud_chat_peek_tip: 'Loot and combat during hunts, and the Chat button',
   hud_events: 'Live Events',
   hud_events_tip: 'Current and upcoming events',
   hud_tally: 'Tasks',
@@ -186,7 +186,7 @@ export const ANNEX_TEXT = Object.freeze({
   hud_analyzer_tip: 'XP, gold and loot for the current hunt',
 
   /* ACCOUNT (small-iron/account.js) */
-  ac_mine: 'Download My Data',
+  ac_mine: 'Download Data',
   ac_download: 'Download',
   ac_daily: 'Daily Limit',
   ac_all: 'This Account and All Heroes',
@@ -196,7 +196,7 @@ export const ANNEX_TEXT = Object.freeze({
   ac_deleted: 'Deleted',
   ac_everything: 'All',
   ac_heroes: 'Heroes',
-  ac_heroes_v: 'All, with levels and gear',
+  ac_heroes_v: 'All, with Levels and gear',
   ac_storage: 'Storage and Gold',
   ac_crowns: 'Crowns',
   ac_house: 'House and Farm',

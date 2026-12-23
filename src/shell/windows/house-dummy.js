@@ -6,6 +6,7 @@
 // picks. The skills, which are unlocked, the price ladder and the next price are the server's (`training.dummy`); the
 // window names a skill and the price the player SAW (src/session/training-intents.js unlockDummy), after a confirm.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/house.js';
 import { trainingOf } from '../../session/training-sections.js';
 import { unlockDummy } from '../../session/training-intents.js';
 import { goldOf } from '../../session/item-sections.js';
@@ -25,9 +26,9 @@ export const dummyScratch = scratchOf;
 const homeName = (id) => ((PROPERTY_TIERS.find((p) => p.id === id) || {}).name) || id;
 
 /** The section's skeleton, inside the House's. */
-export const DUMMY_HTML = '<section class="hd-dummy" hidden><h3 class="hs-sub">' + esc(t('training.dummy_head')) + '</h3>'
-  + '<p class="hs-note">' + esc(t('training.dummy_lead')) + '</p>'
-  + '<ul class="hd-skills" aria-label="' + esc(t('training.dummy_head')) + '"></ul>'
+export const DUMMY_HTML = '<section class="hd-dummy" hidden><h3 class="hs-sub">' + esc(t('house.dummy_head')) + '</h3>'
+  + '<p class="hs-note">' + esc(t('house.dummy_lead')) + '</p>'
+  + '<ul class="hd-skills" aria-label="' + esc(t('house.dummy_head')) + '"></ul>'
   + '<p class="hd-next"></p><p class="hw-why hd-why"></p>'
   + '<div class="hd-confirm" hidden><p class="hd-confirm-q"></p><div class="hw-confirm-do">'
   + '<button type="button" class="hw-primary" data-hs-act="dummy-yes"></button>'
@@ -36,9 +37,9 @@ export const DUMMY_HTML = '<section class="hd-dummy" hidden><h3 class="hs-sub">'
 
 /** Why Unlock is off, or '' when the server is to judge. Pure. */
 export function unlockBlock(d, purse) {
-  if (!d.hasHome) return t('training.dummy_needs_home', { home: homeName(d.needs || 'homestead') });
+  if (!d.hasHome) return t('house.dummy_needs_home', { home: homeName(d.needs || 'homestead') });
   if (d.nextPrice === null) return '';
-  if (purse !== null && purse < d.nextPrice) return t('training.dummy_need', { gold: gold(d.nextPrice - purse) });
+  if (purse !== null && purse < d.nextPrice) return t('house.dummy_need', { gold: gold(d.nextPrice - purse) });
   return '';
 }
 
@@ -58,7 +59,7 @@ export function patchDummy(root, ctx) {
     build: () => element(ctx.doc, '<li class="hd-skill"><b></b><small></small><button type="button" class="hh-tool" data-hs-act="dummy-ask"></button></li>'),
     patch: (li, r) => {
       text(li.querySelector('b'), skillWord(r.k));
-      text(li.querySelector('small'), r.owned ? t('training.dummy_owned') : t('training.dummy_locked'));
+      text(li.querySelector('small'), r.owned ? t('house.dummy_owned') : t('house.dummy_locked'));
       const btn = li.querySelector('button');
       attr(btn, 'data-skill', r.k);
       text(btn, t('controls.unlock'));
@@ -68,13 +69,13 @@ export function patchDummy(root, ctx) {
     },
   });
   text(box.querySelector('.hd-next'), d.nextPrice === null ? t('training.dummy_all')
-    : t('training.dummy_next', { price: whole(d.nextPrice) }) + (d.busy ? ' ' + t('training.dummy_in_use', { who: d.busy }) : ''));
+    : t('house.dummy_next', { price: whole(d.nextPrice) }) + (d.busy ? ' ' + t('house.dummy_in_use', { who: d.busy }) : ''));
   text(box.querySelector('.hd-why'), block);
   if (sc.ask && (d.owned.includes(sc.ask.skill) || sc.ask.price !== d.nextPrice)) sc.ask = null;
   const cf = box.querySelector('.hd-confirm');
   prop(cf, 'hidden', !sc.ask);
   if (sc.ask) {
-    text(cf.querySelector('.hd-confirm-q'), t('training.dummy_confirm', { skill: skillWord(sc.ask.skill), price: whole(sc.ask.price) }));
+    text(cf.querySelector('.hd-confirm-q'), t('house.dummy_confirm', { skill: skillWord(sc.ask.skill), price: whole(sc.ask.price) }));
     text(cf.querySelector('[data-hs-act="dummy-yes"]'), t('controls.unlock'));
   }
   prop(cf.querySelector('[data-hs-act="dummy-yes"]'), 'disabled', sc.pending);
@@ -98,8 +99,8 @@ export function actDummy(ctx, action, el, repaint) {
   if (action === 'dummy-yes' && sc.ask && ctx.account) {
     const ask = sc.ask;
     sc.ask = null;
-    runIntent(sc, repaint, () => unlockDummy(ctx.account, cs, ask.skill, ask.price), t('training.dummy_buying'),
-      () => t('training.dummy_bought', { skill: skillWord(ask.skill) }), cs);
+    runIntent(sc, repaint, () => unlockDummy(ctx.account, cs, ask.skill, ask.price), t('house.dummy_buying'),
+      () => t('house.dummy_bought', { skill: skillWord(ask.skill) }), cs);
     return true;
   }
   return false;

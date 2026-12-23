@@ -93,6 +93,7 @@
 
 /* ── HUD LAYOUT: a row a panel; the row under the pointer and its panel in the World are lit together ── */
 :root[data-ui="iron"] .sm-hl-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 42px 84px; align-items: center; gap: 12px; height: 30px; padding: 0 2px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"]:not(:lang(en)) .sm-hl-row { grid-template-columns: 160px minmax(0, 1fr) 42px 84px; }
 :root[data-ui="iron"] .sm-hl-row:is(:hover, .is-marked) { background: color-mix(in srgb, var(--k-ember-2) 9%, transparent); }
 :root[data-ui="iron"] .sm-hl-row > .sm-mark { padding: 0; height: 100%; white-space: nowrap; }
 :root[data-ui="iron"] .sm-hl-row > b { font-weight: 500; text-align: right; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }

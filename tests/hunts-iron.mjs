@@ -16,6 +16,12 @@
 //   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks without naming the heroes again (H21)
 //   HU-13 the plates stand in one place on Steady and on Bold; on Bold the record is still in view, the page ends on a whole row, and the arrow on the
 //         Hunting Risk head goes to the rest and back (H35, H54)
+//   HU-16 over a fight at 1366x768: H lights the picked ground and opens no tooltip, nor does a pointer at rest where the window opens; a step of the
+//         focus and of the pointer does (H74); on a ground far above the party the Depth bar and its numbers are in view with one row of the action
+//         bar open, also on a screen 720 px high, and with both (H22); every ground's name is whole beside a scrollbar, and a hero's with
+//         both rows open
+//   HU-17 over a fight at 1366x768 in Polish and Portuguese what a death takes stands word by word apart, inside its strip, with Bold inside the page and the
+//         Depth bar and its numbers in view with one row of the action bar open and with both, the same in English at 1911x936 (2026-12-23: the words ran together and pushed half of Bold under the frame)
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
@@ -24,7 +30,8 @@
 //   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
-//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer
+//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer; Bold's says what it gives, the engine's own
+//         numbers, before what it costs (H90)
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
@@ -39,7 +46,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
-import { DANGER_GROUNDS, DEPTHS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
 import { depthAt } from '../src/core/bands.js';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -50,17 +57,18 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric' } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
-  const kit = [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
-  e.level = 28; e.gold = 48200; e.skills.level = charXpForLevel(28);
-  e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(28), gold: 48200 }, now ? {} : { active_kind: 'idle', active_id: null });
+  const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
+  e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
+  e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(level), gold: 48200 }, now ? {} : { active_kind: 'idle', active_id: null });
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
-    members: kit.map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level: 28, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
+    members: kit.map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
+  if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
   if (now) e.hunt.hunt_id = now;
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -140,7 +148,7 @@ async function pure(base = ROOT) {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: account(o) });
+      const at = await open({ viewport, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o) });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
       return Object.assign(at, { ok });
@@ -308,6 +316,86 @@ async function checks(overrides, shots, opts) {
       if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Bold, Careful and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
       await it.ctx.close();
     }));
+    if (runs('HU-16')) {
+      const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, name: 'Bartholomew Ashgrove' }), { page } = it;
+      if (!it.ok) fails.push('HU-16 CONTROL: the window did not open over a fight');
+      else {
+        const tip = () => page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; });
+        const at = () => page.evaluate((w) => { const a = document.activeElement, li = document.querySelector(w + '.hw-hunt.is-picked'); return !!li && a === li; }, W);
+        await page.mouse.move(3, 300);
+        if (!(await openWin(page, 'h', 'hunts'))) fails.push('HU-16 CONTROL: H did not open the window again');
+        await page.waitForTimeout(600);
+        const lit = await at(), self = await tip();
+        if (!lit || self) fails.push('HU-16 H ' + (lit ? 'opens a tooltip by itself: ' + self : 'does not light the picked ground'));
+        await page.keyboard.press('ArrowUp');
+        await page.waitForTimeout(300);
+        if (!(await tip())) fails.push('HU-16 CONTROL: a step of the focus opens no tooltip');
+        await pick(page, 'bellstone_cut');
+        const pen = await page.evaluate((w) => { const r = document.querySelector(w + '.hf-pen').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }, W), rest = [];
+        await page.mouse.move(pen.x, pen.y);
+        await page.waitForTimeout(200);
+        rest.push(await tip());
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(500);
+        const again = await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(600);
+        rest.push(await tip());
+        await page.mouse.move(pen.x + 3, pen.y);
+        await page.waitForTimeout(200);
+        rest.push(await tip());
+        if (!again || !rest[0] || !rest[2]) fails.push('HU-16 CONTROL: the pointer opens no tooltip: ' + JSON.stringify([again, rest]));
+        if (rest[1]) fails.push('HU-16 H opens a tooltip under a pointer at rest: ' + rest[1]);
+        await page.mouse.move(3, 300);
+        const depth = () => page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), d = q('.dp-bar').getBoundingClientRect(), p = q('.hw-hd-page').getBoundingClientRect();
+          return { cap: parseFloat(q('.hw-hunts').closest('.hs-win').style.maxHeight), warned: !!q('.is-warned .hf-threat').getClientRects().length, costs: !!q('.hf-pen').getClientRects().length, bar: d.height > 0 && d.top >= p.top - 1 && d.bottom <= p.bottom + 1, ends: q('.dp-ends').getBoundingClientRect().bottom <= p.bottom + 1 };
+        }, W);
+        await page.waitForTimeout(300);
+        await shot(page, 'hunts-iron-far-above-1');
+        const one = await depth();
+        await page.setViewportSize({ width: 1366, height: 720 });
+        await page.waitForTimeout(700);
+        await shot(page, 'hunts-iron-far-above-720');
+        const low = await depth();
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await page.evaluate(() => { for (const b of document.querySelectorAll('.hi-key[data-hs-act="hi-fold"]')) b.click(); });
+        await page.waitForTimeout(700);
+        await shot(page, 'hunts-iron-far-above-2');
+        const two = await depth(), names = await page.evaluate((w) => [...document.querySelectorAll(w + '.hi-seat-name')].filter((e) => e.scrollWidth > e.clientWidth || e.clientHeight > 40).map((e) => e.textContent), W);
+        if (names.length) fails.push('HU-16 with both rows open a hero\'s name is cut or broken: ' + names.join(', '));
+        if (!(two.cap < 450 && low.cap > 450 && low.cap < 530 && one.cap > 530 && [one, low, two].every((x) => x.warned && x.costs))) fails.push('HU-16 CONTROL: ' + JSON.stringify([one, low, two]));
+        for (const [n, x] of [['one row', one], ['one row on a screen 720 px high', low], ['both rows', two]]) if (!x.bar || !x.ends) fails.push('HU-16 on a ground far above the party, ' + n + ' of the action bar open, the Depth bar ' + (x.bar ? 'keeps its numbers' : 'is') + ' out of view');
+        /* the browser of a test draws no scrollbar: a thin one's 10 px are taken off the list */
+        for (const { region } of HUNT_CHART) {
+          await page.click(W + '.hmap-tab[data-region="' + region + '"]');
+          await page.waitForTimeout(250);
+          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + 10 + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
+          if (cut.length) fails.push('HU-16 a name in the list is cut beside its scrollbar: ' + cut.join(', '));
+        }
+      }
+      await done('HU-16', it);
+    }
+    if (runs('HU-17')) await Promise.all([['pl-PL', SIZES[0]], ['pt-BR', SIZES[0]], ['en', { width: 1911, height: 936 }]].map(async ([lang, viewport]) => {
+      const it = await show(viewport, { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, lang }), { page } = it;
+      await page.waitForTimeout(500);
+      const read = () => page.evaluate((w) => {
+        const q = (s) => document.querySelector(w + s), box = (e) => e.getBoundingClientRect(), pen = q('.hf-pen'), page = box(q('.hw-hd-page')), bar = box(q('.dp-bar'));
+        const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, words = [...pen.querySelectorAll('span')].map(ink), edge = box(q('.hw-hunt-detail')).right + 1;
+        return { lang: document.documentElement.lang, cap: parseFloat(pen.closest('.hs-win').style.maxHeight), n: words.length, meet: words.some((r, i) => i && r.left < words[i - 1].right + 3), out: words.some((r) => r.right > box(pen).right + 1), bold: box(q('[data-risk="bold"]')).right <= edge, bar: bar.top >= page.top - 1 && box(q('.dp-ends')).bottom <= page.bottom + 1 };
+      }, W);
+      let tall = 0;
+      for (const rows of it.ok ? ['one row', 'both rows'] : []) {
+        if (rows !== 'one row') await page.evaluate(() => { for (const b of document.querySelectorAll('.hi-key[data-hs-act="hi-fold"]')) b.click(); });
+        await page.waitForTimeout(700);
+        await shot(page, 'hunts-iron-bold-' + lang + '-' + rows[0]);
+        const a = await read();
+        if (a.lang !== lang || a.n !== 4 || !(tall ? a.cap < tall - 80 : a.cap > 0)) fails.push('HU-17 CONTROL: ' + lang + ' ' + JSON.stringify(a));
+        else if (a.meet || a.out || !a.bold || !a.bar) fails.push('HU-17 in ' + lang + ', ' + rows + ' of the action bar open, what a death takes does not fit: ' + JSON.stringify(a));
+        tall = a.cap;
+      }
+      if (!it.ok) fails.push('HU-17 CONTROL: the window did not open in ' + lang);
+      await done('HU-17', it);
+    }));
     if (runs('HU-3', 'HU-4', 'HU-9', 'HU-11')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-4 CONTROL: the window did not open');
@@ -320,7 +408,8 @@ async function checks(overrides, shots, opts) {
           return page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.trim() : ''; });
         };
         if (runs('HU-9')) {
-          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')];
+          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')], bold = await tip('[data-risk="bold"]'), up = (pm) => '+' + (pm - 1000) / 10 + '%';
+          if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm) + '\\s+Enemy Damage\\s+\\' + up(RISKS.bold.foeBlowPm)).test(bold) || /Enemy Damage/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
           tips.push(await tip('.hp-cell'));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
@@ -420,6 +509,15 @@ async function planted(over) {
 const MUTANTS = [
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
+  ['HU-17 what a death takes keeps one line in every language', 'src/styles/hunts-iron.css', 'min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }', 'min-content; }'],
+  ['HU-16 the focus a window puts opens a tooltip', 'src/shell/windows/depth-bits.js', 'if (stepped(el.ownerDocument)) on();', 'on();'],
+  ['HU-16 a pointer at rest opens a tooltip', 'src/shell/windows/depth-bits.js', "() => el.addEventListener('mousemove', on, { once: true })", 'on'],
+  ['HU-16 the warning keeps its sentence over a fight', 'src/shell/windows/hunt-facts.js', "const GIVES = ['is-snug', 'is-bare'];", "const GIVES = ['is-snug'];"],
+  ['HU-16 the reading over the Depth bar keeps two lines', 'src/styles/hunts-iron.css', '.is-iron.is-fight .hd-trip >', '.is-iron.is-fought .hd-trip >'],
+  ['HU-17 the picture stays over a Depth bar out of view', 'src/styles/hunts-iron.css', '.is-snug :is(.hd-scene, .hd-intro)', '.is-snug .hd-intro'],
+  ['HU-17 the warning keeps two lines with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hf-threat:not([hidden]) { display: flex;', '.is-iron.is-low .hf-threat:not([hidden]) { display: block;'],
+  ['HU-16 a hero\'s name is cut with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }', '.is-iron.is-low .hi-seat-name { margin: 0; width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
+  ['HU-16 the longest name is cut beside the scrollbar', 'src/styles/hunts-iron.css', '.is-iron .hw-hunt-name { margin: calc(-1 * var(--m-ap)) calc(-2 * var(--m-ap)) 0 0; }', '.is-iron .hw-hunt-name { margin-top: calc(-1 * var(--m-ap)); }'],
   ['HU-15 a Start pressed while the Risk is saved is lost', 'src/shell/windows/hunts.js', 'sc.saving.enter = hunt;', ''],
   ['HU-15 a second Risk pressed while the first is saved is lost', 'src/shell/windows/company-pane.js', 'sc.saving.risk = risk;', ''],
   ['HU-15 a Start goes though the Risk was refused', 'src/shell/windows/company-pane.js', 'if (r.ok && held.enter)', 'if (held.enter)'],
@@ -439,6 +537,7 @@ const MUTANTS = [
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
   ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky;', '.hc-do { position: static;'],
+  ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['HU-11 a food says nothing of what it restores', 'src/shell/windows/hunt-iron-prep.js', "n > 0 && UNIT[kind] ?", 'false ?'],
   ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],

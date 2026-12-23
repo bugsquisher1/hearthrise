@@ -345,7 +345,7 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
     if (st.hang) safe(() => st.hang(S));
   });
   const watched = new Map();
-  /* SESSION RECORDING IS THE PLAYER'S CHOICE (Settings: "Share session recordings to help fix bugs"; src/session/replay-pref.js).
+  /* SESSION RECORDING IS THE PLAYER'S CHOICE (Settings: "Share Session Recordings"; src/session/replay-pref.js).
      It runs only while the game screen shows, with an account behind it and PostHog up, AND the open heroes say yes: the newest
      pick any of them holds, else the default (src/data/privacy.js). Until a hero's record has been read nothing is known, and
      nothing records. This is the ONE place that starts or stops it, asked again by every event that can change an input (a screen,

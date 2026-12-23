@@ -524,11 +524,14 @@ async function rules(M) {
     const off = st(undefined), on = st(6400);
     /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
     /* the party's record: every hero's XP and supplies, and the kill's whole coin (hud-ledger.js crewOf) */
-    const four = { sides: [40, 10].map((xp, i) => ({ mi: { self: i === 0 }, member: { unitId: i + 1, hs: { tally: { supplies: { cooked_shrimp: i + 1 } } } }, levelGained: () => xp + 0.5 })), gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000,
+    /* ...a mate is a frozen row here (core/member.js frozenSide) that counts no XP of its own: the swing's `xp` events are its part (H85) */
+    const four = (credited, start = {}) => { const s = { sides: [0, 1].map((i) => ({ mi: { self: i === 0 }, member: { unitId: i + 1, hs: { tally: { supplies: { cooked_shrimp: i + 1 } } } }, ...(i === 0 ? { levelGained: () => credited } : null) })), gains: [{ at: 0, lx: 0, kills: {}, share: {}, ...start }], next: 2000,
       world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
-    M.HL.noteGains(four, { events: [{ type: 'kill', t: 0 }], units: [['slime']] }, { slime: {} }, 6400);
-    const fc = four.gains[1].crew;
+    M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }, { type: 'xp', u: 1, amount: 40 }, { type: 'xp', u: 2, amount: 10 }, { type: 'xp', u: 3, amount: 0 }], units: [['slime']] }, { slime: {} }, 6400);
+    return s.gains[1].crew; };
+    const fc = four(40.5), on2 = four(70.5, { lx: 30, crew: { lx: 100, coin: {}, used: {}, bought: {} } }).lx, room = four(0).lx;
     ok('HUD-4', fc.lx === 50 && fc.coin.slime === 6.4 && fc.used.cooked_shrimp === 3, 'the party\'s record reads ' + JSON.stringify(fc) + ', want 50 Level XP, a kill\'s whole 6.4 coin and 3 shrimp');
+    ok('HUD-4', on2 === 150 && room === 0, 'the party\'s XP goes from 100 to ' + on2 + ' (want 150), and a place that pays none reads ' + room);
     ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
     /* ...and the multiple is the viewer's own, by its Level (27 F-1b, hunt-rewards.js payKill): a Level 75 beside a Level 60 on the Barrows */
     const at = (lv, risk = 'steady') => M.HL.viewerCoinPm({ sides: [{ mi: {}, member: { unitId: 1 } }, { mi: { self: true }, member: { unitId: 2 } }], where: { ground: M.G.HUNT_GROUNDS.muster_barrows },
@@ -612,6 +615,9 @@ const MUTANTS = [
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
   ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'return party && g?.crew ?', 'return party && g?.nobody ?'],
   ['the party\'s record is the viewer\'s alone (HUD-4)', 'src/hunt-view/hud-ledger.js', 'for (const x of s.sides) {', 'for (const x of s.sides.filter((y) => y.mi && y.mi.self)) {'],
+  ['the party\'s XP is one hero\'s share (HUD-4)', 'src/hunt-view/hud-ledger.js', 'else mates += ev.amount;', 'else mates += 0;'],
+  ['the party\'s XP forgets the kills before (HUD-4)', 'src/hunt-view/hud-ledger.js', 'const mates = last.crew ? last.crew.lx - last.lx : 0;', 'const mates = 0;'],
+  ['a place that pays no XP pays the party (HUD-4)', 'src/hunt-view/hud-ledger.js', 'return own > 0 && !(mine > 0) ? 0 : mates;', 'return mates;'],
   ['the gold line reads no Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 'dangerDial(ground, step, heroCount(s.world)).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null)', 'dangerDial(ground, step, heroCount(s.world)).coinPm'],
   ['the gold line reads a mate\'s Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 's.sides.find((x) => x.mi && x.mi.self === true), id = me', 's.sides.find((x) => x.mi), id = me'],
   ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],

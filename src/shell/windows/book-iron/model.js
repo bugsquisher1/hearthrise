@@ -2,7 +2,8 @@
 // src/shell/windows/book-iron/model.js — WHAT THE BOOK KNOWS (?ui=iron): the catalogue as its pages read it, and this hero's own record.
 //
 //   library()            { creatures, grounds, items, sources, traits, seal }, read once a page from the same functions the Hunts window reads
-//   recordOf(ctx, again) { kills(id), known(id), obtained(item), level, titles, chapters }: the server's, never a guess. With no kill log the
+//   recordOf(ctx, again) { kills(id), known(id), obtained(item), level, titles, ready (Slayer titles to claim, by creature),
+//                         trophies (creature -> { name, kills } of the hero whose House trophy it is, when that isn't this one), chapters }: the server's, never a guess. With no kill log the
 //                        record says `log: false`, and no page claims a creature is undiscovered or an item unfound
 //   LISTS                the pages of each section, in the order they are turned
 //
@@ -23,8 +24,9 @@ import { monsterFactsOf, isMet } from '../../monster-facts.js';
 import { groundPages, skillPages, traitPages, formulaPages, TRAIT_SLOTS } from '../../wiki-model.js';
 import { chronicleOf } from '../../chronicle-model.js';
 import { levelOf, titlesOf } from '../../../session/character-sections.js';
-import { masteryRank } from '../../../data/mastery.js';
-import { huntLog, logAnswered } from '../hunt-log.js';
+import { MASTERY, masteryRank } from '../../../data/mastery.js';
+import { huntLog, logAnswered, mostKills } from '../hunt-log.js';
+import { readyTitles } from '../../slayer-ready.js';
 import { itemName } from '../../widgets/bits.js';
 
 const PARTY = 4;
@@ -96,10 +98,11 @@ export const LISTS = Object.freeze({
 /** What the server says of this hero (the header). `again` runs once a new answer is in. */
 export function recordOf(ctx, again) {
   const cs = ctx.character, log = cs ? huntLog(ctx, again) : null, mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}, lv = cs ? levelOf(cs) : null, story = chronicleOf(cs), titles = cs ? titlesOf(cs) : null;
-  const kills = (id) => mine[id] || 0;
+  const kills = (id) => mine[id] || 0, hung = [...mostKills(ctx, log)].filter(([id, o]) => o.slot !== cs.slot && masteryRank(id, o.kills) >= MASTERY.length && masteryRank(id, kills(id)) < MASTERY.length);
   return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
-    level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, story };
+    level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, ready: log ? readyTitles(titles, mine) : [], story,
+    trophies: Object.fromEntries(hung.map(([id, o]) => [id, { name: o.by, kills: o.kills }])) };
 }
 
 /** Everything of the record a page shows, as one string: the open page is drawn again when it changes. */
-export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held]), r.slayer, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);
+export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held, x.worn]), r.slayer, r.trophies, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);

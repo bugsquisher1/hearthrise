@@ -285,7 +285,7 @@ export const ROADS = {
   ranks_tip_bonus: 'Cada grau fortalece {move}, e os Graus 1 a 5 também liberam os talentos dessa habilidade. Depois do Grau {n}, são necessários {count} graus para ganhar o bônus de um grau anterior.',
   on_bar: 'Barra de Ação',
   not_equipped: 'Não Equipada',
-  idle: 'Pontos de Talento Não Usados',
+  idle: 'Penalidade por Pontos Não Usados',
   unspent: 'Não Usados',
   ranks_idle: 'Graus sem efeito',
   damage_taken: 'Dano Sofrido',

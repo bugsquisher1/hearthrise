@@ -148,6 +148,9 @@ async function pure(base) {
     };
     const shown = M.WA.shownAlerts({ alerts: { list: () => all } }).map((a) => a.text);
     if (JSON.stringify(shown) !== JSON.stringify(['Party ended: out of stamina', 'Solo’s hunt has ended'])) fails.push('PU-3 the lines read ' + JSON.stringify(shown));
+    /* another player's invite leads the lines, whatever came after it: a hunt shows one and "2 more" (Fable review 2026-12-23) */
+    const line = (key, kind) => ({ key, slot: 0, kind, text: key }), order = M.WA.shownAlerts({ alerts: { list: () => [line('newest', 'talents'), line('trait', 'rare'), line('later', 'cache'), line('gold', 'pay'), line('invite', 'invite')] } }).map((a) => a.key);
+    if (order.length !== 4 || order[0] !== 'invite' || order[1] !== 'newest') fails.push('PU-3 a party invite stands at ' + JSON.stringify(order));
     const got = [await press('alert-x', 2), await press('alert-do', 2)];
     if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
     /* a climb goes on without the heroes knocked out: no line says the party ended while one fights, and the last one's does (?ui=iron, T121) */
@@ -298,6 +301,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a party invite waits behind the news', 'src/shell/widgets/alerts.js', "out.filter((a) => a.kind === 'invite').concat(out.filter((a) => a.kind !== 'invite'))", 'out'],
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],

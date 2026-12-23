@@ -25,7 +25,7 @@ import { gearLockWhy } from '../../gear-gate.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
-import { askHtml, heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
+import { askHtml, heroesOf, heroAt, faceHtml, lowCounter, pairsHtml, saidHtml, span } from './parts.js';
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeLine, levelOfItem } from './kinds.js';
 import { markedOf, ownedOf } from './shelves.js';
@@ -151,7 +151,7 @@ export function buyAskOf(ctx, st, view) {
 export function patchCounter(host, ctx, st, sc, view) {
   const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null, w = o ? null : mountPicked(ctx.character, view);
   markup(host.querySelector('.sp-stage'), stageHtml(ctx, st, view, o ? o.item : null));
-  cls(host, 'is-picked', !!(o || w));
+  cls(host, 'is-picked', !!(o || w)); lowCounter(host);
   const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : w ? mountPickedHtml(ctx, st, sc, w, headHtml) : restHtml(ctx, st, sc);
   markup(host.querySelector('.sp-pan'), pan);
   const ask = !w && sc.ask && !sc.pending ? buyAskOf(ctx, st, view) : null, stands = !!ask && JSON.stringify(ask) === sc.ask.said;

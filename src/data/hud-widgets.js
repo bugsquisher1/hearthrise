@@ -56,7 +56,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'online', label: 'Players online', about: 'How many players are online now', layer: 'screen', anchor: 'bl', dx: 21, dy: 196,
     min: Object.freeze([96, 22]), opacity: 0.85, visible: true, removable: true, when: 'always',
-    iron: Object.freeze({ anchor: 'br', dx: 14, dy: 172 }),
+    iron: Object.freeze({ anchor: 'br', dx: 14, dy: 172 }), slim: 254,
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
   /* CHAT, SMALL (src/shell/widgets/chat-peek.js; 02-architecture.md 8b.4, lane/ux-first-screen-2): Chat's last two lines and a press that
@@ -65,7 +65,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'chat-peek', label: 'Small chat', about: 'The last two chat lines while Chat is closed', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
     min: Object.freeze([96, 22]), opacity: 0.9, visible: true, removable: true, when: 'always',
-    iron: Object.freeze({ anchor: 'bl', dx: 14, dy: 12 }),
+    iron: Object.freeze({ anchor: 'bl', dx: 14, dy: 12 }), slim: 152,
     phone: Object.freeze({ visible: false, dx: 4, dy: 30 }),
   }),
   /* LIVE EVENTS (src/shell/widgets/event-plate.js; mocks 2026-11-10 SPEC §2): a plate an event on now or starting within a day,
@@ -76,7 +76,7 @@ export const HUD_WIDGETS = Object.freeze([
     id: 'events', label: 'Live events', about: 'Events on now or starting soon', layer: 'world', anchor: 'tl', dx: 4, dy: 12,
     min: Object.freeze([120, 26]), opacity: 1, visible: true, removable: true, when: 'always',
     below: Object.freeze(['party']), section: 'live_events',
-    iron: Object.freeze({ anchor: 'br', dx: 6, dy: 190 }),
+    iron: Object.freeze({ anchor: 'br', dx: 6, dy: 190 }), slim: 272,
     phone: Object.freeze({ dx: 12, dy: 12 }),
   }),
   /* The hunt screen (HUNT_SCREEN_SPEC §1.4): built once, patched in place. */
@@ -95,7 +95,7 @@ export const HUD_WIDGETS = Object.freeze([
      covers Hunt analyzer, Summary or Leave hunt (QA phone playtest 10-24: one press on it hid all three). */
   Object.freeze({
     id: 'analyzer', label: 'Hunt analyzer', about: 'XP, gold and loot of the current hunt', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
-    min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true,
+    min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true, slim: 54,
     below: Object.freeze(['hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),

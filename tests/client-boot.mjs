@@ -127,6 +127,7 @@
 //  beside it, sign-out clearing every session copy, the reset link and the
 //  closed-game notice; plus the static notice page at /. Its --mutate
 //  (98 planted defects) runs in in-page-41..43, a third each.
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

@@ -31,7 +31,7 @@
 //               company of every shape, buying nothing from the starting purse, covers every hero's first hunting block within its free
 //               day (10 h hunted), and that block costs more than its own two hours earn at every Level 5 to 20 (Tyler 2026-11-22: pricey)
 //   EL-STAGE    every stage has a goal (tools/balance-program/redesign/sinks/stages.mjs, 12-targets 26; lane/economy-l15, 2026-12-06): the
-//               four and a hero alone of every role, buying the House, the dummy and the bag as they open and the block card at 1 a day,
+//               four and a hero alone of every role, buying the House, the dummy, the bag and the Level 15 rings as they open and the block card at 1 a day,
 //               never hold over STAGE_IDLE_MAX days of net pay with nothing open to buy on any day from Level 10 to 40
 //
 //   node tests/econ-levers.mjs            the guard
@@ -168,6 +168,10 @@ function readReport() {
 }
 
 function mutate(report) {
+  /* the two House defects of EL-WEEK, read with the block card a little later than it ships (0.9 of a day of pay, not 0.75): since the early gold
+     of 12-targets 41 every shape is offered the card on day 1, and a purse the card can take is never idle. The shipped House reads green at 0.9
+     (0.35 of a day, 0.82 without the dummy), so the red is the House's own */
+  const CARD_LATE = { offerDays: 0.9 };
   const plants = [
     ['EL-PRICE', 'a typed price on the Salted Lobster', () => ({ basics: BASIC_SUPPLIES.map((b) => (b.id === 'salted_lobster' ? { ...b, price: 180 } : b)) })],
     ['EL-PRICE', 'a store row with no crafted partner to price it', () => ({ basics: [...BASIC_SUPPLIES, { id: 'salted_mystery', kind: 'heal', partner: 'nothing_here', heals: 50, price: 5 }] })],
@@ -186,9 +190,9 @@ function mutate(report) {
     ['EL-SINK', 'the company band read on one day, where the saving cycle stands (the 6 h company\'s lump on day 176)', () => ({ companies: { ...companyReading(), '6 h': 0.993 } })],
     ['EL-WEEK', 'the first House back at its 1/30-of-a-wage hours (QA pass 14: 587,000 gold on day 8 and nothing to buy)', () => ({ week: weekReading((r) => (r.step <= 10
       ? wageListPrice({ 'deed homestead': 31, 'deed farmstead': 1865, 'garden 1': 46, 'garden 2': 193, 'garden 3': 696, 'cellar 1': 90, 'cellar 2': 298, 'cellar 3': 895,
-        'chest millrace_crate': 116, 'chest thicketwood_chest': 464, 'chest ironbanded_strongbox': 1865 }[r.what], r.step) : r.gold)) })],
+        'chest millrace_crate': 116, 'chest thicketwood_chest': 464, 'chest ironbanded_strongbox': 1865 }[r.what], r.step) : r.gold), undefined, CARD_LATE) })],
     ['EL-WEEK', 'the block card back at 3 days of pay (QA pass 16 B: 1.51M on day 7, the dummy unbought, no card all week)', () => ({ week: weekReading(undefined, undefined, { offerDays: 3 }) })],
-    ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true) })],
+    ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true, CARD_LATE) })],
     ['EL-WORK', 'no job fee and no bench sold', () => ({ work: shippedReading({ benches: [] }) })],
     ['EL-WORK', 'every bench at three times its hours (the companies burn more than they keep)', () => ({ work: shippedReading({ benches: [30, 90, 225, 450] }) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
@@ -203,6 +207,9 @@ function mutate(report) {
        where the House's Level 30 rows open; it holds 0.21 d idle on day 4). The dummy is still the goal that carries the four's middle
        stage: with the House's Level 30+ rows not yet built, the dummy in place holds 0 d idle, the dummy gone holds 2.16 d */
     ['EL-STAGE', 'the house dummy off sale while the House stops at its Level 25 rows (the four\'s gold-alone goal through the middle stage gone)', () => ({ stage: stageReading({ rows: houseRows().filter((r) => !/^dummy /.test(r.what) && r.step <= 25) }) })],
+    /* the Level 15 rings and earrings (12-targets 36), read since the gold a Depth pays rose (12-targets 41): with them off sale the four, which owns
+       every House row by Level 39, holds over a day idle on the day it passes Level 40 */
+    ['EL-STAGE', 'the Level 15 rings and earrings off sale (12-targets 36: a stage step nobody can buy)', () => ({ stage: stageReading({ jewelry: [] }) })],
     ['EL-STANCE', 'Careful measured with no pay floor (0.32x)', () => ({ report: { ...report, cells: { ...report.cells, 'base:careful': { ...report.cells['base:careful'], payX: { mean: 0.32 } } } } })],
   ];
   let missed = 0;

@@ -8,7 +8,8 @@
 //   load(then)  asks when an ask is owed; `then` runs when it came or failed (the door paints again)
 //   owed()   is it still to come, and not lost? (renderers.js warmWindows fetches it behind the town)
 // ONE WAIT A FIRST OPEN (town review 2026-12-23): a window's own module makes a second loader for its body under the new interface (a file or
-// a folder named iron), so its first open stood on a loading line twice. The window waits for the bodies its module made: they come together.
+// a folder named iron, or one its door names so), so its first open stood on a loading line twice. The window waits for the bodies its module
+// made: they come together.
 // A FAILED FETCH IS ASKED AGAIN, by the window's paints, one ask every RETRY_MS, whichever file of the body was lost (the rule and the
 // why: src/utils/late-import.js).
 // ════════════════════════════════════════════════════════════════════════
@@ -20,8 +21,9 @@ const IRON_BODY = /[-/]iron\b[^?]*\.js/;
 /** The new interface's loaders, in the order their windows made them. @type {{ load: (then?: () => void) => Promise<void> }[]} */
 const bodies = [];
 
-/** `url` at its door's own stamp; `loading` the door's loading line's text row; `also` what else the window needs before it is built (its stylesheet). */
-export function bodyLoader(url, loading, also = () => null) {
+/** `url` at its door's own stamp; `loading` the door's loading line's text row; `also` what else the window needs before it is built (its stylesheet);
+    `iron` is it a body of the new interface (its name says so, but for the Hunt Report's stage). */
+export function bodyLoader(url, loading, also = () => null, iron = IRON_BODY.test(url)) {
   let asking = false, failed = false, failedAt = 0, told = null, coming = Promise.resolve();
   const tell = () => { const then = told; told = null; if (then) then(); };
   const door = {
@@ -41,6 +43,6 @@ export function bodyLoader(url, loading, also = () => null) {
       return coming;
     },
   };
-  if (IRON_BODY.test(url)) bodies.push(door);
+  if (iron) bodies.push(door);
   return door;
 }

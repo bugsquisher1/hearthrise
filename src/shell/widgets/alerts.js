@@ -133,7 +133,8 @@ export function shownAlerts(ctx) {
     row.held = !!row.held && !!a.held;
     row.msg = row.msg || a.msg;
   }
-  return out.slice(0, ALERTS_SHOWN);
+  /* another player's invite stands first: it lapses, and under a hunt's one line it was "2 more" behind talent news (Fable review 2026-12-23) */
+  return out.filter((a) => a.kind === 'invite').concat(out.filter((a) => a.kind !== 'invite')).slice(0, ALERTS_SHOWN);
 }
 
 /** The skeleton (built once). */

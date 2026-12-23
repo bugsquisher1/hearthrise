@@ -61,6 +61,7 @@
 //  and on return from away; OK / Hunt summary store the dismissal so it never
 //  shows twice. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -129,7 +130,7 @@ async function pure(base) {
   for (const k of Object.keys(WANT)) if (w[k] !== WANT[k]) fail(fails, 'DP-0 ' + k + ' reads ' + JSON.stringify(w[k]) + ', want ' + JSON.stringify(WANT[k]));
   const old = Object.assign({}, ROW); delete old.saved;
   if (words(old).saved !== '') fail(fails, 'DP-0 a row with no `saved` key (an older server) still says something about a Blessing: ' + JSON.stringify(words(old).saved));
-  if (!/^You had no Blessing/.test(words(Object.assign({}, ROW, { saved: null })).saved)) fail(fails, 'DP-0 saved null does not say no Blessing was active');
+  if (!/^No Blessing was active/.test(words(Object.assign({}, ROW, { saved: null })).saved)) fail(fails, 'DP-0 saved null does not say no Blessing was active');
   /* DP-0c BLESSINGS THAT FIRED READ AS FIRED (full-game audit 2026-11-18 A3: the Rat King took 8,710 Level XP after all three Blessings saved
      26,130, and the card read "No Blessings"; no press offered them again). The row's saving and count say what they saved and that they are
      used up, and the press back to Shop → Services reads "Bless again"; a death with none held offers "Blessings". */
@@ -189,7 +190,7 @@ async function pure(base) {
   if (words(BARE).level !== '') fail(fails, 'DP-0b an older row (no Level pair) names a Level: ' + JSON.stringify(words(BARE).level));
   if (words(took).saved !== '3 Blessings saved 300 Level XP and are now used up.') fail(fails, 'DP-0b three Blessings read ' + JSON.stringify(words(took).saved));
   if (words(Object.assign({}, took, { saved: {} })).saved !== '3 Blessings were used up.') fail(fails, 'DP-0b three Blessings that kept nothing read ' + JSON.stringify(words(Object.assign({}, took, { saved: {} })).saved));
-  if (words(Object.assign({}, ROW, { saved: null })).saved !== 'You had no Blessing to cut the loss.') fail(fails, 'DP-0b no Blessing reads ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).saved));
+  if (words(Object.assign({}, ROW, { saved: null })).saved !== 'No Blessing was active.') fail(fails, 'DP-0b no Blessing reads ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).saved));
   const tookCs = { read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? [took] : k === 'state' ? { level_xp: charXpForLevel(2) } : k === 'level' ? levelBlock(charXpForLevel(2)) : k === 'hunt' ? { session_id: SESSION, hunt_id: ROW.hunt, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } };
   const tookWhy = deathWords(tookCs, { session: SESSION, row: deathLogOf(tookCs)[0] }).why;
   if (tookWhy !== WHY_IN_RANGE) fail(fails, 'DP-0b a hero who died in range and lost Levels is told it stood under the ground: ' + JSON.stringify(tookWhy));

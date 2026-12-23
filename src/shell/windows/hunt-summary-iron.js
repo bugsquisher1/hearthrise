@@ -47,9 +47,10 @@ export function againWait(ctx, cs, cur, route, own) {
 /** Hunt Again keeps one name under the switch, whoever goes; the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
 export const againName = (ctx, cs, cur, route, own, words) => (ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
 
-/* the stage is only the new interface's: its code comes with the first report shown under it (the town's boot path, SITE-10) */
+/* the stage is only the new interface's: its code comes behind the town with the report's own (../body-loader.js `iron`). It came with the first report,
+   which stood black on "Loading…" for seconds after the first Leave Hunt (final review 2026-12-23 B6). */
 const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
-  lazySheet(new URL('../../styles/report.css', import.meta.url).href + new URL(import.meta.url).search, 'report'));
+  lazySheet(new URL('../../styles/report.css', import.meta.url).href + new URL(import.meta.url).search, 'report'), true);
 
 /** Hunt History's rows: every hunt but the one on show, under the switch one row a hunt (./report-cards.js historyOf). */
 export const pastOf = (ctx, list, cur) => (ironOn(ctx) && STAGE.body ? STAGE.body.historyOf(ctx, list, cur) : list.filter((s) => s !== cur));

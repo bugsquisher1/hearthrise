@@ -4,7 +4,7 @@
 /**
  * @param {{ ids: string[], links?: { id: string, link: string }[], press?: boolean, plant?: { html?: string, css?: string, blank?: string }, skip?: string }} o   `plant`: a defect put in the window before it is
  *   read: markup (its styles in data-css, the page refuses inline ones), styles on the window, or a selector whose words go
- * @returns {Promise<{ views: { view: string, score: number, words: number, numbers: number, presses: number, lines: string[], hits: { rule: string, what: string }[] }[], pressed: number }>}
+ * @returns {Promise<{ views: { view: string, score: number, words: number, numbers: number, presses: number, lines: string[], rows: [string, string][], hits: { rule: string, what: string }[] }[], pressed: number }>}
  */
 export async function readWindows(o) {
   const GOLD = '.hw-primary, .hh-tool.is-primary', PRESS = 'button, [role="button"], a[href], summary';
@@ -108,12 +108,16 @@ export async function readWindows(o) {
       }
       if (at && w.contains(at) && !e.contains(at) && !at.contains(e) && at.closest('button') && at.closest('button') !== e) hit('covered', name(e) + ' lies under ' + name(at.closest('button')));
     }
+    /* a label and value row, as drawn: the label and its value apart (tests/plain-words.mjs valueSentence) */
+    const rows = [];
+    for (const d of $$('dd', w)) { let l = d.previousElementSibling; while (l && l.tagName !== 'DT') l = l.previousElementSibling; if (d.offsetParent && l) rows.push([say(l.innerText), say(d.innerText)]); }
+    for (const r of $$('.ik-row', w)) if (r.offsetParent && r.children.length > 1 && r.children[0].tagName !== 'DT') rows.push([say(r.children[0].innerText), say([...r.children].slice(1).map((x) => x.innerText).join(' '))]);
     const words = (a) => a.join(' ').split(/\s+/).filter((x) => /\p{L}{2,}/u.test(x)).length;
     const shown = nodes.filter((n) => n.shown).map((n) => n.s);
     const c = { words: words(shown), numbers: (shown.join(' ').match(/\d[\d,.]*/g) || []).length, presses: $$('button, select, input, a[href]', w).filter((e) => seen(e, w)).length };
     const h = w.querySelector('.hs-win-title, [data-hs-title], h2, h1');
     if (!h || !say(h.innerText)) hit('headline', 'the window has no title');
-    return { view, ...c, score: c.words + c.numbers + 3 * c.presses, lines, hits };
+    return { view, ...c, score: c.words + c.numbers + 3 * c.presses, lines, rows, hits };
   }
 
   const views = [];

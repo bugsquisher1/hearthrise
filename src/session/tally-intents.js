@@ -59,11 +59,7 @@ export function tallyBoard(account, cs) {
     return { ok: true, board: Object.freeze((Array.isArray(b.board) ? b.board : []).map(boardRow).filter(Boolean)),
       hunting: b.hunting === true, tally: parseTally(b.tally),
       /* THE DAILY BOARD, or null while the server has it off: today's cache was paid, and a task may be taken during a hunt */
-      daily: b.daily && typeof b.daily === 'object' ? Object.freeze({ cachePaid: b.daily.cache_paid === true }) : null,
-      /* what she let go in the last 24 hours, newest first: a task on a ground the hero outgrew (1133-tally-outgrown.sql) */
-      released: Object.freeze((Array.isArray(b.released) ? b.released : [])
-        .filter((x) => x && ID.test(String(x.task)) && ID.test(String(x.hunt)) && typeof x.at === 'string')
-        .map((x) => Object.freeze({ task: x.task, hunt: x.hunt, at: x.at })).slice(0, 3)) };
+      daily: b.daily && typeof b.daily === 'object' ? Object.freeze({ cachePaid: b.daily.cache_paid === true }) : null };
   });
 }
 

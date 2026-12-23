@@ -19,6 +19,8 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { piecesFoundIn } from '../session/piece-sections.js';
+import { RELIEF, covered, roomRow, reliefIntent } from './bag-relief.js';
+export { RELIEF };
 import { SALES_PER_PRESS, alwaysSell, depositPlanned } from './back-in-town.js';
 import { runIntent } from './intent-words.js';
 import { wearPlan } from './widgets/upgrade-line.js';
@@ -27,10 +29,10 @@ import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
 /* The rows every hero of the company does in one press: each hero's own step, the counts and values summed. */
-const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'deposit']);
+const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'deposit', ...RELIEF]);
 /* ...and the unit each hero's count is said in (qa-late-1211 c: "Hollis 18" beside a Level column read as a Level): Equip puts on pieces,
    Sell and Deposit move stacks, Always sell plans items */
-const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks', spare: 'summary.crew_pieces', always: 'summary.crew_items', deposit: 'summary.crew_stacks' });
+const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks', spare: 'summary.crew_pieces', always: 'summary.crew_items', deposit: 'summary.crew_stacks', materials: 'summary.crew_stacks' });
 /* ...each hero's count kept whole on its line (a wrap never parts "Mirela" from "6 pieces"), the house's dot between them (format.js sepHtml) */
 const NBSP = ' ';
 
@@ -70,18 +72,19 @@ export function companyTown(list) {
     if (!per.length) continue;
     const open = per.filter((p) => !p.step.done);
     if (!open.length) { out.push(Object.assign({}, (per.find((p) => p.slot === list[0].slot) || per[0]).step)); continue; }
-    out.push(foldStep(id, open, list[0].slot));
+    out.push(foldStep(id, id === 'room' ? covered(open) : open, list[0].slot));
   }
   for (const s of own.steps) if (!FOLD.includes(s.id)) out.push(s);
   if (own.primary === 'party' || own.primary === 'ground') return { steps: out, primary: own.primary };
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
 /* One folded row from the heroes with something to do (`open`, each { slot, name, step }); `me` the viewed hero's slot. */
 function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
-  const solo = open.length === 1;
+  const solo = open.length === 1, per = open.map((p) => ({ slot: p.slot, name: p.name, step: p.step }));
+  if (id === 'room') return Object.assign({}, open[0].step, solo && open[0].slot === me ? {} : roomRow(open), { count, done: false, per });
   /* SELL SPARE GEAR SAYS WHAT IT SELLS (playtest 2026-12-20: "Sell 13 spare pieces" named none): the pieces first, a few and how many more */
   const pieces = id === 'spare' ? open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))) : [], what = pieces.length ? [t('summary.spare_words', { names: listWords(pieces, 4) })] : [];
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
@@ -89,12 +92,13 @@ function foldStep(id, open, me) {
       .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })
     : id === 'choose' ? t('summary.choose_n', { count })
+    : id === 'materials' ? t('summary.mats_n', { count })
     : id === 'spare' ? t('summary.spare_n', { count, total: gold(worth) })
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
   /* `pieces`: every hero's, for the sale's question and its tip (../back-in-town.js spareWords) */
-  return Object.assign({}, open[0].step, { count, title, words, pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
+  return Object.assign({}, open[0].step, { count, title, words, pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per });
 }
 
 /** The hero whose bag a folded Choose row opens: the viewed one when it has a pick (listed first), else the first that does; null on an
@@ -135,7 +139,7 @@ export async function sellOut(send, leftOf, first) {
 /**
  * A FOLDED ROW'S PRESS: each hero of the row (`s.per`) runs the existing intent for its own step on its own session, one hero after another:
  * Equip its `equip`, Sell and Sell spare gear its sale (sellOut on that hero's bag as the server answers it: `leftOf(hero, id)` the lines its own row still holds),
- * Always sell its plans, Deposit its stacks. The first refusal stops the round and is the answer (what went before it stands, and the rows
+ * Always sell its plans, Deposit and Deposit materials its stacks, Expand its bag's next rung (bag-relief.js). The first refusal stops the round and is the answer (what went before it stands, and the rows
  * re-read the bags); else the answer sums what the server said it did. `fresh`: each hero's sold junk with no plan, by slot (its own next
  * "Always sell these"). The window's scratch `sc` carries the press (runIntent).
  * @returns {Promise<any>}
@@ -143,21 +147,22 @@ export async function sellOut(send, leftOf, first) {
 export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
   const heroAt = (slot) => (slot === cs.slot ? cs : ctx.peers().find((o) => o.slot === slot) || null);
   const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);
-  const busy = { equip: t('summary.equipping'), sell: t('summary.selling'), spare: t('summary.selling'), always: t('summary.always_busy'), deposit: t('summary.depositing') }[s.id];
+  const busy = { equip: t('summary.equipping'), sell: t('summary.selling'), spare: t('summary.selling'), always: t('summary.always_busy'), deposit: t('summary.depositing'), materials: t('summary.depositing'), room: t('bag.store_expanding') }[s.id];
   const fresh = {};
   /* every hero's intent runs inside the one runIntent, whose words say the first refusal (say-why SW-1) */
-  const r = await runIntent(sc, repaint, async () => { const sum = { ok: true, paid: 0, moved: 0, set: 0, worn: 0 };
+  const r = await runIntent(sc, repaint, async () => { const sum = { ok: true, paid: 0, moved: 0, set: 0, worn: 0, room: 0 };
     for (const { h, step } of per) { const a = await heroIntent(ctx, s.id, h, step, leftOf);
       if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };
       sum.paid += Number.isSafeInteger(a.paid) ? a.paid : 0;
       sum.moved += Number.isSafeInteger(a.moved) ? a.moved : 0;
       sum.set += Number.isSafeInteger(a.set) ? a.set : 0;
+      sum.room += Number.isSafeInteger(a.room) ? a.room : 0;
       sum.worn += s.id === 'equip' ? step.count : 0;
       if (s.id === 'sell' && Array.isArray(step.fresh) && step.fresh.length) fresh[h.slot] = step.fresh.slice();
     }
     return sum;
   }, busy, (a) => (s.id === 'equip' ? t('summary.equipped', { count: a.worn }) : s.id === 'sell' || s.id === 'spare' ? t('summary.sold', { gold: gold(a.paid) })
-    : s.id === 'always' ? t('summary.always_done', { count: a.set }) : t('summary.deposited', { count: a.moved })), cs);
+    : s.id === 'always' ? t('summary.always_done', { count: a.set }) : s.id === 'room' ? t('summary.room_done', { count: a.room }) : t('summary.deposited', { count: a.moved })), cs);
   return Object.assign({}, r, { fresh });
 }
 
@@ -166,6 +171,9 @@ function heroIntent(ctx, id, h, step, leftOf) {
   if (id === 'equip') return wearPlan(ctx.account, h, step.ops, step.wear);
   if (id === 'sell' || id === 'spare') return sellOut((ls) => h.edgeIntent('vendor_sell_many', { lines: ls }), () => leftOf(h, id), step.lines);
   if (id === 'always') return alwaysSell(h, step.items || []);
+  if (id === 'room') return reliefIntent(h, step);
+  /* Storage has one room for them all: what this hero's row holds now, after the heroes before it */
+  if (id === 'materials') return depositPlanned(ctx.account, h, leftOf(h, id) || step.lines);
   return depositPlanned(ctx.account, h, step.lines);
 }
 

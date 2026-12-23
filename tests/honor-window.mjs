@@ -39,6 +39,7 @@
 //  viewed hero found off the top list; empty boards honest; refusals in words and not
 //  hammered; only sourced boards offered; a sheet on the phone. --mutate plants nine.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

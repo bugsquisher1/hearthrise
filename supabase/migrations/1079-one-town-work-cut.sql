@@ -122,8 +122,9 @@ begin
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
   -- ...or 1094-bag-full-ends-hunt.sql's (this file's plus its fuse splice): a retry restates this file's, and 1094's retry splices again
+  -- ...or 1716-plain-over-rare.sql's (1094's plus one line of the equip loop), the same way
   if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '15912166fac631181fa84c2de79e98a5'
-     and v_md5 is distinct from '45fa8d1ad37b678eb042484122bbf5de' then
+     and v_md5 is distinct from '45fa8d1ad37b678eb042484122bbf5de' and v_md5 is distinct from '0dbd98d2b2e8441f760facf8df885cfa' then
     raise exception 'PIN: hr_apply is neither 1075-work-blocks-midnight.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_bench_makes(uuid,integer,text)'::regprocedure;
   if v_md5 is distinct from '78249866d00329972367a1738314291d' and v_md5 is distinct from 'f3b0ced04c523a54bb67ebe7f7c6b0b6' then

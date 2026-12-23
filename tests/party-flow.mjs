@@ -1636,7 +1636,6 @@ const ARMS = {
 /* Each mutant: [find, replace] in the migration that defines the body the chain END runs, and the arm that
    must go red. Only the statement carrying the anchor runs (see plantedStatements). */
 const MUTANTS = [
-  /* The invite body that runs is 1684-invites-closed.sql's hr_party_invite_core: its mutants plant there. */
   { arm: 'PF-NUDGE', file: OWN, why: 'an invite reaches nobody\'s open screen',
     find: '    perform public.hr_party_nudge(new.to_user, new.to_slot);\n', repl: '    perform 1;\n' },
   /* 1116: the rule it took back, and a loop */
@@ -1682,6 +1681,7 @@ const MUTANTS = [
   { arm: 'PF-INVITE', fn: 'hr_party_invite_core', why: 'the first invite needs a party made first',
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
+  /* 1707-party-closed-while-waiting.sql splices hr_party_seat_own, hr_party_invite_core and hr_hunt_party_leave last: their mutants plant in the live body */
   { arm: 'PF-OWN', fn: 'hr_party_seat_own', why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;
@@ -1704,7 +1704,7 @@ const MUTANTS = [
     repl: '  if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
-  /* QA pass 15 B: "Nobody went in. Corwenna is away." while Carry on had gone without her */
+  /* QA pass 15 B: "Hunt not started. Corwenna is away." while Carry on had gone without her */
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'an away seat holds the start back again (QA pass 15 B)',
     find: "      if v_why->>'error' = 'away' then", repl: '      if false then' },
   { arm: 'PF-START', fn: 'hr_hunt_party_start', why: 'the seat left in town is not named to the leader',

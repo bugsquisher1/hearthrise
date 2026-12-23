@@ -163,7 +163,7 @@ async function pure(base) {
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
     if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and the hunt earned 400 gp in coins.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
-    if (!/^You're down to the 300 gp you wanted to keep\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Down to the gold you wanted to keep') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
+    if (!/^Gold Reserve of 300 gp reached\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Gold Reserve Reached') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
     const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
@@ -171,11 +171,11 @@ async function pure(base) {
     if (card !== 'Sell some loot, or pack your own supplies.') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
     const RP = await imp('src/shell/hunt-report.js'), rep = { word: 'safe', low: null, close: 0, dry: [], ranOut: 'gold_out', deaths: [], rules: [], depth: null };
     const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^The hunt ended/.test(x));
-    if (ran(0) !== 'The hunt ended when you ran out of gold' || ran(300) !== 'The hunt ended when you were down to the gold you wanted to keep') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
+    if (ran(0) !== 'The hunt ended when you ran out of gold' || ran(300) !== 'The hunt ended when gold reached the Gold Reserve') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
-    if (need(0) !== 'Wren ran out of gold.' || !/^Wren won't spend the 300 gp you wanted to keep\.$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
+    if (need(0) !== 'Wren ran out of gold.' || !/^Wren reached the Gold Reserve of 300 gp\.$/.test(need(300))) fails.push('QW-BROKE Needs you reads ' + JSON.stringify([need(0), need(300)]));
   }
 
   { // QW-HOME
@@ -276,7 +276,7 @@ const MUTANTS = [
   ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: deathXp(level, anySkill(r.xpLost)) }) :", "return"],
   ['QW-UNIT players read as a bare number', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (false)"],
-  ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && facts.tally.capped !== true && !facts.huntId", "facts.tally.held === 0"],
+  ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "if (town && facts.tally && facts.tally.held === 0", "if (facts.tally && facts.tally.held === 0"],
   ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'const pays = pressPays(bag, sale, terms), total = pays.gold;', 'const pays = { gold: sale.total, town: sale.town }, total = pays.gold;'],
   ['QW-UNIT one sale and the rest stays', 'src/shell/company-chores.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
   ['QW-UNIT the press sells what it did not name', 'src/shell/company-chores.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],

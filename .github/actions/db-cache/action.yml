@@ -1,0 +1,44 @@
+# ============================================================
+# The test database main last built, for every job that replays the migration chain (2026-12-23).
+#
+# WHY. By day 35 jobs of smoke.yml each built the same database from nothing: 1,300 migrations, about 4 min a job (run 51263696651:
+# delta-key-allowlists 235 s where a machine that holds the snapshot takes 10), so about 140 machine-minutes of every run.
+#
+# HOW. .github/workflows/shared-db.yml builds it on main and saves the snapshots of tests/pglite-template.mjs, and this restores the
+# newest. A snapshot's name is the exact text of every migration before it, so a chain that changed one file before a snapshot cannot
+# reach it: that job replays from the longest prefix that is still the same, or from nothing, as it did before this file. Every restore
+# checks the snapshot's bytes and then the database's fingerprint. No snapshot, or a cache that does not answer, costs the 4 minutes.
+#
+# WHO KEEPS IT HONEST. db-replay-16 restores nothing: `aside` puts the snapshots in a folder its tests do not read, Schema drift replays
+# from zero, and `node tools/shared-db.mjs --hold` replays the plain chain from zero and holds every shared snapshot to it. The nightly
+# proves the restore itself (pglite-template --verify), and shared-db.yml starts from nothing once a day.
+#
+# WHO CAN WRITE IT. GitHub gives a run the caches of its own branch and of main, and only a run on main writes main's.
+# ============================================================
+name: Shared test database
+description: Restore the newest PGlite snapshots of the migration chain that main saved.
+
+inputs:
+  aside:
+    description: "'true' moves them to $RUNNER_TEMP/shared-db, where no replay looks (db-replay-16)"
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Restore the snapshots
+      uses: actions/cache/restore@v4
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+      with:
+        path: tests/.pglite-cache
+        key: pglite-chain-${{ hashFiles('package-lock.json') }}-${{ hashFiles('supabase/schema.sql', 'supabase/migrations/**') }}-
+        restore-keys: |
+          pglite-chain-${{ hashFiles('package-lock.json') }}-
+
+    - name: Put them aside
+      if: ${{ inputs.aside == 'true' }}
+      shell: bash
+      run: |
+        mkdir -p tests/.pglite-cache
+        mv tests/.pglite-cache "$RUNNER_TEMP/shared-db"

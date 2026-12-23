@@ -71,6 +71,8 @@ export const BENCH = {
   what_mana: 'Przywraca {n} many',
   station: 'Warsztat',
   all_stations: 'Wszystkie warsztaty',
+  after_hunt: 'Po polowaniu',
+  all_jobs: 'Wszystkie prace',
   tier_of: 'Stopień {tier} z {top} · {name}',
   tier_next: 'Stopień {tier} · {name}',
   tier_needs: '{trade} {level}',

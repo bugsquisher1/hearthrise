@@ -16,7 +16,7 @@ export const HEARTH_TEXT = Object.freeze({
   fire: 'The fire holds {now} of {room}.',
   fire_meter: 'Fire',
   burns: 'Each hunting hero uses {n} an hour.',
-  title_level: 'This Hearth is Level {level}. It holds more fire as it rises.',
+  title_level: 'Hearth Level {level}. Fire capacity rises with Level.',
   full: 'Fire is full',
 
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */

@@ -113,7 +113,9 @@ const RACES = {
       const won = both.findIndex((r) => r.ok === true), live = await w.live();
       if (both.filter((r) => r.ok === true).length !== 1 || both.some((r) => r.raised)) w.problems.push('STARTS round ' + i + ' answered ' + told[i]);
       const stands = live[0] && js({ hours: live[0].stop_hours, level: live[0].stop_level, reserve: live[0].stop_reserve === null ? null : Number(live[0].stop_reserve) });
-      if (live.length !== 1 || stands !== js(stops[won]) || await w.fees() - f0 !== 1 || await w.purse() !== PURSE - w.fee) w.problems.push(`STARTS round ${i}: ${live.length} sessions, limits ${stands} where ${js(stops[won])} won, ${await w.fees() - f0} fees`);
+      /* a start that names no reserve gets the server's own (1790-training-gold-reserve.sql, hr_training_reserve_default on the purse it was judged on) */
+      const want = won < 0 ? null : { ...stops[won], reserve: stops[won].reserve ?? Number(await one(w.db, 'select public.hr_training_reserve_default($1, $2)', [PURSE, w.fee])) };
+      if (live.length !== 1 || stands !== js(want) || await w.fees() - f0 !== 1 || await w.purse() !== PURSE - w.fee) w.problems.push(`STARTS round ${i}: ${live.length} sessions, limits ${stands} where ${js(want)} won, ${await w.fees() - f0} fees`);
       await w.home();
     }
     w.notes.push('answers: ' + told.join(', '));

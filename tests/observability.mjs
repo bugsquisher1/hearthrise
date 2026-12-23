@@ -78,6 +78,7 @@
 //  the named events sent; nothing loads on localhost or with ?noanalytics=1.
 //  --mutate plants eleven defects (masking off, kill switch ignored, ...).
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile, mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
@@ -86,7 +87,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, signIn as fillSignIn } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts, pinTreeTokens } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -240,10 +241,7 @@ async function page(browser, base, o) {
 }
 
 async function signIn(pg, reach = '[data-app="play"][data-slot="0"]') {
-  await wait(pg, () => document.querySelector('form[data-auth="sign-in"]'));
-  await pg.fill('input[name=email]', 'qa@example.test');
-  await pg.fill('input[name=password]', 'not-a-real-password');
-  await pg.click('.auth-submit');
+  await fillSignIn(pg);
   return wait(pg, (sel) => document.querySelector(sel), reach);
 }
 

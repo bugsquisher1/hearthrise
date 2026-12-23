@@ -112,7 +112,7 @@ export const WORK = {
   job_collected: 'Odebrano',
   job_stopped: 'Zatrzymano',
   job_gone: 'Już odebrano',
-  jobs_fast: 'Za szybko, ceny prac zaraz się odświeżą',
+  jobs_fast: 'Aktualizowanie cen prac…',
   jobs_lost: 'Nie udało się wczytać cen prac. Ponawianie…',
   doing: 'Pracuje: {name}',
   doing_due: 'Praca gotowa: {name}',

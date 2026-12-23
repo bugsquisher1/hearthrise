@@ -8,6 +8,7 @@
 //
 // THREE SHARDS (lane/ci-reds-1127): the 48 mutants each play the whole rule set, 55-68 s a mutant on a runner, so --mutate alone ran
 // 44-55 min of in-page-23's 66 and the Roads window behind it was cancelled (45939361593). A shard is 16 mutants, about 18 min.
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-23 | Call out window (play.html)
 // ci-run: node tests/boss-call-window.mjs
 // ci-step: in-page-51 | Call out window, mutants shard 1 of 3 (play.html)

@@ -46,7 +46,7 @@
 // FACTS (src/session/tutorial-sections.js tutorialFactsOf; a field the server has not sent is null or absent):
 //   levelXp, charLevel, skillLevel, benchLevel (the company's best trade Level), skillXp { skill: xp }, tradeXp { trade: xp } (the company's
 //   trade XP, the server's trade_jobs.trades: Cooking, Farming and the rest are trades since the bench cut), huntId (the open hunt), visited (Set of hunts the
-//   server has seen this hero in), unitKinds, inParty, partied (a party personal best on any ground), self (slot),
+//   server has seen this hero in), unitKinds, inParty, follows (another hero leads its party), partied (a party personal best on any ground), self (slot),
 //   name, slots (the bar the server SHOWS: [{ type, id, store, conditions, enabled, usable, count } | null]),
 //   stored (the bar it STORED: [{ type, id, conditions } | null]), discipline, role, stance, store (the server's
 //   store rows), carried { item: n } (the hunt bag in a hunt, else the bag), bag { item: n }, stacks, bagCap,
@@ -71,21 +71,16 @@
 
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
-import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
+import { HUNT_GROUNDS } from './hunt-grounds.js';
 import { runRulesOf } from './tower.js';
 import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
-import { nextUnlocks } from './skill-unlocks.js';
-import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
 import { CROPS } from './gathering.js';
 import { KIT_RECIPES, TRADES, faceOf } from './trades.js';
 import { tallyTask } from './tally-tasks.js';
 import { ITEMS } from './items.js';
 import { BASIC_INDEX } from './supply-basics.js';
-import { LEVEL_REQ } from './gear-tiers.js';
-import { roleWeaponOf, WEAPON_ROLES, SHIELD_ARM, shootsItem } from './hunt-roles.js';
-import { isShield } from './shields.js';
-import { deriveProfile } from '../core/member.js';
+import { shootsItem } from './hunt-roles.js';
 import { ABILITIES, abilitySkill, partyOnly } from './abilities.js';
 import { skillLevelFromXp } from '../core/xp.js';
 import { CONSUMABLES, ownVersionOf } from './consumables.js';
@@ -138,6 +133,7 @@ export const TUTORIAL_ANCHORS = Object.freeze({
 
 /** The window `card`'s controls live in (its card shows inside it while open), or null. */
 export function coachWindow(card) {
+  if (card && card.win !== undefined) return card.win;   // ?ui=iron: where the step stands now (src/shell/iron-steps.js)
   const a = card && TUTORIAL_ANCHORS[card.anchor];
   return a ? a.window : null;
 }
@@ -325,7 +321,7 @@ const NEXT_ACTION = Object.freeze({
   harvest_juice: t('coach.next_harvest_juice'),
   bless_paid: t('coach.next_bless_paid'),
   /* the first Sewer hunt's lessons (lane/teach-first-hunt): what each asks of the player is to hunt on with the party */
-  ...Object.fromEntries(['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
+  ...Object.fromEntries(['sewer_party', 'sewer_challenge', 'sewer_gear', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
 });
 
 export const HUNT_TUTORIAL = Object.freeze([
@@ -391,16 +387,23 @@ export const HUNT_TUTORIAL = Object.freeze([
      (SAY). Reactive, so they interrupt the chain only while the party hunts the Sewer; the chain's own cards wait behind them. ── */
   step('sewer_party', t('coach.sewer_party_title'), t('coach.sewer_party_any'),
     'world', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(0), hooks: ['[data-hs-widget="party"]'] }),
+  /* WHAT THE TANK IS FOR (owner 2026-12-23): half a minute in, its Challenge has taken the first pack. The ring stands on the tank's tab, then on the slot itself */
+  step('sewer_challenge', t('coach.sewer_challenge_title'), t('coach.sewer_challenge_any'),
+    'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(30), hooks: ['.char-tab[data-slot="{other}"]'] }),
   step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
   step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'distance_changed' }), hooks: ['[data-coach-hook="distance"]'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'any', of: [{ kind: 'distance_changed' }, { kind: 'hunt_for', hunt: SEWER, min: 75000 }] }), hooks: ['[data-coach-hook="distance"]'] }),
+  /* EQUIPMENT (owner 2026-12-23): when the hero on screen holds a better piece than it wears, and after four minutes with none */
+  step('sewer_gear', t('coach.sewer_gear_title'), t('coach.sewer_gear'),
+    'inventory', READ, { reactive: true, gotIt: true, paced: true, inWindow: t('coach.sewer_gear_in'), when: [...SEWER_AT(100), { kind: 'any', of: [{ kind: 'upgrades' }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }] }],
+      hooks: ['[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]:not([disabled])'] }),
   step('sewer_bar', t('coach.sewer_bar_title'), t('coach.sewer_bar'),
     'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(120) }),
   step('sewer_bars', t('coach.sewer_bars_title'), t('coach.sewer_bars_any'),
     'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(180), hooks: ['.char-tab[data-slot="{other}"]'] }),
   /* WHO THE MONSTERS GO AFTER (Tyler 2026-12-06: "mobs are always going after the healer, players need to understand WHY"): no threat meter
-     (targeting.js), a shooter on the farthest hero (shooters.js), so the healer at Distance 5 is the kobolds' mark. The options, on the real controls.
+     (targeting.js), a shooter on the farthest hero (shooters.js), so the hero standing farthest back is the kobolds' mark. The options, on the real controls.
      It names the Sewer's kobolds, so it speaks in the Sewer only (QA mid 12-11: a first fall back in Wickstead raised it, with no kobold there). */
   step('sewer_aggro', t('coach.sewer_aggro_title'), t('coach.sewer_aggro'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [...AT_MOMENT({ kind: 'fell_back' }), { kind: 'in_hunt', hunt: SEWER }], hooks: ['[data-coach-hook="distance"]'] }),
@@ -483,11 +486,11 @@ export const HUNT_TUTORIAL = Object.freeze([
      heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
   step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
-    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
+    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      Back from the first hunt on the scale, once for the account (the taught list). Not `knowledge`: a four levels together would pass it by. */
@@ -789,6 +792,8 @@ const outsideParty = (f) => {
   if (!hs || !seated) return null;
   /* a full party has no seat to bring anyone to (blind friends 2026-12-22: two players and their recruits, "Press Bring all" over a page with no such press) */
   if (seated.length >= PARTY.maxSize) return [];
+  /* ...nor has a hero who follows the press: the leader's Hunts brings (town review T160) */
+  if (f.follows) return [];
   const promised = (h) => Number.isInteger(h.joins) && (h.joins === f.self || seated.includes((hs.find((x) => x.slot === h.joins) || {}).name));
   return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && h.withFriend !== true && !seated.includes(h.name) && !promised(h));
 };
@@ -1169,8 +1174,6 @@ const priceOf = (f, id) => { const r = Array.isArray(f.store) ? f.store.find((x)
 const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => on(s) && test(s)) : -1);
 /* What a heal at `pct` wastes on a pool of `max`: the Configure action's own sum (src/shell/action-table.js wasteLine). */
 export const wasteAt = (amount, pct, max) => amount - Math.round((max * (100 - pct)) / 100);
-/* The armor weight that costs a role's style nothing (wornByRole: plate costs a caster and a Ranger accuracy, cloth a
-   Melee): what Tamsin's card advises. */
 /* The armor weight a role's first card calls right: src/data/hunt-roles.js WEIGHT_FOR_ROLE (moved there with the upgrade pick, src/core/upgrade-pick.js). */
 export { WEIGHT_FOR_ROLE };
 export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', mage: 'a Mage', healer: 'a Healer' });
@@ -1353,18 +1356,26 @@ const SAY = Object.freeze({
     /* the viewed hero first, by its own name like the rest (copy-tonight QA #5: "(this hero)" is narration, guide §2 rule 9) */
     return { text: t('coach.sewer_party', { roles: listed([me, ...seats.filter((s) => s !== me)].filter(Boolean).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }))) }) };
   },
+  sewer_challenge: (f) => {
+    const tank = sewerSeats(f).find((s) => s.role === 'tank'), i = slotOf(f, (s) => s.type === 'ability' && s.id === 'challenge');
+    if (!tank) return null;
+    if (tank.name === f.name) return i < 0 ? null : { text: t('coach.sewer_challenge_me', { tank: tank.name }), anchor: 'action_bar', barSlot: i };
+    const h = (heroesOn(f) || []).find((x) => x.name === tank.name && x.slot !== f.self);
+    return { text: h ? t('coach.sewer_challenge', { tank: tank.name }) : t('coach.sewer_challenge_me', { tank: tank.name }), other: h ? h.slot : '', who: h ? h.name : null };
+  },
   /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
   sewer_target: (f) => {
     const tank = sewerSeats(f).find((s) => s.role === 'tank' && s.name !== f.name);
     return { text: tank && f.targetMode === 'follow' && f.role !== 'tank' ? t('coach.sewer_target', { tank: tank.name }) : t('coach.sewer_target_any') };
   },
+  sewer_gear: (f) => ({ text: t('coach.sewer_gear'), textIn: t(Array.isArray(f.upgrades) && f.upgrades.length ? 'coach.sewer_gear_up' : 'coach.sewer_gear_in') }),
   /* another hero's tab: the healer's first (the bar that matters most to a party), else any other seat on this account's strip */
   sewer_bars: (f) => {
     const hs = heroesOn(f) || [];
     const seats = sewerSeats(f).filter((s) => s.name !== f.name).sort((a, b) => Number(b.role === 'healer') - Number(a.role === 'healer'));
     for (const s of seats) {
       const h = hs.find((x) => x.name === s.name && x.slot !== f.self);
-      if (h) return { text: t('coach.sewer_bars', { name: s.name }), other: h.slot };
+      if (h) return { text: t('coach.sewer_bars', { name: s.name }), other: h.slot, who: h.name };
     }
     return null;
   },
@@ -1410,7 +1421,7 @@ export function lessonPlace(card, facts) {
   const i = run.findIndex((r) => r.id === card.id);
   return i < 0 ? null : { n: i + 1, of: run.length, prev: i > 0 ? run[i - 1].id : null };
 }
-/* The card as stated from the facts ({ text, barSlot?, store?, other? }), or null when it cannot be stated truly. */
+/* The card as stated from the facts ({ text, barSlot?, store?, other?, who? }), or null when it cannot be stated truly. */
 function stated(card, facts) {
   if (SAY[card.id]) return SAY[card.id](facts);
   return { text: card.text };
@@ -1439,61 +1450,12 @@ export function cardFor(card, facts) {
   const textIn = said.textIn || card.inWindow || null;
   /* `said.anchor`: the words moved on to another surface (Klappa's Klub: from the bench to the bag), so the ring goes with them */
   const place = lessonPlace(card, f);
-  return Object.freeze({ ...card, ...(place ? { place: Object.freeze(place) } : {}), ...(said.title ? { title: said.title } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
+  return Object.freeze({ ...card, ...(place ? { place: Object.freeze(place) } : {}), ...(said.title ? { title: said.title } : {}), ...(said.who ? { who: said.who } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
 }
 
-/* ── AFTER THE GUIDE: WHAT NEXT ───────────────────────────────────────────
-   The fresh-hero play (designer 2026-10-22): at Level 12, 2.5 h in, the last card
-   was gone and nothing on screen said what to aim at. Once currentCard is null the
-   pointer shows ONE goal line, read from the same server facts plus the hero's role
-   and skills: the next hunting ground by Level (a hunt-grounds.js row, so a new
-   ground shows up here with no edit), the next GEAR by Level (every piece is worn by
-   the hero's Level, Tyler 2026-10-24: skill-unlocks.js nextUnlock(LEVEL_REQ), only
-   pieces a player can get, only the ones the role wears), and the next supply the
-   weapon's skill opens (the Character window's own "Next at level" line). Display only. */
+/* ── AFTER THE GUIDE: NEXT STEPS ──────────────────────────────────────────
+   Once currentCard is null the pointer shows ONE goal (nextGoal below), read from the same server facts: a press the player can make now, with the way to it rung. */
 
-/* The skill the role's weapon trains (Tyler 2026-10-14: classless Melee / Ranged / Magic). */
-export const ROLE_SKILL = Object.freeze({ tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' });
-
-/**
- * Would a hero of `role` wear `id`? For the coach's NAMING only, never a gate (any hero wears any piece, Tyler
- * 2026-10-14): a weapon the role plays (hunt-roles.js: its role key, or its shield arm's: a sword is the tank's too),
- * a shield for the tank, a spellbook for its discipline's role, and armor or jewelry that costs the role's own style
- * nothing (no negative accuracy or damage field for it, src/core/member.js deriveProfile: plate costs a caster and a
- * Ranger accuracy, cloth a Melee).
- */
-export function wornByRole(id, role) {
-  const it = ITEMS[id];
-  const skill = ROLE_SKILL[role];
-  if (!it || !it.slot || !skill) return false;
-  const plays = (k) => [k, SHIELD_ARM[k]].some((x) => x && (WEAPON_ROLES[x] || []).includes(role));
-  if (it.slot === 'weapon') return plays(roleWeaponOf(it));
-  if (isShield(it)) return role === 'tank';
-  if (it.slot === 'shield' && it.discipline) return plays(roleWeaponOf({ weaponType: 'magic', discipline: it.discipline }));
-  const p = deriveProfile(skill === 'melee' ? 'sword' : skill);
-  return !(Number(it[p.accuracyBonusField]) < 0) && !(Number(it[p.strengthBonusField]) < 0);
-}
-
-/** Would a hero holding `worn` (an item id, or null) wield `id` as its next weapon? For the coach's NAMING only, never a gate: a weapon of
-    the family in its hands (the item's weaponType: a club hears of hammers, never an Iron Sword; QA pass 16 B), anything else, or any weapon
-    while the server has not said what the hero holds. */
-export function wieldsLike(id, worn) {
-  const it = ITEMS[id], w = worn ? ITEMS[worn] : null;
-  return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;
-}
-
-/* WHERE A NAMED PIECE COMES FROM (QA pass 16 B: "Klappa's Klub" named with no word of where): the open ground, lowest floor first, whose
-   monsters or own rows drop it (catalogue-coherence.js reachableSources' door), or null for a piece the Shop or the kit gives. */
-let DOORS = null;
-function dropGroundOf(id) {
-  if (!DOORS) DOORS = reachableSources();
-  const m = /^drops (from|on) (\S+)$/.exec(DOORS.get(id) || '');
-  if (!m) return null;
-  const holds = (g) => (m[1] === 'on' ? g.id === m[2]
-    : (g.pockets || []).flatMap((p) => (p.pack || []).concat(p.spawns || [], p.adds || [])).concat((HUNT_INDEX[g.hunt] || {}).spawns || []).some((s) => s.monster === m[2]));
-  const hunt = groundHunts().find((h) => Object.values(OPEN_GROUNDS).some((g) => g.hunt === h && holds(g)));
-  return hunt ? HUNT_INDEX[hunt].name : null;
-}
 
 /** The playable hunts (a ground row, not `staged`: built but not open is never a goal), lowest band floor first. */
 const groundHunts = () => Array.from(new Set(Object.values(HUNT_GROUNDS).map((g) => g.hunt)))
@@ -1513,49 +1475,28 @@ function readyWords(ready) {
   };
 }
 
-/* WHAT TO WANT, HOURS 5 TO 20 (panel 2026-11-01: 16-22k gold and "nothing to want"; designer's ruling, PRIORITY_BOARD 2026-11-01): the purse's
-   next buy on the What next line, at the server's price. Below this share of the next hero's price, it is too far off to be a goal and the house's deeds speak instead.
-   A HALF (the ladder at 400,000 / 1,500,000 / 4,000,000 since Tyler 2026-11-20, one slot to start; no fifth slot since 2026-11-07): the second speaks from
-   200,000 gp, the third from 750,000 gp and the fourth from 2,000,000 gp (the purse is the account's; the price is always the server's offer). */
+/* Below this share of the next hero's price that slot is too far off to be a goal (purse_saving_hero above). */
 const SAVING_FROM = 0.5;
 const ORDINAL = loc(Object.freeze(['', 'first', 'second', 'third', 'fourth', 'fifth']));
 const gp = (n) => n.toLocaleString(locale()) + ' gp';
-/* The hero slot on offer at the server's price, with the purse beside it, or null. No offer while a slot stands empty: that hero is free (freeHeroLine). */
-function heroOffer(f) {
-  const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
-  const slot = Number.isSafeInteger(f.slotCost) && f.slotCost > 0 ? f.slotCost : null;
-  const nth = ORDINAL[(Number(f.slotsOwned) || 0) + 1];
-  return purse !== null && slot && nth && !emptySlot(f) ? { purse, slot, nth } : null;
-}
-/* A slot the player owns and has no hero in: how many heroes there are, or null (none empty, or the shell doesn't know). */
-function emptySlot(f) {
-  const heroes = Array.isArray(f.roster) ? f.roster.length : null;
-  return heroes !== null && Number.isInteger(f.slotsOwned) && f.slotsOwned > heroes ? heroes : null;
-}
 /* THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): once the server's recruit press is ready, the rest of the company is the best thing on the
    line, doubling what the account earns for no gold. An empty slot alone says nothing: a hero is never made there by hand. */
 function freeHeroLine(f) {
   const r = f.recruits;
   return r && r.ready === true && Number.isInteger(r.count) && r.count > 0 ? t('coach.goal_recruits', { count: r.count }) : null;
 }
-/* The house's next deed the purse covers, its materials said. Gold's first job is the next hero (lane/c-gold-matters): a deed speaks when no hero is on offer, or the hero is too far off to save for. */
-function deedLine(f, offer) {
-  const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
-  if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;
-  const deed = f.home && f.home.next && Array.isArray(f.home.next.items) && !f.home.next.items.some((x) => !name(x.id)) ? f.home.next : null;
+/* The house's next deed the purse and the bag cover (a material still short is no press yet). */
+function deedLine(f) {
+  const purse = Number.isSafeInteger(f.gold) ? f.gold : null, deed = f.home && f.home.next;
+  if (purse === null || !deed || !Array.isArray(deed.items) || purse < deed.gold || deed.items.some((x) => !(f.bag && f.bag[x.id] >= x.qty))) return null;
   /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
-  return deed && purse >= deed.gold ? t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
+  return t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name });
 }
-/* THE HALL'S GOLD GOAL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named the House deed or the
-   works): the purse's next gold goal, gated by the server's hall_works section (`works`, hall-works-sections.js hallWorksOf). While the works
-   are shut, the deed they wait on when it asks gold alone (the House: 1228 opens them with it); once open, the next work at the server's quote. Only once the purse covers it; with no section, nothing. { text, ids } or null. */
-function hallLine(f) {
-  const w = f.works, purse = Number.isSafeInteger(f.gold) ? f.gold : null;
-  if (!w || purse === null) return null;
-  if (w.open) return w.next && Number.isSafeInteger(w.next.price) && purse >= w.next.price ? { text: t('coach.goal_work', { gold: gp(w.next.price) }), ids: ['work', String(w.next.price)] } : null;
-  const deed = f.home && f.home.next;
-  const line = deed && Array.isArray(deed.items) && !deed.items.length ? deedLine(f, null) : null;
-  return line ? { text: line, ids: ['deed', String(deed.gold)] } : null;
+/* THE HALL'S NEXT WORK (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named what it buys): open and covered by the purse, at the
+   server's quote (its hall_works section: `works`, hall-works-sections.js hallWorksOf); with no section, nothing. The House deed that opens the works is deedLine's. */
+function workLine(f) {
+  const n = f.works && f.works.open ? f.works.next : null;
+  return n && Number.isSafeInteger(n.price) && Number.isSafeInteger(f.gold) && f.gold >= n.price ? t('coach.goal_work', { gold: gp(n.price) }) : null;
 }
 /* OUT OF STAMINA WITH GOLD IN HAND: a bought hunting block (time-blocks.js: 2 h, two a day), named at the moment it can be used, at the server's quote. Priced in hours of
    the hero's wage (src/core/wage.js), the day's first costs about twice what its hours earn, so it is named only to a hero whose purse holds it. Nearly out: under half an hour. */
@@ -1582,139 +1523,53 @@ export function gearStep(rows, level, advised) {
   return up.filter((r) => r.band[0] <= level).sort(by((x, y) => gearOf(y.hunt) - gearOf(x.hunt) || y.band[0] - x.band[0]))[0]
     || up.sort(by((x, y) => x.band[0] - y.band[0]))[0] || null;
 }
-/* The next Level's unlocks (skill-unlocks.js nextUnlocks) as a card line says them: the first name, the rest
-   counted ("Iron Sword and 3 more"). A card is one short line (Tyler 2026-11-16); the item's own page says what each is. */
-function firstNamed(all) {
-  const first = all[0].name, rest = all.length - 1;
-  return { first, words: rest ? say('{list} and {n} more', { list: first, n: rest }) : first };
-}
+/* The goals a Got It never ends for good: what is wrong or waiting on this hero now. */
+const OWN_GOAL = new Set(['armour', 'recruits']);
 /**
- * WHAT NEXT IS ONE GOAL (played 2026-11-04, Level 17, about 41k: eight sentences, the Farm first, the third hero not named at all; blind 20-hour panel: "What next is a five-sentence paragraph"):
- * every goal that holds, in order of what is worth doing first, the first of them the card's words and the rest behind its More. The order: what is wrong now (no armor), a hero already paid for, a
- * hero the purse can pay, stamina the purse can buy, the next step up, a deed the purse covers, Tamsin's next hour, the Tower never climbed, then what takes waiting: the saving, a party, the gear, the ground, and last the chores: a harvest, the land, the skill. THE DAY'S GOAL LEADS (QA pass 16 B, 12-targets 24.2: "Harvest 5 Turnip plots" led every morning of a week): a harvest is a press with nothing to decide, so it never stands over a goal that moves the account on.
- * Or null (nothing left to name). `facts`: { charLevel, role, skillLevel, defenseXp, land, inParty, gold, slotCost, slotsOwned, home, roster, visited, staminaMs, refill, tally, recruits } (recruits: the server's recruit press, { ready, count, level } or null; skillLevel: the
- * role's skill's level, or null when unknown; defenseXp: the server's Defense XP, or null when unknown; land: the account's field, { planted: plots holding a crop, ready: { crop: ready plots } },
- * or null when the server has not sent it; inParty: the hero sits in a party of 2+; roster: the account's heroes; visited: a Set of the grounds this hero has hunted; refill: the server's next
- * stamina quote; tally: { held }; training: the running training session, { skill, level, hoursToNext } from the server's
- * training section, or null; advised: the hunt the Hunts window recommends, or null; works: hall-works-sections.js hallWorksOf, or null). Answers { id, title, text, also }; the id names every goal, so it changes whenever a goal comes or goes (the hunt top bar redraws on a new id, and a number
- * changing inside a goal follows in place: launcher.js sameCardWords).
+ * NEXT STEPS ARE PRESSES (owner 2026-12-23, on "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step"): every goal here is one thing
+ * the player can do now, from where the hero stands, and carries the surface its press is on (`anchor`, `hooks`, `ring`: a card's own, so the coach rings the way). What only
+ * time or a later Level brings (the next gear, the next ground, a skill's unlock, a price still far off) is never a step, and with nothing to press there is no card.
+ * The first goal is the card's words, the rest wait behind its More. The order: what is wrong now (no armor), the free heroes, the gold the purse can place, stamina it can buy,
+ * Tamsin's task, the ground to hunt, then the Hearth, the Tower, the field (a harvest decides nothing, so it never leads: QA pass 16 B), and last a hall work.
+ * `facts`: { charLevel, defenseXp (the server's, or null), land (the account's field, { planted, ready: { crop: ready plots } }, or null), gold, home, bag, visited (a Set
+ * of the grounds this hero has hunted), staminaMs, refill (the server's next stamina quote), tally ({ held }), recruits ({ ready, count }), huntId, busy (the hero trains or works), advised (the hunt the
+ * Hunts window recommends), hearth, towerBest, works (hallWorksOf), read (the account's Got It presses) }, each null until the server has said. Answers { id, title, text, readKey (what a Got It records), also, anchor, ... }; the id names every goal, so it changes
+ * whenever one comes or goes (a number changing inside a goal follows in place: launcher-coach.js sameCardWords). Null: nothing to press.
  */
 export function nextGoal(facts) {
   if (!facts || !Number.isInteger(facts.charLevel)) return null;
-  const lines = [];
-  const ids = ['goal'];
-  const visited = (h) => facts.visited instanceof Set && facts.visited.has(h);
-  /* A TRAINING SESSION RUNNING (the server's `training` section: its run's skill, and that skill's quote): the goal is the skill it trains,
-     never the armour line (a Melee session read "Your Defense isn't training", lane/a-training-leftovers; a Defense session at the yard
-     trains Defense with no armour on). Its time to the next level is the server's. */
-  const train = facts.training && SKILLS_DEF[facts.training.skill] ? facts.training : null;
-  if (train) {
-    if (Number.isInteger(train.level) && Number.isInteger(train.hoursToNext)) {
-      lines.push(t('training.coach_next', { hours: t('training.time_hours', { count: Math.max(1, train.hoursToNext) }), skill: SKILLS_DEF[train.skill].name, level: train.level + 1 }));
-      ids.push('training', train.skill);
-    }
-  /* Defense at 0 XP means no armour worn (Tyler 2026-10-18: it trains only in armour). The fresh-hero play hit 117
-     kills like that; the Shop's gloves and belts are the cheapest armour (designer 2026-10-22, the outfitter). */
-  } else if (facts.defenseXp === 0) {
-    lines.push(t('coach.goal_armor'));
-    ids.push('armour');
-  }
+  const goals = [], shown = (id) => windowShown(facts, id), town = !facts.huntId && facts.busy !== true;
+  /* SAID ONCE (two players, 2026-12-23: "I've clicked Got It on there like 12 times per character"): a goal this account pressed Got It on (`read`, its key) is left
+     out for good, but for OWN_GOAL's, which only their own fact ends. */
+  const add = (id, anchor, text, way, key = 'goal_' + id) => { if (OWN_GOAL.has(id) || !facts.read?.has(key)) goals.push({ id, key, text, way: { anchor, ...way } }); };
+  /* Defense at 0 XP means no armour worn (Tyler 2026-10-18: it trains only in armour); the Shop's gloves and belts are the cheapest. Never over a training session (a Defense one trains with none on). */
+  if (facts.defenseXp === 0 && facts.busy !== true) add('armour', 'shop', t('coach.goal_armor'));
   const free = freeHeroLine(facts);
-  if (free) { lines.push(free); ids.push('recruits'); }
-  /* IDLE GOLD SPEAKS EARLY (newcomer audit v0.3.10): the hall's gold goal the purse covers stands where gold's first job always stood, after
-     what is wrong and the free heroes (every hero slot is the account's from the start, so no slot is bought any more) */
-  const hall = windowShown(facts, 'house') ? hallLine(facts) : null;
-  if (hall) { lines.push(hall.text); ids.push(...hall.ids); }
-  const offer = heroOffer(facts);
-  if (offer && offer.purse >= offer.slot) {
-    lines.push(t('coach.goal_slot', { nth: offer.nth, gold: gp(offer.slot) }));
-    ids.push('slot', String(offer.slot));
-  }
+  if (free) add('recruits', 'characters', free);
+  /* IDLE GOLD SPEAKS EARLY (newcomer audit v0.3.10): what the purse can build now */
+  const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;
+  if (deed) add('deed_' + facts.home.next.gold, 'house', deed);
   const topUp = topUpLine(facts);
-  if (topUp) { lines.push(topUp); ids.push('top_up'); }
-  /* BETTER GEAR: until this hero has been there. The page's warning and its one confirm say the rest (Tyler 2026-11-04). */
-  const solo = facts.inParty !== true;
-  const step = gearStep(groundHunts().map((hunt) => ({ hunt, band: HUNT_INDEX[hunt].band })), facts.charLevel, facts.advised);
-  const better = step && !visited(step.hunt);
-  if (better) {
-    lines.push(t('coach.goal_step_up', { ground: HUNT_INDEX[step.hunt].name, level: step.band[0] }));
-    ids.push('step', step.hunt);
+  if (topUp) add('top_up', 'hud_vitals', topUp, { hooks: ['[data-coach-hook="stamina"]'] });
+  /* A TASK TO TAKE: nothing held, in town (every Take is off mid-hunt, QA pass 11 F8), and not once today's pays are spent (playtest loop 3) */
+  if (town && facts.tally && facts.tally.held === 0 && facts.tally.capped !== true) add('tally', 'tally', t('coach.goal_tally'), { textIn: t('coach.goal_tally_in') });
+  /* THE HUNT: in town, the unwalked ground whose gear is better once this hero is its Level, else the one the Hunts window recommends */
+  if (town) {
+    const step = gearStep(groundHunts().map((hunt) => ({ hunt, band: HUNT_INDEX[hunt].band })), facts.charLevel, facts.advised);
+    const better = step && step.band[0] <= facts.charLevel && !(facts.visited instanceof Set && facts.visited.has(step.hunt)), to = better ? step.hunt : facts.advised;
+    if (typeof to === 'string' && Object.hasOwn(HUNT_INDEX, to)) {
+      add('hunt_' + to, 'hunt_picker', t(better ? 'coach.goal_step_up' : 'coach.goal_hunt', { ground: HUNT_INDEX[to].name }), { ring: { hunt: to }, textIn: t('coach.goal_hunt_in', { ground: HUNT_INDEX[to].name }) });
+    }
   }
-  /* The land is the ACCOUNT's (2026-12-14-shared-farm), so the line reads the field, never this hero's Farming XP
-     (v0.2.35 gate: a 0-XP hero was told "nothing grows" over 5 ready turnips the others planted). Empty land asks
-     for a seed (P1 2026-10-22: farming sat at zero; the kit holds 8 turnip seeds) until any hero plants; ready
-     crops ask for the harvest (any hero may take it) until they are taken; a field that is only growing says nothing. */
-  const land = facts.land;
-  const deed = deedLine(facts, offer);
-  if (deed && windowShown(facts, 'house') && !(hall && hall.text === deed)) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
   /* LUCK AT 0 WITH THE FUEL IN THE BAG (playtest loop 5) */
-  if (facts.hearth && facts.hearth.height === 0 && facts.hearth.held >= HEARTH_HELD && !facts.huntId && windowShown(facts, 'hearth')) {
-    lines.push(t('coach.goal_hearth'));
-    ids.push('hearth');
-  }
-  /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
-  /* ...only in town: every Take is off mid-hunt (QA pass 11 F8). And not once today's pays are spent (playtest loop 3) */
-  if (facts.tally && facts.tally.held === 0 && facts.tally.capped !== true && !facts.huntId) {
-    lines.push(t('coach.goal_tally'));
-    ids.push('tally');
-  }
+  if (town && facts.hearth && facts.hearth.height === 0 && facts.hearth.held >= HEARTH_HELD && shown('hearth')) add('hearth', 'hearth', t('coach.goal_hearth'));
   /* THE TOWER, UNTIL ITS FIRST FLOOR (the server's best, while it offers the Tower): a party past its Level has a climb waiting every week */
-  if (facts.towerBest === 0 && windowShown(facts, 'tower') && facts.charLevel >= TOWER_LEVEL) {
-    lines.push(t('coach.goal_tower'));
-    ids.push('tower');
-  }
-  if (offer && offer.purse < offer.slot && offer.purse >= offer.slot * SAVING_FROM) {
-    lines.push(t('coach.goal_saving', { nth: offer.nth, gold: gp(offer.slot) }));
-    ids.push('saving', String(offer.slot));
-  }
-  /* THE PARTY PITCH (designer playtest 2026-10-24): a hero with no party hears of one, for the ground the Hunts window recommends it: one ground, one name
-     (never in its first Levels, before its recruits: STEP_UP.fromLevel). */
-  const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;
-  if (fits) {
-    lines.push(t('coach.goal_party', { ground: HUNT_INDEX[fits].name }));
-    ids.push('party', fits);
-  }
-  /* THE NEXT GEAR, BY LEVEL (Tyler 2026-10-24): the lowest Level above the hero's that opens a piece a player can get
-     (skill-unlocks.js: reachable only) and the role wears; with no role from the server yet, every such piece. */
-  const role = ROLE_SKILL[facts.role] ? facts.role : null;
-  /* A PIECE THE HERO CAN GET AND WIELD (QA pass 16 B, 12-targets 24.6: "Iron Sword" told to a club, "Klappa's Klub" with no word of where): a weapon
-     of the family in the hero's hands, and the line names the ground that drops it */
-  const worn = role ? (id) => wornByRole(id, role) : null;
-  const keep = worn ? (id) => worn(id) && wieldsLike(id, facts.weapon) : null;
-  const gear = nextUnlocks(LEVEL_REQ, facts.charLevel, keep);
-  if (gear) {
-    /* (gear drops: no bench makes a piece since the cut, so the line never says "made in") */
-    const named = firstNamed(gear.all);
-    const id = Object.keys(ITEMS).find((x) => ITEMS[x].n === named.first && ITEMS[x].reqSkill === LEVEL_REQ && (!keep || keep(x)));
-    const where = id ? dropGroundOf(id) : null;
-    lines.push(where ? t('coach.goal_gear_at', { level: gear.level, gear: named.first, ground: where }) : t('coach.goal_gear', { level: gear.level, gear: named.words }));
-    ids.push('gear', String(gear.level));
-  }
-  /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */
-  const next = groundHunts().find((h) => HUNT_INDEX[h].band[0] > facts.charLevel && !visited(h) && (!better || HUNT_INDEX[h].band[0] < step.band[0]));
-  if (next) {
-    /* The floor is a warning, not a lock (Tyler 2026-10-18), so the line names the Level it is built for. */
-    lines.push(t('coach.goal_ground', { ground: HUNT_INDEX[next].name, level: HUNT_INDEX[next].band[0] }));
-    ids.push(next, String(HUNT_INDEX[next].band[0]));
-  }
-  if (land && land.ready && windowShown(facts, 'farm')) {
-    const ready = readyWords(land.ready);
-    if (ready.words.length) {
-      lines.push(t('coach.goal_harvest', { crops: listed(ready.words) }));
-      ids.push('harvest', ...ready.ids);
-    }
-  }
-  if (land && land.planted === 0 && windowShown(facts, 'farm')) {
-    lines.push(t('coach.goal_plant'));
-    ids.push('farm');
-  }
-  const skill = ROLE_SKILL[facts.role];
-  if (skill && Number.isInteger(facts.skillLevel)) {
-    const u = nextUnlocks(skill, facts.skillLevel);
-    if (u) {
-      lines.push(t('coach.goal_skill', { skill: SKILLS_DEF[skill].name, level: u.level, unlock: firstNamed(u.all).words }));
-      ids.push(skill, String(u.level));
-    }
-  }
-  return lines.length ? { id: ids.join('_'), title: t('coach.what_next'), text: lines[0], also: lines.slice(1) } : null;
+  if (town && facts.towerBest === 0 && facts.charLevel >= TOWER_LEVEL && shown('tower')) add('tower', 'tower', t('coach.goal_tower'));
+  /* The land is the ACCOUNT's (2026-12-14-shared-farm), so the line reads the field, never this hero's Farming XP: ready crops ask for the harvest, empty land for a seed, a field that only grows says nothing. */
+  const land = shown('farm') ? facts.land : null, ready = land && land.ready ? readyWords(land.ready) : null;
+  if (ready && ready.words.length) add(['harvest', ...ready.ids].join('_'), 'farm', t('coach.goal_harvest', { crops: listed(ready.words) }), null, 'goal_harvest_' + ready.ids[0]);
+  if (land && land.planted === 0) add('plant', 'farm', t('coach.goal_plant'));
+  /* A LOOK COMES LAST (2026-12-23: "why does the game want me to spend my gold on a house cosmetic so badly?"): a hall work gives no power, and one Got It ends them all */
+  if (work) add('work', 'house', work);
+  return goals.length ? { id: ['goal', ...goals.map((g) => g.id)].join('_'), title: t('coach.what_next'), text: goals[0].text, readKey: goals[0].key, ...goals[0].way, also: goals.slice(1).map((g) => g.text) } : null;
 }

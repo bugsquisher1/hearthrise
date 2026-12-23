@@ -42,20 +42,32 @@
 //                                            (V4-1), and the frontless lineups 40 Levels over the fronted fours must win (V4-3)
 //   node tests/lineup-v4.mjs --keep-world    the guard, and its measured world written for the --mutate after it (WORLD_FILE)
 //   node tests/lineup-v4.mjs --mutate --reuse-world   the planted readings on that world, not a second measure of the same cells
+//   node tests/lineup-v4.mjs --measure --shard=K/N    every Nth judged ground from the Kth, measured and written, nothing judged
+//   node tests/lineup-v4.mjs --joined=N               the guard on those N parts
 // THE PROOF COSTS ONE MEASURE, NOT THREE (lane/ci-reds-1127): --mutate measured the shipped world again (the plain run's exact cells, 39 min)
 // and then the whole world again with the one-style fours 40 Levels up (39 min more, though only the mono cells move), 78 min past client-guards-6's
 // 79 once V4-1 is green. CI hands the plain run's world over in the one step (--keep-world, --reuse-world: the same checkout, seconds
 // apart), and the engine mutant plays only the one-style fours, 40 Levels up, on two grounds where none wins (two wins are red whatever
 // the shipped game's one answer is). Run alone, --mutate measures its own world as before.
+// THE MEASURE IS THREE JOBS' (2026-12-23): 59 of client-guards-6's 73 minutes were the first readings of every cell, the longest job of the
+// night. client-guards-8, -9 and -10 each measure every third ground and hand it on as an artifact (`--measure --shard=K/3`, PARTS_DIR);
+// client-guards-6 waits for them, plays the close calls again, judges the whole world and proves it (--joined). No claim is judged on a
+// part: V4-1, V4-2 and V4-3 each read every ground. A part that never came, or is not of this game's grounds, is measured there instead.
+// ci-step: client-guards-8 | Lineups, every third ground from the first - measured for client-guards-6 to judge
+// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=1/3
+// ci-step: client-guards-9 | Lineups, every third ground from the second - measured for client-guards-6 to judge
+// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=2/3
+// ci-step: client-guards-10 | Lineups, every third ground from the third - measured for client-guards-6 to judge
+// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=3/3
 // ci-step: client-guards-6 | Lineups (V4, T-03 retired) - a mixed four beats a four of one style at its held depth
-// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --keep-world
+// ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --joined=3 --keep-world
 // ci-run: node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
 // mutant-anchors: none — every mutant is a planted reading or an engine cell played in memory, never a file
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus, tmpdir } from 'node:os';
-import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { DANGER_GROUNDS, GEAR_STEPS, DEPTH_FOUR } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
@@ -109,6 +121,26 @@ const WORKERS = Math.max(1, Math.min(8, cpus().length));
 /* the plain run's measured world, handed to the --mutate after it in the same CI step; older than this is never read */
 export const WORLD_FILE = join(tmpdir(), 'hr-lineup-v4-world.json');
 const WORLD_MAX_AGE_MS = 6 * 3600 * 1000;
+/* where --measure leaves its part and --joined finds them (smoke.yml's artifact steps name this folder) */
+export const PARTS_DIR = join(tmpdir(), 'hr-lineup-v4-parts');
+const partFile = (k, n) => join(PARTS_DIR, `${k}-of-${n}.json`);
+/** The grounds of part `k` of `n`: every nth judged ground from the kth. N parts hold each ground once. Pure. */
+export const groundsOfPart = (grounds, k, n) => grounds.filter((_, i) => i % n === k - 1);
+/** Why `part` is not part k of n of this game's judged world, or null. A part holds a finite reading of every cell of its own grounds. Pure. */
+export function badPart(part, base, k, n) {
+  if (!part || typeof part !== 'object' || !part.mixed || !part.mono || !part.lineups) return 'it holds no world';
+  if (JSON.stringify(part.base) !== JSON.stringify(base)) return 'it was measured on other grounds than this game\'s';
+  const mine = groundsOfPart(judgedOf(base), k, n);
+  for (const key of ['mixed', 'mono', 'lineups']) if (Object.keys(part[key]).join() !== mine.join()) return `its ${key} are not ${mine.join(', ')}`;
+  const gap = mine.find((g) => ![part.mixed[g], ...STYLES.map((s) => part.mono[g][s]), ...Object.keys(LINEUPS).map((id) => part.lineups[g][id])].every(Number.isFinite));
+  return gap ? `${gap} was not measured whole` : null;
+}
+/** The parts as one world, its grounds in the game's own order. Pure. */
+export function joinParts(base, parts) {
+  const all = (key) => Object.assign({}, ...parts.map((p) => p[key]));
+  const inOrder = (o) => Object.fromEntries(judgedOf(base).map((g) => [g, o[g]]));
+  return { base, mixed: inOrder(all('mixed')), mono: inOrder(all('mono')), lineups: inOrder(all('lineups')) };
+}
 /* V4-1's one ground (the designer, lane/designer-reads-1123 2026-11-23, 29-tuning-pass.md 7.3): a four of one style that wins ONE scale
    ground is that ground's answer, a theorycrafted build Tyler's rulings never squeeze (the healer four on the Bone Wing, 1.105: it holds
    the band's top with no death). It may win there by at most this much. Winning a second ground, or one by more, is a monoculture */
@@ -173,9 +205,11 @@ export function judge(w) {
     'mono' the one-style fours, returned as { mono: { g: { style: xp } } }, 'frontless' the frontless lineups, as { lineups: { g: { id: xp } } }
     (each read into a measured world). The one_each lineup is the mixed four's own cell (the same styles on the same seeds), read once. */
 const FRONTLESS_IDS = Object.keys(LINEUPS).filter((id) => !frontedOf(LINEUPS[id]));
-async function measure({ levelUp = 0, only = null } = {}) {
-  const base = Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([g, row]) => [g, row.gearLevel]));
-  const grounds = only ? only.grounds : judgedOf(base);
+const baseNow = () => Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([g, row]) => [g, row.gearLevel]));
+async function measure({ levelUp = 0, only = null, part = null } = {}) {
+  const base = baseNow();
+  const judged = judgedOf(base);
+  const grounds = only ? only.grounds : part ? groundsOfPart(judged, ...part) : judged;
   const cells = [];
   for (const g of grounds) {
     const L = refLevelOf(g);
@@ -187,7 +221,7 @@ async function measure({ levelUp = 0, only = null } = {}) {
     const cell = (id, styles, up = 0) => cells.push({ id, ground: g, L: L + up, styles, risk: 'steady', hours: HOURS, seeds: SEEDS, ...hold });
     if (!only) cell(`${g}:mixed`, MIXED);
     if (!only || only.kind === 'mono') for (const s of STYLES) cell(`${g}:mono:${s}`, [s, s, s, s], levelUp);
-    if (only ? only.kind === 'frontless' : grounds.length >= 2) for (const [id, st] of Object.entries(LINEUPS)) {
+    if (only ? only.kind === 'frontless' : judged.length >= 2) for (const [id, st] of Object.entries(LINEUPS)) {
       if (id === 'one_each' || (only && !FRONTLESS_IDS.includes(id))) continue;
       cell(`${g}:line:${id}`, st, only ? levelUp : 0);
     }
@@ -195,7 +229,7 @@ async function measure({ levelUp = 0, only = null } = {}) {
   const r = await playCells(ROOT, cells, { workers: WORKERS });
   if (only && only.kind === 'mono') return { mono: Object.fromEntries(grounds.map((g) => [g, Object.fromEntries(STYLES.map((s) => [s, r[`${g}:mono:${s}`].xpHeadH]))])) };
   if (only) return { lineups: Object.fromEntries(grounds.map((g) => [g, Object.fromEntries(FRONTLESS_IDS.map((id) => [id, r[`${g}:line:${id}`].xpHeadH]))])) };
-  const w = { base, mixed: {}, mono: {}, lineups: grounds.length >= 2 ? {} : null };
+  const w = { base, mixed: {}, mono: {}, lineups: judged.length >= 2 ? {} : null };
   for (const g of grounds) {
     w.mixed[g] = r[`${g}:mixed`].xpHeadH;
     w.mono[g] = Object.fromEntries(STYLES.map((s) => [s, r[`${g}:mono:${s}`].xpHeadH]));
@@ -240,6 +274,22 @@ function keptWorld() {
     const w = JSON.parse(readFileSync(WORLD_FILE, 'utf8'));
     return w && w.base && w.mixed && w.mono ? w : null;
   } catch { return null; }
+}
+
+/** The world from its N parts. One that is missing, old, or not this game's is measured here: it takes its time, and nothing is judged without it. */
+async function joined(n) {
+  const base = baseNow(), parts = [];
+  for (let k = 1; k <= n; k++) {
+    let part = null, why;
+    try {
+      if (Date.now() - statSync(partFile(k, n)).mtimeMs > WORLD_MAX_AGE_MS) throw new Error('it is over 6 hours old');
+      part = JSON.parse(readFileSync(partFile(k, n), 'utf8'));
+      why = badPart(part, base, k, n);
+    } catch (e) { why = e.code === 'ENOENT' ? 'no job handed it over' : e.message; }
+    if (why) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}lineup-v4 --joined: part ${k} of ${n} is measured here: ${why}`);
+    parts.push(why ? await measure({ part: [k, n] }) : part);
+  }
+  return joinParts(base, parts);
 }
 
 async function mutate(argv) {
@@ -357,13 +407,43 @@ async function mutate(argv) {
     console.log(`  ${red.length ? 'ok  ' : 'MISS'} V4-3 on the engine: the frontless fours 40 Levels over the fronted fours on ${two.join(', ')}${red.length ? ` (${red.length} red)` : ''}`);
     if (!red.length) miss += 1;
   }
+  /* THE PARTS (2026-12-23): cut in three and joined, the world is the one that was cut; a part that is not whole, or not this game's, is
+     refused (and measured again), so no ground is judged on a reading nobody took */
+  if (w.lineups) {
+    const base = w.base, cut = (k, n, at = w) => ({ base: at.base, ...Object.fromEntries(['mixed', 'mono', 'lineups'].map((key) => [key, Object.fromEntries(groundsOfPart(judgedOf(base), k, n).map((x) => [x, at[key][x]]))])) });
+    const three = [1, 2, 3].map((k) => cut(k, 3)), p1 = three[0], first = Object.keys(p1.mixed)[0];
+    for (const [name, ok] of [
+      ['three parts joined are the world they were cut from', JSON.stringify(joinParts(base, three)) === JSON.stringify({ base, mixed: w.mixed, mono: w.mono, lineups: w.lineups }) && three.every((p, i) => badPart(p, base, i + 1, 3) === null)],
+      ['every ground is in one part', G.every((x) => three.filter((p) => x in p.mixed).length === 1)],
+      ['a part under another part\'s number is refused', /its mixed are not/.test(badPart(p1, base, 2, 3))],
+      ['a part of a game with another ground is refused', /other grounds/.test(badPart({ ...p1, base: { ...base, moved: 20 } }, base, 1, 3))],
+      ['a part with a cell nobody played is refused', /not measured whole/.test(badPart({ ...p1, mono: { ...p1.mono, [first]: { ...p1.mono[first], bow: null } } }, base, 1, 3))],
+      ['a part with a lineup missing is refused', /not measured whole/.test(badPart({ ...p1, lineups: { ...p1.lineups, [first]: { one_each: 1 } } }, base, 1, 3))],
+      ['an empty part is refused', badPart(null, base, 1, 3) !== null && badPart({}, base, 1, 3) !== null]]) {
+      console.log(`  ${ok ? 'ok  ' : 'MISS'} ${name}`);
+      if (!ok) miss += 1;
+    }
+  }
   if (miss) { console.error(`\nlineup-v4 --mutate: ${miss} case(s) wrong`); process.exit(1); }
   console.log(`\nlineup-v4 --mutate: all ${cases.length + 2} cases judged as they must be`);
 }
 
 async function main(argv) {
   if (argv.includes('--mutate')) return mutate(argv);
-  const w = await playedAgain(await measure());
+  const num = (re) => argv.map((a) => re.exec(a)).find(Boolean)?.slice(1).map(Number);
+  if (argv.includes('--measure')) {
+    const part = num(/^--shard=(\d+)\/(\d+)$/);
+    if (!part || part[0] < 1 || part[0] > part[1]) { console.error('lineup-v4 --measure: want --shard=K/N, 1 <= K <= N'); process.exit(2); }
+    const got = await measure({ part }), why = badPart(got, got.base, ...part);
+    if (why) { console.error(`lineup-v4 --measure: HARNESS: ${why}`); process.exit(2); }
+    mkdirSync(PARTS_DIR, { recursive: true });
+    writeFileSync(partFile(...part), JSON.stringify(got));
+    console.log(`lineup-v4 --measure: part ${part.join(' of ')} (${Object.keys(got.mixed).join(', ')}) -> ${partFile(...part)}`);
+    return;
+  }
+  const parts = num(/^--joined=(\d+)$/);
+  if (!parts && argv.some((a) => a.startsWith('--joined'))) { console.error('lineup-v4: want --joined=N'); process.exit(2); }
+  const w = await playedAgain(parts ? await joined(parts[0]) : await measure());
   if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
   const out = judge(w);
   for (const x of out) console.error('✗ ' + x);

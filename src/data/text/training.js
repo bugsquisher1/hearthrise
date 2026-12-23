@@ -140,8 +140,6 @@ export const TRAINING_TEXT = Object.freeze({
   an_fee_house: 'None at home',
   an_paid: 'Total Paid',
 
-  /* THE COACH'S "WHAT NEXT" WHILE A HERO TRAINS (src/data/hunt-tutorial.js nextGoal): the trained skill's next level, the server's hours. */
-  coach_next: 'Next: {skill} {level} within {hours}',
 
   /* THE WORLD WHILE A HERO TRAINS (src/world/world-boot.js): where it is, and the window that runs it. */
   world_line: 'Training {skill} at the Training Yard',

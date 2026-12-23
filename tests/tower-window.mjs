@@ -8,6 +8,7 @@
 //                                                    tests/page-mutant-shards.mjs books each shard's job against its timeout)
 //   node tests/tower-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-61 | Tower window, the rules and mutants shard 1 of 2 (play.html)
 // ci-run: node tests/tower-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
@@ -336,7 +337,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         /* BEFORE ENTERING, AS A HUNT'S CARD SAYS IT (audit 2026-11-18 A5: 56 Salted Shrimp from the store, 794 gp, and no word before Enter): the bar's
            food and drink, its runes with the store's price a cast and the gold the store is paid from, above Enter, one label a line; no Blessings line
            (a Tower death takes nothing). The fixture's bar: 14 Cooked Trout, 6 Goldenroot Tea, Fire runes then the store's Plain Fire Rune. */
-        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Nothing uses the 5 Cooked Shrimp in the bag | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
+        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Not on the Action Bar: Cooked Shrimp ×5 | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));

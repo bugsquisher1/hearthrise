@@ -54,7 +54,7 @@ const KNOWN_ABSENT = {
    global object. A new legitimate platform read joins this list in its own commit. */
 const PLATFORM = new Set([
   'addEventListener', 'removeEventListener', 'dispatchEvent', 'document', 'location', 'history', 'navigator', 'screen',
-  'parent', 'top', 'opener', 'performance', 'PerformanceObserver', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver',
+  'parent', 'top', 'opener', 'frameElement', 'performance', 'PerformanceObserver', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver',
   'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
   'queueMicrotask', 'requestIdleCallback', 'cancelIdleCallback', 'matchMedia', 'getComputedStyle', 'getSelection', 'devicePixelRatio', 'innerWidth', 'innerHeight',
   'outerWidth', 'outerHeight', 'scrollX', 'scrollY', 'crypto', 'fetch', 'console', 'localStorage', 'sessionStorage',

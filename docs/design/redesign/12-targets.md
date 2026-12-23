@@ -1670,7 +1670,7 @@ Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 
 **Ruled:**
 1. **A held card gives way at once.** A card held past its own fact for its reading time (the server finished it) answers Got it with the card the chain is already on. Nothing new is raised, so nothing is kept quiet (`src/shell/launcher-coach.js` actCoach: the quiet applies only when the pressed card is the live pointer).
 2. **A live card's Got it keeps the next tip quiet until something changes** (qa16-words' `coach.quiet`, kept). In a hunt the change is a new Level (lane/solo-town-recruit, TO-11). In town it is the player's next window opened or closed, Chat aside (the designer, 2026-12-10, TO-13): a stay in town has no Level to wait for, and the town walk is a chain of errands the player takes one window at a time.
-3. **What next's Got it hides it for the visit** (qa16-flow's TO-8, kept). What next leads with the day's goal (24.2), so a hidden line is a goal the player has read.
+3. **What next's Got it hides it for the visit** (qa16-flow's TO-8, kept). **The goal it named is then never named again, on any hero of the account** (2026-12-23, players on live pressed it about 12 times a hero; TO-18). No armor, recruits waiting and a running training stay. A hall work is a look, so it comes after every other goal. What next leads with the day's goal (24.2), so a hidden line is a goal the player has read.
 4. **Hunt together names the first hero while he hunts** (qa16-flow's flip of sewer D5, kept). A recruit idle in town has one useful press, and the plan is remembered (1051's pending seat). The first hero does not lead from mid-hunt: whoever invites leads, and the leader's Risk is the party's.
 
 Guards: `tests/hunt-core/sewer.mjs` coach-hold (new mutant: a held card's Got it kept quiet), tutorial-once TO-8 and TO-9, town-criers TC-7.
@@ -2220,6 +2220,53 @@ So the first weeks run faster than the pace of record for a company that never o
 **Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
 **Not moved.** Bold's thresholds, and every other ground's XP and coin rows.
+
+## 41. Gold never falls when a party goes deeper (the systems audit, 2026-12-23)
+
+**The rule.** A kill's gold rises with every Depth step, on every ground. An hour's gold follows the pull the four really fights, never the pull the ground was first built with.
+
+**How it plays.** A deeper hunt always pays more a kill and more an hour than a shallower one at the same kill rate. Before, one step on 23 of 26 grounds cut the gold a kill by 15% to 33%, so the party that pushed past it earned less for harder fights.
+
+**The cause.** Each fight's coin is shared over its monsters, so an hour pays the same however many stand in it. The share was read from the as-built pull (`pullAt`), while the four has fought the formula pull (`formulaPull`) since the monster formula landed. The two round up to one more monster at different steps. Where only the as-built one stepped, coin fell and no extra monster came.
+
+**The fix.** `src/core/hunt/danger.js` `coinShareAt`: the share is the as-built one at the ground's reference step, moved by the fought pull from there. At the reference step nothing changes. One-monster rooms never share. Proof: `tests/hunt-core/danger.mjs` case `coin`, every scale ground, one to four heroes, floor to top.
+
+**The re-cut.** With the fix alone, grounds whose drop sat under the usual hold paid up to 1.5x. Each ground's `coinPm` was set so its mean hour stays where it was, or rises to 1.00 of the wage where it paid under it. The mean is over 12 cells: entry, reference and top Level; a four with a Mage and one without; the first hour from the floor and two hours at the hold (2 seeds, Steady).
+
+| Ground | `coinPm` | Mean hour, share of the wage | With a Mage, at the hold | Without, at the hold |
+|---|---|---|---|---|
+| Meadowbrook Thicket (Levels 8-14) | 31500 to 30500 | 1.03 to 1.00 | 1.20 to 1.17 | 0.99 to 1.01 |
+| Millrace Sewer (Levels 5-9) | 7540 to 5900 | 0.96 to 0.97 | 1.12 to 1.18 | 1.00 to 1.07 |
+| Wickstead (Levels 12-18) | 16100 to 12700 | 1.06 to 1.13 | 1.15 to 1.31 | 1.04 to 1.19 |
+| Mosslight Glade | 9310 to 8300 | 0.83 to 0.97 | 0.89 to 1.17 | 0.80 to 0.96 |
+| Coppercap Warrens | 4150 to 3650 | 0.90 to 0.96 | 1.01 to 1.13 | 0.92 to 0.97 |
+| The Slake | 5600 to 5420 | 0.85 to 1.00 | 0.88 to 1.18 | 0.86 to 1.00 |
+| Pyre Field | 3200 to 3100 | 0.98 to 1.00 | 1.11 to 1.15 | 1.02 to 1.05 |
+| Krell's Hold | 3780 to 3650 | 0.95 to 1.00 | 1.13 to 1.23 | 0.99 to 1.06 |
+| Ash Gardens | 4300 to 3000 | 1.03 to 1.02 | 1.15 to 1.19 | 1.00 to 1.04 |
+| Gallowgate | 2870 to 2990 | 0.94 to 0.94 | 1.03 to 1.06 | 0.88 to 0.91 |
+| The Tanyards | 4830 to 4780 | 1.05 to 1.03 | 1.21 to 1.20 | 1.06 to 1.05 |
+| The Charwood | 2000 to 2330 | 0.79 to 0.91 | 0.95 to 1.07 | 0.79 to 0.87 |
+
+**The Charwood goes over its own rule, up.** Its 12 hours paid 0.79 of the wage before and 0.81 with the share fixed, and the rule above never raises a coin rate past that. But its reference four, the one behind a shield that every other deep ground is priced on, was paid 0.85 of the wage in its first two hours (`tests/new-ground.mjs` NG-12 wants 0.95 to 1.05). At 2330 it is paid 0.96. A hammer four with a Mage goes deeper there since section 42 and is paid 1.34, where the Cobalt Delvings beside it pay the same party 1.01.
+
+**Across the 19 open grounds:** gold an hour +4% for a four with a Mage and +2% for one without. A four with a Mage holds deeper, so it gains more. The Charwood's own raise came after and adds about half a point to both. Level XP, kills and holds are the same to the number (24 of 24 cells replayed), since no fight reads coin.
+
+**The Glade and the Warrens stop short of 1.00 (EL-STAGE).** A four hunts both from Level 16 to 40. At 8560 and 3840 it owned everything open to it by Level 39 and held over a day of pay with nothing to buy, past the band of section 26. At 8300 and 3650, with the three early grounds at the numbers above, it holds 0.85 of a day. `stages.mjs` also buys the Level 15 rings and earrings now (section 36, 168,000 gp a party), which it never counted. With them off sale the band reads red, so that is the guard's own catch.
+
+**The three early grounds** were cut last, at the Levels they moved to (1605, 1632 to 1638) and with the party order fix of section 42 in, which lifts what the Sewer's fours earn by 6%. Every other row was measured before both, and neither moves it: those fours keep the healer last.
+
+**What pays less.** The first, shallow hour of a new party, because those Depths were paid over the rate their own share asked for: up to 11% in the Thicket (Level 10, with a Mage), 8% at the Sewer (9, no Mage) and 6% at Wickstead (13, no Mage). At the Sewer and Wickstead the same party makes it back at its hold; the Thicket's holds move by -5% to +5%.
+
+**Not moved.** The other open grounds' `coinPm` (each mean within 5%).
+
+**On v0.3.40 (2026-12-23, owner's yes).** Seven closed grounds were priced again after this re-cut was measured, so their same 12 cells were played on both rules, with the same dice. None needs a new `coinPm`: Quickthorn Maze 0.92 to 0.91 of the wage, the Greenfire Smelter 0.87 and 0.87, Hobb's Fell 1.05 to 1.09, the Saltings 1.09 to 1.07, Carter's Rest 0.88 to 0.84, the Ox Road 0.87 to 0.88, Wyvern Roost 1.10 to 1.12. Level XP is the same to the number and nobody died.
+
+**At the Depth a night is played.** The table's mean counts shallow hours. A party that comes back to its own Depth and stays four hours (Steady, 2 seeds) earns, with a Mage and without: the Slake +40% and +30%, the Glade +28 to 31% and +11 to 31%, the Charwood +17% and +19%, Wickstead +11 to 17% and +15 to 17%, the Warrens +8 to 15% and -4 to +15%, Hask's Ford up to +12%, Krell's Hold +6% and -3%, Ash Gardens +4%, the Sewer +3 to 4%, Gallowgate +2%, the Pyre Field +1% and -3%, the Tanyards -1%, the Thicket -3%, six grounds nothing. Over the 19: +7% and +5%. Wickstead was over the wage already and stands at 1.27 to 1.47 at Levels 15 to 18: the first dial to turn if early gold runs high.
+
+**The Thicket's first Levels (`entrySteps` 16).** At Levels 8 and 9 the Sewer paid a four more than the Thicket: 6 to 17% more Level XP and 15 to 30% more gold at the hold (4 seeds x 2 h), because the party order fix of section 42 lets its fours hold deeper there. Each early ground pays more than the one before it, so the Thicket now pays Level 8 28 steps more (about 21%) and Level 9 14 (about 10%). Level XP at the hold, of the hours table: 1.32 to the Sewer's 1.19 at 8, 1.28 to 1.25 at 9. From Level 10 up nothing moves. A party of 5 to 7 that goes there early earns 0.90 to 1.03 of the Sewer's Level XP at the hold and 0.82 to 0.94 of its gold (2 seeds x 2 h), so the Sewer stays the first ground. `tests/ground-advice.mjs` GA-ON holds it.
+
+**The Sewer's first night.** Its fade past Level 9 is gentler now (`fadeSteps` 10), so its row above and its pay table were measured again. A 12-hour night from Level 7 (Steady, 3 seeds) brings each hero 152,990 gp with a Mage in the four and 143,424 without, 3.4% more than under the old coin rule, and the same Level XP. EL-STAGE stays at 0.85 of a day.
 
 ## 42. The order of a party never costs it (the outside combat review, 2026-12-23)
 

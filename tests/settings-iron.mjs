@@ -21,12 +21,14 @@
 //   ST-10 in the background: what ended, died, was found or filled is told once each, as the alert picks say, and only with the browser's leave
 //   ST-13 Show Online Status, Whispers From and Invitations From: not to be pressed before the server has said how they
 //         stand ("Connecting…"); a press asks, moves only with the answer, and a refusal puts it back and says so; Friends shows the same Show Online Status
+//   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer that never picked opens the new interface at
+//         once; Interface Style takes it to today's and back; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+// ci-step: in-page-71 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
+// mutant-anchors: src/app/site-notice.js src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/play-prefs.js src/shell/settings-model.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/styles/iron-settings.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
@@ -67,7 +69,7 @@ function pure() {
   for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
   const loot = ROWS['loot.ground'];
   if (!homes.includes('loot.ground') || JSON.stringify(loot.options.map((o) => o.value)) !== JSON.stringify(GROUND_LOOT) || loot.default !== groundLootOf(null) || loot.bind.field !== 'groundLoot') fails.push('ST-1 Show Loot is not the loot feed\'s own pick');
-  if (KEEP.length !== 5) fails.push('ST-1 KEEP is ' + KEEP.join());
+  if (KEEP.length !== 6) fails.push('ST-1 KEEP is ' + KEEP.join());
   /* a hero in a party of two: unit 1 is the viewed one, unit 2 another hero, unit 7 a monster */
   const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
   const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
@@ -423,6 +425,33 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-14')) {
+      let said = 'iron';
+      const { ctx, page, errors, up } = await open({ viewport: SIZES[0], mutateEnv: town, before: async (pg) => {
+        await pg.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(said ? { ui: said } : {}) }));
+        await pg.addInitScript(() => { const now = Date.now; window.__later = 0; Date.now = () => now() + window.__later; });
+      } });
+      const skin = () => root(page, 'data-ui'), PICK = W + '[data-sid="ui.style"]';
+      const drawn = (v) => wait(page, (x) => (document.documentElement.getAttribute('data-ui') || '') === x && !!document.querySelector('main.game canvas'), v, 20000);
+      if (!up || await skin() !== 'iron') fails.push('ST-14 turned on for everyone, a first visit draws ' + JSON.stringify(await skin()));
+      else {
+        if (await openSettings(page)) { await cat(page, 'display'); if (await page.$eval(PICK, (e) => e.value) !== 'iron') fails.push('ST-14 Interface Style does not read New'); await shot(page, 'settings-style'); await page.selectOption(PICK, 'off'); }
+        if (!(await drawn(''))) fails.push('ST-14 Classic did not bring back today\'s interface: ' + JSON.stringify(await skin()));
+        else if (!(await openWin(page, 'Escape', 'settings')) || !(await page.$(PICK + ':visible')) || await page.$eval(PICK, (e) => e.value) !== 'off') fails.push('ST-14 today\'s Settings has no way to the new interface');
+        else {
+          await shot(page, 'settings-style-classic');
+          await page.selectOption(PICK, 'iron');
+          if (!(await drawn('iron'))) fails.push('ST-14 New did not bring the new interface back');
+        }
+        said = 'off';
+        await page.evaluate(() => { window.__later = 40000; window.dispatchEvent(new Event('focus')); });
+        if (!(await drawn(''))) fails.push('ST-14 turned off for everyone, an open page still draws the new interface');
+        else if (await openWin(page, 'Escape', 'settings') && await page.$(PICK + ':visible')) fails.push('ST-14 turned off for everyone, Settings still offers it');
+      }
+      if (errors.length) fails.push('ST-14 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
@@ -448,6 +477,9 @@ const MUTANTS = [
   ['ST-12 the password is never asked for', 'src/session/account-login.js', 'return r.ok ? null', 'return r ? null'],
   ['ST-13 the three stand ready before the server has spoken', 'src/shell/windows/settings-iron/privacy.js', "v.busy === 'privacy' || waits", "v.busy === 'privacy'"],
   ['ST-13 a refusal is not told', 'src/shell/windows/settings-iron/privacy.js', "a.ok ? '' : refusalWords(a.error, a.verb)", "''"],
+  ['ST-14 a first visit is drawn before the team is heard', 'src/app/site-notice.js', 'if (!waitsForTeam(win)) { start(site); return; }', 'start(site); if (win) return;'],
+  ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => heardTeam(win, uiOf(text)) }', '{ heard: (text) => { if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
+  ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];
 

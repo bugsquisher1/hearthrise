@@ -18,6 +18,7 @@ import { heroesOf } from './hero-roster.js';
 import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
+import { runRulesOf } from '../data/tower.js';
 
 /** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands) and worn ammo id (null: none), as the envelope says. */
 export function wornCombatOf(cs) {
@@ -68,7 +69,7 @@ export function readHunt(cs, peers) {
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
-    loot: lootCountsOf(cs), coins: coinsCountOf(cs),   // what the party has found, as the last save counts it (loot-fall.js)
+    loot: lootCountsOf(cs), coins: h && runRulesOf(h.huntId) ? false : coinsCountOf(cs),   // what the party has found, as the last save counts it (loot-fall.js); a kill in the Tower or the Catacombs pays no coin
     seals: findsIn(cs, sessionsOf(cs, peers)),   // ...and its Trait pieces by rarity, each a seal that falls
     groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */

@@ -1293,6 +1293,8 @@ async function rules(M) {
     purse.see(1, { bones: 1 }, 3, true, 5); const idle = pays();
     purse.take('rat', 4); purse.see(1, {}, 5, true, 5);
     ok('SC-39', early === 1 && paid === 1 && idle === 1 && pays() === 0 && purse.coins('sewer_door').length === 0, 'coins fall from kills the server paid nothing for: ' + [early, paid, idle, pays()]);
+    const tower = M.LF.createLootFall(); tower.see(1, {}, 0, true, false);
+    ok('SC-39', tower.coins('rat').length === 0, 'coins fall in the Burning Tower, where a kill pays none');
     const wait = M.LF.createLootFall();
     wait.see(1, {}, 0, true); wait.see(1, { crow_quill: 1 }, 100, true);
     ok('SC-39', wait.take('rat', 200).length === 0 && wait.take('carrion_crow', 300).join() === 'crow_quill' && wait.take('carrion_crow', 400).length === 0, 'the quill waits for no crow, or falls twice');
@@ -1457,6 +1459,7 @@ const MUTANTS = [
   ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
   ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
   ['coins fall from kills that paid none (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins > gold', 'pays = true'],
+  ['coins fall in the Burning Tower (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins !== false', 'pays = true'],
   ['no coins fall (SC-39)', 'src/hunt-view/scene.js', '...lootFall.coins(kindOf(ev.t)), ', ''],
   ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
   ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],

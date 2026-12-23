@@ -31,14 +31,14 @@ export function createLootFall() {
   let sealed = {}, sealHunt = null, seals = [];   // the seals this hunt had found, and the ones still to fall, the best first
   let bodies = 0, pace = /** @type {number} */ (LOOT_FALL.most), due = 0, gold = null, pays = true;   // the bodies since the last save, what one shows until the next, what is owed the next one
   return {
-    /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins`; `watched`: the screen was drawing this hunt until now. */
-    see(id, loot, now, watched, coins = null) {
+    /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins` (false: a place that pays none); `watched`: the screen was drawing this hunt until now. */
+    see(id, loot, now, watched, coins = /** @type {number|false|null} */ (null)) {
       if (loot === counts && id === hunt) return;
       if (id === hunt && counts && loot) for (const [item, n] of Object.entries(loot)) for (let i = Math.min(LOOT_FALL.each, n - (counts[item] || 0)); i > 0; i--) waiting.push({ item, at: now });
       if (id !== hunt || !watched) waiting = [];
       pace = bodies ? waiting.length / bodies : LOOT_FALL.most;
       due = Math.max(0, 1 - pace);
-      if (id !== hunt) pays = true; else if (bodies && gold !== null) pays = coins > gold;
+      if (id !== hunt) pays = coins !== false; else if (bodies && gold !== null) pays = coins > gold;
       bodies = 0; gold = coins;
       hunt = id; counts = loot;
     },

@@ -236,8 +236,6 @@ export async function rules(base) {
     if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
     const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
     const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
-    /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
-    if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
     /* ...AND HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20): a new four in town is sent to take the Rat King first, then below; never mid-hunt, a
        task held, or the Sewer already seen */
@@ -554,7 +552,7 @@ const MUTANTS = [
   ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
   ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
   ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
-  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
+  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
   ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
   ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
   ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],

@@ -155,11 +155,11 @@ async function checks(overrides, shots, opts = {}) {
           await openWin(page, 'q', 'tally');
           await page.keyboard.press('h');
           await waitWin(page, 'hunts', 3000);
-          await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+          await page.click(WIN('hunts') + '.hw-hunt[data-hunt="millrace_sewer"]');
           await page.waitForTimeout(400);
           if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
-          Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
-            state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
+          Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'millrace_sewer', session: { id: hunting.hunt.session_id, hunt: 'millrace_sewer', phase: 'hunt', entered_at: s.env.now } }),
+            state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'millrace_sewer' }) });
           await tap(page, WIN('hunts') + '.hw-hunt-enter');
           await page.waitForTimeout(400);
           await pushEnvelope(page, s);

@@ -68,7 +68,7 @@ export function fitWords(fits, own, time = hoursWords) {
 
 /** The fitting's row, over the amount: it is picked before Start (work-jobs.js rowHtml). */
 export const fitHtml = () => '<div class="hw-job-fit" hidden><label><span class="hw-fit-name">' + esc(t('work.fit_label')) + '</span>'
-  + '<span class="hw-fit-pick"><span class="hw-fit-ico"></span><select class="hh-select" data-hs-act="tjob-fit" aria-label="' + esc(t('work.fit_label')) + '"></select></span></label><small></small></div>';
+  + '<span class="hw-fit-pick"><span class="hw-fit-ico"></span><select class="hh-select" data-hs-act="tjob-fit" aria-label="' + esc(t('work.fit_label')) + '"></select></span></label><b class="hw-fit-on"></b><small></small></div>';
 
 /** The tool's line and the workstation's, under Start. */
 export const benchHtml = () => '<small class="hw-job-tool"></small><div class="hw-bench" hidden><p class="hw-bench-own"></p>'
@@ -138,6 +138,7 @@ function patchFit(row, work, r, sc, job, glyphs) {
   prop(pick, 'value', on);
   const set = fits.find((f) => f.id === on);
   markup(row.querySelector('.hw-fit-ico'), set ? itemIconHtml(glyphs, set.item) : '');
+  text(row.querySelector('.hw-fit-on'), t('work.fit_option', set ? { name: itemName(set.item), effect: fitEffect(set) } : { name: t('work.fit_label'), effect: t('work.fit_none') }));   // (a sheet's: its picker is the slot alone)
   text(row.querySelector('small'), fitWords(fits, st.own));
 }
 

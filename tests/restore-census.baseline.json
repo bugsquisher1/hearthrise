@@ -1407,7 +1407,7 @@
   "hr_cache_rows": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): every find a cache may offer (gear, parts, bench bundles) by ground, kind and seat. Empty, an opened cache draws nothing and hr_cache_open refuses; rebuilt from repo, never restored.",
-   "replay": 616
+   "replay": 612
   },
   "hr_cache_terms": {
    "class": "seeded",

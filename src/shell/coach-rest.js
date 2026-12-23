@@ -19,9 +19,9 @@ const OPEN_SINCE = new WeakMap();
 
 /* THE FIRST HOUR TALKS (Tyler 2026-12-18, a fresh account played on live: "nothing is being explained to me yet and I've been in the Mill
    Cellar for like 5 minutes"): every card folded to a bare title after 20 s and a Got it kept the next one quiet to the next Level, so the
-   whole Cellar read as empty. Under the Thicket's floor (the Cellar, Levels 1-4) a card stays open and a Got it quiets nothing. */
-const FIRST_HOUR_BELOW = HUNT_INDEX.meadowbrook_thicket.band[0];
-/** Is `cs` a hero in its first hour (under the Thicket's floor)? Display only. */
+   whole Cellar read as empty. Under the Sewer's floor (the Cellar, Levels 1-4) a card stays open and a Got it quiets nothing. */
+const FIRST_HOUR_BELOW = HUNT_INDEX.millrace_sewer.band[0];
+/** Is `cs` a hero in its first hour (under the Sewer's floor)? Display only. */
 export function firstHourOf(cs) {
   const lv = cs ? levelOf(cs) : null;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;

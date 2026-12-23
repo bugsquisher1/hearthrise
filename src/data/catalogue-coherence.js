@@ -500,7 +500,7 @@ export function itemUses() {
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
   for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
-  /* a fitting goes on a trade's tool and wears with the work (09-crafting 4.20, 1693-tool-fittings.sql) */
+  /* a fitting goes on a trade's tool and wears with the work (09-crafting 4.21, 1693-tool-fittings.sql) */
   for (const f of Object.keys(WORK_FITS)) push(m, fitItemOf(f), 'fitted to a trade tool');
   /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
   for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');

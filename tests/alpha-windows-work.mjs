@@ -1016,7 +1016,7 @@ async function checks(overrides, shots, opts) {
       };
       s.answer = { hr_work_fit_set: () => Object.assign({ ok: true }, s.next(), { work: s.env.trade_jobs.work }) };
       const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job-fit'), el = c && c.querySelector('select'); if (!c || !el.getClientRects().length) return null; const note = c.querySelector('small');
-        return { on: el.value, options: Array.from(el.options).map((o) => o.textContent + (o.disabled ? ' (off)' : '')), note: note.textContent, wide: el.scrollWidth <= el.clientWidth + 1 }; }, W);
+        return { on: el.value, options: Array.from(el.options).map((o) => o.textContent + (o.disabled ? ' (off)' : '')), note: note.textContent, named: Array.from(c.querySelectorAll('.hw-fit-on')).filter((e) => e.getClientRects().length).map((e) => e.textContent).join(), wide: el.scrollWidth <= el.clientWidth + 1 }; }, W);
       const pick = async (id) => { await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick'); await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000); };
       const choose = async (v, note) => { await page.selectOption(W + ' .hw-jobs-detail [data-hs-act="tjob-fit"]', v); return wait(page, ([w, x, n]) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job-fit'), el = c.querySelector('select'); return !el.disabled && el.value === x && c.querySelector('small').textContent === n; }, [W, v, note], 6000); };
       if (!up || !(await openWin(page, 'g', 'skills-trade')) || !(await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000))) say('the list never came');
@@ -1031,6 +1031,9 @@ async function checks(overrides, shots, opts) {
         const keen = await choose('keen', '4 h of work left, 1 in Storage');
         s.quotesGate = null; letQuotes();
         if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
+        /* a sheet's picker is the slot alone, so the line under it says which fitting it holds */
+        const named = (await card()).named;
+        if (named !== (phone ? 'Marking Brush: +20% trade XP' : '')) say('the line beside the slot names ' + JSON.stringify(named));
         /* it is picked before Start: over it on the desktop, in its own row on a sheet, and nothing pushes Start out of view */
         const at = await page.evaluate((w) => { const box = (q) => document.querySelector(w + ' .hw-jobs-detail ' + q).getBoundingClientRect(), f = box('.hw-fit-pick'), g = box('[data-hs-act="work-go"]'), d = document.querySelector(w + ' .hw-jobs-detail').getBoundingClientRect();
           return { over: f.bottom <= g.top, row: f.top < g.bottom && f.bottom > g.top && f.right <= g.left, shown: g.bottom <= Math.min(d.bottom, innerHeight) + 1 }; }, W);
@@ -1177,7 +1180,8 @@ const MUTANTS = [
   ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
   ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
   ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
-  ['AW-FIT the fitting\'s line pushes Start down a sheet', 'src/styles/work.css', '.hs-win .hw-job-fit > small { order: 1; flex', '.hs-win .hw-job-fit > small { flex'],
+  ['AW-FIT the fitting\'s line pushes Start down a sheet', 'src/styles/work.css', '.hs-win .hw-fit-on { display: block; order: 1; flex: 1 1 auto;', '.hs-win .hw-fit-on { display: block; flex: 1 1 100%;'],
+  ['AW-FIT a sheet names no fitting beside its slot', 'src/styles/work.css', '.hs-win .hw-fit-on { display: block;', '.hs-win .hw-fit-on {'],
   ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
   ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],

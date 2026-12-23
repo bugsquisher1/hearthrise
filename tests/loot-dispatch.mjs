@@ -393,12 +393,22 @@ const ARMS = {
       if (!patch) return ['HARNESS: 1575-stamina-to-work.sql no longer patches by one list'];
       await db.exec(patch.replace('t(n, fn, was, now_) order by n loop', 't(n, fn, now_, was) order by n desc loop').replace(/^\s*continue when strpos.*$/m, ''));
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
+      /* 1638-early-levels-keep-going-catalogue.generated.sql moved the early grounds' Levels (the Sewer first), and 1186's and 1239's self-checks
+         read the road as it stood (1334's rows): those go back first, and 1638 is laid after 1239. */
+      await db.exec(`update public.hr_road_grounds set ord = -1 where hunt_id = 'meadowbrook_thicket';
+        update public.hr_road_grounds set ord = 2, band_hi = 19 where hunt_id = 'millrace_sewer';
+        update public.hr_road_grounds set ord = 1, band_lo = 5, band_hi = 15 where hunt_id = 'meadowbrook_thicket';
+        update public.hr_road_grounds set band_lo = 10 where hunt_id = 'wickstead'`);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
+      /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645 */
+      await db.exec(mig('1645-work-amounts.sql'));
+      await db.exec(mig('1681-work-switch-marker.sql'));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1239-road-pick-never-down.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec(mig('1638-early-levels-keep-going-catalogue.generated.sql'));
       /* 1288-store-day-budget.sql restated hr_loot_dispatch (the store's day for town goods, N-17): this file laid again puts the older Dispatch
          back, so 1288 is laid after it. */
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', STORE_FILE), 'utf8').replace(/\r\n/g, '\n'));

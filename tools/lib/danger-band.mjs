@@ -164,7 +164,7 @@ function absoluteChecks(abs, R, notes, info) {
 /* THE PRINT: what a band is a measurement of. The ground's route and pockets (who stands where, how many, what joins), its pull and
    respawn rules, and every monster row it can meet minus its words and its drops (a name, an icon and a loot table do not move the
    held step). A change here is a change to the ground's question, so the band must be measured again. */
-const MONSTER_WORDS = new Set(['name', 'icon', 'drops', 'family', 'className', 'lore', 'desc', 'blurb']);
+const MONSTER_WORDS = new Set(['name', 'shownLevel', 'icon', 'drops', 'family', 'className', 'lore', 'desc', 'blurb']);
 function stable(v) {
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter((k) => v[k] !== undefined && typeof v[k] !== 'function').map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';

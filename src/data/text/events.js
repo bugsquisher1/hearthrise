@@ -10,8 +10,11 @@
 export const EVENTS_TEXT = Object.freeze({
   /* The plate's quiet second half, after the event's name or its chip. */
   plate_starts: 'starts in {left}',
+  /* ...a ground weekend's, which says what it gives before it starts (played 2026-12-23: the day before, nothing did) */
+  plate_starts_finds: '+{pct}% Rare Drop Chance, starts in {left}',
   plate_ends: 'ends in {left}',
   /* The second sentence of a ground's line for an event. */
+  starts_in: 'Starts in {left}',
   ends_in: 'Ends in {left}',
   /* The Character sheet's event line, after its chip, when the event names grounds: "+25% Level XP in Millrace Sewer". */
   sheet_where: 'in {where}',

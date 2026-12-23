@@ -11,6 +11,9 @@
 // device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
 
+import { MOBILE_QUERY } from './mobile-query.js';
+import { pickUiSkin, UI_SKIN_KEY } from './ui-skin.js';
+
 /** Where this device keeps its Interface Size (./device-prefs.js). */
 export const SIZE_KEY = 'hr-interface-size';
 /** Does the browser's own page hold the game in a frame, for a size other than 100 %? */
@@ -23,6 +26,9 @@ export const SIZE_FRAME = 'data-hr-size';
 export function frameOf(win) {
   try { return win.frameElement && win.frameElement.hasAttribute(SIZE_FRAME) ? win.frameElement : null; } catch (e) { return null; }
 }
+/** What the frame's own file needs of this page (./size-frame.js, which imports nothing). */
+export const SIZE_PARTS = Object.freeze({ mark: SIZE_FRAME, key: SIZE_KEY, phone: MOBILE_QUERY, sizes: Object.freeze([100, 110, 120, 130, 140, 150, 175, 200]),
+  iron: (win) => pickUiSkin(win.location.search, win.HearthriseStorage.get(UI_SKIN_KEY)).skin === 'iron' });
 /** The Interface Size drawn now, 1 for 100 %: what stays the size it was (the World) divides the page's devicePixelRatio by it. */
 export function sizeNow(win) { const f = frameOf(win); return (f && Number(f.style.zoom)) || 1; }
 

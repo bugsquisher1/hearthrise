@@ -5,7 +5,7 @@
 // show, whether it may send desktop notifications. Read from the store once and on another tab's write, so a frame never waits for the store. DEVICE_PREF is raised
 // on the window at a change here. Nothing reads one to gate or spend.
 // ════════════════════════════════════════════════════════════════════════
-import { SIZE_KEY } from './device-px.js';
+import { SIZE_KEY, SIZE_PARTS } from './device-px.js';
 
 /** Raised on the window when one of them changes. */
 export const DEVICE_PREF = 'hr-device-pref';
@@ -14,7 +14,7 @@ export const DEVICE_PREFS = Object.freeze({
   fps: Object.freeze({ key: 'hr-frame-limit', values: Object.freeze(['30', '60', 'none']), initial: '60' }),
   stats: Object.freeze({ key: 'hr-show-fps', values: Object.freeze(['on', 'off']), initial: 'off' }),
   desk: Object.freeze({ key: 'hr-desk-alerts', values: Object.freeze(['on', 'off']), initial: 'off' }),
-  size: Object.freeze({ key: SIZE_KEY, values: Object.freeze(['100', '110', '120', '130', '140', '150', '175', '200']), initial: '100' }),   // percent (./interface-size.js)
+  size: Object.freeze({ key: SIZE_KEY, values: Object.freeze(SIZE_PARTS.sizes.map(String)), initial: '100' }),   // percent (./interface-size.js)
 });
 
 const HELD = new Map();

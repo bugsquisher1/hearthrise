@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ═════════════════════════════════════════════════════════════════
-// tests/interface-size.mjs — INTERFACE SIZE (Settings, Display; ?ui=iron): src/render/interface-size.js, its list in
+// tests/interface-size.mjs — INTERFACE SIZE (Settings, Display; ?ui=iron): src/render/interface-size.js and size-frame.js, its list in
 // src/shell/windows/settings-iron/size.js, and the two units every sheet lays a picture and its words out in (tokens.css --m-ap, --m-tp).
 //
 //   node tests/interface-size.mjs [--shots DIR]     every rule, in the real page on a stub server
@@ -17,7 +17,7 @@
 // ci-step: in-page-22 | Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
 // ci-run: node tests/interface-size.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
-// mutant-anchors: src/render/interface-size.js src/app/boot.js src/styles/tokens.css
+// mutant-anchors: src/render/interface-size.js src/render/size-frame.js src/app/boot.js src/styles/tokens.css
 // ═════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -166,10 +166,10 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['IS-1 a size without room is offered', 'src/render/interface-size.js', 'Math.round(w * 100 / size) >= FLOOR.w', 'w >= FLOOR.w'],
+  ['IS-1 a size without room is offered', 'src/render/size-frame.js', 'Math.round(w * 100 / size) >= FLOOR.w', 'w >= FLOOR.w'],
   ['IS-2 the pick is not asked for as the page loads', 'src/app/boot.js', 'if (sizePicked(window)) import(', 'if (sizePicked(window) && 0) import('],
-  ['IS-2 a pick in the frame is not drawn', 'src/render/interface-size.js', 'if (f) fit(f, win.parent); else', 'if (f) return; else'],
-  ['IS-3 the frame never hears the window change', 'src/render/interface-size.js', "  win.addEventListener('resize', () => fit(f, win));\n", ''],
+  ['IS-2 a pick in the frame is not drawn', 'src/render/interface-size.js', 'if (f) fitFrame(f, win.parent, SIZE_PARTS); else', 'if (f) return; else'],
+  ['IS-3 the frame never hears the window change', 'src/render/size-frame.js', "  win.addEventListener('resize', () => fitFrame(f, win, parts));\n", ''],
   ['IS-4 words stand in boxes measured in art px', 'src/styles/tokens.css', '--m-tp: max(var(--m-ap), 2px);', '--m-tp: var(--m-ap);'],
 ];
 

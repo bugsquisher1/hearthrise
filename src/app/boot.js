@@ -54,7 +54,7 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { mountDevicePx, sizePicked } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
+import { mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -586,6 +586,6 @@ function startApp(win) {
 /* INTERFACE SIZE (Settings): a device that picked a larger one gets the game in a zoomed frame of this same page, and this page starts nothing of
    its own. A frame that can't be made leaves the size it has. */
 if (typeof window !== 'undefined' && window.document && window.document.getElementById('app')) {
-  if (sizePicked(window)) import('../render/interface-size.js').then((m) => m.mountFrame(window)).catch(() => startApp(window));
+  if (sizePicked(window)) import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window));
   else startApp(window);
 }

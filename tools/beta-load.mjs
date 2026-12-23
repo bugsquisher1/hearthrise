@@ -871,7 +871,7 @@ async function main() {
     const s = Date.now(); let status = 0, h = null, why = '';
     try { const a = await fetch(url, { method: 'POST', headers: r.h, body: r.b }); status = a.status; const j = await a.json().catch(() => null); h = j && j.hunts; if (!h) why = String((j && (j.error || j.code || j.msg)) || '').slice(0, 60); }
     catch (e) { why = String(e.message).slice(0, 60); }
-    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, reasons: (h && h.reasons) || {}, why });
+    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: (h && h.engine_ms) || 0, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
   };
   const fireWalls = []; const bodiesPerFire = []; const packedPerFire = []; const busy = new Set();
   const fire = async () => {
@@ -1070,10 +1070,12 @@ async function main() {
     const why = {}; const by = {};
     for (const c of edgeCalls) { by[c.status] = (by[c.status] || 0) + 1; for (const [k, v] of Object.entries(c.reasons)) why[k] = (why[k] || 0) + Number(v); if (c.why) why[c.status + ' ' + c.why] = (why[c.status + ' ' + c.why] || 0) + 1; }
     const sum = (k) => edgeCalls.reduce((n, c) => n + c[k], 0);
-    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)), save_covers_s: r1((paidHeroHours * 3600) / 4 / Math.max(1, sum('settled'))),
+    const runs = edgeCalls.filter((c) => c.engineMax).map((c) => c.engineMax);
+    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)), save_covers_s: r1((paidHeroHours * 3600) / 4 / Math.max(1, sum('settled'))), engine_ms_a_save: Math.round(sum('engineMs') / Math.max(1, sum('settled'))),
+      longest_run_ms: { p50: pct(runs, 0.5), p90: pct(runs, 0.9), max: pct(runs, 1) },
       ms_p50: pct(edgeCalls.map((c) => c.ms), 0.5), ms_max: pct(edgeCalls.map((c) => c.ms), 1), reasons: why };
     log(`EDGE ${accounts} parties, ${edge.length} pool(s): ${report.measured.edge.saves_a_fire} parties saved a fire, ${bodiesPosted} calls in ${fires} fires, by status ${JSON.stringify(by)}, `
-      + `parties saved ${sum('settled')}, ${report.measured.edge.save_covers_s} s of hunting a save, deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
+      + `parties saved ${sum('settled')}, ${report.measured.edge.save_covers_s} s of hunting and ${report.measured.edge.engine_ms_a_save} ms of engine a save (a call's longest run ${JSON.stringify(report.measured.edge.longest_run_ms)}), deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
   }
   if (pageEdge) {
     const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;

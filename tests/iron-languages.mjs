@@ -455,7 +455,7 @@ const MUTANTS = [
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
-  ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 3 && ', 'while (false && '],
+  ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 2 && ', 'while (false && '],
   ['IL-6 the counter\'s two presses are even halves', 'src/styles/iron-shop.css', L + '.sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }', ''],
   ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],
   ['IL-7 the number and its share hold one line', 'src/styles/report.css',

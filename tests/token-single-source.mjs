@@ -81,9 +81,13 @@ const SOURCE_SHEET = 'tokens.css';
 /* B — the whole allowlist. Each entry says WHY it is local; an entry without a
    reason is an entry nobody defended. */
 const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
+const TOWER_SHAFT = 'the Burning Tower\'s shaft: one picture zoomed as a whole to whole device px (--art-z); what stands on it is measured in the picture\'s own px, and its words are divided by that zoom so they keep the size of those beside it';
 const COMPONENT_SCOPED = {
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
+  '--bt-small @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
+  ...Object.fromEntries(['--art-z', '--m-ap', '--t-micro', '--t-small'].map((k) => [k + ' @ :root[data-ui="iron"] .bt-in > *', TOWER_SHAFT])),
   '--z': 'the first screens (src/app/iron): how many CSS px one art px of the forged name takes, set by stage.js; local to .id-name',
   '--heat': 'the first screens: which of the forged name\'s three heats is up, set by the fire\'s own light; local to .id-name',
   '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',

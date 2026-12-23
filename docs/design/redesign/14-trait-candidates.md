@@ -478,9 +478,9 @@ held two; these eighteen fill the empty seats. The Mill Cellar drops helmets alo
 ## Ring
 
 **75. First Bloom** · Quickthorn Maze
-+1.5 / 2.5 / 3.5% damage vs targets above 75% health
++1.5 / 2.5 / 3.5% damage vs targets above 65% health
 Best for: Ranger
-Note: Holds on 14 to 19% of a Ranger's hits at home. Similar to #73.
+Note: Held on 14 to 19% of a Ranger's hits at home when its line was 75%. The line is #82's (GS-5: neither shuts the other out). Similar to #73.
 
 ## Necklace
 
@@ -492,9 +492,9 @@ Note: 10 to 29% of heals. Similar to #74.
 ## Gloves
 
 **77. Deadheading** · Quickthorn Maze
-+1.5 / 2.5 / 3.5% damage vs targets below 35% health
++1.5 / 2.5 / 3.5% damage vs targets below 30% health
 Best for: Melee
-Note: 38 to 40% of hits. Similar to #79.
+Note: Held on 38 to 40% of hits when its line was 35%. The line is #52's (GS-5: neither shuts the other out). Similar to #79.
 
 ## Belt
 

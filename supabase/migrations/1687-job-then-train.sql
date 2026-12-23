@@ -1,11 +1,11 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1654-job-then-train.sql — "TRAIN X WHEN THE JOB COMPLETES", AND TRAINING WITH NO LONGEST SESSION
+-- supabase/migrations/1687-job-then-train.sql — "TRAIN X WHEN THE JOB COMPLETES", AND TRAINING WITH NO LONGEST SESSION
 --   (claude/project-thread-13w51h, 2026-12-21; Tyler: "lets have a toggle in the work menu that says 'Train X skill when job completes'.
 --   And I don't want there to be a limit on how long a person can train").
 --
--- STATUS: supabase/migration-notes/1654-job-then-train.sql.json (STAGED until the Coordinator applies it). On the pre-EA Security list: a
+-- STATUS: supabase/migration-notes/1687-job-then-train.sql.json (STAGED until the Coordinator applies it). On the pre-EA Security list: a
 --   paid training start the server opens by itself (the fee is hr_training_start's own, at the server's price, once a job).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1653-train-no-limit-hunt-sessions-catalogue.generated.sql
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1686-train-no-limit-hunt-sessions-catalogue.generated.sql
 --   (hr_training_rules.max_hours null), 1365-job-landing.sql (trade_jobs as the sweep settles it), 2027-04-16-combat-training.sql,
 --   1201-defense-yard-rate.sql (hr_training_start and hr_training_quote) and every file on its base. Applied as ONE transaction by the
 --   apply tool; never begin/commit here. Ends with its §5 self-check.
@@ -14,7 +14,7 @@
 --   lands on it, buys nothing, and the session plays on unpaid until the edge lands: deploy it in the same release step.
 -- CLIENT: none in today's game (Tyler 2026-12-21: "Don't add it to today's game, add it to the new UI"). The new UI's Work screen
 --   (docs/design/ui-overhaul/R-work.html on lane/ui-overhaul-proto) draws the toggle; its production lane reads the `job_then` section and
---   presses hr_job_then_set. The `training` section's max_hours reads null from 1653 on; the live training window already hides its
+--   presses hr_job_then_set. The `training` section's max_hours reads null from 1686 on; the live training window already hides its
 --   "Max session" line on null and says how long the gold lasts instead (src/shell/windows/training.js, this branch).
 --
 -- ── THE RULE ─────────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@
 -- (end_reason done: its count is made; work_cap: the day's work ran out). A job the player stops (end_reason stop) trains nothing: the
 -- player is there and chooses. When such a job settles, the server opens a training session for that skill: on the account's house dummy
 -- when it owns that skill's dummy and the dummy is free (no fee), else at the yard (the server's hourly price, charged at the start and
--- at each hour). The session has no longest run (1653): the yard trains until the purse cannot pay the next hour or the player stops it,
+-- at each hour). The session has no longest run (1686): the yard trains until the purse cannot pay the next hour or the player stops it,
 -- the house dummy until the player stops it.
 -- The hero must still be where the job left it: idle in town, with no hunt entered and no new job started since the job settled. Anything
 -- training refuses (below Level 10, no gold for the first hour) is not retried: the hero waits in town and the section says why.
@@ -81,7 +81,7 @@ begin
      or to_regprocedure('public.hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)') is null then
     raise exception 'PRECONDITION: the combat training files are missing'; end if;
   if exists (select 1 from public.hr_training_rules r where r.id and r.max_hours is not null) then
-    raise exception 'PRECONDITION: apply 1653-train-no-limit-hunt-sessions-catalogue.generated.sql first (max_hours null)'; end if;
+    raise exception 'PRECONDITION: apply 1686-train-no-limit-hunt-sessions-catalogue.generated.sql first (max_hours null)'; end if;
   if to_regprocedure('public.hr_intent_replay(uuid,integer,uuid,text)') is null or to_regprocedure('public.hr_note_rejection(text,integer,jsonb)') is null
      or to_regprocedure('public.hr_rpc_gate(text)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null
      or to_regprocedure('public.hr_party_close_if_alone(uuid,boolean,uuid,integer)') is null
@@ -100,7 +100,7 @@ begin
   end if;
 end $mig$;
 comment on column public.player_state.job_then_train is
-  '1654-job-then-train.sql: the combat skill this hero trains when a town job finishes by itself; NULL = off. Written only by hr_job_then_set.';
+  '1687-job-then-train.sql: the combat skill this hero trains when a town job finishes by itself; NULL = off. Written only by hr_job_then_set.';
 
 create table if not exists public.trade_job_then (
   job_id   uuid        primary key,
@@ -121,7 +121,7 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('trade_job_then', 'user_id', 'fk', 'own', '{}', '{}', 'What a job of theirs handed over to training. Goes with the account by its foreign key.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 comment on table public.trade_job_then is
-  '1654-job-then-train.sql: one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training session (started) or finds it cannot (waited, with why). Pruned after 30 days. Character wipe: truncated with trade_jobs (2027-02-25-character-wipe.sql).';
+  '1687-job-then-train.sql: one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training session (started) or finds it cannot (waited, with why). Pruned after 30 days. Character wipe: truncated with trade_jobs (2027-02-25-character-wipe.sql).';
 
 -- THE YARD HAS NO LAST HOUR (Tyler 2026-12-21): hours_limit counts the hours a yard session has paid, so it passes 24 in a long session.
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_hours_limit_check;
@@ -135,7 +135,7 @@ end $mig$;
 -- ── §1a A CLOSED TRAINING SESSION HANDS ON NO HUNT LENGTH ────────────────────
 -- Every door that starts a hunt again (Hunt again, a party's Start and its pending walk, a boss's call, a keyed hall) hands the new session
 -- the hero's LAST session's hours_limit. A yard session's hours_limit is the hours it PAID, not a length the player chose: copied, a
--- hero that trained 1 h then hunted with its party came home at 1 h and took the party's come-home rule with it (safety review of 1654,
+-- hero that trained 1 h then hunted with its party came home at 1 h and took the party's come-home rule with it (safety review of this file as 1654,
 -- 2026-12-23), and past 24 the start was refused bad_hours. So as a training session closes its hours_limit is cleared (an ordinary hunt
 -- has none). The hours stay journalled, one fee row each; the Training window's last stop reads the ledger and the tally, never this column.
 -- WHEN-guarded: the settle's own updates never call it.
@@ -176,7 +176,7 @@ begin
                                                       where ps.user_id = p_user and ps.slot = p_slot and ps.skill_id = v_t.skill), 0));
   v_price := case when v_t.fee then public.hr_training_fee(v_lv) else 0 end;
   -- TRAINING-GEAR (2027-04-23-training-gear.sql): a hero trains from the rules' Level (the first hour stays a hunting hour).
-  -- PARTY-TRAINS (1654-job-then-train.sql): a hero in a party trains too, on its own instance (hr_hunt_enter_for); no in_party.
+  -- PARTY-TRAINS (1687-job-then-train.sql): a hero in a party trains too, on its own instance (hr_hunt_enter_for); no in_party.
   v_level := coalesce(public.hr_level_of(p_user, p_slot), 1);
   if v_t.place = 'house' then
     v_owned := exists (select 1 from public.account_house_dummy d where d.user_id = p_user and d.skill = v_t.skill);
@@ -247,7 +247,7 @@ begin
       return jsonb_build_object('ok', false, 'error', 'bad_qty', 'item', v_item); end if;
   end loop;
   -- A PARTY MEMBER ENTERS ITS PARTY'S GROUND (a ground-less party matches no hunt).
-  -- PARTY-TRAINS (1654-job-then-train.sql): ...except through the training door (hr_training_start names its ground in hr.training, a
+  -- PARTY-TRAINS (1687-job-then-train.sql): ...except through the training door (hr_training_start names its ground in hr.training, a
   -- setting no client role can set): a member trains on its own instance, as a member works a job on its own.
   v_party := case when (current_setting('hr.training', true) is not distinct from p_hunt and exists (select 1 from public.hr_training_grounds t where t.hunt_id = p_hunt)) then null else public.hr_hunt_party_of(p_uid, p_slot) end;
   if v_ground and v_party is not null then
@@ -331,7 +331,7 @@ begin
   if p_bag is null then p_bag := '[]'::jsonb; end if;
 
   -- THE LOCKS (order: the party row, the character, the bag's stock rows), then the one predicate.
-  -- PARTY-TRAINS (1654-job-then-train.sql): the training door opens a member's session on its OWN instance, never the party's: the party's
+  -- PARTY-TRAINS (1687-job-then-train.sql): the training door opens a member's session on its OWN instance, never the party's: the party's
   -- instance keeps its ground and its clock, and its Start finds this seat busy (hunt_open) as it finds a seat at a job (trade_job_open).
   v_party := case when (current_setting('hr.training', true) is not distinct from p_hunt and exists (select 1 from public.hr_training_grounds t where t.hunt_id = p_hunt)) then null else public.hr_hunt_party_of(v_uid, p_slot) end;
   if v_party is not null then
@@ -451,7 +451,7 @@ create or replace function public.hr_job_then_note()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_skill text;
 begin
-  -- JOB-THEN (1654-job-then-train.sql): only the first settle, and only a job the player did not stop
+  -- JOB-THEN (1687-job-then-train.sql): only the first settle, and only a job the player did not stop
   if old.settled_at is not null or new.settled_at is null or new.end_reason not in ('done', 'work_cap') then return null; end if;
   select ps.job_then_train into v_skill from public.player_state ps where ps.user_id = new.user_id and ps.slot = new.slot;
   if v_skill is null then return null; end if;
@@ -476,7 +476,7 @@ begin
   return jsonb_build_object('train', v_skill, 'last', v_last);
 end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
-  ('job_then', 'hr_job_then_section', '1654-job-then-train.sql: the skill this hero trains when a town job finishes by itself, and what came of the last one')
+  ('job_then', 'hr_job_then_section', '1687-job-then-train.sql: the skill this hero trains when a town job finishes by itself, and what came of the last one')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 create or replace function public.hr_job_then_set(p_slot int, p_skill text, p_idem uuid)
@@ -607,7 +607,7 @@ begin
 end $grants$;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_job_then_set', 'p_slot integer, p_skill text, p_idem uuid', 'authenticated',
-   'added 1654-job-then-train.sql (2026-12-21): stores the combat skill the caller''s own hero trains when a town job finishes by itself (a skill some training ground trains, or none); moves no value; the paid start is hr_training_start at the server''s price, later, once a job; pre-EA Security list')
+   'added 1687-job-then-train.sql (2026-12-21): stores the combat skill the caller''s own hero trains when a town job finishes by itself (a skill some training ground trains, or none); moves no value; the paid start is hr_training_start at the server''s price, later, once a job; pre-EA Security list')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────

@@ -187,6 +187,8 @@ export function effectsOf(b) {
   return out;
 }
 
+/** A hero's own share of kind `k`, held to its limit (LIMITS). No build the rows allow reaches one today: the limit is for the row that would. */
+export const heldAt = (k, bp) => (own(LIMITS, k) && EFFECTS[k] && EFFECTS[k].to === 'self' ? Math.max(-LIMITS[k], bp) : bp);
 const NO_GRANT = Object.freeze({ self: Object.freeze({}), types: null, roles: null, rolesBp: 0, allies: Object.freeze({}), foes: 0 });
 const GRANTS = new WeakMap();
 /** WHAT BUILD `b` GRANTS a hero, in whole hundredths of a percent, each kind added up and held to its own limit:
@@ -205,7 +207,7 @@ export function grantsOf(b) {
     if (row.to === 'foes') { foes += e.bp; continue; }
     add(row.to === 'allies' ? allies : self, e.k, e.bp);
   }
-  const whole = (o) => { for (const k of Object.keys(o)) { o[k] = Math.round(o[k]); if (own(LIMITS, k) && EFFECTS[k].to === 'self') o[k] = Math.max(-LIMITS[k], o[k]); if (!o[k]) delete o[k]; } return Object.freeze(o); };
+  const whole = (o) => { for (const k of Object.keys(o)) { o[k] = heldAt(k, Math.round(o[k])); if (!o[k]) delete o[k]; } return Object.freeze(o); };
   const fav = favoredOf(c.favored);
   whole(types);
   const g = Object.freeze({ self: whole(self), types: Object.keys(types).length ? types : null, roles: fav ? fav.roles : null, rolesBp: fav ? fav.bp : 0,

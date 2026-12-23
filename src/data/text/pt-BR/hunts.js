@@ -133,7 +133,7 @@ export const HUNTS = {
   depth_how_pays: 'Cada Profundidade tem monstros mais fortes, que dão mais XP, ouro e espólios. Um abate na Profundidade {of} dá umas duas a quatro vezes o XP de um na Profundidade 1.',
   depth_how_low: 'Heróis perto do Nível mínimo de uma área de caça ganham XP bônus. Abaixo dele, o bônus diminui a cada Nível e some quando faltam 10. Heróis com equipamento e habilidades fracos demais para a área também causam menos dano e curam menos.',
   bringing: 'Levando {name}…',
-  joined: '{name} entrou no grupo',
+  joined: '{name} entrou no grupo.',
   telling: 'Avisando o grupo…',
   party_warned: 'Grupo notificado. Pressione de novo para entrar.',
   party_warned_iron: 'Grupo notificado.',

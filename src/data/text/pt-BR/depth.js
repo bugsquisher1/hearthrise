@@ -8,7 +8,7 @@ export const DEPTH = Object.freeze({
   now: 'Profundidade Atual',
   deep: 'Maior Profundidade',
   start: 'Profundidade Inicial',
-  intro: 'Toda área de caça tem {of} Profundidades, e com Risco Ousado dá para ir além delas. O grupo avança automaticamente quando as lutas vão bem e recua quando fica em desvantagem. Caçadas mais profundas trazem inimigos mais fortes e recompensas maiores.',
+  intro: 'Toda área de caça tem {of} Profundidades. O grupo avança automaticamente quando as lutas vão bem e recua quando fica em desvantagem. Caçadas mais profundas trazem inimigos mais fortes e recompensas maiores.',
   returns: 'A última caçada terminou na Profundidade {last}. O grupo voltará na Profundidade {start} e avançará automaticamente.',
   select: 'Selecione uma Profundidade para ver a dificuldade e as recompensas.',
   stays_start: 'Só uma prévia. A Profundidade Inicial continua em {at}.',

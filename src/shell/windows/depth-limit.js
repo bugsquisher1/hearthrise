@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/depth.js';
 import '../../data/text/late/crew.js';
-import { text, prop } from '../../render/paint.js';
+import { text, prop, attr } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { DEPTH_LIMIT, DEPTHS, RISKS } from '../../data/danger.js';
@@ -22,7 +22,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 
 const step = (by, words) => '<button type="button" class="hh-seg" data-hs-act="limit" data-by="' + by + '" aria-label="' + esc(t(words)) + '" title="' + esc(t(words)) + '">' + (by < 0 ? '−' : '+') + '</button>';
 
-export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limit-set" title="' + esc(t('depth.limit_tip', { of: DEPTHS })) + '"><span>' + esc(t('depth.limit')) + '</span><span class="hh-step">'
+export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limit-set"><span>' + esc(t('depth.limit')) + '</span><span class="hh-step">'
   + step(-1, 'depth.limit_less') + '<b class="hh-step-val" aria-live="polite"></b>' + step(1, 'depth.limit_more') + '</span></div>'
   + '<p data-k="best" title="' + esc(t('depth.best_depth_tip')) + '"><span>' + esc(t('depth.best_depth')) + '</span><b></b></p><p data-k="death"><span>' + esc(t('depth.last_death')) + '</span><b></b></p></div>';
 
@@ -56,6 +56,8 @@ export function patchLimit(det, ctx, o) {
   for (const b of box.querySelectorAll('[data-by]')) prop(b, 'disabled', o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max));
   const id = (partyMembershipOf(cs) || {}).id, peers = id && typeof ctx.peers === 'function' ? ctx.peers().filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === id) : [], { best, death } = recordsOf([cs, ...peers], o.hunt);
   /* a record no hunt has set yet is not shown: the line under the Risk already says where the last hunt stood */
-  prop(box.querySelector('[data-k="best"]'), 'hidden', best === null); text(box.querySelector('[data-k="best"] b'), best === null ? '' : String(best));
-  prop(box.querySelector('[data-k="death"]'), 'hidden', !death); text(box.querySelector('[data-k="death"] b'), death ? t('depth.death_at', { n: death.depth, ago: ago(serverNowOf(cs) - death.at) }) : '');
+  const said = { best: best === null ? '' : String(best), death: death ? t('depth.death_at', { n: death.depth, ago: ago(serverNowOf(cs) - death.at) }) : '' };
+  for (const k of ['best', 'death']) { const p = box.querySelector('[data-k="' + k + '"]'); prop(p, 'hidden', !said[k]); text(p.querySelector('b'), said[k]); }
+  /* the tooltip says both too: a low window has no line for them (hunts-iron.css) */
+  attr(box.querySelector('.hw-limit-set'), 'title', [t('depth.limit_tip', { of: DEPTHS }), said.best && t('depth.best_depth') + ': ' + said.best, said.death && t('depth.last_death') + ': ' + said.death].filter(Boolean).join('\n'));
 }

@@ -25,7 +25,7 @@
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
 //   HU-19 the answer to a Risk press in a hunt lies over no Risk, no press and no penalty at any size
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
-//   HU-26 on Bold the Depth Limit, the deepest Depth held and the last death stand over the plates on one line at every size, on Steady none does; its two presses
+//   HU-26 on Bold the Depth Limit stands on the Hunting Risk head's line at every size, the deepest Depth held and the last death on one line over the plates (in the Depth Limit's tooltip where the window is low), on Steady none does; its two presses
 //         send the number they end on once, a Start pressed with them waits for it, and the bar ends at the limit (owner 2026-12-23: past Depth 20 on Bold alone)
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
@@ -376,7 +376,7 @@ async function checks(overrides, shots, opts) {
       if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Bold, Careful and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
       await it.ctx.close();
     }));
-    if (runs('HU-26')) await Promise.all([...SIZES.map((v) => [v, 'en']), [SIZES[0], 'pl'], [SIZES[0], 'pt']].map(async ([viewport, lang]) => {
+    if (runs('HU-26')) await Promise.all([...SIZES.map((v) => [v, 'en']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']].map(async ([viewport, lang]) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height + ' in ' + lang, it = await show(viewport, { risk: 'bold', lang, answer: {
         hr_hunt_risk_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { risk: b.p_risk }); return { ok: true, envelope: it.s.next() }; },
         hr_hunt_depth_limit_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { limit: b.p_limit }); return { ok: true, limit: b.p_limit, envelope: it.s.next() }; },
@@ -385,13 +385,16 @@ async function checks(overrides, shots, opts) {
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-26 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
       await page.waitForTimeout(400);
       const read = () => page.evaluate((w) => {
-        const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), kids = [...box.children].map((e) => e.getBoundingClientRect());
-        return { up: box.getClientRects().length > 0, says: box.innerText.replace(/\s+/g, ' ').trim(), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
+        const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), kids = [...box.children].slice(1).filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()),
+          set = q('.hw-limit-set'), at = set.getBoundingClientRect(), head = q('.hf-risk-head .ik-sec'), more = q('.hf-more'), left = Math.max(head.getBoundingClientRect().right, more.getClientRects().length ? more.getBoundingClientRect().right : 0);
+        return { lang: document.documentElement.lang, up: box.getClientRects().length > 0, head: at.left >= left - 1 && at.right <= foot.right + 1 && at.top < head.getBoundingClientRect().bottom && at.bottom <= q('.hf-pen').getBoundingClientRect().top + 1, tip: set.title, says: box.innerText.replace(/\s+/g, ' ').trim(), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
           out: kids.some((b) => b.right > foot.right + 1 || b.bottom > foot.top + 1), bar: Number(q('.hd-depth .dp-bar').getAttribute('aria-valuemax')) };
       }, W);
       await shot(page, 'hunts-iron-limit-' + viewport.width + '-' + lang);
       const a = await read();
-      if (!a.up || a.line !== 1 || a.meet || a.out || a.bar !== 25 || (lang === 'en' && !/^Depth Limit − 25 \+ Deepest Held 16 Last Death Depth 19, 3h ago$/.test(a.says))) fails.push('HU-26 the row' + size + ' ' + JSON.stringify(a));
+      /* a low window leaves both records to the Depth Limit's tooltip, and the page above keeps the height */
+      const low = viewport.height < 900, want = low ? /^Depth Limit − 25 \+$/ : /^Depth Limit − 25 \+ Deepest Held 16 Last Death Depth 19, 3h ago$/;
+      if (a.lang !== lang || !a.up || !a.head || a.line !== (low ? 0 : 1) || a.meet || a.out || a.bar !== 25 || a.tip.split('\n').length !== 3 || (lang === 'en' && (!want.test(a.says) || !/\nDeepest Held: 16\nLast Death: Depth 19, 3h ago$/.test(a.tip)))) fails.push('HU-26 the row' + size + ' ' + JSON.stringify(a));
       if (viewport === SIZES[0] && lang === 'en') {
         const from = s.calls.length, sent = () => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_depth_limit_set').map((c) => c.body.p_limit);
         await page.evaluate((w) => { for (let i = 0; i < 3; i++) document.querySelector(w + '[data-by="-1"]').click(); }, W);

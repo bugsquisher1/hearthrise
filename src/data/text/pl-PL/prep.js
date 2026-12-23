@@ -142,7 +142,7 @@ export const PREP = {
   ready_short_bag: 'torba prawie pełna',
   ready_short_bag_full: 'torba pełna',
   go_bag_of: 'Torba, {name}: {used} z {cap} miejsc',
-  ready_bar_later: 'Pasek akcji sprawdzimy, gdy wybierzesz polowanie.',
+  ready_bar_later: 'Pasek akcji zostanie sprawdzony po wybraniu polowania.',
   ready_short_stamina: 'brak wigoru',
   ready_short_food_weak: 'słabe jedzenie',
   gold_only: 'Złoto: {gold} gp',

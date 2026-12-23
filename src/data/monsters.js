@@ -714,8 +714,7 @@ export const MONSTERS = {
     drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
   culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, shownLevel: 7, cls: 'vermin', family: 'Vermin', formation: true,
-    /* the party's first pack: seven bats that broke off a Challenge every 5 seconds ran the back row about (Tyler 2026-12-23: "just the bats") */
-    role: 'stalker', keepsTarget: true,
+    role: 'stalker', keepsTarget: true,   // seven bats that broke off a Challenge every 5 seconds ran the back row about (Tyler 2026-12-23: "just the bats")
     hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400,
     drops: [{ id: 'bones', everyHours: 0.07004, ch: 0.476, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0762, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }] },

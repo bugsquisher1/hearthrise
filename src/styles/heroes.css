@@ -36,7 +36,7 @@
    the leader's name were cut in every language (town review) */
 :root[data-ui="iron"] .hz-who > .hz-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.25 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
-:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.25 var(--f-ui); letter-spacing: -.01em; }
+:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.25 var(--f-ui); letter-spacing: -.02em; }   /* a few px to spare: some computers draw each letter on a whole px, about 1% wider */
 :root[data-ui="iron"] .hz-role { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .hz-who > .hz-line:has(> .hz-name.is-long) { column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-name.is-long + .hz-role { letter-spacing: 0; }

@@ -422,10 +422,12 @@ cases.imbue = (M) => {
   const fullCond = (() => { const tr = {}; A.blowAmount(inst, { source: full, target: knight, mean: 1000, el: 1000, rng: LOW, trace: tr }); return tr.cond; })();
   if (d(fullCond, plainOf(knight)) !== 4) return 'Fire Edge beside a waiting Ward, Leech and a meal reads ' + d(fullCond, plainOf(knight)) + ' steps on an Undead, want 4 (the slice of 12 less two rooms of 4)';
   /* A CONVERSION WAITS ON A BLOW IT DOES NOT CHANGE (21 D-22, lane/imbue-d21-d22): on a Fire blow at the Undead the Edge converts nothing
-     but still takes its room of 2, so a damage meal beside it reads 4 of the slice's 6 (a meal alone reads the 6) */
+     but still takes its room of 4: a meal's own 6 fit beside it in the slice's 12, and beside two more waiting nothing does */
   const fedEdge = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: [{ id: 'fire_edge', band: L, kind: 'edge' }] });
   if (d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'CONTROL: a damage meal alone on a Fire blow reads ' + d(blowCond(fed, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the slice\'s 6';
   if (d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) !== 6) return 'a damage meal beside a Fire Edge on a Fire blow reads ' + d(blowCond(fedEdge, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want the meal\'s own 6 (the Edge waits on its room of 4, 21 D-22: the slice of 12 holds both)';
+  /* ...and beside a waiting Ward and Leech the three rooms of 4 are the whole slice: the meal reads nothing, and it would read 4 were the Edge's room free */
+  if (d(blowCond(full, knight, 'ember'), plainOf(knight, 'ember')) !== 0) return 'a meal beside a Fire Edge, a Ward and a Leech on a Fire blow reads ' + d(blowCond(full, knight, 'ember'), plainOf(knight, 'ember')) + ' steps, want 0: the waiting Edge gave its room away (21 D-22)';
   return null;
 };
 /* THE LEECH IN THE FIGHT (21 D-18, lane/imbue-engine; src/core/hunt/imbue-leech.js through damage.js landHit, the one door every blow takes):

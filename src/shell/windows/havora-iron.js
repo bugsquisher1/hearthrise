@@ -235,7 +235,7 @@ function build(root, again) {
 export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) build(root, repaint);
   const cs = ctx.character, ws = worksScratch(cs), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 1, h = scene.clientHeight >> 1, now = nowOf(ctx, sc), tab = sc.tab;
-  sc.short = h < 250;
+  sc.short = h < 300;   // a 768 px screen: 266
   cls(root, 'is-pending', sc.pending || ws.pending);
   for (const f of root.querySelectorAll('.ti-flag')) attr(f, 'aria-selected', String(f.getAttribute('data-tab') === tab));
   attr(scene, 'data-place', tab);

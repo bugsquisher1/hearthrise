@@ -29,9 +29,9 @@ const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span
 /** What a hero's second line is: its Stamina while it stands idle in town, else what it is doing (a hunt, a job, training). Pure. */
 export const restsNow = (x) => x.doing.kind === 'idle' && Number.isFinite(x.vitals.staminaMs);
 
-/** A doing line's head, whole at the width every hero has: a fight's first word (Hunting, Training), else up to its colon or comma (Working,
+/** A doing line's head, whole at the width every hero has: its own short word (Idle), a fight's first word (Hunting, Training), else up to its colon or comma (Working,
     Job Done). The hover keeps the line. The live strip's own short word (character-strip.js fitDoing). Pure. */
-export const shortDoing = (doing) => (doing.kind === 'hunting' ? /^\S+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
+export const shortDoing = (doing) => doing.short || (doing.kind === 'hunting' ? /^\S+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
 
 /** A hero's hover: its Level, what it is doing, then Stamina, Health and Mana, one a line. Pure. */
 export function heroTip(x, level) {

@@ -8,13 +8,15 @@
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { markup } from '../../../render/paint.js';
-import { hoursWords } from '../../../render/format.js';
+import { hoursTime, shortTime } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { dec } from '../../../data/lang.js';
 import { gemOf } from '../inventory/iron-item.js';
 
 /** "2h 35m": the interface's own form of a span (the guide's numbers). */
-export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
+export const span = shortTime;
+/** ...of time that counts by the hour: 0h before its first minute. */
+export const time = hoursTime;
 /** "4.5%", and "+4.5%" for a bonus given as a fraction. */
 export const percent = (n) => dec(Math.round(n * 10) / 10) + '%';
 export const bonus = (f) => (f > 0 ? '+' : '') + percent(f * 100);

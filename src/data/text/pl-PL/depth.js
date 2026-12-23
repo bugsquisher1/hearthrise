@@ -126,7 +126,7 @@ export const DEPTH = Object.freeze({
   very_rare_seal: 'Bardzo Rzadka pieczęć',
   second_trait: 'Druga Cecha',
   any_ground: 'Z dowolnego łowiska',
-  per_kill: 'Szansa na łup przy każdym zabójstwie',
+  per_kill: 'Szansa za zabójstwo',
   dropped_by: 'Wypada z',
   any_creature: 'Każde stworzenie na łowisku',
   at_ends: 'Na Głębi 1 i {of}',

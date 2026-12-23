@@ -9,7 +9,7 @@
 import '../../../data/text/late/crew.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, text } from '../../../render/paint.js';
-import { hoursWords } from '../../../render/format.js';
+import { shortTime } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
@@ -31,7 +31,7 @@ export const roleName = (role) => roleNamed(role) || t('social.no_weapon');
 /** "In Havora". */
 export const inTown = () => t('crew.in_town', { town: TOWN_NAME });
 /** "2h 35m", the interface's own form of a length. */
-export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
+export const span = shortTime;
 /** A length since something ended, in its largest unit: "12m ago", "2h ago", "6d ago", "3w ago". */
 export function agoWords(min) {
   const n = Math.max(1, Math.floor(min));

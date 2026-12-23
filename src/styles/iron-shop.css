@@ -96,6 +96,7 @@
 :root[data-ui="iron"] .sp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-acts > button { min-width: 0; margin: 0; padding-inline: calc(2 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .sp-acts > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="wd-keep"]) { grid-template-columns: 2fr 3fr; }
 :root[data-ui="iron"] .sp-qty { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .sp .sp-qty > .hh-seg { flex: 1; min-width: 0; min-height: calc(14 * var(--m-ap)); margin: 0; padding: 0 var(--m-ap); }
 :root[data-ui="iron"] .sp-ask { margin: calc(3 * var(--m-ap)) 0; }

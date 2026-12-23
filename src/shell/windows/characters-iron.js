@@ -10,7 +10,7 @@
 // (../command-model.js summaryOf, the hero's own record); one the server did not send is left out, never worked out here.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
-import { whole, gold, hoursWords } from '../../render/format.js';
+import { whole, gold, shortTime } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
@@ -95,7 +95,7 @@ function heroRow(doc) {
 }
 
 /* the new interface writes a time closed up, "2h 35m" (owner's language brief 2026-12-22) */
-const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
+const span = shortTime;
 
 /* a bar as the server's figures stand; an unknown one is empty and says so */
 function patchBar(el, label, cur, max, words) {

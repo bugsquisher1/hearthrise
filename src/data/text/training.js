@@ -55,7 +55,7 @@ export const TRAINING_TEXT = Object.freeze({
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
   ended_hours: 'Training ended ({hours}h reached)',
-  ended_target_level: 'Training ended (target level reached)',
+  ended_target_level: 'Training ended (Target Level reached)',
   ended_gold_reserve: 'Training ended (Gold Reserve reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',

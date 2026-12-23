@@ -176,7 +176,7 @@ async function checks(overrides, shots, opts) {
         await own.page.waitForTimeout(200);
         const e = await said(own.page, '.tr-end b'), n = (await own.page.$$(W + '.tr-stops .tr-drop')).length, c = await cells(own.page);
         await shot(own.page, 'training-home-1366');
-        if (e !== 'Stopped by Hand' || n !== 2 || c.Duration !== 'No Limit' || c['Total Cost'] !== 'Free') fails.push('TI-3 the home dummy with no limit reads ' + JSON.stringify({ e, n, c }));
+        if (e !== 'Stopped Manually' || n !== 2 || c.Duration !== 'No Limit' || c['Total Cost'] !== 'Free') fails.push('TI-3 the home dummy with no limit reads ' + JSON.stringify({ e, n, c }));
       } else fails.push('TI-3 CONTROL: the window did not open for the home dummy');
       await own.ctx.close();
     }

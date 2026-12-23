@@ -37,7 +37,7 @@ export const SHELL = {
   kills: '{kills} [zabójstwo|zabójstwa|zabójstw]',
   all: 'Wszystko',
   drinks: 'Napoje',
-  ammo_runes: 'Amunicja i runy',
+  ammo_runes: 'Amunicja',
   materials: 'Materiały',
   valuables: 'Cenne',
   other: 'Inne',

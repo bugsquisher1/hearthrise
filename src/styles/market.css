@@ -178,6 +178,12 @@
   .hw-mk-goes { flex: 1 1 0; min-width: 0; }
   .hw-mk-goes > span { display: none; }
   .hw-mk-goes .hh-select { width: 100%; min-width: 0; }
+  /* THE WANTED PRESS STANDS UNDER THE PINNED ROW, a scroll away (played at 844x390, 2026-12-23: beside Buy it left Goes to 15 px, an arrow and no
+     word). While Buy asks its question the row is that question's: Confirm and Cancel */
+  .hw-mk-do > .hw-mk-wopen { order: 1; flex: 1 1 100%; }
+  .hw-mk-do:has(> .hw-mk-wopen:not([hidden])) { bottom: -48px; }
+  .hw-mk-do:has(> .hw-mk-forget:not([hidden])) { bottom: 0; }
+  .hw-mk-do:has(> .hw-mk-forget:not([hidden])) > :is(.hw-mk-goes, .hw-mk-wopen) { display: none; }
   .hw-mk-line, .hw-mk-line-h, .hw-mk-line-note { display: none; }
   /* Under a list it costs two rows of a short screen: said only when it is why the list is empty. */
   .hw-mk-kept { display: none; flex-basis: 100%; margin: 2px 0 0; text-align: left; }

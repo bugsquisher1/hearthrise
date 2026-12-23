@@ -181,8 +181,15 @@ export async function rules(base) {
       wm.open('hunt-summary');
       timers.splice(0).forEach((f) => f());
       if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up stands over the hunt\'s summary');
+      /* "Recruit your party" closes the summary and opens Heroes in one press */
       wm.close('hunt-summary');
-      if (!open.has('talent-ask')) fails.push('TO-16 in town, the summary closed, the Talents pop-up never asks');
+      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up opens the moment the summary closes, over the window its press opens');
+      wm.open('characters');
+      timers.splice(0).forEach((f) => f());
+      if (open.has('talent-ask')) fails.push('TO-16 the Talents pop-up stands over the recruit form');
+      wm.close('characters');
+      timers.splice(0).forEach((f) => f());
+      if (!open.has('talent-ask')) fails.push('TO-16 in town, every window read, the Talents pop-up never asks');
       off();
     } finally { [globalThis.setTimeout, globalThis.clearTimeout] = real; }
   }
@@ -576,6 +583,8 @@ const MUTANTS = [
   ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],
   ['the Talents pop-up comes ahead of the summary (TO-16)', 'src/shell/talent-ask.js', 'if (wait !== null || ', 'if (', 'TO-16'],
   ['the Talents pop-up stands over the summary (TO-16)', 'src/shell/talent-ask.js', ", 'hunt-summary']", ']', 'TO-16'],
+  ['the Talents pop-up stands over the recruit form (TO-16)', 'src/shell/talent-ask.js', "'characters', ", '', 'TO-16'],
+  ['the Talents pop-up comes between two windows of one press (TO-16)', 'src/shell/talent-ask.js', 'if (read) { read = false; hold(AFTER_READ_MS); return; }', '', 'TO-16'],
   ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) return true;\n', '', 'TO-17'],
   ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],

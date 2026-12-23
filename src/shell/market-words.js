@@ -6,10 +6,10 @@
 // or section gives. intent-words.js refusalText asks here first for a market verb; a code
 // not named here reads from src/data/refusal-words.js like every other.
 // ════════════════════════════════════════════════════════════════════════
-import { whole, listWords } from '../render/format.js';
+import { whole, listWords, dayLeft } from '../render/format.js';
 import { depotOf } from '../session/item-sections.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 import { t } from '../render/player-text.js';
-import { whenLocale } from '../data/lang.js';
 
 /** Why the Weighhouse won't list a stack, by the server's `why` (hr_market_items: its one listable rule). The sentence is the rule, never a guess. */
 const NO_BUYER = t('market.not_bought_by_the_shop_own_use_only');
@@ -31,9 +31,13 @@ export function notListableWords(why) {
  */
 export function keptWords(kept) {
   if (!kept.length) return '';
+  return t('market.stacks_here_cant_be_sold_to_other', { count: kept.length, kept: whole(kept.length) });
+}
+/** ...and why, by the server's reason, a sentence a reason (the count line's hover: critic 2026-12-21 P1-8, the whole list was cut by an ellipsis). */
+export function keptWhy(kept) {
   const byWhy = new Map();
   for (const k of kept) { const said = WHY_NOT[k.why] || t('market.not_tradeable'); byWhy.set(said, [...(byWhy.get(said) || []), k.name]); }
-  return t('market.stacks_here_cant_be_sold_to_other', { count: kept.length, kept: whole(kept.length), x: Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ') });
+  return Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ');
 }
 
 /* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */
@@ -45,13 +49,6 @@ const each = (r) => (r && r.verb === 'market_piece_list' ? '' : t('market.each_w
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */
 export const lockedWords = (minLevel, minSkill) => t('market.requires_level_or_a_bench_skill_at', { minLevel: whole(minLevel), minSkill: whole(minSkill) });
 
-/** The next UTC midnight as this player's clock reads it (display only): when the daily counts reset. */
-function resetWords() {
-  const now = new Date();
-  const at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return at.toLocaleTimeString(whenLocale(), { hour: 'numeric', minute: '2-digit' });
-}
-
 const WORDS = Object.freeze({
   insufficient_item: () => t('market.not_enough_left'),
   price_below_shop: (f, cs, r) => (f.floor === undefined ? t('market.below_the_shop_price')
@@ -62,7 +59,7 @@ const WORDS = Object.freeze({
     return t('market.storage_full_for_unsold_items_build', { name: d && d.next ? t('market.the', { name: d.next.name }) : t('market.another_chest') });
   },
   too_many_listings: (f) => t('market.max_listings', { limit: whole(f.limit) }),
-  list_daily_cap: (f) => t('market.daily_limit_listings_resets_at', { limit: whole(f.limit), resetWords: resetWords() }),
+  list_daily_cap: (f, cs) => t('market.daily_limit_listings_resets_at', { limit: whole(f.limit), left: dayLeft(serverNowOf(cs)) }),
   insufficient_gold: (f, cs, r) => (r.verb === 'market_list' || r.verb === 'market_piece_list' ? t('market.listing_fee_gold', { need: whole(f.need) })
     : t('market.need_gold_have', { need: whole(f.need), have: whole(f.have) })),
   not_enough: (f) => (f.available === undefined ? t('market.there_arent_that_many_left_at_that')

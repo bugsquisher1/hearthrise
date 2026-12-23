@@ -88,17 +88,19 @@ export function waitReason(sl, party, test) {
 /** Configure action's line: what the conditions being set up will mean, '' when they ask nothing surprising. `d` is the draft slot.
     A party spell for a hero alone says so first: it never fires there, whatever its conditions (abilities.js `party`; `role`: the
     hero's hunt role, a spell party only for some roles: abilities.js partyOnly). */
-export function setupNote(d, party, role) {
-  if (!d || !d.action || !d.action.id) return '';
+export function setupNote(d, party, role) { return setupState(d, party, role).text; }
+
+/** The same with its kind: { k: 'alone' | 'never' | 'waits' | '', text, need? (the fewest monsters a wait takes) }. */
+export function setupState(d, party, role) {
+  if (!d || !d.action || !d.action.id) return { k: '', text: '' };
   const alone = aloneNote(d.action, party, role);
-  if (alone) return alone;
+  if (alone) return { k: 'alone', text: alone };
   for (const c of d.conditions) {
-    if (!canHold(c, d, party)) return neverWords(c, d, party);
+    if (!canHold(c, d, party)) return { k: 'never', text: neverWords(c, d, party) };
     const need = c.metric === 'enemies_in_aoe' ? atLeast(c) : null;
-    if (need === 2) return t('shell.waits_on_a_lone_monster');
-    if (need > 2) return t('shell.waits_under_monsters_in_its_area', { need });
+    if (need >= 2) return { k: 'waits', need, text: need === 2 ? t('shell.waits_on_a_lone_monster') : t('shell.waits_under_monsters_in_its_area', { need }) };
   }
-  return '';
+  return { k: '', text: '' };
 }
 
 /** The server's facts every slot of this character is judged on: read once for a whole bar. */

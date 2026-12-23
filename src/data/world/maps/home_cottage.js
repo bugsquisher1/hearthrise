@@ -6,7 +6,7 @@
 import grid from './home_cottage.grid.js';
 export default Object.freeze({
   id: grid.id,
-  name: 'Your Home',
+  name: 'Cottage',
   kind: 'home',
   hunts: Object.freeze([]),
   outdoor: true,

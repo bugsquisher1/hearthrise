@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hunts window: Hunting Depth and fixed hunt controls</title>
+<meta name="claude:search" content="Hunting Depth prototype: Hunts window with Hunting Risk and the hunt buttons fixed on every tab, a compact Hunting Depth section, and the parchment Depth Guide opened over the map">
+<!--
+PROTOTYPE DATA. Everything below is simulated for the concept and must never reach production code:
+- Grounds, Level bands, pin positions, seals, estimates (XP/h, gp/h, supply cost), creature Levels, how common each creature is,
+  drop lists and chances are hand-picked example rows. Live reads src/data/hunts.js, the hunt chart and hr_state_of.
+- Hunting Depth multipliers are REAL (depth-data.js, generated from the game's rules for one to four heroes). Hunting Records are SAMPLES.
+  The server keeps the last held Depth, Best XP/h and Best Profit/h for good, and each hunt's Risk, duration, final and deepest Depth for 30 days.
+  Recent Hunts and Average Depth need a read of those rows. A Personal Best Depth older than that needs a new stored column.
+- Hunting Above Your Level describes the gear and skill rule the owner approved on 2026-12-22, which is being built and is not live.
+- Heroes, Levels, stamina, carried supplies and Blessings are stand-ins for the party the server holds.
+- Entering, Set as Next Hunt and the Risk pick send nothing; the page only shows what the server's answer would change.
+-->
+<link rel="stylesheet" href="../kit/hearth-kit.css">
+<script src="depth-data.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c}
+body.fix{overflow:auto}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+/* the review panel: not part of the design */
+#rev{position:absolute;top:14px;left:14px;z-index:80;font:500 12px 'Alegreya Sans',sans-serif;color:#cfc8b8;opacity:.92;white-space:nowrap}
+#rev b{color:#efe6cf;font-weight:700}
+#rev button{font:inherit;background:#1d1f23;color:#cfc8b8;border:1px solid #3a3d44;border-radius:4px;padding:3px 9px;cursor:pointer}
+#rev button.on{background:#8f7445;color:#111;border-color:#b59658}
+#bar{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;background:rgba(8,8,10,.88);padding:6px 8px;border-radius:6px;margin-top:4px}
+#bar div{display:flex;gap:4px}
+#rev.shut #bar{display:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto;position:absolute}
+.shadow{filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(0,0,0,.5))}
+.lbl{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#c9ab6e;white-space:nowrap}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.gold{color:#e3c77e}
+/* ── the Hunts window ── */
+#hunts{left:50%;top:50%;transform:translate(-50%,-50%)}
+#hunts .body{display:grid;grid-template-columns:272px 1fr 452px;gap:0 18px;font:500 13px 'Alegreya Sans',sans-serif;color:#e6dcbc}
+.big #hunts .body{grid-template-columns:320px 1fr 520px}
+.nar #hunts .body{grid-template-columns:222px 1fr 386px;gap:0 14px}
+.nar .pc{grid-template-columns:32px minmax(0,1fr);gap:0 6px;padding:3px 6px 5px 5px}.nar .pc .pface{width:32px;height:32px}.nar .pc .pface canvas{width:32px;height:32px}.nar .pc .pn{font-size:12px}.nar .pc .pl{font-size:12px}.nar .pc .pf{font-size:12px;letter-spacing:.03em}.nar .pc .ps{gap:3px}.nar .pc{gap:0 4px;padding:3px 2px 5px 3px}.nar .gx .bw{display:none}
+#hunts .col{display:flex;flex-direction:column;min-height:0;min-width:0}
+#hunts .sec{margin:0 0 6px}
+/* ground ledger */
+#ledger{overflow:hidden auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;padding:6px 10px 7px;margin:0 0 6px;cursor:pointer;position:relative;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated}
+.grow:hover{filter:brightness(1.12)}
+.grow.sel{border-image-source:var(--panel-sel)}
+.grow .gn{grid-column:1/3;font:700 14px Cinzel,serif;letter-spacing:.02em;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.grow .gs{font:500 12px 'Alegreya Sans',sans-serif;color:#b4ad9d;white-space:nowrap}
+.nar .grow .gf{font-size:12px;margin-left:6px}.nar .grow .gx{font-size:12px}
+.grow .gf{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;white-space:nowrap;margin-left:8px}
+.grow .gf.in{color:#cbc3b2}.grow .gf.above{color:#b08a5a}.grow .gf.out{color:#7d7a72}.grow .gf.rec{color:#e6c986}
+.grow .gx{font:700 12px 'Alegreya Sans',sans-serif;color:#e6dcbc;text-align:right;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.grow.out .gn,.grow.out .gs,.grow.out .gx{color:#8b877d}
+.fold{font:600 12px 'Alegreya Sans',sans-serif;color:#9c9484;text-align:center;padding:6px 0 4px;cursor:pointer}
+.fold:hover{color:#cbc3b2}
+.recl{font:500 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;padding:2px 2px 8px}
+.recl b{color:#efe6cf;font-weight:700}
+/* the chart */
+#chartwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#rtabs{display:flex;gap:2px;align-items:flex-end;height:30px;padding-left:8px}
+#rtabs .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:4px 12px 6px;position:relative;border:8px solid transparent;border-bottom:0;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;cursor:pointer}
+#rtabs .tab.sel{color:#f6e7bd;border-image-source:var(--panel-sel)}
+#chart{position:relative;flex:1;min-height:0;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;overflow:hidden;cursor:grab}
+#chart.drag{cursor:grabbing}
+#chart canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#cleg{display:flex;gap:14px;padding:6px 10px 0;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#9c9484}
+#cleg i{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:5px;background:#cdb88d;border:2px solid #3a2a1c;box-sizing:border-box}
+#cleg .above i{opacity:.62}#cleg .out i{opacity:.38}#cleg .next i{background:#8a2a1e;border-color:#f3e9d2}
+#chart .tack{position:absolute;width:12px;height:12px;background:var(--tack) 0 0/12px 12px;image-rendering:pixelated;pointer-events:none;z-index:3}
+#chart .ctab{position:absolute;right:10px;top:8px;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:#5a4330;pointer-events:none}
+/* party strip */
+#party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.pc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 8px;align-items:center;padding:4px 8px 6px 6px;border:8px solid transparent;border-image:var(--panel) 4 fill / 8px stretch;image-rendering:pixelated;min-width:0}
+.pc .pface{width:40px;height:40px;image-rendering:pixelated;background:var(--sock) 0 0/100% 100%}
+.pc .pface canvas{width:40px;height:40px;display:block}
+.pc .pn{font:700 13px Cinzel,serif;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nar .pc .pl:not(.ps){flex-direction:column;align-items:flex-start;gap:0}.pc .pn span b{color:#e6dcbc}.nar .pc .pn span{font-size:12px}
+.pc .pl{font:500 12px 'Alegreya Sans',sans-serif;color:#b4ad9d;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.pc .pl b{font-weight:700;color:#e6dcbc}
+.pc .pf{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em}
+.pc .pf.in{color:#e6c986}.pc .pf.above{color:#b08a5a}.pc .pf.out{color:#8b877d}
+/* ground page */
+#page{display:flex;flex-direction:column;min-height:0}
+#page .gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 6px}
+#page .gh .t{font:700 19px Cinzel,serif;letter-spacing:.02em;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page .gh .s{font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d;white-space:nowrap}
+#ptabs{display:flex;gap:2px;margin:0 0 8px}
+#ptabs .tab{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#bdb5a5;padding:3px 10px 5px;position:relative;cursor:pointer}
+#ptabs .tab.sel{color:#f6e7bd}
+#ptabs .tab.sel::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#c9ab6e}
+#pbody{flex:1;min-height:0;overflow:hidden auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#3a3d44 transparent;font-variant-numeric:lining-nums tabular-nums}
+#pbody .stat{display:flex;justify-content:space-between;gap:12px;padding:3px 2px;font-size:14px}
+#pbody .stat>span:first-child{color:#cbc3b2}
+#pbody .stat>span:last-child{font-weight:700;color:#efe6cf;text-align:right}
+#pbody .stat.sub>span:last-child{font-weight:500;color:#b4ad9d}
+#pbody .stat .ok{color:#8fa87a}#pbody .stat .warn{color:#d9a66a}
+#pbody .note{font:500 13px/1.35 'Alegreya Sans',sans-serif;color:#9c9484;padding:4px 2px 2px}
+#pbody .sec{margin:12px 0 4px}#pbody .sec:first-child{margin-top:0}
+.seg{display:flex;gap:4px;margin:4px 0 6px}
+.seg .pbtn{flex:1;text-align:center}
+.risk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font:600 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#9c9484;padding:0 6px}
+.risk .on{color:#e6c986}
+#acts{display:flex;gap:8px;align-items:center;margin-top:10px;padding-top:4px}
+#acts .pbtn.big{font-size:15px;line-height:24px;padding:2px 18px 3px;flex:1;text-align:center}
+#acts .pbtn.big.act{padding:4px 18px 1px}
+#acts .dep{font:500 12px 'Alegreya Sans',sans-serif;color:#9c9484;white-space:nowrap}
+/* creatures */
+.cr{display:grid;grid-template-columns:56px 1fr auto;gap:0 10px;align-items:center;padding:4px 0}
+.cr .well{width:56px;height:56px;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;position:relative}
+.cr .well canvas,.cr .well img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated}
+.cr .cn{font:700 14px Cinzel,serif;color:#efe6cf}
+.cr .cs{font:500 12px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-top:2px}
+.cr .cl{font:700 13px 'Alegreya Sans',sans-serif;color:#e6dcbc;text-align:right}
+.cr .cm{font:600 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#9c9484;text-align:right;margin-top:2px}
+/* loot */
+.lr{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;align-items:center;padding:3px 0}
+.lr .ln{font:600 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.lr .ln.r-rare{color:#e3c77e}
+.lr .ls{font:500 12px 'Alegreya Sans',sans-serif;color:#b4ad9d;margin-top:1px}
+.lr .lc{font:600 13px 'Alegreya Sans',sans-serif;color:#cbc3b2;text-align:right;white-space:nowrap}
+/* preparation */
+.pr{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 10px;align-items:start;padding:6px 0;border-bottom:1px solid #24272c}
+.pr:last-child{border-bottom:0}
+.pr .pface{width:32px;height:32px;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;margin-top:2px}
+.pr .pface canvas{width:32px;height:32px;display:block}
+.pr .ph{display:flex;justify-content:space-between;gap:8px;font:700 14px Cinzel,serif;color:#efe6cf}
+.pr .ph span:last-child{font:500 13px 'Alegreya Sans',sans-serif;color:#b4ad9d}
+.pr .stat{padding:1px 0;font-size:13px}
+.pr .stat .ic{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:4px;image-rendering:pixelated}
+.short #pbody .stat{padding:2px 2px;font-size:13px}.short #pbody .sec{margin:8px 0 2px}.short #pbody .note{font-size:13px}
+/* hunting depth */
+.dscene,.dbar{display:block;image-rendering:pixelated}
+#pbody .stat{line-height:17px}
+#pbody .lead{font:500 14px/1.35 'Alegreya Sans',sans-serif;color:#e6dcbc;margin:2px 2px 8px}
+.secrow{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.secrow .sec{flex:1;margin:0!important}
+#pbody .secrow:first-child,#pbody .note+.secrow{margin-top:6px}
+.dt{display:grid;font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.dt>span{padding:2px 0;text-align:center}.dt>span.l{text-align:left;font-weight:500;color:#cbc3b2;padding-left:2px;white-space:nowrap}
+.dt>span.h{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#c9ab6e;padding:4px 0 2px}
+.dt>span.b{color:#b4ad9d;font-weight:500}.dt>span.g{color:#ffb060}
+.dbarbox{padding:6px 0 0}.dbar{cursor:default;margin:0 auto}
+.dends{display:flex;justify-content:space-between;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:#9c9484;margin:2px auto 2px;position:relative;height:15px}
+.dends span{position:absolute;transform:translateX(-50%)}
+.how{margin:4px 0 2px;display:grid;gap:7px}
+.how p{margin:0;font:500 13px/1.38 'Alegreya Sans',sans-serif;color:#cbc3b2;padding:0 2px}
+.how p b{display:block;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#c9ab6e}
+.how p+p.c{margin-top:-3px}
+.nar .pc .ps{gap:2px;letter-spacing:-.01em}.nar .pc{padding-right:2px}
+.how.auto{margin:0 0 8px}.short .dt>span{padding:1px 0}.short .dbarbox{padding-top:2px}.short #pbody .lead{margin-bottom:4px}.short #pbody .secrow:first-child{margin-top:0}
+.sw{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px;background:linear-gradient(#e08a3e 50%,#b24e1e 50%);border:1px solid #050607}
+.pen{display:inline-block;width:12px;height:16px;margin-right:6px;vertical-align:-3px;image-rendering:pixelated}
+/* the hunt plate: Depth opens the guide, and glows after the first advance (gold) and the first retreat (ember) */
+#sign{left:50%;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+#sign .plate{border-style:solid;color:#ead9ad;font:700 15px Cinzel,serif;letter-spacing:.1em;text-shadow:0 1px 0 #000;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.slat{margin-top:8px;display:flex;align-items:center;padding:0 2px;white-space:nowrap}
+.slat .c{display:flex;align-items:center;gap:7px;padding:2px 10px;position:relative}.slat .c+.c{box-shadow:-2px 0 0 #050607,-3px 0 0 #3d434b}
+.slat .v{font:700 13px 'Alegreya Sans',sans-serif;color:#efe6cf}
+.slat .dcell{cursor:pointer}.slat .dcell:hover{background:#262b32}.slat .dcell:hover .v{color:#fff0c4}
+.slat .dcell::after{content:'';position:absolute;inset:-5px -1px;pointer-events:none;opacity:0;border:2px solid var(--gl);background:var(--gf)}
+.slat .dcell.adv{--gl:#ffd994;--gf:rgba(255,196,96,.26)}.slat .dcell.ret{--gl:#e0532c;--gf:rgba(214,70,34,.30)}
+.slat .dcell.adv .v{color:#ffe3a0}.slat .dcell.ret .v{color:#ffa07c}
+.slat .dcell.adv::after,.slat .dcell.ret::after{animation:dglow 1.6s steps(8) 8 alternate}
+@keyframes dglow{from{opacity:.12}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slat .dcell.adv::after,.slat .dcell.ret::after{animation:none;opacity:.8}}
+/* the fixed foot: Hunting Risk and the hunt buttons, on every tab */
+#foot{flex:none;padding-top:6px;margin-top:4px;border-top:1px solid #2a2d33}
+#foot .sec{margin:0 0 3px}
+#foot .rk3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#foot .rk3 .pbtn{text-align:center;padding:0;line-height:16px;min-width:0;border-image:var(--panel) 4 fill/8px stretch!important;position:relative}
+#foot .rk3 .pbtn:hover{filter:brightness(1.18)}
+#foot .rk3 .pbtn:active{padding:0;filter:brightness(.9)}
+#foot .rk3 .pbtn.sel{border-image-source:var(--panel-sel)!important}
+#foot .rk3 .pbtn.sel::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;background:#f0a04a}
+#foot .rk3 b{display:block;font:700 14px/17px 'Alegreya Sans SC',sans-serif}
+#foot .rk3 span{display:block;font:500 13px/15px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#b4ad9d;font-variant-numeric:lining-nums}
+#foot .rk3 .sel span{color:#e6dcbc}#foot .rk3 span.die,#foot .rk3 .sel span.die{color:#d9835a}
+#foot #acts{margin-top:6px;padding-top:0}
+#pbody .secrow:first-child{margin-top:0}
+.pbtn.sm{padding:0 6px 0!important;line-height:14px!important;margin:-3px 0}
+/* best results, only where a hunt of 10 minutes stands */
+.bests{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin:0 2px 6px;font:500 14px/20px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.bests div{display:flex;justify-content:space-between}.bests b{color:#efe6cf}.bests b.gold{color:#e3c77e}
+.trip{display:grid;grid-template-columns:repeat(3,1fr);margin:5px 0 0;text-align:center}
+.trip>div{font:500 13px/15px 'Alegreya Sans',sans-serif;color:#cbc3b2;border-left:1px solid #2a2d33;white-space:nowrap}.trip>div:first-child{border:0}
+.trip b{display:block;font:700 18px/21px 'Alegreya Sans',sans-serif;color:#efe6cf}.trip .nx b{color:#ffb060}
+.trip img{height:var(--h);image-rendering:pixelated;vertical-align:-2px;margin-right:5px}
+.read{display:grid;grid-template-columns:max-content max-content repeat(3,1fr) max-content;column-gap:7px;text-align:center;margin:1px 0 6px;font:500 12px/14px 'Alegreya Sans',sans-serif;color:#b4ad9d;cursor:default}
+.read b{display:block;font:700 14px/17px 'Alegreya Sans',sans-serif;color:#efe6cf}.read>span:first-child{text-align:left;padding-left:2px}.read>span:first-child b{color:#c9ab6e}
+#pbody .dbarbox{padding-top:5px}
+/* the guide */
+.gcol{min-width:0}.gcol p{margin:0 0 8px;font:500 15px/20px 'Alegreya Sans',sans-serif}.gcol p.fine{font-size:13px;line-height:16px;margin-top:6px}
+.gh2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 14px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.09em;margin:10px 0 5px;padding-bottom:1px}.gh2:first-child{margin-top:0}
+.gh2 small{font:500 13px/15px 'Alegreya Sans',sans-serif;letter-spacing:0}
+.grow2{display:flex;align-items:baseline;gap:6px;font:500 15px/22px 'Alegreya Sans',sans-serif}.grow2 i{flex:1}.grow2 b{font-weight:700}
+.rt{display:grid;grid-template-columns:1.7fr repeat(3,1fr);font:700 14px/22px 'Alegreya Sans',sans-serif;text-align:center;margin-bottom:10px}
+.rt .l,.ct .l{text-align:left;font-weight:500;white-space:nowrap}.rt .h,.ct .h{font:700 13px/22px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em}
+.ct{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;font:700 15px/23px 'Alegreya Sans',sans-serif;text-align:center;margin-top:8px}
+.cmpr b{font:700 15px/18px 'Alegreya Sans',sans-serif}.cmpr .dbarbox{padding:3px 0 9px!important}.cmpr .dbar{margin:0}
+.ct>span{cursor:pointer}.ct>span.h,.log>span{cursor:default}.cmp .gh2{margin-top:12px}.gcol .dt{margin-top:4px}
+#guide .cs{background:#dccba2}
+.lb{display:grid;align-items:center;font:700 14px/22px 'Alegreya Sans',sans-serif}.lb .ln{grid-column:1/3;position:relative;height:18px;font:700 13px/16px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums}.lb .ln span{position:absolute;transform:translateX(-50%)}
+.lk{display:flex;gap:16px;font:500 13px/18px 'Alegreya Sans',sans-serif;margin:2px 0 8px}.lk i{display:inline-block;width:10px;height:10px;margin-right:6px}
+#guide .lb.on b{color:#8a2a1e}
+/* the open book, on the window's own iron */
+#guide{position:absolute;z-index:6}
+.reading #ledgerc,.reading #ledgerc+.col{visibility:hidden}
+#toMap{position:absolute;right:4px;top:2px}
+#guide .sheet{position:absolute;inset:36px 0 0 0;color:#3a2a1c}#guide .sheet>canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#guide .pgx{position:absolute;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#8e7651 transparent}
+#guide .ltabs{position:absolute;left:22px;top:0;height:36px;display:flex;gap:4px;align-items:flex-end}
+#guide .ltabs span{font:700 13px/18px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:#d6c4a0;padding:3px 8px;border:6px solid transparent;border-bottom:0;border-image:var(--ltab) 3 3 0 3 fill/6px 6px 0 6px stretch;image-rendering:pixelated;cursor:pointer;white-space:nowrap;position:relative;z-index:3}
+#guide .ltabs span.sel{color:#8a2a1e;border-image-source:var(--ptab);padding-bottom:13px;margin-bottom:-10px}
+#guide .gh2{color:#8a2a1e;border-bottom:2px solid #3a2a1c}#guide .gh2 small{color:#5a4330}#guide p,#guide .grow2{color:#3a2a1c}#guide .fine{color:#5a4330}
+#guide .grow2 span{color:#5a4330}#guide .grow2 i{height:2px;background:radial-gradient(circle,#8e7651 0 1px,transparent 1.1px) 0 0/6px 2px}
+#guide .dt,#guide .rt,#guide .ct{color:#3a2a1c}#guide .dt>span.l,#guide .dt>span.b,#guide .rt .l,#guide .ct .l{color:#5a4330}#guide .dt>span.h,#guide .rt .h,#guide .ct .h{color:#5a4330}#guide .dt>span{color:#3a2a1c}#guide .dt>span.g,#guide .good{color:#2f4f1d}#guide .dt>span.g.es,#guide .bad{color:#8a2a1e}
+#guide .rt .on{background:#dccba2;color:#8a2a1e}#guide .rt .die{color:#8a2a1e}
+.curve{position:relative;font:700 13px/16px 'Alegreya Sans',sans-serif;font-variant-numeric:lining-nums;color:#3a2a1c}.curve .cv{position:absolute;transform:translateX(-50%);pointer-events:none}
+.cax{position:relative;height:17px;color:#5a4330;font-weight:500}.cax span{position:absolute;transform:translateX(-50%)}.cax .on{font-weight:700;color:#1c120a}
+.dt>span.g.es{color:#e0704a}
+#guide .ct .bad{color:#8a2a1e}#guide .good{color:#2f4f1d!important}#guide .gh2{margin-top:8px}#guide .gh2:first-child{margin-top:0}#guide .gcol p{margin-bottom:6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#guide.lg .dt{font-size:16px;line-height:24px}#guide .ct .top{background:#dccba2;color:#2f4f1d;box-shadow:inset 0 -2px 0 #2f4f1d}#guide .ct .off{color:#7a6242;font-weight:500}
+.ct.lt,.ct.log{margin-top:4px}.ct.lt>span,.ct.log>span{cursor:default}.ct.log{grid-template-columns:1.1fr 1.15fr .8fr 1.05fr 1fr 1fr;font-size:14px}.ct.log .h{line-height:14px;align-self:end;padding-bottom:3px}
+.lgd i{display:inline-block;width:16px;height:12px;background:#dccba2;box-shadow:inset 0 -2px 0 #2f4f1d;margin-right:7px;vertical-align:-1px}
+.rds{display:grid;grid-template-columns:62px 1fr;font:500 15px/21px 'Alegreya Sans',sans-serif;color:#3a2a1c;margin:2px 0 8px}.rds b.on{color:#8a2a1e}
+.dwarn{background:#8a2a1e;box-shadow:0 0 0 2px #3a120c,inset 0 2px 0 #b3472f;padding:8px 12px 10px;margin:10px 2px 2px}.dwarn b{font:700 15px/20px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#ffe0a8}#guide .dwarn p{color:#f6e7cf;margin:2px 0 0}
+#guide.lg .gcol p,#guide.lg .grow2,#guide.lg .rds{font-size:17px;line-height:23px}#guide.lg .gcol p.fine{font-size:14px;line-height:18px}#guide.lg .ct,#guide.lg .rt{font-size:16px;line-height:26px}#guide.lg .gh2{font-size:16px;margin-top:16px}#guide.lg .gh2:first-child{margin-top:0}#guide.lg .rds{grid-template-columns:72px 1fr}
+.big #guide.lg .gcol p,.big #guide.lg .grow2,.big #guide.lg .rds{font-size:20px;line-height:27px}.big #guide.lg .gcol p.fine{font-size:15px;line-height:19px}.big #guide.lg .ct,.big #guide.lg .rt{font-size:18px;line-height:30px}.big #guide.lg .ct .h,.big #guide.lg .rt .h{font-size:15px}.big #guide.lg .gh2{font-size:18px;margin-top:20px}.big #guide.lg .gh2:first-child{margin-top:0}.big #guide.lg .rds{grid-template-columns:84px 1fr}.big #guide.lg .dwarn b{font-size:18px}
+.more{width:20px;height:14px;cursor:pointer;margin-left:8px;flex:none;position:relative}.more::before{content:'';position:absolute;left:4px;top:3px;width:12px;height:8px;background:conic-gradient(#c9ab6e 0 0) 0 0/12px 2px no-repeat,conic-gradient(#c9ab6e 0 0) 2px 2px/8px 2px no-repeat,conic-gradient(#c9ab6e 0 0) 4px 4px/4px 2px no-repeat}.more:hover{filter:brightness(1.4)}.more.up::before{transform:scaleY(-1)}
+</style>
+</head><body>
+<div id="stage">
+<canvas id="world"></canvas>
+<div id="hud" class="hk"></div>
+<div id="rev"><button id="revT">Review</button><div id="bar">
+  <span>Depth Guide</span><div><button data-gu="0" class="on">Closed</button><button data-gu="1">Open</button></div>
+ <span>Scenario</span><div><button data-c="early" class="on">Early Game</button><button data-c="adv">Experienced</button></div>
+ <span>Party</span><div><button data-n="4" class="on">4 Heroes</button><button data-n="2">2 Heroes</button><button data-n="1">1 Hero</button></div>
+ <span>Region</span><div><button data-rg="gh" class="on">Greenhaven</button><button data-rg="bm">The Barrow March</button></div>
+ <span>Risk</span><div><button data-rk="careful">Careful</button><button data-rk="steady" class="on">Steady</button><button data-rk="bold">Bold</button></div>
+ <span>Records</span><div><button data-rc="full" class="on">With Server Addition</button><button data-rc="now">Kept Today</button></div>
+ <span>Depth Glow</span><div><button data-mo="" class="on">Off</button><button data-mo="advance">First Advance</button><button data-mo="retreat">First Retreat</button></div>
+ <span>Page</span><div><button data-t="overview" class="on">Overview</button><button data-t="creatures">Creatures</button><button data-t="loot">Loot</button><button data-t="prep">Preparation</button></div>
+ <span>Size</span><div><button data-z="fit" class="on">Fit</button><button data-z="1366x768">1366 × 768</button><button data-z="1920x1080">1920 × 1080</button><button data-z="2560x1440">2560 × 1440</button></div>
+</div></div>
+</div>
+<script src="../kit/hearth-kit.js"></script>
+<script src="depth.js"></script>
+<script src="guide.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const IC=p=>ROOT+'assets/icons-bundle/'+p+'.png';
+const Q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+/* ── example data (see the note at the top) ── */
+const REGIONS={
+ gh:{name:'Greenhaven',map:'hunts/map/greenhaven.png',marks:[['Bellstone Ridge',260,64],['Copper Hill',517,59,'end'],['Meadowbrook',438,194,'water'],['to the Barrow March',517,256,'end'],['South Road',212,422]]},
+ bm:{name:'The Barrow March',map:'hunts/map/barrow-march.png',marks:[["Hask's River",173,50,'water'],['from Havora',3,144,'start'],['Pine Slope',84,194]]}};
+const G=[
+ {id:'mill_cellar',n:'Mill Cellar',rg:'gh',b:[1,4],x:110,y:318,seal:'rat',
+  cr:[['Giant Rat','rat',2,'Common'],['Slime','slime',2,'Common'],['Hive Wasp','hive_wasp',4,'Uncommon']],
+  loot:{eq:[['Rat Stick','weapons/rat_stick','1 in 40']],mat:[['Rat Tail','items/rat_tail','Common'],['Slime Gel','items/slime_gel','Common'],['Bone Chips','items/bone_chips','Uncommon']],rare:[['Copper Studs','items/copper_studs','1 in 400']]},
+  about:'A flooded cellar under the old mill. The miller wants his grain back, and the rats have other plans.'},
+ {id:'millrace_sewer',n:'The Sewer',rg:'gh',b:[5,19],x:226,y:330,seal:'drain_rat',
+  cr:[['Drain Rat','drain_rat',10,'Common'],['Culvert Bat','culvert_bat',15,'Common'],['Sump Slime','sump_slime',10,'Common'],['Sewer Kobold','kobold_tosher',13,'Uncommon'],['Cistern Spider','cistern_spider',20,'Rare']],
+  loot:{eq:[['Leather Boots','armour/leather_boots','1 in 60'],['Copper Ring','items/copper_ring','1 in 120']],mat:[['Rat Tail','items/rat_tail','Common'],['Bat Wing','items/bat_wing','Common'],['Slime Gel','items/slime_gel','Common'],['Spider Eye','items/spider_eye','Uncommon']],rare:[['Spidersilk Choker','items/spidersilk_choker','1 in 300']]},
+  about:'The millrace runs under Havora into brick culverts. Kobolds work the grates, and something larger spins in the cistern.'},
+ {id:'meadowbrook_thicket',n:'Meadowbrook Thicket',rg:'gh',b:[5,15],x:300,y:158,seal:'gray_wolf',
+  cr:[['Gray Wolf Pup','gray_whelp',5,'Common'],['Gray Wolf','gray_wolf',8,'Common'],['Briarcoat Wolf','briarcoat_wolf',10,'Uncommon'],['Dire Gray','dire_gray',13,'Rare']],
+  loot:{eq:[['Leather Body','armour/leather_body','1 in 70']],mat:[['Wolf Pelt','items/wolf_pelt','Common'],['Small Fang','items/small_fang','Common'],['Raw Wolf Meat','food/raw_wolf_meat','Common']],rare:[['Wolfbone Torc','items/wolfbone_torc','1 in 320']]},
+  about:'Wolf country along the brook. If you can hear one of them, the others have already heard you.'},
+ {id:'wickstead',n:'Wickstead',rg:'gh',b:[10,18],x:372,y:294,seal:'granary_rat',
+  cr:[['Granary Rat','granary_rat',9,'Common'],['Barn Wasp','barn_wasp',11,'Common'],['Orchard Boar','orchard_boar',12,'Common'],['Barn Spider','barn_spider',13,'Uncommon'],['Turncoat','turncoat',16,'Rare']],
+  loot:{eq:[['Studded Gloves','armour/studded_gloves','1 in 80'],['Shortbow','weapons/shortbow','1 in 90']],mat:[['Wheat','food/wheat','Common'],['Venom Sac','items/venom_sac','Uncommon'],['Spider Eye','items/spider_eye','Uncommon']],rare:[["Hunter's Necklace",'items/hunter_necklace','1 in 340']]},
+  about:'An abandoned steading east of the brook. Vermin in the granary, boar in the orchard, and deserters sleeping in the barn.'},
+ {id:'mosslight_glade',n:'Mosslight Glade',rg:'gh',b:[16,31],x:452,y:92,seal:'carrion_crow',
+  cr:[['Carrion Crow','carrion_crow',16,'Common'],['Glade Poacher','glade_poacher',19,'Common'],['Walking Vine','walking_vine',22,'Uncommon'],['Brook Bear','brook_bear',24,'Uncommon'],['Goblin Sluicer','goblin_sluicer',26,'Rare']],
+  loot:{eq:[['Boarhide Body','armour/boarhide_body','1 in 90'],['Maple Bow','weapons/maple_bow','1 in 110']],mat:[['Bear Pelt','items/bear_pelt','Common'],['Raw Bear Meat','food/raw_bear_meat','Common'],['Goblin Ear','items/goblin_ear','Uncommon']],rare:[['Bear Claw','items/bear_claw','1 in 280']]},
+  about:'Old growth where the light comes through green. Poachers moved in for the bears. The bears have not moved out.'},
+ {id:'bellstone_cut',n:'Bellstone Cut',rg:'gh',b:[24,35],x:86,y:118,seal:'banded_deserter',
+  cr:[['Banded Deserter','banded_deserter',24,'Common'],['Cut Jackdaw','cut_jackdaw',26,'Common'],['Turncoat Bowman','turncoat_bowman',29,'Uncommon'],['Pit Drowned','pit_drowned',30,'Uncommon'],['Sergeant Brill','sergeant_brill',35,'Boss']],
+  loot:{eq:[['Iron Platebody','armour/iron_platebody','1 in 120'],['Iron Sword','weapons/iron_sword','1 in 140']],mat:[['Banded Signet','items/banded_signet','Common'],['Iron Ore','items/iron_ore','Common'],['Bones','items/bones','Common']],rare:[['Oak Spellbook','items/oak_spellbook','1 in 300','pixel'],['Iron Gauntlets','armour/iron_gauntlets','1 in 500']]},
+  about:'A quarry road cut through the ridge, held by a deserter company. Iron in the rock and in their hands. Sergeant Brill keeps the upper cut.'},
+ {id:'coppercap_warrens',n:'Coppercap Warrens',rg:'gh',b:[32,50],x:474,y:34,seal:'goblin_scavenger',
+  cr:[['Goblin Scavenger','goblin_scavenger',32,'Common'],['Goblin Digger','goblin_digger',35,'Common'],['Goblin Skulker','goblin_skulker',40,'Uncommon'],['Hobgoblin Foreman','hobgoblin_foreman',46,'Rare'],['Chief Coppercap','chief_coppercap',50,'Boss']],
+  loot:{eq:[['Steel Helm','armour/steel_helm','1 in 150']],mat:[['Goblin Ear','items/goblin_ear','Common'],['Goblin Totem','items/goblin_totem','Uncommon'],['Copper Ring','items/copper_ring','Uncommon']],rare:[['Warband Bulwark','items/warband_bulwark','1 in 360']]},
+  about:'Goblin tunnels under Copper Hill. Narrow, dark and loud. The deeper galleries belong to the Chief.'},
+ {id:'gallowgate',n:'Gallowgate',rg:'gh',b:[157,168],x:200,y:170,seal:'body_taker',anchor:'start',
+  cr:[['Body Taker','body_taker',157,'Common'],['Gibbet Crow','gibbet_crow',160,'Common'],['Hangman Crale','hangman_crale',168,'Boss']],
+  loot:{eq:[],mat:[['Grave Dust','items/grave_dust','Common'],['Death Steel','items/death_steel','Uncommon']],rare:[['War Crown','items/war_crown','1 in 600']]},
+  about:'The gallows field outside the west gate. Graves here do not stay full for long.'},
+ {id:'hasks_ford',n:"Hask's Ford",rg:'bm',b:[40,49],x:196,y:110,seal:'farmhand',anchor:'end',
+  cr:[['Farmhand','farmhand',40,'Common'],['Drover','drover',42,'Common'],["Hask's Lookout",'hasks_lookout',46,'Uncommon'],['Captain Hask','captain_hask',49,'Boss']],
+  loot:{eq:[['Steel Platebody','armour/steel_platebody','1 in 160']],mat:[['Iron Bar','items/iron_bar','Common'],['Big Bones','items/big_bones','Common']],rare:[["Captain's Medal",'items/captain_medal','1 in 400']]},
+  about:'The river crossing into the March, held by a pressed militia under Captain Hask.'},
+ {id:'the_icehouse',n:'The Icehouse',rg:'bm',b:[44,52],x:292,y:80,seal:'ice_block',anchor:'start',
+  cr:[['Ice Cutter','ice_cutter',44,'Common'],['Sleet Sprite','sleet_sprite',47,'Common'],['Frozen Pikeman','frozen_pikeman',52,'Rare']],
+  loot:{eq:[],mat:[['Coal','items/coal','Common']],rare:[['Dawn Whetstone','items/dawn_whetstone','1 in 420']]},about:'Cut blocks and cold cellars on the river bend.'},
+ {id:'the_tanyards',n:'The Tanyards',rg:'bm',b:[48,56],x:294,y:176,seal:'turf_imp',anchor:'start',
+  cr:[['Turf Imp','turf_imp',48,'Common'],['Tanyard Flesher','tanyard_flesher',52,'Uncommon'],['Yard Bull','yard_bull',56,'Rare']],
+  loot:{eq:[],mat:[['Troll Hide','items/troll_hide','Common']],rare:[['Houndskin Cloak','items/houndskin_cloak','1 in 380']]},about:'Hide pits and lime vats downwind of the ford.'},
+ {id:'the_slake',n:'The Slake',rg:'bm',b:[50,58],x:372,y:256,seal:'pit_rat',anchor:'start',
+  cr:[['Pit Rat','pit_rat',50,'Common'],['Mudlark','mudlark',53,'Common'],['Peat Brute','peat_brute',58,'Rare']],
+  loot:{eq:[],mat:[['Coal','items/coal','Common']],rare:[['Slagheart Core','items/slagheart_core','1 in 450']]},about:'A drowned quarry where the river slakes the lime.'},
+ {id:'muster_barrows',n:'Muster Barrows',rg:'bm',b:[55,64],x:128,y:242,seal:'barrow_pikeman',anchor:'start',
+  cr:[['Barrow Pikeman','barrow_pikeman',55,'Common'],['Cairn Wight','cairn_wight',59,'Uncommon'],['Barrow Knight','barrow_knight',64,'Rare']],
+  loot:{eq:[['Steel Warhammer','weapons/steel_warhammer','1 in 180']],mat:[['Big Bones','items/big_bones','Common'],['Grave Dust','items/grave_dust','Common']],rare:[["Barrow Knight's Blade",'items/barrow_knights_blade','1 in 500','pixel']]},about:'Old mounds where a dead army still musters.'},
+ {id:'pyre_field',n:'Pyre Field',rg:'bm',b:[58,66],x:236,y:316,seal:'charred_pikeman',anchor:'start',
+  cr:[['Charred Pikeman','charred_pikeman',58,'Common'],['Pyre Priest','pyre_priest',62,'Uncommon'],['Pyre Wraith','pyre_wraith',66,'Rare']],
+  loot:{eq:[],mat:[['Hell Ember','items/hell_ember','Uncommon']],rare:[['Ember Bar','items/ember_bar','1 in 400']]},about:'Where the March burned its dead, and kept burning.'},
+ {id:'krells_hold',n:"Krell's Hold",rg:'bm',b:[62,72],x:402,y:140,seal:'banded_pikeman',anchor:'end',
+  cr:[['Banded Pikeman','banded_pikeman',62,'Common'],['Bannerman','bannerman',66,'Uncommon'],['Lord Krell','lord_krell',72,'Boss']],
+  loot:{eq:[['Mithril Helm','armour/mithril_helm','1 in 200']],mat:[['Steel Bar','items/steel_bar','Common']],rare:[["Warlord's Torc",'items/warlords_torc','1 in 520']]},about:'The keep that rules the March, in name.'},
+ {id:'ash_gardens',n:'Ash Gardens',rg:'bm',b:[66,76],x:496,y:222,seal:'ash_briar',anchor:'end',
+  cr:[['Ash Briar','ash_briar',66,'Common'],['Ash Sower','ash_sower',70,'Uncommon'],['Ash Carrier','ash_carrier',76,'Rare']],
+  loot:{eq:[],mat:[['Hell Ember','items/hell_ember','Common']],rare:[['Wyrm Gilding','items/wyrm_gilding','1 in 560']]},about:'Terraces grown back from the ash, and the things that tend them.'},
+ {id:'lime_kilns',n:'Lime Kilns',rg:'bm',b:[70,80],x:470,y:330,seal:'kiln_mote',anchor:'end',
+  cr:[['Kiln Mote','kiln_mote',70,'Common'],['Lime Burner','lime_burner',74,'Uncommon'],['Quicklime Wight','quicklime_wight',80,'Rare']],
+  loot:{eq:[],mat:[['Coal','items/coal','Common']],rare:[['Mithril Whetstone','items/mithril_whetstone','1 in 600']]},about:'Kilns that never cooled.'},
+ {id:'sallow_moss',n:'Sallow Moss',rg:'bm',b:[74,84],x:440,y:380,seal:'greened_pikeman',anchor:'end',
+  cr:[['Greened Pikeman','greened_pikeman',74,'Common'],['Moss Hag','moss_hag',78,'Uncommon'],['Old Sallow','old_sallow',84,'Boss']],
+  loot:{eq:[],mat:[['Grave Dust','items/grave_dust','Common']],rare:[['Wraith Veil','items/wraith_veil','1 in 640']]},about:'The bog at the end of the March.'}];
+const CS={rat:()=>sheet('art/world/hunt/rat'),slime:()=>sheet('art/world/hunt/slime'),hive_wasp:()=>sheet('art/world/mill/hive_wasp'),drain_rat:()=>sheet('art/world/sewer/drain_rat'),culvert_bat:()=>sheet('art/world/hunt/culvert_bat'),sump_slime:()=>sheet('art/world/sewer/sump_slime'),kobold_tosher:()=>sheet('art/world/hunt/kobold_tosher'),cistern_spider:()=>sheet('art/world/hunt/cistern_spider'),gray_whelp:()=>sheet('art/world/forest/gray_whelp'),gray_wolf:()=>sheet('art/world/forest/gray_wolf'),briarcoat_wolf:()=>sheet('art/world/forest/briarcoat_wolf'),dire_gray:()=>sheet('art/world/forest/dire_gray'),orchard_boar:()=>sheet('art/world/forest/orchard_boar'),granary_rat:()=>sheet('art/world/stead/granary_rat'),barn_spider:()=>sheet('art/world/stead/barn_spider'),barn_wasp:()=>sheet('art/world/stead/barn_wasp'),turncoat:()=>sheet('art/world/stead/turncoat')};
+/* the creature shown at Depths 1, 10 and 20 */
+const FEAT={mill_cellar:()=>sheet('art/world/hunt/rat'),millrace_sewer:()=>sheet('art/world/sewer/drain_rat'),meadowbrook_thicket:()=>sheet('art/world/forest/gray_wolf'),wickstead:()=>sheet('art/world/stead/granary_rat'),mosslight_glade:()=>sheet('art/world/glade/glade_poacher'),bellstone_cut:()=>sheet('art/world/bellstone/banded_deserter'),coppercap_warrens:()=>sheet('art/world/warren/goblin_scavenger'),gallowgate:()=>sheet('art/world/gallowfolk/body_taker'),hasks_ford:()=>sheet('art/world/holdguard/farmhand'),the_icehouse:()=>sheet('art/world/icefolk/ice_cutter'),the_tanyards:()=>sheet('art/world/tanfolk/tanyard_flesher'),the_slake:()=>sheet('art/world/slake/mudlark'),muster_barrows:()=>sheet('art/world/muster/barrow_pikeman'),pyre_field:()=>sheet('art/world/pyrefolk/charred_pikeman'),krells_hold:()=>sheet('art/world/march/banded_pikeman'),ash_gardens:()=>sheet('art/world/ashfolk/ash_sower'),lime_kilns:()=>sheet('art/world/kilnfolk/lime_burner'),sallow_moss:()=>sheet('art/world/slake/greened_pikeman')};
+for(const g of G){const d=DEPTH_DATA[g.id];if(d)g.b=d.band}
+/* sample records: last = the Depth the last hunt ended at */
+const REC={early:{mill_cellar:{last:4,deep:5,avg:3,xp:640,gp:70}},adv:{mosslight_glade:{last:14,deep:18,avg:14,xp:9840,gp:640,log:[['steady',192,14,15,9310,588],['steady',341,16,17,9840,640],['bold',154,8,18,9120,512],['careful',480,11,12,7050,561],['steady',6,9,9,0,0]]},wickstead:{last:18,deep:20,avg:17,xp:5120,gp:410},bellstone_cut:{last:3,deep:4,avg:3,xp:0,gp:0},millrace_sewer:{last:20,deep:20,avg:18,xp:3960,gp:300}}};
+const SHEETS={};
+const SCEN={
+ early:{i:0,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:7,sheet:'outfit_berserker',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',144],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',90]},
+  {k:'brannoc',n:'Brannoc',role:'Tank',lv:7,sheet:'outfit_knight',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',120],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',60]},
+  {k:'maela',n:'Maela',role:'Healer',lv:6,sheet:'outfit_dawnward',st:'8h 15m',food:['Cooked Shrimp','items/cooked_shrimp',160],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',210]},
+  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:7,sheet:'outfit_sweeps_coat',st:'9h 40m',food:['Cooked Shrimp','items/cooked_shrimp',140],drink:['Thin Carrot Juice','supplies/thin_carrot_juice',80],ammo:['Iron Arrows','supplies/plain_iron_arrows',600]}],
+  fallback:['Salted Shrimp','supplies/salted_shrimp','3–5 gp'],bless:4,pick:'millrace_sewer'},
+ adv:{i:1,heroes:[{k:'aldric',n:'Aldric',role:'Melee',lv:28,sheet:'outfit_berserker',st:'9h 10m',food:['Cooked Trout','items/cooked_trout',210],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',140]},
+  {k:'brannoc',n:'Brannoc',role:'Tank',lv:29,sheet:'outfit_knight',st:'9h 10m',food:['Cooked Trout','items/cooked_trout',180],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',90]},
+  {k:'maela',n:'Maela',role:'Healer',lv:27,sheet:'outfit_dawnward',st:'6h 50m',food:['Cooked Trout','items/cooked_trout',240],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',320]},
+  {k:'tamsin',n:'Tamsin',role:'Ranger',lv:28,sheet:'outfit_sweeps_coat',st:'9h 10m',food:['Cooked Trout','items/cooked_trout',200],drink:['Thin Goldenroot Tea','supplies/thin_goldenroot_tea',110],ammo:['Steel Arrows','supplies/plain_steel_arrows',900]}],
+  fallback:['Salted Trout','supplies/salted_trout','9–12 gp'],bless:3,pick:'mosslight_glade'}};
+const RISK={careful:{n:'Careful',hp:'Retreat at 45% HP',word:'No Deaths',death:false},steady:{n:'Steady',hp:'Retreat at 25% HP',word:'No Deaths',death:false},bold:{n:'Bold',hp:'Retreat at 7% HP',word:'Death Possible',death:true}};
+const riskTip=k=>{const l=LINES[k],w=t=>`<div style="white-space:normal;max-width:290px;padding-top:4px">${t}</div>`,b=SC().bless>=SC().heroes.length;return HK.tipHtml({name:RISK[k].n,sub:'Hunting Risk'},
+ w({careful:'Prioritizes survival and retreats early.',steady:'Balances progression and safety. Heroes cannot die.',bold:'Pushes deeper at the risk of death. A strong hit can kill a hero before the party retreats.'}[k])+HK.rule
+ +HK.tr('Retreats Below',l.ret+'% Health')+HK.tr('Tank Retreats Below',l.retT+'% Health')+HK.tr('Advances Above',l.adv+'% Health')+HK.tr('Tank Advances Above',l.advT+'% Health')+HK.rule
+ +(k==='bold'?HK.tr('XP Loss on Death',(b?'Up to 3%':'Up to 6%')+' of total XP')+HK.tr('Skill Loss on Death',(b?'3%':'6%')+' of level progress')+HK.tr('Depth Loss on Death','About 10 or more')+HK.tr('Blessings',SC().bless+'/'+SC().heroes.length)+w('After a death, the party switches to Steady for the rest of the hunt. A fight that ends with a hero below 8% Health also makes the party fall back.'):HK.tr('Deaths','None')))};
+let scen='early',region='gh',pick=null,risk='steady',tab='overview',nextHunt=null,foldOut=true;
+let psize=4;const FULL={};
+const SC=()=>{const s=SCEN[scen];FULL[scen]=FULL[scen]||s.heroes;if(s.heroes.length!==psize)s.heroes=FULL[scen].slice(0,psize);return s};
+const partyWords=()=>{const l=SC().heroes.map(h=>h.lv),a=Math.min(...l),b=Math.max(...l);return (l.length===1?'one hero at ':'your party of '+l.length+' at ')+(a===b?'Level '+a:'Levels '+a+'–'+b)};
+const partyMin=()=>Math.min(...SC().heroes.map(h=>h.lv));
+function fitOf(g,lv){lv=lv==null?partyMin():lv;return lv<g.b[0]?'above':lv>g.b[1]?'out':'in'}
+const FITW={in:'In Range',above:'Underleveled',out:'Outgrown'};
+const rec=g=>(REC[scen]||{})[g.id]||null;
+let recMode='full',moment='';
+function recommended(){const c=G.filter(g=>g.rg===region&&fitOf(g)==='in');c.sort((a,b)=>b.b[0]-a.b[0]);return c[0]||null}
+const gById=id=>G.find(g=>g.id===id);
+/* ── backdrop ── */
+const WB={};
+function world(){/* the hunt itself is drawn by momentView */const c=$('world'),st=$('stage');c.width=st.clientWidth;c.height=st.clientHeight;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#0b0a0c';x.fillRect(0,0,c.width,c.height);
+ if(WB.img){const s=Math.max(1,Math.ceil(Math.max(c.width/WB.img.width,c.height/WB.img.height)));const w=WB.img.width*s,h=WB.img.height*s;x.drawImage(WB.img,Math.round((c.width-w)/2),Math.round((c.height-h)/2),w,h)}
+ x.fillStyle='rgba(6,5,7,.72)';x.fillRect(0,0,c.width,c.height)}
+/* ── parchment and pins ── */
+const PAPER={};
+function paper(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#cdb88d';x.fillRect(0,0,w,h);
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<w*h/26;i++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h),k=rnd();x.fillStyle=k<.55?'#c4ae82':k<.85?'#d5c296':'#b9a378';x.fillRect(X,Y,1+(k>.97?2:1),1)}
+ const edge=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
+ for(let i=0;i<4;i++){const col=['#8e7651','#a8906a','#bba57b','#c5b084'][i];edge(i,i,w-2*i,1,col);edge(i,h-1-i,w-2*i,1,col);edge(i,i,1,h-2*i,col);edge(w-1-i,i,1,h-2*i,col)}
+ for(let i=0;i<w*h/900;i++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h);x.fillStyle='rgba(120,90,50,.18)';x.fillRect(X,Y,2,1)}
+ return c}
+async function seal(id){if(PAPER['s:'+id])return PAPER['s:'+id];try{PAPER['s:'+id]=await load(ART+'hunts/map/seal-'+id+'.png')}catch(e){PAPER['s:'+id]=null}return PAPER['s:'+id]}
+const PAD=48;
+let CH={w:0,h:0,ox:0,oy:0,pins:[]};
+function chartSize(){const c=$('chart');const w=c.clientWidth,h=c.clientHeight;const cv=$('chartc');if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}CH.w=w;CH.h=h}
+function panTo(g){const R=REGIONS[region];const mw=PAPER[region].width,mh=PAPER[region].height;const pw=mw+2*PAD,ph=mh+2*PAD;
+ let ox=Math.round(CH.w/2-(PAD+g.x*2)),oy=Math.round(CH.h/2-(PAD+g.y*2));CH.ox=clampO(ox,pw,CH.w);CH.oy=clampO(oy,ph,CH.h)}
+const clampO=(o,p,v)=>p<=v?Math.round((v-p)/2):Math.max(v-p,Math.min(0,o));
+function drawChart(){const cv=$('chartc'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#0b0d10';x.fillRect(0,0,CH.w,CH.h);
+ const map=PAPER[region];if(!map)return;const pw=map.width+2*PAD,ph=map.height+2*PAD;if(!PAPER['p:'+region])PAPER['p:'+region]=paper(pw,ph);
+ const ox=CH.ox,oy=CH.oy;x.drawImage(PAPER['p:'+region],ox,oy);
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(ox+pw,oy+4,4,ph);x.fillRect(ox+4,oy+ph,pw,4);
+ x.drawImage(map,ox+PAD,oy+PAD);
+ x.font='italic 600 12px "Alegreya Sans"';x.textBaseline='middle';
+ for(const [t,mx,my,kind] of REGIONS[region].marks){x.fillStyle=kind==='water'?'#2e4a6a':'#5a4330';x.textAlign=kind==='end'?'right':kind==='start'?'left':'center';x.fillText(t,ox+PAD+mx*2,oy+PAD+my*2)}
+ CH.pins=[];const lv=partyMin();
+ for(const g of G.filter(g=>g.rg===region)){const f=fitOf(g,lv),sel=g===pick;const X=ox+PAD+g.x*2-22,Y=oy+PAD+g.y*2-22;CH.pins.push({g,X,Y});
+  x.globalAlpha=sel?1:f==='in'?1:f==='above'?.62:.38;
+  const ink=sel?'#8a2a1e':'#3a2a1c',bone=sel?'#f3e9d2':'#d9c69e';
+  x.fillStyle=ink;x.fillRect(X,Y,44,44);x.fillStyle=bone;x.fillRect(X+2,Y+2,40,40);x.fillStyle=ink;x.fillRect(X+4,Y+4,36,36);x.fillStyle=sel?'#efe3c4':'#cdb88d';x.fillRect(X+6,Y+6,32,32);
+  const s=PAPER['s:'+g.seal];if(s)x.drawImage(s,0,0,16,16,X+6,Y+6,32,32);
+  if(g===nextHunt){x.fillStyle='#8a2a1e';x.fillRect(X+34,Y-4,12,12);x.fillStyle='#f3e9d2';x.fillRect(X+36,Y-2,8,8);x.fillStyle='#8a2a1e';x.fillRect(X+38,Y,4,4)}
+  x.font=(sel?'700 13px':'700 12px')+' "Alegreya Sans SC"';x.textBaseline='middle';
+  const a=g.anchor;let lx,ly,al;if(a==='start'){lx=X+50;ly=Y+22;al='left'}else if(a==='end'){lx=X-6;ly=Y+22;al='right'}else{lx=X+22;ly=Y+54;al='center'}
+  x.textAlign=al;const tw=x.measureText(g.n).width;const bx=al==='left'?lx-3:al==='right'?lx-tw-3:lx-tw/2-3;
+  x.fillStyle=sel?'#f3e9d2':'rgba(205,184,141,.85)';x.fillRect(bx,ly-8,tw+6,16);if(sel){x.fillStyle='#8a2a1e';x.fillRect(bx,ly+8,tw+6,1)}
+  x.fillStyle=ink;x.fillText(g.n,lx,ly);x.globalAlpha=1}}
+function chartEvents(){const c=$('chart');let d=null;
+ c.addEventListener('mousedown',e=>{d={x:e.clientX,y:e.clientY,ox:CH.ox,oy:CH.oy,moved:false};c.classList.add('drag')});
+ addEventListener('mousemove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>3)d.moved=true;const map=PAPER[region];if(!map)return;CH.ox=clampO(d.ox+dx,map.width+2*PAD,CH.w);CH.oy=clampO(d.oy+dy,map.height+2*PAD,CH.h);drawChart()});
+ addEventListener('mouseup',e=>{if(!d)return;c.classList.remove('drag');if(!d.moved){const r=$('chartc').getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const hit=CH.pins.find(p=>mx>=p.X-4&&mx<p.X+48&&my>=p.Y-4&&my<p.Y+60);if(hit)setPick(hit.g,false)}d=null});
+ c.addEventListener('mousemove',e=>{const r=$('chartc').getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const hit=CH.pins.find(p=>mx>=p.X-4&&mx<p.X+48&&my>=p.Y-4&&my<p.Y+60);c.style.cursor=hit?'pointer':''})}
+/* ── the window ── */
+let W=null;
+function build(){if(moment){momentView();return}const hud=$('hud');hud.innerHTML='';const st=$('stage');const nar=st.classList.contains('nar'),sh=st.classList.contains('short'),big=st.clientWidth>=2300;st.classList.toggle('big',big);
+ const WW=Math.min(st.clientWidth-60,nar?1300:big?1840:1580),HH=Math.min(st.clientHeight-50,sh?700:big?1020:860);
+ W=HK.window({title:'Hunts',w:WW,h:HH});W.win.id='hunts';W.win.classList.add('shadow');W.win.style.left='50%';W.win.style.top='50%';W.win.style.transform='translate(-50%,-50%)';
+ W.body.style.left=W.body.style.right=(W.pad+14)+'px';W.body.style.top=(W.pad+18)+'px';W.body.style.bottom=(W.pad+16)+'px';
+ const L=el('div','col'),C=el('div','col'),R=el('div','col');L.id='ledgerc';R.id='page';W.body.append(L,C,R);
+ /* chart column */
+ const wrap=el('div');wrap.id='chartwrap';const rt=el('div');rt.id='rtabs';for(const k in REGIONS){const t=el('span','tab'+(k===region?' sel':''),REGIONS[k].name);t.onclick=()=>setRegion(k);rt.appendChild(t)}
+ const ch=el('div');ch.id='chart';const cv=el('canvas');cv.id='chartc';ch.appendChild(cv);
+  for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const t=el('span','tack');t.style[a?'right':'left']='6px';t.style[b?'bottom':'top']='6px';ch.appendChild(t)}
+ wrap.append(rt,ch);C.appendChild(wrap);const lg=el('div',null,'<span><i></i>In Range</span><span class="above"><i></i>Underleveled</span><span class="out"><i></i>Outgrown</span><span class="next"><i></i>Next Hunt</span>');lg.id='cleg';C.appendChild(lg);const ps=el('div');ps.id='party';C.appendChild(ps);
+ hud.appendChild(W.win);chartEvents();
+ ledger();partyStrip();page();chartSize();if(pick)panTo(pick);drawChart();guideView()}
+function ledger(){const L=$('ledgerc');L.innerHTML='';const best=recommended();
+ L.appendChild(HK.sec('Hunting Grounds'));
+ L.appendChild(el('div','recl',best?`Recommended: <b>${best.n}</b>`:'No recommended ground in this region.'));
+ const box=el('div');box.id='ledger';L.appendChild(box);
+ const gs=G.filter(g=>g.rg===region).map(g=>({g,f:fitOf(g)}));const order={in:0,above:1,out:2};gs.sort((a,b)=>order[a.f]-order[b.f]||a.g.b[0]-b.g.b[0]);
+ const outs=gs.filter(x=>x.f==='out');let shownOut=0;
+ for(const {g,f} of gs){if(f==='out'&&foldOut&&outs.length>1){continue}
+  const e=rec(g);const r=el('div','grow'+(f==='out'?' out':'')+(g===pick?' sel':''));
+  r.innerHTML=`<div class="gn">${g.n}</div><div class="gs">Level ${g.b[0]}–${g.b[1]}${g===nextHunt?' · Next Hunt':''}</div><div class="gx num">${e&&e.xp?'<span class="bw">Best </span>'+fmt(e.xp)+' XP/h':''}<span class="gf ${g===best?'rec':f}">${g===best?'Recommended':FITW[f]}</span></div>`;
+  r.onclick=()=>setPick(g,true);box.appendChild(r);if(f==='out')shownOut++}
+ if(outs.length>1){const fd=el('div','fold',foldOut?`Show Outgrown (${outs.length})`:'Hide Outgrown');fd.onclick=()=>{foldOut=!foldOut;ledger()};box.appendChild(fd)}}
+function partyStrip(){const p=$('party');p.innerHTML='';for(const h of SC().heroes){const f=pick?fitOf(pick,h.lv):'in';const c=el('div','pc');const fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
+  c.append(fc,el('div',null,`<div class="pn">${h.n}</div><div class="pl"><span>Level <b>${h.lv}</b></span><span class="pf ${f}">${pick?FITW[f]:''}</span></div><div class="pl ps"><span>Stamina</span><b class="num">${h.st}</b></div>`));p.appendChild(c)}}
+function bust(sh){const r=sh.rows['idle:s'],t=el('canvas');t.width=t.height=sh.fw;const tx=t.getContext('2d');tx.drawImage(sh.img,0,r.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);const d=tx.getImageData(0,0,sh.fw,sh.fh).data;let top=0,a=sh.fw,b=0;
+ search:for(let y=0;y<sh.fh;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){top=y;break search}
+ for(let y=top;y<top+12;y++)for(let X=0;X<sh.fw;X++)if(d[(y*sh.fw+X)*4+3]>40){a=Math.min(a,X);b=Math.max(b,X)}
+ const c=el('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(t,Math.round((a+b)/2)-10,top-2,20,20,0,0,20,20);return c}
+function page(){const R=$('page');R.innerHTML='';const g=pick;if(!g){R.appendChild(el('div','note','Choose a hunting ground.'));return}
+ const hs=SC().heroes,elig=hs.filter(h=>fitOf(g,h.lv)==='in').length,rk=RISK[risk];
+ R.appendChild(el('div','gh',`<span class="t">${g.n}</span><span class="s">${REGIONS[g.rg].name} · Level ${g.b[0]}–${g.b[1]}</span>`));
+ const tabs=el('div');tabs.id='ptabs';for(const [k,t] of [['overview','Overview'],['creatures','Creatures'],['loot','Loot'],['prep','Preparation']]){const s=el('span','tab'+(k===tab?' sel':''),t);s.onclick=()=>{tab=k;page();revSync()};tabs.appendChild(s)}R.appendChild(tabs);
+ const b=el('div');b.id='pbody';R.appendChild(b);
+ if(tab==='overview'){
+  bests(b,g);depthSection(b,g);b.appendChild(el('div','note',g.about));
+  b.append(HK.sec('Party'),HK.row('Recommended Level',`${g.b[0]}–${g.b[1]}`),HK.row('Heroes in Range',`<span class="${elig===hs.length?'ok':'warn'}">${elig===hs.length?'✓':'!'} ${elig}/${hs.length}</span>`),HK.row('Party Size',hs.length+(hs.length>1?' Heroes':' Hero')));
+  b.append(HK.sec('Death Penalty'));
+  if(rk.death)b.append(HK.row('Death Risk','Possible'),HK.row('Depth Loss on Death','About 10 or more'),HK.row('Risk After a Death','Steady'),HK.row('XP Loss on Death',(SC().bless>=4?'Up to 3%':'Up to 6%')+' of total XP*'),HK.row('Skill Loss on Death',(SC().bless>=4?'3%':'6%')+' of level progress'),HK.row('Blessings',`<span class="${SC().bless>=4?'ok':'warn'}">${SC().bless>=4?'✓':'!'} ${Math.min(SC().bless,hs.length)}/${hs.length}</span>`),el('div','note','*Never more than 7.5h of hunting. A Blessing halves both losses and is consumed. A hero can lose a Level.'));
+  else b.append(HK.row('Death Risk','None'),HK.row('Blessings',`${Math.min(SC().bless,hs.length)}/${hs.length}`,'sub'));
+  } else if(tab==='creatures'){
+  depthStrip(b,g);b.appendChild(HK.sec('Creatures'));
+  for(const [n,id,lv,how] of g.cr){const r=el('div','cr');const w=el('div','well');r.appendChild(w);
+   if(CS[id]){(SHEETS['c:'+id]?Promise.resolve(SHEETS['c:'+id]):CS[id]().then(s=>SHEETS['c:'+id]=s)).then(sh=>{if(!w.isConnected)return;const R0=sh.rows['idle:s'],c=el('canvas');c.width=c.height=sh.fw;c.getContext('2d').drawImage(sh.img,0,R0.row*sh.fh,sh.fw,sh.fh,0,0,sh.fw,sh.fh);c.style.width=c.style.height=sh.fw+'px';w.appendChild(c)}).catch(()=>head())}else head();
+   function head(){const i=el('img');i.src=IC('pixel/heads/'+id);i.width=i.height=32;i.style.width=i.style.height='32px';w.appendChild(i)}
+   const dl=lv-partyMin();r.append(el('div',null,`<div class="cn">${n}</div><div class="cs">${how}</div>`),el('div',null,`<div class="cl">Level ${lv}</div><div class="cm">${dl>4?dl+' Levels Higher':''}</div>`));b.appendChild(r)}
+ } else if(tab==='loot'){
+  const sec=(t,rows,rare)=>{if(!rows.length)return;b.appendChild(HK.sec(t));for(const [n,ic,c,px] of rows){const r=el('div','lr');const s=HK.slot({icon:IC((px?'pixel/':'hearthfire/')+ic),size:44,rarity:rare?'rare':null,px:!!px});r.append(s,el('div',null,`<div class="ln${rare?' r-rare':''}">${n}</div>`),el('div','lc',c));b.appendChild(r)}};
+  sec('Rare Drops',g.loot.rare,true);sec('Equipment',g.loot.eq);sec('Materials',g.loot.mat);
+  b.appendChild(el('div','note','Drop chances are per kill.'));
+ } else {
+  b.appendChild(HK.sec('Party Supplies'));
+  for(const h of SC().heroes){const hf=fitOf(g,h.lv);const r=el('div','pr');const fc=el('div','pface');if(SHEETS[h.k])fc.appendChild(bust(SHEETS[h.k]));
+   const rows=[HK.row('Food',`<img class="ic" src="${IC((h.food[1].startsWith('supplies')?'pixel/':'pixel/')+h.food[1])}">${h.food[2]} ${h.food[0]}`),HK.row('Drink',`<img class="ic" src="${IC('pixel/'+h.drink[1])}">${h.drink[2]} ${h.drink[0]}`)];
+   if(h.ammo)rows.push(HK.row('Ammo',`<img class="ic" src="${IC('pixel/'+h.ammo[1])}">${h.ammo[2]} ${h.ammo[0]}`));
+   rows.push(HK.row('Blessing',SC().bless>=4||h.k!=='tamsin'?'<span class="ok">✓ Active</span>':'<span class="warn">! None</span>'));
+   const d=el('div');d.appendChild(el('div','ph',`<span>${h.n}</span><span>Level ${h.lv} · <span class="pf ${hf}" style="font:700 12px 'Alegreya Sans SC';letter-spacing:.08em">${FITW[hf]}</span></span>`));for(const x of rows)d.appendChild(x);r.append(fc,d);b.appendChild(r)}
+  const fb=SC().fallback;b.append(HK.sec('When Supplies Run Out'),HK.row('Buying Food',`<img class="ic" src="${IC('pixel/'+fb[1])}">${fb[0]}`),HK.row('Price',fb[2]+' each','sub'),HK.row('Gold Reserve','150 gp','sub'),el('div','note','Buying stops at the Gold Reserve. The hunt ends when supplies run out.'));
+  b.append(HK.sec('Combat Settings'),HK.row('Fighting Style','Balanced'),HK.row('Target','Nearest'),HK.row('Chase','On','sub'),el('div','note','Change these during a hunt from the action bar.'));
+ }
+ const acts=el('div');acts.id='acts';const main=HK.btn(hs.length>1?'Enter with Party':'Enter Hunt',{on:()=>enter(g)});main.classList.add('big');
+ const next=HK.btn(g===nextHunt?'Next Hunt ✓':'Set as Next Hunt',{sel:g===nextHunt,on:()=>{nextHunt=g===nextHunt?null:g;ledger();page();drawChart()}});
+ acts.append(main,next);const foot=el('div');foot.id='foot';foot.appendChild(HK.sec('Hunting Risk'));const r3=el('div','rk3');
+ for(const k in RISK){const q=RISK[k],rb=HK.btn(`<b>${q.n}</b><span>${q.hp}</span><span class="${q.death?'die':''}">${q.word}</span>`,{sel:k===risk,on:()=>setRisk(k)});HK.hover(rb,()=>riskTip(k));r3.appendChild(rb)}
+ foot.append(r3,acts);R.appendChild(foot);settle(b);const im=[...b.querySelectorAll('img')].filter(i=>!i.complete);if(im.length)Promise.all(im.map(i=>new Promise(k=>i.onload=i.onerror=k))).then(()=>{if(b.isConnected)settle(b)});setTimeout(()=>{if(b.isConnected&&!b.scrollTop)settle(b)},500)}
+/* the page ends on a whole row: what doesn't fit waits below the fold, and an arrow says so */
+function settle(b){b.style.maxHeight='';document.querySelectorAll('#foot .more').forEach(m=>m.remove());b.style.scrollPaddingTop='0';const box=b.getBoundingClientRect(),rows=[];const add=e=>{if(e.matches('.how,.bests,.trip'))rows.push(e);else rows.push(e)};for(const e of b.children)add(e);
+ if(b.scrollHeight<=b.clientHeight+1)return;let end=0;const bot=q=>q.getBoundingClientRect().bottom-box.top+b.scrollTop,lim=b.clientHeight;
+ for(let i=0;i<rows.length;i++){const e=rows[i],y=bot(e);if(y>lim)break;/* a heading never stands alone at the bottom */if(e.matches('.sec,.secrow'))continue;end=y}
+ if(end){b.style.maxHeight=Math.ceil(end)+'px'}
+ const m=el('div','more');m.title='';const dn=()=>{const more=b.scrollTop+b.clientHeight<b.scrollHeight-2;m.classList.toggle('up',!more)};m.onclick=()=>{b.scrollTo({top:m.classList.contains('up')?0:b.scrollTop+b.clientHeight-8,behavior:'smooth'})};b.addEventListener('scroll',dn);$('foot').querySelector('.sec').appendChild(m)}
+/* ── Hunting Depth ── */
+const X=n=>n.toFixed(2)+'×';
+const DROWS=[['Enemy Strength','pack','Health and damage of a full pack'],['XP per Kill','xp',''],['Gold per Kill','gold',''],['Loot Chance','loot',''],['Rare Chance','rare','Chance of Rare and Very Rare equipment']];
+/* what this party is paid at a Depth over Depth 1: XP and gold are summed over its heroes, each at its own Level */
+const dval=(g,k,d)=>{const D=DEPTH_DATA[g.id],b=D.by[SC().heroes.length];if(k!=='xp'&&k!=='gold')return D.u[b[k]][d-1];const L=Object.keys(b[k]).map(Number);let p=0,q=0;for(const h of SC().heroes){const [i,w]=b[k][Math.max(L[0],Math.min(L[L.length-1],h.lv))];p+=w*D.u[i][d-1];q+=w}return p/q};
+const PREVIEW='Preview the rewards and enemy strength at this Depth. Your party’s starting Depth is determined automatically.';
+const depthTip=(g,d,pre)=>HK.tipHtml({name:'Depth '+d+'/20',sub:'Compared with Depth 1'},DROWS.map(([l,k])=>HK.tr(l,X(dval(g,k,d)))).join('')+(pre?HK.rule+`<div style="white-space:normal;max-width:250px">${PREVIEW}</div>`:''));
+function dtable(g,W,left,rows){const t=el('div','dt num');t.style.gridTemplateColumns=`${left}px repeat(3,1fr)`;t.style.width=W+'px';t.append(el('span','l h',''),...[1,10,20].map(d=>el('span','h','Depth '+d)));
+ for(const [l,k,tip] of rows){const a=el('span','l',l);if(tip)HK.hover(a,()=>HK.tipHtml({name:l},`<div style="white-space:normal;max-width:220px">${tip}, compared with Depth 1.</div>`));t.append(a,...[1,10,20].map((d,i)=>el('span',['b','','g'][i]+(k==='pack'?' es':''),X(dval(g,k,d)))))}return t}
+const LEFT=()=>$('stage').classList.contains('nar')?104:118;
+function featured(g){return SHEETS['f:'+g.id]?Promise.resolve(SHEETS['f:'+g.id]):FEAT[g.id]().then(s=>SHEETS['f:'+g.id]=cutSprite(s))}
+/* the party's own best, once a hunt of 10 minutes stands: never an estimate */
+function bests(b,g){const r=rec(g);if(!r||!(r.xp||r.gp))return;b.appendChild(el('div','bests num',(r.xp?`<div><span>Best XP/h</span><b>${fmt(r.xp)}</b></div>`:'')+(r.gp?`<div><span>Best Profit/h</span><b class="gold">${fmt(r.gp)} gp</b></div>`:'')))}
+let selD=0;
+const howBtn=()=>{const q=HK.btn('Depth Guide',{on:()=>setGuide(!guide)});q.classList.add('sm');if(guide)q.classList.add('act');return q};
+function depthSection(b,g){const r=rec(g);const hd=el('div','secrow');hd.append(HK.sec('Hunting Depth'),howBtn());b.appendChild(hd);
+ if(!DEPTH_DATA[g.id]){b.appendChild(el('div','note','This ground is not open yet.'));return}
+ const W=Math.floor((b.clientWidth-4)/2)*2,short=$('stage').classList.contains('short'),slot=el('div');slot.style.height=(short?128:140)+'px';b.appendChild(slot);
+ const draw=sp=>{if(slot.isConnected)slot.replaceChildren(depthScene(W,{ground:g.id,left:LEFT(),short,sprite:sp,pay:[1,10,20].map(d=>dval(g,'loot',d))}))};draw(null);featured(g).then(draw).catch(()=>{});
+ const start=r?DEPTH_DATA[g.id].from[r.last-1]:1,sel=selD||(r?start:DEPTHS),deep=r&&recMode==='full'?r.deep:0,t=el('div','trip num'),cell=(l,v,ic,c)=>t.appendChild(el('div',c||'',`${ic?`<img src="${ic[0]}" style="--h:${ic[1]}px">`:''}${l}<b>${v}/20</b>`));
+ if(r){cell('Last Hunt',r.last,[PIN(),10]);if(deep)cell('Personal Best',deep,[PENNANT(),16]);cell('Starting Depth',start,[EMB(),16],'nx')}else{t.style.gridTemplateColumns='1fr 1fr';cell('Starting Depth',1,[EMB(),16],'nx');t.append(el('div','pv','Previewing Depth<b>'+sel+'/20</b>'))}
+ if(r&&!deep)t.style.gridTemplateColumns='1fr 1fr';b.appendChild(t);
+ const read=el('div','read num');const show=d=>{const pv=b.querySelector('.pv b');if(pv)pv.textContent=d+'/20';read.innerHTML=`<span>${r?'Previewing':'Multipliers'}<b>Depth ${d}</b></span>`+DROWS.map(([l,k],i)=>`<span>${['Enemy Strength','XP','Gold','Loot','Rare Chance'][i]}<b>${X(dval(g,k,d))}</b></span>`).join('')};show(sel);
+ HK.hover(read,()=>HK.tipHtml({name:'Depth Multipliers',sub:'Compared with Depth 1'},'<div style="white-space:normal;max-width:240px">XP and gold are per kill. Loot and Rare Chance are drop chances. Enemy Strength is the health and damage of a full pack.</div>'+HK.rule+`<div style="white-space:normal;max-width:240px">${PREVIEW}</div>`));
+ const bar=depthBarLive(W,{start,deep,last:r?r.last:0,sel:selD||(r?0:DEPTHS),tip:d=>depthTip(g,d,true),over:h=>show(h||sel),pick:d=>{selD=selD===d?0:d;page()}});b.appendChild(bar);
+ const bw=bar.firstChild.width*2,en=el('div','dends');en.style.width=bw+'px';for(const d of [1,5,10,15,20]){const q=el('span',null,d);q.style.left=(d-.5)*bw/20+'px';en.appendChild(q)}b.append(en,read)}
+/* ── the guide: an open book over the ground list and the map, in the Hunts window itself. The ground's own column stays ── */
+let guide=false;
+function setGuide(v){guide=v;if(v&&pick){const r=rec(pick),D=DEPTH_DATA[pick.id];if(!D){guide=false;return}cmpA=r?D.from[r.last-1]:1;cmpB=r?Math.max(cmpA+1,r.deep):20}page();guideView();revSync()}
+function guideView(){const old=$('guide');if(old)old.remove();W.win.classList.toggle('reading',!!guide&&!!pick);if(!guide||!pick)return;
+ const br=W.win.getBoundingClientRect(),pr=$('page').getBoundingClientRect(),lr=$('ledgerc').getBoundingClientRect(),o=el('div');o.id='guide';o.style.left=(lr.left-br.left-10)+'px';o.style.top=(lr.top-br.top-8)+'px';o.style.width=(pr.left-lr.left-2)+'px';o.style.height=(lr.height+16)+'px';if(lr.height>700)o.classList.add('lg');W.win.appendChild(o);HK.onPaper=true;
+ const lt=el('div','ltabs');for(const [k,t] of GTABS){const s=el('span',k===gtab?'sel':'',t);s.onclick=()=>{gtab=k;guideView()};lt.appendChild(s)}const back=HK.btn('Return to Map',{on:()=>setGuide(false)});back.id='toMap';
+ const sh=el('div','sheet'),cv=el('canvas');sh.appendChild(cv);o.append(sh,lt,back);const B=drawSpread(cv,sh.clientWidth&~1,sh.clientHeight&~1);
+ const cw=Math.min(B.mid-B.px0-38,B.px1-B.mid-44)&~1;guideBlocks(pick,cw,sh.clientHeight-B.py0-42).forEach((c,i)=>{const q=el('div','pgx');q.style.cssText=`left:${i?B.mid+26:B.px0+16}px;top:${B.py0+14}px;width:${cw}px;bottom:24px`;q.appendChild(c);sh.appendChild(q)})}
+let PINU=null,EMBU=null;const PIN=()=>PINU||(PINU=px(5,5,r=>{r(2,0,1,1,'#e8dfc6');r(1,1,3,1,'#e8dfc6');r(0,2,5,2,'#e8dfc6');r(0,4,5,1,'#9c9484')})),EMB=()=>EMBU||(EMBU=px(6,8,r=>{r(0,1,6,7,'#050607');r(1,2,4,5,'#ffd994');r(1,2,4,2,'#fff0c4')}));
+let PEN=null;const PENNANT=()=>PEN||(PEN=px(6,8,r=>{r(0,0,1,8,'#d8b46c');r(1,1,5,4,'#b03a22');r(1,1,5,1,'#d5573a');r(5,2,1,2,'#17191c')}));
+function depthStrip(b,g){if(!DEPTH_DATA[g.id])return;const hd=el('div','secrow');hd.append(HK.sec('Hunting Depth'),howBtn());b.appendChild(hd);
+ b.appendChild(dtable(g,Math.floor((b.clientWidth-4)/2)*2,LEFT(),DROWS.slice(0,3)))}
+/* ── the first advance and the first retreat: shown once an account, over the hunt ── */
+function momentView(){const hud=$('hud');hud.innerHTML='';const st=$('stage'),c=$('world'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ if(WB.sewer){const s=2,w=WB.sewer.width*s,h=WB.sewer.height*s,ox=Math.round(c.width/2)-2145,oy=Math.round(c.height*.62)-750;x.fillStyle='#050607';x.fillRect(0,0,c.width,c.height);x.drawImage(WB.sewer,ox,oy,w,h);if(oy>0)x.drawImage(WB.sewer,0,WB.sewer.height-Math.ceil(oy/s),WB.sewer.width,Math.ceil(oy/s),ox,0,w,oy)}
+ const cx=Math.round(c.width/2),cy=Math.round(c.height*.62),put=(sh,row,X,Y)=>{if(!sh)return;const R0=sh.rows[row]||sh.rows['idle:s'];x.fillStyle='rgba(0,0,0,.35)';x.fillRect(X-22,Y+34,44,8);x.drawImage(sh.img,0,R0.row*sh.fh,sh.fw,sh.fh,X-sh.fw,Y+44-sh.fh*2+8,sh.fw*2,sh.fh*2)};
+ const hs=SCEN.early.heroes;[[-50,-24],[-34,34],[-160,36],[-190,-26]].forEach(([dx,dy],i)=>put(SHEETS[hs[[1,0,2,3][i]].k],'idle:e',cx+dx,cy-10+dy));
+ [[40,-34],[50,24],[124,-10],[190,-38],[180,30]].forEach(([dx,dy])=>put(SHEETS.drat,'idle:w',cx+dx,cy-10+dy));
+ const adv=moment==='advance',A=HK.A,s=el('div');s.id='sign';const pl=el('div','plate shadow','The Sewer');pl.style.cssText=`height:${A.ph*2}px;border-width:0 ${A.TC*2}px;border-image:url(${A.plate}) 0 ${A.TC} fill / 0 ${A.TC*2}px stretch;padding:0 14px`;
+ const sl=el('div','slat hk-panel shadow');sl.append(depthCell(gById('millrace_sewer'),2,adv?'adv':'ret',()=>setMoment('',true)));for(const [l,v] of [['Risk',RISK[risk].n],['Elapsed',adv?'6 m':'14 m']])sl.appendChild(el('div','c',`<span class="lbl">${l}</span><span class="v num">${v}</span>`));s.append(pl,sl);hud.appendChild(s)}
+/* the hunt plate's Depth: hover reads the multipliers, a click opens the guide and ends the glow. glow: 'adv', 'ret' or '' (once an account each) */
+function depthCell(g,d,glow,open){const c=el('div','c dcell',`<span class="lbl">Depth</span><span class="v num">${d} / 20</span>`);if(glow){c.classList.add(glow);setTimeout(()=>c.classList.remove('adv','ret'),12800)}HK.hover(c,()=>depthTip(g,d));c.onclick=()=>{c.classList.remove('adv','ret');$('tip').style.display='none';open()};return c}
+function setMoment(k,go){moment=k;if(go){tab='overview';pick=gById('millrace_sewer');gtab='moves'}fit();if(go)setGuide(true);revSync()}
+function enter(g){const b=$('pbody');const n=el('div','note',`The party is entering ${g.n}. Risk: ${RISK[risk].n}.`);n.style.color='#e6c986';b.prepend(n);setTimeout(()=>n.remove(),2600)}
+function setPick(g,pan){pick=g;selD=0;if(!DEPTH_DATA[g.id])guide=false;ledger();partyStrip();page();if(pan)panTo(g);drawChart();if(guide)setGuide(true);revSync()}
+function setRegion(k){region=k;pick=recommended()||G.find(g=>g.rg===k);tab=tab;build();revSync()}
+function setRec(k){recMode=k;page();guideView();revSync()}
+function setRisk(k){risk=k;const y=$('pbody').scrollTop;page();$('pbody').scrollTop=y;guideView();revSync()}
+function scene(k){scen=k;selD=0;pick=gById(SC().pick);region=pick.rg;build();revSync()}
+function revSync(){const on=(sel,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',b.dataset[Object.keys(b.dataset)[0]]===v));on('#bar [data-c]',scen);on('#bar [data-rg]',region);on('#bar [data-rk]',risk);on('#bar [data-t]',tab);on('#bar [data-rc]',recMode);on('#bar [data-mo]',moment);on('#bar [data-n]',String(psize));on('#bar [data-gu]',guide?'1':'0')}
+function size(z){const st=$('stage');document.querySelectorAll('#bar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+ if(z==='fit'){st.style.width='100vw';st.style.height='100vh';document.body.classList.remove('fix')}else{const [w,h]=z.split('x');st.style.width=w+'px';st.style.height=h+'px';document.body.classList.add('fix')}fit()}
+function fit(){const st=$('stage');st.classList.toggle('nar',st.clientWidth<=1500);st.classList.toggle('short',st.clientHeight<=820);world();build()}
+(async()=>{
+ await HK.boot({art:'../'});
+ HK.PX.tack=px(6,6,r=>{r(1,0,4,1,'#050607');r(0,1,6,4,'#050607');r(1,5,4,1,'#050607');r(1,1,4,4,'#8f7445');r(2,1,2,1,'#e6c986');r(1,2,1,2,'#b59658');r(3,3,2,2,'#5e4a2c')});
+ document.documentElement.style.setProperty('--tack',`url(${HK.PX.tack})`);
+ {const tab=(o,hi,f,lo)=>px(8,12,r=>{r(1,0,6,12,'#050607');r(0,1,8,11,'#050607');r(1,1,6,11,f);r(1,1,6,1,hi);r(1,2,1,10,hi);r(6,2,1,10,lo)});for(const [n,v] of [['--ltab',tab(0,'#6a3d28','#3b2016','#26130c')],['--ptab',tab(0,'#dccba2','#cdb88d','#a8906a')]])document.documentElement.style.setProperty(n,`url(${v})`)}
+ try{WB.img=await load(ROOT+'art/world/forest-floor/meadowbrook_ground.png')}catch(e){}
+ try{WB.sewer=await load(ROOT+'art/world/sewer/sewer_ground.png')}catch(e){}
+ try{SHEETS.drat=await sheet('art/world/sewer/drain_rat')}catch(e){}
+ for(const k in REGIONS){try{PAPER[k]=await load(ART+REGIONS[k].map)}catch(e){PAPER[k]=null}}
+ await Promise.all(G.map(g=>seal(g.seal)));
+ for(const h of SCEN.early.heroes){try{SHEETS[h.k]=await sheet('art/world/heroes/'+h.sheet)}catch(e){}}
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ if(Q.party)psize=+Q.party;if(Q.risk&&RISK[Q.risk])risk=Q.risk;if(Q.tab)tab=Q.tab;
+ scene(Q.scene==='adv'?'adv':'early');
+ if(Q.region&&REGIONS[Q.region]&&Q.region!==region)setRegion(Q.region);
+ if(Q.pick&&gById(Q.pick)){pick=gById(Q.pick);region=pick.rg;build();revSync()}
+ if(Q.records)recMode=Q.records;if(Q.moment)moment=Q.moment;if(Q.gt)gtab=Q.gt;revSync();
+ if(Q.size)size(Q.size);else fit();if(Q.guide==='1')setGuide(true);
+ if(Q.rev==='0')$('rev').classList.add('shut');
+ $('revT').onclick=()=>$('rev').classList.toggle('shut');
+ document.querySelectorAll('#bar [data-n]').forEach(b=>b.onclick=()=>{psize=+b.dataset.n;build();revSync()});
+ document.querySelectorAll('#bar [data-gu]').forEach(b=>b.onclick=()=>setGuide(b.dataset.gu==='1'));
+ document.querySelectorAll('#bar [data-c]').forEach(b=>b.onclick=()=>scene(b.dataset.c));
+ document.querySelectorAll('#bar [data-rg]').forEach(b=>b.onclick=()=>setRegion(b.dataset.rg));
+ document.querySelectorAll('#bar [data-rk]').forEach(b=>b.onclick=()=>setRisk(b.dataset.rk));
+ document.querySelectorAll('#bar [data-rc]').forEach(b=>b.onclick=()=>setRec(b.dataset.rc));
+ document.querySelectorAll('#bar [data-mo]').forEach(b=>b.onclick=()=>setMoment(b.dataset.mo));
+ document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;page();revSync()});
+ document.querySelectorAll('#bar [data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));
+ addEventListener('resize',()=>{if(!document.body.classList.contains('fix'))fit()});
+})();
+</script>
+</body></html>

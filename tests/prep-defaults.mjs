@@ -5,7 +5,7 @@
 //   node tests/prep-defaults.mjs           the rules
 //   node tests/prep-defaults.mjs --mutate  every planted defect must turn a rule RED
 //
-// mutant-anchors: src/shell/basic-setup.js src/data/basic-setups.js src/shell/windows/hunt-prep/builder.js src/shell/spell-news.js src/shell/alerts.js src/shell/bar-assign.js
+// mutant-anchors: src/shell/basic-setup.js src/data/basic-setups.js src/shell/windows/hunt-prep/builder.js src/shell/spell-news.js src/shell/alerts.js src/shell/bar-assign.js src/shell/bar-draft.js src/shell/hunt-go.js src/shell/readiness.js
 //
 // Pure, over the real modules: a fake hero whose record is a projection-shaped envelope, and a fake server whose
 // hr_action_set_options stores the sent bar and projects it back as hunt_settings (what the next read shows).
@@ -31,6 +31,10 @@
 //         weapon type it says so and is off; it leads (the window's gold press) only while the copy's bar is empty
 //   PD-8  FOOD AND DRINK IN STORAGE (2026-12-23): a finished Work job's goods land in Storage and a start draws them, so the press keeps the
 //         hero's own most over bag and Storage together; in a hunt its hunt bag's own comes first, and Storage's only where that bag has none
+//   PD-9  ANOTHER WEAPON TYPE'S BAR (2026-12-23: a bow put on over a tank's loadout read Ready, and the hunt locked every ability): the hero is not
+//         ready and Before you go says so, while no ability on the bar can fire; one that can, only Mend, a slot switched Off or no
+//         weapon at all is another matter; Add Abilities sends ONE intent, each of the weapon's basic abilities the hero can cast in an empty slot
+//         and every other slot as it was, and the line goes; a full bar sends nothing
 // Exit: 0 green · 1 a rule red · 2 harness error.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Prep defaults and new spell prompt - mutation proof"):
@@ -291,6 +295,27 @@ export async function rules(base) {
     return true;
   });
 
+  await t('PD-9', async () => {
+    const GO = await imp('src/shell/hunt-go.js'), RD = await imp('src/shell/readiness.js');
+    const move = (id, o = {}) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', ...o }), food = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and' };
+    const at = (weapon, discipline, slots, skills) => { const h = hero({ discipline, slots, skills }); h.env.equipment = weapon ? { weapon } : {}; return h; };
+    const line = (h) => (GO.beforeLines(h, {}) || []).filter((l) => l.id === 'bar').map((l) => (l.short && l.moves ? '!' : '') + l.text).join('|'), ready = (h) => RD.readinessOf(h).short.includes('locked abilities');
+    const tank = [move('power_strike'), null, food, move('flame_strike')], bow = at('practice_bow', 'ranged', tank);
+    const want = { 'a bow': [bow, '!Action Bar: wrong weapon type'], 'the sword': [at('iron_sword', 'shield', tank), ''], 'one ability that fires': [at('practice_bow', 'ranged', tank.concat(move('precision_shot'))), ''],
+      'Mend alone': [at('practice_bow', 'ranged', [move('mend')]), ''], 'Mend beside them': [at('practice_bow', 'ranged', tank.concat(move('mend'))), '!Action Bar: wrong weapon type'],
+      'every one switched Off': [at('practice_bow', 'ranged', [move('power_strike', { enabled: false })]), ''], 'no weapon': [at(null, 'club', [move('precision_shot')]), ''] };
+    for (const [who, [h, says]] of Object.entries(want)) if (line(h) !== says || ready(h) !== !!says) return 'with ' + who + ' reads ' + JSON.stringify([line(h), ready(h)]) + ', want ' + JSON.stringify(says);
+    const before = serverBar(bow), r = await BA.addWeaponMoves(bow), sent = bow.calls, bar = serverBar(bow);
+    if (!r.ok || sent.length !== 1 || sent[0][0] !== 'hr_action_set_options' || sent[0][1] !== 0) return 'Add Abilities answered ' + JSON.stringify(r) + ' and sent ' + JSON.stringify(sent.map((c) => c[0]));
+    const added = bar.filter((w, i) => w && !before[i]).map((w) => w.action.id), basic = ROLE_RULES.ranger.map((x) => x.action.id).concat('mend').filter((id) => ABILITIES[id].universal || ABILITIES[id].disciplines.includes('ranged'));
+    const now = basic.filter((id) => !(ABILITIES[id].unlock > 1));
+    if (!now.length || added.join() !== now.join() || now.length === basic.length) return 'Add Abilities put ' + added + ' on a Level 1 bow\'s bar, want ' + now;
+    if (before.some((w, i) => w && JSON.stringify(w) !== JSON.stringify(bar[i]))) return 'Add Abilities moved what the bar held: ' + ids(bar);
+    if (line(bow) || ready(bow)) return 'the line stays once the bar holds them: ' + line(bow);
+    const full = at('practice_bow', 'ranged', Array.from({ length: 20 }, () => move('power_strike'))), no = await BA.addWeaponMoves(full);
+    return no.error === 'bar_full' && !full.calls.length ? true : 'a full bar answered ' + JSON.stringify(no) + ' and sent ' + full.calls.length;
+  });
+
   await t('PD-6', async () => {
     const h = hero();
     const centre = AL.createAlertCenter(accountOf(h), { track: () => {}, clock: () => 0 });
@@ -346,6 +371,13 @@ const MUTANTS = [
   M('a shown spell is not kept for the next page', 'src/shell/alerts.js', "seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });", 'seen: Array.isArray(stored) ? stored : [] });'),
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
   M('Add writes over the first slot', 'src/shell/bar-assign.js', "  const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);", "  const free = wire.map((w, i) => i);"),
+  M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
+  M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', 'ABILITIES[id] && !ABILITIES[id].universal);', 'ABILITIES[id]);'),
+  M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),
+  M('a hero with no weapon is told of its bar', 'src/shell/hunt-go.js', '(equipmentOf(cs) || {}).weapon && barForAnother(s)', 'barForAnother(s)'),
+  M('Before you go says nothing of the bar', 'src/shell/hunt-go.js', '    if (bar) out.push(bar);\n', ''),
+  M('a hero with a locked bar reads ready', 'src/shell/readiness.js', "short.push(t('prep.ready_short_bar'));", ''),
+  M('Add Abilities adds what the hero cannot cast', 'src/shell/basic-setup.js', 'all.indexOf(id) === i && moveReady(id, d, skills));', 'all.indexOf(id) === i);'),
   M('a full bar opens nothing', 'src/shell/bar-assign.js', '  openPrep();\n', ''),
 ];
 

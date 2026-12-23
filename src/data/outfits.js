@@ -15,7 +15,10 @@
 //             art). A hero's colors are ONE set, worn across every outfit (board 11-04).
 //   parts     what each of those regions IS on this outfit: the word the picker shows,
 //             so the free try-on says exactly what a paid save changes here.
-//   plain     an outfit with no regions says why (the druid: the mask lane held it).
+//   plain     an outfit with no regions says why (a wardrobe look in its drawn colors).
+//   own       the dyes that land nearest this outfit's drawn colors (compared on its frames, 2026-12-23), a region each: what it wears
+//             while its hero's shown colors are still the creation default (lookColors), so a hero nobody has recolored looks as its
+//             outfit was drawn. null: it wears the default.
 //   shop      a wardrobe look's shelf: 'place' (the places' own clothes) or 'show' (a showpiece); null on every other row.
 //   swing     the weapon class a wardrobe look's attack follows (sword, axe, bow, staff, mace: the glossary word); null on every other row.
 //   versions  role -> sprite id: the weapon versions of a look (src/data/hunt-outfits.js OUTFIT_VERSIONS, owner 2026-12-14). Worn and
@@ -42,8 +45,9 @@ import { OUTFITS, OUTFIT_VERSIONS, ROLE_OUTFIT } from './hunt-outfits.js';
 
 const row = (label, premium, parts, plain, bundle, pieces, shop, swing) => Object.freeze({
   label, premium, regions: Object.freeze(Object.keys(parts)), parts: Object.freeze(parts), plain: plain || null, bundle: bundle || null,
-  pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null,
+  pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null, own: null,
 });
+const drawn = (r, own) => Object.freeze({ ...r, own: Object.freeze(own) });
 /* a wardrobe look (lane/wardrobe-art 2026-12-14): a shop look, premium; nine take the hero's dyes in the regions named (lane/wardrobe-dyes 2026-12-15), the rest keep their drawn colors (no regions); `shop` is its shelf ('place': the places' own
    clothes, 'show': a showpiece) and `swing` the weapon class its attack follows (the glossary word) */
 const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.keys(parts).length ? null : 'Drawn colors', null, null, shop, swing);
@@ -51,9 +55,9 @@ const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.
 const ROWS = Object.freeze({
   knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist Cloth' }),
   berserker: row('Fur Wraps', false, { head: 'Helmet', body: 'Tunic', feet: 'Boots' }),
-  ranger: row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt Panel' }),
+  ranger: drawn(row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt Panel', feet: 'Boots' }), { feet: 4 }),
   sorcerer: row('Scholar’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Boots' }),
-  druid: row('Grove Robe', false, {}, 'Fixed green, colors kept for other outfits'),
+  druid: drawn(row('Grove Robe', false, { head: 'Hood', body: 'Robe', feet: 'Boots' }), { head: 9, body: 11, feet: 4 }),
   brute: row('Quarry Brute', true, { head: 'Cap', body: 'Shirt' }),
   witch: row('Hedge Witch', true, { head: 'Hat', body: 'Robe', feet: 'Trim' }),
   dawnward: row('Dawnward', true, { body: 'Cape' }),
@@ -177,25 +181,39 @@ export const glowKeyOf = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,32}$/.te
 /* sprite id -> outfit id, for a reader that holds only the sprite (the World's units, a portrait) */
 const OUTFIT_OF_SPRITE = Object.freeze(Object.fromEntries(Object.entries(OUTFITS).map(([id, s]) => [s, id])));
 
+const rowOf = (look) => OUTFIT_ROWS[look] || OUTFIT_ROWS[OUTFIT_OF_SPRITE[look]];
+
 /**
- * A FACTION LOOK WEARS ITS SIDE'S COLORS AS DRAWN (blind faction QA 2026-11-19 #5: a default Flamebearer took the creation default's crimson body dye
- * and stood red beside a red Emberkeeper; the First Flame's color is the antique gold its tabard and its icon are drawn in). A look owned through
- * faction pieces keeps its art's own colors while every region it shows still holds the creation default (BASE_DEFAULT_COLORS); a dye the player
- * chose there wins and recolors it as any outfit. `look`: an outfit id or its sprite id; `colors`: { head, body, legs, feet } dye indices.
- * Returns the colors to draw with, or null: draw it as drawn. Pure.
+ * A LOOK STILL ON THE CREATION DEFAULT WEARS ITS OWN COLORS. A faction look (blind faction QA 2026-11-19 #5: a default Flamebearer took the default's
+ * crimson body dye and stood red beside a red Emberkeeper) and an outfit with `own` colors keep what their art was drawn in while every region they
+ * show still holds BASE_DEFAULT_COLORS; a dye the player chose there wins and recolors the look as any outfit. `look`: an outfit id or its sprite id;
+ * `colors`: { head, body, legs, feet } dye indices. Returns the colors to draw with, or null: draw it as drawn. Pure.
  */
 export function lookColors(look, colors) {
   if (!colors) return null;
-  const r = OUTFIT_ROWS[look] || OUTFIT_ROWS[OUTFIT_OF_SPRITE[look]];
-  if (!r || !r.pieces || !r.regions.length) return colors;
-  return r.regions.every((g) => colors[g] === BASE_DEFAULT_COLORS[g]) ? null : colors;
+  const r = rowOf(look);
+  if (!r || !(r.pieces || r.own) || !r.regions.length || !r.regions.every((g) => colors[g] === BASE_DEFAULT_COLORS[g])) return colors;
+  return r.own && r.regions.some((g) => !(g in r.own)) ? { ...colors, ...r.own } : null;
 }
 
-/** The World's form of lookColors: sprite `sprite` drawn with dye key `key` ("head.body.legs.feet"), or null when it draws as drawn. Pure. */
+/** The World's form of lookColors: the dye key ("head.body.legs.feet") sprite `sprite` is drawn with for a hero whose key is `key`, or null when it draws as drawn. Pure. */
 export function lookDyeKey(sprite, key) {
   if (!key) return null;
-  const [head, body, legs, feet] = String(key).split('.').map(Number);
-  return lookColors(sprite, { head, body, legs, feet }) ? key : null;
+  const [head, body, legs, feet] = String(key).split('.').map(Number), held = { head, body, legs, feet }, worn = lookColors(sprite, held);
+  return worn === held ? key : dyeKeyOf(worn);
+}
+
+/** The dyes a picker marks for `look` on a hero with `colors`, and the set a press there changes one region of: what the look wears, its `own`
+ *  dyes standing in for its drawn colors; null where nothing stands in (a faction look as drawn, a hero with no colors). Pure. */
+export function swatchColors(look, colors) {
+  const r = rowOf(look);
+  return lookColors(look, colors) || (colors && r && r.own ? { ...colors, ...r.own } : null);
+}
+
+/** A new hero's four colors in `look` with `picks` ({ region: dye }, the ones the player pressed): one press leaves the look's other parts in its own colors. Pure. */
+export function startColors(look, picks) {
+  const r = rowOf(look);
+  return { ...BASE_DEFAULT_COLORS, ...(r && r.own && r.regions.some((g) => g in picks) ? r.own : null), ...picks };
 }
 
 /* The shelves of the shop's wardrobe and the weapon classes a look's swing may follow (the glossary words of src/data/hunt-roles.js's weapons). */
@@ -226,6 +244,7 @@ export function validate() {
       if (!BASE_REGIONS.includes(g)) out.push(id + ': region ' + g + ' is not one of the hero\'s four');
       if (typeof r.parts[g] !== 'string' || !r.parts[g]) out.push(id + ': region ' + g + ' does not say what it is');
     }
+    if (r.own) for (const [g, d] of Object.entries(r.own)) if (!r.regions.includes(g) || !Number.isInteger(d) || d < 0 || d >= DYE_COUNT) out.push(id + ': its own color for ' + g + ' is not a dye on a region it shows');
     if (!r.regions.length && !r.plain) out.push(id + ': no regions, and no words saying why');
     if (r.regions.length && r.plain) out.push(id + ': it has regions, and words saying it has none');
     if (r.bundle !== null && (typeof r.bundle !== 'string' || !/^[a-z0-9_]{1,40}$/.test(r.bundle))) out.push(id + ': its bundle is not an item id');

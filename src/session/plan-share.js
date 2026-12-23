@@ -22,6 +22,7 @@ import { normalize, pointsSpent } from '../core/talents.js';
 import { companyPlanOf, planGroundOf } from './company-sections.js';
 import { PLAN_KEY } from './talent-sections.js';
 import { dangerOf } from './danger-sections.js';
+import { DEFAULT_RISK } from '../data/danger.js';
 import { setHeroPlan } from './company-intents.js';
 import { setRisk } from './danger-intents.js';
 import { setCompanyLine } from './carry-on-intents.js';
@@ -55,7 +56,7 @@ function heroPlanOf(cs) {
   const nodes = roads ? roads.builds[PLAN_KEY] || roads.nodes : null;
   return {
     ground,
-    risk: d ? d.risk : null,
+    risk: d ? d.risk || DEFAULT_RISK : null,   // a hero that never picked plays the default (danger-sections.js riskOn)
     lines: { wear_upgrades: co ? (co.wearOn ? 'on' : 'off') : null, if_one_falls: co && co.falls !== 'mixed' ? co.falls : null },
     nodes: nodes && Object.keys(nodes).length ? nodes : null,
   };
@@ -66,7 +67,8 @@ export const shareCodeOf = (cs) => encodePlanCode(heroPlanOf(cs));
 
 /**
  * What a decoded `plan` (core/plan-code.js decodePlanCode's) would change on this hero: one row a part the code carries, in PLAN_PARTS
- * order. `to` and `from` are catalogue words (a build row's are { nodes, spent } and the hero's points); `state` says whether it is sent.
+ * order. `to` and `from` are catalogue words (a build row's are { nodes, spent } and the hero's points; it also carries `learned`, the points this
+ * hero has spent, and `held`, whether those are the code's own); `state` says whether it is sent: a build goes to the plan, never to what is learned.
  */
 export function planChanges(cs, plan) {
   if (!plan) return [];
@@ -76,7 +78,7 @@ export function planChanges(cs, plan) {
     const from = co ? groundOf(cs, co) : null;
     rows.push({ part: 'ground', to: plan.ground, from, state: !co ? 'unread' : from === plan.ground ? 'same' : 'send' });
   }
-  if (plan.risk) rows.push({ part: 'risk', to: plan.risk, from: d ? d.risk : null, state: !d ? 'unread' : d.risk === plan.risk ? 'same' : 'send' });
+  if (plan.risk) rows.push({ part: 'risk', to: plan.risk, from: d ? d.risk || DEFAULT_RISK : null, state: !d ? 'unread' : (d.risk || DEFAULT_RISK) === plan.risk ? 'same' : 'send' });
   for (const line of ['wear_upgrades', 'if_one_falls']) {
     const to = plan.lines && plan.lines[line];
     if (!to) continue;
@@ -86,7 +88,7 @@ export function planChanges(cs, plan) {
   if (plan.nodes) {
     const to = { nodes: plan.nodes, spent: pointsSpent(plan.nodes) };
     const have = roads ? roads.builds[PLAN_KEY] || null : null;
-    rows.push({ part: 'build', to, from: roads ? roads.points : null,
+    rows.push({ part: 'build', to, from: roads ? roads.points : null, learned: roads ? pointsSpent(roads.nodes) : null, held: !!roads && sameBuild(roads.nodes, plan.nodes),
       state: !roads ? 'closed' : have && sameBuild(have, plan.nodes) ? 'same' : 'send' });
   }
   return rows;

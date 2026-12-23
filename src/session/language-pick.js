@@ -16,6 +16,7 @@
 import { LANGUAGE_PICK } from '../data/lang.js';
 import { switchWord } from './player-switch.js';
 import { observeSessions } from './session-observers.js';
+import { serverNowOf } from './hunt-sections.js';
 
 /* Whether a hero still holds an older pick, or none. */
 const lacks = (cs, at) => { const p = switchWord([cs], LANGUAGE_PICK); return !p || p.at < at; };
@@ -38,7 +39,9 @@ export function followLanguage(win) {
   const heroes = new Set();
   let leaving = false, telling = false;
   const settle = () => {
-    const step = leaving || telling ? null : languageStep(Array.from(heroes), page);
+    /* a press in the game is stamped by the server's clock: on a device whose own runs slow it read as a pick from the future, and the language
+       changed once and never again (town review T141) */
+    const all = Array.from(heroes), step = leaving || telling ? null : languageStep(all, page, Math.max(Date.now(), ...all.map((cs) => serverNowOf(cs) || 0)));
     if (!step) return;
     if (step.tell) {
       if (step.at > page.at) page.keep(step.tell, step.at);
@@ -51,7 +54,7 @@ export function followLanguage(win) {
     if (!step.reload || !kept) return;
     leaving = true;
     /* the press itself is on its way to the account first; the device holds it either way */
-    const sent = Promise.all(Array.from(heroes, (cs) => Promise.resolve(cs.flushResidue()).catch(() => false)));
+    const sent = Promise.all(all.map((cs) => Promise.resolve(cs.flushResidue()).catch(() => false)));
     Promise.race([sent, new Promise((r) => win.setTimeout(r, 1500))]).then(() => win.location.reload());
   };
   observeSessions((cs) => {

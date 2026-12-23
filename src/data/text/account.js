@@ -9,66 +9,66 @@
 
 export const ACCOUNT_TEXT = Object.freeze({
   /* The data download */
-  data_title: 'Your data',
+  data_title: 'Account Data',
   /* @sentence: what the file is. */
-  data_what: 'A file of everything the game keeps about your account and heroes. Other players stay hidden.',
-  data_limit: 'Up to {count} a day',
-  data_go: 'Download my data',
+  data_what: 'All data stored for this account and its heroes, as one file. Other players\' data is not included.',
+  data_limit: 'Daily Limit: {count}',
+  data_go: 'Download Data',
   data_busy: 'Preparing…',
   data_done: 'Downloaded',
-  data_export_limit: 'You\'ve reached today\'s limit. Try again tomorrow.',
-  data_rate_limited: 'Too many tries at once. Wait a minute.',
-  data_network: 'I couldn\'t connect. Try again.',
-  data_other: 'The download didn\'t work. Try again.',
+  data_export_limit: 'Daily limit reached. Try again tomorrow.',
+  data_rate_limited: 'Too many attempts. Wait a minute.',
+  data_network: 'Connection failed. Try again.',
+  data_other: 'Download failed. Try again.',
 
   /* The Delete account form */
-  delete_title: 'Delete account',
+  delete_title: 'Delete Account',
   /* @sentence: what goes, said before anything happens. */
-  what: 'This deletes your whole account, not one hero. Every hero goes, with their levels, gear and bags, and so do your Storage, gold, Crowns, house, farm, names, friends and chat lines.',
+  what: 'Deletes the whole account, not one hero. Every hero is lost with all levels, gear and bags, along with Storage, gold, Crowns, house, farm, names, friends and chat history.',
   /* @sentence: what stays, so nobody is surprised. */
-  kept: 'Some records stay with no name on them, such as trades other players made with you and records of real-money purchases.',
+  kept: 'Some records are kept without a name attached, such as trades with other players and real-money purchases.',
   /* @sentence: what happens the moment they confirm, and what must come first. */
-  now: 'Bring every hero home from hunting first. Your account stops playing as soon as you confirm. Your heroes leave their parties, and your Market listings come back to Storage.',
+  now: 'Every hero must return from hunting first. Once confirmed, the account is suspended, every hero leaves its party and Market listings return to Storage.',
   /* @sentence: the way back, and when it closes. {days} the server's grace. */
-  grace: 'You have {days} days to change your mind. Sign in and press Keep my account. After that it\'s gone for good.',
+  grace: 'Recoverable for {days} days: sign in and press Keep Account. After that, deletion is permanent.',
   word_label: 'Type {word} to confirm',
   password_label: 'Password',
   /* beside the button while it is off */
-  delete_need: 'Type {word} and your password first',
-  delete: 'Delete my account',
+  delete_need: 'Type {word} and enter the account password first.',
+  delete: 'Delete Account',
   deleting: 'Deleting…',
   /* A refused request, by the code src/session/account-privacy.js answers. Each of the server's says nothing was deleted. */
   refused_word: 'Type {word} to confirm',
   /* @sentence: a refusal must say that nothing was deleted. */
   refused_password: 'Wrong password. Nothing was deleted.',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. */
-  refused_stale_signin: 'Your sign-in couldn\'t be confirmed, so nothing was deleted. Enter your password again.',
-  refused_rate_limited: 'Too many tries at once. Wait a minute.',
+  refused_stale_signin: 'Sign-in not confirmed. Nothing was deleted. Enter the password again.',
+  refused_rate_limited: 'Too many attempts. Wait a minute.',
   /* No answer may still have been a yes: the press again asks the same request. */
-  refused_network: 'I couldn\'t connect. Pressing it again is safe.',
+  refused_network: 'Connection failed. Nothing was deleted. Try again.',
   refused_gm_account: 'A Game Master account is removed by the team',
   /* @sentence: a refusal must say that nothing was deleted, and what to do. A hero already walking home counts as home. */
-  refused_hunt_open: 'A hero is still out hunting, so nothing was deleted. Bring every hero home first.',
+  refused_hunt_open: 'A hero is still hunting. Nothing was deleted. Bring every hero back first.',
   /* @sentence: a refusal must say that nothing was deleted. */
-  refused_other: 'That didn\'t go through, so nothing was deleted.',
+  refused_other: 'Request failed. Nothing was deleted.',
 
   /* The screen an account set to be deleted signs in to. {date} the server's, in the player's own calendar. */
-  leaving_title: 'Account set to be deleted',
-  leaving_when: 'Deleted for good on {date}',
-  leaving_soon: 'Deleted for good in a few days',
+  leaving_title: 'Account Pending Deletion',
+  leaving_when: 'Permanent Deletion: {date}',
+  leaving_soon: 'Permanent Deletion: in a few days',
   /* @sentence: what holds during the wait. */
-  leaving_now: 'Nothing is gone yet, but your heroes have stopped playing.',
+  leaving_now: 'Nothing deleted yet. All heroes are suspended.',
   /* @sentence: the way back. */
-  leaving_back: 'Changed your mind? Keep your account and your heroes wait for you in town.',
-  keep: 'Keep my account',
+  leaving_back: 'Press Keep Account to restore it. Every hero returns to town.',
+  keep: 'Keep Account',
   keeping: 'Keeping…',
-  sign_out: 'Sign out',
+  sign_out: 'Sign Out',
   /* A refused Keep. */
   /* @sentence: the account is still waiting, which the player must know. */
-  keep_network: 'I couldn\'t connect, so your account is still set to be deleted. Try again.',
+  keep_network: 'Connection failed. The account is still pending deletion. Try again.',
   keep_account_gone: 'This account has already been deleted',
-  keep_rate_limited: 'Too many tries at once. Wait a minute.',
-  keep_other: 'That didn\'t go through, so your account is still set to be deleted. Try again.',
+  keep_rate_limited: 'Too many attempts. Wait a minute.',
+  keep_other: 'Request failed. The account is still pending deletion. Try again.',
   /* @sentence: past the 7 days the purge has begun and nothing can stop it. */
-  keep_purge_started: 'Too late to keep this account. Its 7 days have passed and its deletion has begun.',
+  keep_purge_started: 'The recovery period has ended. Deletion has begun.',
 });

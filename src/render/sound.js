@@ -14,7 +14,7 @@
 // Display only: a sound is never a gate, an intent or a number (CLAUDE.md §6). It never throws: no Web Audio,
 // a failed fetch or a refused decode is silence.
 // ════════════════════════════════════════════════════════════════════════
-import { SOUNDS, SOUND_DIR } from '../data/sounds.js';
+import { SOUNDS, SOUND_DIR, SOUND_KIND } from '../data/sounds.js';
 import { BUILD } from '../build-info.js';
 import { siteBytes } from '../utils/site-file.js';
 
@@ -24,7 +24,7 @@ const GESTURES = ['pointerdown', 'keydown', 'touchend'];
 
 let P = null;   // the page's player
 
-/** The page's player, made once. `level()` -> { on: boolean, volume: 0..100 }. Returns the player (tests drive its parts). */
+/** The page's player, made once. `level()` -> { on: boolean, volume: 0..100, shares?: { fight, loot, ui: 0..100 }, back?: boolean }. Returns the player (tests drive its parts). */
 export function mountSoundPlayer(win, level) {
   if (P && P.win === win) { P.level = level; return P; }   // a sign-in again keeps the page's player; another page (a test) gets its own
   P = { win, level, ctx: null, out: null, buffers: new Map(), turn: new Map(), last: new Map(), voices: 0, played: 0, loading: null };
@@ -58,13 +58,18 @@ function loadAll(p) {
   }));
 }
 
+/* The sound's own kind's share of the volume, a percent (all of it where the player's level names none). */
+const shareOf = (lv, id) => { const v = lv.shares ? lv.shares[SOUND_KIND[id] || 'ui'] : 100; return Number.isFinite(v) ? v : 100; };
+
 /** Whether `id` may sound at `at` (ms): switched on, audible, the page shown, its gap since the last play passed, a voice free. Pure over `p`. */
 export function mayPlay(p, id, at) {
   if (!p || !SOUNDS[id]) return false;
   const lv = typeof p.level === 'function' ? p.level() || {} : {};
   if (lv.on === false || !(lv.volume > 0)) return false;
+  if (lv.shares && !(shareOf(lv, id) > 0)) return false;
+  /* `back`: the player's pick for another window in use (false: silent then; true: heard, on a hidden page too); none: a hidden page is silent */
   const doc = p.win && p.win.document;
-  if (doc && doc.hidden) return false;
+  if (doc && (lv.back === false ? doc.hidden || !doc.hasFocus() : lv.back !== true && doc.hidden)) return false;
   const was = p.last.get(id);
   if (was !== undefined && at - was < SOUNDS[id].gapMs) return false;
   return p.voices < MAX_VOICES;
@@ -83,7 +88,8 @@ export function playSound(id, delayMs) {
   try {
     const src = p.ctx.createBufferSource();
     const g = p.ctx.createGain();
-    g.gain.value = SOUNDS[id].gain * (p.level().volume / 100) ** 2;   // a slider reads even to the ear: loudness ~ the square
+    const lv = p.level();
+    g.gain.value = SOUNDS[id].gain * (lv.volume / 100 * shareOf(lv, id) / 100) ** 2;   // a slider reads even to the ear: loudness ~ the square
     src.buffer = bufs[turn % bufs.length];
     p.turn.set(id, turn + 1);
     src.connect(g); g.connect(p.out);

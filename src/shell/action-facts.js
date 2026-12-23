@@ -65,7 +65,7 @@ const SHIELDED = new Set(Object.values(SHIELD_ARM).map((k) => ROLE_KEYS[k].disci
 /* The worn sets that cast row `r`, in words, from EVERY discipline it names (a move's first one alone said Shield for Power Strike):
    "Melee weapon" when every melee weapon casts it, "Melee weapon (no shield)" when every one but the tank's does (Turning Blow,
    Tyler 2026-11-16), else each worn set's word once ("Shield or Sword"): every role key playing one of them (ROLE_KEYS). */
-function weaponsFor(r) {
+export function weaponsFor(r) {
   const ds = r.disciplines;
   const same = (list) => list.length === ds.length && list.every((d) => ds.includes(d));
   if (same(MELEE)) return t('bar.weapons_melee');
@@ -320,13 +320,17 @@ function healsSelf(a) {
  * @returns {string[][]}
  */
 export function healWarning(w, set, blow, hpMax) {
-  if (!w || !w.action || !w.action.id || !blow || !(hpMax > 0) || !healsSelf(w.action)) return [];
-  const c = w.conditions.find((x) => x.metric === 'self_hp_pct' && (x.op === 'lt' || x.op === 'lte') && Number.isFinite(x.value));
-  if (!c) return [];
-  const at = Math.floor((hpMax * c.value) / 100);
+  const r = healRisk(w, blow, hpMax);
   /* Tyler 2026-11-14: "Max Hit {hit} · Your HP {hp}", then "Eat earlier" on its own line */
-  return at < blow.hit ? [[t('bar.heal_warning_hit', { hit: blow.hit }), t('bar.heal_warning_hp', { hp: at })],
+  return r ? [[t('bar.heal_warning_hit', { hit: r.hit }), t('bar.heal_warning_hp', { hp: r.at })],
     [t(w.action.type === 'consume' ? 'bar.heal_warning_eat' : 'bar.heal_warning_heal')]] : [];
+}
+/** That warning's numbers: { hit: the biggest blow, at: the HP the heal is used at }, or null when it is safe or a number is unknown. */
+export function healRisk(w, blow, hpMax) {
+  if (!w || !w.action || !w.action.id || !blow || !(hpMax > 0) || !healsSelf(w.action)) return null;
+  const c = w.conditions.find((x) => x.metric === 'self_hp_pct' && (x.op === 'lt' || x.op === 'lte') && Number.isFinite(x.value));
+  const at = c ? Math.floor((hpMax * c.value) / 100) : Infinity;
+  return at < blow.hit ? { hit: blow.hit, at } : null;
 }
 const condKey = (c) => JSON.stringify([c.metric, c.op, c.value, c.subject || null]);
 /* A passes whenever B passes: A is On, ignores no monster B fights, and A's conditions are all among B's
@@ -495,13 +499,15 @@ export function holdingReason(sl, holding) {
  * in words, or null. Not a stop: this slot still fires while that one cools down.
  */
 export function sharedCooldownOf(wires, i) {
-  const b = wires[i];
-  const rb = b && b.action.type === 'ability' ? ABILITIES[b.action.id] : null;
-  if (!rb) return null;
-  for (let k = 0; k < i; k++) {
-    const a = wires[k];
-    const ra = a && a.action.type === 'ability' ? ABILITIES[a.action.id] : null;
-    if (ra && ra.lane === rb.lane) return t('bar.shared_cooldown', { action: abilityName(a.action.id), slot: k + 1 });
-  }
-  return null;
+  const k = sharedWith(wires, i);
+  return k < 0 ? null : t('bar.shared_cooldown', { action: abilityName(wires[k].action.id), slot: k + 1 });
+}
+/** That slot's ability by its name alone, '' for none. */
+export function sharedCooldownWith(wires, i) {
+  const k = sharedWith(wires, i);
+  return k < 0 ? '' : abilityName(wires[k].action.id);
+}
+function sharedWith(wires, i) {
+  const row = (w) => (w && w.action.type === 'ability' ? ABILITIES[w.action.id] : null), b = row(wires[i]);
+  return b ? wires.findIndex((w, k) => { const a = k < i ? row(w) : null; return !!a && a.lane === b.lane; }) : -1;
 }

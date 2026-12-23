@@ -134,7 +134,7 @@ for mid, aset in ATLAS.items():
     d = json.load(open(W + 'atlas-' + aset + '.json'))
     s = d['sprites'][mid]; fw, fh = s['frame']
     dirs = s['anims']['idle']['dirs']
-    x, y = (dirs.get('sw') or dirs['s'])[0]
+    x, y = (dirs.get('sw') or dirs['s'])[0][:2]
     sheet = Image.open(W + d['image']).convert('RGBA')
     fr = sheet.crop((x, y, x + fw, y + fh))
     fr = Image.eval(fr, lambda v: v)  # copy

@@ -109,7 +109,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   const lf = lv && lv.xpPct !== null ? lv.xpPct : 0;
   style(lvEl.querySelector('.hw-skill-fill'), 'width', (Math.round(lf * 1000) / 10) + '%');
   attr(lvEl.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(lf * 100));
-  text(lvEl.querySelector('.hw-cs-lvxp'), lv ? t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }) : '');
+  text(lvEl.querySelector('.hw-cs-lvxp'), !lv ? '' : t('sheet.xp_to_level', { into: whole(lv.into), need: whole(lv.need), level: lv.level + 1 }));
   /* Vitals: max HP and max mana, the engine's regeneration and walk speed, the bag's spaces, the stamina pool. */
   line(root, '[data-vital="hp"]', hv.hpMax !== null ? whole(hv.hpMax) : null);
   line(root, '[data-vital="mana"]', hv.manaMax !== null ? whole(hv.manaMax) : null);

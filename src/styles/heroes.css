@@ -1,0 +1,137 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/heroes.css — THE HEROES WINDOW UNDER THE NEW INTERFACE (src/shell/windows/characters-iron.js; the owner's approved Heroes
+   prototype, 2026-12-22). Loaded with the window, and only while ?ui=iron is drawn (src/shell/renderers.js), so every rule is scoped
+   :root[data-ui="iron"]. Built from the kit's pieces (iron.css IRON · kit); presses are painted in shell.css only.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* the L coal bed: this window's rail is about its length (1120 px), and each heap is clipped to its own half */
+:root[data-ui="iron"] .is-size-w > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-l-l.png') left bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-size-w > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-l-r.png') right bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+
+/* the list and the picked hero's page: one height whatever the tab, so a tab never moves the window; each side scrolls by itself */
+:root[data-ui="iron"] .hs-win[data-hs-win="characters"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .hz { flex: 0 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 0 calc(9 * var(--m-ap)); height: 512px; min-height: 0; color: var(--k-ink); }
+:root[data-ui="iron"] .hz [hidden] { display: none; }
+:root[data-ui="iron"] :is(.hz-main, .hz-side) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .hz-scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.hz-list, .hz-shut, .hz-alerts) { display: flex; flex-direction: column; gap: calc(4 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .hz-shut:not(:empty) { margin-top: calc(4 * var(--m-ap)); }
+
+/* ── A HERO'S ROW: face and Level, who and what, three bars, two presses ── */
+:root[data-ui="iron"] .hz-row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) 176px auto; gap: 0 calc(6 * var(--m-ap)); align-items: center; padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-row.is-shut { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .hz-row:not(.is-shut):hover { filter: brightness(1.1); }
+:root[data-ui="iron"] .hz-pick { position: absolute; inset: calc(-4 * var(--m-ap)); padding: 0; border: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .hz-pick:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.hz-face, .hz-lv, .hz-who, .hz-bars, .hz-tag) { pointer-events: none; }
+:root[data-ui="iron"] .hz-face { display: grid; place-items: center; width: 48px; height: 48px; background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .hz-face.is-page { flex: none; width: 64px; height: 64px; }
+:root[data-ui="iron"] .hz-face > canvas { display: block; width: 40px; height: 40px; image-rendering: pixelated; }
+:root[data-ui="iron"] .hz-face.is-page > canvas { width: 56px; height: 56px; }
+:root[data-ui="iron"] .hz-lv { position: absolute; left: 30px; bottom: 0; min-width: 22px; padding: 0 3px; box-sizing: border-box; text-align: center; font: 700 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums;
+  color: var(--k-value); background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); }
+:root[data-ui="iron"] .hz-lv:empty { display: none; }
+:root[data-ui="iron"] .hz-who > p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long name takes the narrower font, and a role or a fact with no room beside it goes whole to the line under it: 20 letters, "Ready to Hunt" and
+   the leader's name were cut in every language (town review) */
+:root[data-ui="iron"] .hz-who > .hz-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.25 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .hz-name.is-long { font: 700 var(--t-small)/1.25 var(--f-ui); letter-spacing: -.01em; }
+:root[data-ui="iron"] .hz-role { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .hz-name.is-long + .hz-role { margin-left: calc(-2 * var(--m-ap)); letter-spacing: 0; }
+:root[data-ui="iron"] .hz-who > .hz-doing { white-space: normal; font: 600 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .hz-who > .hz-facts { display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); font: 500 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
+:root[data-ui="iron"]:not(:lang(en)) .hz-who > .hz-facts { column-gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-facts > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .hz-facts > span:empty { display: none; }
+:root[data-ui="iron"] .hz-ready.is-ready { color: var(--k-gain); }
+:root[data-ui="iron"] .hz-ready.is-short { color: var(--k-loss); }
+:root[data-ui="iron"] .hz-bars { display: grid; gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-bars .xp > i { background: linear-gradient(var(--k-bronze) 0 2px, var(--k-bronze-d) 2px 4px, var(--k-bronze-dd) 4px); }   /* the light words of Stamina stand on dark gold, their gap kept (hunting review H104) */
+:root[data-ui="iron"] .hz-bars .ik-bar > span { word-spacing: .18em; white-space: pre; }
+:root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
+:root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }
+:root[data-ui="iron"]:not(:lang(en)) .hz .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 136px auto; }
+:root[data-ui="iron"]:not(:lang(en)) .hz-role { letter-spacing: .02em; }
+:root[data-ui="iron"] .hz-tag { position: absolute; right: calc(2 * var(--m-ap)); top: calc(-6 * var(--m-ap)); padding: 1px 6px 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-void);
+  background: var(--k-ember-3); box-shadow: 0 1px 0 var(--k-bronze-dd), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .hz-tag:empty { display: none; }
+
+/* ── THE FOOT: the account's counts, label then value ── */
+:root[data-ui="iron"] .hz-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+:root[data-ui="iron"] .hz-foot > [data-foot="gold"] { margin-left: auto; }
+:root[data-ui="iron"] .hz-foot > :has(+ [data-foot="gold"]) { display: none; }
+:root[data-ui="iron"] .hz-foot > div { display: flex; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-foot dt { color: var(--k-label); }
+:root[data-ui="iron"] .hz-foot dd { margin: 0; font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .hz-foot > [data-foot="gold"] dd { color: var(--k-gold); }
+
+/* ── THE PICKED HERO'S PAGE ── */
+:root[data-ui="iron"] .hz-head { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-head > div { min-width: 0; }
+:root[data-ui="iron"] .hz-head-name { margin: 0; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .hz-head-sub { margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hz-side > .ik-tabs { flex: none; margin-bottom: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-side .ik-n:empty { display: none; }
+:root[data-ui="iron"] .hz-pane { flex: 1; min-height: 0; overflow: hidden auto; margin: 0; padding: 0; border: 0; }
+:root[data-ui="iron"] .hz-pane .ik-row > :last-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: right; }
+:root[data-ui="iron"] .hz-do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(4 * var(--m-ap)); margin-top: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hz-well { display: flex; align-items: center; box-sizing: border-box; height: calc(17 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap));
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .hz-well:focus-within { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); }
+:root[data-ui="iron"] .hz-well > input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; font: 600 var(--t-body)/1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hz-well > input::placeholder { color: var(--k-placeholder); opacity: 1; }
+:root[data-ui="iron"] .hz :is(.hw-rename-quote, .hw-confirm-note) { margin: calc(3 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .hz .hw-rename-quote:empty { display: none; }
+:root[data-ui="iron"] .hz .hw-confirm { margin: calc(4 * var(--m-ap)) 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* a waiting alert: its kind, its words, how long ago */
+:root[data-ui="iron"] .hz-alerts { gap: 0; }
+:root[data-ui="iron"] .hz-alert { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 calc(4 * var(--m-ap)); padding: calc(3 * var(--m-ap)) 0; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .hz-alert-ico { color: var(--k-head); }
+:root[data-ui="iron"] .hz-alert[data-kind="rare"] .hz-alert-ico { color: var(--rar-rare); }
+:root[data-ui="iron"] .hz-alert-ico .hs-glyph { width: 18px; height: 18px; }
+:root[data-ui="iron"] .hz-alert b { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hz-alert p { margin: 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hz-none { margin: 0; }
+:root[data-ui="iron"] .hz .hw-alertset { margin-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .hz .hs-more-in { border: 0; padding: 0; }
+:root[data-ui="iron"] .hz .hw-alert-kinds { grid-template-columns: 1fr; font: 500 var(--t-small)/1.6 var(--f-ui); color: var(--k-ink); }
+
+/* ── THE RECRUITS (recruits-pane.js), under the rows: how many, at what Level, and the press that opens Recruit Heroes (early.css) ── */
+:root[data-ui="iron"] .hz .hw-recruits { margin: calc(5 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hz .hw-recruits > .hw-ledger-head { margin: 0 0 calc(2 * var(--m-ap)); padding: 0; border: 0; background: none; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .hz .hw-recruits > .hw-ledger-head::after { display: none; }
+:root[data-ui="iron"] .hz .hw-recruits-lead { margin: 0 0 calc(3 * var(--m-ap)); font: 600 var(--t-body)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .hz .hw-recruits-facts:not([hidden]) { display: flex; gap: calc(12 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hz .hw-recruits-facts > div { display: flex; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hz .hw-recruits-guide { border-left-color: var(--k-bronze-dd); background: none; font: 500 var(--t-small)/1.45 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hz .hw-recruits-guide li::marker { color: var(--k-bronze-d); }
+:root[data-ui="iron"] .hz .hw-recruits-do { position: static; background: none; }
+/* everyone has joined: the block is its one line of news, and the foot gives it the room */
+:root[data-ui="iron"] .hz .hw-recruits.is-done :is(.hw-ledger-head, .hw-recruits-more, .hs-more) { display: none; }
+:root[data-ui="iron"] .hz .hw-recruits-msg:not(:empty) { position: static; margin: 0; padding: 0; border: 0; background: none; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-gain); }
+:root[data-ui="iron"] .hz-scroll:has(.hw-recruits.is-done:not([hidden]) .hw-recruits-msg:not(:empty)) + .hz-foot { display: none; }
+
+/* IN A HUNT the hunt's bars take the window's top and foot, so on a short screen the page narrows and the rows close up: four heroes stand with
+   nothing to scroll. In town the window takes the screen's height and keeps its full rows. */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hz.is-hunting { grid-template-columns: minmax(0, 1fr) 312px; gap: 0 calc(7 * var(--m-ap)); }
+  :root[data-ui="iron"] .hz.is-hunting .hz-list { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .hz.is-hunting .hz-row { padding: 0 calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }   /* a hero not playing keeps its two columns: its name was cut to three letters */
+  :root[data-ui="iron"]:not(:lang(en)) .hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 132px auto; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-acts { gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }
+  /* the row's three bars already say these three, and the page keeps its press in view */
+  :root[data-ui="iron"] .hz.is-hunting .hz-pane :is([data-row="hp"], [data-row="mana"], [data-row="stamina"], :has(+ [data-row="hp"])) { display: none; }
+  /* a row is two lines and one press, and Rename stays one press away in its tab */
+  :root[data-ui="iron"] .hz.is-hunting :is(.hz-ren, .hz-row .hz-party) { display: none; }
+  /* the bars stand as tall as their figures (16 px): they close up to the face's 48, so four rows still stand whole */
+  :root[data-ui="iron"] .hz.is-hunting .hz-bars { gap: 0; }
+  /* the second line is the activity, then its time where both fit: a time with no room folds under the row whole, never cut to "Session 2h …" (the page beside says it too) */
+  :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-line { flex: 0 0 100%; height: calc(1.25 * var(--t-lead)); }   /* and so does a role */
+  :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) .hz-doing { white-space: nowrap; }
+  :root[data-ui="iron"] .hz.is-hunting .hz-facts { flex: none; }
+}

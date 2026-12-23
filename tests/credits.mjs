@@ -2,9 +2,9 @@
 // tests/credits.mjs — EVERY ICON THE GAME SHIPS IS CREDITED (audit 2026-12-17 launch #9, #23: the game-icons.net icons are CC BY 3.0,
 // so a player must be able to read who made them).
 //
-// The baked icon atlas (src/data/glyphs.js: window.HR_GLYPHS and window.HR_MONSTER_GLYPHS) is run in a sandbox and held to
+// The baked icon atlas (src/data/glyphs.js: window.HR_GLYPHS) is run in a sandbox and held to
 // src/data/credits.js:
-//   CR-1  every baked key has a source row ('author/icon'), monsters in MONSTER_GLYPH_SOURCES: a new icon with no credit is red
+//   CR-1  every baked key has a source row ('author/icon'), and the file bakes no other list: a new icon with no credit is red
 //   CR-2  every row's author is named in ICON_AUTHORS, and every row names a baked key (no credit for an icon the game dropped)
 //   CR-3  the page (src/render/credits.js) names every author, the licence and its link, the fonts with their licence files, every
 //         library with its licence, and the notices file; every file it links is published by the site (tools/build-site.mjs PUBLISH)
@@ -25,22 +25,21 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 function baked() {
   const window = {};
   vm.runInNewContext(read('src/data/glyphs.js'), { window, self: window, globalThis: window });
-  return { ui: Object.keys(window.HR_GLYPHS || {}), mon: Object.keys(window.HR_MONSTER_GLYPHS || {}) };
+  return { ui: Object.keys(window.HR_GLYPHS || {}), more: Object.keys(window).filter((k) => /^HR_/.test(k) && k !== 'HR_GLYPHS') };
 }
 
 function check(atlas, C, page, files) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + '  ' + msg); };
-  ok('CR-1', atlas.ui.length > 100 && atlas.mon.length > 10, 'the atlas read as ' + atlas.ui.length + ' + ' + atlas.mon.length + ' icons: the reader is broken');
-  for (const [keys, table, name] of [[atlas.ui, C.GLYPH_SOURCES, 'GLYPH_SOURCES'], [atlas.mon, C.MONSTER_GLYPH_SOURCES, 'MONSTER_GLYPH_SOURCES']]) {
-    const missing = keys.filter((k) => !Object.prototype.hasOwnProperty.call(table, k));
-    ok('CR-1', !missing.length, 'icons with no credit in ' + name + ': ' + missing.join(', '));
-    const bad = Object.entries(table).filter(([, v]) => !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(String(v)) || !Object.prototype.hasOwnProperty.call(C.ICON_AUTHORS, String(v).split('/')[0]));
-    ok('CR-2', !bad.length, name + ' rows whose author ICON_AUTHORS does not name: ' + bad.map(([k, v]) => k + '=' + v).join(', '));
-    const gone = Object.keys(table).filter((k) => !keys.includes(k));
-    ok('CR-2', !gone.length, name + ' credits icons the atlas no longer has: ' + gone.join(', '));
-  }
-  const used = new Set([...Object.values(C.GLYPH_SOURCES), ...Object.values(C.MONSTER_GLYPH_SOURCES)].map((v) => String(v).split('/')[0]));
+  ok('CR-1', atlas.ui.length > 100, 'the atlas read as ' + atlas.ui.length + ' icons: the reader is broken');
+  ok('CR-1', !atlas.more.length, 'glyphs.js bakes a list no row credits: ' + atlas.more.join(', '));
+  const table = C.GLYPH_SOURCES, missing = atlas.ui.filter((k) => !Object.prototype.hasOwnProperty.call(table, k));
+  ok('CR-1', !missing.length, 'icons with no credit in GLYPH_SOURCES: ' + missing.join(', '));
+  const bad = Object.entries(table).filter(([, v]) => !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(String(v)) || !Object.prototype.hasOwnProperty.call(C.ICON_AUTHORS, String(v).split('/')[0]));
+  ok('CR-2', !bad.length, 'GLYPH_SOURCES rows whose author ICON_AUTHORS does not name: ' + bad.map(([k, v]) => k + '=' + v).join(', '));
+  const gone = Object.keys(table).filter((k) => !atlas.ui.includes(k));
+  ok('CR-2', !gone.length, 'GLYPH_SOURCES credits icons the atlas no longer has: ' + gone.join(', '));
+  const used = new Set(Object.values(table).map((v) => String(v).split('/')[0]));
   for (const a of used) ok('CR-3', page.includes(C.ICON_AUTHORS[a]), 'the page does not name ' + a);
   ok('CR-3', page.includes(C.ICON_LICENSE.name) && page.includes(C.ICON_LICENSE.url) && page.includes(C.ICON_SITE), 'the page does not give the icons\' licence and its link');
   for (const f of C.FONTS) ok('CR-3', page.includes(f.name) && page.includes(f.license) && files(f.license), 'the font ' + f.name + ' or its licence file is not on the page or not published');
@@ -74,10 +73,10 @@ const fails = [...check(atlas, C, page, publish), ...reach()];
 if (process.argv.includes('--selftest')) {
   const clone = (o) => Object.assign({}, o);
   const cases = [
-    ['a new icon with no credit', () => check({ ui: [...atlas.ui, 'uiNewIcon'], mon: atlas.mon }, C, page, publish), 'CR-1'],
-    ['a monster icon with no credit', () => { const m = clone(C.MONSTER_GLYPH_SOURCES); delete m[atlas.mon[0]]; return check(atlas, { ...C, MONSTER_GLYPH_SOURCES: m }, page, publish); }, 'CR-1'],
+    ['a new icon with no credit', () => check({ ...atlas, ui: [...atlas.ui, 'uiNewIcon'] }, C, page, publish), 'CR-1'],
+    ['a second baked list, credited by no row', () => check({ ...atlas, more: ['HR_MONSTER_GLYPHS'] }, C, page, publish), 'CR-1'],
     ['an author dropped from ICON_AUTHORS', () => { const a = clone(C.ICON_AUTHORS); delete a.sbed; return check(atlas, { ...C, ICON_AUTHORS: a }, page, publish); }, 'CR-2'],
-    ['a credit for an icon the atlas dropped', () => check({ ui: atlas.ui.slice(1), mon: atlas.mon }, C, page, publish), 'CR-2'],
+    ['a credit for an icon the atlas dropped', () => check({ ...atlas, ui: atlas.ui.slice(1) }, C, page, publish), 'CR-2'],
     ['a page that forgets an author', () => check(atlas, C, page.split('Faithtoken').join('Someone'), publish), 'CR-3'],
     ['a page with no licence link', () => check(atlas, C, page.split(C.ICON_LICENSE.url).join('#'), publish), 'CR-3'],
     ['a notices file the site does not publish', () => check(atlas, C, page, (rel) => rel !== C.NOTICES_FILE && publish(rel)), 'CR-3'],
@@ -93,4 +92,4 @@ if (fails.length) {
   console.error('credits: RED\n  ' + fails.join('\n  '));
   process.exit(1);
 }
-console.log('credits: green, ' + atlas.ui.length + ' + ' + atlas.mon.length + ' icons credited to ' + new Set(Object.values(C.GLYPH_SOURCES).concat(Object.values(C.MONSTER_GLYPH_SOURCES)).map((v) => v.split('/')[0])).size + ' authors, ' + C.FONTS.length + ' fonts, ' + C.LIBRARIES.length + ' libraries');
+console.log('credits: green, ' + atlas.ui.length + ' icons credited to ' + new Set(Object.values(C.GLYPH_SOURCES).map((v) => v.split('/')[0])).size + ' authors, ' + C.FONTS.length + ' fonts, ' + C.LIBRARIES.length + ' libraries');

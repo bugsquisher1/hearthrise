@@ -12,6 +12,7 @@ import { rows, text, cls, prop, attr } from '../../../render/paint.js';
 import { runIntent } from '../../intent-words.js';
 import { copyLootPlan } from '../../../session/loot-intents.js';
 import { t } from '../../../render/player-text.js';
+import { tw } from './iron-words.js';
 
 /* The other heroes this page has open that hold a plan (a first party's three recruits hold none, and a press that copies nothing is no press), by slot: [{ slot, name, plans }] (`plans`: how many items that hero plans, from its own server section; null unread). */
 export function sourcesOf(account, cs) {
@@ -25,7 +26,7 @@ export function sourcesOf(account, cs) {
 export function planCopyHtml() {
   return '<div class="hw-plancopy"><span class="hw-plancopy-list"></span>'
     /* its own class names: the sale's confirm and its tests find the window's first .hw-confirm (grid.js patchTools) */
-    + '<div class="hw-plancopy-confirm" role="alertdialog" aria-label="' + t('bag.plan_copy_confirm_label') + '"><p class="hw-plancopy-q"></p>'
+    + '<div class="hw-plancopy-confirm" role="alertdialog" aria-label="' + tw('bag.plan_copy_confirm_label') + '"><p class="hw-plancopy-q"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="plan-copy-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="plan-copy-no">' + t('controls.cancel') + '</button></div></div></div>';
 }
@@ -45,7 +46,7 @@ export function patchPlanCopy(root, st, ctx, onBag) {
   rows(box.querySelector('.hw-plancopy-list'), list, {
     key: (s) => String(s.slot),
     build: () => { const b = root.ownerDocument.createElement('button'); b.type = 'button'; b.className = 'hh-tool'; b.setAttribute('data-hs-act', 'plan-copy'); return b; },
-    patch: (b, s) => { attr(b, 'data-from', String(s.slot)); text(b, t('bag.plan_copy_from', { hero: s.name })); prop(b, 'disabled', st.sc.pending); },
+    patch: (b, s) => { attr(b, 'data-from', String(s.slot)); text(b, tw('bag.plan_copy_from', { hero: s.name })); prop(b, 'disabled', st.sc.pending); },
   });
   const src = list.find((s) => s.slot === st.sc.planCopy) || null;
   const c = box.querySelector('.hw-plancopy-confirm');
@@ -69,6 +70,6 @@ export function actPlanCopy(ctx, st, action, el, repaint) {
   sc.menu = null;
   sc.msgAt = null;
   runIntent(sc, repaint, () => copyLootPlan(ctx.account, st.cs, from), t('bag.plan_copy_busy'),
-    (r) => t('bag.plan_copy_done', { from: src.name }) + (r && r.copy && r.copy.skipped > 0 ? ' ' + t('bag.plan_copy_skipped', { count: r.copy.skipped }) : ''), st.cs);
+    (r) => tw('bag.plan_copy_done', { from: src.name }) + (r && r.copy && r.copy.skipped > 0 ? ' ' + t('bag.plan_copy_skipped', { count: r.copy.skipped }) : ''), st.cs);
   return true;
 }

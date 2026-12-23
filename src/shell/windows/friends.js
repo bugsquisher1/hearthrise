@@ -28,7 +28,11 @@ import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
+import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
+
+/* THE NEW INTERFACE'S FRIENDS (?ui=iron, ./friends-iron.js) */
+const IRON = socialDoor(new URL('./friends-iron.js', import.meta.url).href + new URL(import.meta.url).search);
 
 const upperFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const STATE = new WeakMap();
@@ -46,7 +50,8 @@ export function doingWords(f) {
   return (f.online ? t('social.online') : t('social.offline')) + (where ? ', ' + where : '');
 }
 
-export function renderFriends() {
+export function renderFriends(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="hf-friends">'
     + '<div class="hf-add"><input type="text" class="hf-name" data-hs-act="ask-name" maxlength="20" autocomplete="off" aria-label="' + t('social.a_players_name') + '" placeholder="' + t('social.a_players_name') + '">'
     + '<button type="button" class="hh-tool" data-hs-act="ask">' + t('social.add_friend') + '</button></div>'
@@ -70,9 +75,17 @@ function patchPerson(el, p) {
 
 renderFriends.patch = function patchFriends(body, ctx) {
   const st = stateOf(body);
-  const social = ctx.account && ctx.account.social;
+  const social = ctx.account && ctx.account.social, host = hostIn(body);
+  if (social && !st.asked) { st.asked = true; social.reread(); }
+  /* Blocked players in Settings opens this window on its block list (window-manager.js openTab) */
+  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('friends') : null;
+  if (want) { st.tab = want; st.pick = null; }
+  if (host) {
+    if (social) { askLink(body, ctx, st); IRON.patch(host, () => renderFriends.patch(body, ctx), (m) => m.patchIron(host, ctx, st)); }
+    else text(host, t('social.friends_unavailable'));
+    return;
+  }
   if (!social) { text(body.querySelector('.hf-msg'), t('social.friends_unavailable')); return; }
-  if (!st.asked) { st.asked = true; social.reread(); }
   const f = social.friends;
   rows(body.querySelector('.hf-list.is-friends'), f.friends(), {
     key: (p) => p.id,
@@ -106,6 +119,7 @@ renderFriends.patch = function patchFriends(body, ctx) {
       + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
+  if (want === 'blocked') body.querySelector('.hs-blocks').previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });
   cls(body.querySelector('.hf-head.is-in'), 'is-on', f.incoming().length > 0);
   cls(body.querySelector('.hf-head.is-out'), 'is-on', f.outgoing().length > 0);
   cls(body.querySelector('.hf-none'), 'is-on', f.read && !f.friends().length);
@@ -116,7 +130,7 @@ renderFriends.patch = function patchFriends(body, ctx) {
 };
 
 /* The friend link (the server's code, asked once when the window opens) and quiet presence (the server's `presence` section). */
-function patchLink(body, ctx, st) {
+function askLink(body, ctx, st) {
   if (!st.linkAsked && ctx.account) {
     st.linkAsked = true;
     const view = ctx.doc && ctx.doc.defaultView;
@@ -126,6 +140,9 @@ function patchLink(body, ctx, st) {
       renderFriends.patch(body, ctx);
     });
   }
+}
+function patchLink(body, ctx, st) {
+  askLink(body, ctx, st);
   /* Copy link is off until the server's code is in: the empty field says why (waiting, or none this time) */
   const field = body.querySelector('.hf-link');
   if (field.value !== (st.link || '')) field.value = st.link || '';
@@ -141,7 +158,7 @@ function patchLink(body, ctx, st) {
   prop(box, 'disabled', st.pending || !p);
 };
 
-renderFriends.events = Object.freeze(['keydown']);
+renderFriends.events = Object.freeze(['keydown', 'change', 'mouseover', 'mouseout']);
 
 /* What the server's answer to an ask means, in words: a request back to someone who asked first ACCEPTS it
    (hr_friend_request answers state 'friends'), so it never reads as "Asked". */
@@ -167,6 +184,8 @@ export function answerWords(r, done) {
 renderFriends.act = function actFriends(ctx, body, action, ev, el) {
   const st = stateOf(body);
   const social = ctx.account && ctx.account.social;
+  const host = hostIn(body);
+  if (host) return !!(social && IRON.body) && IRON.body.actIron(ctx, host, st, action, ev, el, () => renderFriends.patch(body, ctx), (p, done) => settle(ctx, body, st, p, done), ASK_WORDS);
   if (!social || st.pending) return false;
   /* Unblock: ONE hr_block_set; its refusal reads on this window's line. */
   if (action === 'unblock' && ev.type === 'click') { settle(ctx, body, st, actBlocks(ctx, body, el), ''); return true; }

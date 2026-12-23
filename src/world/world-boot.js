@@ -35,9 +35,13 @@ import { MONSTERS } from '../data/monsters.js';
 import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
+import { DRAWN, frameGap } from '../render/device-prefs.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { uiIron } from '../render/ui-skin.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
+import { createSeeThrough } from './core/see-through.js';
 import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
+import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createWornSets } from './worn-sets.js';
@@ -54,6 +58,8 @@ import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
 import { createPartyFollow, followInto } from './party-follow.js';
 import { nameOf } from '../session/item-sections.js';
@@ -145,6 +151,7 @@ function createEnvReader(homeNow, town) {
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
+ * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -254,12 +261,13 @@ export async function bootWorld(panel, opts) {
 
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
-  const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, onChange: () => { if (!running) sync(); } });
+  const zoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
   const idleMotion = createIdleMotion({ win, character, peers: opts.peers });   // the player's Idle animations switch, read each frame
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
-  const follow = createPartyFollow();
+  const seeThrough = createSeeThrough();
+  const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town);
@@ -287,7 +295,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);
@@ -312,7 +320,7 @@ export async function bootWorld(panel, opts) {
     });
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
-    return { hero: f.hero, units, fight: f.fight, foes: f.foes, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick };
+    return { hero: f.hero, units, fight: f.fight, foes: f.foes, mates: f.mates, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick };
   }
 
   function huntState(G, sc, map, name, now) {
@@ -347,7 +355,7 @@ export async function bootWorld(panel, opts) {
       if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;
       if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it
       const mapSprites = (artOf(map.id) || { tables }).tables.sprites;
-      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow, heroMount: () => heroMount(character) },
+      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow, heroMount: () => heroMount(character), front: () => uiIron(doc) },
         /* the townsfolk at their work (town-folk.js, display only), then the sandbox's signs */
         folkExtras(map, mapSprites), sandboxExtras(map, mapSprites)));
       if (keys.size) walk.drive(keyVector(), now);   // keys still held across a scene change keep walking
@@ -360,7 +368,8 @@ export async function bootWorld(panel, opts) {
     const f = walk.frame(readEnv(map.kind), now);
     /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
     followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
-      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
+      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; },
+      early: uiIron(doc), busy: (o) => !!openJobOf(o), levelOf: (o) => { const l = levelOf(o); return l && Number.isInteger(l.level) ? l.level : null; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
     worn.ride(f.hero);
@@ -405,17 +414,19 @@ export async function bootWorld(panel, opts) {
      word on screen): sync() steps once on every open, tab switch and visibility
      change, and every frame routes again, so the banner follows the activity. */
   let lastBanner = null;
+  const turn = createSceneTurn({ panel, name: paintChrome, onScene: opts.onScene });
   const waiting = new Set();   // the maps whose sheets are being asked for
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
   function route() {
     const G = view();
-    if (!hunts.ready() && activityOf(G)) { hunts.load(); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
+    if (!hunts.ready() && activityOf(G)) { hunts.load(); turn.aim('hunt'); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
     let sc = readScene(G, homeMapFor(homeNow().tier));
     /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
     if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
       const h = huntOf(character);
       if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
     }
+    turn.aim(sc.kind);
     const grid = ROW_OF[sc.map].grid;
     if (grid && grid !== 'base' && !artOf(sc.map)) {
       /* ANOTHER GRID'S ART IS STILL LOADING: the Common stays on screen; a failed load sends the viewer back to it */
@@ -439,7 +450,7 @@ export async function bootWorld(panel, opts) {
     if (!scene || sc.map !== scene.map || sc.kind !== scene.kind) {
       if (!scene || sc.map !== scene.map) { backend.setMap(mapOf(sc.map), artOf(sc.map) || undefined); roofAlpha = {}; }
       scene = sc;
-      paintChrome(sc);
+      turn.route(sc);
     }
     const banner = unmappedBanner(G, sc, monsterName);
     if (banner !== lastBanner) { lastBanner = banner; idle.innerHTML = banner || ''; idle.hidden = !banner; }   // never per frame: `hidden`, even unchanged, restyled the page
@@ -458,7 +469,7 @@ export async function bootWorld(panel, opts) {
     const G = view();
     const sc = route();
     if (!sc) return;   // the next scene's sheets are loading: the last frame stays on screen
-    backend.setZoom(zoom.zoomOf(sc.kind));
+    backend.setZoom(zoom.zoomOf(sc.kind), zoom.own());
     zoom.show(sc.kind);
     const map = mapOf(sc.map);
     const name = G.playerName || null;
@@ -477,9 +488,11 @@ export async function bootWorld(panel, opts) {
     if (qaAt) cast = Object.assign({}, cast, { camera: qaAt, qaFrame: true });   // the QA camera (local world only)
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
+    if (sc.kind !== 'hunt') cast.seeThrough = seeThrough.step(map, cast.hero, dt);
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
     /* a new map's (or zoom's) first view bakes its ground a slice a frame first: the last frame stays meanwhile */
     if (!backend.ready(cast)) return;
+    turn.drawing(scene);
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
     backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));
     frames++;
@@ -570,9 +583,9 @@ export async function bootWorld(panel, opts) {
     raf = 0;
     if (!live()) { running = false; return; }
     raf = win.requestAnimationFrame(frame);
-    if (last && t - last < 1000 / fpsFor(!!(mq && mq.matches)) - 2) return;
+    if (last && t - last < frameGap(fpsFor(!!(mq && mq.matches)))) return;   // Settings, Frame Rate Limit
     const dt = last ? t - last : 0;
-    last = t;
+    last = t; DRAWN.frames++;
     try { step(dt); } catch (e) { failedFrame(e); }
   }
   function sync() {
@@ -584,6 +597,7 @@ export async function bootWorld(panel, opts) {
        here must not leave the loop state wrong, so it is reported and the loop
        decision still runs. A sheet or grid art landing after destroy() draws nothing (the presence stays parked). */
     if (gone) return;
+    if (running) turn.aim(activityOf(view()) ? 'hunt' : 'town');   // a hunt the server just began, before this answer paints its panels
     if (panel.classList.contains('active') && !(running && live())) {
       try { step(0); } catch (e) { failedFrame(e); }
     }

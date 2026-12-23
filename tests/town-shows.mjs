@@ -49,6 +49,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -74,7 +75,7 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* in chain order: 2027-02-28-sink-price-plan.sql restates the seams' hr_sink_price */
 /* Every file that writes one of TS-AGAIN's bodies, in apply order: a later file's splice (2027-03-16-crier-muted.sql: hr_crier_send, the Crier's quote) is undone by
    re-applying the file it splices, so it is re-applied after it, as a replay does. */
-/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
+/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied after the others, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
@@ -234,7 +235,7 @@ export const MUTANTS = {
   limit_says_nothing: { arm: 'TS-WORDS', why: 'the day\'s cap reads the plain line, without its number',
     js: ['src/shell/sink-words.js', [["if (r.error === 'show_limit' && num(r.perDay)) return", "if (false) return"]]] },
   button_has_no_price: { arm: 'TS-WINDOW', why: 'the button hides the server\'s price',
-    js: ['src/shell/windows/havora/index.js', [["label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? ': ' + gold(price) : ''", "label: SHOW_FLAMES[show].label, gold: ''"]]] },
+    js: ['src/shell/windows/havora/index.js', [["label: SHOW_FLAMES[show].label, gold: Number.isSafeInteger(price) ? t('town.for_gold', { gold: gold(price) }) : ''", "label: SHOW_FLAMES[show].label, gold: ''"]]] },
   tavern_is_a_prop: { arm: 'TS-WINDOW', why: 'a tap on the Tavern opens nothing',
     js: ['src/data/world/sink-taps.js', [["  havora_tavern: Object.freeze({ open: 'window', window: 'havora', tab: 'round' }),\n", '']]] },
   bought_flame_plain: { arm: 'TS-WINDOW', why: 'a bought flame draws the plain fire',
@@ -245,7 +246,7 @@ export const MUTANTS = {
   show_is_a_moment: { arm: 'TS-SHOW', why: 'a paid round is over in a few seconds', js: ['src/data/gold-sinks.js', [['  ].map(Object.freeze)),\n});\n\n/** One row per sink', '  ].slice(0, 6).map(Object.freeze)),\n});\n\n/** One row per sink']]] },
   show_in_one_place: { arm: 'TS-SHOW', why: 'every shell bursts on one spot', js: ['src/world/town-shows.js', [['x: fire.x + dx, y: fire.y + dy }); continue; }', 'x: fire.x, y: fire.y + dy }); continue; }']]] },
   show_every_frame: { arm: 'TS-SHOW', why: 'a shell moves on every frame, so a show repaints the town at the screen\'s rate', js: ['src/world/town-shows.js', [['const t = Math.floor((now - round.startedAt) / beatMs) * beatMs;', 'const t = now - round.startedAt;']]] },
-  hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["Throw a powder to color the Great Hearth for {seconds} seconds.", "Throw a powder to fill the square for {seconds} seconds."]]] },
+  hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["'Effect: Colored Flames on the Great Hearth\\n", "'Effect: Colored Flames on Hearth Square\\n"]]] },
   powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
   show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));\n", '']]] },
   visit_job_write_moves: { arm: 'TS-VISIT', why: 'a gather tick\'s pointer write takes the woodcutter off the fire mid-walk',
@@ -769,7 +770,7 @@ const ARMS = {
     const there = { x: me.at[0], y: me.at[1], gx: me.at[0], gy: me.at[1] };
     const env = (m) => ({ place: there, units: [], walkers: [], me: m, active: null, burn, flame: null, xp: null, hero: { x: there.x, y: there.y } });
     const thrown = X.HB.createHearthView(map, { sprites }).frame(env(stood), clock + 40000).fx.map((f) => f.id);
-    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40 s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
+    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
     const moved = X.HB.createHearthView(map, { sprites }).frame(env({ ...stood, since: stood.since + 60000 }), clock + 40000).fx.map((f) => f.id);
     if (moved.includes(X.GS.POWDER_CHUNK)) out.push('a burn was thrown at a stand its answer did not name');
     return out;
@@ -956,27 +957,28 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, ...o }, null);
     const want = [
-      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6 min. You weren\'t charged.'],
-      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20 s.'],
+      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6m. You weren\'t charged.'],
+      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20s.'],
       [{ error: 'quote_changed', verb: 'town_powder', price: 10000 }, 'The price is now 10,000 gp. You weren\'t charged.'],
       [{ error: 'not_a_show', verb: 'town_powder' }, 'Havora doesn\'t sell that'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     return out;
   },
 
   'TS-WINDOW': async (db, X) => {
     const out = [];
-    if (X.HW.throwWords('cinnabar', 5000) !== 'Throw Emberdust: 5,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 5000));
-    if (X.HW.roundWords(20000) !== 'Stand a round: 20,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(20000));
+    if (X.HW.throwWords('cinnabar', 5000) !== 'Throw Emberdust for 5,000 gp') out.push('the powder\'s button reads ' + X.HW.throwWords('cinnabar', 5000));
+    if (X.HW.roundWords(20000) !== 'Buy a Round for 20,000 gp') out.push('the round\'s button reads ' + X.HW.roundWords(20000));
     const html = X.HW.renderHavora({});
     for (const id of ['hearth', 'round', 'works']) if (!html.includes('data-tab="' + id + '"')) out.push('the window has no ' + id + ' tab');
     /* ONLY THE FLAME CHANGES COLOR, so the Hearth tab says so, with the rules row's own seconds */
-    const lead = (/data-pane="hearth"><p class="hv-lead">([^<]*)</.exec(html) || [])[1] || '';
+    /* the show's facts are label and value rows (CLAUDE.md §11): Effect, Duration, Name Shown */
+    const lead = ((/data-pane="hearth"><div class="hv-lead">(.*?)<\/div>/.exec(html) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (/fill|square/i.test(lead)) out.push('the Hearth tab promises the square a color: ' + lead);
-    if (!lead.includes('Great Hearth for ' + X.GS.SINK_RULES.powder.seconds + ' seconds') || !lead.includes('Everyone sees who threw it')) out.push('the Hearth tab reads: ' + lead);
+    if (!lead.includes('Effect Colored Flames on the Great Hearth') || !lead.includes('Duration ' + X.GS.SINK_RULES.powder.seconds + 's') || !lead.includes('Name Shown To All Players')) out.push('the Hearth tab reads: ' + lead);
     /* THE DAY'S LINE AND THE ANSWER STAND IN THE FOOT, one line per tab: a short window scrolls the pane under them */
     const foot = (/<div class="hv-foot">(.*)<\/div><\/div>$/.exec(html) || [])[1] || '';
     for (const id of ['hearth', 'round', 'works']) if (!foot.includes('hv-count" data-of="' + id + '"')) out.push('the foot has no line for ' + id + ': ' + foot);

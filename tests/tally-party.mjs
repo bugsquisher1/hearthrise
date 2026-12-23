@@ -112,7 +112,7 @@ export const MUTANTS = {
     db: [TAKE_FN, RECHECK, ''] },
   upsert_unguarded: { arm: 'TP-12', why: 'the re-ask\'s upsert writes over the card unguarded (1182 as first written): a No that lands mid-ask is erased, the card listed again',
     db: [ASK_PARTY_FN, UPSERT_GUARDED, UPSERT_UNGUARDED] },
-  card_no_box: { arm: 'TP-10', why: 'the card does not offer "Auto-accept the party leader\'s choices"',
+  card_no_box: { arm: 'TP-10', why: 'the card does not offer the Auto-Accept setting (tally.follow)',
     js: ['src/shell/widgets/alerts.js', [['return { shown: !!party,', 'return { shown: false,']]] },
   box_not_server: { arm: 'TP-10', why: 'the card\'s box reads a copy on the line, not the server\'s section',
     js: ['src/shell/widgets/alerts.js', [['checked: !!party && party.follow,', 'checked: !!a.follow,']]] },
@@ -404,7 +404,7 @@ const ARMS = {
     const ctx = { account, peers: () => [cs], alerts: { list: () => (dismissed.includes(a.key) ? [] : [a]),
       mark: (k, p, m) => { if (k === a.key) { a.pending = p; a.msg = m || ''; } }, dismiss: (k) => { dismissed.push(k); } } };
     const before = X.W.followBox(ctx, a);
-    if (!before.shown || before.checked !== false || !/Auto-accept the party leader/.test(before.label)) out.push('the card does not offer the setting as the server holds it: ' + JSON.stringify(before));
+    if (!before.shown || before.checked !== false || before.label !== X.PT.t('tally.follow')) out.push('the card does not offer the setting as the server holds it: ' + JSON.stringify(before));
     if (X.W.followBox(ctx, { ...a, kind: 'invite', action: 'join' }).shown) out.push('a party invite offers the tally setting');
     /* the press: the box ticked on the card (the shell's click; its own repaint has no page here) */
     const keep = X.W.renderAlerts.patch;

@@ -14,7 +14,7 @@ import { ABILITIES } from '../../../data/abilities.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { optionsOf, spendProblem } from '../../../core/talents.js';
 import { spentByRoad } from '../../../session/talent-sections.js';
-import { rankCounts, rankWords, tipAt, tipWords } from '../../talent-tips.js';
+import { effectRows, rankCounts, rankWords, tipAt, tipWords } from '../../talent-tips.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
@@ -178,9 +178,10 @@ export function patchCard(root, ctx, v) {
       /* the option the server's saved plan holds here, while the hero does not hold this choice yet */
       const inPlan = !held && !!v.plan.draft && v.plan.draft[sel] === o.id;
       text(li.querySelector('b'), picked ? t('talents.picked', { name: o.n }) : inPlan ? t('talents.planned_pick', { name: o.n }) : o.n);
-      /* what it does in one sentence, then its numbers at the hero's Level */
-      text(li.querySelector('.rdw-opt-says'), TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : '');
-      text(li.querySelector('small'), tipWords(n, o, level));
+      /* its effects as label/value rows at the hero's Level (CLAUDE.md §11); words only where the option names no number */
+      const rows = effectRows(n, o, level);
+      text(li.querySelector('.rdw-opt-says'), rows || (TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''));
+      text(li.querySelector('small'), rows ? '' : tipWords(n, o, level));
       const b = li.querySelector('[data-hs-act="rd-take"]');
       const now = !held && problemOf(o.id) === null;
       text(b, t('talents.take'));

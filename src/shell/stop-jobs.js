@@ -7,18 +7,22 @@
 //   actStopJobs(ctx, sc, repaint, party)     the press
 // ════════════════════════════════════════════════════════════════════════
 import { jobHolders } from './job-words.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { runIntent } from './intent-words.js';
 import { text, prop } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { stopTradeJobs } from '../session/trade-intents.js';
 
 export function patchStopJobs(det, ctx, party, held) {
-  const stop = det.querySelector('[data-hs-act="stop-jobs"]'), n = held ? jobHolders(ctx.character, ctx.peers(), party).length : 0;
+  const stop = det.querySelector('[data-hs-act="stop-jobs"]'), heroes = held ? jobHolders(ctx.character, ctx.peers(), party) : [], n = heroes.length;
+  /* every one of them finished: the press collects (town review: "Stop job" offered on a job already done) */
+  const done = n > 0 && heroes.every((h) => openJobOf(h).due);
   prop(stop, 'hidden', !n);
-  text(stop, n ? t('work.block_stop', { count: n }) : '');
+  text(stop, n ? t(done ? 'work.block_collect' : 'work.block_stop', { count: n }) : '');
 }
 
 export function actStopJobs(ctx, sc, repaint, party) {
   const cs = ctx.character, heroes = jobHolders(cs, ctx.peers(), party);
-  runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t('work.job_stopping'), () => t('work.job_stopped'), cs);
+  const done = heroes.length > 0 && heroes.every((h) => openJobOf(h).due);
+  runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'), cs);
 }

@@ -33,7 +33,7 @@ import { versionWhy } from './character/outfit-looks.js';
 /* The shelves in order: [shelf, heading key]; 'other' holds every look this hero's weapon has no version of */
 const SHELVES = Object.freeze([['place', 'shop.wd_place'], ['show', 'shop.wd_show'], ['other', 'shop.wd_other']]);
 /* The turn order of the preview: clockwise from facing the viewer. */
-const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
+export const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
 
 /** The wardrobe's looks in shelf and row order. */
 export const WARDROBE_IDS = Object.freeze(SHELVES.flatMap(([shelf]) => OUTFIT_IDS.filter((id) => OUTFIT_ROWS[id].shop === shelf)));
@@ -100,7 +100,9 @@ function pickOf(sc, list, o) {
    canvas drawn before is drawn again. Nothing stands in while it loads: the canvases stay blank. */
 let ART = null, artKey = null, gen = 0;
 const wanted = new Set();
-function wantArt(doc, sprites, again) {
+/** The sets that have landed and how many times more did: the new interface's fitting room (./shop-iron/wardrobe.js) draws its own canvases from them. */
+export const artNow = () => ({ art: ART, gen });
+export function wantArt(doc, sprites, again) {
   if (!doc || !doc.baseURI) return;
   let more = false;
   for (const s of sprites) if (!wanted.has(s)) { wanted.add(s); more = true; }
@@ -186,8 +188,12 @@ export function patchWardrobe(root, ctx, sc, repaint) {
   text(root.querySelector('.hw-wd-crowns'), open ? t('shop.wd_balance', { balance: whole(c.balance) }) + (f.keep.why ? ' · ' + f.keep.why : '') : '');
 }
 
+/* what a look put on or taken off answers; the new drawing (shop-iron/wardrobe.js) names the look */
+/** @type {{on: (f: {label: string}) => string, off: (f: {label: string}) => string}} */
+const SAVED = { on: () => t('shop.wd_saved'), off: () => t('shop.wd_saved') };
+
 /** One gesture on the tab; true when it was the tab's. */
-export function actWardrobe(ctx, sc, action, ev, el, repaint) {
+export function actWardrobe(ctx, sc, action, ev, el, repaint, said = SAVED) {
   const cs = ctx.character;
   /* a press on Equip or Keep while it is off says its why on the Shop's line (say-why); nothing is sent */
   if (ev.type === 'pointerdown') {
@@ -200,11 +206,11 @@ export function actWardrobe(ctx, sc, action, ev, el, repaint) {
   const list = wardrobeOf(cs);
   const f = list.find((x) => x.id === pickOf(sc, list, outfitOf(cs)));
   if (action === 'wd-equip') {
-    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
+    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), t('shop.wd_saving'), () => said.on(f), cs);
     return true;
   }
   if (action === 'wd-off') {
-    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
+    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_saving'), () => said.off(f), cs);
     return true;
   }
   if (action === 'wd-keep') {

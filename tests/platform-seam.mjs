@@ -228,7 +228,7 @@ function selftest() {
       return h.replace(m[0], '').replace(/([ \t]*<script src="src\/data\/glyphs\.js(?:\?v=\d[\d.]*)?"><\/script>\r?\n)/, '$1' + m[0]);
     }), 'PS-2'],
     ['the seam deferred', html((h) => h.replace(SEAM_TAG, '<script defer src="src/platform/storage.js')), 'PS-2'],
-    ['the tab id moved to the device store', swap(BOOT, 'tab: HS.session, channel', 'tab: HS, channel'), 'PS-3'],
+    ['the tab id moved to the device store', swap(BOOT, 'tab: HS.session, device: HS, channel', 'tab: HS, device: HS, channel'), 'PS-3'],
     ['the tab id written without durable', swap(SYNC, 'tab.set(cfg.tabKey, id, { durable: true })', 'tab.set(cfg.tabKey, id)'), 'PS-3'],
     ['the tab key read outside tabSessionId', plant(SYNC, (s) => s + '\nexport const __leak = (t) => t.get(SESSION_CONFIG.tabKey);\n'), 'PS-3'],
     ['boot stops naming the seam', swap(BOOT, 'const HS = win.HearthriseStorage;', 'const HS = win.Store;'), 'PS-5'],

@@ -102,7 +102,8 @@ const inBag = (o, id) => (o.bag || []).some((r) => r && r.id === id && r.qty > 0
 const TIERS_BEHIND = 1;
 const tierAt = (lv) => MATERIAL_TIERS.reduce((top, m) => (m.level <= lv && m.tier > top ? m.tier : top), 1);
 const tierOf = (it) => (Number.isInteger(it.tier) ? it.tier : tierAt(Number(it.reqLv) || 1));
-const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
+/** Is `it` still of a hero's Level: no more than one tier behind it. The new Shop's arrow asks the same (shop-iron/shelves.js). */
+export const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
 
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a
@@ -111,7 +112,8 @@ export function gearPicks(o) {
   const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && x.price <= o.purse && ITEMS[x.item] && ITEMS[x.item].slot);
   if (!offers.length) return [];
   const price = new Map(offers.map((x) => [x.item, x.price])), offer = new Map(offers.map((x) => [x.item, x.offer]));
-  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
+  /* a ring for each finger: one of each left the second bare until the next round of Buy and Equip All (town review 2026-12-23) */
+  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
   const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));
   /* POWER FIRST (critics 2026-12-13 C1-F7, C2-F14: "Banded Signet (390 gp)" named from Level 10 to 21 while the Iron Warhammer, +16 damage,
@@ -120,11 +122,12 @@ export function gearPicks(o) {
   return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
 }
 
-/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
-export const gearPicksOf = (cs, plan) => {
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
+    instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
+export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => {
   /* ...never for a slot a free Rare is about to take (`plan.wear`): the Rare goes on and the bought piece would stay in the bag */
   const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot));
-  return Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)).filter((p) => !taken.has(p.slot)) : [];
+  return Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })).filter((p) => !taken.has(p.slot)) : [];
 };
 
 function gearBuy(o) {
@@ -243,8 +246,8 @@ function findPiece(o) {
    { kind, gold, title, words, icon, glyph, place }. A rung that needs a material, a property tier or a free dummy the hero has not got is
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
-/* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
-const named = (name, price) => { const w = what(name, price); return { what: w, title: buyLine(w) }; };
+/* { name, what, title } of a shelf rung: its name, its name and price, and the Next buy line over them. */
+const named = (name, price) => { const w = what(name, price); return { name, what: w, title: buyLine(w) }; };
 
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {
@@ -402,6 +405,15 @@ function inputsOf(cs, plan) {
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
+}
+
+/** What gold buys outside the Shop, for the new Shop's Savings Goals: the House's next deed first, then every other rung cheapest first
+    ({ name, gold, place }), [] with no purse read. */
+export function savingsOf(cs) {
+  const o = inputsOf(cs, null);
+  if (!Number.isSafeInteger(o.purse)) return [];
+  const rest = [roomRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows].flatMap((read) => read(o)).sort((a, b) => a.gold - b.gold);
+  return deedRows(o).concat(rest);
 }
 
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */

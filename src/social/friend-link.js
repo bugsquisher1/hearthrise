@@ -12,6 +12,8 @@
 //   redeem(account, code)     hr_friend_link_redeem: { ok, person } or { ok:false, error, verb: 'friend_link' }
 //   setQuiet(account, cs, on) hr_presence_quiet_set: every hero of the account off (or back on) every list other players see; the
 //                             answer carries the envelope of cs, the hero on screen
+//   setContact(account, cs, picks) hr_contact_set (1682-contact-picks.sql): who may whisper to the account and who may invite it, `whispers`
+//                             and `invites`, each everyone, friends or nobody; one left out stays as it is
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from '../session/intent-ledger.js';
 
@@ -84,4 +86,12 @@ export async function setQuiet(account, cs, on) {
   const r = await ask(account, 'presence_quiet', (server) => server.rpc('hr_presence_quiet_set', { p_slot: cs.slot, p_quiet: !!on }), 'presence');
   if (r.ok && typeof cs.load === 'function') await cs.load(obj(r.body.envelope));
   return r.ok ? { ok: true, quiet: r.body.quiet === true } : r;
+}
+
+/** Who may whisper to the account and invite it; the picks read back from the server's `presence` section, as setQuiet's does. */
+export async function setContact(account, cs, picks) {
+  if (!cs || !Number.isInteger(cs.slot)) return { ok: false, error: 'bad_intent', verb: 'presence' };
+  const r = await ask(account, 'contact_set', (server) => server.rpc('hr_contact_set', { p_slot: cs.slot, p_whispers: picks.whispers || null, p_invites: picks.invites || null }), 'presence');
+  if (r.ok && typeof cs.load === 'function') await cs.load(obj(r.body.envelope));
+  return r.ok ? { ok: true } : r;
 }

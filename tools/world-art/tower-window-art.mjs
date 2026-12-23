@@ -41,6 +41,7 @@ import { HERO_SETS } from '../../src/data/world/atlas-sets.js';
 import { TOWER_ART } from '../../src/data/tower-art.js';
 import { SCENERY, AMBIENT } from '../../src/data/world/town/sites.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => decodePNG(readFileSync(join(ROOT, rel)));
@@ -109,7 +110,7 @@ export function drawEmbers() {
 /** Each outfit's head from its idle south frame (the hero set the world draws it from), in OUTFITS order. */
 export function drawHeads() {
   const sets = HERO_SETS.map((set) => ({ set, atlas: read('assets/world/atlas-' + set + '.png'),
-    meta: JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')) }));
+    meta: openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))) }));
   const ids = Object.values(OUTFITS);
   const img = createImage(HEAD_W * ids.length, HEAD_H);
   ids.forEach((id, i) => {

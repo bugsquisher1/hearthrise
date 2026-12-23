@@ -113,7 +113,7 @@ export class AccountSession {
    * @param {object} o
    * @param {object} o.auth        createAuth(...) — signed in
    * @param {object} o.server      createServerLink(...) using auth.freshToken / auth.renewToken
-   * @param {object} [o.tab]       the tab store (HearthriseStorage.session)
+   * @param {object} [o.tab]       the tab store (HearthriseStorage.session) @param {object} [o.device] the device store (lastOpen)
    * @param {Function} [o.channel] (topic, onMessage, onStatus) => leave
    * @param {object} [o.config]
    * @param {object} [o.timers]    { setTimer, clearTimer, setInterval, clearInterval } for tests
@@ -131,7 +131,7 @@ export class AccountSession {
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
     this.tabId = tabSessionId(o.tab, this.config);
-    this._tab = o.tab || null;
+    this._tab = o.tab || null; this._device = o.device || null;
     this._ending = false;
     this._channel = o.channel || null;
     this._timers = o.timers || {};
@@ -147,7 +147,7 @@ export class AccountSession {
     this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
     this.coach = new AccountCoach(o.server || null);
-    this.coach.subscribe(() => { for (const cs of this._chars.values()) cs._emit('coach'); });
+    this.coach.subscribe(() => this.redraw('coach'));
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;
     this._told = new Map();   // slot -> the envelope version last told the other tabs
@@ -290,14 +290,14 @@ export class AccountSession {
       .map((r) => ({ slot: r.slot, name: r.name, level: r.level, doing: r.doing }));
   }
 
-  /** What this tab had open when it last stood, for this login ({ slots, viewed }), or null. */
-  lastOpen() { return openOf(this._tab, this.userId, this.config); }
-  forgetOpen() { if (this._tab) this._tab.remove(this.config.openKey); }
+  /** What this tab had open when it last stood, for this login ({ slots, viewed }); a new tab, what this device played last ({ ..., device: true }, critic 2026-12-21 P2-11); or null. */
+  lastOpen() { const d = openOf(this._device, this.userId, this.config); return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true }); }
+  forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
-  /* This tab's open heroes and the shown one, kept in the tab store for its next load (lastOpen); not while signing out. */
+  /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */
   _keepOpen() {
-    if (!this._tab || this._ending) return;
-    this._tab.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
+    if (this._ending) return;
+    for (const st of [this._tab, this._device]) if (st) st.set(this.config.openKey, JSON.stringify({ uid: this.userId, slots: this.characters().map((c) => c.slot), viewed: this.viewed }));
   }
 
   /** Show another open character. Only the pointer moves; every CharacterSession is left exactly as it was. */
@@ -315,6 +315,8 @@ export class AccountSession {
 
   _nowMs() { return this._timers.now ? this._timers.now() : Date.now(); }
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
+  /** Every open hero is drawn again for news its own envelope doesn't carry: `why` is 'coach', or 'titles' (shell/widgets/iron-slayer.js). */
+  redraw(why) { for (const cs of this._chars.values()) cs._emit(why); }
   _emit(why, detail) { for (const fn of Array.from(this._listeners)) { try { fn(why, detail); } catch (e) { console.error('[account] a listener failed', e); } } }
 
   _noteClosed(ans) {

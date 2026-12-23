@@ -138,6 +138,8 @@ try {
   // ── WW-3 ──
   const before = await purse();
   await page.click(WIN + ' [data-amount="1000"]');
+  await page.waitForTimeout(400);
+  await page.click(WIN + ' [data-amount="1000"]');   // a gift asks first, then goes
   const gave = await waitText(WIN + ' .hh-intent-msg', /Gave 1,000 gp/);
   const footings = await worksArt('havora_weighhouse_footings');
   step('WW-3 a press gives 1,000 gp', gave && (await purse()) === before - 1000, JSON.stringify({ msg: await textOf(WIN + ' .hh-intent-msg'), purse: await purse(), before }));

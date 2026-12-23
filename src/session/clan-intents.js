@@ -120,7 +120,7 @@ export async function browse(account, query) {
 }
 
 /**
- * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Sure?"). The
+ * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Confirm"). The
  * server's own shape rules (hr_clan_name_fault, in its order: bad_name, name_charset, bad_tag), mirrored so a typo is said at once with no read;
  * foundCheck then asks the server for the rest (its blocked and staff words, a taken name or tag), and the founding checks all of it again before
  * any charge. The refusal code, or null when the shape is the server's. Pure.

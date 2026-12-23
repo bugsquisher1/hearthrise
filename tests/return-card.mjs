@@ -48,6 +48,7 @@
 import { storeBillOf, awayTalentOf, resultsOf, heroesOf, freeLineOf, shortOfGold, bestOf, endedLineOf, nextOf, tallyPaidOf, BILL_SHARE } from '../src/shell/away-party.js';
 import { lootFor, lootForWords } from '../src/shell/loot-for.js';
 import { ALERT_INDEX } from '../src/data/alerts.js';
+import { shownAlerts } from '../src/shell/widgets/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
 import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows/away.js';
@@ -238,6 +239,13 @@ const hero = (slot, o = {}) => {
 {
   const k = ALERT_INDEX.tally;
   check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes 18,800 gp for their tallies', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  /* her sealed caches are in the party's one line, as each hero's own line names its cache (played 2026-12-23: four heroes got one each and the line said only gold) */
+  const paid = (slot, gold, cache) => ({ kind: 'tally', key: 'p' + slot + gold, slot, text: 'x', gold, cache });
+  const one = (rows) => shownAlerts({ alerts: { list: () => rows } }).map((r) => r.text).join('|');
+  const four = one([0, 1, 2, 3].flatMap((s2) => [paid(s2, 3800, true), paid(s2, 5600, false)]));
+  check('RC-11', four === 'Tamsin paid 4 heroes 37,600 gp and 4 Daily Caches for their tallies', 'her caches stand in the party line (' + four + ')');
+  const none = one([paid(0, 420, false), paid(1, 420, false)]), solo = one([paid(0, 420, true), paid(1, 420, false)]);
+  check('RC-11', none === 'Tamsin paid 2 heroes 840 gp for their tallies' && solo === 'Tamsin paid 2 heroes 840 gp and 1 Daily Cache for their tallies', 'no cache, no word of one; one is one (' + none + ' / ' + solo + ')');
 }
 
 /* RC-12 */
@@ -336,6 +344,18 @@ const hero = (slot, o = {}) => {
 
 /* RC-16 */
 {
+  /* RC-16b A HUNT, THEN THE YARD THAT TOOK OVER (v0.3.38-to-v0.3.40 player check): the row says the yard, and the purse's loss names the
+     fee, never "Supplies cost 129,127 gp more than the loot paid" when nearly all of it was the yard's */
+  {
+    const took = { slot: 0, key: 'k0', facts: { name: 'Yardley', place: 'Training Melee', lvFrom: 9, lvTo: 9, gold: -129127, yard: 120000, tookOver: true } };
+    const [row] = heroesOf([took], () => ({ ended: false, training: true }));
+    check('RC-16', row.said === 'Training Melee. Still going.' && row.nums === 'Supplies cost 9,127 gp more than the loot paid. Training cost 120,000 gp.',
+      'a hunt the yard took over: ' + JSON.stringify(row));
+    const [own2] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { yard: 0, place: 'Mill Cellar', tookOver: false }) }], () => ({ ended: false, training: false }));
+    const [all] = heroesOf([{ slot: 0, key: 'k0', facts: Object.assign({}, took.facts, { gold: -1700, yard: 1700 }) }], () => ({ ended: false, training: true }));
+    check('RC-16', all.nums === 'Training cost 1,700 gp.', 'the whole loss the yard\'s: the fee alone (' + all.nums + ')');
+    check('RC-16', own2.nums === 'Supplies cost 129,127 gp more than the loot paid.', 'CONTROL: no yard, the supplies line (' + own2.nums + ')');
+  }
   /* Pellow trained Melee at the yard for three hours; the fourth cost 1,500 gp over a purse of 1,038 (the live rows), and the 300 gp reserve played no part; three heroes are hours into a job */
   const yard = (o = {}) => {
     const sec = { hunt: { session_id: 's0', hunt_id: 'training_yard_melee', ended: o.ended !== false, session: { end_reason: 'gold_out' } }, stamina: { ms: o.ms ?? 12 * H, at: '2026-12-07T10:00:00.000Z', max_ms: 12 * H, hunting: false },

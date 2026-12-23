@@ -163,7 +163,7 @@ export async function rules(base) {
     const { followTalentAsk } = await imp('src/shell/talent-ask.js');
     const cs = hero(0, null), env = cs.read, subs = { cs: [], wm: [] }, open = new Set();
     let hunt = { session_id: 's1', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } };
-    cs.read = (k) => (k === 'hunt' ? hunt : k === 'talents' ? { live: true, level: 3, points: 2, spent: 0, nodes: {}, auto: null, asks: true, vow_slots: 0, borrowed: [], builds: {}, reset: null } : env(k));
+    cs.read = (k) => (k === 'hunt' ? hunt : k === 'talents' ? { live: true, level: 3, points: 2, spent: 0, nodes: {}, auto: null, asks: true, vow_slots: 0, builds: {}, reset: null } : env(k));
     cs.subscribe = (f) => { subs.cs.push(f); return () => {}; };
     const moved = () => subs.wm.forEach((f) => f());
     const wm = { isOpen: (id) => open.has(id), open: (id) => { open.add(id); moved(); }, close: (id) => { open.delete(id); moved(); }, subscribe: (f) => { subs.wm.push(f); return () => {}; } };

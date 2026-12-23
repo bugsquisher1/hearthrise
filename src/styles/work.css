@@ -123,6 +123,7 @@
   .hs-win .hw-jobs { position: relative; }
   .hs-win .hw-jobs > .hw-jobs-now:not(.is-on) { align-items: flex-start; }
   .hs-win .hw-jobs:has(> .hw-jobs-now.is-on) > .hw-jobs-why { visibility: hidden; }
+  .hs-win .hw-jobs:has(> .hw-jobs-why:not(:empty)) > .hw-jobs-now:not(.is-on) > .hw-jobs-last { -webkit-line-clamp: 1; }   /* its second line is the why's */
   /* ...and while none runs the work left stands whole, the last job's result taking what is left beside it (QA phone pass 2026-12-11, every phone
      size after a first job: "Town work left today: …" and "Last job: 2,044 Turnips in Storage …" each cut, the hours lost) */
   .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }
@@ -163,6 +164,16 @@
 .hw-jobs-detail > .hw-work-row > .hw-job-tool { flex: 1 1 100%; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
 .hw-jobs-detail > .hw-work-row > .hw-job-tool:empty, .hw-bench[hidden], .hw-bench [hidden] { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
+/* the fitting its trade's tool takes: the picker with the fitting in its slot, what is left of it under them */
+.hw-job-fit:not([hidden]) { flex: 1 1 100%; min-width: 0; font-size: var(--t-small); line-height: 1.35; }
+.hw-fit-name { display: block; margin-bottom: 2px; color: var(--ink-2); }
+.hw-fit-pick { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hw-fit-pick > .hh-select { flex: 1 1 0; min-width: 0; min-height: 32px; }
+.hw-job-fit > small { display: block; margin: 2px 0 0 38px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-job-fit > small:empty, .hw-fit-on { display: none; }
+.hw-fit-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--bg-0); box-shadow: var(--steel-well); color: var(--gold-2); }
+.hw-fit-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
+.hw-fit-ico:empty::before { content: '+'; font-weight: 700; }
 .hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
 .hw-bench p { margin: 0; }
 .hw-bench-own { font-weight: 700; color: var(--gold-2); }
@@ -184,6 +195,21 @@
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
+  /* the fitting stands on a sheet once the company has one: the job's words take the sheet's width, and under them the fitting's slot (the picker laid
+     over it) and what it does lead the row of the amount and Start. Its clock is said there only when the start takes one, or it does nothing */
+  .hs-win .hw-job-fit:not(.is-owned) { display: none; }
+  .hs-win .hw-job-fit:not([hidden]).is-owned, .hs-win .hw-job-fit > label { display: contents; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { order: -2; }
+  .hs-win .hw-jobs-detail > .hw-work-row:has(> .hw-job-fit.is-owned:not([hidden])) > .hw-line-name { flex-basis: 100%; }
+  .hs-win .hw-fit-name { display: none; }
+  .hs-win .hw-fit-pick { order: -1; align-self: center; position: relative; flex: none; }
+  .hs-win .hw-fit-ico { width: 40px; height: 40px; }
+  .hs-win .hw-fit-pick > .hh-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .hs-win .hw-fit-pick:focus-within { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+  .hs-win .hw-fit-pick::after { content: ''; position: absolute; right: 3px; bottom: 3px; border: 4px solid transparent; border-top-color: var(--gold-2); border-bottom-width: 0; pointer-events: none; }
+  .hs-win .hw-fit-on { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; order: -1; align-self: center; flex: 1 1 0; min-width: 0; margin: -4px 0; overflow: hidden; font-size: var(--t-micro); line-height: 1.1; }
+  .hs-win .hw-job-fit > small { order: 1; flex: 1 1 100%; margin: 0; }
+  .hs-win .hw-job-fit > small:not(.is-due) { display: none; }
   .hs-win .hw-bench { padding-top: 0; }
   .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
   .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }

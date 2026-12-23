@@ -43,7 +43,8 @@
 --   no_character. Ok { ok, skill, job_then, envelope } (rule 11: the envelope it changed). Moves no value.
 -- §3 THE SECTION `job_then` (hr_job_then_section, owner-only): { train: skill | null, last: { job, skill, state, why, place, fee, at } |
 --   null } (this hero's newest row). Every envelope replaces it.
--- §4 THE DEFERRED START hr_job_then_start(job) and hr_job_then_sweep(limit), cron 'hr-job-then' every minute. The start is NOT run inside
+-- §4 THE DEFERRED START hr_job_then_start(job) and hr_job_then_sweep(limit, user), cron 'hr-job-then' every minute with hr_job_then_prune()
+--   (the 30-day prune; a self-check scopes the sweep to its probe account and never calls the prune). The start is NOT run inside
 --   the job's settle, for the reason 2027-04-25-hunt-itinerary.sql gives (the settle holds the hero, the depot and the purse; a training
 --   start takes the account's training key first). It mirrors hr_hunt_after_start: the hero still idle with nothing since; the hero's
 --   lone party closed first (hr_party_close_if_alone, skip-locked); hr_training_quote for the house, then the yard; ONE call of
@@ -76,7 +77,9 @@ do $mig$
 begin
   if to_regclass('public.trade_jobs') is null or to_regprocedure('public.hr_trade_jobs_sweep(integer,uuid)') is null then
     raise exception 'PRECONDITION: apply 1073-k1-job-slice.sql first'; end if;
-  if to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid)') is null
+  /* 1709-training-limits.sql gives the start its sixth argument (the player's own limits, null by default): a retry after it finds that one */
+  if coalesce(to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid)'),
+              to_regprocedure('public.hr_training_start(integer,text,text,bigint,uuid,jsonb)')) is null
      or to_regprocedure('public.hr_training_quote(uuid,integer,text,text)') is null or to_regclass('public.hr_training_grounds') is null
      or to_regprocedure('public.hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)') is null then
     raise exception 'PRECONDITION: the combat training files are missing'; end if;
@@ -554,9 +557,9 @@ begin
       || case when coalesce(v_r->>'fee', v_q->>'price') is not null then jsonb_build_object('fee', coalesce((v_r->>'fee')::bigint, (v_q->>'price')::bigint)) else '{}'::jsonb end
       || case when v_r ? 'purse' then jsonb_build_object('purse', v_r->'purse') else '{}'::jsonb end
       || case when v_q ? 'need' and v_why = 'low_level' then jsonb_build_object('need', v_q->'need') else '{}'::jsonb end;
-    update public.trade_job_then set state = 'waited', done = v_done, at = now() where job_id = p_job;
+    update public.trade_job_then set state = 'waited', done = v_done, at = now() where job_id = p_job and user_id = v_t.user_id;
   else
-    update public.trade_job_then set state = 'started', done = v_done, at = now() where job_id = p_job;
+    update public.trade_job_then set state = 'started', done = v_done, at = now() where job_id = p_job and user_id = v_t.user_id;
   end if;
   -- THE OUTCOME, journalled (no gold: the fee is hr_training_start's own row).
   insert into public.player_ledger (user_id, slot, kind, intent, meta)
@@ -566,11 +569,22 @@ begin
   return v_done || jsonb_build_object('state', case when v_why is null then 'started' else 'waited' end);
 end $fn$;
 
-create or replace function public.hr_job_then_sweep(p_limit int default 50)
+-- p_user (null: every account, the cron) keeps a probe to its own account (the §5 self-check), as hr_trade_jobs_sweep does. The 30-day
+-- prune is its own function, run by the cron beside the sweep, so no self-check reaches it.
+drop function if exists public.hr_job_then_sweep(int);
+create or replace function public.hr_job_then_prune()
+returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare v_n int;
+begin
+  delete from public.trade_job_then where state <> 'pending' and at < now() - interval '30 days';
+  get diagnostics v_n = row_count;
+  return v_n;
+end $fn$;
+create or replace function public.hr_job_then_sweep(p_limit int default 50, p_user uuid default null)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_id uuid; v_n int := 0;
 begin
-  for v_id in select t.job_id from public.trade_job_then t where t.state = 'pending'
+  for v_id in select t.job_id from public.trade_job_then t where t.state = 'pending' and (p_user is null or t.user_id = p_user)
                order by t.ended_at limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
     begin
       if public.hr_job_then_start(v_id) is not null then v_n := v_n + 1; end if;
@@ -579,7 +593,6 @@ begin
       raise warning 'hr_job_then_sweep: % for job %', sqlerrm, v_id;
     end;
   end loop;
-  delete from public.trade_job_then where state <> 'pending' and at < now() - interval '30 days';
   return v_n;
 end $fn$;
 
@@ -587,7 +600,7 @@ do $mig$
 begin
   if to_regprocedure('cron.schedule(text,text,text)') is null or to_regprocedure('public.hr_cron_ensure(text,text,text)') is null then
     raise notice 'job-then-train §4: pg_cron absent here; hr-job-then is not scheduled'; return; end if;
-  perform public.hr_cron_ensure('hr-job-then', '* * * * *', 'select public.hr_job_then_sweep(50)');
+  perform public.hr_cron_ensure('hr-job-then', '* * * * *', 'select public.hr_job_then_sweep(50), public.hr_job_then_prune()');
 end $mig$;
 
 -- ── GRANTS AND THE CLIENT BASELINE ───────────────────────────────────────────
@@ -598,7 +611,7 @@ do $grants$
 declare v_sig text; v_role text;
 begin
   foreach v_sig in array array['public.hr_job_then_note()', 'public.hr_job_then_section(uuid,integer)',
-                               'public.hr_job_then_start(uuid)', 'public.hr_job_then_sweep(integer)'] loop
+                               'public.hr_job_then_start(uuid)', 'public.hr_job_then_sweep(integer,uuid)', 'public.hr_job_then_prune()'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
     foreach v_role in array array['hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on function %s from %I', v_sig, v_role); end if;
@@ -628,7 +641,7 @@ begin
      or not has_function_privilege('authenticated', 'public.hr_job_then_set(integer,text,uuid)', 'execute') then
     raise exception 'job-then-train §5(a): the grants on hr_job_then_set are wrong'; end if;
   foreach v_s in array array['public.hr_job_then_note()', 'public.hr_job_then_section(uuid,integer)',
-                             'public.hr_job_then_start(uuid)', 'public.hr_job_then_sweep(integer)'] loop
+                             'public.hr_job_then_start(uuid)', 'public.hr_job_then_sweep(integer,uuid)', 'public.hr_job_then_prune()'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_s, 'execute') then
         raise exception 'job-then-train §5(a): % can execute %', v_role, v_s; end if;
@@ -723,7 +736,7 @@ begin
       if (select state from public.trade_job_then where job_id = v_job) is distinct from 'pending' then
         raise exception 'job-then-train §5(c): the finished job was not noted (%)', (select row_to_json(t) from public.trade_job_then t where job_id = v_job); end if;
       v_g0 := public.hr_purse_of(c_u);
-      if public.hr_job_then_sweep(50) < 1 then raise exception 'job-then-train §5(c): the sweep started nothing'; end if;
+      if public.hr_job_then_sweep(50, c_u) < 1 then raise exception 'job-then-train §5(c): the sweep started nothing'; end if;
       select * into v_t from public.trade_job_then where job_id = v_job;
       select h.id into v_sid from public.hunt_sessions h where h.user_id = c_u and h.slot = 0 and h.ended_at is null;
       if v_t.state is distinct from 'started' or v_t.done->>'place' is distinct from 'yard' or v_sid is null
@@ -734,7 +747,7 @@ begin
       if v_fee is null or v_fee <= 0 or public.hr_purse_of(c_u) <> v_g0 - v_fee
          or (select count(*) from public.player_ledger l where l.user_id = c_u and l.kind = 'hunt' and l.intent = 'job_then' and (l.meta->>'job')::uuid = v_job) <> 1 then
         raise exception 'job-then-train §5(c): the start charged % (purse % -> %) or its outcome is not journalled once', v_fee, v_g0, public.hr_purse_of(c_u); end if;
-      if public.hr_job_then_sweep(50) <> 0 or public.hr_job_then_start(v_job) is not null or public.hr_purse_of(c_u) <> v_g0 - v_fee then
+      if public.hr_job_then_sweep(50, c_u) <> 0 or public.hr_job_then_start(v_job) is not null or public.hr_purse_of(c_u) <> v_g0 - v_fee then
         raise exception 'job-then-train §5(c): a second sweep or start ran again'; end if;
       if (public.hr_job_then_section(c_u, 0))->'last'->>'state' is distinct from 'started' then
         raise exception 'job-then-train §5(c): the section says %', public.hr_job_then_section(c_u, 0); end if;
@@ -762,7 +775,7 @@ begin
           if exists (select 1 from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null and h.hours_limit is not null) then
             raise exception 'job-then-train §5(f): after training the party hunts with hours_limit %',
               (select array_agg(h.hours_limit) from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null); end if;
-          update public.hunt_sessions set ended_at = now(), end_reason = 'left' where instance_id = v_pid and ended_at is null;
+          update public.hunt_sessions set ended_at = now(), end_reason = 'left' where instance_id = v_pid and user_id = any (array[c_u, c_v]) and ended_at is null;
         elsif (select hours_limit from public.hunt_sessions where id = v_sid) is not null then
           raise exception 'job-then-train §5(f): the closed training session hands on hours_limit %', (select hours_limit from public.hunt_sessions where id = v_sid); end if;
         exit;

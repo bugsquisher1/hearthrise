@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { plant, makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 /* Fields a player reads, not the engine. */
 const DISPLAY = Object.freeze({ ability: ['n'], status: ['name'] });
@@ -163,7 +164,7 @@ const cases = {
 
 const mutants = [
   { name: '[spell-roles] heroSetup stops reading the discipline lists', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt-spawn.js', "  const native = disciplineAbilities(disciplineOf(o.weaponType || 'neutral'));", '  const native = [];']] },
+    edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', '  const allowed = [];']] },
   { name: 'a row promises a field nothing reads', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', "target: 'mark',\n    bonusPct: 20, durMs: 8000 }),", "target: 'mark',\n    bonusPct: 20, durMs: 8000, slowPct: 30 }),"]] },
   { name: 'the mark bonus is never applied', case: 'every-row-field-has-a-reader',
@@ -173,7 +174,7 @@ const mutants = [
     edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * 33 * row.tierPermille[tier - 1]) / 1000));']] },
   { name: '[spell rule] the engine stops asking castAmount (a heal row promises a share the engine never lands)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/abilities.js', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ (castAmount(row, blow, u.maxHp, pm) || {});', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ ({ heal: 10, shield: 10 });'],
-      ['src/core/hunt/abilities.js', "const landsShield = (u, row, pm, inst) => {\n  const a = castAmount(row, unitOf(inst, u, row), u && u.maxHp, pm);", "const landsShield = () => 10;\nconst unusedShield = (u, row, pm, inst) => {\n  const a = null && unitOf(inst, u, row);"]] },
+      ['src/core/hunt/abilities.js', "const landsShield = (u, row, pm, inst) => {\n  const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);", "const landsShield = () => 10;\nconst unusedShield = (u, row, pm, inst) => {\n  const a = null && unitOf(inst, u);"]] },
   { name: '[spell rule] castAmount stops reading healPm', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', '  if (Number.isInteger(row.healPm)) return { heal: at(floored(of(maxHit, row.healPm))) };', '  if (row.target === \'ally\' || row.target === \'party\') return { heal: at(floored(of(maxHit, 3000))) };'],
       /* (and the heal predicate beside it: a row's healPm is dead only when neither reads it) */
@@ -212,6 +213,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   const p = plant(mu.edits);
   try {

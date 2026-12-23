@@ -182,7 +182,7 @@ const RULES = {
 const A = 'src/core/hunt/amount.js', D = 'src/core/hunt/damage.js';
 const MUTANTS = [
   { name: 'the damage row names no place', rule: 'IT-6', edits: [['src/data/text/shell.js', "melee_damage: 'Melee damage (Halls, Tower, Catacombs)'", "melee_damage: 'Melee damage'"]] },
-  { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);', ';']] },
+  { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);', '+ mightSteps(source);']] },
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
   { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
   { name: 'the page says the old weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;']] },

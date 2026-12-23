@@ -79,19 +79,19 @@ The roll is `src/core/signature-roll.js`, the rows `src/data/signatures.js` SIGN
 
 ### 1.4 Crafting: the kit trades are in, the rest of the professions wait
 
-**How it plays:** your company gathers and makes the meal, the charge, the imbuements and the Temper kits your heroes burn. Draughts, crafted jewelry and Masteries come in a later patch.
+**How it plays:** your company gathers and makes the meal, the charge, the imbuements and the Temper kits your heroes burn. Draughts and Masteries come in a later patch. Capes and jewelry drop from monsters (owner, 2026-12-23; 09-crafting.md 4.21).
 
 | In v0.3.0 | Later |
 |---|---|
 | Gathering: Mining, Woodcutting, Fishing, Farming | Alchemy and draughts. The camp pot |
-| Cooking: meals and drinks (the only heals, CR-Q2 a) | Crafted jewelry and cloaks that roll Traits |
+| Cooking: meals and drinks (the only heals, CR-Q2 a) | |
 | Smithing: honing stones, arrowheads, Temper kits | Salvage. Masteries (three an account) |
 | Woodcrafting: arrows and bolts, ward charms | Tools that wear out after 12 h (they ship with the Crown tools) |
 | Runecutting: runes | Weighhouse orders |
 | Artificing: imbuements and carry-over only | |
 | Store basics: unlimited, a tier behind, 1.5× the price | |
 
-**Why:** Tyler's supplies ruling makes runes crafted, puts the store on basics only and makes imbuements crafted-only. Leaving out the kit trades would leave the store as the only supply, and every hunted hour would buy nothing from the company. Alchemy and crafted jewelry are their own systems with their own Lab runs. Their power share is reserved (section 2), so they can ship later.
+**Why:** Tyler's supplies ruling makes runes crafted, puts the store on basics only and makes imbuements crafted-only. Leaving out the kit trades would leave the store as the only supply, and every hunted hour would buy nothing from the company. Alchemy is its own system with its own Lab runs. Its power share is reserved (section 2), so it can ship later.
 
 ---
 
@@ -108,7 +108,7 @@ The roll is `src/core/signature-roll.js`, the rows `src/data/signatures.js` SIGN
 | **Arenas** (even and gear) | The side seam is BUILT. Gear arena rewards are gear inside the gear slice. No arena buff is outside the clan slice. V10 (the mirrored fight) runs before either arena ships | V10 |
 | **Very Rare pieces with two Traits** | `conditionalStepsMax` 20 is already the cap for every conditional step on a hero, so a second Trait adds no headroom. `traitSlots` and `veryRareBanned` are BUILT as data | GS-5, V10 |
 | **Alchemy (draughts) and the camp pot** | The consumable slice is 6 steps whether draughts exist or not. In v0.3.0, imbuements alone can fill it. Draughts later become a choice inside the same cap, not more on top | Slice clamp test (L1) |
-| **Crafted jewelry and cloaks rolling Traits** | They roll inside the gear slice, from the same pools | GS tests |
+| **Capes and jewelry with Traits** | They drop from monsters, from the same pools (owner, 2026-12-23, replacing the craft) | GS tests, `drop-formula` DF-8 |
 | **Tool wear and Crown tools** | v0.3.0's Smithing demand is measured without tools. The spare labor sells to the store floor, a small faucet (09 5.5, under 3%) | Labor ratio |
 | **Masteries, salvage, Weighhouse orders** | Trade Levels are already on the company (R12). Masteries add no steps | None needed |
 | **Ratio defenses, the wider move list, jobs** | v0.3.0 keeps today's hit math. A later ratio change must hold every ground's held depth (C-2) on a parity run before it ships | V1 parity cell |

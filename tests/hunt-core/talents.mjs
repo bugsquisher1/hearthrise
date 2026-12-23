@@ -2,7 +2,7 @@
 // (lane/roads-sample, systems, 2026-11-23; docs/design/redesign/17-talent-tree.md v3, 19-power-ledger.md). Run by run-all.mjs.
 //
 //   map-valid        src/data/talents.js validates against the live moves; every road is 5 stones and 2 crossroads; the map is a tree
-//   path-rules       src/core/talents.js spendProblem: reachability, picks, points, the vow Level and slots, a hybrid's two crossroads
+//   path-rules       src/core/talents.js spendProblem: reachability, picks, points, the vow Level and slots
 //   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
 //   road-own-first   owner report 2026-12-21: every weapon's suggested road walks its own countries' roads before any other's, and
 //                    inside each the roads of the bar the engine gives it first (QA pass 18 P2-4); its open road is a bar move's
@@ -15,14 +15,13 @@
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
 //   rank-bonus       owner 2026-12-22: a rank strengthens its own move alone, whole at every Level, a quarter past rank 20; none on a move never
 //                    cast; on the real settle more ranks land more, and 10-minute and 100-second windows agree
-//   borrow-opens     17 section 3: priced by value, opens at max(20, 200 V / 14) rounded up to 10, never a native move, none unmeasured
-//   town-values      every town move measured, every town lends a move, a pick that lends nothing refused not_offered (spend, saved build)
+//   own-moves-only   owner 2026-12-23, "scrap ... the ability for a class to use another weapons skill": no node or option lends a move and
+//                    the validator refuses one that does; whatever a hero owns on the map, its bar holds its own weapon's moves alone, and
+//                    nothing handed to heroSetup adds one
+//   own-moves-both-paths  a sword that owns the healer's road and has Greater Mend on its stored bar never casts it, in 10-minute windows
+//                    (closed) and 100-second ones (viewed), and the two play one hunt
 //   engine-rows      the cast path reads the hero's modified rows (cooldown, hold, reach); a build's conditional row holds only on its condition
 //   real-settle-both-paths  the real settle grants a build (heroSetup -> member -> syncUnit), and 10-minute and 100-second windows agree
-//   borrow-rules     a borrowed move (19 L6, 17 section 3): its heal on Mend's clock, Magic at Mend's rate, an ally row's native reach (the
-//                    target rule and its conditions' lowest ally), no native unlock; a borrow handed whole (with its price) and a build's alike
-//   borrow-both-paths  a borrowed Greater Mend on the real settle (heroSetup -> member -> syncUnit), 10-minute and 100-second windows agree,
-//                    and a handed price reaches the boundary
 //   standing-walk    the standing rule's walk (src/core/talents.js standingBuild, hr_talent_standing's twin): off it is the build, on the
 //                    plan first then the road, never a vow, no road with no discipline, and walking at a then b is walking at b
 //   standing-both-paths  the rule on the real settle: a tank levels mid-span, 10-minute and 100-second windows play one hunt; a banked
@@ -30,13 +29,14 @@
 //                    a lone club hero crossing Level 11 spends on the bar's Power Strike, watched and closed alike (lane/talents-ux)
 //   no-build-no-change a hero with no build writes no field and reads the shared rows (the switch off plays as before)
 //
-// mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt/cast-targets.js src/core/hunt/conditions.js src/core/hunt-spawn.js
+// mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt-spawn.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { H, E, inst2, sc2, world } from './fixtures/h2.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -94,12 +94,6 @@ const cases = {
     b = T.spend(b, 'vow.last_stand', null);
     if (T.spendProblem(b, 'vow.hold_fast', null, 49) !== 'vow_slots') return 'a second vow before Level 50';
     if (T.spendProblem(b, 'vow.hold_fast', null, 50) !== null) return 'the second vow refused at Level 50';
-    b = T.spend(b, 'border.shield_restoration.town', 'use_shelter');
-    if (T.spendProblem(b, 'border.shield_restoration.x', 'guarded_mend', 60) !== 'needs_crossroads') return 'a hybrid with no Restoration crossroads';
-    for (const id of ['greater_mend.r1', 'greater_mend.r2', 'greater_mend.r3']) b = T.spend(b, id, null);
-    b = T.spend(b, 'greater_mend.x1', 'split_mending');
-    if (T.spendProblem(b, 'border.shield_restoration.x', 'guarded_mend', 60) !== null) return 'a hybrid with both crossroads refused';
-    b = T.spend(b, 'havora', 'use_fireball');
     if (T.buildProblems(b, 60).length) return 'a legal build reads ' + JSON.stringify(T.buildProblems(b, 60));
     if (!T.buildProblems({ 'shelter.x2': 'long_shelter' }).some((p) => p.why === 'not_reachable')) return 'a saved build with a floating node passed';
     if (!T.buildProblems({ 'no.such': true }).some((p) => p.why === 'unknown_node')) return 'a saved build naming no node passed';
@@ -293,84 +287,56 @@ const cases = {
     if (closed === go(other, 600000)) return 'spare points in another move played the same hunt: ranks never reached the engine';
     return null;
   },
-  'borrow-opens': (M) => {
-    const T = M.T;
-    const sh = T.borrowBand('shelter', 'border');
-    /* the table on one method (lane/roads-v0-remeasure, 18 section 7): Shelter 1.4 free at a border, opening at the floor */
-    if (!sh || sh.penaltyPm !== 0 || sh.opensAt !== 20) return 'Shelter at a border: ' + JSON.stringify(sh);
-    /* the fourth band (lane/designer-greater-mend, 19 L6): Greater Mend's 40.3 (a sword with no healer, lane/e5-borrowing) lends at a
-       fifth of its power at a border, opening at 120 (V 8.06), and never at Havora */
-    const gm = T.borrowBand('greater_mend', 'border');
-    if (!(M.TD.BORROW_VALUES.greater_mend > 20) || !gm || gm.penaltyPm !== 800 || gm.opensAt !== 120) return 'Greater Mend at a border: ' + JSON.stringify(gm);
-    if (T.borrowBand('greater_mend', 'havora') !== null) return 'Greater Mend is offered at Havora';
-    /* the borrowed Circle of Renewal on Mend's clock (2.0): free at a border, opening at 30 */
-    const cr = T.borrowBand('circle_of_renewal', 'border');
-    if (!cr || cr.penaltyPm !== 0 || cr.opensAt !== 30) return 'Circle of Renewal at a border: ' + JSON.stringify(cr);
-    if (T.borrowBand('protective_ward', 'havora') !== null) return 'Protective Ward is offered at Havora';
-    if (T.borrowBand('protective_ward', 'border').opensAt !== 140 || T.borrowBand('fireball', 'border').opensAt !== 60) return 'the table\'s Levels moved';
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'border.shield_restoration.town': 'use_shelter', havora: 'use_fireball' };
-    if (T.grantsOf(b, 'restoration', 19).borrowed.includes('shelter')) return 'Shelter opened before Level 20';
-    const g20 = T.grantsOf(b, 'restoration', 20);
-    if (!g20.borrowed.includes('shelter') || (g20.mods.shelter && g20.mods.shelter.penaltyPm)) return 'Shelter at 20: ' + JSON.stringify(g20);
-    if (T.grantsOf(b, 'shield', 200).borrowed.includes('shelter')) return 'a native move counted as borrowed';
-    if (T.grantsOf(b, 'restoration', 39).borrowed.includes('fireball')) return 'Fireball through Havora opened before Level 40';
-    const fb = T.grantsOf(b, 'restoration', 60);
-    if (!fb.borrowed.includes('fireball') || fb.mods.fireball.penaltyPm !== 300) return 'Fireball through Havora: ' + JSON.stringify(fb);
-    const row = M.TR.moddedRow(M.AB.ABILITIES.fireball, fb.mods.fireball);
-    if (row.hitPm !== Math.floor((M.AB.ABILITIES.fireball.hitPm * 700) / 1000)) return 'the penalty did not reach what it lands: ' + row.hitPm;
+  /* NO WEAPON TYPE CASTS ANOTHER'S MOVE (owner 2026-12-23). The map once lent moves by four doors (border towns, hybrids, their Vows and the
+     Havora crossing); each is refused by the validator, and the engine has no list to hand one on. The bar is read with every ability in the
+     game on it, from a hero that owns the whole map, for every weapon type */
+  'own-moves-only': (M) => {
+    const TD = M.TD, T = M.T, A = M.AB.ABILITIES, nodes = TD.TALENT_NODES;
+    const effectsOf = (n) => [...(n.effects || []), ...(n.options || []).flatMap((o) => o.effects)];
+    const lends = nodes.filter((n) => ['border', 'hybrid', 'crossing'].includes(n.kind) || n.countries || n.needs || effectsOf(n).some((e) => e.kind === 'borrow'));
+    if (lends.length) return 'the map lends a move: ' + lends.map((n) => n.id).join(', ');
+    const at = (id, patch) => nodes.map((n) => (n.id === id ? { ...n, ...patch(n) } : n));
+    for (const [name, bad] of [['a border town', at('challenge.x2', () => ({ kind: 'border' }))], ['a crossing', at('challenge.x2', () => ({ kind: 'crossing' }))],
+      ['a lending option', at('challenge.x2', (n) => ({ options: n.options.map((o, i) => (i ? o : { ...o, effects: [{ kind: 'borrow', move: 'greater_mend' }] })) }))]]) {
+      if (!TD.validate(bad, { moves: Object.keys(A) }).length) return 'the validator passed ' + name;
+    }
+    const whole = {};
+    for (const n of nodes) if (n.kind !== 'start') whole[n.id] = n.kind === 'open' ? 20 : n.options ? n.options[0].id : true;
+    const bar = Object.keys(A).map((id) => ({ id: 's_' + id, join: 'and', conditions: [], action: { type: 'ability', id } }));
+    for (const key of Object.keys(M.roleData.ROLE_KEYS)) {
+      const d = M.roleData.ROLE_KEYS[key].discipline;
+      if (!d) continue;
+      const own = Object.keys(A).filter((id) => A[id].disciplines.includes(d)).sort().join();
+      if (T.castableBy(d).slice().sort().join() !== own) return d + ' casts ' + T.castableBy(d).join(', ');
+      const h = M.spawn.heroSetup({ weaponType: key, options: {}, bar, talents: whole, level: 400, borrowed: ['greater_mend', 'stagger', 'challenge', 'fireball', 'raking_shot'] });
+      const held = [...new Set(h.slots.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id))].sort().join();
+      if (held !== own) return key + ' with every talent holds ' + held + ', its own weapon ' + own;
+      if ('borrowed' in h || 'lentPm' in h) return key + ': heroSetup still carries a borrow list';
+      if ('borrowed' in T.grantsOf(whole, d, 400)) return d + ': a build still grants a borrow list';
+    }
     return null;
   },
-  /* EVERY TOWN LENDS A MEASURED MOVE (lane/roads-borrow-values; 17 section 3): a hero spends a point on a border town to reach its hybrid,
-     so a town move with no measured V0 is a point that buys nothing. Every move a town names has a measured value (validate refuses a row
-     that is not one), every town lends at least one move at a border, and a pick that lends nothing (no band: Greater Mend past the last
-     one, under the heal rule too: lane/e5-borrowing) is refused not_offered at the spend, before the points (the server's order), and in a
-     saved build */
-  'town-values': (M) => {
-    const TD = M.TD, T = M.T;
-    const towns = TD.TALENT_NODES.filter((n) => n.kind === 'border');
-    if (towns.length !== TD.BORDERS.length) return towns.length + ' towns for ' + TD.BORDERS.length + ' borders';
-    for (const n of towns) {
-      const moves = n.options.map((o) => (o.effects.find((e) => e.kind === 'borrow') || {}).move);
-      for (const m of moves) {
-        const v = Object.prototype.hasOwnProperty.call(TD.BORROW_VALUES, m) ? TD.BORROW_VALUES[m] : undefined;
-        if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0)) return n.id + ': ' + m + ' has no measured value (' + v + ')';
-      }
-      if (!moves.some((m) => T.borrowBand(m, 'border'))) return n.id + ' lends nothing: ' + moves.join(', ');
-    }
-    if (!TD.validate(TD.TALENT_NODES, { values: { ...TD.BORROW_VALUES, rend: null } }).some((s) => /rend has no measured V0/.test(s))) return 'validate passed an unmeasured town move';
-    /* A PICK THAT LENDS NOTHING (a move measured past the last band) is refused not_offered at the spend, before the points (the server's
-       order), and in a saved build. Since the fourth band (lane/designer-greater-mend) no town move is past it, so the refusal is proven
-       where one is planted (the not_offered mutants measure Greater Mend at 60), and the map's rule is that none is */
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold' };
-    const town = 'border.shield_restoration.town';
-    if (T.borrowBand('greater_mend', 'border') === null) {
-      if (T.spendProblem(b, town, 'use_greater_mend', 60) !== 'not_offered') return 'a town pick that lends nothing answered ' + T.spendProblem(b, town, 'use_greater_mend', 60);
-      if (T.spendProblem(b, town, 'use_greater_mend', 5) !== 'not_offered') return 'not_offered is asked after the points: ' + T.spendProblem(b, town, 'use_greater_mend', 5);
-      if (!T.buildProblems({ ...b, [town]: 'use_greater_mend' }, 60).some((p) => p.node === town && p.why === 'not_offered')) return 'a saved build kept a town pick that lends nothing';
-    }
-    /* THE MAP'S RULE (the designer, 19 L6): a town names no move it cannot lend, so no option on its card is a dead pick */
-    const dead = towns.flatMap((n) => n.options.map((o) => (o.effects.find((e) => e.kind === 'borrow') || {}).move).filter((m) => !T.borrowBand(m, 'border')).map((m) => n.id + ':' + m));
-    if (dead.length) return 'a town names a move it cannot lend: ' + dead.join(', ');
-    /* A SIDE THAT GETS NOTHING: a hero of one of the town's two countries for whom every move it names is its own weapon's or not offered
-       still pays a point for nothing. OPEN with the designer (CONFLICTS 2026-11-23, lane/roads-borrow-values): a list that
-       only shrinks (a new one is red; one that now lends is taken off). lane/roads-wave3 took two off: Club · Dual Axe lends the axes
-       Stagger, Sword · Club lends the sword Stagger; lane/designer-greater-mend the last two (the fourth band lends Shield and
-       Destruction Greater Mend at their Restoration towns) */
-    const NOTHING = [];
-    const nothing = [];
-    for (const n of towns) for (const d of n.countries) {
-      const moves = n.options.map((o) => (o.effects.find((e) => e.kind === 'borrow') || {}).move);
-      if (!moves.some((m) => !M.AB.ABILITIES[m].disciplines.includes(d) && T.borrowBand(m, 'border'))) nothing.push(n.id + ':' + d);
-    }
-    const grew = nothing.filter((s) => !NOTHING.includes(s)), stale = NOTHING.filter((s) => !nothing.includes(s));
-    if (grew.length) return 'a town lends nothing to a hero of one of its countries: ' + grew.join(', ');
-    if (stale.length) return 'a town side now lends: take it off NOTHING: ' + stale.join(', ');
-    if (T.spendProblem(b, town, 'use_shelter', 60) !== null) return 'the town\'s lending pick was refused: ' + T.spendProblem(b, town, 'use_shelter', 60);
-    if (T.buildProblems({ ...b, [town]: 'use_shelter' }, 60).length) return 'a saved build with a lending pick reads ' + JSON.stringify(T.buildProblems({ ...b, [town]: 'use_shelter' }, 60));
-    return null;
+  /* THE SAME ON THE REAL SETTLE, BOTH PATHS (CLAUDE.md §4) */
+  'own-moves-both-paths': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root);
+    const four = ['tank', 'ranger', 'mage', 'melee_dps'];
+    const gm = { id: 's_gm', join: 'and', conditions: [{ op: 'lt', value: 80, metric: 'ally_hp_pct', subject: 'lowest' }],
+      action: { id: 'greater_mend', type: 'ability', own: [], store: 'plain_water_rune', onEmpty: 'store' } };
+    const healer = Object.fromEntries(M.TD.TALENT_NODES.filter((n) => n.id.startsWith('greater_mend.')).map((n) => [n.id, n.kind === 'open' ? 5 : n.options ? n.options[0].id : true]));
+    const go = (windowMs, casts) => P.run('muster_barrows', 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 570 }), roads: (r, i) => (i === 3 ? healer : null),
+      bar: (r, i) => (i === 3 ? [gm, ...P.refBar('muster_barrows')] : P.refBar('muster_barrows')),
+      onWindow: (out) => { for (const e of out.events || []) if (e && e.type === 'cast') casts.push(e.ability); } });
+    const a = [], b = [];
+    const closed = go(600000, a), viewed = go(100000, b);
+    if (!a.includes('challenge')) return 'CONTROL: the four cast nothing the test can read (' + [...new Set(a)].join(', ') + ')';
+    if (a.includes('greater_mend') || b.includes('greater_mend')) return 'a party with no staff cast Greater Mend';
+    const sig = (r) => JSON.stringify({ t: r.totals, x: r.heroXp });
+    return sig(closed) === sig(viewed) ? null : '10-minute and 100-second windows played two hunts';
   },
   /* THE WHOLE MAP (lane/roads-countries; 17 sections 4 to 7): every weapon a country, every live move a road but the two 17 and 23 retire
-     (Quarry Blow, replaced by Stagger in wave 3; Undertow, cut), four vows a country, every border row its town, hybrid and vow, and a
+     (Quarry Blow, replaced by Stagger in wave 3; Undertow, cut), four vows a country, and a
      shared move's road walked by every weapon that casts it (a Shield hero reaches Power Strike's road in Sword, 17 section 13) */
   'whole-map': (M) => {
     const TD = M.TD, T = M.T, AB = M.AB;
@@ -383,9 +349,6 @@ const cases = {
     for (const d of AB.DISCIPLINE_IDS) {
       const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === d).length;
       if (vows !== 4) return 'country ' + d + ' has ' + vows + ' vows of 4';
-    }
-    for (const [a, b] of TD.BORDERS) for (const k of ['border', 'hybrid', 'vow']) {
-      if (!TD.TALENT_NODES.some((n) => n.kind === k && n.countries && n.countries.includes(a) && n.countries.includes(b))) return 'border ' + a + ' · ' + b + ' has no ' + k;
     }
     for (const d of AB.DISCIPLINE_IDS) for (const m of AB.disciplineAbilities(d)) {
       if (RETIRED.includes(m) || !TD.NODE_INDEX[m + '.x2']) continue;
@@ -496,100 +459,6 @@ const cases = {
     if (closed !== viewed) return 'the same build settled in 10-minute and 100-second windows played two hunts';
     return null;
   },
-  /* A BORROWED MOVE'S RULES (lane/e5-borrowing; 19 L6, 17 section 3; src/core/hunt/talent-rows.js lend): a heal on Mend's clock (one
-     cooldown, casting either starts it), Magic at Mend's rate, an ally row's native reach in its target rule and its conditions' "lowest
-     ally", no native unlock; the one borrow list either path hands (a build's grants, a borrow handed whole with its price) */
-  'borrow-rules': (M) => {
-    const S = M.hs ? M.hs : M.spawn, TR = M.TR, A = M.AB.ABILITIES;
-    const mend = A[M.TD.BORROW_RULES.clock];
-    if (!mend || !mend.universal || !M.AB.heals(mend) || !(A[M.TD.BORROW_RULES.rate].magicXpMult > 0)) return 'BORROW_RULES names no universal heal with a Magic rate';
-    /* nothing borrowed: the grants' own object, or none */
-    const g = M.T.grantsOf({ 'challenge.r1': true }, 'shield', 60);
-    if (TR.lentModsOf(null, [], null) !== null || TR.lentModsOf(g.mods, [], null) !== g.mods) return 'a hero that borrows nothing read new modifiers';
-    /* the row as the borrower casts it */
-    const hero = S.heroSetup({ weaponType: 'sword', options: {}, bar: null, borrowed: ['greater_mend', { move: 'shelter', penaltyPm: 300 }] });
-    if (hero.borrowed.join() !== 'greater_mend,shelter' || !hero.lentPm || hero.lentPm.shelter !== 300 || 'greater_mend' in hero.lentPm) return 'heroSetup lost a handed borrow or its price: ' + JSON.stringify(hero);
-    const k = H(M, 1, 3, 3, 'melee_dps', { hp: 90, maxHp: 200, mana: 900, maxMana: 900 });
-    TR.syncTalents(k, hero, 60);
-    const gm = TR.rowFor(k, 'greater_mend'), sh = TR.rowFor(k, 'shelter');
-    if (!gm.replaces || gm.replaces.join() !== mend.id) return 'a borrowed heal keeps its own clock: ' + JSON.stringify(gm.replaces);
-    if (gm.magicXpMult !== mend.magicXpMult || A.greater_mend.magicXpMult === mend.magicXpMult) return 'a borrowed spell pays Magic at ' + gm.magicXpMult;
-    if (gm.reach !== M.roleData.HUNT_ROLES.healer.range) return 'a borrowed ally heal reaches ' + gm.reach + ', not its healer\'s ' + M.roleData.HUNT_ROLES.healer.range;
-    if (sh.unlock !== undefined || A.shelter.unlock === undefined || sh.reach !== undefined) return 'a borrowed Shelter kept its native unlock, or a party row took a reach';
-    if (sh.shieldPm !== Math.floor((A.shelter.shieldPm * 700) / 1000) || gm.healPm !== A.greater_mend.healPm) return 'a handed price missed its move: ' + sh.shieldPm + ' ' + gm.healPm;
-    /* THE HEAL RULE AND THE REACH, cast: an ally at 5 tiles under 80%, the borrower itself under 50% */
-    const play = (bar, healer) => {
-      const u = H(M, 1, 3, 3, healer ? 'healer' : 'melee_dps', { hp: 90, maxHp: 200, mana: 900, maxMana: 900 });
-      const ally = H(M, 2, 8, 3, 'tank', { hp: 80, maxHp: 200 });
-      if (!healer) TR.syncTalents(u, hero, 60);
-      const inst = fight(M, [u, ally], { leader: 1 });
-      const slot = (id, cond, own) => ({ id: 's_' + id, join: 'and', conditions: cond || [], action: { id, type: 'ability', ...(own ? { own, onEmpty: 'store' } : {}) } });
-      const slots = bar.map((id) => (id === 'greater_mend' ? slot(id, [{ op: 'lt', value: 80, metric: 'ally_hp_pct', subject: 'lowest' }], ['chalked_water_rune']) : slot(id)));
-      const hs = M.AR.newHuntSession({ id: 'tl', huntFromMs: 0, bag: { chalked_water_rune: { loaded: 50 } }, basics: {}, purse: 0, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch' });
-      inst.heroes = { 1: { hs, actionSet: 'hunt', range: healer ? 7 : 1, slots: M.conditions.heroSlots(slots, null) } };
-      const casts = [];
-      for (const at of [0, 1000, 2000, 3000, 6000]) {
-        const sc = sc2(M, 1, at);
-        M.abilities.castAbilities(inst, sc);
-        for (const e of sc.events) if (e.type === 'cast') casts.push([at, e.ability, e.t, e.magicXpMult, e.took || null]);
-        u.hp = 90; ally.hp = 80;
-      }
-      return { casts, u };
-    };
-    const lent = play(['greater_mend', 'mend']);
-    const first = lent.casts[0];
-    if (!first || first[1] !== 'greater_mend' || first[2] !== 2) return 'the borrowed Greater Mend did not heal the ally 5 tiles off first: ' + JSON.stringify(lent.casts);
-    if (first[3] !== mend.magicXpMult || first[4] !== mend.id) return 'the cast paid ' + first[3] + ' and took ' + first[4];
-    if (lent.casts.map((c) => c[0]).join() !== '0,6000') return 'a heal cast inside Mend\'s clock: ' + JSON.stringify(lent.casts);
-    const mendFirst = play(['mend', 'greater_mend']);
-    if (mendFirst.casts.map((c) => c[0] + ':' + c[1]).join() !== '0:mend,6000:mend') return 'Mend\'s cast did not start the borrowed heal\'s clock: ' + JSON.stringify(mendFirst.casts);
-    /* the healer's own Greater Mend keeps its own 2 s clock and its own rate */
-    const own = play(['greater_mend', 'mend'], true);
-    if (!own.casts.some((c) => c[0] === 2000 && c[1] === 'greater_mend') || own.casts[0][3] !== A.greater_mend.magicXpMult) return 'the native Greater Mend took the borrow\'s rules: ' + JSON.stringify(own.casts);
-    /* A BORROWED CHALLENGE (-30%): a sword takes what is on the healer, never what is on the tank (no tank's seat: the overflow), and holds
-       it 70% as long; a sword with no borrow takes nothing */
-    const taunt = (lend) => {
-      const sw = H(M, 1, 5, 3, 'melee_dps'), tk = H(M, 2, 3, 3, 'tank'), hl = H(M, 3, 9, 3, 'healer');
-      if (lend) TR.syncTalents(sw, S.heroSetup({ weaponType: 'sword', options: {}, bar: null, borrowed: [{ move: 'challenge', penaltyPm: 300 }] }), 60);
-      const onHealer = E(M, 4, 0, 6, 3, 3), onTank = E(M, 5, 0, 4, 3, 2);
-      const inst = fight(M, [sw, tk, hl, onHealer, onTank], { leader: 2 });
-      inst.heroes = { 1: barOf(M, ['challenge']) };
-      M.abilities.castAbilities(inst, sc2(M, 1));
-      return { onHealer, onTank };
-    };
-    const lt = taunt(true), plain = taunt(false);
-    const want = Math.floor((M.roleData.CHALLENGE.holdMs * 700) / 100000) * 100;
-    if (lt.onHealer.target !== 1 || lt.onHealer.holdMs !== want) return 'a borrowed Challenge did not take the healer\'s monster for ' + want + ' ms: ' + lt.onHealer.target + ' ' + lt.onHealer.holdMs;
-    if (lt.onTank.target !== 2) return 'a borrowed Challenge took a monster off the tank';
-    if (plain.onHealer.target !== 3) return 'a sword with no borrow Challenged';
-    /* THE ROADS' PATH: a build's town lends Shelter to a healer, lent there too */
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'border.shield_restoration.town': 'use_shelter' };
-    const built = S.heroSetup({ weaponType: 'staff', options: { role: 'healer' }, bar: null, talents: b, level: 20 });
-    if (!built.borrowed.includes('shelter')) return 'the build lent no Shelter at Level 20: ' + JSON.stringify(built.borrowed);
-    const hk = H(M, 3, 3, 3, 'healer');
-    TR.syncTalents(hk, built, 20);
-    if (!(hk.moveMods && hk.moveMods.shelter && hk.moveMods.shelter.lent === true) || TR.rowFor(hk, 'shelter').unlock !== undefined) return 'a build\'s borrow is not lent: ' + JSON.stringify(hk.moveMods);
-    return null;
-  },
-  /* THE BORROW ON THE REAL SETTLE, BOTH PATHS (CLAUDE.md §4): a sword's borrowed Greater Mend reaches the engine (heroSetup -> member ->
-     syncUnit: its Magic XP moves), and 10-minute and 100-second windows play the same hunt */
-  'borrow-both-paths': async (M) => {
-    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
-    const P = await loadPlay(M.root);
-    const four = ['tank', 'ranger', 'mage', 'melee_dps'];
-    const gmSlot = { id: 's_gm', join: 'and', conditions: [{ op: 'lt', value: 80, metric: 'ally_hp_pct', subject: 'lowest' }],
-      action: { id: 'greater_mend', type: 'ability', own: [], store: 'plain_water_rune', onEmpty: 'store' } };
-    const go = (lend, windowMs) => P.run('muster_barrows', 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904',
-      options: () => ({ risk: 'steady', danger: 570 }), ...(lend ? { borrowed: (r, i) => (i === 3 ? lend : null), bar: (r, i) => (i === 3 ? [gmSlot, ...P.refBar('muster_barrows')] : P.refBar('muster_barrows')) } : {}) });
-    const sig = (r) => JSON.stringify({ t: r.totals, x: r.heroXp });
-    const none = go(null, 600000), closed = go(['greater_mend'], 600000), viewed = go(['greater_mend'], 100000);
-    const magic = (r) => (r.heroXp[r.heroes[3]] || {}).magic || 0;
-    if (!(magic(closed) > magic(none))) return 'the borrowed Greater Mend never cast on the settle: Magic ' + magic(closed) + ' against ' + magic(none);
-    if (sig(closed) !== sig(viewed)) return 'the same borrow settled in 10-minute and 100-second windows played two hunts';
-    /* a borrow handed with its price plays at that price (the member carries it to the boundary) */
-    if (sig(go([{ move: 'greater_mend', penaltyPm: 500 }], 600000)) === sig(closed)) return 'a borrow at -50% played as one at full power';
-    return null;
-  },
   /* THE STANDING RULE AS THE ENGINE PLAYS IT (lane/arm-talents-temper; src/core/talents.js standingBuild, the twin of 1069/1073
      hr_talent_standing): off it is the build; on, the saved plan's nodes first in map order (never a vow), then the suggested road and the
      open road, every point placed; walking at one Level then another is walking at the second (so a commit's cut never moves the build) */
@@ -684,23 +553,10 @@ const mutants = [
   { name: 'the hammer turns a cut', case: 'names-fit-weapon', edits: [['src/data/abilities.js', "n: 'Turning Blow'", "n: 'Turning Cut'"]] },
   { name: 'a stone floats free of the road', case: 'path-rules', edits: [[T, "  if (!n.after.some((a) => owns(nodes, a))) return 'not_reachable';\n", '']] },
   { name: 'a vow before its slot', case: 'path-rules', edits: [[T, ".length + 1 > vowSlotsAt(level)) return 'vow_slots';", ".length + 1 > 3) return 'vow_slots';"]] },
-  { name: 'a hybrid without both crossroads', case: 'path-rules', edits: [[T, "!n.needs.crossroadsIn.every((c) => crossroadsIn(nodes, c))) return 'needs_crossroads';", "false) return 'needs_crossroads';"]] },
   { name: 'the suggested pick ignores the plan', case: 'walk-through', edits: [[T, 'list.find((o) => o.suggested === plan) || ', '']] },
   { name: 'the numbers never ramp', case: 'ramp-and-caps', edits: [[T, 'const v = MOD_WHOLE.includes(f) ? r[f] : r[f] * k;', 'const v = r[f];']] },
   { name: 'a vow counts on any weapon', case: 'vow-weapon', edits: [[T, '    if (!wields(n)) continue;\n', '']] },
   { name: 'unspent points cost nothing', case: 'idle-points', edits: [[T, '  if (idle > 0) {\n', '  if (idle < 0) {\n']] },
-  { name: 'a borrow opens at once', case: 'borrow-opens', edits: [[T, '    if (!band || L < band.opensAt) continue;', '    if (!band) continue;']] },
-  { name: 'a borrow pays no penalty', case: 'borrow-opens', edits: [[TR, "  const f = (1000 + (mod.outPm || 0)) * (1000 - (mod.penaltyPm || 0));", '  const f = (1000 + (mod.outPm || 0)) * 1000;']] },
-  { name: 'a town move left unmeasured', case: 'town-values', edits: [['src/data/talents.js', '  rend: 7.1,\n', '  rend: null,\n']] },
-  { name: 'validate takes an unmeasured value', case: 'town-values', edits: [['src/data/talents.js', "if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0)) out.push('borrow '", "if (false) out.push('borrow '"]] },
-  { name: 'the spend buys a pick that lends nothing', case: 'town-values', edits: [[T, "  if (!offered(n, pick)) return 'not_offered';\n", ''], ['src/data/talents.js', '  greater_mend: 40.3,\n', '  greater_mend: 60,\n']] },
-  { name: 'not_offered asked after the points', case: 'town-values', edits: [[T, "  if (!offered(n, pick)) return 'not_offered';\n", ''],
-    [T, "  if (pointsSpent(nodes) + 1 > pointsAt(level)) return 'no_points';\n", "  if (pointsSpent(nodes) + 1 > pointsAt(level)) return 'no_points';\n  if (!offered(n, pick)) return 'not_offered';\n"], ['src/data/talents.js', '  greater_mend: 40.3,\n', '  greater_mend: 60,\n']] },
-  { name: 'a saved build keeps a pick that lends nothing', case: 'town-values', edits: [[T, "    if (!offered(n, v)) out.push({ node: id, why: 'not_offered' });\n", ''], ['src/data/talents.js', '  greater_mend: 40.3,\n', '  greater_mend: 60,\n']] },
-  /* lane/designer-greater-mend: the fourth band, and the map's rule that a town names no move it cannot lend */
-  { name: 'the fourth band left out', case: 'borrow-opens', edits: [['src/data/talents.js', '  Object.freeze({ upTo: 50, borderPm: 800, havoraPm: null }),\n', '']] },
-  { name: 'a town names a move past the last band', case: 'town-values', edits: [['src/data/talents.js', '  greater_mend: 40.3,\n', '  greater_mend: 60,\n']] },
-  { name: 'a town lends a club hero only its own moves', case: 'town-values', edits: [['src/data/talents.js', "...border('club', 'dual_axe', ['rend', 'stagger'],", "...border('club', 'dual_axe', ['turning_cut', 'stagger'],"]] },
   { name: 'a pick whose move never reads its field', case: 'every-node-lands', edits: [['src/data/talents.js', "[mod('rend', { statusMs: 3000 })]", "[mod('power_strike', { statusMs: 3000 })]"]] },
   { name: 'a reaction on a move that lands no blow', case: 'every-node-lands', edits: [['src/data/talents.js', "{ of: 'turning_cut', pm: 10, to: 'self' }", "{ of: 'challenge', pm: 10, to: 'self' }"]] },
   { name: 'a status a road lays is hidden from the bar', case: 'bar-can-test', edits: [['src/data/statuses.js', "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs", "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', hidden: true, durationMs"]] },
@@ -725,33 +581,23 @@ const mutants = [
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
-  { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },
+  { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', '  const hold = tauntHold(k);', '  const hold = CHALLENGE.holdMs;']] },
   { name: 'a conditional row always holds', case: 'engine-rows', edits: [[TR, '  for (const r of when) if (holds(inst, u, r.when)) (out || (out = rows.slice())).push(r);', '  for (const r of when) (out || (out = rows.slice())).push(r);']] },
   { name: 'the auras forget the hero\'s rows', case: 'engine-rows', edits: [['src/core/hunt/auras.js', ' ? withTalentRows(inst, unit, auras) : auras;', ' ? auras : auras;']] },
   { name: 'the member drops the build (the settle never grants it)', case: 'real-settle-both-paths', edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),\n", '']] },
-  { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (k !== 'moveMods' && u[k] !== undefined) delete u[k];\n", '']] },
+  { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (u[k] !== undefined) delete u[k];\n", '']] },
   /* owner 2026-12-22: each rank strengthens its own move */
   { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[n.move] = (ranks[n.move] || 0) + by;', 'ranks[n.move] = 0;']] },
   { name: 'every rank past the stones gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 5, pastPm: 50,', 'full: 5, pastPm: 999,']] },
   { name: 'a rank bonus ramps', case: 'rank-bonus', edits: [[T, 'o[f] = (o[f] || 0) + own1[f];', 'o[f] = (o[f] || 0) + Math.round(own1[f] * k);']] },
   { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'if (moves.has(n.move)) ranks[n.move]', 'if (true) ranks[n.move]']] },
   { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 4,', 'rankStepsMax: 0,']] },
-  /* lane/e5-borrowing: each of a borrowed move's rules, both paths that hand one, and the member carrying a handed price */
-  { name: 'a borrowed heal keeps its own clock', case: 'borrow-rules', edits: [[TR, '  if (heals(row) && row.id !== LENT_CLOCK && !Array.isArray(row.replaces)) o.replaces = Object.freeze([LENT_CLOCK]);\n', '']] },
-  { name: 'a borrowed spell pays its native Magic rate', case: 'borrow-rules', edits: [[TR, '  if (row.magicXpMult > 0) o.magicXpMult = LENT_RATE;\n', '']] },
-  { name: 'a borrowed ally heal reaches the holder\'s tile', case: 'borrow-rules', edits: [[TR, '  if (Number.isInteger(reach)) o.reach = reach;\n', '']] },
-  { name: 'the target rule reads the holder\'s reach', case: 'borrow-rules', edits: [['src/core/hunt/cast-targets.js', '(Number.isInteger(row.reach) ? Math.max(1, row.reach) : Math.max(1, int(h && h.range) || 1))', 'Math.max(1, int(h && h.range) || 1)']] },
-  { name: 'the conditions read the holder\'s reach', case: 'borrow-rules', edits: [['src/core/hunt/conditions.js', 'reaches(cx.inst, cx.u, slotReach(cx), a)', 'reaches(cx.inst, cx.u, cx.h && cx.h.range, a)']] },
-  { name: 'a borrowed move keeps its native unlock', case: 'borrow-rules', edits: [[TR, '  if (row.unlock !== undefined) delete o.unlock;\n', '']] },
-  { name: 'a borrowed Challenge taunts only from a tank', case: 'borrow-rules', edits: [['src/core/hunt/targeting.js', 'if ((!isTank(k) && !(row && row.lent === true)) || !k.alive) return [];', 'if (!isTank(k) || !k.alive) return [];']] },
-  { name: 'a borrowed Challenge holds its whole time', case: 'borrow-rules', edits: [[TR, '  if (row.target === \'taunt\' && mod.penaltyPm > 0) o.holdPm = 1000 - mod.penaltyPm;\n', '']] },
-  { name: 'the bar asks a tank\'s Challenge', case: 'borrow-rules', edits: [['src/core/hunt/abilities.js', "    case 'taunt': return challengeable(inst, hero, row).length ? hero : null;", "    case 'taunt': return challengeable(inst, hero).length ? hero : null;"]] },
-  { name: 'the taunt forgets its row', case: 'borrow-rules', edits: [['src/core/hunt/abilities.js', "    case 'taunt': challengeFrom(inst, sc, u, row); break;", "    case 'taunt': challengeFrom(inst, sc, u); break;"]] },
-  { name: 'a borrow handed whole is not lent', case: 'borrow-rules', edits: [[TR, '    const lent = lentModsOf(null, hero && hero.borrowed, hero && hero.lentPm);', '    const lent = null;']] },
-  { name: 'a build\'s borrow is not lent', case: 'borrow-rules', edits: [[TR, '  const mods = lentModsOf(g.mods, hero.borrowed, hero.lentPm);', '  const mods = g.mods;']] },
-  { name: 'heroSetup drops a handed price', case: 'borrow-rules', edits: [['src/core/hunt-spawn.js', '&& Number.isInteger(b.penaltyPm) && b.penaltyPm > 0 && b.penaltyPm < 1000) lentPm[b.move] = b.penaltyPm;', '&& false) lentPm[b.move] = b.penaltyPm;']] },
-  { name: 'the member drops a handed price', case: 'borrow-both-paths', edits: [['src/core/member.js', "        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),\n", '']] },
-  { name: 'the member drops the borrow list', case: 'borrow-both-paths', edits: [['src/core/member.js', '        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),\n', '']] },
+  /* owner 2026-12-23: every door another weapon's move once came through */
+  { name: 'the bar holds any weapon\'s move', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = ['shield', 'sword', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration'].flatMap((d) => disciplineAbilities(d));"]] },
+  { name: 'a borrow list handed to heroSetup reaches the bar', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', '  const allowed = disciplineAbilities(discipline).concat(o.borrowed || []);']] },
+  { name: 'an option lends a move', case: 'own-moves-only', edits: [['src/data/talents.js', "[mod('rend', { statusMs: 3000 })]", "[{ kind: 'borrow', move: 'stagger' }]"]] },
+  { name: 'a build casts every move', case: 'own-moves-only', edits: [[T, '.filter((id) => ABILITIES[id].disciplines.includes(discipline));', '.filter((id) => !!discipline);']] },
+  { name: 'the bar keeps a stored move of another weapon on the settle', case: 'own-moves-both-paths', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = disciplineAbilities(discipline).concat('greater_mend');"]] },
   /* lane/arm-talents-temper: the standing rule as the engine plays it (the twin of hr_talent_standing), and its both paths */
   { name: 'the engine plays the window\'s build, not the rule\'s walk (C-2 lighting note)', case: 'standing-both-paths',
     edits: [[TR, '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);', '  const g = grantsOf(hero.talents, hero.discipline, level);']] },
@@ -777,6 +623,7 @@ if (!inMutantBatch()) {
     R.ok(!why, cn + ': ' + why);
   }
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutants')) {
   for (const mu of mutants) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = mutants.filter((mu) => cases[mu.case]);

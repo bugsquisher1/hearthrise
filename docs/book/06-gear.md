@@ -97,10 +97,10 @@ Tyler dropped a plan to scale gear with Level (2026-11-22): "I don't want to pun
 |---|---|---|
 | Plain | No Trait | Yes |
 | **Rare** | One Trait | Yes |
-| **Very Rare** | Two Traits | **[Later patch]** next patch |
+| **Very Rare** | Two Traits | Yes, on every ground from Level 1 since v0.3.40. A tenth as often as a Rare |
 | **Signature** | A fixed, named rule | Yes, 23 of 46 |
 
-Every Rare and Signature gets a standout icon or the Rare frame. No placeholder emoji on a Signature.
+Every Rare, Very Rare and Signature wears its own frame: blue, purple or gold. No placeholder emoji on a Signature.
 
 ## 6.9 Traits
 **[New in 0.3]**

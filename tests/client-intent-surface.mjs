@@ -145,6 +145,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_party_kick: 'the leader removes the member in a seat (CharacterSession.kickSeat)',
   /* The party UI's asks (CONFLICTS.md 2026-10-18 party UI): staged, refused as http_404 until the server lands them. */
   hr_hunt_party_invite: 'invite a character by its display name; the server resolves it (CharacterSession.inviteByName)',
+  hr_hunt_party_invite_cancel: 'take back an open invitation of this character’s party by its id, sent by this account or while its hero leads (party-intents.js cancelInvite)',
   hr_hunt_party_accept: 'accept an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_decline: 'decline an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_start: 'the leader picks the ground and starts the party hunt, each member on its own saved setup, all or none (party-intents.js startPartyHunt)',
@@ -173,6 +174,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_trade_job_count_quote: 'a job row\'s Amount: the slot, the recipe and a count; a read, the server clamps the count to the list\'s own and answers its own quote, never a price (job-quotes.js pickCount; 1128-job-amount.sql)',
   hr_trade_job_start: 'MONEY: start a kit-trade job, a catalogue recipe for the count the server quoted (a work day at most), the fee checked; the inputs and the fee leave at the start (trade-intents.js startTradeJob)',
   hr_bench_buy: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price the player saw is compared, never charged (trade-intents.js buyBench; 1502-work-benches.sql, dark until `work_benches`)',
+  hr_work_fit_set: 'a SETTING: the fitting one trade\'s tool takes from its next start, or none; moves no item and no gold (trade-intents.js setFit; 1693-tool-fittings.sql, dark until `work_benches`)',
   hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
   /* The gold sinks (Tyler 2026-11-04): a slot, a catalogue id and the QUOTE the player saw; the server counts, prices and refuses quote_changed. */

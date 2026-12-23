@@ -26,14 +26,15 @@ const pos = (v) => (Number.isSafeInteger(v) && v >= 1 ? v : null);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 /* the rarities a piece Wanted may name (the server's) */
 export const WANT_RARITIES = Object.freeze(['rare', 'very_rare']);
-/* ...and the ones the form offers. No ground drops a Very Rare yet (src/data/drop-hours.js), so a Wanted for one held the player's gold for a piece
-   nobody could bring (systems audit item 22). Add it here when Very Rares drop; one already posted still shows and cancels. */
-export const WANT_PICKS = Object.freeze(['rare']);
+/* ...and the ones the form offers: the rarities the grounds drop (src/data/drop-hours.js DROP_HOURS.rolls), so a Wanted never holds a player's gold
+   for a piece nobody can bring (systems audit item 22). tests/market-wanted-window.mjs holds the two lists together. */
+export const WANT_PICKS = Object.freeze(['rare', 'very_rare']);
 
-/** An item page's bids (market_item `bids`): { orders, qty, bestEach }, or null when nobody wants it. */
+/** An item page's bids (market_item `bids`): { orders, qty, bestEach, bestQty }, or null when nobody wants it. `bestQty` is how many are wanted at
+    bestEach itself (1705); null when the server did not say. */
 export function bidsOf(raw) {
   if (!isObj(raw) || !pos(raw.orders) || !pos(raw.best_each)) return null;
-  return { orders: raw.orders, qty: count(raw.qty), bestEach: raw.best_each };
+  return { orders: raw.orders, qty: count(raw.qty), bestEach: raw.best_each, bestQty: pos(raw.best_qty) };
 }
 
 /** A piece Wanted's terms (`crit`): { slot, traits: [id], minRank, rarity }, or null. */

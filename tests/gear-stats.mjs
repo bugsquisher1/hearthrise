@@ -27,8 +27,8 @@
 //         a tier with homes has every slot ladder's base (the armor lines, the weapon families, the codex, one shield, the ring, earrings,
 //         necklace and cloak), each dropped piece drops on every home (a Scarce row of base-drops.js or a home body's own row), and each
 //         ring, earrings, necklace and cloak has a REAL DOOR (catalogue-coherence reachableSources, the staged grounds open) or an explicit
-//         RULED HOLD (slot-ladders.js TRAIT_BASE_HOLDS) whose named section of 09-crafting.md says in words that the piece is held as a
-//         Trait craft base; a held piece that has a door is red too. No bench makes it since the bench cut (09 4.13).
+//         RULED HOLD (slot-ladders.js TRAIT_BASE_HOLDS) whose named section of 09-crafting.md says in words that the piece is held until
+//         a ground is home to its Trait; a held piece that has a door is red too. They drop as Rares (owner, 2026-12-23; 09 4.21).
 //   GSF-12 A CUT IS A TRADE (docs/design/redesign/30-gear-cuts.md, src/data/gear-cuts.js): every cut of a plain piece is its base at the same
 //         item Level, wear Level, tier, price and slot, with exactly its cut's two numbers moved (one up, one down).
 //   GSF-10 PRICED PAST THE TOP: every stat curve's budget grows past GEAR_CURVE_TOP (src/core/gear-stats.js budgetOf), so no item Level is
@@ -269,7 +269,7 @@ function heldIn(doc, section, id) {
   if (from < 0) return false;
   const next = doc.slice(from + 5).search(/\n##/);
   const text = next < 0 ? doc.slice(from) : doc.slice(from, from + 5 + next);
-  return text.split('\n').some((l) => l.startsWith('|') && l.includes('`' + id + '`') && l.includes("Held as the Trait craft's bases"));
+  return text.split('\n').some((l) => l.startsWith('|') && l.includes('`' + id + '`') && l.includes('Held until a ground is home to its Trait'));
 }
 
 /* GSF-9: ONE MATERIAL A TIER (src/data/gear-tiers.js MATERIAL_TIERS). `o.step` = { materials, ladders, shields, slotItems, baseDrops, holds, rulings,
@@ -330,9 +330,9 @@ function stepLadder(o) {
        and cloak of the tier has a real door, or a typed hold whose ruling names the piece. Never a list that fills itself. */
     for (const [slot, ids] of made) for (const id of ids) {
       const at = own(S.holds, id) ? S.holds[id] : null;
-      if (S.doors.has(id)) { if (at !== null) out.push('GSF-9 ' + id + ' (' + slot + ') is held for the Trait craft and ' + S.doors.get(id) + ' is its door: delete the hold'); continue; }
+      if (S.doors.has(id)) { if (at !== null) out.push('GSF-9 ' + id + ' (' + slot + ') is held until a ground homes its Trait and ' + S.doors.get(id) + ' is its door: delete the hold'); continue; }
       if (at === null) out.push('GSF-9 ' + id + ' (' + slot + ') has no door and no ruled hold (slot-ladders.js TRAIT_BASE_HOLDS): no player can get it');
-      else if (!heldIn(S.rulings, at, id)) out.push('GSF-9 ' + id + ' (' + slot + ') is held by 09-crafting.md ' + JSON.stringify(at) + ', which does not say it is held as a Trait craft base');
+      else if (!heldIn(S.rulings, at, id)) out.push('GSF-9 ' + id + ' (' + slot + ') is held by 09-crafting.md ' + JSON.stringify(at) + ', which does not say it is held until a ground is home to its Trait');
     }
   }
   /* GSF-12: A CUT IS A TRADE (docs/design/redesign/30-gear-cuts.md): every cut of a plain piece is its base's piece (item Level, wear Level,
@@ -445,8 +445,8 @@ const MUTANTS = [
   ['GSF-9', 'a ring with no door and no hold', (o) => { const S = stepCopy(o); delete S.holds.wolfram_ring; }, 'no door and no ruled hold'],
   ['GSF-9', 'a cloak with no door and no hold', (o) => { const S = stepCopy(o); delete S.holds.archmage_cloak; }, 'no door and no ruled hold'],
   ['GSF-9', 'a hold that names no ruling', (o) => { const S = stepCopy(o); S.holds.wolfram_ring = ''; }, 'does not say it is held'],
-  ['GSF-9', 'a hold naming a section that never ruled the piece', (o) => { const S = stepCopy(o); S.holds.ember_ring = '4.16'; }, 'does not say it is held'],
-  ['GSF-9', 'the ruling moves a held cloak to another fate', (o) => { const S = stepCopy(o); S.rulings = S.rulings.replace('`cobalt_ring`, `samite_cloak` | Held as', '`cobalt_ring`, `samite_cloak` | Cut as'); }, 'does not say it is held'],
+  ['GSF-9', 'a hold naming a section that never ruled the piece', (o) => { const S = stepCopy(o); S.holds.wolfram_ring = '4.16'; }, 'does not say it is held'],
+  ['GSF-9', 'the ruling moves a held cloak to another fate', (o) => { const S = stepCopy(o); S.rulings = S.rulings.replace('`cerecloth_cloak` | Held until', '`cerecloth_cloak` | Cut until'); }, 'does not say it is held'],
   ['GSF-9', 'a held ring a monster drops now', (o) => { const S = stepCopy(o); S.doors.set('dawn_ring', 'dropped by planted'); }, 'delete the hold'],
   ['GSF-10', 'the curve held at its top', (o) => { const g = o.GS; o.GS = { ...g, budgetOf: (c, iL) => g.budgetOf(c, Math.min(GEAR_CURVE_TOP, iL)) }; }],
   /* the staged uniques past Dawnsteel, sorted (28-named-pieces.md 2.7) */

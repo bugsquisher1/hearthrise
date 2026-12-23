@@ -46,6 +46,19 @@ export function authLockFor(win, store, storageKey) {
   });
 }
 
+/* A NEW LOGIN IS TIMED BY THIS DEVICE'S CLOCK. The auth server says when a token ends on ITS clock (expires_at) and how long it lasts
+   (expires_in), and supabase-js holds the first against the device's clock. A PC an hour ahead found every new login over already: "You
+   were signed out", for ever (2026-12-23). One behind kept a token the server had ended. An answer without expires_at is counted from here.
+   It asks nothing itself: supabase-js's own auth calls go through it, and the game's go through src/session/server.js. */
+function timedHere(fetcher) {
+  return async (input, init) => {
+    const res = await fetcher(input, init);
+    const read = res.json.bind(res);
+    res.json = async () => { const body = await read(); if (body && body.access_token && body.expires_in) delete body.expires_at; return body; };
+    return res;
+  };
+}
+
 /**
  * @param {object} sdk           the supabase-js namespace (window.supabase from the vendored UMD)
  * @param {object} store         a HearthriseStorage store
@@ -57,5 +70,6 @@ export function createSupabaseClient(sdk, store, storageKey, lock, cfg = SUPABAS
   if (!sdk || typeof sdk.createClient !== 'function') throw new Error('supabase-js did not load');
   return sdk.createClient(cfg.url, cfg.publishableKey, {
     auth: { storage: storageAdapter(store), storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock },
+    global: { fetch: timedHere(globalThis.fetch.bind(globalThis)) },
   });
 }

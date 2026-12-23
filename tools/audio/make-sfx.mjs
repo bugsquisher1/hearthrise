@@ -59,7 +59,7 @@ function level(x, db) {
   for (let i = 0; i < x.length; i++) x[i] *= g; return x;
 }
 // Per-sound loudness: frequent sounds sit low, rare big moments sit high.
-const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, levelup: -12, boss: -11, death: -16 };
+const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, find: -12, levelup: -12, boss: -11, death: -16 };
 function trim(x) { let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < 1e-4) e--; const y = x.slice(0, e); const f = Math.min(y.length, Math.floor(0.004 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
 
 // A body dropping: a low knock, a short scuff, a smaller second knock. `p` scales its pitch.
@@ -82,6 +82,8 @@ const SOUNDS = {
   loot: () => { const o = buf(0.25); voice(o, { dur: 0.05, f0: note(72), f1: note(79), wave: 'tri', vol: 0.4, d: 0.05, s: 0.3, r: 0.08 }); voice(o, { at: 0.04, dur: 0.05, f0: note(84), wave: 'square', duty: 0.25, vol: 0.1, d: 0.05, s: 0, r: 0.06 }); return lowpass(o, 5000); },
   // Rare drop: sparkling major-7 run with a shimmer tail.
   rare: () => { const o = buf(1.3); [76, 80, 83, 87, 88, 92, 95].forEach((n, i) => voice(o, { at: i * 0.05, dur: 0.08, f0: note(n), duty: 0.25, vol: 0.16, d: 0.08, s: 0.2, r: 0.25, vib: 0.006, vibHz: 9 })); voice(o, { at: 0.35, dur: 0.5, f0: note(100), wave: 'tri', vol: 0.08, a: 0.05, d: 0.4, s: 0.2, r: 0.3, vib: 0.01, vibHz: 7 }); return echo(lowpass(o, 7000), 0.11, 0.35, 0.4); },
+  // A Very Rare or Signature found: a low bell, a slow rise in fifths over it, and the chord held at the top.
+  find: () => { const o = buf(2); for (const [n, vol] of [[52, 0.3], [59, 0.16], [64, 0.1]]) voice(o, { dur: 0.9, f0: note(n), wave: 'tri', vol, d: 0.7, s: 0.25, r: 0.5 }); [64, 71, 76, 83].forEach((n, i) => voice(o, { at: 0.12 + i * 0.13, dur: 0.12, f0: note(n), duty: 0.25, vol: 0.12, d: 0.1, s: 0.35, r: 0.2 })); [83, 88, 92].forEach((n) => voice(o, { at: 0.66, dur: 0.6, f0: note(n), wave: 'tri', vol: 0.12, a: 0.02, d: 0.5, s: 0.3, r: 0.5, vib: 0.005, vibHz: 5 })); return echo(lowpass(o, 6000), 0.15, 0.3, 0.35); },
   // Level up: short fanfare, square lead over triangle bass.
   levelup: () => { const o = buf(1.4); const lead = [[72, 0, 0.1], [76, 0.1, 0.1], [79, 0.2, 0.1], [84, 0.3, 0.45]]; lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n), duty: 0.5, vol: 0.18, d: 0.1, s: 0.6, r: 0.2, vib: at > 0.25 ? 0.008 : 0 })); lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n - 5), duty: 0.25, vol: 0.08, d: 0.1, s: 0.5, r: 0.2 })); voice(o, { dur: 0.3, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.1 }); voice(o, { at: 0.3, dur: 0.45, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.25 }); return echo(lowpass(o, 6000), 0.14, 0.25, 0.25); },
   // A hit landing: low thump plus noise crack.

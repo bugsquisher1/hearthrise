@@ -1415,14 +1415,49 @@
         "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
       },
       {
-        "bytes": 4226815,
+        "bytes": 4187511,
         "on": "2026-12-23",
-        "why": "a boss killed in a watched hunt is saved at once (hunt-settle.js savesNow, lookDue; hunt-look.js lookNotes)"
+        "why": "cut locked in (38411 bytes)"
       },
       {
-        "bytes": 4227513,
+        "bytes": 4189119,
         "on": "2026-12-23",
-        "why": "Train After This Job (13w51h 1a63ab3f72): training.js hands a closed Work job on to the hero's chosen training and lifts the training length limit (+681 B on its own branch, 698 B on the merged set/v0.3.39 with the late boss loot)"
+        "why": "set/v0.3.39 merged into set/v0.3.40: the late boss loot (S-239, +853 B) and Train After This Job (training.js, +681 B) on top of the talents cut"
+      },
+      {
+        "bytes": 4191273,
+        "on": "2026-12-23",
+        "why": "Very Rares (it94d5 bcc75b0556, S-225): purple pieces can drop at any time, so the engine carries their trait-piece and value rows and the Very Rare told line"
+      },
+      {
+        "bytes": 4194085,
+        "on": "2026-12-23",
+        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets: combat.js, member.js, combat-sim.js, amount.js, catacomb-armor.js), and the Character window's Damage is a hunting ground's blow with the halls' beside it (S-242: amount.js damageRange, character-sheet.js); on set/v0.3.40 89208a4d61"
+      },
+      {
+        "bytes": 4194271,
+        "on": "2026-12-23",
+        "why": "capes and jewelry drop from monsters (S-240): the slot ladders and the lent Traits' homes, on the tree joined with S-224 and S-225"
+      },
+      {
+        "bytes": 4194798,
+        "on": "2026-12-23",
+        "why": "Soft Scale and Ram's Head fix (it94d5 8011da0f12, S-225 follow-up): weapon-type weakness rule and the caster/archer Ram's Head rows in trait-rules/trait-roll/traits"
+      },
+      {
+        "bytes": 4197600,
+        "on": "2026-12-23",
+        "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
+      },
+      {
+        "bytes": 4201364,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 5949870628 merged into set/v0.3.40: training stop conditions (1709: gold reserve, target level, own hours) and the rest of v0.3.39 since the last join"
+      },
+      {
+        "bytes": 4206528,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 a2390d7c37 joined: party-order fix c8f9367c1b (roles.js seat order, kill rates) + training stops engine read of stop_level + Gold Reserve end words (training-words 0a229c185c), 5,164 bytes"
       }
     ]
   }

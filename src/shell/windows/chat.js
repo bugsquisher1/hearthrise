@@ -85,7 +85,7 @@ function partsHtml(parts) {
   return parts.map((p) => {
     /* a townsperson's "take me there" (src/shell/goto.js: the shell's one click handler follows it) */
     if (p.goto) return linkHtml(p.text, p.goto);
-    if (!p.item) return esc(p.text);
+    if (!p.item) return p.std ? '<b class="hc-std is-' + esc(p.std) + '">' + esc(p.text) + '</b>' : esc(p.text);
     /* a Rare or Signature link in its frame's colour, the rest in stone (src/shell/item-standing.js). A dropped piece's notice
        (1207-piece-drop-notice.sql) names the piece: its own name (a Signature's), its frame, and its card on a press (data-piece) */
     const std = standingOf(p.piece || p.item);

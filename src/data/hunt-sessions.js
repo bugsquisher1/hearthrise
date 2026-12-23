@@ -213,7 +213,11 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
 /* `no_kills` (B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`). Proven by 1096-no-kills.sql. */
 /* `fell_back` (BR-1, 12-targets 15.2; Tyler's RD-Q3 a): a boss room on Careful or Steady turned the party back (src/core/hunt/room-fall.js): a loss
    for everyone, no XP lost, Blessings kept, the fight's stamina and a hall's key spent. */
-export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
+/* THE TWO ENDS A TRAINING SESSION'S OWN LIMITS WRITE (the training limits; hr_training_start p_stop). `target_level`: the trained skill reached the
+   level the player asked for, at the first swing boundary its stored XP says so (src/core/hunt/training.js trainingReads), or at an hour's first
+   instant, before that hour is paid (hr_training_hour). `gold_reserve`: the next hour's fee would leave less gold than the player asked to keep, so
+   it is not charged; only the server knows the purse at that instant, so the engine never says it. The limit of hours is `hours`, the word it is. */
+export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE ENDS THAT NEVER SEND THE PARTY HOME (game designer, lane/bag-full-party, 2026-12-05; QA pass 18 P1-1: one hero's bag at 100 of 100
    sent four heroes home 53 minutes into a day, "Waited in town: 23 h 6 min"; and the Coordinator's newcomer audit of v0.3.1: one Bold death
@@ -260,7 +264,7 @@ export const NO_KILL_END_MIN = 90;
    2026-10-31 "bench jobs dont"): only a bench that was running at Enter, for
    the smaller of its own count and what the bag plus Storage could make then
    (player_state.last_activity_left), so never the hunt's loot. */
-export const RESUME_AFTER_END = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
+export const RESUME_AFTER_END = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'gold_reserve', 'bag_full', 'rule', 'stamina', 'target_level', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
 
 /* The non-hunt activity kinds a character's "last activity" may name. `training`
    is RESERVED for the combat redesign (train a chosen combat skill in town while
@@ -305,6 +309,9 @@ export const END_REASON_COPY = Object.freeze({
   runes_out: Object.freeze({ one: 'Out of runes' }),
   /* one reason everywhere a gold_out end is said (QA pass 7: a toast said Out of supplies, the summary Out of gold for supplies) */
   gold_out: Object.freeze({ one: 'You\'re down to the gold you wanted to keep.' }),
+  /* a training session's own limits (hr_training_start p_stop): labels, like the others */
+  gold_reserve: Object.freeze({ one: 'Stopped at Gold Reserve' }),
+  target_level: Object.freeze({ one: 'Target Level reached' }),
   /* the bag's last space taken (src/core/member.js addItem): a label, like the others */
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),

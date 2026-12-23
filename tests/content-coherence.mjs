@@ -32,13 +32,13 @@
 //   CC-6  every Signature has one home that exists: { kind: 'ground' | 'monster' | 'chest', id } in HUNT_GROUNDS, MONSTERS or the
 //         Hearth Chest keys (src/data/chests.js HEARTH_CHEST_KEYS); its move or family is a live one. Red whether live or not: a row
 //         is data the day it is written
-//   CC-7  every Roads node names what exists: a move node a live move, a vow or a border a country (DISCIPLINES, or 'hearth'), a
-//         border two different countries. Red whether live or not
+//   CC-7  every Roads node names what exists: a move node a live move, a vow a country (DISCIPLINES, or 'hearth').
+//         Red whether live or not
 //   CC-8  every Trait can roll at its home: a Rare rolls its slot first (the piece that dropped), then a Trait of its (ground, slot)
 //         cell (GEAR_STEPS.traitRoll, G8), so a Trait whose home never drops its slot (no monster or ground drop row of an item in that
-//         slot) is one nobody can find. A warning while Traits are hidden, red once GEAR_STEPS.traitsLive is true. Capes and jewelry are
-//         made at a bench, not dropped: a Trait in a made slot (src/data/drop-hours.js made) rolls on a piece made with a part its home
-//         drops (the rule is data until the bench verb lands), so it counts as rollable wherever its home drops one. A Trait that
+//         slot) is one nobody can find. A warning while Traits are hidden, red once GEAR_STEPS.traitsLive is true. No ground drops a plain
+//         cape or jewel of its tier: a Trait in those slots rolls wherever the ground's item Level reaches a rung of the slot's ladder
+//         (src/data/slot-ladders.js TRAIT_LADDER; owner, 2026-12-23: they drop from monsters like other blues). A Trait that
 //         moves (movesTo, CC-9) must also roll at the ground it moves to
 //   CC-9  A STAGED GROUND'S MOVES WAIT FOR ITS OPENING (the designer, lane/v0312-grounds-design 2026-12-14): a ground still waiting on
 //         its art takes nothing away from the grounds players hunt. A Trait it will home keeps `source` on its open home and names the
@@ -69,7 +69,7 @@ export async function real() {
   const { DANGER_GROUNDS, PAY, DEPTHS, OPENING_MOVES } = await imp('src/data/danger.js');
   const { HUNT_INDEX } = await imp('src/data/hunts.js');
   const { GEAR_STEPS, TRAITS } = await imp('src/data/gear-steps.js');
-  const { DROP_HOURS } = await imp('src/data/drop-hours.js');
+  const { TRAIT_LADDER, traitRungOf } = await imp('src/data/slot-ladders.js');
   const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
   const { MONSTERS } = await imp('src/data/monsters.js');
   const { ABILITIES, DISCIPLINE_IDS } = await imp('src/data/abilities.js');
@@ -88,13 +88,13 @@ export async function real() {
   const traitSlotOf = (x) => Object.keys(TS).find((s) => s === x || TS[s].includes(x));
   const dropSlots = Object.fromEntries(Object.entries(HUNT_GROUNDS).map(([id, g]) => {
     const rows = [...monstersOn(g)].flatMap((m) => (MONSTERS[m] && MONSTERS[m].drops) || []).concat(g.drops || []);
-    return [id, [...new Set(rows.map((r) => ITEMS[r.id] && ITEMS[r.id].slot).filter(Boolean).map(traitSlotOf).filter(Boolean))].sort()];
+    return [id, [...new Set(rows.map((r) => ITEMS[r.id] && ITEMS[r.id].slot).filter(Boolean).map(traitSlotOf).filter((x) => x && !Object.prototype.hasOwnProperty.call(TRAIT_LADDER, x)))].sort()];
   }));
   return {
     dropSlots, roll: plain(GEAR_STEPS.traitRoll || {}),
-    /* a MADE piece (drop-hours.js made, lane/drop-formula): a cape or jewel made with a ground's part rolls from that ground's cell, so a
-       Trait in a made slot can roll wherever its home drops a part (an item carrying made.part) */
-    made: { slots: [...DROP_HOURS.made.slots], parts: Object.fromEntries(Object.entries(HUNT_GROUNDS).map(([id, g]) => [id, [...monstersOn(g)].flatMap((m) => (MONSTERS[m] && MONSTERS[m].drops) || []).concat(g.drops || []).some((r) => ITEMS[r.id] && ITEMS[r.id][DROP_HOURS.made.part])])) },
+    /* the cape and jewelry slots, whose plain pieces no ground drops: a Trait there rolls where the ground's item Level reaches a rung of the slot's
+       ladder (owner, 2026-12-23; src/data/slot-ladders.js TRAIT_LADDER) */
+    rungs: Object.fromEntries(Object.keys(HUNT_GROUNDS).map((id) => [id, DANGER_GROUNDS[id] ? Object.keys(TRAIT_LADDER).filter((s) => traitRungOf(s, DANGER_GROUNDS[id].gearLevel, ITEMS) !== null) : []])), ladders: Object.keys(TRAIT_LADDER),
     danger: plain(DANGER_GROUNDS), pay: { ...PAY }, depths: DEPTHS, tierSteps: GEAR_STEPS.tierSteps,
     grounds: Object.keys(HUNT_GROUNDS), monsters: Object.keys(MONSTERS), chests: HEARTH_CHEST_KEYS.map((k) => k.id),
     traits: plain(TRAITS), traitsLive: GEAR_STEPS.traitsLive === true, prints, pins: plain(pins),
@@ -112,6 +112,8 @@ export async function real() {
 export function problems(d) {
   const reds = [], warns = [];
   const has = (list, id) => list.includes(id);
+  /* a Trait of `slot` can roll on ground g: the slot drops there, or its ladder has a rung there */
+  const rollsAt = (g, slot) => (d.dropSlots[g] || []).includes(slot) || (d.rungs[g] || []).includes(slot);
   /* CC-1 */
   for (const [g, row] of Object.entries(d.danger)) {
     const at = 'CC-1 ' + g + ': ';
@@ -137,7 +139,7 @@ export function problems(d) {
       const landed = Object.keys(d.traits).filter((id) => (d.traits[id].movesTo || d.traits[id].source) === g);
       const pools = (d.staged.includes(g) ? [] : [['', row.traits]]).concat([[' once the staged moves land', landed]]);
       for (const [when, pool] of pools) {
-        const rollable = pool.filter((id) => d.traits[id] && ((d.dropSlots[g] || []).includes(d.traits[id].slot) || (d.made.slots.includes(d.traits[id].slot) && d.made.parts[g] === true)));
+        const rollable = pool.filter((id) => d.traits[id] && rollsAt(g, d.traits[id].slot));
         const seats = new Set(rollable.map((id) => d.traits[id].best && d.traits[id].best.seat));
         if (!(seats.size >= (d.roll.seatsMin || 2))) reds.push(at + 'not a fair Trait pool' + when + ': the ' + rollable.length + ' Traits that can roll here (a slot it drops) serve ' + seats.size + ' seats, under traitRoll.seatsMin ' + d.roll.seatsMin);
       }
@@ -165,11 +167,10 @@ export function problems(d) {
   /* CC-8 */
   const unrollable = {};
   for (const [id, t] of Object.entries(d.traits)) {
-    const made = d.made.slots.includes(t.slot) && d.made.parts[t.source] === true;
-    if (has(d.grounds, t.source) && !made && !(d.dropSlots[t.source] || []).includes(t.slot)) (unrollable[t.source] = unrollable[t.source] || []).push(id + ' (' + t.slot + ')');
+    if (has(d.grounds, t.source) && !rollsAt(t.source, t.slot)) (unrollable[t.source] = unrollable[t.source] || []).push(id + ' (' + t.slot + ')');
     /* a Trait that moves (CC-9) must roll at the ground it moves to as well */
     const to = t.movesTo;
-    if (to !== undefined && has(d.grounds, to) && !(d.made.slots.includes(t.slot) && d.made.parts[to] === true) && !(d.dropSlots[to] || []).includes(t.slot)) (unrollable[to] = unrollable[to] || []).push(id + ' (' + t.slot + ', moving here)');
+    if (to !== undefined && has(d.grounds, to) && !rollsAt(to, t.slot)) (unrollable[to] = unrollable[to] || []).push(id + ' (' + t.slot + ', moving here)');
   }
   for (const [g, ids] of Object.entries(unrollable)) (d.traitsLive ? reds : warns).push('CC-8 ' + g + ' drops no piece in the slot of ' + ids.join(', ') + ': a Rare rolls its slot first, so these cannot roll there' + (d.traitsLive ? '' : ' (hidden: Traits)'));
   /* CC-9 */
@@ -224,11 +225,7 @@ export function problems(d) {
   if (d.talents) for (const n of d.talents.nodes) {
     const at = 'CC-7 node ' + n.id + ': ';
     if (n.move !== undefined && !has(d.moves, n.move)) reds.push(at + 'move ' + n.move + ' is not a live move');
-    if ((n.kind === 'vow' || n.kind === 'border') && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
-    if (n.kind === 'border') {
-      const c = n.countries || [];
-      if (c.length !== 2 || c[0] === c[1] || !c.every((x) => has(d.countries, x))) reds.push(at + 'a border joins two different countries (' + c.join(', ') + ')');
-    }
+    if (n.kind === 'vow' && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
   }
   return { reds, warns };
 }
@@ -278,19 +275,18 @@ export const MUTANTS = [
   ['CC-6 a Signature on a move that is not live', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].move = 'brand'; }],
   ['CC-7 a node on a move that is not live', (d) => { sample(d, false); d.talents.nodes.push({ id: 'x', kind: 'rank', move: 'brand' }); }],
   ['CC-7 a vow in no country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'v', kind: 'vow', country: 'spear' }); }],
-  ['CC-8 live Traits, a made slot on a home that drops no part', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'weapon', 'shield', 'body', 'pants', 'helmet', 'boots', 'gloves', 'belt'])]; d.made.parts.muster_barrows = false; }],
+  ['CC-8 live Traits, a cape on a home whose item Level reaches no cape', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'weapon', 'shield', 'body', 'pants', 'helmet', 'boots', 'gloves', 'belt'])]; d.rungs.muster_barrows = d.rungs.muster_barrows.filter((s) => s !== 'cape'); }],
   ['CC-8 live Traits, one on a slot its home never drops', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'cape', 'necklace', 'ring', 'earrings'])]; d.dropSlots.hasks_ford = d.dropSlots.hasks_ford.filter((s) => s !== 'pants'); }],   // (the Ford's Goaded rolls on its legs; it homes no belt Trait)
   /* CC-9 and the pools once the moves land (lane/v0312-grounds-design) */
   ['CC-1 a staged ground fair only today', (d) => { const g = d.staged.find((x) => d.danger[x] && Object.values(d.traits).some((t) => t.movesTo === x)); for (const t of Object.values(d.traits)) if (t.movesTo === g) t.best.seat = 'tank'; }],
   ['CC-1 an open home left one seat once its movers leave', (d) => { const s = d.staged.find((x) => d.danger[x]), o = Object.keys(d.danger).find((g) => !d.staged.includes(g) && d.danger[g].traits.length > 1); for (const id of d.danger[o].traits.slice(1)) d.traits[id].movesTo = s; }],
-  ['CC-8 live Traits, one moving to a ground that never drops its slot', (d) => { d.traitsLive = true; const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo && !d.made.slots.includes(d.traits[x].slot)); const to = d.traits[id].movesTo; d.dropSlots[to] = d.dropSlots[to].filter((s) => s !== d.traits[id].slot); }],
+  ['CC-8 live Traits, one moving to a ground that never drops its slot', (d) => { d.traitsLive = true; const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo && !d.ladders.includes(d.traits[x].slot)); const to = d.traits[id].movesTo; d.dropSlots[to] = d.dropSlots[to].filter((s) => s !== d.traits[id].slot); }],
   ['CC-9 a Trait waiting on a ground that is open', (d) => { const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo); d.traits[id].movesTo = Object.keys(d.danger).find((g) => !d.staged.includes(g) && g !== d.traits[id].source); }],
   ['CC-9 a Trait moving to no scale ground', (d) => { d.traits[Object.keys(d.traits)[0]].movesTo = 'nowhere_field'; }],
   ['CC-9 an opening move left after its ground opened', (d) => { d.staged = d.staged.filter((g) => !d.opening[g]); }],
   ['CC-9 an opening move onto a staged ground', (d) => { const sg = Object.keys(d.opening)[0]; d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { refKillsHead: 999 } }; }],
   ['CC-9 an opening move off the band numbers', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0]; d.opening[sg][og] = { gearLevel: 1 }; }],
   ['CC-9 an opening move that moves nothing', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0], k = Object.keys(d.opening[sg][og])[0]; d.opening[sg][og][k] = d.danger[og][k]; }],
-  ['CC-7 a border inside one country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'b', kind: 'border', countries: ['club', 'club'] }); }],
 ];
 
 if (isMain(import.meta.url)) {

@@ -94,7 +94,11 @@ function numsOf(f, r) {
   if (up && r.gold > 0) out.push(t('away.got_level_gold', { level, gold: gold(r.gold) }));
   else {
     if (level !== null) out.push(t(up ? 'away.got_level' : 'away.got_level_lost', { level }));
-    if (r.gold) out.push(t(r.gold > 0 ? 'away.got_gold' : 'away.got_gold_lost', { gold: gold(Math.abs(r.gold)) }));
+    /* the yard that took over billed the same purse: its fee is named, not said as supplies (the 129,127 gp of a hunt then the yard) */
+    const fee = Number.isSafeInteger(f.yard) && f.yard > 0 ? f.yard : 0;
+    const hunt = r.gold + fee;
+    if (hunt) out.push(t(hunt > 0 ? 'away.got_gold' : 'away.got_gold_lost', { gold: gold(Math.abs(hunt)) }));
+    if (fee) out.push(t('away.got_gold_yard', { fee: gold(fee) }));
   }
   if (tr && !out.length) {
     if (tr.to > tr.from) out.push(t('away.got_skill', { skill: skillName(tr.skill), level: tr.to }));
@@ -163,7 +167,7 @@ function stateOf(a, cs) {
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
 const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
 /* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
-const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out']);
+const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out', 'target_level', 'gold_reserve']);
 
 /** Does this line's hero train, by the session the record holds now? */
 const trains = (a, cs) => { const h = cs ? huntOf(cs) : null; return !!h && h.sessionId === a.session && !!trainedBy(h.huntId); };

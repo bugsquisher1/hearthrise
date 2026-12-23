@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf, groundRow, gridOf, spanFixture, runSpan, member, T0, judgeMutants, inMutantBatch, EAST_ROOM_START } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = (root) => sourceQuery(root);
 async function load(root) {
@@ -680,7 +681,7 @@ const mutants = [
   { name: 'a ranged hero held in melee steps off anyway', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons)) return false;\n', '']] },
   { name: 'the strike lands on every hero whatever the mark', case: 'ranged-off-melee-holds', edits: [[S, "isEnemy(u, h) && h.alive && covers(s, h.x, h.y)", "isEnemy(u, h) && h.alive"]] },
   { name: 'Melee steps off too', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', "    if (row.tank) tankPos(inst, h, mons);\n    else if (row.melee) meleePos(inst, h, mons);\n    else {", '    if (false) tankPos(inst, h, mons);\n    else if (false) meleePos(inst, h, mons);\n    else {']] },
-  { name: 'a spot may stand on a mark', case: 'spots-avoid-marks', edits: [['src/core/hunt/roles.js', ' && !(marked && marked(x, y));', ';']] },
+  { name: 'a spot may stand on a mark', case: 'spots-avoid-marks', edits: [['src/core/hunt/roles.js', ' && !beside(x, y)\n    && !(marked && marked(x, y));', ' && !beside(x, y);']] },
   { name: 'a group strike marks the ground', case: 'spots-avoid-marks', edits: [['src/core/hunt/marks.js', "const groundOf = (m) => { const s = castShape(m); return s && s.kind !== 'group' ? s : null; };", 'const groundOf = (m) => castShape(m);']] },
   { name: 'a group strike hits only its target\'s tile', case: 'group-strikes-all', edits: [['src/core/hunt/shapes.js', "    case 'group': return true;", "    case 'group': return d === 0;"]] },
   { name: 'enemy_casting reads only ground marks', case: 'group-strikes-all', edits: [['src/core/hunt/marks.js', "    const s = castShape(m);\n    if (s && heroes.some((h) => h && covers(s, h.x, h.y))) out.push(m);", "    const s = groundOf(m);\n    if (s && heroes.some((h) => h && covers(s, h.x, h.y))) out.push(m);"]] },
@@ -717,6 +718,7 @@ if (!inMutantBatch()) for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 const picked = (process.argv.includes('--no-mutate') ? [] : mutants).filter((mu) => !only || only.has(mu.case));
 for (const mu of picked) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
 const named = picked.filter((mu) => cases[mu.case]);

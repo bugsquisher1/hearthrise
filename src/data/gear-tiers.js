@@ -19,7 +19,7 @@
 //     item Level is GEAR_STEPS.tierSteps x (tier - 1), bronze 0 to Wolfram 160, worn
 //     from it less wearAhead, so a player is never more than one tier (20 Levels)
 //     from the next upgrade and every Level band has its base tier. A new tier past
-//     the last is one STEP_TIERS row below (its words, homes and parts).
+//     the last is one STEP_TIERS row below (its words and homes).
 //   • Every armour slot exists at every tier — you can always complete a set.
 //   • Every weapon family runs the full ladder, so every combat style
 //     progresses at the same pace.
@@ -68,21 +68,21 @@ const SHIPPED_TIERS = [
     bar: 'mithril_bar', plank: 'maple_plank',    wood: 'maple',    rarity: 'epic' },
   { id: 'rune',    name: 'Rune',        tier: 5, level: 60, smith: 60, craft: 60, value: 45,
     bar: 'rune_bar',    plank: 'yew_plank',      wood: 'yew',      rarity: 'legendary' },
-  /* item Level 100: Carter's Rest's base (12-targets 8.3); Carter's parts make its jewels and cloak */
+  /* item Level 100: Carter's Rest's base (12-targets 8.3) */
   { id: 'ember',   name: 'Emberforged', tier: 6, level: 75, smith: 75, craft: 75, value: 130,
     bar: 'ember_bar',   plank: 'runewood_plank', wood: 'runewood', rarity: 'legendary',
     words: { wood: ['runewood', 'Runewood'], leather: ['dragonhide', 'Dragonhide'], cloth: ['archmage', 'Archmage'] },
-    homes: ['carters_rest', 'the_tanyards', 'lime_kilns'], parts: { ring: 'pewter_spoon', earrings: 'stable_bit', necklace: 'coal_tongs', cape: 'cellar_tally' } },
+    homes: ['carters_rest', 'the_tanyards', 'lime_kilns'] },
   /* item Level 120: the Ox Road's base */
   { id: 'dawn',    name: 'Dawnsteel',   tier: 7, level: 88, smith: 88, craft: 88, value: 360,
     bar: 'dawn_bar',    plank: 'duskwood_plank', wood: 'duskwood', rarity: 'mythic',
     words: { wood: ['duskwood', 'Duskwood'], leather: ['dawnhide', 'Dawnhide'], cloth: ['duskweave', 'Duskweave'] },
-    homes: ['ox_road', 'sallow_moss'], parts: { ring: 'runners_tin', earrings: 'wagon_pin', necklace: 'ox_shoe', cape: 'waybill' } },
+    homes: ['ox_road', 'sallow_moss'] },
 ].map((t) => {
   const iL = tierLevel(t.tier - 1);
   return { ...t, step: t.tier - 1, iL, level: Math.max(1, iL - GEAR_STEPS.wearAhead),
     ...(t.words ? { words: Object.freeze({ wood: Object.freeze(t.words.wood), leather: Object.freeze(t.words.leather), cloth: Object.freeze(t.words.cloth) }),
-      homes: Object.freeze(t.homes.slice()), parts: Object.freeze({ ...t.parts }) } : {}) };
+      homes: Object.freeze(t.homes.slice()) } : {}) };
 });
 
 /* ── THE LADDER ON STEPS (lane/gear-phase-b, systems, 2026-11-23; docs/design/redesign/27-formula-overhaul.md G-2 phase B and 2.3,
@@ -97,11 +97,8 @@ const SHIPPED_TIERS = [
      id, name the metal (plate, sword, warhammer, hatchets, shield, the jewels: "<name> Helm", "<name> Sword")
      wood     [id, word] the bow, crossbow, staff, wand and codex ("<word> Bow", "<word> Codex"); leather and cloth the same for their lines
      homes    the grounds that DROP the tier's base (12-targets 3.3: the gear base is fixed by the ground, drops with a home): every armor
-              piece, weapon, shield and codex rolls there as a plain row in hours (src/data/base-drops.js). The jewels and the cloak are made
-              at the bench from a home's part (slot-ladders.js), never dropped (09-crafting: a crafter makes the two slot families a Trait
-              rides on)
-     parts    { ring, earrings, necklace, cape }: the part (an imbuement item a body on a home drops, drop-hours.js DROP_HOURS.made) the bench
-              takes for each made piece
+              piece, weapon, shield and codex rolls there as a plain row in hours (src/data/base-drops.js). The jewels and the cloak
+              drop only as a Rare or a Very Rare, where the home is also a Trait's (slot-ladders.js TRAIT_LADDER)
    VALUE: the shipped top's multiplier carried up the wage curve at the piece's item step (src/data/wage.js: "goods and gear read wage(step)
    at DEPTH, the piece's item step"), so a tier's book climbs with the coin a hunted hour pays there and its sale stays over its twin's
    (loot-bands.js gearSaleRate). STARTING VALUES, NOT RULINGS: the words are this lane's (short real words with a root, never a mood word,
@@ -110,14 +107,13 @@ const STEP_TIERS = [
   /* item Level 140, worn from 130. Wyvern Roost: cobalt the blue ore of the crags (the miners named it for the kobolds they blamed for it),
      juniper the twisted wood that grows on the ledges, drakehide off the wyverns, samite the silk the wyverns carry up to their nests */
   { step: 7, id: 'cobalt', name: 'Cobalt', wood: ['juniper', 'Juniper'], leather: ['drakehide', 'Drakehide'], cloth: ['samite', 'Samite'],
-    homes: ['wyvern_roost', 'cobalt_delvings', 'charwood'],   // the Charwood, the Delvings' faction partner, drops the whole base too (never split by slot)
-    parts: { ring: 'gizzard_stone', earrings: 'tail_spur', necklace: 'fire_gland', cape: 'stolen_fleece' } },
+    /* the Charwood, the Delvings' faction partner, drops the whole base too (never split by slot) */
+    homes: ['wyvern_roost', 'cobalt_delvings', 'charwood'] },
   /* item Level 160, worn from 150. The Catacombs under Havora: wolfram is the heavy grey ore the vault cutters struck (its old name, wolf's
      foam), rowan the tree hung over the dead to keep them down, eelskin the hide of what lives in the Flooded Wing, cerecloth the waxed linen
      the Keepers wrap the dead in */
   { step: 8, id: 'wolfram', name: 'Wolfram', wood: ['rowan', 'Rowan'], leather: ['eelskin', 'Eelskin'], cloth: ['cerecloth', 'Cerecloth'],
-    homes: ['catacomb_bone_wing', 'catacomb_flooded_wing', 'gallowgate'],
-    parts: { ring: 'owing_tag', earrings: 'candle_snuffer', necklace: 'lime_mortar', cape: 'leech_jaw' } },
+    homes: ['catacomb_bone_wing', 'catacomb_flooded_wing', 'gallowgate'] },
 ];
 const SHIPPED_TOP = SHIPPED_TIERS[SHIPPED_TIERS.length - 1];
 export const MATERIAL_TIERS = [
@@ -129,12 +125,11 @@ export const MATERIAL_TIERS = [
       id: s.id, name: s.name, tier: SHIPPED_TIERS.length + 1 + i, step: s.step, iL, level, smith: level, craft: level,
       value: Math.round((SHIPPED_TOP.value * wage(iL)) / wage(SHIPPED_TOP.iL)), rarity: SHIPPED_TOP.rarity,
       words: Object.freeze({ wood: Object.freeze(s.wood.slice()), leather: Object.freeze(s.leather.slice()), cloth: Object.freeze(s.cloth.slice()) }),
-      homes: Object.freeze(s.homes.slice()), parts: Object.freeze({ ...s.parts }),
+      homes: Object.freeze(s.homes.slice()),
     };
   }),
 ];
-/** The tiers with HOMES (a ground that drops their base and the parts its bench takes): base-drops.js, shields.js and slot-ladders.js build
-    their dropped and made pieces from them. Every material is on the grid; the shipped seven keep their own ladder rows. */
+/** The tiers with HOMES (a ground that drops their base): base-drops.js, shields.js and slot-ladders.js build their pieces from them. Every material is on the grid; the shipped seven keep their own ladder rows. */
 export const STEP_MATERIALS = Object.freeze(MATERIAL_TIERS.filter((t) => Array.isArray(t.homes)));
 /* the tiers past the shipped seven: every slot ladder's next rungs (stepRungs, stepWords) */
 const NEW_MATERIALS = MATERIAL_TIERS.slice(SHIPPED_TIERS.length);

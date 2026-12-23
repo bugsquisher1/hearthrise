@@ -414,13 +414,13 @@ async function legs(db, problems) {
   const r10a = await want(db, B, X.id, 2, m1); const r10b = await want(db, D, X.id, 3, m2);
   const w10 = await wants(db, S, [X.id, Y.id]);
   const bx = w10 && w10.wants && w10.wants[X.id];
-  if (!ok(w10) || !bx || Number(bx.best_each) !== m1 || Number(bx.qty) !== 5 || bx.orders !== 2) bad('MW-10 the bids read for another account reads ' + short(w10));
+  if (!ok(w10) || !bx || Number(bx.best_each) !== m1 || Number(bx.best_qty) !== 2 || Number(bx.qty) !== 5 || bx.orders !== 2) bad('MW-10 the bids read for another account reads ' + short(w10));
   if (ok(w10) && (JSON.stringify(w10).match(UUID_RE) || []).length) bad('MW-10 the bids read names an id: ' + short(w10));
   const w10b = await wants(db, B, [X.id]);
   const bb = w10b && w10b.wants && w10b.wants[X.id];
-  if (!bb || Number(bb.best_each) !== m2 || Number(bb.qty) !== 3 || bb.orders !== 1) bad('MW-10 the bids read shows the caller its own order: ' + short(w10b));
+  if (!bb || Number(bb.best_each) !== m2 || Number(bb.best_qty) !== 3 || Number(bb.qty) !== 3 || bb.orders !== 1) bad('MW-10 the bids read shows the caller its own order: ' + short(w10b));
   const page = await itemPage(db, S, X.id);
-  if (!ok(page) || !page.bids || Number(page.bids.best_each) !== m1 || Number(page.bids.qty) !== 5 || page.bids.orders !== 2) bad('MW-10 the item page\'s bids read ' + short(page && page.bids));
+  if (!ok(page) || !page.bids || Number(page.bids.best_each) !== m1 || Number(page.bids.best_qty) !== 2 || Number(page.bids.qty) !== 5 || page.bids.orders !== 2) bad('MW-10 the item page\'s bids read ' + short(page && page.bids));
   for (const [u, r] of [[B, r10a], [D, r10b]]) if (ok(r) && r.wanted.id) await cancelW(db, u, r.wanted.id);
 
   /* MW-11 THE BOOKS */
@@ -452,6 +452,7 @@ const SETTLE = 'public.hr_market_wanted_settle(uuid,integer,jsonb,uuid,text)';
 const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
 const PLIST = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)';
 const EXPIRE = 'public.hr_market_expire(integer,uuid)';
+const PAGE = 'public.hr_market_item(uuid,integer,text)';
 const WANTS = 'public.hr_market_wants(uuid,integer,text[])';
 const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';
 const MINE = 'public.hr_market_mine(uuid,integer)';
@@ -502,10 +503,14 @@ const MUTANTS = [
   { name: 'an order rests with no gold held', want: /^MW-2 the order took/,
     plant: [[WANT, '      v_purse := public.hr_purse_move(v_uid, -(v_held + v_fee), 0);\n', '      v_purse := public.hr_purse_move(v_uid, -v_fee, 0);\n']] },
   { name: 'the bids read names the buyer', want: /^MW-10 the bids read names/,
-    plant: [[WANTS, "jsonb_build_object('best_each', x.best, 'qty', x.qty, 'orders', x.n)", "jsonb_build_object('best_each', x.best, 'qty', x.qty, 'orders', x.n, 'who', x.who)"],
-      [WANTS, 'count(*) as n\n', 'count(*) as n, min(w.user_id::text) as who\n']] },
+    plant: [[WANTS, "jsonb_build_object('best_each', x.best, 'best_qty', x.best_qty, 'qty', x.qty, 'orders', x.n)", "jsonb_build_object('best_each', x.best, 'best_qty', x.best_qty, 'qty', x.qty, 'orders', x.n, 'who', x.who)"],
+      [WANTS, 'count(*) as n,\n', 'count(*) as n, min(w.user_id::text) as who,\n']] },
   { name: 'the bids read shows the caller its own orders', want: /^MW-10 the bids read shows the caller/,
-    plant: [[WANTS, ' and w.user_id <> v_uid\n', '\n']] },
+    plant: [[WANTS, ' and y.user_id <> v_uid) w\n', ') w\n']] },
+  { name: 'the quantity at the highest price counts every price (1705)', want: /^MW-10 the bids read for another/,
+    plant: [[WANTS, 'sum(w.qty_left) filter (where w.top) as best_qty', 'sum(w.qty_left) as best_qty']] },
+  { name: 'the item page counts every price (1705)', want: /^MW-10 the item page/,
+    plant: [[PAGE, 'sum(w.qty_left) filter (where w.top)', 'sum(w.qty_left)']] },
   { name: 'a piece list pays its ask, not the order\'s max', want: /^MW-9 the piece (list did not sell|seller was paid)/,
     plant: [[PLIST, "v_p.id, v_w.max_each, null, v_w.id, 'list');", "v_p.id, p_ask, null, v_w.id, 'list');"]] },
   { name: 'an arriving piece order pays its max, not the ask', want: /^MW-9 an arriving piece order/,

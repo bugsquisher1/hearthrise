@@ -29,7 +29,7 @@ Written 2026-11-21 on `lane/rd-crafting`, from `set/v0.2.144`. Docs only. It ans
 | **Woodcrafting** | Make | Arrows and bolts, ward charms, timber and furniture, tool hafts | Ranged heroes every shot. Front heroes every hour. The hall and the castle every week. Every tool |
 | **Runecutting** (new name for the rune trade) | Make | Runes for damage and healing spells | Casters and healers, every cast |
 | **Alchemy** (new) | Make | Draughts. One per hero, picked for the ground. Never a heal | Every hero who wants the ground's answer, every hunted hour |
-| **Artificing** (replaces the old Crafting bench) | Make | Imbuements, crafted jewelry and cloaks that roll Traits, carry-over, salvage | Every 20 hunted hours for each imbued piece. Every Trait worth keeping |
+| **Artificing** (replaces the old Crafting bench) | Make | Imbuements, carry-over, salvage (jewelry and cloaks drop from monsters, 4.21) | Every 20 hunted hours for each imbued piece. Every Trait worth keeping |
 
 **Why this shape.**
 
@@ -131,7 +131,7 @@ The economy and crafting reference study of 2026-11-21 (the Coordinator's compac
 | A fixed catalogue value anchors fees, deposits and burn values, never a player's price | Section 4.3 |
 | Timed buffs count hunted time only | Imbuements and draughts (section 3.2) |
 | A cap on crafting skills for each hero forces trade | Taken as the Mastery cap for the account (section 2.6). The per-hero form is the alternative in section 7.2 |
-| Tag-weighted pools where the base changes what can roll | Crafted jewelry and cloaks roll from the Trait pool of the creature family whose part was used (section 3.3) |
+| Tag-weighted pools where the base changes what can roll | Not used: jewelry and cloaks drop from monsters (4.21) |
 | An upgrade gamble with a safety token | Refused. A failed gamble that costs a tier is a reroll with pain (section 7.2) |
 | A reroll that burns parts of the matching creature family | Refused as a reroll. Kept as the cost of carry-over, which burns matching parts |
 | Food has demand only if it has no substitute | The rule that Alchemy never heals (section 2.2) |
@@ -203,7 +203,7 @@ Crafting is all four things in the brief, in a fixed order of size. (JUDGMENT fo
 | **Consumables** | About two thirds | The engine. Predictable, endless, tied to hunted hours |
 | **Enhancement** | About a fifth | The value. Temper, imbuements, carry-over, crafted Trait pieces. Where a crafter's best work sells high |
 | **Housing and the castle** | About a tenth, and elastic | The absorber. It takes spare labor and surplus goods, and gives a place to show them |
-| **Manufacturing of gear** | None for weapons and armor. Jewelry and cloaks only | Drops own gear. A crafter makes the two slot families where a rolled Trait is the whole point |
+| **Manufacturing of gear** | None | Drops own gear, jewelry and cloaks with the rest (4.21) |
 
 Why consumables lead: only a flow can be sized against a flow. Why enhancement comes second: it is where one craft can matter for a hundred hours. Why housing is third: a stock fills up, so it can absorb but cannot be the engine. Why no gear: `02-architecture.md` package 5's law stands. Drops give the item. Trades improve it and keep it running.
 
@@ -410,7 +410,7 @@ The first principle applied to the bench. (JUDGMENT)
 
 | System | The plug |
 |---|---|
-| **Rolled Traits** | Crafted jewelry and cloaks roll one Trait. The pool is the Trait pool of the creature family whose rare part went into the craft, so a crafter aims by choosing a part, and a part's price follows its pool. The rank rolls on the quality cascade of section 4.4, so a master's ring is more often rank 2 or 3. Carry-over moves one Trait and burns the old piece, matching parts and a fee |
+| **Rolled Traits** | Nothing a crafter makes rolls a Trait: every one is found on a hunt (4.21). Carry-over moves one Trait and burns the old piece, matching parts and a fee |
 | **The luck flame** | Remains burn as dropped, by the stoke rule in the plan, and remains bought on the market burn too (the owner's answer, 2026-11-22). Runecutting also wants bone as a binder, so the flame, the rune trade and the market bid for the same remains. Drop chasers are the new buyers. Every remains sale pays the market tax, a gold sink, and every burn destroys the goods. The flame's room caps how much bought fuel can do, as `02` section 2b has it. Crafted Trait rolls do not read the flame. A crafter's luck is their Level and Mastery |
 | **Creature parts** | Common parts go to draughts by the hour. Rare parts go to imbuements, jewelry and carry-over. Beast meat goes to the camp pot. Every part has an hourly or a tier burn |
 | **The hall** | Each maker has a room. A room's rung is that trade's bench bonus to yield, kept up weekly in timber and fittings. A lapsed room falls to the plain bench and loses nothing else. Plots for Farming. Storage for stock. A trophy wall for Master work |
@@ -831,7 +831,7 @@ The four land as one merge on the set, after the designer's item batches, in the
 
 - **A band's kit face, in its band's batch:** the band's arrow, honing stone, rune tier (all six families), one meal, one drink, its plank and its bar, and the bolt at iron only (4.14). Bands 1 to 5 are built (4.13 to 4.15), band 5 with no rune or stone, whose ladders end a band earlier (4.15). `dawn_bar` is band 6's bar and lands with band 6 (or as a one-row batch before the cut, since the Dawnsteel Temper kit spends it).
 - **A second good of one kind at one band is cut with the bench** (4.9 rule 1: a recipe is one kind at one band, so two meals a band are the same hour of food twice): the extra foods and drinks at each band once its batch has picked its one meal and one drink, the raw fish no batch picks and no monster drops, `barbed_arrows`, `copper_whetstone`, `copper_bar`, and the Deep Seam bridge (`verdite_ore`, `verdite_bar`, `flux_salt`: one bar a band). A band's arrow is its metal's, so the two named arrows are their metals' arrows: `emberhead_arrows` is band 5's and `dawnpoint_arrows` band 6's (4.15 re-ruled the cut this list once made).
-- **Jewelry (27), the cloaks and `heartgarnet` are Artificing's Trait crafts** (section 2: crafted jewelry and cloaks roll Traits from the part used). They need kinds `KINDS` does not have yet. Ruled at the end of 4.13: the kinds for the Trait craft (after v0.3.0), and each piece's fate at the cut.
+- **Replaced (owner, 2026-12-23): capes and jewelry drop from monsters, 4.21.** **Jewelry (27), the cloaks and `heartgarnet` are Artificing's Trait crafts** (section 2: crafted jewelry and cloaks roll Traits from the part used). They need kinds `KINDS` does not have yet. Ruled at the end of 4.13: the kinds for the Trait craft (after v0.3.0), and each piece's fate at the cut.
 - **The gathering tools (12) are cut with the bench.** They speed the gathering nodes the cut removes. The `tool_*` kinds bring tools back as job tools when they ship (20 section 1.4).
 - **The named-piece reforges** (`klappas_club`, `steelgrate`) are gear, and gear drops (section 2): each becomes a drop of its named source in `28-named-pieces.md` or is cut.
 - **Uses that outlive their source** are re-pointed by the cut's data lane to the band's face: the room and property costs on `cooked_trout`, `cooked_lobster`, `cooked_shark`, `wheat_bread`, `field_ration`, `goldenroot_roast`, `moonbloom_elixir` and the oak, willow, maple, runewood and duskwood planks, and the Hallmark and reforge offers on the crafted jewelry.
@@ -902,6 +902,8 @@ So the band 1 kit sits inside the 0.8 to 1.0 this page wants at 10 and 12 hours 
 
 *Read with care:* the K1 tool's pace table applies one measured burn to the whole career, so the Glade's heavier mana bill read as a career-long rate overstates the lag past band 2. The pace of 4.9 (the Muster burn) is unchanged by this batch: no kind's work moved.
 
+**Replaced (owner, 2026-12-23): capes and jewelry drop from monsters, 4.21.** The rest of this ruling is history: nothing builds it.
+
 **Artificing's Trait crafts, ruled (game designer, lane/kit-bands-2-3, 2026-11-27).** For the backend lane that builds them after v0.3.0 (20 section 1.4 puts crafted jewelry and cloaks in a later patch), and for the cut's data lane now.
 
 *How it plays:* an Artificing hero picks a slot (a ring, earrings, a necklace or a cloak) and a ground. The ground's rare parts go into the piece, and the piece rolls one Trait from that ground's pool for that slot. You aim a Trait by choosing whose parts you spend. A better Artificer rolls a higher rank more often.
@@ -915,19 +917,19 @@ So the band 1 kit sits inside the 0.8 to 1.0 this page wants at 10 and 12 hours 
 - **The pool sits at or under the piece's band.** A Trait from a ground deeper than the setting or the hides is refused, as carry-over refuses a lower tier. A deep Trait never sits on a cheap base.
 - **They do not fit `KIT_RECIPES` as it is, so no row is built here.** A Trait craft lands a Trait piece (one row with its base, Trait, rank and escrow, T1's), not a stack. Its rare part is the player's pick among grounds, not one face a band. No `budget` for a worn piece exists in `KINDS` or `src/core/trades.js`. The roller is dark (`traitsLive` false). And `validateKitRecipes` refuses a kind that does not ship in v0.3.0. The kinds, the budget and the pick are the backend lane's, on this table.
 
-**Bands 5 to 8 may open before the Trait craft (re-ruled 2026-12-17, with the six grounds of v0.3.19; replaces the ruling of 2026-11-29 that shut every ground of band 5 or deeper until the craft shipped).** A ground of band 5 or deeper may open before the Trait craft if its band and pay were measured on gear a player can get: pieces an open ground drops, and the plain jewelry the Shop sells.
+**Bands 5 to 8 may open before their capes and jewelry drop (re-ruled 2026-12-17, with the six grounds of v0.3.19; replaces the ruling of 2026-11-29 that shut every ground of band 5 or deeper until the craft shipped).** A ground of band 5 or deeper may open before the Trait craft if its band and pay were measured on gear a player can get: pieces an open ground drops, and the plain jewelry the Shop sells.
 
 - *Why it changed.* The old rule guarded one thing, a ground balanced on a kit no player can wear. It did that by shutting the ground. Measuring the ground on the right kit guards the same thing and lets the ground open.
 - *What it found.* The six grounds had been measured with the craft's jewelry and cloaks on, which nothing drops. In the gear a player can get no company died, and the deeper four paid 13 to 34% under the wage at their reference Levels. Their bands and coin are cut again on that gear.
 - *What checks it.* `tests/hunt-core/danger.mjs` traitorder reads what each measured company wore (`worn` in the five reports a ground's pin names) and refuses a piece with no such door. A Hearth Chest piece does not count, since few companies own one.
-- *Owed when the craft ships.* Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate are measured and tuned again with the craft's jewelry and cloaks on, in the same release, or they overpay. The Tanyards and the Lime Kilns are read again with them.
+- *Owed now that they drop (4.21).* Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate are measured and tuned again in the capes and jewelry a company can really find by then, or they overpay. The Tanyards and the Lime Kilns are read again with them. One combined test with the decision audit's changes settles it, so the grounds move once.
 
 **The cut's fates for the 27 jewelry pieces, the cloaks, `heartgarnet` and the two armor pieces** (v0.3.0, where no Trait craft ships):
 
 | Items | Fate | Why |
 |---|---|---|
 | The 15 perk grades (`banded_signet_*` 6, `fang_studs_*` 3, `seam_jasper_band_*` 6) | **Cut with the bench**, with their Hallmark and reforge offers (`gen-jewelry`'s `hr_hallmark_offers`, `hr_jewel_reforge_offers`) | Perks fold into Traits (02 package 2, point 3). A Trait piece is one row, never an item id for each combination |
-| The 12 metal pieces (ember, dawn, cobalt and wolfram rings, earrings and necklaces, item Level 100 to 160) and the four high cloaks (`archmage_cloak`, `duskweave_cloak`, `samite_cloak`, `cerecloth_cloak`) | **Kept as the Trait craft's bases at bands 5 to 8**, held sourceless under a new bucket (a) fate whose door is the Trait craft (catalogue-coherence `UNREACHABLE_FATES`, the cut's data lane adds it with C11's proof) | Every open ground in v0.3.0 is band 4 or under (the Pyre Field and Krell's Hold at gear Level 80), so no hero needs them before the craft ships |
+| The 12 metal pieces (ember, dawn, cobalt and wolfram rings, earrings and necklaces, item Level 100 to 160) and the four high cloaks (`archmage_cloak`, `duskweave_cloak`, `samite_cloak`, `cerecloth_cloak`) | **Replaced by 4.21 (2026-12-23).** **Kept as the Trait craft's bases at bands 5 to 8**, held sourceless under a new bucket (a) fate whose door is the Trait craft (catalogue-coherence `UNREACHABLE_FATES`, the cut's data lane adds it with C11's proof) | Every open ground in v0.3.0 is band 4 or under (the Pyre Field and Krell's Hold at gear Level 80), so no hero needs them before the craft ships |
 | `graypelt_cloak` (the cape ladder's tier 1, the first hour's cloak) and `warband_bulwark` (tier 3) | **A drop of their tier's open ground**: the Graypelt Cloak on the Thicket's gray wolves (gray pelts), the Warband Bulwark on Hask's Ford's banded pikemen. Sized by the drop formula, authored by the cut's data lane. The first hour's "Stitch Graypelt Cloak" coach step (`hunt-tutorial.js`) and the Path row (`the-path.js`) point at the drop | Gear drops and a bench makes none (02 package 2, kept). A plain cloak made at a bench with no Trait is the one thing 09's rule ("jewelry and cloaks only, where a rolled Trait is the whole point") does not allow |
 | `heartgarnet` | **Cut with the bench** | It has no consumer (vendor trash since 2026-10-14, "a dead end awaiting a designer ruling"). The Trait craft aims with the rare part, so a gem would be a second aiming input with no decision of its own |
 | `steelgrate` | As 4.12: a drop of its named source or cut | A named-piece reforge is gear, and gear drops |
@@ -1024,7 +1026,7 @@ So band 2 sits in the 0.8 to 1.0 this page wants at 10 h and on its top edge at 
 | 4 | `verdite_bar` | Cut with the bench | The Deep Seam bridge, one bar a band (4.12) |
 | 5 | `ember_tart`, `fishers_pie`, `pumpkin_pie`, `river_chowder` | Cut with the bench | Second foods at band 5, whose meal is Cooked Swordfish |
 | 5 | `cooked_shark` | Band 7's meal, with its batch | Shark is band 7's fish in the order 4.14 set (Lobster, Swordfish, Frostfin, Shark, Moonfish). Its Kitchen 5 cost re-points to Cooked Swordfish, the cut's data lane's |
-| 5 | `ember_earrings`, `ember_necklace`, `ember_ring`, `archmage_cloak` | Held as the Trait craft's bases (4.13) | Artificing's Trait craft ships after v0.3.0, and a band 5 ground open before it is measured without them (4.13) |
+| 5 | `ember_earrings`, `ember_necklace`, `ember_ring`, `archmage_cloak` | Dropped as Rares and Very Rares (4.21) | Owner, 2026-12-23 |
 | 5 | `ember_axe`, `ember_pickaxe` | Cut with the bench | Gathering tools (4.12) |
 | 5 | `heartgarnet` | Cut with the bench | Ruled at the end of 4.13 |
 
@@ -1104,10 +1106,10 @@ Band 5 falls under the band on a planned day (0.66 at 12 hours) and sits in it o
 | Band | Item | Fate | Why |
 |---|---|---|---|
 | 6 | `bear_claw_pie`, `goldenroot_roast` | Cut with the bench | Buff foods, the draught line's (Alchemy, after v0.3.0), and second foods at band 6, whose meal is Cooked Frostfin (4.12). The Cask Room's Goldenroot Roast re-points to Pumpkin Cider (a cask holds a drink, at its rung's band) |
-| 6 | `dawn_earrings`, `dawn_necklace`, `dawn_ring`, `duskweave_cloak` | Held as the Trait craft's bases (4.13) | Artificing's Trait craft ships after v0.3.0 |
+| 6 | `dawn_earrings`, `dawn_necklace`, `dawn_ring`, `duskweave_cloak` | Dropped as Rares and Very Rares (4.21) | Owner, 2026-12-23 |
 | 6 | `dawn_axe`, `dawn_pickaxe` | Cut with the bench | Gathering tools (4.12) |
-| 7 | `cobalt_earrings`, `cobalt_necklace`, `cobalt_ring`, `samite_cloak` | Held as the Trait craft's bases | As band 6 |
-| 8 | `wolfram_earrings`, `wolfram_necklace`, `wolfram_ring`, `cerecloth_cloak` | Held as the Trait craft's bases | As band 6 |
+| 7 | `cobalt_earrings`, `cobalt_necklace`, `cobalt_ring`, `samite_cloak` | Dropped as Rares and Very Rares (4.21) | As band 6 |
+| 8 | `wolfram_earrings`, `wolfram_necklace`, `wolfram_ring`, `cerecloth_cloak` | Dropped as Rares and Very Rares (4.21) | As band 6 |
 | 9 | `moonbloom_elixir` | Cut with the bench | A buff food (the draught line's). The Deep Cellar's re-points to Emberfruit Cordial, its rung's band |
 | 9 | `void_banquet` | Cut with the bench | A buff food, and "Void" is a banned filler name (DESIGN_STANDARDS 2) |
 
@@ -1180,7 +1182,7 @@ A test belongs to the layer of the thing it proves. The replay guards with a gat
 - *kit-bands-2-3 item 5* (a job good sells to the vendor for at most its inputs plus its work): done by lane/job-goods-vendor (S-33). The cut adds nothing: the cap reads `jobRecipes`, so every row the data lane keeps is capped.
 - *kit-bands-6-9 item 3* (bands 6 to 9's fates and re-points): the data lane's, as the table says.
 - *kit-bands-6-9 item 7* (the `consume` block of `hr_hunt_action_ids` lives in the APPLIED `2027-01-13-slot-truth.sql`): the server lane's. `gen-hunt-sessions` renders the whole `hr_hunt_action_ids` block into its staged catalogue, and `tests/hunt-core/conditions.mjs` sql-rows reads it there, so a new drink is a data row again. Band 6's Moonbloom drink is the designer's next batch, not this cut.
-- *The Artificing kinds* (`jewel_ring`, `jewel_earrings`, `jewel_necklace`, `cloak` and the `setting` part, 4.13's end) stay after v0.3.0 (20 section 1.4). The cut builds none of them. The 12 metal pieces and the four high cloaks are held as the Trait craft's bases.
+- *The Artificing kinds* (`jewel_ring`, `jewel_earrings`, `jewel_necklace`, `cloak` and the `setting` part, 4.13's end) are never built: capes and jewelry drop from monsters (4.21, owner, 2026-12-23).
 
 **The bridge, and the debt named.** The hearth's fuel runs keep the artisan channel (4.13 row 3). hr_apply takes a fuel run's one input from the bag, then Storage, by its id (`fuel_<item>` burns `<item>`), and `hr_bench_makes` and the `bench_run` section stay as that run's count (the edge reads a hearth errand's "burn one" from it). F1's lighting retires that channel, the `fuel_*` rows, `bench_run` and hr_apply's town-window path together. The two `player_state` bench tax columns stay inert (no body writes them) because 1040's staged hr_apply image still sets them on a retried apply; the next whole restatement of hr_apply after 1040 applies drops them. The `gather` branches left in bodies the cut does not restate (the world tick, the rally, the online counts) are inert once no `gather` row exists, and they leave in that same F1 pass.
 
@@ -1331,6 +1333,8 @@ A company past a gate at the apply buys the tier before it works those recipes a
 
 Why these. The House rooms held off sale took most of the demand for bars and planks with them. The bars and planks are the tier behind the one bought, so no tier waits on itself: 8.8, 15.7, 25.5 and 35.3 work-hours, about 245 over all the benches (a bar or a plank is 0.098 from its ore or log). MEASURED on the drop tables: each part is 4 to 10 hours of hunting for a party of four, on a ground reached before the gold is saved. One exception: a company playing 2 hours a day has the gold for the Artisan Kitchen near day 16 to 20 and reaches the Coppercap Warrens near day 29. Only Carry over spent nine of the parts before. An item's details name workstations only while the switch is on: the envelope says so (`1681`, S-232, `trade_jobs.benches`). Proven by `tests/work-benches.mjs` WB-GOODS and WB-SAYS, and `tests/alpha-windows-pure.mjs` AW-WS.
 
+**A job that cannot start still says what it takes and gives** (`1689`, S-235): one lot's work time, XP, materials and what is missing, so a player sees a job before gathering for it. Starting it is refused as before. Proven by WB-EACH.
+
 **Today's Work window** shows the same tool price and sells the same tiers (`src/shell/windows/work-bench.js`), because phones keep it. Proven by `tests/alpha-windows-work.mjs` AW-WB.
 
 ### 4.20 Work ordered by an exact amount (2026-12-22, game designer; the owner: "600 turnip juice", "instead of 2 hours of turnip juice")
@@ -1344,6 +1348,58 @@ Why these. The House rooms held off sale took most of the demand for bars and pl
 - **After a hunt** the hero goes back to the same amount, or to the most the materials left allow.
 
 Built in `1645-work-amounts.sql` (S-212), under 4.19's switch; `1646-kit-real-hours.sql` adds the company's real use an hour for the line beside the amount. The proof is `tests/work-benches.mjs` WA-*.
+
+### 4.21 Capes and jewelry drop from monsters (2026-12-23, the owner: "No: they drop from monsters like other blues.")
+
+This replaces the November plan (4.13), where an Artificing hero made them from a ground's rare parts. Rare parts keep their other uses: imbuements, carry-over and draughts.
+
+**How it plays.** A Rare can be a cape, a ring, a necklace or earrings, found on a hunt like any other. Each hunting ground has its own, so a player who wants Hask's Bargain hunts Hask's Ford.
+
+- **The number of Rares does not change.** A Rare's hours belong to the ground (one in 8 hunted hours a hero at Depth 1). A new slot takes a share of them, so the ground's other Traits come up less often: File Breaker is one in three of the Muster Barrows' Rares, not one in two.
+- **No plain one drops.** The Shop keeps the plain jewelry of the first tiers. Three plain cloaks still drop where they did.
+- **The piece it lands on** is the best plain one the ground's item Level reaches (`src/data/slot-ladders.js` `TRAIT_LADDER`), the rule a Signature's base already follows. Every one can be worn by a hero who has just reached the ground. There is no plain cape at item Level 60, so the Muster Barrows' is the Warband Bulwark.
+- **Two Traits roll on an open ground until their own opens** (`movesTo`), or no player could find a necklace or earrings: Early Start at the Slake until Hobb's Fell opens, Bolting Team at the Icehouse until the Ox Road opens. Each gives its ground a third seat. The Slake is one of two open grounds a better neighbor beats, and it now has the one necklace.
+- **Very Rares** follow the same slots. A pair needs two open Traits of one slot that do not share a stacking key, so today only rings have one. Capes, necklaces and earrings gain theirs as grounds open.
+
+| Ground (entry Level) | Slot | Trait | Piece |
+|---|---|---|---|
+| Bellstone Cut (24) | Ring | Banded Oath | Banded Signet |
+| Hask's Ford (40) | Ring | Hask's Bargain | Seam Jasper Band |
+| The Icehouse (45) | Earrings | Bolting Team | Spider-Eye Studs |
+| The Slake (50) | Necklace | Early Start | Spidersilk Choker |
+| Muster Barrows (55) | Cape | Captain's Due | Warband Bulwark |
+| Krell's Hold (85) | Cape, ring | Raised Colors, Lookout's Promise | Spidersilk Cape, Ruby Signet |
+
+Seven more wait with their grounds (Hobb's Fell, Carter's Rest, the Ox Road, Wyvern Roost and the Catacombs' wings): `warlords_torc`, `ember_ring`, `dawn_earrings`, `cobalt_ring`, `samite_cloak`, `wolfram_necklace`, `wolfram_earrings`. The rest have no Trait yet:
+
+| Pieces | Fate | Why |
+|---|---|---|
+| `wraithglass_drops`, `rubyfire_studs`, `ember_earrings`, `ember_necklace`, `archmage_cloak`, `dawn_ring`, `dawn_necklace`, `duskweave_cloak`, `cobalt_earrings`, `cobalt_necklace`, `wolfram_ring`, `cerecloth_cloak` | Held until a ground is home to its Trait | No ground of the piece's tier is home to a Trait of its slot, open or staged |
+
+So past Krell's Hold no open ground has a better cape or jewel until one of those grounds opens or a deep ground is given a Trait of one of these slots.
+
+### 4.22 Tool fittings: the choice a tool makes (2026-12-23, game designer; the owner: "Build all of it, in order")
+
+**How it plays.** Every trade's tool has room for one fitting. The player picks which, trade by trade, and changes it any time for free. A company getting its first Steel recipes to land puts a Copper Gauge on its hammer; one stocking up on food puts a Buckled Grip on its knife; one leveling Woodcutting puts a Marking Brush on its axe.
+
+| Fitting | Does | Best at | Made by | From |
+|---|---|---|---|---|
+| Buckled Grip (Quick) | +10% speed | Recipes the trade no longer fails: more goods a day | Smithing 11 | 4 Iron Bars, 15 Deserter's Buckles (Bellstone Cut) |
+| Copper Gauge (Precise) | up to +10 points of success | The newest recipe, which still fails | Artificing 21 | 4 Steel Bars, 15 Glowing Copper Flecks (Coppercap Warrens) |
+| Marking Brush (Keen) | +20% trade XP | Leveling the trade | Woodcrafting 11 | 4 Oak Planks, 30 Granary Rat Whiskers (Wickstead) |
+
+- **A fitting, not nine more tools.** The first draft had three special tools for each of nine trades: 27 items, and a player with a Quick Hoe and no Quick Knife. One fitting fits every tool, so three items carry the whole choice.
+- **One pool of work time a kind, for the whole company.** A fitting is 15 work-hours, whichever trades and heroes use it. Changing the choice wastes nothing: what is left stays for later.
+- **A choice never blocks work.** With none left a job takes fresh ones from Storage. With none in Storage it runs without one, and the window says so before Start.
+- **A fitting that would do nothing is not used up.** Precise on a recipe that never fails stays off it and loses no time.
+- **A job keeps the terms it started on.** Its planned time leaves the pool at the start, so four heroes at once each pay for theirs. Stopping gives back only the time not worked.
+- **Not sold by the Shop.** A company makes them or buys them on the Market, so they give hunters of three grounds and three making trades a buyer. No tiers and no quality: the workstations are the ladder already.
+- **"Sturdy" (twice the life) was cut.** A crafted tool costs about 0.017 hours of wage a work-hour, so doubling its life is worth about 1% and nobody would pick it over 10% more goods.
+- **No hunted part here is one a workstation or an imbuement takes**, so no fitting waits behind another system. Each part count is about one to one and a quarter hours of hunting for a party of four.
+
+**Measured.** Gold spent over gold made, the reference company at day 180, floor 85%: no tool 86.6, crafted tools 87.6, Shop tools 88.1, Quick on every trade all day 86.1. So Quick needs no gold price of its own. Trade Level 41, 61 and 99 are reached at 50.6, 150 and 918 worked hours, and at 42.1, 125 and 765 with Keen on every one of them. ASSUMED, not measured: how players will split their choices. Nobody has played it live.
+
+**Built, dark (2026-12-23), for the Work release after v0.3.39.** `WORK_FITS` in `src/data/trades.js`; `1690` (the items), `1691` (their recipes, and a job's pace bounded at 1320), `1692` (`hr_work_fits`, generated), `1693` (the choice, the pool, a job's own terms and `hr_work_fit_set`, S-231) and `1793` (vendor values), all under 4.19's switch. Proven by `tests/work-benches.mjs` WB-FIT and WB-FIT-DO and `tests/alpha-windows-work.mjs` AW-FIT.
 
 ## 5. The supply and demand lifecycle
 

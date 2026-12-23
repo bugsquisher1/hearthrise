@@ -232,7 +232,6 @@ export const LEVER_MOVES = Object.freeze({
   'ledger.ramp-slices': [['+gear.special', 'a higher slice cap or an earlier ramp lets more conditional steps count on a hero at once (power-ledger.js clampLedger)']],
   /* lane/roads-sample (17-talent-tree.md v3): dark behind TALENT_RULES.live; a build is ledger rows and move modifiers (src/core/talents.js grantsOf) */
   'roads.rules': [['+gear.special', 'a dearer idle point (pointSharePm) takes more steps off a hero who leaves points unspent, as a ledger cost (talents.js grantsOf, the ranks slice)']],
-  'roads.borrow-bands': [['+gear.special', 'a smaller penalty or an earlier opening Level lets a borrowed move land more, sooner (talents.js borrowBand, talent-rows.js moddedRow)']],
   'roads.nodes': [['+gear.special', 'a bigger node number is more steps or a stronger move modifier on the hero that owns it, inside the build slice (talents.js grantsOf)']],
   'roads.near-fall': [['+gear.special', 'a wider near-fall band holds a near-fall row (Last Stand) more of the time (talent-rows.js holds)']],
   /* lane/flame-temper-build (21-flame-temper-imbue-loot.md): all dark behind hr_flags; the roller and the bench read them later */
@@ -281,6 +280,8 @@ export const LEVER_MOVES = Object.freeze({
   'econ.work-benches': [['+sink.other', 'a bench tier is gold burned once, 10 to 150 hours of wage each (trades.js WORK_BENCHES, hr_bench_buy); lit, it takes the job fee\'s place'],
     ['+gold.day', 'a tier runs a batch 5% faster (trades.js benchPacePm), so a day of work makes more goods to sell; the trade XP an hour is unchanged']],
   'econ.work-tool': [['+sink.other', 'a dearer or shorter-lived Shop tool burns more gold a work-hour (trades.js WORK_TOOL, hr_work_tool_price); a made one burns none']],
+  'econ.work-fits': [['+gold.day', 'a faster or surer batch lands more goods a work-hour to sell (trades.js WORK_FITS pacePm, yieldPm); no fitting burns gold'],
+    ['+town.skill', 'Keen gives a job more trade XP for the same work (trades.js WORK_FITS xpPm), so a day of work reaches a higher trade Level']],
   'econ.store-lag': [['~sink.other', 'a store further behind asks V at a lower step (a smaller sink, a weaker good); a higher floor share bids more for surplus (a larger faucet, inside the day budget)']],
   'econ.tool-wear': [['-sink.other', 'a longer tool life buys fewer tools and rents fewer hours (trades.js toolLifeMs, toolRentPerHour)']],
   'econ.stream-cover': [['+sink.other', 'a higher cover burns more hunted parts and remains a kit-hour (trades.js tradeCatalogue hunted)']],

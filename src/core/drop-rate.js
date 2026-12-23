@@ -17,7 +17,8 @@
 //                                browser's danger-sections.js depthOf reads too: the band cut evenly in absolute steps)
 //   depthRarePm(groundId, step)  the Rare odds at that depth over the odds at depth 1, permille (x1 at depth 1 to x2 at 20)
 //   traitSlotsDropped(ground)    the Trait slots (gear-steps.js traitSlots) the ground's drop rows carry a piece of: a Rare's slot comes
-//                                first (GEAR_STEPS.traitRoll.slotFirst), so only these can roll a Trait there
+//                                first (GEAR_STEPS.traitRoll.slotFirst), so only these can roll a Trait there; and the cape and jewelry
+//                                slots its gear Level reaches a rung of (slot-ladders.js TRAIT_LADDER: a Trait is the one way they drop)
 //   traitBasesOf(ground, ...)    the pieces a Trait piece found there may be, by Trait slot
 //   kindOf(item)                 a piece's kind in its slot (armor class, weapon type with a caster's discipline, off-hand): the Trait
 //                                roller draws a found piece's base of the kind its finder wears there (12-targets 8.6)
@@ -32,6 +33,7 @@ import { DROP_HOURS, chanceOf, roundChance } from '../data/drop-hours.js';
 import { MONSTERS } from '../data/monsters.js';
 import { ITEMS } from '../data/items.js';
 import { PLAIN_PIECES } from '../data/base-drops.js';
+import { traitRungOf } from '../data/slot-ladders.js';
 import { pullRows } from '../data/hunt-grounds.js';
 import { dangerDial, refKillsOf } from './hunt/danger.js';
 import { depthAt } from './bands.js';
@@ -119,14 +121,18 @@ function droppedRows(ground, monsters) {
 const PLAIN = new Set(PLAIN_PIECES);
 const isNamed = (id, it) => !!it && !PLAIN.has(id);
 
-/** The Trait slots `ground`'s drop rows carry a plain piece of (never a named piece): its monsters' rows and its own (a Catacomb wing's), sorted. */
+/** The Trait slots a Rare found on `ground` can fill: the ones its drop rows carry a plain piece of (never a named piece: its monsters' rows and
+    its own, a Catacomb wing's), and the cape and jewelry slots its gear Level reaches a rung of (slot-ladders.js traitRungOf: no
+    monster drops a plain one, a Trait is the one way they drop). Sorted. */
 export function traitSlotsDropped(ground, traitSlots, monsters = MONSTERS, items = ITEMS) {
   const out = new Set();
   for (const r of droppedRows(ground, monsters)) { const it = items[r.id]; const s = it && it.slot && !isNamed(r.id, it) ? traitSlotOf(it.slot, traitSlots) : null; if (s) out.add(s); }
+  const row = rowOf(ground.id);
+  for (const s of row ? Object.keys(traitSlots) : []) if (traitRungOf(s, row.gearLevel, items) !== null) out.add(s);
   return [...out].sort();
 }
 
-/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots (`traitSlots`, gear-steps.js) it drops a piece of that hold a Trait
+/** A ground's ROLLABLE CELLS, { slot: [Trait ids] }: the Trait slots (`traitSlots`, gear-steps.js) a Rare there can fill that hold a Trait
     (`traits`, gear-steps.js TRAITS) whose home it is. The caller hands both: this file does not import the Traits (gear-steps GS-6). */
 export function rollableCells(ground, traitSlots, traits) {
   const slots = traitSlotsDropped(ground, traitSlots);
@@ -140,7 +146,8 @@ export function rollableCells(ground, traitSlots, traits) {
 
 /** THE BASES a Trait piece found on `ground` may be, { Trait slot: [item ids] } sorted (lane/t1-traits-drop, 2026-11-26): the pieces its drop
     rows carry in each Trait slot at the ground's base item Level `gearLevel` (12-targets 3.3: the ground fixes the base, one base a ground,
-    8.3), or, in a slot whose rows carry none at that Level, every piece they carry there; never a named piece (isNamed). A Rare is the piece
+    8.3), or, in a slot whose rows carry none at that Level, every piece they carry there; never a named piece (isNamed). A cape or a jewel is
+    the one rung the Level reaches (traitRungOf). A Rare is the piece
     that dropped (GEAR_STEPS.traitRoll.slotFirst), so its base is one of these; the server holds the same list (1071-trait-pieces-catalogue's hr_trait_bases). */
 export function traitBasesOf(ground, traitSlots, gearLevel, monsters = MONSTERS, items = ITEMS) {
   const all = {}, at = {};
@@ -152,6 +159,7 @@ export function traitBasesOf(ground, traitSlots, gearLevel, monsters = MONSTERS,
     if (it.iL === gearLevel) (at[s] || (at[s] = new Set())).add(r.id);
   }
   const out = {};
+  for (const s of Object.keys(traitSlots)) { const rung = traitRungOf(s, gearLevel, items); if (rung !== null) { all[s] = new Set([rung]); at[s] = undefined; } }
   for (const s of Object.keys(all).sort()) out[s] = [...(at[s] || all[s])].sort();
   return out;
 }

@@ -28,6 +28,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, makeReport, plant, ROOT, hero, mon, world, instOf, subStep } from './fixtures/h1.js';
 import { supplySession } from './fixtures/h4.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 
@@ -348,6 +349,7 @@ for (const [name, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, name + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutate')) {
   for (const mu of MUTANTS) {
     if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }

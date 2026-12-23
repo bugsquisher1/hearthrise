@@ -31,7 +31,7 @@ import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
-import { benchHtml, patchBench } from './work-bench.js';
+import { benchHtml, fitHtml, patchBench } from './work-bench.js';
 import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -227,7 +227,7 @@ function rowHtml(g, r, open = false) {
     + aboutHtml(r.trade)
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small>'
     + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
-    + spansHtml(r.id)
+    + fitHtml() + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
@@ -408,7 +408,7 @@ function patchRow(cs, li, r, sc, v) {
   const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
   text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
   cls(lv, 'is-short', lvShort);
-  patchBench(li, cs, s, sc, !!v.job);
+  patchBench(li, cs, s, sc, !!v.job, v.glyphs);
 }
 
 /** The listed row of the job just run (the one running or waiting for Collect, else the last), or undefined when it can't start again. Pure. */
@@ -455,7 +455,7 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
+  const v = { glyphs: ctx.glyphs, purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */

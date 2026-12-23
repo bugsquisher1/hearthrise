@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 async function load(root) {
@@ -174,6 +175,34 @@ const cases = {
         }
       }
     }
+    return null;
+  },
+  /* A MONSTER WEAK TO THE WEAPON TYPE IN HAND ("Weak to: Hammers" on its card) is weak to the attack, with no element in the blow. Until
+     2026-12-23 only an element counted, so Soft Scale never once held on a sword or a hammer. BOTH PATHS: on the real settle a hammer at
+     Hask's Ford, every monster of which is weak to hammers, holds it on its basic attacks, the same viewed or closed (MEASURED: 152 of
+     278 blows) */
+  'weapon-weak': async (M) => {
+    const s = scene(M, 'soft_scale'), worn = [{ id: 'soft_scale', rank: RANK }], want = M.GS.GEAR_STEPS.traitSteps[RANK - 1];
+    s.set(false);
+    const by = (tag) => condOf(M, s, 'offense', worn, tag) - condOf(M, s, 'offense', [], tag);
+    if (by({ id: 'basic', answerPm: 1250 }) !== want) return 'Soft Scale moved a blow of the weapon type its target is weak to by ' + by({ id: 'basic', answerPm: 1250 }) + ', not ' + want;
+    if (by({ id: 'basic', answerPm: 1000 }) !== 0 || by({ id: 'basic' }) !== 0) return 'Soft Scale held on a blow its target is not weak to';
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root);
+    const go = (windowMs) => {
+      let me = null, n = 0, held = 0;
+      const r = P.run('hasks_ford', 46, ['tank', 'melee_dps', 'ranger', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady' }),
+        traits: (role) => (role === 'melee_dps' ? worn : []),
+        onWindow: (out) => {
+          for (const m of out.members) if (m.key.split(':')[1] === 'melee_dps') me = m.hunt.unit_id;
+          for (const e of out.events || []) if (e.type === 'dmg' && e.u === me) { n += 1; if (String(e.tr || '').split(',').includes('soft_scale')) held += 1; }
+        } });
+      return { n, held, sig: JSON.stringify({ t: r.totals, x: r.heroXp, n, held }) };
+    };
+    const closed = go(600000), viewed = go(100000);
+    if (closed.n < 100) return 'CONTROL: the hammer landed only ' + closed.n + ' blows';
+    if (!(closed.held >= 0.3 * closed.n)) return 'Soft Scale held on ' + closed.held + ' of a hammer\'s ' + closed.n + ' blows where every monster is weak to hammers, under 30%';
+    if (closed.sig !== viewed.sig) return 'Soft Scale on a hammer settled in 10-minute and 100-second windows played two hunts';
     return null;
   },
   families: (M) => {
@@ -440,6 +469,8 @@ const mutants = [
   { name: 'a narrowed Trait counts on any move', case: 'every-trait', edits: [[TR, '  if (t.move && !moveIs(t.move, cx)) return false;\n', '']] },
   { name: 'a trade has no cost', case: 'every-trait', edits: [[TR, " put('defense', -steps); }", ' }']] },
   { name: 'a boss Trait reads the hero\'s own target, not the blow', case: 'every-trait', edits: [[TR, "    case 'target_is_boss':", "    case 'target_is_boss_x':"]] },
+  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
+  { name: 'any weapon type counts as the weak one', case: 'weapon-weak', edits: [[TR, 'cx.tag.answerPm > 1000', 'cx.tag.answerPm >= 1000']] },
   { name: 'the area count is never put on the cast', case: 'real-settle', edits: [['src/core/hunt/abilities.js', '      hitTag.area = reached.length;\n', '']] },
   { name: 'a party Trait reaches its wearer only', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w.alive !== true || w !== u) continue;']] },
   { name: 'a party Trait counts on every ally while its wearer is down', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w !== u && !isAlly(w, u)) continue;']] },
@@ -477,6 +508,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutants')) for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   /* the trees a planted run needs: the real settle's (play-ground.mjs) and, for the view's cases, the log's own import graph */

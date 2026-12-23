@@ -47,26 +47,26 @@ import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
-import { jobFaces, IMBUE_JOBS, TRADES, toolItemOf } from './trades.js';
+import { jobFaces, IMBUE_JOBS, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
 import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, TRAITS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
 import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS } from './world-boss.js';
 import { HUNT_INDEX } from './hunts.js';
 import { TRAINING_GEAR_ITEMS } from './training.js';
 import { CHEST_KEYS, CATACOMB_KEYS, HEARTH_CHEST_KEYS, CINDERS, CHEST_OUTFITS } from './chests.js';
 import { STEP_MATERIALS } from './gear-tiers.js';
-import { STEP_TRAIT_PIECES, TRAIT_BASE_HOLDS } from './slot-ladders.js';
+import { TRAIT_LADDER, TRAIT_BASE_HOLDS, traitRungOf } from './slot-ladders.js';
 import { basePiecesOf } from './base-drops.js';
 import {
   seedIds, combatDropIds,
 } from './item-authority.js';
 
-/* THE TRAIT CRAFT'S DOOR (09-crafting.md 4.13, the bench cut): Artificing's Trait craft, after v0.3.0, sets a Trait on each HELD base
-   (slot-ladders.js TRAIT_BASE_HOLDS, typed). A door on paper like a staged ground's drop: itemSources names it for the held rows only, and
-   reachableSources opens it, over every step tier's piece, only with the planned door (C11). */
-export const TRAIT_CRAFT_DOOR = 'the Trait craft (after v0.3.0)';
+/* THE CAPES AND JEWELRY A RARE LANDS ON (owner, 2026-12-23: they drop from monsters like other blues; slot-ladders.js TRAIT_LADDER). itemSources
+   names the door for every rung; reachableSources opens it for the rung a ground's gear Level reaches in a slot the ground is home to a
+   Trait of, and over every ground and slot only with the planned door (C11: the held rungs, TRAIT_BASE_HOLDS, typed). */
+export const TRAIT_FIND_DOOR = 'a Rare';
 /* THE GATHERING TROPHIES' DOOR (the bench cut): what a gathering job's roll could pay, every Hearthfind trophy no HEARTHFIND_TABLE row does.
    Only the door is derived: the three trophies it may hold are typed in UNREACHABLE.jobFind, so a new trophy with no source is C11a's. */
 const JOB_FIND_TROPHIES = Object.freeze(HEARTHFIND_ITEMS.filter((id) => !HEARTHFIND_TABLE.some((t) => t.item === id)));
@@ -128,10 +128,10 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
-  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
+  'giant_rat_hide', 'hive_wasp_stinger', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
   'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
-  'granary_whisker', 'loft_web', 'torn_company_badge',
+  'loft_web', 'torn_company_badge',
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */
   'orchard_boar_tusk', 'brook_bear_tooth',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
@@ -141,7 +141,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'kennel_tag', 'shroud_pin', 'warrant_seal',
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
-  'deserters_buckle', 'jackdaw_hoard', 'pit_silt', 'brills_tally',
+  'jackdaw_hoard', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
@@ -195,7 +195,7 @@ export const AWAITING_ROSTER = Object.freeze([
   'lexarch_seal',
   'riftmaw_husk',
   'slagheart_core',
-  'spellstone_ring', 'spidereye_studs',
+  'spellstone_ring',
   'verdite_blade', 'verdite_helm', 'verdite_platebody',
   /* tier 7's boots, gloves, legs and belts in three weights left for Carter's Rest (lane/d-morrow-grounds, UNREACHABLE.staged) */
   'verdite_platelegs', 'void_essence',
@@ -225,7 +225,7 @@ export const AWAITING_ROSTER = Object.freeze([
 export const UNREACHABLE_FATES = Object.freeze({
   staged:     Object.freeze({ bucket: 'a', door: 'its staged ground opens, and its keyed hall with it (the Barrow March opened 2026-11-14, and a later staged pack files its rows here)', open: Object.freeze({ grounds: Object.freeze({ ...HUNT_GROUNDS, ...HALL_GROUNDS }) }) }),
   premium:    Object.freeze({ bucket: 'a', door: 'premium sells and the daily login claim pays', open: Object.freeze({ premium: true }) }),
-  traitBase:  Object.freeze({ bucket: 'a', door: "Artificing's Trait craft ships (after v0.3.0) and sets a Trait on the base (09-crafting.md 4.13)", open: Object.freeze({ traitCraft: true }) }),
+  traitBase:  Object.freeze({ bucket: 'a', door: 'a ground of its tier becomes home to a Trait of its slot (09-crafting.md 4.21)', open: Object.freeze({ traitHomes: true }) }),
   jobFind:    Object.freeze({ bucket: 'a', door: "a gathering job's set rolls it (the Hearthfind's job roll, after v0.3.0; hidden whole until then, 09-crafting.md 4.18 call 2)", open: Object.freeze({ jobFind: true }) }),
   workTools:  Object.freeze({ bucket: 'a', door: "the server's switch work_benches opens the tools' jobs (09-crafting.md 4.19, 1522-work-tools.sql)", open: Object.freeze({ workTools: true }) }),
   greenhaven: Object.freeze({ bucket: 'a', door: 'a Greenhaven ground not yet built puts it on one of its creatures' }),
@@ -274,39 +274,43 @@ export const UNREACHABLE = Object.freeze({
     /* A TIER WHOSE HOMES ARE ALL STAGED (lane/gear-phase-b; gear-tiers.js STEP_MATERIALS): every piece of it no open ground's body drops (a
        home's base row) waits for a home to open. DERIVED, so a piece leaves the list the build its home opens or an open ground starts
        dropping it; a named piece of the tier (a chest's twin, a lucky find) has its own door. Its ring, earrings, necklace and cloak are
-       the Trait craft's (`traitBase` below) */
+       the two lists below's */
     ...STEP_MATERIALS.filter((m) => !m.homes.some((g) => Object.prototype.hasOwnProperty.call(OPEN_GROUNDS, g)))
       .flatMap((m) => basePiecesOf(m))
       .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id))
       /* and each one's cuts (gear-cuts.js: a cut lands where its base drops, so it waits with it) */
       .flatMap((id) => landsAs(id).filter((x) => ITEMS[x])),
+    /* THE CAPES AND JEWELRY OF THE TRAITS THAT WAIT (owner, 2026-12-23; slot-ladders.js TRAIT_LADDER): Hobb's Fell's necklace, Carter's Rest's
+       ring, the Ox Road's earrings, Wyvern Roost's ring and cape, the Catacomb wings' necklace and earrings */
+    'warlords_torc', 'ember_ring', 'dawn_earrings', 'cobalt_ring', 'samite_cloak', 'wolfram_necklace', 'wolfram_earrings',
     /* A BAND WHOSE GROUNDS ARE ALL STAGED (09-crafting.md 4.18 call 6): what only its jobs make waits for its ground's record. DERIVED like
        the pieces above, from the jobs' own bands: a good leaves the build its band's ground opens, or an open ground drops it */
     ...stagedJobGoods(),
   ]),
-  /* THE TRAIT CRAFT'S BASES (09-crafting.md 4.13 and 4.16, the bench cut): every step tier's ring, earrings, necklace and cloak (bands 5 to
-     8), held for Artificing's Trait craft after v0.3.0. The typed, ruled list is slot-ladders.js TRAIT_BASE_HOLDS, inside the ceiling: a
-     new tier's piece joins only the door (STEP_TRAIT_PIECES), so it is C11a's until it has a source or a ruling */
+  /* THE RUNGS NO TRAIT LANDS ON YET (09-crafting.md 4.21): a cape or jewel of a tier whose grounds are home to no Trait of its slot. The typed,
+     ruled list is slot-ladders.js TRAIT_BASE_HOLDS, inside the ceiling: a new tier's piece joins only the ladder, so it is C11a's until it
+     has a source or a ruling */
   traitBase: Object.freeze(Object.keys(TRAIT_BASE_HOLDS)),
   /* THE GATHERING TROPHIES (the bench cut: their node rows left with the nodes; src/data/hearthfind.js). TYPED, inside the ceiling */
   jobFind: Object.freeze(['worldroot_seed', 'deepvein_lodestar', 'tidecallers_pearl']),
   /* THE TOOLS AND THEIR HAFT (09 4.19). TYPED: held until work_benches is lit, then this row goes */
-  workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver']),
+  workTools: Object.freeze(['tool_haft', 'pickaxe', 'woodcutters_axe', 'fishing_rod', 'hoe', 'kitchen_knife', 'smithing_hammer', 'handsaw', 'stone_chisel', 'graver',
+    'buckled_grip', 'copper_gauge', 'marking_brush']),
   premium: Object.freeze(['oak_practice_blade']),
   /* Tier 1-3 gear and Greenhaven-fit materials (roads, greenwood, farm edge, ruins) for the region's next
      grounds. Gloves, belts and the caster's cloth line have NO reachable piece today. */
   greenhaven: Object.freeze([
     'rat_stick',
-    'spidersilk_choker', 'tusker_charm', 'packlord_band',
+    'tusker_charm', 'packlord_band',
     'mirewort_drops',
   ]),
   /* Tier 4+ ladder rungs, the old roster's uniques, and the dragon, undead, demon, troll and void materials
      with the late recipes they feed (Cooking 25 panther and 70+, the company flame's Remains, Crafting 60 keystones). */
   later: Object.freeze([
-    'wraithglass_drops', 'shadowsilk_cape', 'warlords_torc', 'lazlos_maul',
+    'lazlos_maul',
     'void_censer', 'barrowking_mantle', 'jarls_rimetorc', 'chitinweave_cloak',
-    /* lucky finds that took the cut pieces' rows (lane/named-pieces 2026-11-23): the Panther's Ruby Signet, Elder Cinder's Dawnlit Mantle, Draconia's Dawnbound Amulet, the Mountain Troll's Rubyfire Studs */
-    'ruby_signet', 'dawnlit_mantle', 'dawnbound_amulet', 'rubyfire_studs',
+    /* lucky finds that took the cut pieces' rows (lane/named-pieces 2026-11-23): Elder Cinder's Dawnlit Mantle, Draconia's Dawnbound Amulet */
+    'dawnlit_mantle', 'dawnbound_amulet',
     'keystone',
     'vamp_dust', 'demon_shard', 'lich_soul', 'ancient_rune',
     'dragon_gem', 'void_chitin', 'ancient_claw',
@@ -341,7 +345,9 @@ export const UNREACHABLE = Object.freeze({
    gathering trophies (`jobFind`, the nodes' until the cut) are counted here. The cut had both outside the ceiling
    under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68.
    68 -> 64 (lane/bench-cut-rulings, 2026-11-28): the Ancient Fragment, the Cracked Spellstone, the Void Core and Raw Panther Meat left ITEMS. */
-export const UNREACHABLE_CEILING = 64;
+/* 64 -> 54 (owner, 2026-12-23: capes and jewelry drop from monsters): the Spidersilk Choker, the Spidersilk Cape and the Ruby Signet are Rares of
+   open grounds; seven rungs moved to `staged` with the grounds whose Traits land on them. */
+export const UNREACHABLE_CEILING = 54;
 
 /** THE DEEPEST BAND THESE GROUNDS OPEN: a job at band b needs a depth record on a ground of band b or deeper (hr_trade_band_open,
     1073-k1-job-slice.sql), and band 0 is open to all. The bench cut left every band 5 to 8 good reading "made by a job" with no open ground
@@ -353,8 +359,8 @@ export function deepestBandOf(grounds) {
 
 /**
  * id -> the first reachable door (a label). `opts` opens planned doors for C11's proof:
- * { grounds: every ground including staged ones, premium: true, traitCraft: true, jobFind: true, workTools: true }. The Shop is its LISTED rows (SHOP_LISTED_OFFER_IDS).
- * @param {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean, workTools?: boolean }} [opts]
+ * { grounds: every ground including staged ones, premium: true, traitHomes: true, jobFind: true, workTools: true }. The Shop is its LISTED rows (SHOP_LISTED_OFFER_IDS).
+ * @param {{ grounds?: Record<string, any>, premium?: boolean, traitHomes?: boolean, jobFind?: boolean, workTools?: boolean }} [opts]
  */
 export function reachableSources(opts = {}) {
   /* (an open pack's keyed hall pays like its ground: boss-halls.js) */
@@ -390,8 +396,13 @@ export function reachableSources(opts = {}) {
   if (opts.premium && PREMIUM_LOGIN_REWARD.item) put(PREMIUM_LOGIN_REWARD.item, 'premium login reward');
   for (const t of HEARTHFIND_TABLE) if (met.has(t.id)) put(t.item, 'hearthfind at ' + t.id);
   if (opts.jobFind) for (const id of JOB_FIND_TROPHIES) put(id, JOB_FIND_DOOR);
-  /* the Trait craft, over every step tier's piece, only with its planned door open (C11: UNREACHABLE.traitBase holds the ruled ones) */
-  if (opts.traitCraft) for (const id of STEP_TRAIT_PIECES) put(id, TRAIT_CRAFT_DOOR);
+  /* a cape or a jewel: the rung a Rare found on a ground lands on, in each slot the ground is home to a Trait of (a Trait that moves lives
+     where it moves to once that ground is open); a held rung (C11: UNREACHABLE.traitBase) only with the planned door, as if its slot had one */
+  for (const g of Object.keys(grounds)) for (const slot of DANGER_GROUNDS[g] && DANGER_GROUNDS[g].maxRank >= 1 ? Object.keys(TRAIT_LADDER) : []) {
+    const home = Object.values(TRAITS).some((t) => t.slot === slot && (t.movesTo && grounds[t.movesTo] ? t.movesTo : t.source) === g);
+    const rung = traitRungOf(slot, DANGER_GROUNDS[g].gearLevel, ITEMS);
+    if (home || (opts.traitHomes && rung in TRAIT_BASE_HOLDS)) put(rung, TRAIT_FIND_DOOR + ' on ' + g);
+  }
   /* A CUT LANDS WHERE ITS BASE DROPS (src/data/gear-cuts.js cutOfDrop: the drop's own die picks the shape) */
   for (const [id, c] of Object.entries(CUT_OF)) if (m.has(c.base)) put(id, 'a cut of ' + c.base + ' (' + m.get(c.base) + ')');
   const deepest = deepestBandOf(grounds);
@@ -409,13 +420,13 @@ export function reachableSources(opts = {}) {
 
 /** The door options with every planned fate's door open, optionally all but one. @param {string} [except] */
 export function plannedDoors(except) {
-  /** @type {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean, workTools?: boolean }} */
+  /** @type {{ grounds?: Record<string, any>, premium?: boolean, traitHomes?: boolean, jobFind?: boolean, workTools?: boolean }} */
   const out = {};
   for (const [fate, f] of /** @type {[string, any][]} */ (Object.entries(UNREACHABLE_FATES))) {
     if (!f.open || fate === except) continue;
     if (f.open.grounds) out.grounds = f.open.grounds;
     if (f.open.premium) out.premium = true;
-    if (f.open.traitCraft) out.traitCraft = true;
+    if (f.open.traitHomes) out.traitHomes = true;
     if (f.open.jobFind) out.jobFind = true;
     if (f.open.workTools) out.workTools = true;
   }
@@ -449,8 +460,8 @@ export function itemSources() {
   addSet(m, new Set(Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod)), 'harvested');
   addSet(m, combatDropIds(), 'monster drop');
   /* (no bench row makes anything: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill, 2026-12-05) */
-  /* the HELD Trait bases (slot-ladders.js TRAIT_BASE_HOLDS): a door on paper until Artificing's Trait craft ships (UNREACHABLE.traitBase) */
-  addSet(m, Object.keys(TRAIT_BASE_HOLDS), TRAIT_CRAFT_DOOR);
+  /* the capes and jewelry a Rare lands on (slot-ladders.js TRAIT_LADDER): a door on paper for the rungs no ground reaches (UNREACHABLE.traitBase) */
+  addSet(m, Object.values(TRAIT_LADDER).flat(), TRAIT_FIND_DOOR);
   /* a job recipe's face (src/data/trades.js jobFaces): made by its trade (hr_trade_job_start, the job slice) */
   for (const j of jobFaces({ tools: true })) push(m, j.output, 'made by ' + j.trade);   // a tool's too: a door on paper while UNREACHABLE.workTools holds it
   /* ONLY A LISTED SHOP ROW IS A SOURCE (lane/b-orphan-sources, 2026-10-22). shop_buy sells only the ids a Shop tab
@@ -499,6 +510,8 @@ export function itemUses() {
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
   for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
+  /* a fitting goes on a trade's tool and wears with the work (09-crafting 4.22, 1693-tool-fittings.sql) */
+  for (const f of Object.keys(WORK_FITS)) push(m, fitItemOf(f), 'fitted to a trade tool');
   /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
   for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
   for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');

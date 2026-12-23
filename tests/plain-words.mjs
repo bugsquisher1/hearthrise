@@ -67,7 +67,15 @@ function each(f) { return Object.fromEntries(ALL.map((l) => [l, f])); }
 function has(words) { const re = any(words); return (/** @type {string} */ s) => re.test(s); }
 
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
+/* "Gold Reserve" is the owner's own term (HEARTHRISE-LANGUAGE-GUIDE.md, 2026-12-22: Gold Reserve, not Gold to Keep; "An approved term a guard refuses is
+   added there with its proof, never reworded into a sentence"). The guard that carries the guide reads the term out of every line (its APPROVED),
+   so once that one is merged these four rows go: it is red on a row that excuses nothing. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
+  'en summary.end_gold_reserve': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_party': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en hunt-sessions.js END_REASON_COPY.gold_reserve.one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.training_start.bad_stop': ['jargon', 'the approved term Gold Reserve, named with the other two limits a refused start may have wrong'],
 }));
 
 /** Every hit in `words`, and every ALLOW row that excuses nothing. Pure. */

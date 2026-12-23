@@ -368,6 +368,15 @@ function bestFor(slot, worn, left, o, wasBare = false) {
 }
 
 /**
+ * THE WEIGHT A HERO IS DRESSED IN, the pick's `chosen`: heavy for a tank (the worn set's role: a one-hand melee weapon and a shield), else the
+ * weight picked at Tamsin's (`picked`, or null). Her pick is the armor she PAYS in ("Reward Armor Weight"): a live tank who set it to light had five
+ * heavy pieces it put on by hand swapped for robes by the next company Start (2026-12-23). A bare slot still takes any weight (weightFits). Pure.
+ */
+export function dressWeight(picked, equipment) {
+  return roleForWeapon(wornRoleKey(equipment, ITEMS)) === 'tank' ? WEIGHT_FOR_ROLE.tank : picked || null;
+}
+
+/**
  * THE WEIGHT A TIE GOES TO: the one the player chose at Tamsin's, else the one the hero already wears most, else the one her board and her first card call right for the way it fights
  * (hunt-roles.js WEIGHT_FOR_ROLE). So Equip upgrades never leaves a hero bare for want of a choice nobody asked for. Pure.
  */
@@ -380,7 +389,7 @@ export function preferredWeight(chosen, equipment, role) {
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
  * supabase/functions/hr-accrue/company-wear.js, wears its `ops`).
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
- *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: the armor weight the hero picked
+ *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: dressWeight's, heavy for a tank, else the armor weight picked
  *        at Tamsin's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
  *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers;
  *        `free`: the account's free Rares this hero may put on, freeInput's)
@@ -457,7 +466,7 @@ export function wearInputOf(read, slot) {
     }
   }
   const level = isObj(lv) && Number.isInteger(lv.level) && lv.level >= 1 ? lv.level : null;
-  const chosen = isObj(tally) && PREFER.has(tally.weight) ? tally.weight : null;
+  const chosen = dressWeight(isObj(tally) && PREFER.has(tally.weight) ? tally.weight : null, equipment);
   const role = isObj(set) && typeof set.role === 'string' ? set.role : null;
   return { bag, equipment, skills, level, chosen, prefer: preferredWeight(chosen, equipment, role), pieces: wornPiecesIn(read('pieces'), slot, equipment),
     keeps: loadoutNeeds(read('hunt_presets'), isObj(set) ? set.discipline : null, equipment) };

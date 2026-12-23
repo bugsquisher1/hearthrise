@@ -53,6 +53,8 @@
 //   the weapon       only for a better one of the SAME FAMILY in the same grip, which sets the
 //                    same style and role (designer ruling 2026-11-03; blind panel: a sword
 //                    hero wore the Practice Sword for 19 hunted hours over eight Iron Swords)
+//   a tank           is dressed in heavy, whatever weight Tamsin pays it in (upgrade-pick.js dressWeight, 2026-12-23): for a tank
+//                    "the chosen weight" below is heavy
 // WHAT IT NEVER DOES (the decisions, 2026-10-22):
 //   · never changes the style: never another weapon family, never a weapon into empty
 //     hands, never a piece into an empty off-hand, never the ammo: the hands set the style
@@ -95,7 +97,7 @@ import { baneKindName } from './bag-model.js';
 import { ironStat } from './iron-stats.js';
 import { dec, joinWords } from '../data/lang.js';
 
-export { meets, offWeight, weightFits, preferredWeight, threatsAt } from '../core/upgrade-pick.js';
+export { meets, offWeight, weightFits, preferredWeight, dressWeight, threatsAt } from '../core/upgrade-pick.js';
 
 const num = (v) => (Number.isFinite(v) ? v : 0);
 

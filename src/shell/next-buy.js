@@ -42,7 +42,7 @@ import { ROOM_PERKS } from '../data/perks.js';
 import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
-import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
+import { upgradePlan, preferredWeight, dressWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
 import { wherePlaces, perkNames } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
@@ -401,8 +401,9 @@ function inputsOf(cs, plan) {
   const eq = Object.assign({}, equipmentOf(cs) || {});
   for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
   const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
+  const chosen = dressWeight(tally ? tally.weight : null, eq);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
-    chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
+    chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }

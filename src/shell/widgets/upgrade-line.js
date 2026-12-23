@@ -21,7 +21,7 @@ import { wearPiece } from '../../session/piece-intents.js';
 import { pieceSeats, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
-import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
+import { upgradePlan, upgradeWords, preferredWeight, dressWeight } from '../upgrade-plan.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
@@ -41,14 +41,14 @@ export function freeFor(cs) {
     (upgradeOf's own), with no free Rare (the company's Start wears the `equip` delta only). Shared with ../loot-for.js. */
 export function wearInput(cs, over) {
   const lv = levelOf(cs), t = tallyOf(cs), s = settingsOf(cs);
-  const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs);
+  const eq = (over && over.equipment) || equipmentOf(cs) || {}, rules = rulesOf(cs), chosen = dressWeight(t ? t.weight : null, eq);
   /* a stack the player locked is never on the pick, as the server's own read leaves it (upgrade-pick.js wearInputOf) */
   return { bag: ((over && over.bag) || bagOf(cs) || []).filter((r) => !(rules && rules.locked.has(r.id))), equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
-    free: over ? [] : freeFor(cs), chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };
+    free: over ? [] : freeFor(cs), chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null) };
 }
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights
-    goes to the weight the hero chose at Tamsin's (the server's tally row), else the one it wears, else its role's, and
+    goes to heavy for a tank, else the weight the hero chose at Tamsin's (the server's tally row), else the one it wears, else its role's, and
     a worn piece moves only to the one chosen there (upgrade-plan.js weightFits), and a worn Trait piece is weighed in steps, its Traits
     and all (src/core/upgrade-pick.js pieceStepsPm). `over`: { bag, equipment } read instead of the hero's own
     (the company's Start, ../carry-on.js wearListOf: a bag pooled from the heroes going out, the gear after its own picks). */

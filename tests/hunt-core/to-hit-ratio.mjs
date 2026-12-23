@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
 import { H, E, inst2, sc2, world, groundRow } from './fixtures/h2.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadCellRunner } = await import(pathToFileURL(join(ROOT, 'tools/balance-sim/cell.mjs')).href);
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -100,6 +101,7 @@ for (const [cn, fn] of Object.entries(cases).filter(([k]) => !ONLY || ONLY.inclu
   try { why = await fn(REAL); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   REPORT.ok(!why, cn + ': ' + why);
 }
+casesDone(REPORT);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) {
   /* the planted engine under this tree's simulator (cell.mjs reads the engine from the root it is handed, first-week-bands' way): a planted copy of

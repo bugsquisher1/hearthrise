@@ -1,0 +1,164 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/action-iron/facts.js — WHAT AN ACTION DOES, AS LABELS AND VALUES (Configure Action, ?ui=iron; the owner's leftover screens, 2026-12-22).
+//
+// The row under the pointer, else the pick: an ability's targets, what a cast lands for this hero (../../cast-facts.js castOf, the engine's version of
+// its rune), its cost and what it needs; a food or drink against the pick, and what is wasted at the slot's own share; ammunition and where it comes from.
+// A spell's runes stand under it: which carried tiers it uses, and what follows when they run out (../../rune-supply.js, the engine's rule).
+// Every number is a catalogue row's or the server's; nothing here gates or sends.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/configure.js';
+import '../../../data/text/late/ironhud.js';
+import { ABILITIES, ABILITY_RULES, abilitySkill, alonePmOf, areaSpec, landsBlow, partyOnly, shells } from '../../../data/abilities.js';
+import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
+import { CONSUMABLE_RULES } from '../../../data/consumables.js';
+import { dec } from '../../../data/lang.js';
+import { MONSTER_ROLES } from '../../../data/monster-roles.js';
+import { RUNE_FAMILIES, versionLevel } from '../../../data/runes.js';
+import { STATUSES, slowAt, slowScaleAt } from '../../../data/statuses.js';
+import { sheafOfStore } from '../../../data/supply-basics.js';
+import { heldLessPct, heldMorePct } from '../../../core/hunt/amount.js';
+import { runeSupplyOf } from '../../../core/hunt/conditions.js';
+import { IK } from '../../../render/iron-kit.js';
+import { gold, whole, MINUS } from '../../../render/format.js';
+import { t } from '../../../render/player-text.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { weaponsFor } from '../../action-facts.js';
+import { storeChoices } from '../../bar-draft.js';
+import { castOf, sharePct } from '../../cast-facts.js';
+import { runeTiers, withSupply } from '../../rune-supply.js';
+import { splitOf } from '../../widgets/iron-supplies.js';
+import { elementName, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
+
+const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
+const during = (ms) => t('ironhud.secs', { n: secs(ms) });
+const row = (k, v, o) => IK.row(t(k), v, o);
+
+/* ── AN ABILITY ── */
+
+/* who a cast reaches, from its row and the engine's own shape (abilities.js areaSpec) */
+function targetsOf(r) {
+  const s = areaSpec(r);
+  if (s && s.shape === 'line') return t('configure.to_line', { n: s.len });
+  if (s && s.shape === 'ring') return s.r > 1 ? t('configure.to_within', { n: s.r }) : r.maxHits ? t('configure.to_adjacent_max', { n: r.maxHits }) : t('configure.to_adjacent');
+  if (s) return t('configure.to_area', { n: s.n });
+  return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
+}
+/** One cast in shares of the hero's own number: '20–39% of Max Hit × 2', or '' for one that lands no number. `k`: cast-facts.js castOf's. */
+export function landsWords(k) {
+  const r = k.row, share = (n) => sharePct(n, k.pm);
+  if (landsBlow(r)) {
+    const hi = share(r.hitPm), span = t('ironhud.of_hit', { pct: Math.round((hi * ABILITY_RULES.hitLowPm) / 1000) + '–' + hi });
+    return r.hits > 1 ? t('ironhud.times', { span, n: r.hits }) : span;
+  }
+  if (Number.isInteger(r.healHpPm)) return t('ironhud.of_health', { pct: share(r.healHpPm) });
+  return Number.isInteger(r.healPm) || shells(r) ? t('ironhud.of_hit', { pct: share(shells(r) ? r.shieldPm : r.healPm) }) : '';
+}
+const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');
+/* what the status a cast leaves does, by its row, at the tier the cast spends */
+function statusRows(r, tier) {
+  const s = r.status ? STATUSES[r.status] : null;
+  if (!s) return r.target === 'taunt' ? row('configure.applies', t('configure.taunt')) : '';
+  if (s.parry) return row('configure.prevents', t('configure.next_attack', { secs: secs(s.durationMs) }));
+  return row('configure.applies', s.durationMs ? t('configure.applies_for', { status: s.name, secs: secs(s.durationMs) }) : s.name)
+    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '');
+}
+/** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or '') }. */
+function abilityRows(a, c, p) {
+  const k = castOf(a, c);
+  if (!k) return '';
+  const r = k.row, role = c.set ? c.set.role : null, disc = c.set ? c.set.discipline : null, skill = skillName(abilitySkill(r)), lands = landsWords(k);
+  const fits = r.universal || (disc && r.disciplines.includes(disc)), short = r.unlock && k.level !== null && k.level < r.unlock, party = partyOnly(r, role), fam = r.rune ? runeSupplyOf(a).family : null;
+  return (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
+    + (short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock }), { tone: 'loss' }) : '')
+    + row('configure.targets', targetsOf(r))
+    + (lands ? row(landsLabel(r), lands) : '')
+    + (r.target === 'mark' ? row('configure.damage_taken', t('configure.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '')
+    + (r.element ? row('configure.damage_type', elementName(r.element)) : '')
+    + statusRows(r, k.version)
+    + (r.interrupts === true ? row('configure.interrupts', t('configure.wind_up')) : '')
+    + (r.pushMs > 0 ? row('configure.delays', during(r.pushMs)) : '')
+    + (Array.isArray(r.prefers) ? row('configure.prefers', r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ')) : '')
+    + (Number.isInteger(r.aloneHitPm) ? row('configure.alone', '+' + (alonePmOf(r, true) - 1000) / 10 + '%') : '')
+    + row('ironhud.mana_cost', k.mana > 0 ? whole(k.mana) : t('ironhud.none'))
+    + row('ironhud.cooldown', during(r.cdMs))
+    + (r.ammo > 0 ? row('ironhud.ammo_used', t('configure.per_cast', { n: r.ammo })) : '')
+    + (fam && !p.pick ? row('ironhud.rune', RUNE_FAMILIES[fam].label) : '')
+    + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
+    + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
+    + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
+}
+
+/* ── FOOD, DRINK, AMMUNITION ── */
+
+/* a value and how far it stands from the pick's: better is green, worse red */
+function against(value, a, b, unit, moreIsBetter) {
+  const d = b === null || b === undefined || a === null ? 0 : Math.round((a - b) * 10) / 10;
+  return esc(value) + (d ? ' <i class="is-' + ((d > 0) === moreIsBetter ? 'gain' : 'loss') + '">' + (d > 0 ? '+' : MINUS) + esc(unit(Math.abs(d))) + '</i>' : '');
+}
+/** `r`, `picked`: ../../action-table.js rows. `share`: the slot's own "Health below N%", or null; `max`: the hero's full Health or Mana. */
+function supplyRows(r, picked, share, max) {
+  const food = r.kind === 'food', stat = t(food ? 'hud.hp' : 'hud.mana'), cmp = picked && picked !== r && picked.kind === r.kind ? picked : null, html = { html: true };
+  const s = r.amount > 0 ? splitOf(r.amount) : null, waste = s && share !== null && max > 0 ? r.amount - Math.round((max * (100 - share)) / 100) : 0;
+  return (cmp ? IK.sec(t('configure.compared_to', { name: cmp.name })) : '')
+    + row('ironhud.restores', against(t('configure.of_stat', { n: r.amount === null ? '—' : whole(r.amount), what: stat }), r.amount, cmp && cmp.amount, whole, true), html)
+    + (s ? row('ironhud.at_once', whole(s.now), { sub: true }) + IK.row(t('ironhud.over_time', { secs: secs(CONSUMABLE_RULES.overTimeMs) }), whole(s.rest), { sub: true }) : '')
+    + (r.price !== null ? row('ironhud.shop_price', against(t('ironhud.price_each', { price: gold(r.price) }), r.price, cmp && cmp.price, gold, false), html) : '')
+    + (r.per !== null ? IK.row(t('ironhud.per_hundred', { what: stat }), against(t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), r.per * 100, cmp && cmp.per !== null ? cmp.per * 100 : null, (n) => t('configure.gp', { n: dec(n) }), false), html) : '')
+    + (r.store ? '' : row('hud.ir_carried', whole(r.carry || 0), r.carry > 0 ? {} : { tone: 'loss' }))
+    + row('ironhud.shared_cooldown', during(CONSUMABLE_RULES.laneMs))
+    + (waste > 0 ? IK.row(t('configure.wasted', { pct: share }), t('configure.of_stat', { n: whole(waste), what: stat }), { tone: 'gold' }) : '');
+}
+function ammoRows(r, c) {
+  if (Object.hasOwn(ATTACK_KINDS, r.action.id)) return (c.worn ? row('ironhud.worn', itemName(c.worn)) : row('ironhud.worn', t('ironhud.none'), { tone: 'loss' })) + row('configure.used', t('configure.used_last'));
+  const shop = (c.store || []).find((x) => x.partner === r.action.id);
+  return (r.need ? row('configure.requires', r.need, { tone: 'loss' }) : '')
+    + (r.amount ? row('ironhud.damage', '+' + r.amount) : '') + row('ironhud.spent', t(r.free ? 'ironhud.never_spent' : 'ironhud.per_shot'))
+    + row('hud.ir_carried', r.carry > 0 ? whole(r.carry) : t('ironhud.none'))
+    + (r.free ? '' : (shop ? row('ironhud.shop_price', t('ironhud.price_shots', { price: gold(shop.price), n: sheafOfStore(shop) })) : '') + row('ironhud.used_first', t('configure.own_then_shop')));
+}
+
+/* ── THE HEAD AND THE ROWS ── */
+
+const GLOWS = Object.freeze({ ember: 'fire', frost: 'frost', poison: 'leaf', bleed: 'blood', chill: 'frost' });
+/** What the pane shows of row `r` (null: an empty slot): { name, sub, glow, html }. `q`: page.js read's; `pick`: is it the slot's own pick? */
+export function factsHtml(q, r, pick) {
+  if (!r) return { name: t('ironhud.slot_empty'), sub: '', glow: '', html: row('configure.available', whole(q.open)) };
+  const id = r.action.id;
+  if (r.kind === 'spells') {
+    const a = ABILITIES[id];
+    return { name: r.name, sub: t('ironhud.ability', { skill: skillName(abilitySkill(a)) }), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
+      html: abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '' }) };
+  }
+  if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
+  return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };
+}
+
+/* ── A SPELL'S RUNES ── */
+
+const lv = (n) => t('configure.lv', { n });
+const runeCell = (ctx, x, id, attr, on, dim, off, words, name) => '<button type="button" class="ik-sock cfa-rune' + (on ? ' is-on' : '') + (dim ? ' is-dim' : '') + '" data-hs-act="cfg" data-x="' + x + '" ' + attr + '="' + id + '" data-focus="' + x + '.' + id + '" data-tip="' + x + '.' + id + '" aria-pressed="' + on + '"'
+  + (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(name + ', ' + words) + '">' + itemIconHtml(ctx.glyphs, id) + '<small>' + esc(words) + '</small></button>';
+
+/** The two rows of tiers of the pick's spell, or '' for one that spends no rune. */
+export function runesHtml(ctx, a, c) {
+  const sup = runeSupplyOf(a);
+  if (!sup) return '';
+  const skill = abilitySkill(ABILITIES[a.id]);
+  return IK.sec(t('configure.runes_own')) + '<div class="cfa-tiers">'
+    + runeTiers(a, c.bag, c.skills).map((r) => runeCell(ctx, 'rune', r.id, 'data-rune', r.ticked, r.locked || !(r.have > 0), false, r.locked ? lv(r.level) : whole(r.have), r.name)).join('') + '</div>'
+    + '<div class="cfa-out">' + IK.sec(t('configure.runes_out'))
+    /* the hunt can only end on a carried rune (the server refuses it with none in use) */
+    + IK.btn(t('configure.leave'), { act: 'cfg', link: true, sel: sup.onEmpty === 'leave', cls: 'cfa-leave', attrs: { 'data-x': 'leave', 'data-focus': 'leave', 'data-tip': 'leave', 'aria-pressed': sup.onEmpty === 'leave' ? null : 'false', 'aria-disabled': sup.own.length ? null : 'true' } })
+    + '</div><div class="cfa-tiers">'
+    + storeChoices(a, c.store, c.skills).map((r) => runeCell(ctx, 'store', r.id, 'data-store', sup.onEmpty === 'store' && sup.store === r.id, r.short, r.short, r.short ? lv(versionLevel(r.tier, skill)) : gold(r.price), r.name)).join('') + '</div>';
+}
+/** A tier's tooltip: what one cast of it lands and costs. `shop`: the shop's, else the carried. */
+export function runeTip(a, c, id, shop) {
+  const k = castOf(withSupply({ type: a.type, id: a.id, own: [id] }, shop ? { store: id } : { onEmpty: 'leave' }, c.store), { ...c, bag: shop ? [] : [{ id, qty: 1 }], skills: null, set: null });
+  const x = shop ? storeChoices(a, c.store, c.skills).find((r) => r.id === id) : runeTiers(a, c.bag, c.skills).find((r) => r.id === id);
+  if (!k || !x) return '';
+  const lands = landsWords(k), need = x.short || x.locked ? row('configure.requires', x.needs, { tone: 'loss' }) : '';
+  return IK.tip({ name: x.name, sub: t('ironhud.rune') }, need + (lands ? row(landsLabel(k.row), lands) : '') + row('ironhud.mana_cost', whole(k.mana)),
+    shop ? row('ironhud.shop_price', t('ironhud.price_uses', { price: gold(x.price), n: sheafOfStore((c.store || []).find((r) => r.id === id)) }))
+      : row('hud.ir_carried', whole(x.have), x.have > 0 ? {} : { tone: 'loss' }) + row('configure.in_use', t(x.ticked ? 'configure.yes_when' : 'configure.no')));
+}

@@ -9,7 +9,7 @@
 // ── WHY THIS EXISTS ─────────────────────────────────────────────────────
 // A mutation proof says "arm X is caught". That sentence carries information
 // only if arm X is NOT caught when its defect is absent. Measured 2026-10-07:
-// world-tick-token-failclosed's MF2 read "caught" on the unpatched file (the
+// world-tick-token-failclosed's MF2 (retired 2026-12-23) read "caught" on the unpatched file (the
 // gate it removed was unreachable behind another one), and goal-counters'
 // 13 JS mutants could not be controlled at all — HR_REPLAY_SCOPE_CONTROL drops
 // SQL patches only. Nothing ran either control; a person had to think of it.
@@ -45,7 +45,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const REGISTERED = [
   ['tests/goal-counters.mjs', '--mutate'],
-  ['tests/world-tick-token-failclosed.mjs', '--selftest'],
   ['tests/world-tick-gather-widen.mjs', '--mutate'],
   ['tests/world-tick-presence-horizon.mjs', '--mutate'],
   ['tests/world-tick-presence-signal.mjs', '--mutate'],
@@ -86,7 +85,7 @@ export function scopedControls(list, plan) {
      else min(4, cores, half of RAM ÷ one control's peak budget), ≥ 1.
    MEASURED 2026-10-11 (process.resourceUsage().maxRSS of each control run alone,
    Windows, 47.8 GB / 20 cores): goal-counters 21,492 MB (it grows to whatever
-   heap ceiling the box allows), world-tick-token-failclosed 1,752, every other
+   heap ceiling the box allows), every other
    arm 958–1,092. The budget is 8 GB a control: this box fits 2 at a time
    (goal-counters beside the rest), a 16 GB box fits 1. */
 export const CONTROL_PEAK_BYTES = 8 * 1024 * 1024 * 1024;

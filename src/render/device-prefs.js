@@ -1,10 +1,12 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/render/device-prefs.js — THE SETTINGS OF THIS DEVICE ALONE (src/platform/storage.js, as the interface switch is: ./ui-skin.js).
 //
-// What suits one computer and not the next: how many frames a second it draws, whether the frame rate and ping show, whether it may send
-// desktop notifications. Read from the store once and on another tab's write, so a frame never waits for the store. DEVICE_PREF is raised
+// What suits one computer and not the next: how large the interface is, how many frames a second it draws, whether the frame rate and ping
+// show, whether it may send desktop notifications. Read from the store once and on another tab's write, so a frame never waits for the store. DEVICE_PREF is raised
 // on the window at a change here. Nothing reads one to gate or spend.
 // ════════════════════════════════════════════════════════════════════════
+import { SIZE_KEY, SIZE_PARTS } from './device-px.js';
+
 /** Raised on the window when one of them changes. */
 export const DEVICE_PREF = 'hr-device-pref';
 /** id -> its key in the store, its values, and the one a device that never picked has. */
@@ -12,11 +14,12 @@ export const DEVICE_PREFS = Object.freeze({
   fps: Object.freeze({ key: 'hr-frame-limit', values: Object.freeze(['30', '60', 'none']), initial: '60' }),
   stats: Object.freeze({ key: 'hr-show-fps', values: Object.freeze(['on', 'off']), initial: 'off' }),
   desk: Object.freeze({ key: 'hr-desk-alerts', values: Object.freeze(['on', 'off']), initial: 'off' }),
+  size: Object.freeze({ key: SIZE_KEY, values: Object.freeze(SIZE_PARTS.sizes.map(String)), initial: '100' }),   // percent (./interface-size.js)
 });
 
 const HELD = new Map();
 const store = () => globalThis.HearthriseStorage || null;
-if (typeof globalThis.addEventListener === 'function') globalThis.addEventListener('storage', (e) => { if (!e || !e.key || /^hr-(frame|show|desk)-/.test(e.key)) HELD.clear(); });
+if (typeof globalThis.addEventListener === 'function') globalThis.addEventListener('storage', (e) => { if (!e || !e.key || /^hr-(frame|show|desk|interface)-/.test(e.key)) HELD.clear(); });
 
 /** This device's pick for `id`. */
 export function devicePref(id) {

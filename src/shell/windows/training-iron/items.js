@@ -79,7 +79,7 @@ export function itemsHtml(p, tips, glyphs) {
   const boosted = !!(p.q && p.q.item);
   return head + '<p class="tr-note' + (off ? ' is-why' : '') + '">' + esc(off || t('yard.items_note')) + '</p>'
     + '<div class="tr-gear"><span class="ik-sock v0' + (boosted ? ' r-legendary' : '') + '"' + tipOn(tips, 'item', () => itemTip(p, o ? o.hours : view.size)) + '>' + itemIconHtml(glyphs, trainingGearId(skill, o ? o.hours : view.size)) + '</span>' + (p.forecast ? versusHtml(p) : '') + '</div>'
-    + (!g ? '' : '<div class="ik-row"' + tipOn(tips, 'left', () => tipHtml(t('yard.hours_left'), [], [t('yard.tip_hours', { skill: skillWord(skill) })])) + '><span>' + esc(t('yard.hours_left')) + '</span><b' + (g.bankedMs > 0 && g.on ? ' class="is-gold"' : '') + '>' + esc(g.bankedMs > 0 ? span(g.bankedMs) : t('yard.none')) + '</b></div>'
+    + (!g ? '' : '<div class="ik-row"' + tipOn(tips, 'left', () => tipHtml(t('yard.hours_left'), [], [t('yard.tip_hours', { skill: skillWord(skill) })])) + '><span>' + esc(t('yard.hours_left')) + '</span><b' + (g.bankedMs > 0 && g.on ? ' class="is-gold"' : '') + '>' + esc(g.bankedMs > 0 ? span(g.bankedMs) : t('yard.none_hours')) + '</b></div>'
       + heldRow(p, tips, 'bag', t('yard.in_bag'), g.bag, t('yard.tip_bag')) + (g.stored.length ? heldRow(p, tips, 'storage', t('yard.in_storage'), g.stored, t('yard.tip_storage')) : ''))
     + '<div class="tr-buy">' + (g ? '<button type="button" class="tr-use" role="switch" aria-checked="' + g.on + '" data-hs-act="gear-use" data-skill="' + esc(skill) + '" data-tip="use"' + (p.sc.pending ? ' disabled' : '') + '><i></i>' + esc(t('yard.use_items')) + '</button>' : '') + buyHtml(p, tips) + '</div>';
 }

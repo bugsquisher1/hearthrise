@@ -324,7 +324,7 @@ const valuePick = (sw) => (v) => (isObj(v) && Number.isSafeInteger(v.v) && v.v >
   && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined);
 
 /* The whispers read (src/social/whispers.js): other player -> the instant (ms) of the newest of their lines read; the newest marks kept. */
-const WHISPER_READ_MAX = 32;
+const WHISPER_READ_MAX = 64;
 const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function sanitizeWhisperRead(v) {
   const rows = isObj(v) ? Object.entries(v).filter(([id, at]) => USER_ID.test(id) && Number.isSafeInteger(at) && at > 0) : [];

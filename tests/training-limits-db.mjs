@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/training-limits-db.mjs — A TRAINING SESSION ENDS AT THE PLAYER'S OWN LIMITS, AT ONE INSTANT, WHOEVER SETTLES IT
-//   (iron-fs-server, 2026-12-22; supabase/migrations/1667-training-limits.sql; src/core/hunt/training.js trainingReads). On the replayed chain
+//   (iron-fs-server, 2026-12-22; supabase/migrations/1709-training-limits.sql; src/core/hunt/training.js trainingReads). On the replayed chain
 //   with the shipped engine and edge settle.
 //
 //   node tests/training-limits-db.mjs              the guard
@@ -17,10 +17,10 @@
 //              and the session viewed in windows of 0.7 to 13 s, the same end, XP, purse and fee rows on both: a level mid-hour (Melee and Defense),
 //              a level made by an hour's last swing (no next fee), a time limit, a reserve, a reserve the next hour's dearer fee would break, a
 //              reserve it exactly leaves, an empty purse over a reserve, every limit at once, and the house dummy's level and hours
-//   TL-OPEN    with no longest session (hr_training_rules.max_hours null, 1653): the limits work past hour 12, a time limit up to a week is taken,
+//   TL-OPEN    with no longest session (hr_training_rules.max_hours null, 1686): the limits work past hour 12, a time limit up to a week is taken,
 //              and with no limit the hour is bought; a longest session brought back (12) caps the time limit again
 //   TL-HAND    a session with limits closes and hands on exactly as one without, the yard and the house, in a party of two accounts: no hours stay on
-//              the closed row, the party's Start sends both hunting with no hour limit, and a finished job's own start (1654, five arguments) opens
+//              the closed row, the party's Start sends both hunting with no hour limit, and a finished job's own start (1687, five arguments) opens
 //              the next training with no limits
 //   TL-OLD     an engine that never hears of the target level (the hr-accrue before this file): the session ends target_level at the next hour's edge, unpaid
 //   TL-FORGED  an engine's early target_level, a target_level on a session with none, and any gold_reserve are refused end_not_proven
@@ -43,6 +43,10 @@ const A = Date.UTC(2026, 9, 25, 12, 0, 0);
 const PURSE = 100000;
 const WEEK = 168;   // src/data/training.js stopHoursMax: the longest time limit while a session has no longest run
 const idem = () => crypto.randomUUID();
+/* 1790-training-gold-reserve.sql: a yard start that names no reserve keeps the purse less the larger of half of it and 12 hours of its fee,
+   worked out here from the dials (tests/training-reserve-db.mjs is that rule's own guard) */
+const keepOf = async (db, p, fee) => { const d = (await q(db, 'select reserve_keep_pm as pm, reserve_hours as h from public.hr_training_rules where id'))[0];
+  return Math.max(0, p - Math.max(Math.floor(p * (1000 - d.pm) / 1000), fee * d.h)); };
 const js = (x) => JSON.stringify(x);
 const ts = (ms) => `to_timestamp(${ms / 1000})`;
 const purse = async (db) => Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID]));
@@ -169,15 +173,17 @@ async function startArm(db, M) {
   }
   if (await world() !== on) bad.push('TL-START a player\'s own write moved the session');
   await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [UID]);
-  /* a page from before this file: the five arguments, by name; and limits that name nothing are no limits */
+  /* a page from before this file: the five arguments, by name; and limits that name nothing are no limits but the Gold Reserve a yard keeps (1790) */
+  let p0 = await purse(db);
   v = await as(db, 'select public.hr_training_start(p_slot => 0, p_skill => $1, p_where => $2, p_fee_seen => $3, p_idem => $4::uuid)', ['melee', 'yard', fee, idem()]);
   s = await session(db);
   const plain = await one(db, `select intent from public.player_ledger where user_id = $1 and intent like 'training\\_start:%' order by id desc limit 1`, [UID]);
-  if (v.ok !== true || s.stop_hours !== null || s.stop_level !== null || s.stop_reserve !== null || plain !== 'training_start:training_yard_melee:' + fee) bad.push('TL-START a start with no limits answered ' + js(v).slice(0, 200) + ' as ' + plain);
+  if (v.ok !== true || s.stop_hours !== null || s.stop_level !== null || Number(s.stop_reserve) !== await keepOf(db, p0, fee) || plain !== 'training_start:training_yard_melee:' + fee) bad.push('TL-START a start with no limits answered ' + js(v).slice(0, 200) + ' as ' + plain);
   await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [UID]);
+  p0 = await purse(db);
   v = await start(db, fee, { hours: null, level: null, reserve: null });
   s = await session(db); sec = await section(db);
-  if (v.ok !== true || js(sec.run.stop) !== '{"hours":null,"level":null,"reserve":null}' || s.stop_hours !== null) bad.push('TL-START limits of null answered ' + js(sec.run && sec.run.stop));
+  if (v.ok !== true || js(sec.run.stop) !== js({ hours: null, level: null, reserve: await keepOf(db, p0, fee) }) || s.stop_hours !== null) bad.push('TL-START limits of null answered ' + js(sec.run && sec.run.stop));
   await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [UID]);
   /* the house: hours and level, no fee and so no reserve; its shape is still read */
   await house(db, 'melee');
@@ -187,7 +193,7 @@ async function startArm(db, M) {
   v = await start(db, 0, { hours: 3, level: 10, reserve: 5000000 }, { where: 'house' });
   s = await session(db);
   if (v.ok !== true || Number(s.hours_limit) !== 3 || s.stop_hours !== 3 || s.stop_level !== 10 || s.stop_reserve !== null || await purse(db) !== g0 || Number(v.session.hours_limit) !== 3) bad.push('TL-START the house answered ' + js(v).slice(0, 260) + ' and stored ' + js([s.hours_limit, s.stop_hours, s.stop_level, s.stop_reserve]));
-  /* the house's longest time limit is that session's own hours_limit, past the 24 a hunt may have (1654's check) */
+  /* the house's longest time limit is that session's own hours_limit, past the 24 a hunt may have (1687's check) */
   await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [UID]);
   v = await start(db, 0, { hours: WEEK }, { where: 'house' });
   s = await session(db);
@@ -301,7 +307,7 @@ async function handOne(db, M, row) {
   const limits = (where, p) => q(db, `select h.user_id = '${UID}' as mine, h.hours_limit, h.stop_hours, h.stop_level, h.stop_reserve from public.hunt_sessions h where ${where} order by 1`, p);
   await home();
   const fee = row.where === 'house' ? 0 : await feeAt(db, 8), stop = typeof row.stop === 'function' ? row.stop(fee) : row.stop;
-  const v = await start(db, fee, stop, { where: row.where });
+  const p0 = await purse(db), v = await start(db, fee, stop, { where: row.where });
   if (v.ok !== true) throw new Error('the start answered ' + js(v).slice(0, 300));
   const s = await session(db);
   if (s.instance_id === pid) throw new Error('the member trains on the party\'s own instance');
@@ -312,7 +318,7 @@ async function handOne(db, M, row) {
   await home();
   const closed = (await q(db, 'select hours_limit, ended_at is not null as ended, stop_hours, stop_level, stop_reserve from public.hunt_sessions where id = $1', [v.session_id]))[0];
   const kept = js([closed.stop_hours, closed.stop_level, closed.stop_reserve === null ? null : Number(closed.stop_reserve)]);
-  if (kept !== js([stop && stop.hours || null, stop && stop.level || null, row.where === 'yard' && stop && stop.reserve || null])) throw new Error('the closed session holds the limits ' + kept);
+  if (kept !== js([stop && stop.hours || null, stop && stop.level || null, row.where !== 'yard' ? null : stop && stop.reserve !== undefined && stop.reserve !== null ? stop.reserve : await keepOf(db, p0, fee)])) throw new Error('the closed session holds the limits ' + kept);
   /* the party's Start takes the hero hunting: Hunt again, the boss's call and a keyed hall read the same last session */
   const go = await as(db, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', ['meadowbrook_thicket', idem()]);
   const hunt = await limits('h.instance_id = $1 and h.ended_at is null', [pid]);
@@ -322,9 +328,10 @@ async function handOne(db, M, row) {
   const job = idem();
   await db.query("insert into public.trade_job_then (job_id, user_id, slot, skill, ended_at) values ($1::uuid, $2::uuid, 0, 'melee', now())", [job, UID]);
   await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
+  const pj = await purse(db), jobFee = row.where === 'yard' ? await feeAt(db, 8) : 0;
   const next = await one(db, 'select public.hr_job_then_start($1::uuid)', [job]);
   const run = (await section(db)).run, said = await one(db, `select intent from public.player_ledger where user_id = $1 and intent like 'training\\_start:%' order by id desc limit 1`, [UID]);
-  return { closed: [closed.hours_limit, closed.ended], go: go && (go.error || go.ok), hunt, next: next && [next.state, next.place, next.why], own: await limits('h.user_id = $1 and h.ended_at is null', [UID]), stop: run && run.stop, said };
+  return { closed: [closed.hours_limit, closed.ended], go: go && (go.error || go.ok), hunt, next: next && [next.state, next.place, next.why], own: await limits('h.user_id = $1 and h.ended_at is null', [UID]), stop: run && run.stop, said, keep: row.where === 'yard' ? await keepOf(db, pj, jobFee) : null };
 }
 async function handArm(db, M) {
   const bad = [], got = {};
@@ -333,10 +340,12 @@ async function handArm(db, M) {
     if (only && !row.name.includes(only)) continue;
     try { got[row.name] = await H.inTx(db, () => handOne(db, M, row)); } catch (e) { bad.push(`TL-HAND ${row.name}: ${String(e.message).slice(0, 300)}`); continue; }
     const g = got[row.name], none = (x) => x.stop_hours === null && x.stop_level === null && x.stop_reserve === null;
+    /* a job's start names no limit: the yard keeps its Gold Reserve (1790), the house none */
+    const kept = (x) => x.stop_hours === null && x.stop_level === null && (x.stop_reserve === null ? null : Number(x.stop_reserve)) === g.keep;
     if (js(g.closed) !== '[null,true]') bad.push(`TL-HAND ${row.name}: the closed session keeps ${js(g.closed)}`);
     if (g.go !== true || g.hunt.length !== 2 || g.hunt.some((x) => x.hours_limit !== null || !none(x))) bad.push(`TL-HAND ${row.name}: the party's Start answered ${js(g.go)} and hunts with ${js(g.hunt)}`);
-    if (!g.next || g.next[0] !== 'started' || g.next[1] !== row.where || g.own.length !== 1 || !none(g.own[0]) || g.own[0].hours_limit !== (row.where === 'yard' ? 1 : null)
-        || js(g.stop) !== '{"hours":null,"level":null,"reserve":null}' || /:stop:/.test(g.said)) bad.push(`TL-HAND ${row.name}: the job's start came to ${js([g.next, g.own, g.stop, g.said])}`);
+    if (!g.next || g.next[0] !== 'started' || g.next[1] !== row.where || g.own.length !== 1 || !kept(g.own[0]) || g.own[0].hours_limit !== (row.where === 'yard' ? 1 : null)
+        || js(g.stop) !== js({ hours: null, level: null, reserve: g.keep }) || /:stop:/.test(g.said)) bad.push(`TL-HAND ${row.name}: the job's start came to ${js([g.next, g.own, g.stop, g.said])}`);
     if (row.like && got[row.like] && js(g) !== js(got[row.like])) bad.push(`TL-HAND ${row.name} handed on ${js(g)}, where ${row.like} handed on ${js(got[row.like])}`);
   }
   return bad;

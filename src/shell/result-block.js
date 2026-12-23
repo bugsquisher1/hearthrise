@@ -4,7 +4,7 @@
 // UI audit 2026-11-18 #1: the end card opened on three chores while Time, Monsters, Level XP and Gold sat
 // under the fold, and a 6 h hunt never said "Level 5 → 8". #2: the away return was a seven-line paragraph.
 // Both now lead with the same block: the Level line ("Level 9 → 10", the skills raised beside it), then ONE
-// row of three figures, a genre label over the server's number and one small line under it. No box: a rule
+// row of three figures (four for a world boss's hunt), a genre label over the server's number and one small line under it. No box: a rule
 // above and below the row is all the containment it earns (ART_DIRECTION §9, §12).
 //
 // Display only. Every number the caller hands in is the server's (CLAUDE.md §6): the summary's, the away
@@ -14,7 +14,7 @@ import { text, cls, prop, attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { gold } from '../render/format.js';
 
-const FIGS = 3;
+const FIGS = 4;
 
 /**
  * THE GOLD FIGURE, ONE READING FOR BOTH CARDS (post-patch audit 2026-11-18 A6 and B3: a card read "Gold +615 gp" beside a hunt whose store
@@ -47,7 +47,7 @@ export function resultHtml() {
  * Patch the block. `r`:
  *   level  { name, from, to } or null: "Level 9 → 10" when from is known and differs, else "Level 10"; a drop reads in the cost's red
  *   ups    the skills raised, each already in words ("Melee 12 → 13")
- *   figs   up to three { key, label, value, sub }; a missing one hides its cell
+ *   figs   up to four { key, label, value, sub }; a missing one hides its cell
  * @param {Element} el  the block (.hres) or an element holding it
  */
 export function patchResult(el, r) {
@@ -76,6 +76,7 @@ export function patchResult(el, r) {
     subParts(cell.querySelector('small'), f && f.sub ? f.sub : '');
   }
   cls(root.querySelector('.hres-figs'), 'is-empty', !figs.length);
+  cls(root.querySelector('.hres-figs'), 'has-four', figs.length > 3);
 }
 
 /* The line under a figure, each of its comma-separated parts its own span and the ", " between them plain text, so a card can keep a part

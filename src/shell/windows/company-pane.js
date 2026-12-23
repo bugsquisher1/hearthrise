@@ -140,7 +140,7 @@ export function patchPlan(det, ctx, o) {
      set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
   text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
   text(b.querySelector('small'), '');
-  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : 'hunts.plan_tip'));
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : uiIron(ctx.doc) ? 'hunts.ir_plan_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 
@@ -158,7 +158,7 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
     const undo = co.planHunt === hunt;
     if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
-      () => (undo ? t('hunts.plan_undone') : t('hunts.plan_saved', { ground: huntName(hunt) })), cs);
+      () => (undo ? t('hunts.plan_undone') : t(uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
   if (action === 'stance') {

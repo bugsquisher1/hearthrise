@@ -48,7 +48,8 @@ import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { storeWords } from './intent-words.js';
 import { spareOf } from './loot-for.js';
-import { nextBuyOf } from './next-buy.js';
+import { nextBuyOf, worthIt } from './next-buy.js';
+import { outfitHeroes, outfitPlan, outfitWords } from './party-outfit.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
@@ -195,7 +196,7 @@ export function townSteps(o) {
   const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
   add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
-    lines: spare, gold: spareWorth });
+    lines: spare, gold: spareWorth, pieces: spare.map((l) => ({ id: l.item, bid: bids.get(l.item) })) });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
      the plan for up to ALWAYS_PER_PRESS of them. Never before the plans are read. */
   const want = rules ? ((o && o.sold) || []).filter((id) => rules.loot[id] !== 'sell' && !isStartKit(id)) : [];
@@ -267,6 +268,21 @@ export function townSteps(o) {
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
+/**
+ * THE CARD'S NEXT BUY: this hero's own (next-buy.js), but the party's gear before a House, a room or a look while the Shop's one press covers
+ * two pieces or more (party-outfit.js) and together they are no small change (played 2026-12-23: "Next buy: House (26,000 gp)" while the
+ * Shop held 24 upgrades for the party, each too cheap beside the purse to be named alone).
+ */
+export function buyOf(cs, plan, heroes) {
+  const buy = nextBuyOf(cs, plan), purse = goldOf(cs);
+  if (buy && ['gear', 'weapon', 'perk'].includes(buy.kind) && !buy.short) return buy;
+  const all = outfitPlan(outfitHeroes(cs, heroes), purse);
+  if (!all || !worthIt(purse)({ gold: all.total })) return buy;
+  const name = t(all.names.length > 1 ? 'shop.outfit_party' : 'shop.outfit_one');
+  return { kind: 'outfit', title: t('summary.buy_next', { what: t('summary.what_price', { name, price: gold(all.total) }) }), words: outfitWords(all),
+    icon: all.buys[0].id, place: { kind: 'shop', item: all.buys[0].id } };
+}
+
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
 export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
@@ -274,7 +290,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
@@ -339,11 +355,18 @@ export async function depositPlanned(account, cs, lines) {
   return Object.assign({ moved: r && r.ok ? r.count : 0 }, r || { ok: false, error: 'network' });
 }
 
+/** "Outgrown: {names}": the pieces a spare sale takes, the shop's best price first, `max` named before "and N more" (none: every one). Pure. */
+export function spareWords(s, max = Infinity) {
+  const best = (s.pieces || []).slice().sort((a, b) => b.bid - a.bid);
+  return t('summary.spare_words', { names: listWords(best.map((p) => itemName(p.id)), max) });
+}
+
 /** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing by its price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
     and Sell Spare Gear with the pieces it sells (final walkthrough 2026-12-22: it sold with no list to review). The key is the question's while it
-    stands; the press after the question goes. Pure. */
+    stands; the press after the question goes. The sale names its dearest pieces first (town review 2026-12-23 T147: the wand it sold was the "1 more");
+    the press's tip names them all (windows/report-foot.js). Pure. */
 export function townAsk(s) {
   if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
-  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.asks || s.words ? '\n' + (s.asks || s.words) : '') };
+  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.pieces || s.words ? '\n' + (s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words) : '') };
   return null;
 }

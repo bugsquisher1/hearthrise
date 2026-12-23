@@ -91,7 +91,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
 /* The three sections, as hr_character_sheet_view / hr_outfit_view / hr_death_log_view answer them. */
-const COMBAT = { role: 'melee_dps', weapon_type: 'sword', max_mana: 60, move_speed: 3200, damage: { min: 1, max: 17 },
+const COMBAT = { role: 'melee_dps', weapon_type: 'sword', max_mana: 60, move_speed: 3200, damage: { min: 1, max: 17 }, damage_halls: { min: 1, max: 22 },
   accuracy_pct: 74.5, crit_pct: 4.5, defence: 23, dodge_pct: 12.5, absorb_pct: 31, ward: 4, physical_pct: 9.4, elemental_pct: 4.9, regen_pct: 101.9, set: null, xp: { perks: 0.02, buffs: 0, combat: 0 } };
 function withSections(env, o = {}) {
   /* The Level is read off state.level_xp on the shared curve (Level 21's total, CORE_MODEL.md §2). */
@@ -252,7 +252,7 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
+        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');

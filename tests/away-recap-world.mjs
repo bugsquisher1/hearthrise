@@ -487,8 +487,10 @@ try {
     const line = await cardOf(q, 30000);
     await q.shot('ar10-yard-took-over');
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
-      !!line && /Yardley .*Still going\./.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
-      && /\bBlessings? saved [\d,]+ Level XP[^·]* now used up/.test(line) && /Yardley is training Melee at the yard/.test(line) && /Open Training/.test(line), line);
+      /* the row says where the hero is now (the yard, never the ground the hunt ended on), the fee apart from the hunt's gold, and the
+         death under Details with its Level XP; the Blessing the death used up is asked for again */
+      !!line && /Yardley Training Melee\. Still going\./.test(line) && !/Coppercap Warrens\. Still going/.test(line) && /Training cost [\d,]+ gp\./.test(line)
+      && /Yardley was killed by .+ in Coppercap Warrens · You lost [\d,]+ Level XP/.test(line) && /Yardley has no Blessing/.test(line), line);
     await q.close();
   }
   if (want('AR-11')) { // AR-11 the Cellar outgrown with the page closed

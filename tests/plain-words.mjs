@@ -92,9 +92,14 @@ export const RULES = [
     bad: [['en', 'Your route'], ['en', 'Your friend link'], ['en', 'Your heroes']],
     good: [['en', 'Route'], ['en', 'Your party is at {ground}']] },
   { id: 'we-voice', why: 'The game never speaks as "we" (Tyler 2026-12-21). A character in the world may.', instead: 'Under maintenance. Back at {time}.',
-    hit: { en: has(['we', "we're", "we've", "we'll", "we'd", 'our', 'ours', 'ourselves']) },
-    bad: [['en', "We're sorry, something went wrong."], ['en', 'Our servers are busy.']],
-    good: [['en', 'Under maintenance. Back at {time}.']] },
+    hit: { en: has(['we', "we're", "we've", "we'll", "we'd", 'our', 'ours', 'ourselves']),
+      /* the verb alone says "we" in both (six Polish lines did until 2026-12-23: "Wracamy za kilka minut"); the words let through are nouns */
+      'pt-BR': (s, card, id) => !SPOKEN.test(id) && any(['noss[oa]s?', 'conosco', '(?!ramos|extremos|supremos)\\p{L}+[ae]mos']).test(s),
+      'pl-PL': (s, card, id) => !SPOKEN.test(id) && any(['my', 'nas', 'nami?', 'nasz(?:[aeią]|ego|ej|emu|ych|ymi?)?', '(?!bramy|ramy|plamy|jamy|problemy|systemy|kremy)\\p{L}{2,}(?:[aei]my|śmy)']).test(s) },
+    bad: [['en', "We're sorry, something went wrong."], ['en', 'Our servers are busy.'], ['pt-BR', 'Voltamos em alguns minutos.'], ['pt-BR', 'Nosso jogo está em manutenção.'],
+      ['pl-PL', 'Wracamy za kilka minut'], ['pl-PL', 'Pasek akcji sprawdzimy, gdy wybierzesz polowanie.'], ['pl-PL', 'Wysłaliśmy link.'], ['pl-PL', 'Nasza gra ma przerwę.']],
+    good: [['en', 'Under maintenance. Back at {time}.'], ['pt-BR', 'Cura {pct}% dos seus PV máximos'], ['pt-BR', 'Próximos Marcos'], ['pl-PL', 'Naszyjnik Łowcy'], ['pl-PL', 'Kusza z Cmentarnej Bramy'],
+      ['pl-PL', 'Najpierw pokaż, ile jesteś wart, na naszym łowisku. Potem pogadamy.', 'factions.said_venn_swap']] },
   /* CARDS, TOOLTIPS AND LABELS NEVER NARRATE AT THE PLAYER (Tyler 2026-12-21, on the Talents guide's "1 of 3: These are your weapon's skills.
      The recommended picks are already chosen, and each one says the Level you get it."). A guide, lesson or coach card, a tooltip and a label:
      every one of them in English, and the cards and tooltips in Portuguese and Polish too. An error or a warning that truly needs the player

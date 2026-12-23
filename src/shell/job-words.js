@@ -47,8 +47,9 @@ export function shortfallWords(r) {
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   const made = Number.isSafeInteger(r.sets) ? n(r.sets) : n(r.plain) + n(r.fine) + n(r.master);
   const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
-  return listWords([failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
+  const words = listWords([failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
     .filter(Boolean));
+  return words.charAt(0).toUpperCase() + words.slice(1);   // a sentence of its own: "1 failed." opens on its number, "Falhas: 1." on a word
 }
 
 const pos =(v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -176,6 +177,11 @@ function bandWords(band, inputs) {
   const g = bandGround(band, inputs);
   return g ? t('work.job_band_at', { ground: g.name }) : t('work.job_band');
 }
+
+/** What a workstation's next tier opens today, when hunting still holds part of it back: { n, why } ("Recipes usable now: 0 of 3", "Hunt Ash Gardens
+    first"); null when every recipe is usable or the server does not say. Pure. */
+export const usableWords = (next) => (!next || next.recipes === null || next.usable === null || next.usable >= next.recipes ? null
+  : { n: t('work.bench_usable', { n: whole(next.usable), all: whole(next.recipes) }), why: bandWords(next.band) });
 
 const needsWords = (trade, need, have) => (Number.isInteger(have) ? t('work.job_needs_have', { trade: tradeName(trade), level: whole(need), have: whole(have) })
   : t('work.job_needs', { trade: tradeName(trade), level: whole(need) }));

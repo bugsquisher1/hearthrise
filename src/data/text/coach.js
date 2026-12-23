@@ -116,8 +116,9 @@ export const COACH_TEXT = Object.freeze({
      or after a ground joins the Danger scale. */
   /* a Talent point to spend (the `talents` section, 1064-roads-sample.sql): the Character window's Talents tab, then its two ways */
   talent_point_title: 'Talent Point',
-  talent_point: 'View Talents and spend Talent Points.',
-  talent_point_in: 'View Talents and spend Talent Points.',
+  talent_point: 'Open Character, go to Talents and spend Talent Points.',
+  talent_point_in: 'Open the Talents tab and spend Talent Points.',
+  iron_talents: 'View Talents and spend Talent Points.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
   depth: 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.',

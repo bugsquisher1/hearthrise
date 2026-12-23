@@ -3,7 +3,8 @@
 //
 //   actsHtml(st, ctx, sub, o)   the presses, or the question that stands in their place (sc.ask)
 //     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
-//     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open) }
+//     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open),
+//          tiny: a screen under TINY_VIEW: Equip and Sell stand on one line with More, which holds the rest }
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
 // ════════════════════════════════════════════════════════════════════════
@@ -42,6 +43,10 @@ const nameIn = (sub) => (sub.piece ? pieceName(sub.piece) : itemName(sub.id));
 /** The hero of several this item does most for: the Recommended one, or for ammunition the first whose weapon uses it. */
 export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[0] && rows[0].slot === 'ammo' && rows.find((r) => r.verdict === 'upgrade')) || null;
 
+/** Why the presses are off, [label, reason] each, without a label another row names beside its own ("Give to a Hero" over "Deposit, Give to a Hero", both
+    Available in Town: review 2026-12-23 H174). Pure. */
+export const whyRows = (rows) => rows.filter(([label, reason]) => !rows.some(([l, r]) => l !== label && r === reason && l.split(', ').includes(label)));
+
 export function actsHtml(st, ctx, sub, o) {
   if (st.sc.ask) return askHtml(st, sub, o);
   const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [];
@@ -49,6 +54,8 @@ export function actsHtml(st, ctx, sub, o) {
   /* `no`: why it is off, or '' */
   const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
   const town = t('details.why_town');
+  /* on a very short screen the hero's own row says the Level it asks, so no second line does */
+  const needOff = o.tiny ? (label, reason) => reason : off;
 
   /* ── what the item is for ── */
   const equipPress = (r, act, lit) => {
@@ -65,14 +72,21 @@ export function actsHtml(st, ctx, sub, o) {
     if (other && sub.piece) equipPress(other, 'it-equip', true);
     else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : out(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
     if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', mine === best || (!best && mine.verdict !== 'downgrade' && mine.verdict !== 'same'));
-    else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', off(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
+    else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
       mine.need.req === 'level' ? t('details.why_level', { have: whole(mine.need.have) }) : t('details.why_skill', { skill: skillWord(mine.need.req), have: whole(mine.need.have) })));
   } else useOf(st, sub, (label, no, attrs, act = 'primary') => btn(first, label, act, no ? off(label, no) : '', attrs, true), town);
 
+  const held = new Set(why.keys());
   if (!o.brief) {
     if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
     else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length });
     else if (rerolls(sub.piece)) btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : '');
+  }
+  /* a very short screen: Equip and Sell stay out, the rest waits behind More, so the heroes' comparison has the room (2026-12-23). A reason goes with its press */
+  const fold = o.tiny && rest.length > 2, all = sc.itMore === sub.key;
+  if (fold) {
+    first.push('<div class="it-fold">' + rest.shift() + IK.btn(t('bag.iv_more'), { act: 'it-rest', attrs: { 'aria-expanded': String(all) } }) + '</div>');
+    if (!all) { rest.length = 0; for (const [k, [label]] of why) if (!held.has(k) && !label.startsWith(t('controls.sell'))) why.delete(k); }
   }
   /* the last press takes the row's free cells; a long sale takes them instead, or, with none free, the rows go two wide: no label is cut */
   /* a hunt on a short screen: what waits for town is named in its reason, not drawn */
@@ -81,7 +95,7 @@ export function actsHtml(st, ctx, sub, o) {
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
   return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
-    + (why.size ? '<div class="it-why">' + [...why.values()].map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
+    + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
 
 /* a stack that is no gear: its one use (state.js primaryOf), an imbuement's slot */
@@ -151,7 +165,6 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
     row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
-    if (ask.kit) row(t('details.saves_to'), ask.kit);   // the loadout in use takes the change: said while Cancel still keeps it
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

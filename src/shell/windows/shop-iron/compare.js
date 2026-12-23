@@ -1,23 +1,22 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/shop-iron/compare.js — WHAT A PIECE IS TO EACH HERO OF THE PARTY (?ui=iron): the Equipment Comparison at the counter.
 //
-// One verdict a hero, each from the rule the game already keeps:
-//   up      Equip Upgrades would put it on (../../loot-for.js judgeFor)          best   the one hero it helps most, with the number that says so
-//   side    better at one number and worse at another                            down   worse than the worn piece
-//   role    it changes how the hero fights (bag-model.js roleOfSet), or takes the other hand's piece off
-//   no      over the hero's Level (gear-gate.js rowNeed)                         worn   already on          same   no number moves
+// One verdict a hero, and it is Item Details' own (../../item-verdicts.js; gear check G14: a shield for a crossbow's free hand was a Different Build here
+// and Recommended there), under the counter's shorter names:
+//   up      an Upgrade          best   the hero it is Recommended for, with the number that says so      side   a Trade-off      down   a Downgrade
+//   role    a Different Build: another role, or no weapon in hand                no     over the hero's Level, or no weapon that uses it
+//   worn    already on          same   no number moves
+// The shelves' green arrow and Party Upgrades ask another question, what Equip Upgrades would put on by itself (wantsIt).
 // Pure over the heroes' own sections; nothing is priced or sent here.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/stall.js';
+import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { roleName } from '../../role-name.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
-import { equipmentOf, nameOf } from '../../../session/item-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { equipOps, handsDropped, roleOfSet } from '../../bag-model.js';
-import { changesOf, heroFacts, itemOf, slotFor } from '../../item-verdicts.js';
+import { heroFacts, itemOf, rowsFor, verdictFor } from '../../item-verdicts.js';
 import { bothWays, statName, statText } from '../../stat-names.js';
-import { gainsOf } from '../../upgrade-plan.js';
 import { judgeFor } from '../../loot-for.js';
 import { rowNeed } from '../../gear-gate.js';
 import { pieceName, traitWords } from '../../piece-words.js';
@@ -28,51 +27,42 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 export const slotWord = (slot) => (EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '';
 const bare = (s) => String(s).replace(/\.$/, '');
 
-/* how weapon `id` is held against the worn one: another grip first, since it frees or fills the other hand */
-const gripWord = (id, worn) => (!!ITEMS[id].twoHanded !== !!ITEMS[worn].twoHanded ? t(ITEMS[id].twoHanded ? 'stall.why_two' : 'stall.why_one') : t('stall.why_kind'));
 
-/** Would Equip Upgrades put `id` on `cs` now? */
-export const wantsIt = (cs, id) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id) : null; return !!j && j.verdict === 'upgrade'; };
+/** Would Equip Upgrades put `id` on `cs` now, or on it wearing `equipment`? */
+export const wantsIt = (cs, id, equipment) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id, equipment) : null; return !!j && j.verdict === 'upgrade'; };
 
-/* how much an upgrade adds to what the hero hits with and holds against: only ever compared with another hero's */
-const gainSize = (j) => ['acc', 'dmg', 'def'].reduce((n, k) => n + Math.max(0, (j.after[k] || 0) - (j.before[k] || 0)), 0);
+const NAMED = Object.freeze({ best: 'best', upgrade: 'up', tradeoff: 'side', downgrade: 'down', build: 'role', cannot: 'no', worn: 'worn', same: 'same' });
 
-/** One hero's reading of item `id`: { cs, name, slot, worn, verdict, why, diffs: [{ text, up }], judged }. Pure. */
-export function fitOf(cs, id) {
-  const eq = equipmentOf(cs) || {}, judged = judgeFor(cs, id);
-  const on = Object.keys(eq).find((k) => eq[k] === id), hero = heroFacts(cs), item = itemOf(id);
-  const slot = (judged && judged.slot) || on || (hero && slotFor(item, hero)) || null, wornId = (slot && eq[slot]) || null, piece = wornPieceOf(cs, slot);
-  const base = { cs, name: nameOf(cs) || '', slot, worn: wornId ? (piece ? pieceName(piece) : itemName(wornId)) : '', why: '', diffs: [], judged, say: '' };
-  /* the numbers this hero's role fights with, as Item Details reads them (T62): Health lost with heavy armor is one of them */
-  /** @type {{ text: string, up: boolean }[]} */
-  const diffs = (hero && slot ? changesOf(item, hero, slot) : []).filter((c) => c.main).map((c) => ({ text: statName(c.key) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
-  const lost = piece ? traitWords(piece) : '';
-  if (lost) diffs.push({ text: t('stall.lost', { traits: lost }), up: false });
-  if (judged && judged.verdict === 'upgrade') return Object.assign(base, { verdict: 'up', diffs });
-  if (on) return Object.assign(base, { verdict: 'worn' });
-  const need = rowNeed(cs, id);
-  if (need) return Object.assign(base, { verdict: 'no', why: bare(need) });
-  const ops = slot ? equipOps(slot, id, eq) : {}, off = handsDropped(slot, ops, eq);
-  const from = roleOfSet(eq), to = roleOfSet(Object.assign({}, eq, ops));
-  if (from && to && from !== to) return Object.assign(base, { verdict: 'role', why: t('stall.why_role', { from: roleName(from), to: roleName(to) }) });
-  if (off) return Object.assign(base, { verdict: 'role', why: t('stall.why_drop', { item: itemName(off) }) });
-  if (!diffs.length) return Object.assign(base, { verdict: 'same' });
-  /* better at every number and still no upgrade: it plays another way (upgrade-pick.js: another family, another grip, another weight), so that is said, never a trade */
-  if (diffs.every((d) => d.up)) return Object.assign(base, { verdict: 'role', diffs, why: slot === 'weapon' && wornId ? gripWord(id, wornId) : '' });
-  return Object.assign(base, { verdict: diffs.some((d) => d.up) ? 'side' : 'down', diffs });
+/* one of item-verdicts.js' rows as the counter shows it: { cs, name, slot, worn, verdict, why, diffs: [{ text, up }], say } */
+function fitFrom(r, id) {
+  const { cs } = r.hero, piece = wornPieceOf(cs, r.slot), verdict = r.copy && r.verdict === 'same' ? 'worn' : NAMED[r.verdict];
+  const fit = { cs, name: r.hero.name, slot: r.slot, worn: r.worn ? (piece ? pieceName(piece) : itemName(r.worn.id)) : '', verdict, why: '', diffs: [], say: '' };
+  if (verdict === 'no') fit.why = r.ammo ? t('details.no_weapon') : bare(rowNeed(cs, id) || '');
+  else if (verdict === 'role' && r.role) fit.why = t('stall.why_role', { from: roleName(r.hero.role), to: roleName(r.role) });
+  else if (r.off) fit.why = t('stall.why_drop', { item: itemName(r.off.id) });
+  if (['no', 'role', 'worn'].includes(verdict)) return fit;
+  const used = (list) => list.filter((x) => x.used), gain = used(r.gain).length, lost = used(r.lost), traits = traitWords({ traits: lost.filter((x) => !x.signature) });
+  fit.diffs = r.changes.filter((c) => c.main).map((c) => ({ text: statName(c.key) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
+  if (gain) fit.diffs.push({ text: t('details.gain_trait', { count: gain }), up: true });
+  if (lost.length) fit.diffs.push({ text: t('stall.lost', { traits: [traits, lost.some((x) => x.signature) ? t('item.rarity_signature') : ''].filter(Boolean).join(' · ') }), up: false });
+  if (r.freed) fit.diffs.push({ text: t('details.offhand_empty'), up: false });
+  return fit;
 }
 
-/** Item `id` read for every hero, the one it helps most marked `best` with why: only a gain clearly over every other hero's is one. Pure. */
+/** One hero's reading of item `id` with no other hero beside it, or null while the server has not said who it is. Pure. */
+export function fitOf(cs, id) { const hero = heroFacts(cs); return hero ? fitFrom(verdictFor(itemOf(id), hero), id) : null; }
+
+/** Item `id` read for every hero, in the order given; the one it is Recommended for says which number put it first, when no other hero gains as much of it. Pure. */
 export function fitsOf(heroes, id) {
-  const all = heroes.map((h) => fitOf(h, id));
-  const ups = all.filter((f) => f.verdict === 'up' && f.judged.before && f.judged.after).sort((a, b) => gainSize(b.judged) - gainSize(a.judged));
-  const [first, next] = ups;
-  if (first && next && gainSize(first.judged) > gainSize(next.judged)) {
-    first.verdict = 'best';
-    const lead = gainsOf(first.judged.before, first.judged.after)[0];
-    first.say = !first.worn && ups.slice(1).every((f) => f.worn) ? t('stall.best_empty', { slot: slotWord(first.slot) }) : lead ? t('stall.best_gain', { stat: lead.label }) : '';
-  }
-  return all;
+  const rows = rowsFor(id, heroes), all = heroes.map((h) => rows.find((r) => r.hero.cs === h)).filter(Boolean);
+  return all.map((r) => {
+    const fit = fitFrom(r, id);
+    if (fit.verdict === 'best') {
+      const most = r.changes.find((c) => c.main && c.delta > 0 && all.every((o) => o === r || !o.changes.some((x) => x.key === c.key && x.delta >= c.delta)));
+      fit.say = !fit.worn && all.every((o) => o === r || o.worn || o.verdict !== 'upgrade') ? t('stall.best_empty', { slot: slotWord(fit.slot) }) : most ? t('stall.best_gain', { stat: statName(most.key) }) : '';
+    }
+    return fit;
+  });
 }
 
 /** Whose Inventory a purchase of `id` goes to unless the player says otherwise: the viewed hero while it has a use for it or nobody has, else

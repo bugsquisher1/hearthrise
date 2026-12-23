@@ -26,6 +26,7 @@
 //   PU-7  THE SAME PARTY HUNT: a hero who fell early or joined late has its card in it, the hunt before or after on the same ground has not.
 //   PU-8  A HERO WHO FELL AND WENT BACK IN is one hero on the report: both its cards summed, its Level from the first to the last, its death and what it
 //         found there kept, whoever is on screen and whether the hunt is over or still on; a mate who fell before it came back is in it too
+//         Hunt History has one row for it, with the kills its report counts
 //   PU-9  THE PARTY OF THAT HUNT, not today's: a hero in no party now is on the older hunt's report; one sent to the same ground alone is not.
 //   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
 //         hero's summary open; never with a window open, for an old end, or after a press on another hero's tab
@@ -216,6 +217,9 @@ async function pure(base) {
     /* still on: Ferrin back in since minute 6, no end yet */
     const live = c(1, 3, 6, 20, { at: null, live: true, since: T0 + 6 * M1, xp: 0, lvFrom: 4, lvTo: 4 }), on = M.RC.joinCards(live, [live, cards[1][1]]);
     if (!on.live || on.since !== live.since || on.id !== live.id || on.xp !== 50 || M.RC.idsOf(on).join() !== [sid(1, 2), sid(1, 3)].join()) fails.push('PU-8 a hunt still on joins to ' + JSON.stringify([on.live, on.since, on.id, on.xp, M.RC.idsOf(on)]));
+    /* Hunt History (H162): one row a hunt, with the kills its report opens on, whichever hunt is on show. Ferrin's own last part is 28 kills, the hunt's 40 */
+    const past = (cur) => M.RC.historyOf({ character: heroes[1], peers: () => heroes }, cards[1], cur).map((x) => x.id.slice(12, 13) + ':' + x.kills).join(), was = [past(cards[1][0]), past(cards[1][2]), past(null)].join(' | ');
+    if (was !== '1:40 | 3:40 | 3:40,1:40' || cards[1][0].kills !== 28) fails.push('PU-8 Hunt History lists ' + was + ' (hunt:kills), want one row a hunt, 1:40 | 3:40 | 3:40,1:40');
   }
 
   { // PU-9 the party of THAT hunt (town review 2026-12-23: with Jory out for training, an older hunt's report lost that hero and a third of its damage)
@@ -329,6 +333,8 @@ const MUTANTS = [
   ['the hunt before on the same ground is this one (H56)', 'src/shell/party-result.js', 'return both > 0 && both * 2 >= Math.min(a.end - a.start, b.end - b.start);', 'return both > 0;'],
   ['a hero who fell is out of a hunt still on (H56)', 'src/shell/party-result.js', 'const end = c.live ? Infinity : c.at', 'const end = c.at'],
   ['the death is lost once the hero is back (H56)', 'src/shell/windows/report-cards.js', 'Object.assign({}, main, { parts })', 'Object.assign({}, main)'],
+  ['Hunt History lists the part a hero fell in again (H162)', 'src/shell/windows/report-cards.js', 'if (s !== cur && !told.has(s.id))', 'if (s !== cur)'],
+  ['Hunt History counts a hero\'s last part alone (H162)', 'src/shell/windows/report-cards.js', 'Math.max(...read(s).map((c) => c.kills || 0))', '(read(s), s.kills)'],
   ['only the last card is told (H56)', 'src/shell/windows/report-cards.js', '  if (list.length < 2) return main;', '  if (list.length < 9) return main;'],
   ['a mate who fell before the hero came back is left out (H56)', 'src/shell/windows/report-cards.js', 'grew = next.length > 0;', 'grew = false;'],
   ['a hero who lost a Level reads its Level now (H56)', 'src/shell/windows/report-cards.js', 'lvFrom: began ? began.lvFrom : null', 'lvFrom: main.lvFrom'],

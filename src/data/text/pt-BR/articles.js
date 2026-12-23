@@ -14,6 +14,8 @@ export const ART = {
   'Os Jardins das Cinzas': 'os',
   'Pedreira da Pedra-sino': 'a',
   'Pouso do Carroceiro': 'o',
+  'Labirinto dos Espinheiros': 'o',
+  'Fundição do Fogo Verde': 'a',
   'Vau do Hask': 'o',
   'Derrubada do Hobb': 'a',
   'Fortaleza do Krell': 'a',
@@ -63,11 +65,12 @@ const O = 'Rato Gigante|Javali Selvagem|Filhote de Lobo|Goblin|Kobold|Aprendiz d
   + 'Preboste|Diabrete de Turfa|Soldado do Brejo|Fogo-fátuo|Brutamontes de Turfa|Velho Salgueiro|Bloco de Gelo|Cortador de Gelo|Espírito do Granizo|'
   + 'Piqueiro Congelado|Coldwell|Espírito da Salmoura|Fogo da Salina|Salineiro|Ancel|Piqueiro Esverdeado|Barqueiro|Catador de Lama|Sargento da Bandeira|'
   + 'Descarnador do Curtume|Rato do Tanque|Fundeiro do Curtume|Touro do Pátio|Indigente Amortalhado|Carroceiro da Noite|Guardião Dunn|Wyvern Filhote|'
-  + 'Wyvern da Escarpa|Wyvern Macho|Wyvern do Penhasco|Costas-de-musgo';
+  + 'Wyvern da Escarpa|Wyvern Macho|Wyvern do Penhasco|Costas-de-musgo|'
+  + 'Goblin Carvoeiro|Fundidor Vira-casaca|Cadinho|Visitante Perdido|Espinheiro Vivo|Touro de Buxo|Sir Teixo';
 const A = 'Gosma|Vespa da Colmeia|Mandrágora|Salamandra|Aranha Venenosa|Centopeia|Trepadeira do Brejo|Aranha Gigante|Planta Carnívora|Serpe da Caverna|'
   + 'Partícula do Vazio|Pantera Noturna|Dríade|Banshee do Túmulo|Fúria|Gárgula|Casca Estelar|Mãe da Ninhada|Mandíbula de Pedra|Noiva Vampira|Draconia|'
   + 'Brasa Anciã|A Bruxa do Brejo|Gosma do Fosso|Aranha da Cisterna|Trepadeira Andante|Vespa do Estábulo|Aranha do Estábulo|Sarça das Cinzas|'
   + 'Cuspideira de Sementes|Irmã Marl|Gralha da Pedreira|Fumarada|Fagulha do Forno|Bruxa do Musgo|Gaivota da Salina|Mãe Brannock|Sanguessuga da Cripta|'
-  + 'Parede de Ossos|Wyvern Chocadeira|Velha Presa-Cinza';
+  + 'Parede de Ossos|Wyvern Chocadeira|Velha Presa-Cinza|Cria da Escória|A Velha Fornalha|Rosa-mosqueta';
 for (const n of O.split('|')) ART[n] = 'o';
 for (const n of A.split('|')) ART[n] = 'a';

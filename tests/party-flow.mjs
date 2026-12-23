@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1388-own-party-stays.sql supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1684-invites-closed.sql supabase/migrations/1388-own-party-stays.sql supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1322-account-privacy.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -118,7 +118,8 @@ const SEC = '2026-10-29-party-security.sql';
 /* 1388-own-party-stays.sql restates hr_hunt_party_sweep last (an own party stays while its player is away): its mutants plant there. */
 const OWNSTAYS = '1388-own-party-stays.sql';
 const INV = '2026-10-30-party-invite-player.sql';
-const JOINW = '1238-party-join-with.sql'; /* restates hr_party_invite_core (a full party may invite) and hr_party_seat_own last */
+const JOINW = '1238-party-join-with.sql'; /* restates hr_party_seat_own last */
+const CONTACT = '1684-invites-closed.sql'; /* restates hr_party_invite_core last (who the invited account lets invite it) */
 const TOWN = '2026-10-30-town-activity-yields.sql';
 /* 2026-10-28-hunt-enter-after-stamina.sql restates hr_hunt_enter_for between SEC and INV; TOWN pins its image. */
 const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
@@ -1456,7 +1457,7 @@ const ARMS = {
 /* Each mutant: [find, replace] in the migration that defines the body the chain END runs, and the arm that
    must go red. Only the statement carrying the anchor runs (see plantedStatements). */
 const MUTANTS = [
-  /* The invite body that runs is 2026-10-30-party-invite-player.sql's hr_party_invite_core: its mutants plant there. */
+  /* The invite body that runs is 1684-invites-closed.sql's hr_party_invite_core: its mutants plant there. */
   { arm: 'PF-NUDGE', file: OWN, why: 'an invite reaches nobody\'s open screen',
     find: '    perform public.hr_party_nudge(new.to_user, new.to_slot);\n', repl: '    perform 1;\n' },
   /* 1116: the rule it took back, and a loop */
@@ -1499,7 +1500,7 @@ const MUTANTS = [
     find: "                      and cp.seen_at >  now() - interval '75 seconds'\n", repl: '' },
   { arm: 'PF-OWN-NUDGE', file: OWN, why: 'a nudge goes out with frames off',
     find: '    select c.frame_push into v_on from public.hr_tick_config c where c.id;\n    if not coalesce(v_on, false) then return; end if;\n', repl: '' },
-  { arm: 'PF-INVITE', file: JOINW, why: 'the first invite needs a party made first',
+  { arm: 'PF-INVITE', file: CONTACT, why: 'the first invite needs a party made first',
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
   /* hr_party_seat_own is restated last by 1238-party-join-with.sql (an own-only party gives its hero up in town), so its mutant plants there */
@@ -1580,7 +1581,7 @@ MUTANTS.push(
   { arm: 'PF-BLOCK', file: NOFINDER, why: 'an accept ignores a member’s block',
     find: "  if exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id <> p_uid\n               and public.hr_social_blocked(p_uid, m.user_id)) then",
     repl: '  if false then' },
-  { arm: 'PF-BLOCK', file: JOINW, why: 'an invite ignores a member’s block',
+  { arm: 'PF-BLOCK', file: CONTACT, why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
   { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',

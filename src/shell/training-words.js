@@ -33,8 +33,8 @@ const ENDS = ['gold_out', 'hours', 'target_level', 'gold_reserve', 'left'];
     end (a quiet stretch, the server's stop) reads "Training ended". */
 export function endedWords(last) {
   if (!last) return '';
-  /* an older session that ran to the longest run there used to be (none since Tyler 2026-12-21) has no hours to name: it reads as plainly ended */
-  const hours = last.hours || TRAINING_RULES.maxHours, reason = ENDS.includes(last.reason) && (last.reason !== 'hours' || hours) ? last.reason : 'other';
+  /* `hours` with no number sent is the Duration the player picked (there is no longest run since Tyler 2026-12-21) */
+  const hours = last.hours || TRAINING_RULES.maxHours, reason = !ENDS.includes(last.reason) ? 'other' : last.reason === 'hours' && !hours ? 'duration' : last.reason;
   return t('training.ended_' + reason, { hours });
 }
 
@@ -62,6 +62,7 @@ export function trainingRefusal(r) {
   if (!r || (r.verb !== 'training_start' && r.verb !== 'house_dummy')) return null;
   if (r.error === 'insufficient_gold' && num(r.fee) && num(r.purse)) return t('training.short_gold', { fee: whole(r.fee), purse: whole(r.purse) });
   if (r.error === 'insufficient_gold' && num(r.price) && num(r.purse)) return t('training.dummy_short', { price: whole(r.price), purse: gold(r.purse) });
+  if (r.error === 'bad_stop' && ['hours', 'level', 'reserve'].includes(r.why) && num(r.min) && num(r.max)) return t('training.bad_' + r.why, { min: whole(r.min), max: whole(r.max) });
   if (r.error === 'dummy_busy' && r.busy) return t('training.dummy_busy', { who: r.busy });
   if (r.error === 'hunt_open') return t('training.hunting');
   if (r.error === 'in_party') return t('training.in_party');

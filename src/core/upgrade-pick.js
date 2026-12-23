@@ -191,7 +191,7 @@ function numbersOf(worn, level, set = true, skills = null) {
     dmg += num(it[profile.strengthBonusField]);
   }
   const w = armourWeights(worn, ITEMS);
-  return { acc, dmg, def: num(eq.defB), steady: num(eq.steadyPm), crit: num(eq.critB) + (set && setBonus ? num(setBonus.critB) : 0),
+  return { acc, dmg, def: num(eq.defB), steady: num(eq.steadyPm), might: num(/** @type {{ mightPm?: number }} */ (eq).mightPm), crit: num(eq.critB) + (set && setBonus ? num(setBonus.critB) : 0),
     /* each weight's armor value (shown as Heavy, Medium or Light armor; the rest of def is the to-hit Defense, combat.js guardB) */
     armor: armourValues(worn, ITEMS),
     hp: maxHpFor(level, w.heavy), mana: maxManaFor(level, w.light), style: profile.accuracySkill, perks: jewelPerksOf(worn, ITEMS) || {}, banes: banesOf(worn), prey,
@@ -223,7 +223,7 @@ export function weightFits(cur, it, chosen) {
   return weightOf(it) === weightOf(cur);
 }
 
-export const DIMS = Object.freeze(['acc', 'dmg', 'def', 'steady', 'crit', 'hp', 'mana']);
+export const DIMS = Object.freeze(['acc', 'dmg', 'might', 'def', 'steady', 'crit', 'hp', 'mana']);
 /* The perks either side plays, in the catalogue's order, and one side's size of one (permille, 0 when it plays none). */
 export const perksIn = (a, b) => Object.keys(JEWEL_PERKS).filter((p) => p in a.perks || p in b.perks);
 export const perkOf = (n, p) => num(n.perks[p]);
@@ -459,7 +459,24 @@ export function wearInputOf(read, slot) {
   const level = isObj(lv) && Number.isInteger(lv.level) && lv.level >= 1 ? lv.level : null;
   const chosen = isObj(tally) && PREFER.has(tally.weight) ? tally.weight : null;
   const role = isObj(set) && typeof set.role === 'string' ? set.role : null;
-  return { bag, equipment, skills, level, chosen, prefer: preferredWeight(chosen, equipment, role), pieces: wornPiecesIn(read('pieces'), slot, equipment) };
+  return { bag, equipment, skills, level, chosen, prefer: preferredWeight(chosen, equipment, role), pieces: wornPiecesIn(read('pieces'), slot, equipment),
+    keeps: loadoutNeeds(read('hunt_presets'), isObj(set) ? set.discipline : null, equipment) };
+}
+
+/**
+ * WHAT A HERO'S SAVED LOADOUTS NEED FROM ITS BAG ({ item: copies }): of each item the most one loadout wears, less the copies on the hero now. A slot that
+ * saved a Rare needs no plain copy. The loadout in use needs nothing while the hero wears its weapon type: the next hunt writes the worn set over it
+ * (1794-setup-keeps-gear.sql). `presets`: `hunt_presets` as the server sends it; `fights`: the worn set's discipline (hunt_settings). Pure.
+ */
+export function loadoutNeeds(presets, fights, equipment) {
+  const most = /** @type {Record<string, number>} */ ({}), worn = Object.values(equipment || {});
+  for (const p of Array.isArray(presets) ? presets : []) {
+    if (!isObj(p) || !isObj(p.gear) || (p.wearing === true && (!fights || !p.discipline || p.discipline === fights))) continue;
+    const n = /** @type {Record<string, number>} */ ({});
+    for (const [slot, id] of Object.entries(p.gear)) if (typeof id === 'string' && ID.test(id) && !(isObj(p.pieces) && p.pieces[slot])) n[id] = (n[id] || 0) + 1;
+    for (const id of Object.keys(n)) most[id] = Math.max(most[id] || 0, n[id]);
+  }
+  return Object.fromEntries(Object.entries(most).map(([id, n]) => /** @type {[string, number]} */ ([id, n - worn.filter((x) => x === id).length])).filter(([, n]) => n > 0));
 }
 
 /** The Trait pieces hero `slot` wears, from the `pieces` section as the server sends it (1071/1072: { pieces: [{ base, rarity, traits,
@@ -478,7 +495,8 @@ export function wornPiecesIn(section, slot, equipment) {
 
 /**
  * The wear lines for the heroes going out ([{ slot, input }] in slot order, input: wearInputOf's): each hero's own bag first, then across the
- * company a piece another going hero holds and does not wear (its `from` slot: the server passes it through the account's Storage, D-2 rule 4).
+ * company a piece another going hero holds, does not wear and has in no saved loadout (its `from` slot: the server passes it through the account's
+ * Storage, D-2 rule 4). A leader's spare Iron Platebody went to another hero, and its own loadout was refused at every Start after (2026-12-23).
  * A trade-off is never on it (it stays a choice: a "Needs you" row). At most 48 lines. Pure.
  * @returns {{ slot:number, equip_slot:string, item:string, from?:number }[]}
  */
@@ -489,6 +507,8 @@ export function companyWearLines(heroes) {
     worn.set(slot, Object.assign({}, input.equipment));
   }
   const take = (slot, id) => { const m = left.get(slot); m.set(id, (m.get(id) || 0) - 1); };
+  const keeps = new Map(heroes.map(({ slot, input }) => [slot, input.keeps || {}]));
+  const spare = (slot, id) => (left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);
   for (const { slot, input } of heroes) {
     for (const [eq, id] of Object.entries(pickUpgrades(input).ops)) {
       if (typeof id !== 'string') continue;
@@ -499,13 +519,13 @@ export function companyWearLines(heroes) {
   }
   for (const { slot, input } of heroes) {
     const pool = new Map();
-    for (const m of left.values()) for (const [id, n] of m) if (n > 0) pool.set(id, (pool.get(id) || 0) + n);
+    for (const [s2, m] of left) for (const id of m.keys()) { const n = s2 === slot ? m.get(id) : spare(s2, id); if (n > 0) pool.set(id, (pool.get(id) || 0) + n); }
     const plan = pickUpgrades(Object.assign({}, input, { bag: [...pool].map(([id, qty]) => ({ id, qty })), equipment: worn.get(slot) }));
     for (const [eq, id] of Object.entries(plan.ops)) {
       /* ammo from the hero's own stack only */
       if (typeof id !== 'string' || worn.get(slot)[eq] === id || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;
       const own = (left.get(slot).get(id) || 0) > 0;
-      const donor = own ? null : [...left].find(([s2, m]) => s2 !== slot && (m.get(id) || 0) > 0);
+      const donor = own ? null : [...left].find(([s2]) => s2 !== slot && spare(s2, id) > 0);
       if (!own && !donor) continue;
       lines.push(own ? { slot, equip_slot: eq, item: id } : { slot, equip_slot: eq, item: id, from: donor[0] });
       take(own ? slot : donor[0], id);

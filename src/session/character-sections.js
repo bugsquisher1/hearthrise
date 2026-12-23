@@ -10,7 +10,8 @@
 //   character_sheet { level, max_hp, max_mana, bestiary: { slain, total }, fresh,
 //                     combat: <the engine's sheet while fresh, else null>, computed_at }
 //     combat        { role, weapon_type, level, max_hp, max_mana, regen_pct, move_speed,
-//                     damage: { min, max }, accuracy_pct, crit_pct, defence, set,
+//                     damage: { min, max } (on a hunting ground), damage_halls: { min, max } (Halls, the Tower,
+//                     the Catacombs: the old formula), accuracy_pct, crit_pct, defence, set,
 //                     dodge_pct, absorb_pct, ward (the armour's mitigation, ruling K7),
 //                     xp: { perks, buffs, combat } }
 //   outfit          { worn: id | null, base: { head, body, legs, feet } dye indices | {}, owned: [id] }
@@ -44,11 +45,11 @@ function read(cs, key) {
 /* The engine's sheet: every field null unless the server sent a number for it. */
 function combatOf(c) {
   if (!isObj(c)) return null;
-  const d = isObj(c.damage) ? c.damage : {};
+  const range = (d) => (isObj(d) && nat(d.min) !== null && nat(d.max) !== null ? { min: d.min, max: d.max } : null);
   const x = isObj(c.xp) ? c.xp : {};
   return {
     role: id(c.role), weaponType: id(c.weapon_type), moveSpeed: nat(c.move_speed),
-    damage: nat(d.min) !== null && nat(d.max) !== null ? { min: d.min, max: d.max } : null,
+    damage: range(c.damage), damageHalls: range(c.damage_halls),
     accuracyPct: num(c.accuracy_pct), critPct: num(c.crit_pct), defence: int(c.defence), regenPct: num(c.regen_pct),
     physicalPct: num(c.physical_pct), elementalPct: num(c.elemental_pct),
     xp: { perks: num(x.perks), buffs: num(x.buffs), combat: num(x.combat) },

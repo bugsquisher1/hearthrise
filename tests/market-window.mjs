@@ -269,10 +269,48 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W10', JSON.stringify(v) === JSON.stringify({ cat: 'gear', sort: 'most', deliver: 'bag', source: 'storage' }), 'marketView keeps only its own four: ' + JSON.stringify(v));
   ok('W10', Object.keys(R.sanitizeResidueField('marketView', { deliver: 'seller' })).length === 0, 'a junk delivery is dropped');
   ok('W10', R.sanitizeResidueField('marketSeen', 'soon') === 0 && R.sanitizeResidueField('marketSeen', 12) === 12, 'marketSeen is a whole time or nothing');
+
+  /* W20 (town review 2026-12-23, Market 1) A SALE IS TOLD WHATEVER WAS LISTED AT SIGN-IN: an account with nothing up reads nothing more; a listing
+     made later, or only a Rare, is watched once a minute; a sale the open window read first is told too, once. Its own clock, no page. */
+  {
+    const { mountMarketWatch } = await import(pathToFileURL(join(base, 'src/shell/market-watch.js')).href);
+    const RealDate = Date.now; let now = 1000000, reads = 0, answer = { listings: [], pieces: [], history: [] }, tick = null;
+    const said = [], residue = {};
+    const sold = (at) => ({ what: 'sold', at: new Date(at).toISOString(), item_id: 'coal', qty: 1, gold: 96, each: 100, cut: 4 });
+    const cs = { slot: 0, status: 'open', record: { residue }, setResidue: (k, v) => { residue[k] = v; }, load: async () => { loads++; },
+      edgeIntent: async () => { reads++; return { ok: true, body: JSON.parse(JSON.stringify(answer)) }; } };
+    let loads = 0;
+    const account = { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} };
+    const win = { document: { hidden: false }, setTimeout: (f) => { tick = f; return 1; }, clearTimeout: () => {} };
+    const pass = async (ms) => { for (let left = ms; left > 0; left -= 5000) { now += 5000; tick(); await new Promise((r) => setTimeout(r, 0)); } };
+    Date.now = () => now;
+    try {
+      const w = mountMarketWatch(win, account, { say: (c, l) => said.push(l) });
+      await pass(180000);
+      ok('W20', reads === 1, 'an account with nothing listed read the market ' + reads + ' times in three minutes');
+      answer = { listings: [{ id: 'l1' }], pieces: [], history: [] };
+      await I.marketMine(cs);                                    // the Market window's own read after List
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && reads <= 2, 'a listing made after sign-in was read ' + reads + ' times in two minutes (want one a minute)');
+      answer = { listings: [], pieces: [{ id: 'p1' }], history: [sold(now)] };
+      await pass(60000);
+      ok('W20', said.length === 1 && loads === 1 && residue.marketSeen === Date.parse(answer.history[0].at), 'the sale said ' + said.length + ' lines, ' + loads + ' purse reads');
+      reads = 0; await pass(120000);
+      ok('W20', reads >= 1 && said.length === 1, 'with only a Rare up the market was read ' + reads + ' times and said ' + said.length + ' lines');
+      answer = { listings: [], pieces: [], history: [sold(now), answer.history[0]] };
+      await I.marketMine(cs); await pass(5000);                  // the window reads the last sale first
+      ok('W20', said.length === 2, 'a sale the open window read first was told ' + (said.length - 1) + ' times');
+      w.destroy();
+    } finally { Date.now = RealDate; }
+  }
   return fails;
 }
 
 const MUTANTS = [
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'lengthOf(body.listings) + lengthOf(body.pieces)', to: 'lengthOf(body.listings)', why: 'an account with only Rares up is never told of a sale' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    if (open', to: '    if (open', why: 'a listing made after sign-in is not watched' },
+  { test: 'W20', file: 'src/shell/market-watch.js', from: 'if (open > 0 && ', to: 'if (', why: 'an account with nothing listed reads the market every minute' },
+  { test: 'W20', file: INTENTS, from: 'if (r && r.ok && r.body) MINE.set', to: 'if (false) MINE.set', why: 'the window\'s answer never reaches the watch' },
   { test: 'W19', file: 'src/shell/windows/market/state.js', from: 'return !sc.cancels.has(listing) && asksFirst(', to: 'return false && asksFirst(', why: 'Cancel takes the listing down on one press' },
   { test: 'W1', file: MODEL, from: '      if (l.mine) continue;\n      available += l.qty;', to: '      available += l.qty;', why: 'the plan buys your own listing' },
   { test: 'W1', file: MODEL, from: 'total += take * a.each;', to: 'total += take * ASK_LAST;', why: 'the shown total is not the plan\'s' , extra: ['  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;', '  const ASK_LAST = asks.length ? asks[asks.length - 1].each : 0;\n  let left = Math.max(0, Math.floor(want) || 0), qty = 0, total = 0, available = 0;'] },

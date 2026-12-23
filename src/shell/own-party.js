@@ -118,7 +118,7 @@ function riskWords(c) {
   const risk = riskChange(c);
   return risk ? t(risk === 'bold' ? 'party.split_bold' : 'party.split_risk', { name: heroName(c.lead), risk: t('hunts.stance_' + risk) }) : '';
 }
-/* Who of them trains is said too: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
+/* Who of them trains is said first: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
 export function inviteAsk(c) {
   const said = [yardWords(c ? c.heroes : []), riskChange(c) === 'bold' ? riskWords(c) : ''].filter(Boolean).join(' ');
   return said && said + ' ' + t('party.invite_all_again');

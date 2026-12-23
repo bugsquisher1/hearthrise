@@ -43,6 +43,9 @@ export const JOB_WHYS = Object.freeze({
   tool_chisel: 'Runecutting',
   tool_graver: 'Artificing',
   imbue: 'Timed Gear Bonuses',
+  fit_quick: 'A Buckled Grip makes a tool work faster. Best on jobs that never fail.',
+  fit_precise: 'A Copper Gauge means fewer failed batches. Best on jobs you just unlocked.',
+  fit_keen: 'A Marking Brush makes a job earn more trade XP. Best while you level a trade.',
 });
 
 /** The row for a job (a recipe row from src/core/trades.js jobRecipes or the server's list): its kind's, the imbuements' for an imbuement. */

@@ -92,13 +92,12 @@ import { pastHuntOf } from '../session/past-hunt.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
-import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole, gold as goldWords, shortTime } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
-import { bestFind, findsOf, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
+import { bestFind, findsOf, standoutsOf, endLabel, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { t } from '../render/player-text.js';
-import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
+import { afterHuntOf, afterHuntWords, endedAlone, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
 import { afterDoneWords } from './hunt-after.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf as trainedBy } from '../data/training.js';
@@ -111,7 +110,7 @@ export const AWAY_MIN_MS = 10 * 60 * 1000;
 /* A new hero's first return (see the header): the shortest absence its first line speaks of. */
 export const FIRST_AWAY_MIN_MS = 3 * 60 * 1000;
 /* A hero is new under the Level of the first ground past the tutorial room (hunt-tutorial.js: the coach's first hour ends there). */
-const NEW_HERO_BELOW = HUNT_INDEX.meadowbrook_thicket.band[0];
+const NEW_HERO_BELOW = HUNT_INDEX.millrace_sewer.band[0];
 /* How often the last-seen stamp is renewed while a hunt runs on screen, for a tab that dies with no goodbye. */
 export const STAMP_EVERY_MS = AWAY_MIN_MS;
 /* An end the server dates within this of the card coming up is the return's own (the settle catching up with a hunt that ran out while away), not one the player watched. */
@@ -127,8 +126,8 @@ export const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;
 export const IDLE_AWAY_MIN_MS = 60 * 60 * 1000;
 /* The stamp of a hero whose last end has been told, or whose job stopped in view: it never raises a line. */
 export const IDLE_STAMP = 'idle';
-/* A hunt that ended on its own (hunt-sessions.js RESUME_AFTER_END): a Leave by hand, or a change, is the player's own stop and says nothing after. */
-const endedItself = (h) => !!h && h.ended === true && RESUME_AFTER_END.includes(h.endReason);
+/* A hunt that ended on its own (after-hunt.js endedAlone): a Leave by hand, or a change, is the player's own stop and says nothing after. */
+const endedItself = (h) => !!h && h.ended === true && endedAlone(h.endReason);
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const stampOf = (cs) => {
@@ -328,9 +327,10 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   /* `minutes`, `levels`: the absence and the Levels gained, as the line says them (telemetry reads them, alerts.js: nothing else does).
      `facts`: the same differences for the away card (windows/away.js, UI audit 2026-11-18 #2), each two server answers or null. The id is the
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
-  const place = yard ? yard.doing : hunt ? huntName(hunt) : '';
+  const place = yard ? yard.doing : over ? (trainingPhrase(h.huntId) || {}).doing || '' : hunt ? huntName(hunt) : '';
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended, brief: briefOf({ name, place, gone, xp: lv.xp - was.xp, gold: gold && gold.gold }),
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
+    /* `place`: where the hero is NOW, as huntSaid prints it: the yard that took over, never the hunt that ended before it (v0.3.40 player check) */
     facts: { name, hunt, place, gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       ...(gold || { gold: null }), kills, best, finds,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
@@ -377,7 +377,7 @@ function nowFacts(cs, hunt, now, idle = false) {
   /* OUT OF GOLD SAYS WHY (post-patch audit 2026-11-18 B3): what the store's supplies cost against the coins, the hunt's own tally, and the
      reserve it fell to, the server's setting (summary-model.js goldOutWords, the end card's same words) */
   const goldOut = h.ended && h.endReason === 'gold_out' ? goldOutWords((analyzerOf(cs) || {}).hero, h.goldFloor) : '';
-  const why = goldOut ? bare(goldOut) : h.ended ? bare(runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '') : '';
+  const why = goldOut ? bare(goldOut) : h.ended ? bare(runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || endLabel(h.endReason)) : '';
   return { training: false, ended: h.ended, ago, why, next, stamina, freeSaid };
 }
 

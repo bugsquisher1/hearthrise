@@ -498,6 +498,8 @@ export const REASONS = Object.freeze({
     { cond: '!can || !!sc.wblockConfirm', words: "t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote'", where: 'the work block quote line: how much more gold the next block needs' },
   ],
   'src/shell/windows/work-bench.js': [
+    /* 1693-tool-fittings.sql: an option of the fitting's picker, off while the company has none of that kind */
+    { cond: 'f.leftMs < 1 && f.stock < 1', words: "t('work.fit_out'", where: 'a tool fitting in the picker: the line under it says none is in Storage, and the Jobs list has the recipe that makes it' },
     { cond: '!!sc.pending || !!sc.benchAsk', words: "sc.benchAsk || ''", where: 'the workstation\'s Buy while its question is open: the question under it (or, on a sheet, over it)' },
     { cond: 'short || !!lack || !!sc.pending', words: 'short ? feeShort(cs, next.price)', where: 'the question\'s Buy: the line beside the tier (its price and how much more gold, or Not enough materials) and the table over it, a row a good with what is missing' },
   ],
@@ -602,6 +604,12 @@ export const REASONS = Object.freeze({
   'src/shell/windows/settings-iron/control.js': [
     { cond: '!!(off && off(r))', words: "if (r.type !== 'toggle') prop(c, 'disabled'", where: 'the four volumes while Sound Effects is off: that switch stands over them (../settings-iron.js)' },
   ],
+  'src/shell/windows/settings-iron/privacy.js': [
+    { cond: "v.busy === 'privacy' || waits", words: "waits ? t('clan.quiet_wait')", where: 'Show Online Status, Whispers From and Invitations From: "Connecting…" stands under them until the server has said how they stand; otherwise only while a pick is being answered' },
+  ],
+  'src/shell/windows/settings-iron/size.js': [
+    { cond: '!sizeOffered(win, Number(o.value))', words: "[data-sid=\"screen.size\"]", where: "Interface Size's list: the row's help reads \"Sizes too large for the game window cannot be selected.\" (setwin.row_isize_h)" },
+  ],
   'src/shell/windows/training-iron.js': [
     { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the House Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
   ],
@@ -666,7 +674,7 @@ export const REASONS = Object.freeze({
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],
   'src/shell/windows/friends-iron.js': [
-    { cond: 'st.pending || !p', words: "t(p ? 'clan.quiet_hint' : 'clan.quiet_wait')", where: 'Hide from Player Lists: its title reads "Waiting for the server." until the server\'s presence section has come' },
+    { cond: 'st.pending || !p', words: "t(p ? 'crew.show_online_h' : 'clan.quiet_wait')", where: 'Show Online Status: its title reads "Waiting for the server." until the server\'s presence section has come' },
   ],
   'src/shell/windows/friends.js': [
     { cond: '!e || !!e.off', words: 'e.label', where: 'an off entry reads its reason as its label' },
@@ -717,6 +725,11 @@ export const REASONS = Object.freeze({
     { cond: 'MAX_CONDITIONS', words: 'MAX_CONDITIONS', where: 'the conditions list (OPEN: no words at the cap)' },
     { cond: 'd.action.id', words: 'd.action.id', where: 'Save needs an action picked' },
     { cond: 's.open', words: 's.open', where: 'move up/down at the ends' },
+  ],
+  /* the same window under ?ui=iron: a press whose [data-off] its markup wrote, and Save */
+  'src/shell/windows/action-iron/page.js': [
+    { cond: "hasAttribute('data-off')", words: 'priorityHtml(q.strip, s.open)', where: 'Use Earlier on the first slot of its line and Use Later on the last, the number beside them; a step at the end of its range, the number between the two (when.js)' },
+    { cond: 'slotChanged(cs)', words: 'patchSide(host, ctx, q, s)', where: 'Save: with no pick the head beside the list reads Empty Slot (facts.js), and with nothing changed there is nothing to save' },
   ],
   'src/shell/widgets/settings-intent.js': [
     { cond: 'v === null', words: 'v === null', where: 'an option the server has not sent' },

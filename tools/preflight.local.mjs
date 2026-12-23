@@ -45,7 +45,8 @@ import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseWorkflow, flatSteps, SKIP } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
-import { PROOF_FLAG, unwrapGate, guardFileOf, committedDiff } from './lib/guard-deps.mjs';
+import { PROOF_FLAG, unwrapGate, guardFileOf, guardSources, committedDiff } from './lib/guard-deps.mjs';
+import { editedGuards, isProtected, OPEN } from './lib/night-proofs.mjs';
 import { selectGuards, releaseScope, releaseProofsOf, RELEASE_PROOFS, movedSince } from './mutant-gate.mjs';
 import { catalogue, committedTexts } from './guard-anchors.mjs';
 
@@ -167,12 +168,14 @@ export function proofsPlan(text, { selected = new Set(), solo = new Set(), pages
 /**
  * The --proofs plan for `files`. With --as-release (tools/guards-for.local.mjs's lane default, Tyler 2026-11-21), only what a release
  * proves of them under smoke.yml's own HR_RELEASE_PROOFS (tools/mutant-gate.mjs releaseScope, the one rule), and the touched proofs
- * that leaves to the nightly sweep (`skipped`). `pick(files)` is the guard selection (selectGuards). Pure but for pick.
+ * that leaves to the nightly sweep (`skipped`). `pick(files)` is the guard selection (selectGuards). Under protected-only a guard is
+ * proved only when it was itself edited and is protected (tools/lib/night-proofs.mjs, the rule CI asks). Pure but for pick and `sources`.
  */
-export function proofsFor(text, files, pick, { asRelease = false, solo = new Set(), pages = false, plant = false } = {}) {
+export function proofsFor(text, files, pick, { asRelease = false, solo = new Set(), pages = false, plant = false, sources = new Map(), open = OPEN } = {}) {
   const sw = asRelease ? releaseProofsOf(text) : null;
   const scoped = releaseScope(files, RELEASE_PROOFS[sw]);
-  const selected = pick(scoped.changed);
+  const touched = pick(scoped.changed);
+  const selected = RELEASE_PROOFS[sw] === 'protected' ? new Set([...editedGuards(files, [...touched], sources).keys()].filter((g) => touched.has(g) && isProtected(g, open))) : touched;
   const plan = proofsPlan(text, { selected, solo, pages, plant });
   const skipped = RELEASE_PROOFS[sw] ? proofsPlan(text, { selected: pick(files), solo, pages, plant }).run.filter((r) => !plan.run.some((x) => x.cmd === r.cmd)) : [];
   return { sw, scoped, selected, plan, skipped };
@@ -494,7 +497,7 @@ async function selftest() {
   /* --as-release (lane/c-lane-tests-light, Tyler 2026-11-21): a lane proves what its release would. The switch is read from the
      workflow's text; a code-only diff runs no proof and names what it left to the nightly; --as-release off is the old run. */
   const SWITCHED = (v) => FIXTURE.replace('jobs:\n', `env:\n  HR_RELEASE_PROOFS: ${v}\n\njobs:\n`);
-  const fakePick = (files) => new Set(files.map((f) => ({ 'src/shell/x.js': 'tests/plain-a.mjs', 'tests/plain-b.mjs': 'tests/plain-b.mjs', 'supabase/x.sql': 'tests/census.mjs' })[f]).filter(Boolean));
+  const fakePick = (files) => new Set(files.map((f) => ({ 'src/shell/x.js': 'tests/plain-a.mjs', 'tests/plain-b.mjs': 'tests/plain-b.mjs', 'supabase/x.sql': 'tests/census.mjs', 'tests/_shared.mjs': 'tests/plain-a.mjs', 'tests/census.mjs': 'tests/census.mjs' })[f]).filter(Boolean));
   const releaseChecks = (impl) => {
     const cmds = (r) => r.plan.run.map((x) => x.cmd);
     const shell = impl(SWITCHED('nightly-only'), ['src/shell/x.js'], fakePick, { asRelease: true });
@@ -503,6 +506,7 @@ async function selftest() {
     const forced = impl(SWITCHED('nightly-only'), ['src/shell/x.js'], fakePick, { asRelease: false });
     const off = impl(SWITCHED('every-touched'), ['src/shell/x.js'], fakePick, { asRelease: true });
     const plain = impl(SWITCHED('plain-only'), ['tests/plain-b.mjs'], fakePick, { asRelease: true });
+    const kept = impl(SWITCHED('protected-only'), ['tests/plain-b.mjs', 'tests/_shared.mjs', 'tests/census.mjs'], fakePick, { asRelease: true, open: { 'tests/census.mjs': 'a look' } });
     return [
       [!cmds(shell).length && shell.skipped.map((r) => r.cmd).join() === 'node tests/plain-a.mjs --selftest', '--as-release: a src/shell-only diff runs no proof, and names the one it left'],
       [cmds(own).join() === 'node tests/plain-b.mjs --mutate' && !own.skipped.length, '--as-release: a diff touching tests/plain-b.mjs runs plain-b\'s proof'],
@@ -511,6 +515,8 @@ async function selftest() {
       [cmds(forced).join() === 'node tests/plain-a.mjs --selftest' && !forced.skipped.length, 'without --as-release (guards-for --proofs) every touched proof runs, as before'],
       [cmds(off).join() === 'node tests/plain-a.mjs --selftest', 'any other switch value: every touched proof, as CI does'],
       [!cmds(plain).length && plain.skipped.length === 1, 'plain-only: no proof at all'],
+      [cmds(kept).join() === 'node tests/plain-b.mjs --mutate' && kept.skipped.map((r) => r.cmd).sort().join() === 'node tests/census.mjs --mutate,node tests/plain-a.mjs --selftest',
+        'protected-only: an edited protected test runs its proof; one that only loads an edited helper, and an edited test on the OPEN list, wait for the night'],
     ];
   };
   for (const [c, m] of releaseChecks(proofsFor)) ok(c, m);
@@ -518,6 +524,8 @@ async function selftest() {
     ['--as-release is ignored', (t, f, p, o) => proofsFor(t, f, p, { ...o, asRelease: false })],
     ['--as-release is always on', (t, f, p, o) => proofsFor(t, f, p, { ...o, asRelease: true })],
     ['the switch is assumed, not read', (t, f, p, o) => proofsFor(SWITCHED('nightly-only'), f, p, o)],
+    ['protected-only proves whatever loads an edited file', (t, f, p, o) => proofsFor(t.replace('protected-only', 'nightly-only'), f, p, o)],
+    ['protected-only reads no OPEN list', (t, f, p, o) => proofsFor(t, f, p, { ...o, open: {} })],
     ['what was skipped is not said', (t, f, p, o) => ({ ...proofsFor(t, f, p, o), skipped: [] })],
     ['the selection reads the whole diff', (t, f, p, o) => { const r = proofsFor(t, f, p, o); return { ...r, plan: proofsPlan(t, { selected: p(f) }), skipped: r.skipped }; }],
   ]) {
@@ -563,7 +571,7 @@ async function deepProofs(text, d, allProofs, read, solo, argv) {
   const pick = (files) => new Set(selectGuards(files, { base: d.sha, extraGuards: allProofs, regions: d.regions, read }).keys());
   const plant = argv.includes('--plant');
   const pages = argv.includes('--pages');
-  const { sw, scoped, selected, plan, skipped } = proofsFor(text, d.files, pick, { asRelease: argv.includes('--as-release'), solo, pages, plant });
+  const { sw, scoped, selected, plan, skipped } = proofsFor(text, d.files, pick, { asRelease: argv.includes('--as-release'), solo, pages, plant, sources: guardSources(ROOT) });
   const said = sw ? ` (--as-release, HR_RELEASE_PROOFS=${sw}: ${scoped.changed.length} on the guard side${scoped.deferred ? `, ${scoped.deferred} left to the nightly sweep` : ''})` : '';
   console.log(`preflight --proofs: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)}${said}; ${plan.run.length} proof(s) to run, ${plan.left.length} that plant into the tree stay on GitHub${plant ? ' (--plant: none)' : ''}`);
   const says = pushSays(pushVerdictOf(text, d), skipped);

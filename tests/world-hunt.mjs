@@ -238,6 +238,23 @@ function check(M) {
     const aside = { x: 36, y: 33 }, b = at([aside], near);
     ok('H10', foot(aside, b) <= vh - bars.bottom + 0.5 && b.y < a.y, 'a member beside the medallion is lifted as if it stood behind it');
     ok('H10', at([{ x: 30, y: 28 }], near).y === plain.y && at([behind], near, null).y === plain.y, 'the view moves with nobody behind the medallion, or with none drawn');
+    /* the target's frame holds the top of the view: the lift runs out and the body stood behind the medallion for whole fights: the view steps aside for it */
+    const low = { ...bars, top: 62 }, view = (mates, foes, side = 0) => C.frameView(hero, vw, vh, map, 2, T, { keep: hero, side, inset: { ...low, medal }, party: { mates, foes } });
+    const beside = (p, cam) => { const x = (p.x + 0.5) * T - cam.x; return Math.max(medal.left - x, x - medal.right) / T; }, inView = (p, cam) => { const x = (p.x + 0.5) * T - cam.x; return x >= bars.left + 16 && x <= vw - bars.right - 16; };
+    for (const x of [28.5, 29.5, 30, 30.6, 31.5]) {
+      const healer = { x, y: 35 }, v = view([healer], near);
+      ok('H10', foot(healer, v.cam) > vh - medal.bottom + 8, 'CONTROL: the lift alone clears a healer five tiles down at ' + x);
+      ok('H10', beside(healer, v.cam) >= 0.55, 'a healer the lift cannot clear stands ' + beside(healer, v.cam).toFixed(2) + ' tiles from the medallion at ' + x + ', its body behind it');
+      ok('H10', inView(hero, v.cam) && inView(near[0], v.cam) && Math.abs(v.cam.x - plain.x) <= 3.6 * T, 'the step aside takes the fight out of view at ' + x);
+    }
+    ok('H10', view([aside], near).cam.x === plain.x && view([{ x: 30, y: 28 }], near).cam.x === plain.x && at([behind], near).x === plain.x, 'the view steps aside for a member the medallion does not cover');
+    /* one side until the other is clearly better: the viewed hero stepping a tile back and forth must not swing the view across */
+    const right = view([{ x: 30.4, y: 35 }], near), kept = view([{ x: 29.6, y: 35 }], near, right.side), fresh = view([{ x: 29.6, y: 35 }], near);
+    ok('H10', right.side === 1 && kept.side === 1 && fresh.side === -1 && view([{ x: 28.6, y: 35 }], near, 1).side === -1, 'the side is not kept: ' + [right.side, kept.side, fresh.side].join());
+    ok('H10', view([{ x: 30, y: 34 }], near).cam.x === plain.x, 'the view steps aside for the soles of a member\'s feet');
+    /* a monster at the uncovered part's edge stays in view: the view goes the other way, or less far */
+    const edge = { x: 35, y: 30 }, held = view([{ x: 30.4, y: 35 }], [edge, near[0]]);
+    ok('H10', inView(edge, held.cam) && inView(hero, held.cam), 'the step aside hides a monster at the edge');
   }
 
   // H7 — one engine.
@@ -275,6 +292,9 @@ const MUTANTS = [
   ['H10', 'the healer stands behind the medallion again', 'src/world/core/camera.js', [['if (hunt && o.party) own =', 'if (false) own =']]],
   ['H10', 'the lift takes the hero under the hunt bar', 'src/world/core/camera.js', [['Math.min(most, Math.max(...need))', 'Math.max(...need)']]],
   ['H10', 'the medallion covers the whole width', 'src/world/core/camera.js', [['beside = Math.max(0, left - x, x - right) / T;', 'beside = 0;']]],
+  ['H10', 'the healer\'s body stays behind the medallion where the lift runs out', 'src/world/core/camera.js', [['const aside = hunt && o.party ?', 'const aside = false ?']]],
+  ['H10', 'the view swings from side to side of the medallion', 'src/world/core/camera.js', [['(side === was ? SIDE_KEEP_TILES : 0)', '0']]],
+  ['H10', 'the step aside hides a monster at the edge', 'src/world/core/camera.js', [['foes.map((x) => [x, 0.5])', '[]']]],
   ['H7', 'the scene rolls its own swing', 'src/world/hunt-scene.js', [['    beat(b) { ch.beat(b, b.at); },', '    beat(b) { ch.beat(b, b.at); },\n    roll(r) { return rollAttack(r, 1, 2); },']]],
 ];
 

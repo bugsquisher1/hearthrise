@@ -10,7 +10,7 @@
 //   GA-NEW    a company that opens a ground for the first time, the given bar, Depth 1: the starter four (15 and 20 and 60), the pair, each role alone. Level XP
 //             and gold before supplies each within OFF of the estimate
 //   GA-BACK   a company that comes back to its own hold: the same
-//   GA-OWN    a company on a bar of its own (a recorded player's): within OFF_OWN, what the line promises
+//   GA-OWN    a company on a bar of its own (a recorded player's): within OFF, as every other company's (0.25 until 2026-12-23: a table told a quarter short stood on that line)
 //   GA-PICK   the recommendation the client makes of it (hunt-list.js over the estimate's pays) is never a ground the played cells pay less than another by more
 //             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12); from a ground it has outgrown (12-targets 22.9) to one
 //             further along the road that pays ROAD_OFF of it, as played
@@ -52,7 +52,7 @@ import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.m
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
-export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.7;
+export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
@@ -65,10 +65,12 @@ export const CELLS = Object.freeze([
   ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade'].map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
   ['GA-NEW', 'muster_barrows', 60, 'four', 'given', floorOf('muster_barrows')],
   ['GA-NEW', 'wickstead', 12, 'pair', 'given', floorOf('wickstead')],
-  ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 10, s, 'given', floorOf('wickstead')]),
+  ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 12, s, 'given', floorOf('wickstead')]),
   ['GA-NEW', 'mosslight_glade', 20, 'mage', 'given', floorOf('mosslight_glade')],
   ['GA-BACK', 'wickstead', 20, 'four', 'given', holdOf('wickstead', 20)],
   ['GA-BACK', 'meadowbrook_thicket', 10, 'four', 'given', holdOf('meadowbrook_thicket', 10)],
+  /* (where the first hour and the hold are furthest apart, a quarter of the XP: on the early grounds' new Levels the two above read within OFF of it) */
+  ['GA-BACK', 'muster_barrows', 70, 'four', 'given', holdOf('muster_barrows', 70)],
   ['GA-OWN', 'wickstead', 20, 'four', 'own', holdOf('wickstead', 20)],
 ]);
 const keyOf = ([, g, L, shape, bar, start]) => [g, L, shape, bar, start].join(' ');
@@ -87,10 +89,10 @@ const companyOf = ([, , L, shape, bar, start]) => ({ level: L, size: SIZE[shape]
 export function judge(pay, advise, w, files = sourceFiles(), pick = recommendation) {
   const red = [];
   for (const c of CELLS) {
-    const got = w[keyOf(c)], est = pay(c[1], companyOf(c)), off = c[0] === 'GA-OWN' ? OFF_OWN : OFF;
+    const got = w[keyOf(c)], est = pay(c[1], companyOf(c));
     if (!got || !Number.isFinite(got.xpPm)) { red.push(c[0] + ' ' + keyOf(c) + ' was never played'); continue; }
     if (!est) { red.push(c[0] + ' ' + keyOf(c) + ' is told nothing'); continue; }
-    for (const [what, e, p] of [['Level XP', est.xp, got.xpPm], ['gold', est.gold, got.grPm]]) if (Math.abs(e - p) > off * p) red.push(`${c[0]} ${keyOf(c)}: told ${e} of the reference hour's ${what}, played ${p}`);
+    for (const [what, e, p] of [['Level XP', est.xp, got.xpPm], ['gold', est.gold, got.grPm]]) if (Math.abs(e - p) > OFF * p) red.push(`${c[0]} ${keyOf(c)}: told ${e} of the reference hour's ${what}, played ${p}`);
   }
   for (const [who, L, held] of [['a new four at 15', 15, {}], ['a new four at 20', 20, {}], ['a four at 20 home from Wickstead', 20, { wickstead: holdOf('wickstead', 20) + DANGER.startMargin }]]) {
     const said = advise(L, held), played = {};
@@ -197,7 +199,7 @@ export function mutants(w, files) {
     ['every company opens at its hold (QA pass 12)', 'GA-NEW', [(h, c) => payPm(h, { ...c, open: 4000 }), advise, w, files]],
     ['a veteran\'s bar from a hold, the table the advice was built on twice', 'GA-NEW', [(h, c) => payPm(h, { ...c, own: c.size * 2, open: 4000 }), advise, w, files]],
     ['a company back at its hold is told its first hour', 'GA-BACK', [(h, c) => payPm(h, { ...c, open: 0 }), advise, w, files]],
-    ['a bar of its own is told the given one\'s hour', 'GA-OWN', [(h, c) => (c.own ? moved((_, __, p) => ({ ...p, xp: Math.round(p.xp * 0.75), gold: Math.round(p.gold * 0.75) }))(h, c) : payPm(h, c)), advise, w, files]],
+    ['a bar of its own is told three quarters of its hour', 'GA-OWN', [(h, c) => (c.own ? moved((_, __, p) => ({ ...p, xp: Math.round(p.xp * 0.75), gold: Math.round(p.gold * 0.75) }))(h, c) : payPm(h, c)), advise, w, files]],
     ['a lone hero is told a four\'s hour', 'GA-NEW', [(h, c) => payPm(h, { ...c, size: 4, role: null }), advise, w, files]],
     ['nobody is told anything', 'GA-NEW', [() => null, advise, w, files]],
     ['a cell was never played', 'GA-NEW', [payPm, advise, { ...w, [keyOf(CELLS[0])]: undefined }, files]],

@@ -200,7 +200,7 @@ async function scenario(db, wipeSql) {
     /* CW-LISTS */
     const census = JSON.parse(await readFile(join(ROOT, 'tests', 'restore-census.baseline.json'), 'utf8'));
     const WIPE = new Set(listOf('wipe')), KEEP = new Set(listOf('keep')), MARKET = new Set(listOf('market')), NOP = new Set(listOf('no_player'));
-    const OPERATOR_LOGS = new Set(['hr_db_samples', 'hr_players_online_cache', 'hr_tick_cron_log', 'hunt_world_shape_move', 'maintenance_alerts', 'maintenance_log', 'hr_account_deletion_log']);
+    const OPERATOR_LOGS = new Set(['hr_db_samples', 'hr_players_online_cache', 'hr_tick_cron_log', 'hunt_world_shape_move', 'maintenance_alerts', 'maintenance_log', 'piece_depth_move', 'hr_account_deletion_log']);
     const wrong = [];
     for (const [t, spec] of Object.entries(census.tables)) {
       const c = spec.class;

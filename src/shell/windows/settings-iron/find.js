@@ -25,10 +25,10 @@ export function findHtml(ctx, q) {
     const cat = PAGE_FOR.get(r.id);
     if (!cat || !visible(ctx, r) || PLAN[r.id] || r.bind.store === 'float' || cat === 'help') continue;
     /* the live window's own words count too, so a player who reads the language's row in another tongue still finds it */
-    if (has(labelOf(r), helpOf(r, say), r.label || '', r.help || '')) out.push(rowHtml(r, { tag: tag(cat), told: true, say, press: r.type === 'action' ? view(cat) : '' }));
+    if (has(labelOf(r), helpOf(r, say), r.label || '', r.help || '')) out.push(rowHtml(r, { tag: tag(cat), told: true, say, press: r.type === 'action' || r.bind.store === 'server' ? view(cat) : '' }));
   }
   for (const [k, cat] of [['email', 'account'], ['password', 'account'], ['out', 'account'], ['others', 'account']]) if (has(t('setwin.row_' + k), t('setwin.row_' + k + '_h'))) out.push(lineHtml(t('setwin.row_' + k), t('setwin.row_' + k + '_h'), view(cat), { tag: tag(cat), told: true }));
-  for (const id of Object.keys(PLAN)) if (visible(ctx, ROWS[id]) && has(labelOf(ROWS[id]))) out.push(lineHtml(t('setwin.hud_find', { name: labelOf(ROWS[id]) }), helpOf(ROWS[id]), view('interface'), { tag: tag('interface') }));
+  for (const id of Object.keys(PLAN)) if (visible(ctx, ROWS[id]) && has(labelOf(ROWS[id]))) out.push(lineHtml(t('setwin.hud_find', { name: labelOf(ROWS[id]) }), helpOf(ROWS[id]), view('hud'), { tag: tag('hud') }));
   for (const f of FLOATS) if (has(t('setwin.flt_' + f), t('setwin.monsters'), t('setwin.bosses'))) out.push(lineHtml(t('setwin.flt_' + f), '', view('combat'), { tag: tag('combat') }));
   for (const k of keyList(ctx)) if (has(k.name)) out.push(lineHtml(k.name, '', '<kbd class="si-key">' + esc(k.label) + '</kbd>', { tag: tag('controls') }));
   /* a topic the words name comes before one that only speaks of them */

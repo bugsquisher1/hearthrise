@@ -16,15 +16,17 @@
 //         tooltip shows within a quarter of a point of its steps at the Danger scale's powerStep (the steps are the source)
 //   GS-4  A TRAIT IS A RULE: a name of its own (no item, no other Trait, no filler word), a Trait slot whose equip slots have weight,
 //         offense / defense / heal, a scope, a `when` in the bar's own conditions (a known metric, one of its operators, a value its
-//         picker allows, a known subject, a real effect) and never the always-true one (in_fight: a rule that is always on is a
+//         picker allows, a known subject (or the Trait's own, TRAIT_SUBJECTS, which the rule editor never offers), a real effect) and never the always-true one (in_fight: a rule that is always on is a
 //         number), its best seat a real seat on its own source, a source that is a hunting ground or a Catacomb wing, a tooltip in the
 //         genre style ('+{pct}%' or '−{pct}%' by what it raises, 'Party: ' exactly when party-wide, '{gain}' exactly on a trade, no
 //         sentence, no semicolon, no dash), a trade only on offense, and a Trait that pays for running low (item_qty at most or under)
 //         counts only on a hunt started with at least twice its threshold
 //   GS-5  THE POOL: the 40 of 14-trait-candidates.md by number, name and ground; every Trait slot holds 2 or more Traits of 2 or more
 //         keys (so a Very Rare can roll), every similar group the doc lists shares one key, no Very Rare pair shares a key, every
-//         ground's pool serves 2 or more seats; every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
+//         ground's pool serves 2 or more seats (one not open yet is read as it opens, movesTo); every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
+//         NO SHADOW: no Trait works only while another of its slot and kind already does, or the narrower one is never worth finding
+//         (2026-12-23: Stand Between moved to 70% and shut Barred Door and Hangman's Knot out of every shield). SHADOWS names the ones agreed
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
 //         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js), the cache
@@ -60,6 +62,20 @@ import { veryRarePairs } from '../src/core/trait-roll.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* the two grounds 12-targets.md section 7 makes of the Catacombs in wave 2; a Trait may name them before their rows exist */
 const PLANNED_SOURCES = Object.freeze(['catacomb_bone_wing', 'catacomb_flooded_wing']);
+/* NO SHADOW (GS-5): does every moment `a` holds also hold `b`? Read for the metrics whose lines nest. */
+const NESTS = {
+  allies_below: (a, b) => a.op === 'gte' && b.op === 'gte' && a.value >= b.value && Number(a.subject.slice(6)) <= Number(b.subject.slice(6)),
+  enemy_casting: (a, b) => a.value >= b.value && (a.subject === b.subject || b.subject === 'any'),
+};
+const nests = (a, b) => a.metric === b.metric && (NESTS[a.metric] ? NESTS[a.metric](a, b)
+  : a.op === b.op && (a.subject || '') === (b.subject || '') && (a.op === 'lt' ? a.value <= b.value : a.op === 'gt' ? a.value >= b.value : a.value === b.value));
+const shadows = (a, b) => a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
+/* the shadows agreed, narrow Trait first. Floodmark still ties Liquor Soak on a tank, whom every caster strikes */
+const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack', 'floodmark<liquor_soak'];
+/* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
+   rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
+   one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
+const TRAIT_SUBJECTS = Object.freeze({ allies_below: Object.freeze({ under_65: 'drowned_oath' }) });
 const RAISES = new Set(['offense', 'defense', 'heal']);
 const SCOPES = new Set(['self', 'party']);
 const MOVES = new Set(['area', 'spell', 'ranged']);
@@ -88,7 +104,7 @@ const DOC_GROUNDS = Object.freeze({
   'Mill Cellar': 'mill_cellar', 'Millrace Sewer': 'millrace_sewer', 'Meadowbrook Thicket': 'meadowbrook_thicket', 'Wickstead': 'wickstead',
   /* the five grounds for the last art pool (2026-12-15) */
   'The Tanyards': 'the_tanyards', 'Lime Kilns': 'lime_kilns', 'Sallow Moss': 'sallow_moss', 'Cobalt Delvings': 'cobalt_delvings', 'Gallowgate': 'gallowgate', 'Charwood': 'charwood', 'The Icehouse': 'the_icehouse', 'The Ash Gardens': 'ash_gardens',
-  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens',
+  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens', 'Quickthorn Maze': 'quickthorn_maze', 'Greenfire Smelter': 'greenfire_smelter',
 });
 const DOC_SLOTS = Object.freeze({ Weapon: 'weapon', Shield: 'shield', Body: 'body', Legs: 'pants', Helmet: 'helmet', Boots: 'boots',
   Gloves: 'gloves', Belt: 'belt', Cape: 'cape', Necklace: 'necklace', Ring: 'ring', Earrings: 'earrings' });
@@ -109,6 +125,8 @@ function srcFiles() {
 
 /* THE VERY RARE PAIR RULE: the roller's own (src/core/trait-roll.js veryRarePairs), re-exported for the readers that took it from here */
 export { veryRarePairs };
+/* the catalogue is read with every ground open: a necklace's Traits all live on grounds still to come (what rolls today is drop-formula DF-4's) */
+const everyGround = () => true;
 
 /** The candidates doc as rows: { n, name, slot, source } by number, and the similar groups as lists of numbers. */
 export function readDoc(text) {
@@ -156,6 +174,8 @@ export function problems(d) {
   else if ((ts[2] - ts[0]) * 3 >= G.tierSteps) out.push('GS-3 rank 1 to rank 3 spans a third of a tier or more');
   if (!(G.conditionalStepsMax >= ts[2] && G.conditionalStepsMax <= G.tierSteps)) out.push('GS-3 conditionalStepsMax is under rank 3 or over a tier');
   for (const k of ['traitAverageSharePm', 'dominanceMaxPm']) if (!(Number.isInteger(G[k]) && G[k] > 0 && G[k] < 1000)) out.push('GS-3 ' + k + ' is not inside (0, 1000)');
+  const rw = G.veryRareRunaway || {};
+  if (!(rw.cellsPm > G.dominanceMaxPm && rw.cellsPm < 1000 && rw.leadSteps >= ts[2] && rw.leadSteps <= G.tierSteps)) out.push('GS-3 veryRareRunaway bans a pair for being the best, or never bans one');
   const rd = G.rankDepths || [];
   if (rd.length !== ts.length || rd[0] !== 1 || !rd.every((x, i) => Number.isInteger(x) && x <= d.DEPTHS && (i === 0 || x > rd[i - 1]))) out.push('GS-3 rankDepths is not one rising start a rank from depth 1');
   if (!G.pity || G.pity.rare !== true) out.push('GS-3 the Rare roll has no pity');
@@ -195,6 +215,12 @@ export function problems(d) {
   }
   const covered = new Set(Object.values(G.traitSlots).flat());
   for (const s of slots) if (!covered.has(s)) out.push('GS-4 equip slot ' + s + ' has no Trait slot');
+  for (const [mid, own] of Object.entries(TRAIT_SUBJECTS)) for (const [subject, id] of Object.entries(own)) {
+    const m = metrics.get(mid), t = d.TRAITS[id];
+    if (m && m.subject && Object.prototype.hasOwnProperty.call(m.subject, subject)) out.push('GS-4 the rule editor offers ' + mid + ' ' + subject + ', which only ' + id + ' may use');
+    if (!t || t.when.metric !== mid || t.when.subject !== subject) out.push('GS-4 ' + id + ' no longer uses ' + subject + ': take it out of TRAIT_SUBJECTS');
+    else if (!String(t.tip).includes('below ' + subject.slice(6) + '% health')) out.push('GS-4 ' + id + ': the tooltip does not say ' + subject.slice(6) + '%');
+  }
   for (const [id, t] of Object.entries(d.TRAITS)) {
     const at = 'GS-4 ' + id + ': ';
     const name = String(t.name || '');
@@ -216,7 +242,7 @@ export function problems(d) {
       if (m.value === 'bool' && typeof w.value !== 'boolean') out.push(at + 'a yes/no condition with value ' + w.value);
       if ((m.value === 'pct' || m.value === 'count') && !(Number.isInteger(w.value) && w.value >= m.range[0] && w.value <= m.range[1])) out.push(at + 'value ' + w.value + ' outside ' + m.id + '\'s picker');
       if (m.value === 'effect' && !d.EFFECT_IDS.includes(w.value)) out.push(at + 'an effect condition on ' + w.value + ', no status');
-      if (w.subject !== undefined && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
+      if (w.subject !== undefined && (TRAIT_SUBJECTS[m.id] || {})[w.subject] !== id && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
       /* running low pays only on a hunt that started well stocked (#36: never "pack 50 arrows and it is always on") */
       if (m.id === 'item_qty' && (w.op === 'lte' || w.op === 'lt')) {
         const sm = t.startMin;
@@ -251,13 +277,16 @@ export function problems(d) {
   }
   for (const s of Object.keys(G.traitSlots)) {
     const of = rows.filter(([, t]) => t.slot === s);
-    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s));
+    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround));
     if (of.length < 2 || new Set(of.map(([, t]) => t.key)).size < 2 || !pairs.length) out.push('GS-5 slot ' + s + ' cannot roll a Very Rare (no allowed pair of 2 keys)');
   }
   for (const g of doc.similar) {
     const keys = new Set(g.map((n) => (d.TRAITS[byN.get(n)] || {}).key));
     if (keys.size !== 1) out.push('GS-5 the similar group #' + g.join(' #') + ' does not share one stacking key');
   }
+  const shut = rows.flatMap(([a, x]) => rows.filter(([b, y]) => a !== b && shadows(x, y)).map(([b]) => a + '<' + b)).sort();
+  for (const k of shut) if (!SHADOWS.includes(k)) out.push('GS-5 ' + k.replace('<', ' only works while ') + ' already does, in one slot: nobody would hunt for the first');
+  for (const k of SHADOWS) if (!shut.includes(k)) out.push('GS-5 SHADOWS lists ' + k + ', which is no longer so: take it off');
   const pools = new Set(rows.map(([, t]) => t.source));
   /* THE ROLL: slot first, then one Trait of the (ground, slot) cell; a cell holds at most cellMax (a new Trait dilutes only its cell) */
   const roll = G.traitRoll || {};
@@ -272,10 +301,12 @@ export function problems(d) {
     if (solo && ids.length > roll.cellMax && new Set(ids.map((id) => d.TRAITS[id].best.seat)).size !== ids.length) out.push('GS-5 the lone cell ' + k + ' holds two Traits for one seat: ' + ids.join(', '));
   }
   for (const src of pools) {
-    const pool = d.traitPool(src);
+    /* a ground not open yet is read as it opens: with the Traits that move to it (traits.js movesTo), less the ones it lends an open ground */
+    const staged = !!d.HUNT_INDEX[src] && d.HUNT_INDEX[src].staged === true;
+    const pool = staged ? rows.filter(([, t]) => (t.movesTo || t.source) === src).map(([id]) => id) : d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
     for (const s of Object.keys(G.traitSlots)) {
-      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s)) {
+      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround)) {
         if (d.TRAITS[a].key === d.TRAITS[b].key || a === b) out.push('GS-5 a Very Rare pair of one key: ' + a + ' + ' + b);
         if (d.TRAITS[a].slot !== s || d.TRAITS[b].slot !== s) out.push('GS-5 a Very Rare pair off its slot: ' + a + ' + ' + b);
       }
@@ -331,10 +362,13 @@ const MUTANTS = [
   ['GS-3 rank 1 not from Level 1', (d) => { d.GEAR_STEPS.rankFrom = [5, 40, 85]; }],
   ['GS-3 carry-over onto a lower tier', (d) => { d.GEAR_STEPS.carryOver = { slot: 'same', tierMin: -1 }; }],
   ['GS-3 carry-over across slots', (d) => { d.GEAR_STEPS.carryOver = { slot: 'any', tierMin: 0 }; }],
+  ['GS-5 a shield Trait shuts another out', (d) => { d.TRAITS.hangmans_knot.when.subject = 'under_60'; }],
+  ['GS-5 a listed shadow that is gone', (d) => { d.TRAITS.low_lamp.when.value = 30; }],
   ['GS-5 an entry Level off its band', (d) => { d.DANGER_GROUNDS.muster_barrows.entryLevel = 70; }],
   ['GS-5 a max rank over its entry', (d) => { d.DANGER_GROUNDS.muster_barrows.maxRank = 3; }],
   ['GS-3 rank spread a third of a tier', (d) => { d.GEAR_STEPS.traitSteps = [2, 5, 9]; }],
   ['GS-3 ranks not rising', (d) => { d.GEAR_STEPS.traitSteps = [4, 4, 6]; }],
+  ['GS-3 a pair banned for winning', (d) => { d.GEAR_STEPS.veryRareRunaway = { cellsPm: 400, leadSteps: 10 }; }],
   ['GS-3 conditional cap over a tier', (d) => { d.GEAR_STEPS.conditionalStepsMax = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 average share at 1000', (d) => { d.GEAR_STEPS.traitAverageSharePm = 1000; }],
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],
@@ -354,6 +388,10 @@ const MUTANTS = [
   ['GS-4 a wrong operator', (d) => { d.TRAITS.captains_due.when.op = 'gte'; }],
   ['GS-4 a value outside the picker', (d) => { d.TRAITS.last_file.when.value = 140; }],
   ['GS-4 a subject the metric lacks', (d) => { d.TRAITS.floodmark.when.subject = 'everyone'; }],
+  ['GS-4 the rule editor offers a Trait\'s own subject', (d) => { d.METRICS = d.METRICS.map((m) => (m.id === 'allies_below' ? { ...m, subject: { ...m.subject, under_65: '65% health' } } : m)); }],
+  ['GS-4 another Trait on Drowned Oath\'s subject', (d) => { Object.values(d.TRAITS).find((t) => t.when.subject === 'under_70').when.subject = 'under_65'; }],
+  ['GS-4 a Trait subject nobody uses', (d) => { d.TRAITS.drowned_oath.when.subject = 'under_70'; }],
+  ['GS-4 a Trait subject its tooltip misstates', (d) => { d.TRAITS.drowned_oath.tip = d.TRAITS.drowned_oath.tip.replace('65%', '60%'); }],
   ['GS-4 an effect that is no status', (d) => { d.TRAITS.worrier.when.value = 'burning'; }],
   ['GS-4 a source that is nowhere', (d) => { d.TRAITS.file_breaker.source = 'the_moon'; d.TRAITS.file_breaker.best.ground = 'the_moon'; }],
   ['GS-4 sized on another ground', (d) => { d.TRAITS.file_breaker.best.ground = 'catacomb_bone_wing'; }],
@@ -376,6 +414,7 @@ const MUTANTS = [
   ['GS-5 a slot that cannot roll a Very Rare', (d) => { d.GEAR_STEPS.traitSlots.offhand = ['weapon']; }],
   ['GS-5 a similar pair on two keys', (d) => { d.TRAITS.stair_bearer.key = 'tank_save'; }],
   ['GS-5 a pool of one seat', (d) => { for (const id of d.traitPool('wyvern_roost')) d.TRAITS[id].best.seat = 'ranger'; }],
+  ['GS-5 a ground not open yet that never gets back the Trait it lent', (d) => { delete d.TRAITS.bolting_team.movesTo; }],
   ['GS-5 a pair roller that pairs one key', (d) => { d.veryRarePairs = (tr, b, src, s) => (s === 'cape' ? [['captains_due', 'raised_colors']] : []); }],
   ['GS-5 a slot whose only pairs are banned', (d) => { d.GEAR_STEPS.veryRareBanned = ['banded_oath+bottom_of_the_quiver', 'banded_oath+full_cellar', 'banded_oath+hasks_bargain', 'banded_oath+lookouts_promise', 'bottom_of_the_quiver+full_cellar', 'bottom_of_the_quiver+hasks_bargain', 'bottom_of_the_quiver+lookouts_promise', 'full_cellar+hasks_bargain', 'full_cellar+lookouts_promise', 'hasks_bargain+lookouts_promise']; }],
   ['GS-5 a cell of three', (d) => { d.TRAITS.keepers_carry.source = 'catacomb_bone_wing'; d.TRAITS.keepers_carry.best.ground = 'catacomb_bone_wing'; }],

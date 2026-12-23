@@ -31,7 +31,7 @@
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js
+// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -141,11 +141,11 @@ async function checks(overrides, shots, opts) {
         const box = () => page.evaluate((w) => { const r = document.querySelector(w.trim()).getBoundingClientRect(); return [r.top, r.height].map(Math.round).join(); }, W);
         const first = await box(), moved = [];
         let n = 0;
-        for (const tab of await page.$$eval(W + '.ca-tab', (t) => t.map((x) => x.dataset.tab))) {
-          await go(page, W + '.ca-tab[data-tab="' + tab + '"]');
-          const all = await page.$(W + '.ca-all:not([hidden])');
-          if (all) { await all.click(); await page.waitForTimeout(150); }
-          const rows = await page.$$(W + '.ca-runs .ca-row');
+        for (const tab of await page.$$eval(W + '[data-x="tab"]', (t) => t.map((x) => x.dataset.tab))) {
+          await go(page, W + '[data-x="tab"][data-tab="' + tab + '"]');
+          const all = await page.$(W + ':is([data-x="all"], [data-x="every"]):visible');
+          if (all && /All/i.test(await all.textContent())) { await all.click(); await page.waitForTimeout(150); }
+          const rows = await page.$$(W + '[data-x="pick"]');
           for (const row of rows) {
             await row.hover({ force: true });
             await page.waitForTimeout(60);
@@ -281,8 +281,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IY-5')) for (const ui of ['iron', 'off']) {
       const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui) }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
-      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg').textContent, no: e.querySelector('.ca-foot [data-x="cancel"]').textContent } : null; }, W); };
-      const pick = async () => { await go(page, W + ' .ca-tab >> nth=1'); await go(page, W + ' .ca-runs .ca-row:not([aria-selected="true"])'); };
+      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]').textContent } : null; }, W); };
+      const pick = async () => { await go(page, X + '"tab"] >> nth=1'); await go(page, X + '"pick"]:not([aria-selected="true"])'); };
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-5 CONTROL: Configure Action did not open (' + ui + ')');
       else {
         await page.keyboard.press('Escape');
@@ -294,7 +294,7 @@ async function checks(overrides, shots, opts) {
         else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
         else {
           if (shots) await shot(page, 'steady-unsaved');
-          await go(page, W + ' .ca-tab >> nth=0');
+          await go(page, X + '"tab"] >> nth=0');
           const on = await stands();
           if (!on || on.msg || on.no !== 'Cancel') fails.push('IY-5 going on leaves the question up: ' + JSON.stringify(on));
           await go(page, '[data-hs-close="configure-action"]');
@@ -304,7 +304,7 @@ async function checks(overrides, shots, opts) {
           if ((await stands()) || bars()) fails.push('IY-5 Discard leaves it open or sends ' + bars() + ' bars');
           await openWin(page, 'k', 'configure-action'); await pick();
           await page.keyboard.press('Escape'); await stands();
-          await go(page, W + ' .ca-foot [data-x="save"]');
+          await go(page, X + '"save"]');
           await page.waitForTimeout(500);
           if ((await stands()) || bars() !== 1) fails.push('IY-5 Save leaves it open or sent ' + bars() + ' bars');
         }
@@ -379,6 +379,13 @@ async function checks(overrides, shots, opts) {
             const held = await at();
             await go(page, B + '[data-hs-act="slot"][data-slot="helmet"]');
             if (held !== 240 || (await at()) !== 0) fails.push('IY-7 the next slot\'s list opens ' + (await at()) + ' px down, the last one held at ' + held);
+            /* the list goes with its window: opened again with B, it lay over the bag (H175) */
+            await go(page, B + '.hw-upgrade button');
+            const d = (await page.evaluate(PIECES, B) || {}).list;
+            await page.keyboard.press('b'); await page.waitForTimeout(300); await page.keyboard.press('b');
+            await wait(page, (b) => { const e = document.querySelector(b + '.hw-upgrade button'); return !!e && e.getClientRects().length > 0; }, B, 5000);
+            const f = await page.evaluate(PIECES, B);
+            if (!d || !f || f.list || f.btn !== 'Choose Upgrade') fails.push('IY-7 the Inventory closed over a list (' + d + ') and opened again shows ' + JSON.stringify(f));
           }
         }
       }
@@ -475,10 +482,11 @@ const MUTANTS = [
   ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
   ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
-  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', "s.ask = true;\n  return false;", 'return true;'],
+  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', "s.ask = true; s.go = null;\n  return false;", 'return true;'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
+  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],

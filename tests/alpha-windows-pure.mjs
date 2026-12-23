@@ -1624,7 +1624,7 @@ async function playtestRules(base) {
   if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
   const { usesOf } = await imp('src/shell/item-lore.js');
   if (!usesOf(parts[0]).includes('Used to carry Traits over')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
-  /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1677-work-switch-marker.sql): off, or not said, no item's card
+  /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1681-work-switch-marker.sql): off, or not said, no item's card
      names workstations. On, every good a tier takes says so. Sell all junk keeps the nine hunted parts either way: Carry over spends each
      of them too. Through the page's own door (src/app/game-half.js). */
   {

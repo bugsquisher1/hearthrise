@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1677-work-switch-marker.sql — THE ENVELOPE SAYS WHEN WORKSTATIONS ARE OPEN
+-- supabase/migrations/1681-work-switch-marker.sql — THE ENVELOPE SAYS WHEN WORKSTATIONS ARE OPEN
 --
--- STATUS: supabase/migration-notes/1677-work-switch-marker.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1681-work-switch-marker.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1676-bench-goods.sql, and before hr_flags work_benches is lit.
 --
 -- WHY. While work_benches is off no workstation takes goods (1675), so an item's details must not name workstations; while it is on they
@@ -17,7 +17,7 @@ declare v_md5 text;
 begin
   -- the body restated is 1645's, or this file's own: another file's change is never overwritten blind
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = 'public.hr_trade_jobs_view(uuid,integer)'::regprocedure;
-  if v_md5 is null or v_md5 not in ('4c8e13b9013dce390dd70c410a8c066f', '36d603e41664bba35cd32e03836251bc') then
+  if v_md5 is null or v_md5 not in ('4c8e13b9013dce390dd70c410a8c066f', '87bb6788ae11d32b586400e93a0b839c') then
     raise exception 'WORK-SWITCH: hr_trade_jobs_view is not the body this file restates (md5 %)', v_md5; end if;
 end $pre$;
 
@@ -30,7 +30,7 @@ AS $function$
 declare v_job jsonb; v_open public.trade_jobs%rowtype; v_end timestamptz; v_full jsonb;
 begin
   -- WORK-BENCHES (1502-work-benches.sql): a running job is bounded at its own pace
-  -- WORK-SWITCH (1677-work-switch-marker.sql): lit, the section says so (`benches`); dark, it is byte for byte what it was
+  -- WORK-SWITCH (1681-work-switch-marker.sql): lit, the section says so (`benches`); dark, it is byte for byte what it was
   -- K1 (1073-k1-job-slice.sql): THE SECTION `trade_jobs` (header §7): the trades' XP and the open job, in every envelope. No quote, no
   -- last result and no stock here (the read's, §4b): nothing in this body grows with the recipes (TJ-LEAN). The seed never leaves.
   if not public.hr_flag_on('trade_jobs') then return null; end if;

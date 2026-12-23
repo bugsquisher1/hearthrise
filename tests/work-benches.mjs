@@ -16,7 +16,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/work-benches.mjs --mutate
 //
 // THE MEASURE: the replayed chain (PGlite), the real verbs called as PostgREST calls them (the JWT subject set, `set role authenticated`).
-//   WB-SAYS     (1677-work-switch-marker.sql) every envelope says `benches: true` while the switch is on, and no such key while it is off
+//   WB-SAYS     (1681-work-switch-marker.sql) every envelope says `benches: true` while the switch is on, and no such key while it is off
 //   WB-DARK     as shipped the switch is off: the bench verb is not_open, the read and a quote gain no key, a finished recipe keeps core/trades.js's
 //               fee, a stop hands its share back, no wear is written, and a recipe past Level 20 needs no bench
 //   WB-TWIN     the bound and the roll are core/trades.js jobBound and settleJob at every bench pace, and hold a pace past the top one there

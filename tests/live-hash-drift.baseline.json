@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 38881,
+  "replay_ms": 37135,
   "counts": {
-    "tracked_names": 1513,
-    "entries": 1310
+    "tracked_names": 1514,
+    "entries": 1311
   },
   "functions": [
     {
@@ -2208,7 +2208,8 @@
         "restate"
       ],
       "touched_by": [
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1676-bench-goods.sql"
       ],
       "live": {
         "md5": "ec7c5f7a397c3771ef1739ab4f44b316",
@@ -2217,11 +2218,30 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ec7c5f7a397c3771ef1739ab4f44b316",
-        "norm_len": 5755,
+        "md5": "fe2d37519997cb70727fa7e77fe8161f",
+        "norm_len": 6755,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1502-work-benches.sql, 1676-bench-goods.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1676-bench-goods.sql."
+    },
+    {
+      "sig": "hr_bench_gift()",
+      "name": "hr_bench_gift",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1662-bench-gift.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "3e1d00ecbb6ee1263eb9cc89e86f6849",
+        "norm_len": 1276,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1662-bench-gift.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1662-bench-gift.sql."
     },
     {
       "sig": "hr_bench_makes(p_user uuid, p_slot integer, p_bench text)",
@@ -31362,11 +31382,13 @@
       "sig": "hr_work_tool_price(p_level integer)",
       "name": "hr_work_tool_price",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1501-work-benches-catalogue.generated.sql",
-        "1614-full-price-tools-benches-catalogue.generated.sql"
+        "1614-full-price-tools-benches-catalogue.generated.sql",
+        "1675-bench-goods-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5a49f6bb65a58fae69f45bc3f8a0f6d0",
@@ -31375,12 +31397,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e9057ebd074618ea5cb69e904439f0cd",
-        "norm_len": 490,
+        "md5": "1a53625cb3a6d2dc0c6ec825cf0ebd47",
+        "norm_len": 477,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1501-work-benches-catalogue.generated.sql, 1614-full-price-tools-benches-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1614-full-price-tools-benches-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1501-work-benches-catalogue.generated.sql, 1614-full-price-tools-benches-catalogue.generated.sql, 1675-bench-goods-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1675-bench-goods-catalogue.generated.sql."
     },
     {
       "sig": "hr_work_tools_due(p_worn bigint, p_life bigint, p_shop bigint, p_made_life bigint, p_stock bigint)",
@@ -31438,7 +31460,8 @@
       ],
       "touched_by": [
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "1676-bench-goods.sql"
       ],
       "live": {
         "md5": "e850526a0dac7942043efe66958eb91d",
@@ -31447,11 +31470,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e850526a0dac7942043efe66958eb91d",
-        "norm_len": 1353,
+        "md5": "2638c69e9cc29f377eb85d5178ea94a5",
+        "norm_len": 1676,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1502-work-benches.sql, 1523-work-tools.sql, 1676-bench-goods.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1676-bench-goods.sql."
     },
     {
       "sig": "hr_world_boss_called(p_level integer)",

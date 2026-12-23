@@ -63,6 +63,9 @@ export const skinPicked = (win) => skinFor(pickOf(win), kept(win, UI_TEAM_KEY), 
 /** Must this page hear the team before it draws? Only a computer that never picked. */
 export const waitsForTeam = (win) => !pickOf(win) && asks(win, COMPUTER_QUERY) && !asks(win, MOBILE_QUERY);
 
+/** Does this browser hold a word of the team's to start from? */
+export const heardBefore = (win) => !!kept(win, UI_TEAM_KEY);
+
 const DRAWS = new WeakMap();   // win -> draw it again
 /** The team's word was read ('iron', 'off', '' for neither; null: could not be read). "off" takes the new interface down at once; turned on, it
     waits for the next page load, so no player's screen changes under a hand. */

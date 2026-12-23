@@ -84,8 +84,8 @@ function basePull(ground) {
  *   dmgPm  each monster's blow, the same share
  *   aimPm, lvPm  1000: its aim and its Level stay the row's, so the step's growth is the ratio exactly, once on health and once on blow
  *   xpPm   1000: a kill's Level XP on the scale is a share of each killer's own Level (levelShareXp, xp-share.js), never its row's
- *   coinPm a kill's coin: PAY.coinPm x the pull's share x the depth ratio at COIN_STEP (hunt-rewards.js payKill): a pull of any size pays the
- *          as-built pull's coin, and an HOUR a step deeper the wage's coin ratio more
+ *   coinPm a kill's coin: PAY.coinPm x the pull's share (coinShareAt) x the depth ratio at COIN_STEP (hunt-rewards.js payKill): a pull of any
+ *          size pays one pull's coin, and an HOUR a step deeper the wage's coin ratio more
  *   dropPm a kill's own drop table, permille of each row's chance (drops.js effectiveDropChance, never past one roll a kill): the pull's share
  *          over the reference pull's x the depth ratio at LOOT_STEP (lane/foundations-block, 04 section 7 payStepLoot), so at the reference
  *          step the table plays as written and an HOUR a step deeper drops PAY.payStepLoot more of it, as coin pays payStepCoin more.
@@ -99,13 +99,12 @@ export function dangerDial(ground, step, heroes = REF_HEROES, risk = '') {
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * share;
   /** @type {Record<string, any>} */
   const dial = { id: 'danger', step: s, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each, aimPm: 1000, lvPm: 1000,
-    xpPm: 1000, coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };
+    xpPm: 1000, coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };
   /* a ground with its own coin level (coinLevelOf) pays that over PAY.coinPm; every other ground's dial is untouched to the bit */
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
   dial.dropPm = dropPmAt(ground, s, n0);
   dial.coinPm *= rowsKeptOf(ground);
-  dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));
   return riskBlows(formulaPull(ground, s, heroes, dial), risk);
 }
 /* WHAT A STANCE'S MONSTERS HIT FOR (RISKS foeBlowPm, permille, absent 1000): every blow and wind-up on it is that share of the step's, its health and
@@ -115,10 +114,21 @@ function riskBlows(dial, risk) {
   if (pm) dial.dmgPm = (dial.dmgPm * pm) / 1000;
   return dial;
 }
+/* A KILL'S COIN SHARE OF ITS PULL (systems audit, 2026-12-23): a pull of any size pays one pull's coin, so an hour's coin moves with the depth ratio
+   alone. On the formula the share is the pull the four FIGHTS over its own at the reference step, as its drops read it; at the reference it is the
+   as-built pull's, where every ground's coin level was measured. It read the as-built pull at every step, and that one rounds up at other steps than
+   the one fought: past one step a kill lost a quarter to a third of its coin with no more kills to show for it (Pyre Field 128, Mosslight Glade 82).
+   Under the floor, the floor's pull (paidOn). A room of one pull (EVENT_GROUNDS onePull) never shares its coin out. */
+function coinShareAt(ground, s, n0) {
+  const row = groundRow(ground), at = paidOn(ground, s);
+  if (!row || row.monsters !== 'formula' || !Number.isInteger(row.refLevel)) return n0 / pullAt(n0, at);
+  const ref = refOf(ground), four = formulaBasePull(row, REF_HEROES);
+  return (n0 / pullAt(n0, ref)) * (row.onePull ? 1 : pullAt(four, ref) / pullAt(four, at));
+}
 /* A FORMULA GROUND'S PULL (DANGER_GROUNDS `monsters: 'formula'`, src/core/hunt/monster-formula.js): sized to the party, heroes x
    MONSTER_FORMULA.encounterPerHero at the ground's reference step, growing by pullStep from there, each monster the step's ratio over it.
-   Its coin keeps the as-built pull's share (`dial.coinPm`), so a four's kill pays the same coin on either switch, a smaller company's never
-   more (wholePullPay), and the server's ceiling a kill (hr_danger_grounds.coin_pm_max) holds. Its LOOT follows the pull it fights (lane/monster-roles-ford-wings, 2026-11-23): the drop table's
+   Its coin is the four's pull's (coinShareAt), a smaller company's never more (wholePullPay), so the server's ceiling a kill
+   (hr_danger_grounds.coin_pm_max, tools/gen-danger.mjs) holds for every size. Its LOOT follows the pull it fights (lane/monster-roles-ford-wings, 2026-11-23): the drop table's
    share is this pull's over its own reference pull's, so an hour's loot is the depth ratio exactly at every pull size, as on a hand ground
    (it read the as-built pull, so an hour's loot jumped wherever the two pulls round apart: Muster Barrows under step 547, Hask's Ford under
    579). Any other ground: the dial as it is. */

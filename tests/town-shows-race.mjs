@@ -25,7 +25,7 @@
 //   R14 a chest and a feed errand at once: the errand and its town read never wait on the Hearth's key the chest is held at; then the chest lands
 //   A ROUND'S PARTY DAMAGE (1629-round-bonus.sql, its switch on for every race here):
 //   R15 two heroes on one account buy a round at once (gate: the purse), then one round's key pressed twice: 4 hours, 12 from their end, 20 from theirs; one row a round charged
-//   TWO READS OF THE SQUARE (1690-town-read-order.sql):
+//   TWO READS OF THE SQUARE (1685-town-read-order.sql):
 //   R16 a hero back from a hunt opens the square while another's read is setting that same hero down (gate: the map's key): both are answered, neither waits on the other in a circle
 // CI: smoke.yml's pg17 job, plain + --mutate (.github/actions/postgres-17, since 2026-11-14). Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's
 // scratch cluster. HR_PG_TEMPLATE = an existing chain database to clone, this lane's files applied over it, instead of the build of the whole chain.

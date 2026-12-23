@@ -74,11 +74,12 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* in chain order: 2027-02-28-sink-price-plan.sql restates the seams' hr_sink_price */
 /* Every file that writes one of TS-AGAIN's bodies, in apply order: a later file's splice (2027-03-16-crier-muted.sql: hr_crier_send, the Crier's quote) is undone by
    re-applying the file it splices, so it is re-applied after it, as a replay does. */
-/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
+/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied after the others, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
-  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql'];
+  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
+  '1651-party-people-names.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -92,9 +93,10 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
    The pin refuses any other image, so the file's own body goes back first, as the chain held it when the file ran, and the later file is
    re-applied after it (CHAIN's tail), as a replay does. */
 /* and 1359-trade-boards.sql: hr_lb_boards lists the trades' boards too, over the gold-given file's image */
+/* and 1651-party-people-names.sql: the party's own view names its people, over 1104-weapon-glow-seen.sql's image */
 /* and 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql: hr_town_look carries the glow a hero shows and the mount it rides, over the seams file's image */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'],
-  ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
+  ['2027-02-27-gold-given.sql', 'hr_lb_boards'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view']];
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
 const ownBody = (text, fn) => {
   const head = 'create or replace function public.' + fn + '(', low = text.toLowerCase();

@@ -441,9 +441,10 @@ async function afterArm(boot) {
   }
   /* a Leave pressed while he stood: his window closes on a hunt already leaving, and its hero waits in town with nothing done */
   await out(A, PICKS, before);
+  await hunt(db, M, A, 'closed', before, 3);   // points of its own, so his section has the hunt
   for (let s = 0; s < 4; s++) await db.query('select public.hr_hunt_leave_pending($1::uuid, $2)', [A, s]);
   await window("now() + interval '20 days'");
-  await home(A, 'closed', before);
+  await home(A, 'closed', before + 3 * 60000);
   await one(db, 'select public.hr_hunt_after_sweep(500)');
   for (let s = 0; s < 4; s++) {
     const l = await last(A, s), n = await jobs(A, s);

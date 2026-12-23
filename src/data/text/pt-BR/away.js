@@ -150,7 +150,7 @@ export const AWAY = {
   after_hunting: 'Você pode mudar isso quando a caçada terminar.',
   saving: 'Salvando…',
   then_work: 'Quando o vigor acabar, seu herói repete o último serviço: {job}.',
-  then_work_event: 'Quando o evento terminar ou o vigor acabar, seu herói repete o último serviço: {job}.',
+  then_work_event: 'Quando o evento terminar ou o vigor acabar, seu herói volta ao último serviço: {job}.',
   done_pending: '{name} está a caminho do pátio para treinar {skill}.',
   done_started: '{name} está treinando {skill} no pátio.',
   done_gold: '{name} esperou na cidade. Faltou ouro para pagar o Pátio de Treino, que custa {fee} gp por hora.',

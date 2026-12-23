@@ -1705,7 +1705,7 @@ async function runTests(M) {
     /* the running hunt's own plan: in his room the last job starts when the event ends too, elsewhere when stamina runs out */
     const HF = await import(u('src/shell/hunt-after.js'));
     const plan = (hunt) => HF.thenWords({ read: (k) => ({ hunt: { hunt_id: hunt, session_id: SID, session: { id: SID, phase: 'hunting' } }, hunt_after: { choice: 'job', grace_s: 60, job: { kind: 'trade_job', id: 'ore_b0', left: 1 }, now: { session: SID, choice: 'job' } } })[k] });
-    eq([plan('mill_pond'), plan('mill_cellar')], ['When the event ends or stamina runs out, your hero repeats the last job: Mine Copper Ore.', 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.'], 'the running hunt\'s plan');
+    eq([plan('mill_pond'), plan('mill_cellar')], ['When the event ends or stamina runs out, your hero goes back to the last job: Mine Copper Ore.', 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.'], 'the running hunt\'s plan');
     /* a companion\'s end in the seconds the event was sending them home is the event\'s; one while he still stands is the companion\'s */
     const WS = await import(u('src/session/world-boss-sections.js')), wb = (home) => ({ read: () => ({ last: { session: SID, points: 1, home } }) });
     eq(['left', 'party_member_left', 'died'].map((x) => WS.endReasonOf(wb(HOME), SID, x)).concat(WS.endReasonOf(wb(null), SID, 'party_member_left')), ['event_over', 'event_over', 'died', 'party_member_left'], 'whose end it was');

@@ -213,7 +213,7 @@ export const AWAY_TEXT = Object.freeze({
   then_job: 'After this, your hero goes back to {doing}.',
   then_job_left: 'After this, your hero goes back to {doing} ({n} left).',
   then_work: 'When stamina runs out, your hero repeats the last job: {job}.',
-  then_work_event: 'When the event ends or stamina runs out, your hero repeats the last job: {job}.',
+  then_work_event: 'When the event ends or stamina runs out, your hero goes back to the last job: {job}.',
   then_train: 'After this, your hero trains {skill} at the yard.',
   /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
   went_job: 'Back to {doing}',

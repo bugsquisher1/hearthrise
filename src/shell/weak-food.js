@@ -88,8 +88,8 @@ export function weakFoodOf(set, floor, only) {
   return { food, heal, want: floor, slots };
 }
 
-/** The names and numbers of that food, for its words: `hp` '' while the server has not sent the hero's full HP. */
-export const weakVars = (weak, hpMax) => ({ food: storeName(weak.food), want: storeName(weak.want), heal: whole(weak.heal), hp: hpMax > 0 ? whole(hpMax) : '' });
+/** The names and numbers of that food, for its words: `hp` '' while the server has not sent the hero's full HP, `amount` its heal as a number. */
+export const weakVars = (weak, hpMax) => ({ food: storeName(weak.food), want: storeName(weak.want), heal: whole(weak.heal), amount: weak.heal, hp: hpMax > 0 ? whole(hpMax) : '' });
 
 /**
  * THE SENTENCE, in its table's words: 'prep' a page (names the slot, "Slot 4: Salted Shrimp heals 72 of 1,208 HP. Pick Salted Trout"),

@@ -251,7 +251,7 @@
 :root[data-ui="iron"] .is-iron .hf-pen:not([hidden]) { display: grid; grid-template-columns: 1.12fr 1.24fr .9fr .74fr; margin: 0 0 calc(2.5 * var(--m-ap)); padding: calc(1.5 * var(--m-ap)) 0 calc(2 * var(--m-ap)) calc(2 * var(--m-ap)); background: var(--k-mk-hide-1); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--k-hp-0); text-align: center; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 /* Polish and Portuguese need two lines for what a death takes: on one the words ran together and pushed Bold out of the page */
 :root[data-ui="iron"]:not(:lang(en)) .is-iron .hf-pen:not([hidden]) { grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 1.25fr) minmax(min-content, .9fr) min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }
-:root[data-ui="iron"] .is-iron .hf-pen-go { margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hf-pen-go { margin: 0; padding: 0; border: 0; background: none; text-align: inherit; cursor: pointer; }
 :root[data-ui="iron"] .is-iron .hf-pen-go:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .is-iron .hf-pen b { display: block; font: 700 var(--t-body)/1.15 var(--f-ui); color: var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hf-pen span { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }

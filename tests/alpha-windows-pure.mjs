@@ -593,12 +593,13 @@ async function planRules(base) {
     const row = PG.beforeRow({ id: 'food', text: 'Food: 20 Cooked Shrimp. Not on the Action Bar: Cooked Shark ×4' });
     if (row.label !== 'Food' || row.value !== '20 Cooked Shrimp' || row.more !== 'Not on the Action Bar: Cooked Shark ×4' || PG.beforeRow({ id: 'tally', text: 'A: b' }).label !== '') bad('a supply line splits', row);
     /* NEEDS ATTENTION IS EVERY HERO'S (next-copy review 2026-12-23 H47: three of four heroes had the warning with no press, and weak food named a slot
-       number the new bar has none of): each own hero's line carries its own press for that hero, and weak food is named by itself */
+       number the new bar has none of): each own hero's line carries its own press for that hero, and weak food is named by itself,
+       with what it restores on that ground at the hero's Level (H149: 72 on the card, 67 at the Barrows at Level 55) */
     const fighter = (n, store, own) => Object.assign(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', store, null)], store: STORE }, inventory: own, name: ['Cyrus', 'Una'][n],
       state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }), { slot: n });
     const cyrus = fighter(0, 'salted_shrimp', {}), una = fighter(1, 'salted_lobster', { cooked_shark: 424 }), needs = PG.needsOf(cyrus, [cyrus, una], 'muster_barrows', null);
     const lines = needs.map((l) => [l.cs.slot, l.label, l.words, l.bar || ''].join('/')).join(' | ');
-    if (lines !== '0/Food/Salted Shrimp restores 72 of 998 HP. Use Salted Lobster./ | 1/Food/Not on the Action Bar: Cooked Shark ×424/cooked_shark') bad('Needs Attention reads', lines);
+    if (lines !== '0/Food/Salted Shrimp restores 67 of 998 HP. Use Salted Lobster./ | 1/Food/Not on the Action Bar: Cooked Shark ×424/cooked_shark') bad('Needs Attention reads', lines);
     const { heroOf } = await imp('src/shell/windows/hunt-detail.js'), press = (n) => heroOf({ peers: () => [cyrus, una] }, cyrus, { getAttribute: () => n });
     if (press('1') !== una || press('0') !== cyrus || press(null) !== cyrus) bad('a press on a hero\'s line acts for another', [press('1') === una, press(null) === cyrus]);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);
@@ -1958,7 +1959,7 @@ const MUTANTS = [
   ['plans: AW-27 a shared cooldown reads as never firing', 'src/data/text/bar.js', "  shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',", "  shared_cooldown: 'Never fires. {action} in slot {slot} always goes first.',"],
   ['plans: Equip upgrades sees no worth in a ring\'s perks', 'src/core/upgrade-pick.js', '  for (const p of perksIn(a, b)) { if (perkOf(a, p) < perkOf(b, p)) return false; if (perkOf(a, p) > perkOf(b, p)) more = true; }\n', ''],
   ['plans: Before you go names a struck spell without its fix', 'src/shell/hunt-go.js', "fixes: fixes.length ? t('hunting.pick_on_the_slot'", "fixes: fixes.length > 9 ? t('hunting.pick_on_the_slot'"],
-  ['plans: H47 weak food names a slot number again', 'src/shell/windows/hunt-iron-prep.js', 'l.weak ? weakRow(l.weak) :', 'false ? null :'],
+  ['plans: H47 weak food names a slot number again', 'src/shell/windows/hunt-iron-prep.js', 'l.weak ? weakRow(l.weak, h, hunt) :', 'false ? null :'],
   ['plans: H47 a press on a hero\'s line acts for the hero on screen', 'src/shell/windows/hunt-detail.js', "ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')) || cs", 'cs'],
   ['plans: AW-27 store food too weak for the ground goes unsaid', 'src/shell/hunt-go.js', '    const weak = weakFoodLine(s, o && o.hunt, v.level, v.hpMax);\n    if (weak) out.push(weak);\n', ''],
   ['plans: AW-27 a store food just under the floor reads as enough', 'src/shell/weak-food.js', 'if (food === null || heal === null || heal >= want) return null;', 'if (food === null || heal === null || heal * 2 >= want) return null;'],

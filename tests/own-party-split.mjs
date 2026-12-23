@@ -163,7 +163,7 @@ const RULES = {
       try {
         const b2 = { getAttribute: () => line.key };
         const leave = w.all[3].leaveHunt;
-        w.all[3].leaveHunt = async () => { const r = await leave(), mid = splitLines(c)[0]; if (!mid || !mid.pending || !/walking home/.test(mid.text)) bad.push('the line left before the press was done'); return r; };
+        w.all[3].leaveHunt = async () => { const r = await leave(), mid = splitLines(c)[0]; if (!mid || !mid.pending || !/Returning to town/.test(mid.text)) bad.push('the line left before the press was done'); return r; };
         const p1 = M.W.renderAlerts.act(ctx2(c, w), el, 'alert-do', { type: 'click' }, b2);
         const p2 = M.W.renderAlerts.act(ctx2(c, w), el, 'alert-do', { type: 'click' }, b2);
         await Promise.all([p1, p2]);

@@ -2507,6 +2507,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/path-reveal.mjs
+      # tests/perk-rows.mjs
+      - name: Perk rows - an item's card says each stat as a label and a value
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/perk-rows.mjs
+          node tools/mutant-gate.mjs node tests/perk-rows.mjs --mutate
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}

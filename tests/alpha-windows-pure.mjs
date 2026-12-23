@@ -254,7 +254,7 @@ async function planRules(base) {
     const share = food(sess({ hunt_settings: bar(85), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 292 } }));
     if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
         || !/^Food: 12 Cooked Shrimp \(40 in Storage\), then Salted Shrimp/.test(carried.text || '') || JSON.stringify(carried.take) !== '[{"item":"cooked_shrimp","qty":40}]'
-        || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length
+        || !/^Food: Cooked Shrimp ×0, then Salted Shrimp/.test(none.text || '') || (none.take || []).length
         || !/^Food: 12 Cooked Shrimp \(73 in Storage\), then Salted Shrimp/.test(share.text || '') || JSON.stringify(share.take) !== '[{"item":"cooked_shrimp","qty":73}]') {
       fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none, share]));
     }
@@ -264,7 +264,7 @@ async function planRules(base) {
     const bar = { preset: 0, presets: [], slots: [slot('consume', 'salted_shrimp', null)], store: STORE, gold_floor: 300 };
     const g = (gp) => (beforeLines(sess({ hunt_settings: bar, state: { gold: gp } })).find((l) => l.id === 'gold') || {});
     const under = g(120), over = g(5000);
-    if (!under.short || !/under the 300 gp you want to keep/.test(under.text || '') || over.short || /want to keep/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
+    if (!under.short || !/Below the Gold Reserve of 300 gp/.test(under.text || '') || over.short || /Gold Reserve/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
   }
   /* AW-27w FIRST-HOUR LABELS (QA pass 8): Tamsin's cards name her icon and key, never "Town →" (the header's Town press is another control);
      the plan press is a short label, not "Go here at the next Start" */
@@ -656,7 +656,7 @@ async function planRules(base) {
   const fed = noStore([slot('consume', 'cooked_shrimp', 0)], { cooked_trout: 12 });
   const fedR = readinessOf(fed);
   const fedSaid = [readinessLine(fedR), fedR.checks.filter((c) => c.id === 'food').map((c) => (c.ok ? '' : '!') + c.text).join(), say(fed)].join(' || ');
-  if (fedSaid !== 'Brannoc: ready || Food: no Cooked Shrimp left. Nothing uses the 12 Cooked Trout in the bag || Food: no Cooked Shrimp left. Nothing uses the 12 Cooked Trout in the bag | Stamina: 8h')
+  if (fedSaid !== 'Brannoc: ready || Food: Cooked Shrimp ×0. Not on the Action Bar: Cooked Trout ×12 || Food: Cooked Shrimp ×0. Not on the Action Bar: Cooked Trout ×12 | Stamina: 8h')
     fails.push('AW-8 an empty food slot with spare food in the bag reads ' + JSON.stringify(fedSaid));
   const shooter = readinessOf(sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [{ action: { type: 'attack_with_item', id: 'loaded' }, conditions: [], join: 'and', usable: true }], store: STORE, supplySource: 'own', onEmpty: 'stop' }, inventory: {}, name: 'Brannoc' }));
   if (readinessLine(shooter) !== 'Brannoc: no ammo') fails.push('AW-8 a bar that shoots with no ammo reads ' + JSON.stringify(readinessLine(shooter)));
@@ -692,7 +692,7 @@ async function planRules(base) {
   const FREMULON = [[shoot('loaded'), shoot('bronze_arrows'), shoot('barbed_arrows'), eat('cooked_swordfish'), eat('thin_carrot_juice')],
     { mithril_arrows: 27300, coarse_whetstone: 26340, bronze_arrows: 2600, cooked_swordfish: 150, cooked_shrimp: 25 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }];
   /* his bar names the loaded (worn) Steel first: the ammo he picks is the ammo he shoots (Tyler 2026-12-20), so the store's Steel, not the Bronze behind it */
-  const FREMULON_SAYS = 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots). Nothing uses the 27,300 Mithril Arrows in the bag';
+  const FREMULON_SAYS = 'Ammo: Steel Arrows ×0, then Plain Steel Arrows (1 gp per 2 shots). Not on the Action Bar: Mithril Arrows ×27,300';
   const want64 = [
     ['Eddie food', 'food', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Food: 2,000 Swordfish Steaks, then Salted Swordfish (' + gp('salted_swordfish') + ')'],
     ['Eddie drink', 'drink', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Drink: Thin Carrot Juice (' + gp('thin_carrot_juice') + ')'],
@@ -711,10 +711,10 @@ async function planRules(base) {
     /* a whetstone or a rune is no one's shot, and the free rung ends the line */
     ['no whetstone in the arrows', 'ammo', ['A', 'ranger', [shoot('loaded')], { coarse_whetstone: 30000, chalked_fire_rune: 40, bronze_arrows: 5 }, { weapon: 'willow_longbow', ammo: 'bronze_arrows' }], 'Ammo: Bronze Arrows (loaded), never runs out'],
     /* the worn slot empty, own stock behind: the store is reached only when it is gone, and idle stock is said beside it */
-    ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots). Nothing uses the 9 Mithril Arrows in the bag'],
+    ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: Steel Arrows ×0, then Plain Steel Arrows (1 gp per 2 shots). Not on the Action Bar: Mithril Arrows ×9'],
     /* a slot switched Off spends nothing */
-    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_trout'), { enabled: false }), eat('salted_shrimp')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Trout in the bag'],
-    ['its own version kept on an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
+    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_trout'), { enabled: false }), eat('salted_shrimp')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Not on the Action Bar: Cooked Trout ×5'],
+    ['its own version kept on an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Not on the Action Bar: Cooked Shrimp ×5'],
   ];
   /* every tier, every line: own stock counted, then its store row at the server's price */
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
@@ -739,7 +739,7 @@ async function planRules(base) {
   for (const [what, level, args, text] of [
     ['a Mithril slot under its Ranged, Bronze behind it', UNDER, [[shoot('mithril_arrows'), shoot('bronze_arrows')], { mithril_arrows: 9, bronze_arrows: 5 }, BOW], 'Ammo: Bronze Arrows, never runs out, Mithril Arrows: Requires Ranged ' + MITH + ', now ' + UNDER],
     ['the same bar at the level', MITH, [[shoot('mithril_arrows'), shoot('bronze_arrows')], { mithril_arrows: 9, bronze_arrows: 5 }, BOW], 'Ammo: 9 Mithril Arrows, then Plain Mithril Arrows (2 gp per 2 shots)'],
-    ['a stack under its Ranged no slot names', UNDER, [[], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots)'],
+    ['a stack under its Ranged no slot names', UNDER, [[], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: Steel Arrows ×0, then Plain Steel Arrows (1 gp per 2 shots)'],
     ['nothing else to shoot', UNDER, [[shoot('mithril_arrows')], { mithril_arrows: 9 }, BOW], 'Ammo: none loaded. Cannot attack. Press an empty bar slot, open the Ammo tab and pick ammo from the store, Mithril Arrows: Requires Ranged ' + MITH + ', now ' + UNDER],
   ]) {
     const cs = atRanged(level)('A', 'ranger', ...args);
@@ -1347,14 +1347,14 @@ async function itemTruthRules(base) {
   const lines = (cs) => beforeLines(cs).map((l) => l.text).join(' | ');
   const starter = [slot('cooked_shrimp'), slot('salted_shrimp'), slot('thin_turnip_juice')];
   const unused = lines(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
-  if (!unused.includes('Nothing uses the 78 Carrot Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  if (!unused.includes('Not on the Action Bar: Carrot Juice ×78') || !unused.includes('Not on the Action Bar: Cooked Trout ×112')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
   /* a Shop drink's slot spends the hero's own version: never said unused, and nothing to put on the bar */
   const twin = sess(starter, { turnip_juice: 78, cooked_shrimp: 34 });
   if (/Nothing uses /.test(lines(twin)) || beforeLines(twin).some((l) => l.bar)) fails.push('AW-60 Before you go, juice under the Shop\'s: ' + lines(twin));
   const named = lines(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (/Nothing uses /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
-  if (!noDrink.includes('Drink: none on the Action Bar. Nothing uses the 78 Turnip Juice in the bag')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
+  if (!noDrink.includes('Drink: none on the Action Bar. Not on the Action Bar: Turnip Juice ×78')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
   /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar spends (playtest loop 12: 1,460 juice there, the store's bought) */
   const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { carrot_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
   if (!lines(inStorage(starter)).includes('Not on the Action Bar: 1,460 Carrot Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));

@@ -264,6 +264,9 @@ const cases = {
     /* the roll moves nothing else in the hunt */
     const rest = (x) => JSON.stringify({ items: x.r.items, xp: x.r.heroXp, members: x.r.members, kills: x.r.killsBy });
     if (rest(closed) !== rest(none)) return 'the Signature roll moved the hunt itself (a draw off its own streams, or a write it should not make)';
+    /* and on a shallow hunt too: a roll on the kill's own stream shows only when two monsters fall in one swing, which 15 minutes that deep may hold once or not at all */
+    const shallow = async (o) => rest(await hunt(M, 'muster_barrows', 60, 60, o));
+    if (await shallow({}) !== await shallow({ roll: false })) return 'the Signature roll moved a shallow hunt (a draw off its own streams, or a write it should not make)';
     /* the Ford finds only the Ford's */
     const ford = await hunt(M, 'hasks_ford', 52, 560, { hours: 0.03 });
     const fordHomes = new Set(THE_DROPS.hasks_ford.map((n) => sigOfN(M, n).id));

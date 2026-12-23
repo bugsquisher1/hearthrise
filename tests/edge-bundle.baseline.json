@@ -1428,6 +1428,11 @@
         "bytes": 4231277,
         "on": "2026-12-23",
         "why": "Training stop conditions (1709): the settle ends a training at its gold reserve, its target level or its own hours, up to 168"
+      },
+      {
+        "bytes": 4236438,
+        "on": "2026-12-23",
+        "why": "the healer and ranged spots (roles.js: the tank kept in reach, the way round the ring), and two kill rates in danger.js re-cut for it"
       }
     ]
   }

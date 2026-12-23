@@ -2172,3 +2172,33 @@ So the first weeks run faster than the pace of record for a company that never o
 **Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
 **Not moved.** Bold's thresholds, and every other ground's XP and coin rows.
+
+## 42. The order of a party never costs it (the outside combat review, 2026-12-23)
+
+**The rule.** The order heroes are seated in never changes what a party can do. A healer stands where it can attack its target and heal the tank. A healer, Mage or bow hero never walks through the monsters round the tank to reach a better spot.
+
+**How it plays.** Two parties with the same heroes, gear and settings earn the same, whoever was hired first.
+
+**Cause 1, Mosslight Glade.** Followers walk behind the tank in seat order. A healer stopped at the first tile it could attack from (`roles.js` `rangedPos`, stop to shoot) and never asked whether it could see the tank from there. Between the two other followers, that tile sat behind a wall in two of the Glade's fights: the tank was out of sight 32% of the time, Greater Mend landed half as often and the party held 60 to 80 steps shallower. Every first hero but a tank or a healer gets that order with the three recruits.
+
+**Cause 2, the Sewer and Pyre Field.** A ranged hero with a monster beside it, on its way to the best tile at its distance, took the straight way: through the tank and the ring round him. It was boxed in on his own tile, took every splash meant for him, and the party fell back one to three times an hour.
+
+**The fix.** `HUNT_ROLES.healer.tends` and `leaderInReach`: the healer takes the best tile it can do both from, and attacks as before when a fight has none. `rangedPos` checks the way: it walks round (up to `SPOT.wayRound` 4 tiles farther), steps back to a clear tile it can attack from, or stands. It goes straight in only for a target it can't attack from any clear tile, or a tank its healer can't reach from one. (Bellstone Cut: a healer that stood for its target alone left the tank unhealed, and half the hunts fell back.) Proof: `tests/hunt-core/roles.mjs` (`no-ground-hides-the-leader-from-the-healer`, `ranged-keeps-out-of-the-ring`, `healer-leaves-its-band-to-reach-the-tank`) and `tests/hunt-core/seat-order.mjs` (whole hunts, watched and with the browser closed).
+
+**Measured.** One hour of Steady hunting after a half-hour climb, the tank first, the six orders of the three behind it, the same dice before and after (`/mnt/project-files/systems-audit/healer-order/`). "Gap": how much more Level XP the best order earns than the worst. An hour's luck alone is worth 2% to 5%.
+
+| Ground, Level | With a Mage: gap | mean XP | Without: gap | mean XP |
+|---|---|---|---|---|
+| Millrace Sewer, 7 | 20% to 3% | +10% | 25% to 13% | +3% |
+| Wickstead, 14 | 2% to 3% | 0% | 3% to 3% | 0% |
+| Mosslight Glade, 22 | 37% to 2% | +8% | 40% to 8% | +12% |
+| Bellstone Cut, 29 | 8% to 6% | 0% | 3% to 3% | -1% |
+| Coppercap Warrens, 41 | 9% to 14% | +1% | 11% to 11% | 0% |
+| Muster Barrows, 60 | 8% to 4% | +1% | 6% to 5% | 0% |
+| Pyre Field, 80 | 22% to 2% | +5% | 28% to 3% | +7% |
+
+Those 84 hunts fell back 37 times before and 3 after. Nobody died. Over three sets of dice the Warrens' orders change places (5% either side of the mean before and after): luck. At the Sewer without a Mage a healer right behind the tank earns 4% less over four sets, from the stray hits the second in line takes: left as it is.
+
+**Two kill rates re-cut (C7, `tests/level-curve.mjs`).** On most grounds a hammer four with its healer last earns what it did before (every scale ground played both ways, 3 sets of dice, 2 hours). At the Charwood it holds step 88 where it held 38, and read 1.26 of the hours table at Level 142 and 1.29 at 150 (1.08 and 1.10 before; the band is 0.8 to 1.2). The Flooded Wing, which is not open, read 1.22 at 170. `refKillsHead` 125 to 137 and 133 to 138 puts them at 1.15, 1.18 and 1.17. Not lower: a four behind a shield holds at the Charwood what it held (0.98 to 1.04 of the table at its hold with a Mage, 0.73 to 0.90 without), so it gains nothing and pays the whole cut. The Charwood's drops keep their hours (`tools/gen-drop-hours.mjs`; its row in 1635).
+
+**Pace.** With v0.3.39's early Levels (Sewer 5 to 9, Thicket 8 to 14, Wickstead 12 to 18), a hammer or tank start reaches Level 26 in about 32 h and a Mage start in 28 (39 and 34 before, 36.7 planned). Overall pace is its own pass; nothing here is trimmed for it.

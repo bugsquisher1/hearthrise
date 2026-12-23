@@ -36,6 +36,7 @@
 //         and spent 502,661 gp in three days): before Start the window says the server's Gold Reserve and the cost an hour and a day of every
 //         training hero together; the hours the gold covers count above the reserve and over this hero's share; a run's time left stops at
 //         its reserve; an older server (no reserve, no others) says neither line
+//   TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23): the window opens on what the weapon trains (Magic for a staff, Ranged for a bow), until a skill is picked
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
@@ -55,6 +56,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar, menuLines, groupOf } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { ITEMS } from '../src/data/items.js';
 
 const ARGS = process.argv.slice(2);
 const SHOTS = ARGS.includes('--shots') ? ARGS[ARGS.indexOf('--shots') + 1] : null;
@@ -117,6 +119,7 @@ async function stub(page, s) {
 function envOf(s) {
   const env = Object.assign(clone(BASE_ENV), { hunt: s.hunt || null, party: s.party || null, hunt_track: null, hunt_events: null, hunt_analyzer: null,
     now: iso(Date.now()), version: ++s.version, ok: true });
+  if (s.weapon) env.equipment = Object.assign({}, env.equipment, { weapon: s.weapon });
   env.state = Object.assign({}, env.state, { active_kind: s.hunt ? 'combat' : 'idle', active_id: s.hunt ? 'mill_cellar' : null, gold: s.gold });
   if (s.training) env.training = s.training;
   else delete env.training;
@@ -252,6 +255,24 @@ async function checks() {
         if (!/^Gold covers/.test(await q(o2.page, '.tw-covers') || '')) fails.push('TR-13 CONTROL: the whole purse covers no hour');
       }
       await o2.ctx.close();
+    }
+    /* TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23: a Level 16 healer's window stood on Melee 1, one press from paying for it) */
+    {
+      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start training (56 gp/h)'], ['shortbow', 'ranged', 'Start training (80 gp/h)'], [null, 'melee', 'Start training (272 gp/h)']]) {
+        if (weapon && !ITEMS[weapon]) { fails.push('harness: no item ' + weapon); continue; }
+        const s = world({ weapon });
+        const { ctx, page } = await open(s);
+        if (!await openTraining(page)) fails.push('TR-14 the Training window did not open');
+        else {
+          const at = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'), on = w.querySelector('.tw-skill[aria-checked="true"]'); return [on && on.getAttribute('data-skill'), w.querySelector('.tw-go').textContent]; });
+          const first = await at();
+          if (first[0] !== want || first[1] !== fee) fails.push('TR-14 with ' + (weapon || 'the sword') + ' equipped the window opens on ' + JSON.stringify(first) + ', want ' + want);
+          await page.click('[data-hs-win="training"] .tw-skill[data-skill="defense"]');
+          const picked = await at();
+          if (picked[0] !== 'defense') fails.push('TR-14 a skill picked by hand does not hold: ' + JSON.stringify(picked));
+        }
+        await ctx.close();
+      }
     }
     /* TR-1 */
     {

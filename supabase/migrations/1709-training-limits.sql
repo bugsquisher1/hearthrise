@@ -73,7 +73,7 @@ begin
       ('hr_training_start(integer,text,text,bigint,uuid)', '4aa30da38ae22d37f78fad3ad3fe57a6', '-', '-'),
       ('hr_training_start(integer,text,text,bigint,uuid,jsonb)', '-', '59d9a9899c083880171ac3799f369cac', '9828a5a457995df021b40593a881747c'),
       ('hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)', '8ba605b6a05e4a62c59ef65267b6465b', '4d47507a5b32848a6bdc4f89c719a33d', '-'),
-      ('hr_training_section(uuid,integer)', '2530e83717d7ea4828e642c2eabd42c1', 'a92b8e66bd18fa2697263ebc25667a29', '6256c1a1aad2e27f0e38d5f51d5c007e'),
+      ('hr_training_section(uuid,integer)', '2530e83717d7ea4828e642c2eabd42c1', 'a92b8e66bd18fa2697263ebc25667a29', 'f1b2dc78ac531c5bd903424e49986ee0'),
       ('hr_hunt_settle_session(uuid,integer,uuid,jsonb)', '3327b7f86e6a6feeca2ca565b9d17f39', 'dbac1258daa51d71dd0d18010bf335f4', '-'),
       ('hr_hunt_member_read(hunt_sessions)', 'e8ef960f7e3c622cf979522a7955004b', '4f23c90b606941823cab12cfba6eab7f', '-')
     ) x(sig, was, is_now, spliced) loop

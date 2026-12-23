@@ -16,8 +16,22 @@ import { COMBAT_BALANCE } from '../../../src/core/combat.js';
 import { worldKey } from '../../../src/core/hunt-track.js';
 import { seederFor } from './hunt-seed.js';
 
+/** STORE_ONCE: a party's read with the store's price list on its first member alone. Every member's session carries the whole list at its own
+    price step (hr_hunt_member_read `basics`), 5.8 KB each and the same for all four nearly always: 17 of the 49 KB a save read (2026-12-23). A
+    member at another step keeps its own. `x` is the SQL that names the read. withStore puts it back. */
+export const storeOnce = (x) => `case when jsonb_typeof(${x}->'members') = 'array' and jsonb_array_length(${x}->'members') > 1 then jsonb_set(${x}, '{members}',
+           (select jsonb_agg(case when m.n > 1 and m.v#>'{session,basics}' = ${x}#>'{members,0,session,basics}' then m.v #- '{session,basics}' else m.v end order by m.n)
+              from jsonb_array_elements(${x}->'members') with ordinality m(v, n))) else ${x} end`;
+/** The read's members, each with its list again: one whose list was left out has the first member's. */
+export function withStore(members) {
+  const first = members && members[0] && members[0].session ? members[0].session.basics : undefined;
+  if (first !== undefined) for (const m of members) if (m.session && m.session.basics === undefined) m.session.basics = first;
+}
+
 /** The ask, one statement: `$4` is the instant asked about (a bench's; null, the server's own now). */
-export const HUNT_LOOK_SQL = 'select public.hr_hunt_look($1::uuid, $2::int, $3::text, $4::bigint) as look';
+export const HUNT_LOOK_SQL = `
+  select case when l.look->>'look' = 'read' then jsonb_set(l.look, '{inst}', ${storeOnce("(l.look->'inst')")}) else l.look end as look
+    from (select public.hr_hunt_look($1::uuid, $2::int, $3::text, $4::bigint) as look offset 0) l`;
 export const HUNT_LOOK_PUT_SQL = `
   select public.hr_hunt_look_put($1::uuid, $2::bigint, $3::text, $4::text, $5::bigint, $6::text::jsonb, $7::text::jsonb, $8::text) as ok`;
 

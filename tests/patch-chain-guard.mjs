@@ -219,7 +219,7 @@ export function eventsIn(sqlText) {
     const defs = new Map();          // var -> fn name (or '' when unresolved)
     const bind = (v, fn) => { if (!defs.has(v.toLowerCase())) defs.set(v.toLowerCase(), fn); };
     const GFD = 'pg_get_functiondef';
-    for (const m of t.matchAll(new RegExp(`\\b([a-z_][\\w]*)\\s*:=\\s*${GFD}\\s*\\(([^;]*?)\\)\\s*;`, 'gi'))) {
+    for (const m of t.matchAll(new RegExp(`\\b([a-z_][\\w]*)(?:\\s+(?:constant\\s+)?text)?\\s*:=\\s*${GFD}\\s*\\(([^;]*?)\\)\\s*;`, 'gi'))) {
       bind(m[1], resolveSig(m[2]));
     }
     for (const m of t.matchAll(new RegExp(`select\\s+${GFD}\\s*\\(([\\s\\S]{0,200}?)\\)\\s*into\\s+([a-z_][\\w]*)`, 'gi'))) {
@@ -593,6 +593,12 @@ function selftest() {
          v_def := replace(v_def, 'a', 'b');
          execute v_def;
        end $m$;`, { restate: [], patch: [P('hr_z', 2)] }],
+    /* 1700-tick-rounds.sql's shape: the text is read where the variable is declared. Read as no patch, two chains stood 2 and 3 deep unseen. */
+    ['the installed text is read in the declaration',
+      `do $m$ declare v_def text := pg_get_functiondef('public.hr_d(int)'::regprocedure); begin
+         v_def := replace(v_def, 'a', 'b');
+         execute v_def;
+       end $m$;`, { restate: [], patch: [P('hr_d')] }],
     ['a THREE-hop chain through two scratch variables',
       `do $m$ declare v_def text; v_a text; v_b text; begin
          v_def := pg_get_functiondef('public.hr_h(int)'::regprocedure);

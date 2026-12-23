@@ -78,6 +78,8 @@ export const CONTROLS = Object.freeze({
   'wk-cw': 'row', 'wk-tool': 'tab', 'wk-job': 'row', 'wk-chk': 'choice',
   // the new social windows (social-iron/*, iron-social.css): a board of the Leaderboards is a row pressed whole; the star and the check are switches; the mark beside Promote opens its menu
   'so-lb-b': 'row', 'so-star': 'choice', 'so-check': 'choice', 'so-more': 'head',
+  // the new Training (training-iron/*, iron-training.css): a skill and a place are the picked choice, a list's line and the item switch rows pressed whole
+  'tr-plaque': 'choice', 'tr-opt': 'row', 'tr-use': 'row',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',

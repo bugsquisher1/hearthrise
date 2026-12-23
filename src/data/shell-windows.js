@@ -17,6 +17,7 @@
 //   size     's' | 'c' | 'm' | 'r' | 'w' | 'l': the width under the new interface's switch (?ui=iron; src/shell/window-manager.js IRON_SIZES)
 //   ironWidth   its own width there, where the class's compact one cannot hold it (the Inventory: the worn set beside eight sockets)
 //   bigWidth    an L window's width there on a World of 2300 px or more, where its page is drawn larger (Hunts)
+//   shortWidth  its width there on a small or short World, where it stands in more columns and less height (Training)
 //   keepsPlace  true: there the player drags it by its body, docks it left or right, and finds it where it was left (src/shell/iron-place.js)
 //   object   the frame's object variant (ART_DIRECTION §6): plain | satchel | doll | ledger | deed | book
 //   launcher false keeps a window off the icon row (reached from another window)
@@ -140,7 +141,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
-  Object.freeze({ id: 'training', place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
+  Object.freeze({ id: 'training', size: 'm', ironWidth: 912, shortWidth: 1280, place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
     glyph: 'uiSword', width: 420, object: 'ledger' }),
   /* The Burning Tower (Tyler 2026-11-14; the board's "2026-11-14 The Burning Tower"): the climb's start floors, this week's keys and the Hearth
      Chest, one window. Shown only while the server sends the `tower` section (the burning_tower switch); the Great Hearth's tap opens it

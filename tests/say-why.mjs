@@ -582,6 +582,15 @@ export const REASONS = Object.freeze({
     { cond: '!f.max', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
     { cond: '!f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0)', words: "attr(start, 'data-off-why', why || null);", where: 'Start: a press on it says why (off-why.js): the job running, the trade Level, the gold short; missing ingredients are the rows over it' },
   ],
+  'src/shell/windows/training-iron.js': [
+    { cond: 'off || shut', words: "t('yard.not_unlocked'", where: 'the Home Dummy without this skill says so on itself; a running session\'s skill and place are the ones training, under Current Training Session' },
+  ],
+  'src/shell/windows/training-iron/items.js': [
+    { cond: 'p.sc.pending', words: "t('yard.use_items')", where: 'the item switch only while its own press is being answered' },
+  ],
+  'src/shell/windows/training-iron/parts.js': [
+    { cond: 'o.off', words: "esc(cur[1]) + '</button>'", where: 'a pick only while a press is being answered; what is picked stands on it' },
+  ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },

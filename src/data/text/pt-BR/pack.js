@@ -70,6 +70,7 @@ import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { SETGUIDE } from './setguide.js';
 import { SETWIN } from './setwin.js';
+import { YARD } from './yard.js';
 import { ESTATE } from './estate.js';
 import { ANNEX } from './annex.js';
 import { BENCH } from './bench.js';
@@ -181,6 +182,7 @@ const SURFACES = {
   stall: STALL,
   setwin: SETWIN,
   setguide: SETGUIDE,
+  yard: YARD,
   estate: ESTATE,
   annex: ANNEX,
   bench: BENCH,

@@ -187,7 +187,7 @@ export function createWindowManager(o) {
   const boxed = () => iron() && !isPhone(), minOf = (id) => minBox(rows.get(id), boxed()), homeBottom = () => (iron() ? IRON_HOME_BOTTOM : HOME_BOTTOM);
   function sizeNow(id) {
     const r = rows.get(id);
-    if (!r.resizable) return { w: (iron() && bigWidth(r, world().width)) || (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p))) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
+    if (!r.resizable) return { w: (iron() && bigWidth(r, world().width)) || (iron() && r.ironWidth && ownWidth(r, world().width, (p) => open.includes(p), world().height)) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || r.width, h: r.height || null };
     return boxOf(r, sized.get(id) || sizeOf(id), world(), boxed(), homeBottom());
   }
   const width = (id) => sizeNow(id).w;

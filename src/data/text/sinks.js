@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/sinks.js — THE TRAIT REROLL'S AND THE PARTY GUIDE'S WORDS (src/shell/windows/inventory/reroll.js, 1368-trait-reroll.sql;
-// src/shell/windows/party-guide.js, 1369-party-guide.sql).
+// src/shell/windows/party-guide.js, 1369-party-guide.sql), and the training item's on the live Training window.
 //
 // One row per line, read by t('sinks.<key>'). Labels in Tyler's voice (2026-11-14). Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════
@@ -65,4 +65,19 @@ export const SINKS_TEXT = Object.freeze({
   cache_seat_mage: 'For a hero who casts spells',
   cache_seat_melee_dps: 'For a hero who fights up close',
   cache_seat_ranger: 'For a hero who shoots from range',
+  /* THE TRAINING ITEM on the live Training window (src/shell/windows/training.js) */
+  gear_head: 'Training Item',
+  gear_use: 'Use {item}',
+  gear_bound: '{item}, bound',
+  gear_confirm: '{item}: {price} gp',
+  gear_in_bag: '{count} in bag',
+  gear_in_storage: '{count} in Storage',
+  gear_price: '{gold} gp',
+  gear_price_short: '{gold} gp, need {short} more',
+  gear_today: 'Bought today: {today} / {max}',
+  gear_card: 'Effect: 200% {skill} XP while training',
+  gear_busy_buy: 'Buying…',
+  gear_busy_open: 'Opening…',
+  gear_bought: 'Bought {item}',
+  gear_opened: 'Opened {item}',
 });

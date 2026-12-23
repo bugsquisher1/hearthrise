@@ -182,8 +182,11 @@ async function armCron(db) {
                     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   await db.query('delete from net.http_request_queue');
 }
-async function fire(db) {
+/* `queued`: calls of earlier fires pg_net still holds */
+async function fire(db, queued = 0) {
   await db.query('delete from net.http_request_queue');
+  if (queued) await db.query(`insert into net.http_request_queue (method, url, headers, body, timeout_milliseconds)
+    select 'POST', c.edge_url || '-s1', '{}'::jsonb, convert_to('{"queued": true}', 'UTF8'), 9000 from public.hr_tick_config c, generate_series(1, $1::int)`, [queued]);
   const out = await one(db, 'select public.hr_tick_cron_run()');
   const bodies = (await q(db, `select convert_from(body, 'UTF8') as b from net.http_request_queue order by id`))
     .map((r) => JSON.parse(r.b)).filter((b) => Array.isArray(b.hunts) && b.hunts.length);
@@ -522,15 +525,15 @@ const ARMS = {
     const rounds = (n, sec) => one(db, 'select public.hr_tick_rounds($1::int, $2::int)', [n, sec]);
     const free = () => db.query('delete from public.hunt_tick_lease');
     /* one run `after` seconds past the last one: what it asked, sent and logged (the log's clock is the transaction's, so it is set by hand) */
-    const run = async (after) => {
+    const run = async (after, queued = 0) => {
       await db.query('delete from asked');
       await db.query(`update public.hr_tick_cron_log set at = at - make_interval(secs => $1)`, [after]);
       const was = Number(await one(db, 'select coalesce(max(id), 0) from public.hr_tick_cron_log'));
-      const f = await fire(db);
+      const f = await fire(db, queued);
       const logged = await q(db, 'select id, outcome, detail from public.hr_tick_cron_log where id > $1 order by id', [was]);
       await db.query('update public.hr_tick_cron_log set at = clock_timestamp() where id > $1', [was]);
       const asked = (await q(db, 'select what from asked order by what')).map((r) => r.what).join('+');
-      return `${asked || 'nothing'} asked, ${f.bodies.flatMap((b) => b.hunts).length} hunts sent, logged ${logged.map((l) => l.outcome + (l.detail && l.detail.full ? ' full' : '') + (l.detail && l.detail.round ? ' round' : '')).join() || 'nothing'}`;
+      return `${asked || 'nothing'} asked, ${f.bodies.flatMap((b) => b.hunts).length} hunts sent, logged ${logged.map((l) => l.outcome + (l.detail && l.detail.full ? ' full' : '') + (l.detail && l.detail.round ? ' round' : '') + (l.detail && l.detail.busy ? ' busy' : '')).join() || 'nothing'}`;
     };
     const say = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}; expected ${want}`); };
 
@@ -558,7 +561,16 @@ const ARMS = {
       if (sent.length !== 3 || new Set(sent).size !== 3 || sent.some((k) => !(k >= 1 && k <= 4))) { problems.push(`a round of ${sent.length} calls went to copies ${sent.join()}`); break; }
     }
     if (copies.size < 2) problems.push('12 rounds all sent the hunt furthest behind to the same one of 4 copies');
-    say('on, 10 s after the whole run', await run(4 + 2), 'online+town asked, 0 hunts sent, logged empty full');
+    /* pg_net waits for a batch's slowest call: one round out and one waiting is all a fire adds to (8 calls a round here) */
+    await free();
+    say('on, a round while pg_net holds 9 calls', await run(1, 9), 'nothing asked, 0 hunts sent, logged nothing');
+    say('on, a round while it holds 8', await run(0, 8), 'nothing asked, 3 hunts sent, logged posted round');
+    await free();
+    await db.query('update public.hr_tick_cron_log set detail = null');
+    say('on, a whole run while it holds 9', await run(1, 9), 'online+town asked, 0 hunts sent, logged empty full busy');
+    await db.query('update public.hr_tick_cron_log set detail = null');
+    say('on, the whole run after', await run(1), 'online+town asked, 3 hunts sent, logged posted full');
+    say('on, 10 s after the whole run', await run(10), 'online+town asked, 0 hunts sent, logged empty full');
     say('on, the round after that', await run(2), 'nothing asked, 0 hunts sent, logged nothing');
     await db.query('update public.hr_tick_cron_log set detail = null');
     say('on, after a whole run that did not finish', await run(2), 'online+town asked, 0 hunts sent, logged empty full');
@@ -1361,11 +1373,13 @@ const DB_MUTANTS = [
     find: 'v_urls := v_urls || v_cfg.edge_url;', replace: '' },
   { arm: 'POOLS', name: '[save-pools] one copy more than were asked for', fn: 'public.hr_tick_cron_run()', find: 'v_cfg.save_pools - 1)) % v_cfg.save_pools + 1)', replace: 'v_cfg.save_pools - 1)) % (v_cfg.save_pools + 1) + 1)' },
   { arm: 'ROUNDS', name: '[tick-rounds] every run is whole (the dial only moves the job)', fn: 'public.hr_tick_cron_run()', find: "make_interval(secs => c.cadence_seconds - 1)", replace: "interval '0 seconds'" },
-  { arm: 'ROUNDS', name: '[tick-rounds] rounds with the dial off', fn: 'public.hr_tick_cron_run()', find: "case when v_round then 'round' else 'full' end, true); end if;", replace: "case when v_round then 'round' else 'full' end, true); end if; if v_every = 0 then v_mark := '{\"full\": true}'; end if;" },
+  { arm: 'ROUNDS', name: '[tick-rounds] rounds with the dial off', fn: 'public.hr_tick_cron_run()', find: `'{"busy": true}'::jsonb else '{}'::jsonb end; end if;`, replace: `'{"busy": true}'::jsonb else '{}'::jsonb end; end if; if v_every = 0 then v_mark := '{"full": true}'; end if;` },
   { arm: 'ROUNDS', name: '[tick-rounds] a round asks the town too', fn: 'public.hr_tick_cron_run()', find: 'if v_round then null;', replace: 'if false then null;' },
   { arm: 'ROUNDS', name: '[tick-rounds] a round counts who is online', fn: 'public.hr_tick_cron_run()', find: 'if not v_round then', replace: 'if true then' },
   { arm: 'ROUNDS', name: '[tick-rounds] a round marks itself whole (the town is never asked again)', fn: 'public.hr_tick_cron_run()', find: "case when v_round then 'round' else 'full' end", replace: "'full'" },
   { arm: 'ROUNDS', name: '[tick-rounds] a quiet round writes a log row', fn: 'public.hr_tick_cron_run()', find: 'if v_round and v_nh = 0 then return', replace: 'if false then return' },
+  { arm: 'ROUNDS', name: '[tick-rounds] a fire posts whatever pg_net still holds (rounds pile up in one batch)', fn: 'public.hr_tick_cron_run()', find: 'and not v_busy then', replace: 'then' },
+  { arm: 'ROUNDS', name: '[tick-rounds] no round waits behind the one that is out (a slow round leaves the workers idle)', fn: 'public.hr_tick_cron_run()', find: 'select count(*) > $1 from net', replace: 'select count(*) >= $1 from net' },
   { arm: 'ROUNDS', name: '[tick-rounds] every round starts at copy 1 (a missing copy stalls the same hunts)', fn: 'public.hr_tick_cron_run()', find: 'floor(random() * c.save_pools)::int', replace: '0' },
   { arm: 'ROUNDS', name: '[tick-rounds] the switch leaves the job at 10 s', fn: 'public.hr_tick_rounds(integer,integer)', find: 'if v_job is null then', replace: 'v_sched := \'10 seconds\'; if v_job is null then' },
   { arm: 'ROUNDS', name: '[tick-rounds] the switch leaves 54 calls a round', fn: 'public.hr_tick_rounds(integer,integer)', find: 'then 2 * p_copies else 54', replace: 'then 54 else 54' },

@@ -895,31 +895,31 @@ async function main() {
     catch (e) { why = String(e.message).slice(0, 60); }
     const engine = (h && h.engine_ms) || 0;
     edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: engine, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
-    return engine;
+    return { engine, settled: (h && h.settled) || 0 };
   };
   const edgeUrl = (r) => (pools ? edge[0].replace(/[^/]+$/, String(r.u).split('/').pop()) : edge[edgeSeen++ % edge.length]);
   /* pg_net's own sender (0.20, read and timed on the hosted image): it takes up to 200 queued calls, sends them together and waits for the
-     slowest before it takes the next, so a fire's calls wait behind the fire before it. */
+     slowest before it takes the next, so a fire's calls wait behind the fire before it. A call's row stays in the queue until its batch is over. */
   const sentWaits = []; const roundMs = []; let sending = null;
   /* a live call's time past its engine, by share of calls (3,517 tick calls of 2026-12-22/23: p50 885 ms, p95 1.7 s, p99 3.1 s, worst 11 s) */
-  const liveWall = process.argv.includes('--live-wall'); const LIVE_EXTRA = [[0, 150], [0.5, 345], [0.75, 500], [0.9, 750], [0.95, 1000], [0.99, 2400], [0.998, 4300], [1, 8000]]; let dice = 20261223;
+  const liveWall = process.argv.includes('--live-wall'); const LIVE_EXTRA = [[0, 150], [0.5, 345], [0.75, 500], [0.9, 750], [0.95, 1000], [0.99, 2400], [0.998, 4300], [1, 8000]]; const LIVE_SAVE_MS = 150; let dice = 20261223;
   const liveExtra = () => { dice = (dice * 1103515245 + 12345) % 2147483648; const u = dice / 2147483648; const k = LIVE_EXTRA.findIndex((x) => x[0] >= u); const [b0, v0] = LIVE_EXTRA[Math.max(0, k - 1)], [b1, v1] = LIVE_EXTRA[k]; return b1 > b0 ? v0 + ((v1 - v0) * (u - b0)) / (b1 - b0) : v1; };
   const sendQueued = async () => {
     for (;;) {
-      const q = await sender.unsafe(`delete from net.http_request_queue where id in (select id from net.http_request_queue order by id limit 200)
-        returning id, convert_from(body, 'UTF8') as b, headers as h, url as u, timeout_milliseconds as t`);
+      const q = await sender.unsafe(`select id, convert_from(body, 'UTF8') as b, headers as h, url as u, timeout_milliseconds as t from net.http_request_queue order by id limit 200`);
       if (!q.length) return;
       const at = Date.now(); for (const r of q) sentWaits.push(at - (posted.get(Number(r.id)) || at));
       const byCopy = new Map();
       await Promise.all(q.sort((x, y) => Number(x.id) - Number(y.id)).map(async (r) => {
-        const url = edgeUrl(r); const ms = await viaEdge(r, url); byCopy.set(url, (byCopy.get(url) || 0) + ms);
+        const url = edgeUrl(r); const c = await viaEdge(r, url); const at0 = byCopy.get(url) || { engine: 0, settled: 0 }; byCopy.set(url, { engine: at0.engine + c.engine, settled: at0.settled + c.settled });
       }));
       /* --live-wall: the round is not over before its slowest copy would have been on the live host: its engine time plus the reads, writes
-         and network around it (LIVE_EXTRA) */
+         and network around its first save (LIVE_EXTRA) and each one more (LIVE_SAVE_MS) */
       if (liveWall) {
-        const left = Math.max(0, ...[...byCopy.values()].map((ms) => ms + liveExtra())) - (Date.now() - at); roundMs.push(Date.now() - at + Math.max(0, left));
+        const left = Math.max(0, ...[...byCopy.values()].map((c) => c.engine + LIVE_SAVE_MS * Math.max(0, c.settled - 1) + liveExtra())) - (Date.now() - at); roundMs.push(Date.now() - at + Math.max(0, left));
         if (left > 0) await new Promise((r) => setTimeout(r, left));
       } else roundMs.push(Date.now() - at);
+      await sender.unsafe('delete from net.http_request_queue where id = any ($1::bigint[])', [q.map((r) => r.id)]);
     }
   };
   const posted = new Map();

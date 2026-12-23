@@ -301,6 +301,7 @@ async function selftest() {
       ['tests/tick-x.mjs', 'const f = `${DIR}tick-contract.js`; const g = `${DIR}side-tick-gather.js`;\n'],
       ['tests/probe-x.mjs', "const PROBE = \"import('./tests/activity-seam.mjs').then((m) => m.runAll())\";\n"],
       ['tests/release-plan.mjs', "const NOTES = join(ROOT, 'supabase', 'migration-notes');\n"],
+      ['tests/patch-chain-guard.mjs', '// reads the chain through tools/lib/apply-order.mjs'],
     ]);
     const tb = (f) => [...impl.touched([f], SRC).keys()].sort().join(',');
     const hand = impl.pickTests([['tests/char-wipe-world.mjs', 'x'], ['tests/ci-shape.mjs', 'y']], new Set(['tests/char-wipe-world.mjs']));
@@ -341,6 +342,8 @@ async function selftest() {
       [tb('tools/balance-program/levers/world.mjs') === 'tests/levers-x.mjs', 'an edit to levers/world.mjs picks its importer only, never a walk importing qa/local-world.mjs'],
       [tb('supabase/migration-notes/1195-x.sql.json').split(',').includes('tests/release-plan.mjs'),
         'a changed apply note picks the release plan, which reads every note\'s words as its dependencies (12-11: a "folded into" reached GitHub)'],
+      [tb('supabase/migrations/1700-x.sql').split(',').includes('tests/patch-chain-guard.mjs'),
+        'a migration picks the patch-chain guard (12-23: 1640 spliced two bodies already two deep, and only GitHub said so)'],
       [tb('tools/qa/local-world.mjs') === 'tests/walk-world.mjs', 'an edit to qa/local-world.mjs picks the walk that imports it'],
       [tb('src/data/world.js') === 'tests/data-x.mjs', 'src/data/world.js picks the guard naming it, not one naming src/world/local-world.js'],
       [tb('src/core/member.js') === 'tests/member-x.mjs', 'a literal\'s directories bind as the tail of the real path (core/member.js names src/core/member.js; tests/fixtures/member.js does not)'],

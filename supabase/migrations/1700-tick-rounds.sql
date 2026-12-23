@@ -21,7 +21,9 @@
 --   hr_tick_cron_run: SPLICED (md5-pinned).
 -- CONCURRENCY / IDEMPOTENCY. The advisory lock is still taken first: two runs never overlap. A round leases as a fire does (30 s, hr_hunt_roster_sharded,
 --   untouched), so a party one round posted is not posted by the next. pg_net sends one batch and waits for its slowest call before the next, so rounds
---   queue behind a slow save instead of piling up on a worker. A second apply finds its own image and leaves it, and leaves a dial an operator moved.
+--   never overlap on a worker. A fire that finds more than a round's calls in pg_net's queue posts no hunts, so at most one round waits: without that, a
+--   slow round let two or three more pile up into one batch, and its workers spent their CPU opening calls (measured with 16 copies). A second apply
+--   finds its own image and leaves it, and leaves a dial an operator moved.
 -- WHAT A PLAYER SEES. Nothing new: the engine is cut-invariant. A hunt told to leave is settled by the next round, sooner than today.
 -- MONEY SURFACE: none (when a save runs, never what it pays). COST, OFF: one column read a fire. ON: a round with nothing due is the probe and no row.
 -- OFF SWITCH (no deploy): select public.hr_tick_rounds(0, 0);
@@ -55,6 +57,7 @@ begin$a$,
   v_round    boolean := false;
   v_mark     jsonb;                           -- a whole fire's mark on its own log row, while rounds are on
   v_turn     int;                             -- which copy this round's first call goes to, drawn afresh each round
+  v_busy     boolean := false;                -- pg_net still holds more calls than a round posts
 begin$b$),
     (2, $a$  -- ── (1b) BY-ACTIVITY$a$,
       $b$  -- ── (1a) ROUNDS (1700-tick-rounds.sql): a fire inside cadence_seconds of the last whole one is a round. The whole one is found by the mark on its
@@ -79,17 +82,24 @@ begin$b$),
   end;
   end if;$b$),
     (4, $a$  if not coalesce(v_owe_g, true) then$a$,
-      $b$  if v_round then null;   -- ROUNDS: the town's half waits for the whole fire, its cursor where it stood
+      $b$  -- ROUNDS: pg_net sends one batch and waits for its slowest call, and a call's row stays in the queue until then. More rows than a round posts
+  -- mean one round is out and another waits: a third would land on the same workers as the second, so this fire leaves the hunts to the next.
+  if v_every > 0 and to_regclass('net.http_request_queue') is not null then
+    execute 'select count(*) > $1 from net.http_request_queue q where starts_with(q.url, $2)' into v_busy using v_cfg.hunt_bodies_max, v_cfg.edge_url;
+  end if;
+  if v_round then null;   -- ROUNDS: the town's half waits for the whole fire, its cursor where it stood
   elsif not coalesce(v_owe_g, true) then$b$),
-    (5, $a$  if v_n = 0 and v_nh = 0 then$a$,
-      $b$  if v_round and v_nh = 0 then return jsonb_build_object('ok', true, 'outcome', 'empty', 'round', true); end if;   -- ROUNDS: no row
-  if v_every > 0 then v_mark := jsonb_build_object(case when v_round then 'round' else 'full' end, true); end if;
+    (5, $a$  if coalesce(v_owe_h, true) then$a$,
+      $b$  if coalesce(v_owe_h, true) and not v_busy then$b$),
+    (6, $a$  if v_n = 0 and v_nh = 0 then$a$,
+      $b$  if v_round and v_nh = 0 then return jsonb_build_object('ok', true, 'outcome', case when v_busy then 'busy' else 'empty' end, 'round', true); end if;   -- ROUNDS: no row
+  if v_every > 0 then v_mark := jsonb_build_object(case when v_round then 'round' else 'full' end, true) || case when v_busy then '{"busy": true}'::jsonb else '{}'::jsonb end; end if;
   if v_n = 0 and v_nh = 0 then$b$),
-    (6, $a$     case when v_adm is null then null else jsonb_build_object('admission', v_adm) end);$a$,
+    (7, $a$     case when v_adm is null then null else jsonb_build_object('admission', v_adm) end);$a$,
       $b$     case when v_adm is null then v_mark else jsonb_build_object('admission', v_adm) || coalesce(v_mark, '{}'::jsonb) end);$b$),
-    (7, $a$'-s' || (v_hb.body % v_cfg.save_pools + 1) else$a$,
+    (8, $a$'-s' || (v_hb.body % v_cfg.save_pools + 1) else$a$,
       $b$'-s' || ((v_hb.body % v_cfg.save_pools + 1 + coalesce(v_turn, v_cfg.save_pools - 1)) % v_cfg.save_pools + 1) else$b$),
-    (8, $a$    || case when v_adm is null then '{}'::jsonb else jsonb_build_object('admission', v_adm) end);
+    (9, $a$    || case when v_adm is null then '{}'::jsonb else jsonb_build_object('admission', v_adm) end);
   return$a$,
       $b$    || case when v_adm is null then '{}'::jsonb else jsonb_build_object('admission', v_adm) end || coalesce(v_mark, '{}'::jsonb));
   return$b$)) as t(n, find, repl) order by n loop
@@ -132,7 +142,7 @@ do $$
 declare v_run text := (select prosrc from pg_proc where oid = 'public.hr_tick_cron_run()'::regprocedure); v_c public.hr_tick_config%rowtype; r record; f text;
 begin
   if position('if v_round then null;' in v_run) = 0 or position('if not v_round then' in v_run) = 0 or position('if v_round and v_nh = 0 then return' in v_run) = 0
-     or position('make_interval(secs => c.cadence_seconds - 1)' in v_run) = 0 then
+     or position('make_interval(secs => c.cadence_seconds - 1)' in v_run) = 0 or position('if coalesce(v_owe_h, true) and not v_busy then' in v_run) = 0 then
     raise exception '1700 §4: a round is not the hunts'' half alone'; end if;
   foreach f in array array['public.hr_tick_cron_run()', 'public.hr_tick_rounds(integer,integer)'] loop
     for r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick') loop

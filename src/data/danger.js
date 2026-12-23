@@ -381,7 +381,7 @@ export const DANGER_GROUNDS = Object.freeze({
      top 770 stands.
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
-  hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 18500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+  hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, coinPm: 18500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
      1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
      hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
@@ -424,7 +424,7 @@ export const DANGER_GROUNDS = Object.freeze({
      tools/new-ground.mjs on the Steady four. coinPm 3310 -> 4300 (systems audit item 19, 2026-12-22): Krell's Hold paid more XP and nearly twice the
      net gold at every Level of its band, so it was never the hunt to pick. The four now earns 1.14 of the wage at 90 and 1.02 at 99, and nets 0.78 and
      0.67 (0.49 and 0.40 before; Krell's Hold about 0.95 and 0.80): still less than the Hold */
-  ash_gardens: ground({ refStep: 80, floorStep: 25, topStep: 135, refKillsHead: 140, refHeld: 105, coinPm: 3000, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
+  ash_gardens: ground({ refStep: 80, floorStep: 20, topStep: 135, refKillsHead: 140, refHeld: 125, coinPm: 3000, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
   /* THE SIX GROUNDS' GEAR AND COIN (2026-12-17; the Tanyards, the Lime Kilns, Sallow Moss, the Delvings, the Charwood, Gallowgate): bands cut on
      gear an open ground drops or the Shop sells (09-crafting 4.13 as re-ruled, tools/lib/open-gear.mjs), coinPm by hand on the first 2 h
      from the floor, not new-ground's 12 h climb, which overpaid them by up to 1.48x the wage (tests/danger-band-pins.json says each) */
@@ -432,7 +432,7 @@ export const DANGER_GROUNDS = Object.freeze({
      (item Level 100, ladder tier 6) as Carter's Rest: worn from 90. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
   /* entrySteps 3 (lane/small-company-pay, 2026-12-18): a lone tank at 95 back at his hold earned 671 of the hours table here and 682 on the Ash Gardens (40 seeds),
      so staying on the weaker ground levelled him faster. At 3 it is 687. Under Level 100 alone; from 100 up nothing moves. Pay only, as the Warrens' row */
-  the_tanyards: ground({ refStep: 130, floorStep: 70, topStep: 220, refKillsHead: 125, refHeld: 160, coinPm: 4780, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
+  the_tanyards: ground({ refStep: 150, floorStep: 90, topStep: 215, refHeld: 165, coinPm: 4780, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
   /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
   lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refKillsHead: 131, refHeld: 145, coinPm: 4400, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
@@ -447,13 +447,13 @@ export const DANGER_GROUNDS = Object.freeze({
   sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 137, refHeld: 145, coinPm: 3700, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
   /* COBALT DELVINGS (the designer, 2026-12-15): the second cobalt ground, 136-148, between Wyvern Roost and the Flooded Wing. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
-  cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
+  cobalt_delvings: ground({ refStep: 150, floorStep: 105, topStep: 240, refHeld: 180, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged.
      coinPm 2300 -> 2000, floorStep 20 -> 15, topStep 145 -> 150 (tools/new-ground.mjs, 2026-12-22): on the default bar and styles a four fights
      here at 50 to 66, where the old defaults held 12 to 42, and its hour pays 1.015 of the wage at 2000. refKillsHead 125 -> 137 (12-targets
      section 42, 2026-12-23): ranged heroes keep out of the ring, C7's hammer four holds 88 where it held 38, 1.26 and 1.29 -> 1.15 and 1.18.
      coinPm 2000 -> 2330 (section 41): its reference four's first 2 h paid 0.85 of the wage, now 0.96 */
-  charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 156, refHeld: 65, coinPm: 2330, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
+  charwood: ground({ refStep: 90, floorStep: 50, topStep: 145, refKillsHead: 125, refHeld: 75, coinPm: 2330, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   /* refKillsHead 133 -> 138 (12-targets section 42, 2026-12-23): C7 0.97 and 1.22 -> 0.94 and 1.17 */

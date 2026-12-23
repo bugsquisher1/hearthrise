@@ -139,10 +139,10 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm, boss_xp_pm, top_step, deep_steps) values
-  ('ash_gardens', 80, 25, 1062, 6619, 1000, 1000, 135, 8),
+  ('ash_gardens', 80, 20, 1062, 6619, 1000, 1000, 135, 8),
   ('bellstone_cut', 85, 80, 1062, 25661, 1000, 1000, 190, 8),
-  ('charwood', 50, 15, 1062, 7199, 1000, 7400, 150, 8),
-  ('cobalt_delvings', 130, 85, 1062, 7237, 1000, 1000, 240, 8),
+  ('charwood', 90, 50, 1062, 3427, 1000, 7400, 145, 8),
+  ('cobalt_delvings', 150, 105, 1062, 6231, 1000, 1000, 240, 8),
   ('coppercap_warrens', 80, 25, 1062, 11220, 1000, 8400, 190, 8),
   ('gallowgate', 90, 40, 1062, 4920, 1000, 1000, 160, 8),
   ('greenfire_smelter', 145, 130, 1062, 19876, 1000, 1000, 265, 8),
@@ -160,7 +160,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('sallow_moss', 120, 65, 1062, 6812, 1000, 1000, 205, 8),
   ('the_icehouse', 160, 125, 1062, 16866, 1000, 1000, 255, 8),
   ('the_slake', 100, 45, 1062, 11895, 1000, 1000, 165, 8),
-  ('the_tanyards', 130, 70, 1062, 9136, 1000, 1000, 220, 8),
+  ('the_tanyards', 150, 90, 1062, 7577, 1000, 1000, 215, 8),
   ('wickstead', 72, 30, 1062, 41446, 1000, 1000, 190, 8);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────

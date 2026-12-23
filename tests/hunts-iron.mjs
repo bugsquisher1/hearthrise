@@ -55,6 +55,7 @@
 //         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate

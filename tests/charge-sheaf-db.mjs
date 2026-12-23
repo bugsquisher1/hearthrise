@@ -25,7 +25,7 @@
 //
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef); no tracked
 //   file is patched
-// ci-step: db-replay-17 | Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
+// ci-step: db-replay-4 | Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
 // ci-run: node tests/charge-sheaf-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════

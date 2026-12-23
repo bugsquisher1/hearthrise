@@ -16,7 +16,7 @@
 -- READERS: 1071-work-blocks.sql's quotes (hr_time_quote, hr_work_block_quote), the `time_blocks` section, the verb hr_time_buy and the
 -- standing rule (hr_time_auto_buy reads lead_min and hr_time_standing, hr_time_offer_of the offer); the work cap (hr_work_extra_ms);
 -- every later price in hours of wage (13-market.md V, Talent resets, Temper) reads hr_wage. The client reads only the sections.
--- ORDER: 1822 in its name, AFTER 1071-work-blocks.sql (§0 refuses to run before it): the `work` row exists only once a verb sells it as town
+-- ORDER: 1930 in its name, AFTER 1071-work-blocks.sql (§0 refuses to run before it): the `work` row exists only once a verb sells it as town
 -- work (tools/gen-time-blocks.mjs, THE FORWARD-FILE RULE). Idempotent: the table is made if missing, converged to this shape and its rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. A catalogue table, RLS on, no policy, no grant to any client role; two internal functions revoked
@@ -44,7 +44,7 @@ declare
   v_b float8 := 1::float8 + '0.004'::float8;
   v_out float8 := 1;
 begin
-  -- THE WAGE (1822-hunting-block-price-catalogue.generated.sql; src/core/wage.js wage): whole gold one reference hunted hero-hour pays at a step. The same
+  -- THE WAGE (1930-hunting-block-price-catalogue.generated.sql; src/core/wage.js wage): whole gold one reference hunted hero-hour pays at a step. The same
   -- multiplications in the same order as the JS, each exactly rounded, so both reach the same last bit before the floor.
   while v_k > 0 loop
     if v_k % 2 = 1 then v_out := v_out * v_b; end if;
@@ -68,7 +68,7 @@ create table if not exists public.hr_time_blocks (
 );
 alter table public.hr_time_blocks enable row level security;
 revoke all on public.hr_time_blocks from public, anon, authenticated, service_role;
-comment on table public.hr_time_blocks is '1822-hunting-block-price-catalogue.generated.sql: bought time, one row a kind (src/data/time-blocks.js through tools/gen-time-blocks.mjs).';
+comment on table public.hr_time_blocks is '1930-hunting-block-price-catalogue.generated.sql: bought time, one row a kind (src/data/time-blocks.js through tools/gen-time-blocks.mjs).';
 create table if not exists public.hr_time_standing (
   id               boolean primary key default true check (id),
   reserve_hours_pm int     not null check (reserve_hours_pm >= 0),
@@ -111,7 +111,7 @@ create or replace function public.hr_time_block_price(p_kind text, p_level int, 
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_time_blocks%rowtype; v_num numeric; v_den numeric;
 begin
-  -- BOUGHT TIME (1822-hunting-block-price-catalogue.generated.sql; src/core/wage.js blockPrice): the gold block p_n (1 for the day's first) of p_kind costs a hero of
+  -- BOUGHT TIME (1930-hunting-block-price-catalogue.generated.sql; src/core/wage.js blockPrice): the gold block p_n (1 for the day's first) of p_kind costs a hero of
   -- Level p_level, in hours of the wage at the Level's step (wage.js levelStep: the Level itself, 04 section 1; a per-hero cost reads
   -- the hero's Level, never its depth: Tyler 2026-11-22); exact integers, rounded up as the JS rounds its BigInt.
   select * into r from public.hr_time_blocks where kind = p_kind;

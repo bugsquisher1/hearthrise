@@ -326,7 +326,7 @@ async function leech(boot, o = {}) {
   return problems;
 }
 
-/* WI-6 NO FEE (1819's catalogue over 1078; owner 2026-12-23): lit and in town, a Level 60 hero with a Bronze sword, then a Mithril one, then the
+/* WI-6 NO FEE (1927's catalogue over 1078; owner 2026-12-23): lit and in town, a Level 60 hero with a Bronze sword, then a Mithril one, then the
    same pieces at Level 200, is shown Brute Edge (band 70) at 0 gold (tests/imbue.mjs IM-3 pins the JS); the 6,813 gold a page open since before
    the change still quotes is quote_changed and moves nothing; it applies on the cheap piece and again on the dear one, each journalled at 0. */
 const OLD_FEE = 6813, FEE_PM = 400;

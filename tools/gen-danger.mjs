@@ -60,7 +60,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (1634, owner 2026-12-22) are staged before it. */
 /* 1661-coin-by-depth-danger-catalogue (systems audit item, 2026-12-23): the most coin a kill pays follows the pull the four fights, and twelve grounds' coin. */
 /* BOLD PAST DEPTH 20 (owner 2026-12-23): 1661 is staged before it; the deep rows (danger.js DEEP) and each ground's top, whole. */
-/* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1820 is STAGED before it and this forward file carries it whole: the kill
+/* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1928 is STAGED before it and this forward file carries it whole: the kill
    bounds of Wickstead (refKillsHead 140 -> 143) and the Mill Cellar (120 -> 124), since each weapon type's own abilities kill faster. EDGE: before the engine. */
 export const OUT_NAME = '1937-weapon-abilities-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);

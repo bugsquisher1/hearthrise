@@ -35,7 +35,7 @@ import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
 import { takeAskedSlot } from '../../company-chores.js';
 import { DOLL, slotLineHtml, patchDoll, patchSlotLine, stackPieces } from './doll.js';
-import { huntPaneHtml, bulkHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
+import { huntPaneHtml, bulkHtml, selBarHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
 import { moreHtml, patchMore } from './iron-more.js';
 export { foldMore } from './iron-more.js';
 import { ringPaneHtml, patchRing } from './key-ring.js';
@@ -85,7 +85,7 @@ export function ironHtml(g) {
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
     + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + moreHtml()
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
-    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
+    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + selBarHtml() + '</div>'
     + storeRowHtml() + carryHtml() + itemHtml();
 }
 

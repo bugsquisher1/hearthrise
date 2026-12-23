@@ -36,7 +36,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1282-two-grounds-keep-going-catalogue is APPLIED history; 1298-six-grounds-keep-going-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
 /* 1298-six-grounds-keep-going-catalogue is APPLIED history (v0.3.20); 1334-bellstone-keep-going-catalogue (lane/levels-19-31, 2026-12-17, v0.3.21): Bellstone Cut opens. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1334-bellstone-keep-going-catalogue.generated.sql is history; the road order whole: Cellar, Sewer, Thicket, Wickstead. */
-export const OUT_NAME = '1638-early-levels-keep-going-catalogue.generated.sql';
+export const OUT_NAME = '1903-open-quickthorn-maze-keep-going-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const HUNT = /^[a-z0-9_]{1,64}$/;
 

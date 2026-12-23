@@ -25,6 +25,7 @@
 //   SO-10 the party's leader is this account's hero, on screen or not: Choose Hunting Ground stands and nobody is awaited; a friend's hero leads: the wait
 //         and no press; and the party a refused Start left in town offers Hunts on its leader (town review T81, T83)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate

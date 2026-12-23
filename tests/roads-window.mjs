@@ -7,6 +7,7 @@
 //   ...--mutate --shard=K/N                every Nth mutant from the Kth. smoke.yml runs three: 63 mutants at a minute each held in-page-23
 //                                          for 67 min of the night (51234447550), 21 of them take about 23
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-23 | Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
 // ci-run: node tests/roads-window.mjs
 // ci-step: in-page-64 | Roads window, mutants shard 1 of 3 (play.html)

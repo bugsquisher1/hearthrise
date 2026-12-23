@@ -21,6 +21,7 @@
 //         stands inside its frame with nothing over it; with room for one, T opens Storage and not the Inventory in its place (town review T138, T139)
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate

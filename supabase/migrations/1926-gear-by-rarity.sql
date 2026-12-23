@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1818-gear-by-rarity.sql: A RARE, A VERY RARE AND A SIGNATURE CARRY MORE STATS
+-- supabase/migrations/1926-gear-by-rarity.sql: A RARE, A VERY RARE AND A SIGNATURE CARRY MORE STATS
 --
--- STATUS: supabase/migration-notes/1818-gear-by-rarity.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1926-gear-by-rarity.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1071-tp-im-server.sql and 1562-world-boss.sql (hr_perks_of's image).
 --
 -- WHY (owner 2026-12-23): rare pieces carry a Trait but also more stats, Very Rares even more, Signatures more still.
@@ -20,7 +20,7 @@
 create or replace function public.hr_worn_rarity_of(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- GEAR-RARITY (1818-gear-by-rarity.sql): the rarity of each piece hero (p_user, p_slot) wears, by equip slot. hr_worn_traits_of's rule:
+  -- GEAR-RARITY (1926-gear-by-rarity.sql): the rarity of each piece hero (p_user, p_slot) wears, by equip slot. hr_worn_traits_of's rule:
   -- its base is the item the slot holds and no escrow holds it. {} while trait_pieces is off, or with none worn.
   if not public.hr_flag_on('trait_pieces') then return '{}'::jsonb; end if;
   return (select coalesce(jsonb_object_agg(p.worn_equip_slot, p.rarity), '{}'::jsonb)
@@ -44,13 +44,13 @@ declare
     $o$      'temperSteps', 'hero_temper:seated (switch temper_steps)',$o$];
   b constant text[] := array[
     $n$    'temperSteps', public.hr_temper_steps_of(p_user, p_slot),
-    -- GEAR-RARITY (1818-gear-by-rarity.sql): the rarity of each worn piece by slot, {} while its switch is off (src/core/gear-level.js).
+    -- GEAR-RARITY (1926-gear-by-rarity.sql): the rarity of each worn piece by slot, {} while its switch is off (src/core/gear-level.js).
     'wornRarity', public.hr_worn_rarity_of(p_user, p_slot),$n$,
     $n$      'temperSteps', 'hero_temper:seated (switch temper_steps)',
       'wornRarity', 'trait_pieces:worn (switch trait_pieces)',$n$];
 begin
   v_def := replace(pg_get_functiondef('public.hr_perks_of(uuid,integer)'::regprocedure), chr(13), '');
-  if strpos(v_def, 'GEAR-RARITY (1818-gear-by-rarity.sql)') > 0 then return; end if;
+  if strpos(v_def, 'GEAR-RARITY (1926-gear-by-rarity.sql)') > 0 then return; end if;
   v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
   if v_md5 is distinct from 'b633dfc26f9b1cb7f08995af53723d62' then
     raise exception 'PIN: hr_perks_of is neither 1562-world-boss.sql''s image nor this file''s: md5 % - another file moved it; re-derive', v_md5; end if;

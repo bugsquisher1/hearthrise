@@ -42,9 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1578-temper-two-levels-flame-temper-catalogue (systems audit item 16, 2026-12-22): a rank is two item Levels; 1454 is live. */
 /* 1594-journeyman-flame-temper-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1454 is APPLIED history and this forward file
    carries it whole. hr_item_levels gains the five at item Level 25; 1578's two item Levels a rank come with it. */
-/* 1819-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
+/* 1927-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
    Applying an imbuement costs nothing (IMBUE.feeHoursPm 0, owner 2026-12-23), so the lever's check takes 0; no other row moves. */
-export const OUT_NAME = '1819-free-imbue-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1927-free-imbue-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

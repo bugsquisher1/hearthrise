@@ -2,11 +2,11 @@
 -- supabase/migrations/1947-depth-at-the-end.sql: A HERO KEEPS THE DEPTH ITS HUNT ENDED AT
 --
 -- STATUS: supabase/migration-notes/1947-depth-at-the-end.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 1821-depth-limit.sql (whose hr_danger_end_stamp this restates) and over the images pinned in §2.
+-- ORDER: the sequence in this file's name. After 1929-depth-limit.sql (whose hr_danger_end_stamp this restates) and over the images pinned in §2.
 --
 -- WHY (found 2026-12-23, the hunt-ending check): a settle closes each session before it stores its own world, so the end stamp read the world of the save BEFORE. A
 --   party that fell back twice in its last minute kept the step above both falls (measured: 622 for 586), a climbing one the step under its last climbs, and the next
---   hunt opened there. The same order lost the last save's half of 1821's records: a hero's own death ends its hunt, so it was never recorded.
+--   hunt opened there. The same order lost the last save's half of 1929's records: a hero's own death ends its hunt, so it was never recorded.
 -- RULE: a hunt that ends inside a settle ends at the step and Risk the hero left at, as the engine says it (`hunt.ended.danger`, combat-sim.js endMember). A death's
 --   own drop is for the hunt that goes on: the fallen, and those its fall sent home, keep the step it struck at, as before.
 -- FUNCTIONS: hr_danger_ends(p_members jsonb) (new: how each hero that ends in this settle left), hr_hunt_apply_instance (spliced: hands it to the stamp beside the
@@ -85,7 +85,7 @@ begin
   new.danger_end := greatest(0, v_step);
   -- DEPTH-RECORDS (1643-hunt-depth-records.sql): the Risk it was entered on, which a death never changes
   new.risk_from := v_i.risk;
-  -- DEPTH-LIMIT (1821-depth-limit.sql): the hero's records on this ground, off the hunt's own report (hr_hunt_report_ok bounded both): the deepest
+  -- DEPTH-LIMIT (1929-depth-limit.sql): the hero's records on this ground, off the hunt's own report (hr_hunt_report_ok bounded both): the deepest
   -- step held, only ever raised, and the last death's step and instant, only ever a later one. The window that ends it is not in the tally yet: folded here.
   select t.report into v_rep from public.hunt_session_tally t where t.session_id = new.id;
   if v_e is not null then v_rep := public.hr_hunt_report_add(v_rep, v_e->'report'); end if;

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/danger-intents.js — THE STANCE ON THE DANGER SCALE AND ITS DEPTH LIMIT (1056-danger-scale.sql hr_hunt_risk_set; 1821-depth-limit.sql).
+// src/session/danger-intents.js — THE STANCE ON THE DANGER SCALE AND ITS DEPTH LIMIT (1056-danger-scale.sql hr_hunt_risk_set; 1929-depth-limit.sql).
 //
-//   setDepthLimit(account, cs, limit)   hr_hunt_depth_limit_set (1821): how deep this hero's party may go on Bold, a whole Depth the catalogue
+//   setDepthLimit(account, cs, limit)   hr_hunt_depth_limit_set (1929): how deep this hero's party may go on Bold, a whole Depth the catalogue
 //                                bounds (DEPTH_LIMIT). The leader's alone, frozen with the hunt as the Risk is.
 //   setRisk(account, cs, risk)   hr_hunt_risk_set: this hero's plan stance, a stance id (src/data/danger.js RISKS) or 'none'. Sent
 //                                before Start like the tier pick: the server freezes it with the hunt at the hunt's first session, and a

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ════════════════════════════════════════════════════════════════════════
 // tests/say-why.mjs — IF THE PLAYER TRIES SOMETHING AND CAN'T, THE GAME SAYS WHY.
 //

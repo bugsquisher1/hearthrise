@@ -284,8 +284,47 @@ export function sweepCovers({ base, sweepSha, isAncestor, filesBetween }) {
   return filesBetween(sweepSha, base).every(SWEEP_IGNORED);
 }
 
-/** ghGet bound to this run's environment, for lastGreenRun. */
-export const githubReader = (env) => (path) => ghGet(path, env);
+/* A LIST GITHUB FILTERS CAN BE DAYS OLD (2026-12-23, v0.3.40). `runs?status=...` and its kin are answered from a search index, and
+   between 20:19 and 20:25 that index left out every run since 12-20: no red run under the test-only fix (pages refused the release three
+   times), no sweep under the nightly gate, no previous release to measure from (every job proved everything, and one ran out of time).
+   The same list with no filter is current. So a filtered answer is never taken alone: the newest runs, asked for with no filter, are
+   laid over it and the query's own filters are applied here. A row in both is the fresh one. If either read fails, the read fails. */
+export const FRESH_RUNS = '/actions/workflows/smoke.yml/runs?per_page=100';
+const FRESH_MS = 20000;
+const RUNS_QUERY = /^\/actions\/(?:workflows\/smoke\.yml\/)?runs\?(.+)$/;
+const FILTERS = Object.freeze({
+  event: (r, v) => r.event === v,
+  branch: (r, v) => r.head_branch === v,
+  head_sha: (r, v) => r.head_sha === v,
+  status: (r, v) => r.status === v || r.conclusion === v,
+  created: (r, v) => Date.parse(r.created_at) > Date.parse(v.replace(/^>/, '')),
+});
+/** `get`, with every filtered list of runs made current. `now` is the clock the fresh list is kept by (FRESH_MS), injectable. */
+export function currentRuns(get, now = Date.now) {
+  let kept = null;
+  const fresh = () => {
+    if (!kept || now() - kept.at > FRESH_MS) kept = { at: now(), rows: get(FRESH_RUNS)?.workflow_runs };
+    if (!Array.isArray(kept.rows)) { kept = null; throw new Error('GitHub listed no runs'); }
+    return kept.rows;
+  };
+  return (path) => {
+    const m = RUNS_QUERY.exec(path);
+    const q = m && new URLSearchParams(m[1]);
+    const asked = q ? [...q].filter(([k]) => k !== 'per_page') : [];
+    /* a filter nobody taught this list (a page number, an actor) is GitHub's alone, as before */
+    if (!asked.length || asked.some(([k, v]) => !Object.hasOwn(FILTERS, k) || (k === 'created' && !/^>\d{4}-/.test(v)))) return get(path);
+    const answer = get(path);
+    if (!Array.isArray(answer?.workflow_runs)) return answer;
+    const rows = new Map(answer.workflow_runs.map((r) => [r.id, r]));
+    for (const r of fresh()) rows.set(r.id, r);
+    const list = [...rows.values()].filter((r) => asked.every(([k, v]) => FILTERS[k](r, v)))
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, Number(q.get('per_page')) || 30);
+    return { ...answer, workflow_runs: list };
+  };
+}
+
+/** ghGet bound to this run's environment, its filtered lists of runs made current. */
+export const githubReader = (env) => currentRuns((path) => ghGet(path, env));
 
 /**
  * Everything the policy reads. No environment variable stands in for GitHub: a push could set it (tools/mutant-gate.mjs TEST_HOOKS).
@@ -295,7 +334,7 @@ export function readHistory(env, get = githubReader(env)) {
   const out = { nightly: null, nightlyError: null, proved: null, fullGreen: null };
   try { out.nightly = readNightly(get); } catch (e) { out.nightlyError = e.message; }
   if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') {
-    try { out.proved = readProved(env); } catch { /* not proved: the push's own diff decides */ }
+    try { out.proved = readProved(env, get); } catch { /* not proved: the push's own diff decides */ }
   }
   /* Only a job the sweep leaves in full asks: a proved, fresh job costs no calls. A failed read is no proof. */
   if (env.GITHUB_EVENT_NAME === 'push' && out.nightly && !out.proved

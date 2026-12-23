@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1821-depth-limit.sql: A DEPTH LIMIT ON BOLD, AND WHAT EACH HERO'S DEPTHS WERE
+-- supabase/migrations/1929-depth-limit.sql: A DEPTH LIMIT ON BOLD, AND WHAT EACH HERO'S DEPTHS WERE
 --
--- STATUS: supabase/migration-notes/1821-depth-limit.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 1820-deep-bold-danger-catalogue.generated.sql (the limits, each ground's top) and the images pinned in §2.
+-- STATUS: supabase/migration-notes/1929-depth-limit.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name. After 1928-deep-bold-danger-catalogue.generated.sql (the limits, each ground's top) and the images pinned in §2.
 --
 -- WHY (owner 2026-12-23, "Build all four"): Bold may go past Depth 20, to a limit the player sets. The party's records on a ground (the deepest Depth it
 --   held, the last death) are saved from the same day, for the control that will show them.
@@ -26,7 +26,7 @@ do $mig$
 begin
   if not exists (select 1 from public.hr_danger_rules r where r.id and r.depth_limit_start is not null)
      or exists (select 1 from public.hr_danger_grounds g where g.top_step is null or g.deep_steps is null) then
-    raise exception 'PRECONDITION: 1820-deep-bold-danger-catalogue.generated.sql first (the Depth Limits and each ground''s top)'; end if;
+    raise exception 'PRECONDITION: 1928-deep-bold-danger-catalogue.generated.sql first (the Depth Limits and each ground''s top)'; end if;
 end $mig$;
 alter table public.hero_plans add column if not exists depth_limit int check (depth_limit between 1 and 1000);
 alter table public.hunt_instances add column if not exists depth_limit int check (depth_limit between 1 and 1000);
@@ -37,17 +37,17 @@ alter table public.hunt_density add column if not exists died_at timestamptz;
 update public.hunt_instances i set depth_limit = r.depth_limit_min
   from public.hr_danger_rules r
  where r.id and i.risk is not null and i.depth_limit is null and exists (select 1 from public.hunt_sessions h where h.instance_id = i.id and h.ended_at is null);
-comment on column public.hero_plans.depth_limit is '1821-depth-limit.sql: the deepest Depth this hero''s party may reach on Bold; null = hr_danger_rules.depth_limit_start. Written only by hr_hunt_depth_limit_set.';
-comment on column public.hunt_instances.depth_limit is '1821-depth-limit.sql: the leader''s Depth Limit, frozen with the Risk (hr_danger_freeze); null off the scale, or on a hunt that ended before it.';
-comment on column public.hunt_density.deepest_held is '1821-depth-limit.sql: the deepest step this hero ever held on the ground (a pull fought there with no fall back); only raised.';
-comment on column public.hunt_density.died_step is '1821-depth-limit.sql: the step of the last death in a hunt this hero was on, and its instant (died_at).';
+comment on column public.hero_plans.depth_limit is '1929-depth-limit.sql: the deepest Depth this hero''s party may reach on Bold; null = hr_danger_rules.depth_limit_start. Written only by hr_hunt_depth_limit_set.';
+comment on column public.hunt_instances.depth_limit is '1929-depth-limit.sql: the leader''s Depth Limit, frozen with the Risk (hr_danger_freeze); null off the scale, or on a hunt that ended before it.';
+comment on column public.hunt_density.deepest_held is '1929-depth-limit.sql: the deepest step this hero ever held on the ground (a pull fought there with no fall back); only raised.';
+comment on column public.hunt_density.died_step is '1929-depth-limit.sql: the step of the last death in a hunt this hero was on, and its instant (died_at).';
 
 -- THE DEEPEST STEP a hunt on `p_hunt` may stand at on Risk `p_risk` under Depth Limit `p_limit` (src/core/hunt/danger.js deepestStep): the ground's top, and
 -- past it only on a Risk that fights its pulls out.
 create or replace function public.hr_danger_deepest(p_hunt text, p_risk text, p_limit int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- DEPTH-LIMIT (1821-depth-limit.sql)
+  -- DEPTH-LIMIT (1929-depth-limit.sql)
   return (select least(r.step_max, g.top_step + case when s.break_off then 0
                    else g.deep_steps * greatest(0, coalesce(p_limit, r.depth_limit_start) - r.depth_limit_min) end)
             from public.hr_danger_grounds g cross join public.hr_danger_rules r join public.hr_danger_stances s on s.risk = p_risk
@@ -69,7 +69,7 @@ begin
       $n$v_start int; v_margin int; v_floor int; v_limit int;$n$,
       $n$  select hp.risk, hp.depth_limit into v_risk, v_limit from public.hero_plans hp$n$,
       $n$set risk = null, danger = null, danger_top = null, depth_limit = null, room_risk = v_room where$n$,
-      $n$  -- DEPTH-LIMIT (1821-depth-limit.sql): frozen with the Risk, and a start held from past the ground's top opens there on Bold alone
+      $n$  -- DEPTH-LIMIT (1929-depth-limit.sql): frozen with the Risk, and a start held from past the ground's top opens there on Bold alone
   v_limit := coalesce(v_limit, (select r.depth_limit_start from public.hr_danger_rules r where r.id));
   v_start := least(v_start, public.hr_danger_deepest(v_i.hunt_id, v_risk, v_limit));
   update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start, depth_limit = v_limit, room_risk = null where$n$]),
@@ -78,7 +78,7 @@ begin
       $o$    if v_step > v_top + v_climb then$o$,
       $o$'hi', least(v_r.step_max, v_top + v_climb));$o$], array[
       $n$  v_step int; v_top int; v_climb int; v_deep int;$n$,
-      $n$    -- DEPTH-LIMIT (1821-depth-limit.sql): no step past the deepest its own Risk may stand at, under the limit this hunt froze
+      $n$    -- DEPTH-LIMIT (1929-depth-limit.sql): no step past the deepest its own Risk may stand at, under the limit this hunt froze
     v_deep := public.hr_danger_deepest(v_i.hunt_id, v_w->>'risk', v_i.depth_limit);
     if v_deep is null or v_step > v_deep then
       perform public.hr_reject('danger_deep', jsonb_build_object('step', v_step, 'deepest', v_deep, 'risk', v_w->'risk', 'limit', v_i.depth_limit)); end if;
@@ -90,7 +90,7 @@ begin
     values (new.user_id, new.slot, v_i.hunt_id, 0, greatest(0, v_step), now())
     on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held;$o$], array[
       $n$v_w jsonb; v_step int; v_rep jsonb; v_held int; v_died bigint;$n$,
-      $n$  -- DEPTH-LIMIT (1821-depth-limit.sql): the hero's records on this ground, off the hunt's own report (hr_hunt_report_ok bounded both): the deepest
+      $n$  -- DEPTH-LIMIT (1929-depth-limit.sql): the hero's records on this ground, off the hunt's own report (hr_hunt_report_ok bounded both): the deepest
   -- step held, only ever raised, and the last death's step and instant, only ever a later one
   select t.report into v_rep from public.hunt_session_tally t where t.session_id = new.id;
   v_held := case when jsonb_typeof(v_rep->'held') = 'number' then (v_rep->>'held')::int end;
@@ -106,7 +106,7 @@ begin
       $o$    -- BOSS-ROOM-RISK (1117-boss-room-risk.sql): the pick remembered$o$,
       $o$    'playing', v_play);$o$], array[
       $n$'from', v_i.risk, 'start', v_i.danger, 'limit', coalesce(v_i.depth_limit, (select r.depth_limit_start from public.hr_danger_rules r where r.id)),$n$,
-      $n$    -- DEPTH-LIMIT (1821-depth-limit.sql): the plan's limit on Bold, and each ground's records: the deepest step held, the last death's step and instant
+      $n$    -- DEPTH-LIMIT (1929-depth-limit.sql): the plan's limit on Bold, and each ground's records: the deepest step held, the last death's step and instant
     'limit', coalesce((select hp.depth_limit from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), (select r.depth_limit_start from public.hr_danger_rules r where r.id)),
     'deepest', coalesce((select jsonb_object_agg(d.hunt_id, d.deepest_held order by d.hunt_id) from public.hunt_density d
                           where d.user_id = p_user and d.slot = p_slot and d.deepest_held is not null), '{}'::jsonb),
@@ -117,7 +117,7 @@ begin
     ('public.hr_hunt_instance_read(uuid,integer)', '0daec9d89f3dd75447a9bb1d1996f937 e63016450f929f37dafca21155c48381', array[
       $o$|| jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)) end,$o$], array[
       $n$|| jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)
-                                   -- DEPTH-LIMIT (1821-depth-limit.sql): how deep Bold may go, the limit the instance froze; null plays the start
+                                   -- DEPTH-LIMIT (1929-depth-limit.sql): how deep Bold may go, the limit the instance froze; null plays the start
                                    || jsonb_build_object('depth_limit', v_i.depth_limit)) end,$n$]),
     ('public.hr_hunt_report_ok(jsonb)', 'afb7343b94a8e5666681f082d7e12363', array[
       $o$  if p ? 'deep' or p ? 'falls' then$o$,
@@ -127,7 +127,7 @@ begin
       $n$      when 'deep' then
         null;  -- DANGER-FALLS: proved above
       when 'held' then
-        -- DEPTH-LIMIT (1821-depth-limit.sql): the deepest step held, at or under the deepest reached
+        -- DEPTH-LIMIT (1929-depth-limit.sql): the deepest step held, at or under the deepest reached
         if jsonb_typeof(v_v) <> 'number' or (v_v #>> '{}') !~ '^[0-9]{1,4}$' then return false; end if;
         if (v_v #>> '{}')::int > (p->>'deep')::int then return false; end if;
       when 'died' then
@@ -140,17 +140,17 @@ begin
     ('public.hr_hunt_report_add(jsonb,jsonb)', 'cc73af84580f8e193ff68a2744b727b2', array[
       $o$    'deep', greatest((a->>'deep')::bigint, (b->>'deep')::bigint), 'falls', v_falls,$o$], array[
       $n$    'deep', greatest((a->>'deep')::bigint, (b->>'deep')::bigint), 'falls', v_falls,
-    -- DEPTH-LIMIT (1821-depth-limit.sql): the deepest step held, and the later of the two deaths (the first of one instant)
+    -- DEPTH-LIMIT (1929-depth-limit.sql): the deepest step held, and the later of the two deaths (the first of one instant)
     'held', greatest((a->>'held')::bigint, (b->>'held')::bigint),
     'died', case when coalesce((b->'died'->>'at')::bigint, -1) > coalesce((a->'died'->>'at')::bigint, -1) then b->'died' else a->'died' end,$n$]),
     ('public.hr_store_step(uuid,uuid,integer)', '3d671527ad007866894e60f8adba64a8', array[
       $o$        select g.ref_step, s.ref_wage_step, r.gap_max into v_g$o$], array[
-      $n$        -- DEPTH-LIMIT (1821-depth-limit.sql): past the ground's top the pay's ceiling rises a step a step, and the price with it (wage.js depthStep)
+      $n$        -- DEPTH-LIMIT (1929-depth-limit.sql): past the ground's top the pay's ceiling rises a step a step, and the price with it (wage.js depthStep)
         select g.ref_step, s.ref_wage_step,
                r.gap_max + greatest(0, least(v_step - g.top_step, g.deep_steps * (r.depth_limit_max - r.depth_limit_min)))::int as gap_max into v_g$n$])
   ) x(sig, pin, a, b) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
-    if strpos(v_def, 'DEPTH-LIMIT (1821-depth-limit.sql)') > 0 then continue; end if;
+    if strpos(v_def, 'DEPTH-LIMIT (1929-depth-limit.sql)') > 0 then continue; end if;
     v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
     -- (two pins: hr_hunt_instance_read before and after 1823-party-fall-together.sql, so the two files go on in either order)
     if v_md5 <> all (string_to_array(r.pin, ' ')) then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
@@ -168,7 +168,7 @@ create or replace function public.hr_hunt_depth_limit_set(p_slot int, p_limit in
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'hunt_depth_limit_set'; v_uid uuid := auth.uid(); v_r jsonb; v_party uuid;
 begin
-  -- DEPTH-LIMIT (1821-depth-limit.sql): how deep the caller's plan may go on Bold, refused never clamped; the leader's in a party; plays from the next hunt.
+  -- DEPTH-LIMIT (1929-depth-limit.sql): how deep the caller's plan may go on Bold, refused never clamped; the leader's in a party; plays from the next hunt.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;

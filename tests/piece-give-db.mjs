@@ -37,7 +37,7 @@
 //        given to a friend who sat in that hunt.
 //
 // mutant-anchors: supabase/migrations/1267-piece-give.sql
-// ci-step: db-replay-17 | Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
+// ci-step: db-replay | Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
 // ci-run: node tests/piece-give-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

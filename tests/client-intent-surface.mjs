@@ -109,7 +109,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_carry_on_plan: 'what one Carry on press would do for each of the caller\'s own heroes: the slots, nothing else; a read, nothing moves (carry-on-intents.js carryOnPlan)',
   hr_hero_plan_set: 'this hero\'s plan ground, a ground id or null; the server checks it against its catalogue and edits an own party\'s ground in town (company-intents.js setHeroPlan; 1051-company-start.sql)',
   hr_hunt_risk_set: 'this hero\'s plan stance on the Danger scale, a catalogue word or none; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setRisk; 1056-danger-scale.sql)',
-  hr_hunt_depth_limit_set: 'how deep this hero\'s party may go on Bold, a whole Depth inside the catalogue\'s bounds; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setDepthLimit; 1821-depth-limit.sql)',
+  hr_hunt_depth_limit_set: 'how deep this hero\'s party may go on Bold, a whole Depth inside the catalogue\'s bounds; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setDepthLimit; 1929-depth-limit.sql)',
   hr_hunt_room_risk_set: 'this hero\'s Risk for one boss room, the room\'s hunt id and a catalogue word; refused not clamped, the party leader\'s only, plays from the next opening (room-risk.js setRoomRisk; 1117-boss-room-risk.sql)',
   hr_ground_setup_set:'this ground points at one of this hero\'s saved Setups: a ground id and a Setup number the server checks against its rows (company-intents.js setGroundSetup)',
   hr_party_lead_set: 'pin (or unpin) the leader of a party of this account\'s own heroes: an own hero\'s slot or null; the server refuses any other party (company-intents.js setPartyLead)',

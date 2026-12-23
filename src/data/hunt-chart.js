@@ -9,6 +9,7 @@
 // (a road out) or town, `side` the end they start from; a path runs longer than its English name,
 // so a translation has room. A ground with no pin is shown in the list only.
 // The sheets are drawn by art/ui-concepts/2026-12-22/map/draw (regions.py, places.py); SHEETS, EDGE and BLEED are that tool's own.
+// The Quickthorn Maze and the Greenfire Smelter are drawn into places.png by art/ui-concepts/2026-12-22/map/art/two-places.py.
 // Data only: a ground's state (picked, above, hunted, Depth 20) is the window's (src/shell/windows/hunt-chart.js).
 // ════════════════════════════════════════════════════════════════════════
 
@@ -30,8 +31,10 @@ export const HUNT_CHART = Object.freeze([
     { hunt: 'meadowbrook_thicket', x: 300, y: 158, art: [224, 55, 55, 52] },
     { hunt: 'wickstead', x: 372, y: 294, art: [168, 165, 53, 49] },
     { hunt: 'mosslight_glade', x: 452, y: 92, art: [0, 110, 53, 53] },
+    { hunt: 'quickthorn_maze', x: 36, y: 200, art: [280, 165, 53, 49] },
     { hunt: 'coppercap_warrens', x: 474, y: 34, art: [280, 0, 55, 43] },
     { hunt: 'bellstone_cut', x: 86, y: 118, art: [56, 0, 55, 54] },
+    { hunt: 'greenfire_smelter', x: 440, y: 208, art: [336, 165, 53, 52] },
     { hunt: 'gallowgate', x: 200, y: 170, art: [336, 0, 53, 46] },
   ].map((p) => Object.freeze(p))), names: Object.freeze([
     { key: 'bellstone_ridge', kind: 'land', path: [[150, 74], [230, 70], [320, 74]] },

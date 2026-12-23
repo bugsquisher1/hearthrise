@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // mutant-rule-functions: checks pure jobsRules jobWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════

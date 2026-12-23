@@ -19,7 +19,7 @@
 //        client role may read itself, its own and (as another account) the finder's. CONTROL: once opened, the envelope and the tables do.
 //
 // mutant-anchors: supabase/migrations/1510-rare-open.sql, supabase/migrations/1511-rare-sealed.sql
-// ci-step: db-replay-17 | Rare open - unopened Rares land the same watched or closed, open by hand or by Auto Open, never lost, never named (1510, 1511)
+// ci-step: db-replay | Rare open - unopened Rares land the same watched or closed, open by hand or by Auto Open, never lost, never named (1510, 1511)
 // ci-run: node tests/rare-open-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

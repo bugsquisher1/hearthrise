@@ -46,7 +46,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1822-hunting-block-price-catalogue.generated.sql';
+export const OUT_NAME = '1930-hunting-block-price-catalogue.generated.sql';
 /* the verb file this catalogue must follow (its §0 refuses to run before it): the work-aware hr_time_quote carries this marker */
 const VERB_FILE = '1071-work-blocks.sql';
 const VERB_MARK = 'WORK-BLOCKS (1071';

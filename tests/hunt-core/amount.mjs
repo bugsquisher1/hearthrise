@@ -38,7 +38,7 @@
 // mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/imbue.js src/core/hunt/imbue-leech.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world } from './fixtures/h1.js';
+import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
@@ -582,26 +582,28 @@ const mutants = [
 ];
 
 const R = makeReport('hunt-core/amount');
-const M = await load(ROOT);
-for (const [cn, fn] of Object.entries(cases)) {
-  let why = null;
-  try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
-  R.ok(!why, cn + ': ' + why);
-}
-for (const [cn, fn] of Object.entries(pathCases)) {
-  let why = null;
-  try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
-  R.ok(!why, cn + ': ' + why);
+if (!inMutantBatch()) {
+  const M = await load(ROOT);
+  for (const [cn, fn] of Object.entries(cases)) {
+    let why = null;
+    try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+    R.ok(!why, cn + ': ' + why);
+  }
+  for (const [cn, fn] of Object.entries(pathCases)) {
+    let why = null;
+    try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+    R.ok(!why, cn + ': ' + why);
+  }
 }
 casesDone(R);
-for (const mu of mutants) {
+/* a batch of mutants a process (fixtures/h1.js judgeMutants): one process held every planted copy, 1,053 MB at exit */
+const whys = await judgeMutants(mutants, async (mu) => {
   const p = plant(mu.edits, pathCases[mu.case] ? PATH_TREES : ['src/render']);
-  try {
-    let why = null;
-    try { why = await (cases[mu.case] || pathCases[mu.case])(await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
-    if (process.env.H2_WHY) console.log('  mutant "' + mu.name + '" -> ' + why);
-    R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
-  } finally { p.done(); }
-}
+  try { return await (cases[mu.case] || pathCases[mu.case])(await load(p.root)); } catch (e) { return 'threw ' + e.message; } finally { p.done(); }
+}, { per: 15 });
+mutants.forEach((mu, i) => {
+  if (process.env.H2_WHY) console.log('  mutant "' + mu.name + '" -> ' + whys[i]);
+  R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i]));
+});
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught');
 R.finish();

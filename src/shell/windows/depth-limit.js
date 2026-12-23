@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/depth-limit.js — THE DEPTH LIMIT AND THE PARTY'S RECORD, UNDER THE HUNTING RISK (owner 2026-12-23: past Depth 20, "but only
-// for bold"; 1821-depth-limit.sql).
+// for bold"; 1929-depth-limit.sql).
 //
 //   limitHtml()              the row, built once: Depth Limit with its two presses, Deepest Held, Last Death. Hidden but on Bold
 //   patchLimit(det, ctx, o)  { hunt, risk (the one lit), live (danger-sections.js playing here), follower, pending, saving } over the server's `danger` section

@@ -395,6 +395,12 @@ const ARMS = {
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
+      /* 1645-work-amounts.sql restated 1575's two trade-job readers whole after it: its own bodies are laid again over 1575's */
+      for (const fn of ['public.hr_hunt_after_trade(', 'public.hr_hunt_after_trade_start(']) {
+        const body = bodyIn('1645-work-amounts.sql', fn);
+        if (!body) return ['HARNESS: 1645-work-amounts.sql no longer restates ' + fn];
+        await db.exec(body);
+      }
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */

@@ -235,6 +235,7 @@ function foot(full) {
   f.append(s, sort, sellJ, eqUp, el('span', 'said', V.said), coin); return f;
 }
 function openWindow() {
+  if (!window.READY) return; // a resize can arrive before the pictures have loaded
   measure(); const L = V.L; stage.style.width = L.w + 'px'; stage.style.height = L.h + 'px'; stage.style.transform = L.k < 1 ? `scale(${L.k})` : ''; stage.classList.toggle('isFull', V.full); stage.style.backgroundImage = `url(${PACK[G.mode]})`; stage.innerHTML = '';
   const w = V.full ? HK.window({ title: 'Inventory', w: L.w, h: L.h - 12, controls: ['small', 'close'], padX: L.pad, padY: 30 }) : HK.window({ title: 'Inventory', w: 238 + 14 + 146 + 20 + 394 + 84, h: 444, controls: ['large', 'close'] });
   const k = V.full ? 'small' : 'large'; w.ctl[k].title = V.full ? 'Exit Full Screen' : 'Full Screen'; w.ctl[k].dataset.ctl = k; w.ctl.close.dataset.ctl = 'close'; w.ctl[k].onclick = () => size(!V.full); w.ctl.close.onclick = () => (V.full ? size(false) : say('Inventory Closed'));
@@ -342,5 +343,5 @@ function breathe(now) { for (const c of canvases) { const s = c._s, r = s && s.r
   const cell = (g) => px(11, 11, (r) => { r(0, 0, 11, 11, '#050607'); r(1, 1, 9, 9, '#5e4a2c'); r(1, 1, 9, 1, '#8f7445'); r(2, 2, 7, 7, '#15181c'); r(2, 2, 7, 1, '#0b0c0e'); g(r, '#d8b46c'); });
   PX.ctl.large = cell((r, c) => { for (const [x, y, dx, dy] of [[3, 3, 1, 1], [7, 3, -1, 1], [3, 7, 1, -1], [7, 7, -1, -1]]) { r(x, y, 1, 1, c); r(x + dx, y, 1, 1, c); r(x, y + dy, 1, 1, c); } });
   PX.ctl.small = cell((r, c) => { for (const [x, y, dx, dy] of [[4, 4, -1, -1], [6, 4, 1, -1], [4, 6, -1, 1], [6, 6, 1, 1]]) { r(x, y, 1, 1, c); r(x + dx, y, 1, 1, c); r(x, y + dy, 1, 1, c); } });
-  reset('town'); openWindow(); requestAnimationFrame(breathe); window.READY = true;
+  reset('town'); window.READY = true; openWindow(); requestAnimationFrame(breathe);
 })();

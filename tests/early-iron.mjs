@@ -37,6 +37,7 @@
 //   EI-18 Hunt Again for the player's own four with no food and gold under the Gold Reserve asks first, as Start Hunt does, and the second press goes (H150)
 //   EI-19 a hunt that ended on a full bag: the report's main press is Open Inventory while the bag is full, and only then; every press lies whole in the foot
 //   EI-20 under an open Rare the name of the piece each hero wears stands whole, the verdicts on one line, and the window no taller for it
+//   EI-23 one selection on the report: the square pressed last, a Rare's or one of Loot Kept's, holds the sheet and the heroes, before and after Equip; again puts it away
 //   EI-21 a hero with a bow and no ammunition (review A12): one sentence, and Select Ammo, which shows that hero and opens Configure Action on its ammunition;
 //         the line waits for an answer and goes once the hero can shoot
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
@@ -44,7 +45,7 @@
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -606,6 +607,51 @@ async function wornNameRule({ fails, open, shot }) {
   }
 }
 
+/* EI-23 ONE SELECTION ON THE REPORT (owner 2026-12-23: "i am trying to click other items and it's stuck on the apprentice robe top", a Rare already equipped):
+   the square pressed last, a Rare's or one under Loot Kept, holds the sheet and the heroes' columns, before and after the Rare is put on; a second press puts it away; the squares stay where they are */
+async function pickRule({ fails, open, shot }) {
+  const base = homeReport(false, 15120000);
+  base.residue.huntSummaries[0].loot = [['bronze_helm', 1], ['rat_tail', 38]];
+  const o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(null)(e); e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
+  const rare = HS + '.rp-shelf [data-hs-act="rare-show"]', at = (it) => HS + '.rp-loot [data-it="' + it + '"]';
+  /* what the report is on: the sheet's name, the squares ringed, whether the heroes compare it, the line under Loot Kept */
+  const see = async () => { await o.page.waitForTimeout(350); return o.page.evaluate((w) => {
+    const on = (q) => { const e = document.querySelector(w + q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible'; }, words = (q) => (on(q) ? document.querySelector(w + q).textContent.trim() : '');
+    return { sheet: words('.rr-name > b'), ringed: [...document.querySelectorAll(w + '.rp-shelf .is-sel')].map((b) => b.getAttribute('aria-label')).join(), weighed: [...document.querySelectorAll(w + '.rr-verdict b')].filter((e) => e.getClientRects().length).length, line: words('.rp-act b'), at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top) };
+  }, HS); };
+  let stood = null;
+  const want = async (when, v) => { const got = await see(); if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px'); for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
+  else {
+    const RARE_ON = { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat', weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
+    if ((await see()).sheet !== 'Apprentice Hat') await o.page.click(rare);
+    await want('with the Rare picked', RARE_ON);
+    await o.page.click(at('bronze_helm'));
+    await want('with a helm pressed after it', HELM);
+    await shot(o.page, 'early-pick-gear');
+    await o.page.click(at('rat_tail'));
+    await want('with a rat tail pressed', { sheet: 'Rat Tail', ringed: 'Rat Tail', weighed: 0, line: 'Rat Tail ×152' });
+    await shot(o.page, 'early-pick-stack');
+    await o.page.click(rare);
+    await want('with the Rare pressed again', RARE_ON);
+    /* put on: the server says it is worn */
+    Object.assign(o.s.env.pieces.pieces[0], { worn: { slot: 0, equip_slot: 'helmet' } });
+    o.s.env.equipment = Object.assign({}, o.s.env.equipment, { helmet: 'apprentice_helmet' });
+    await pushEnvelope(o.page, o.s);
+    if (!(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && !b.getClientRects().length; }, HS + '.rr-wear', 5000))) fails.push('EI-23 CONTROL: the Rare put on still offers Equip');
+    await want('with the Rare equipped', { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat' });
+    await o.page.click(at('bronze_helm'));
+    await want('with a helm pressed after the Rare was equipped', HELM);
+    await o.page.click(at('bronze_helm'));
+    await want('with the helm pressed a second time', { sheet: '', ringed: '', weighed: 0, line: '' });
+    await o.page.click(rare);
+    await o.page.click(rare);
+    await want('with the Rare pressed a second time', { sheet: '', ringed: '', weighed: 0, line: '' });
+  }
+  if (o.errors.length) fails.push('EI-23 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* EI-21 A HERO THAT CANNOT SHOOT (review 2026-12-23 A12: "Liss: none loaded. Cannot attack. Press an empty bar slot, open the Ammo tab and pick ammo from the
    store", with See the hunt inside that very hunt): two heroes out, each with a bow and nothing to shoot */
 async function noAmmoRule({ fails, open, shot }) {
@@ -955,13 +1001,17 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-23', pickRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
+  ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
+  ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
+  ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],
+  ['EI-23 the window shrinks under the hand', 'src/shell/windows/report-stage.js', "cls(el, 'is-put', !p &&", "cls(el, 'is-put', false &&"],
   ['EI-21 Select Ammo only shows the hero', 'src/shell/widgets/alerts.js', "if (a.action === 'ammo') {", 'if (false) {'],
   ['EI-21 Select Ammo opens another tab', 'src/shell/widgets/action-bar.js', "if (i !== null) readySlot(cs, i, 'ammo');", 'if (i !== null) readySlot(cs, i);'],
   ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],

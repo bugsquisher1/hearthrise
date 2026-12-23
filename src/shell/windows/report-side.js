@@ -22,7 +22,6 @@ import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
-import { toldOf } from './report-live.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
@@ -157,14 +156,14 @@ export function figures(cards, lost, list = cards) {
 }
 
 /**
- * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `loot` the card's Top loot rows,
+ * Paint the three parts. `cur` the card told (null: only Rares wait), `cards` cardsOf, `heroes` the stage's, `kept` Loot Kept's rows (lootKept), `told` a running hunt's own sums (./report-live.js), `side` whose pick is ringed (./report-find.js),
  * `newest` whether it is the last hunt, `first` the only one, `way` whether the way on stands on the stage, `town`, `sc` and `risk` the foot's (./report-foot.js), `recruiting` whether the recruits stand on the stage, `st` the stage's state, `stacks` [{ r, n, now }] what waits (`now`: from this
  * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked, `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, newest, first, end = null, way, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
-  const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
+  const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(list, lost, told.list) : null;
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
   /* a run another hero of the party still fights on (awkward moments B11: "Descent Complete" and Descend Again over a hero in the Catacombs) */
@@ -202,7 +201,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     patch: (li, x) => {
       const b = li.firstElementChild;
       if (!x.s && !x.p) return;
-      const on = x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id, name = x.s ? sealWords(x.s) : pieceName(x.p);
+      const on = side === 'seal' && (x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id), name = x.s ? sealWords(x.s) : pieceName(x.p);
       cls(b, 'is-sel', on); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', name);
       attr(b, 'title', x.s ? name + '\n' + t('summary.rr_rule') : name + (x.p.stored ? '\n' + t('work.ir_stored') : ''));
       if (x.s) text(b.querySelector('.ik-q'), x.s.n > 1 ? whole(x.s.n) : '');
@@ -227,7 +226,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   prop(others, 'hidden', !rest.length);
   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */
-  const kept = cur ? lootKept(cards, loot, told.loot) : [], sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
+  const sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
   const holds = (r) => r.slots.map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
   const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
   /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
@@ -240,7 +239,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
     patch: (li, r) => {
       if (!r.it) return;
-      const b = li.firstElementChild, on = r.it === st.loot, gone = here && !cur.live && !holds(r).length, n = count(r);
+      const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = here && !cur.live && !holds(r).length, n = count(r);
       cls(b, 'is-sel', on); cls(b, 'is-dep', gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
@@ -249,6 +248,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? count(pick) : 0;
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
   const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });
+  cls(act, 'is-away', side !== 'loot');   // the sheet is on a Rare: its own presses stand under it, and this line keeps its room
   text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
   /* an upgrade goes on from here, for the hero who holds it; Deposit is for the rest (T103) */
   const on = pick && !cur.live ? wearerOf(mine, pick.it) : null, worn = pick && here && !cur.live && !mine.length ? wornBy(heroes, pick.it) : null;

@@ -31,6 +31,10 @@
 :root[data-ui="iron"] .hi-bar .hi-rows > .hb-slots + .hb-slots { margin-top: 7px; }
 :root[data-ui="iron"] .hi-bar .hi-well { padding-block: calc((var(--hi-slot) + 8px - var(--hi-sup)) / 2); grid-auto-flow: column; grid-auto-columns: var(--hi-sup); grid-auto-rows: var(--hi-sup); }
 
+/* a press that slides over the HUD, or misses a handle, never paints its words in the browser's blue (hunting review 2026-12-23, H109); a window's
+   words were safe already, and Chat's lines still select (shell.css) */
+:root[data-ui="iron"] .app.is-game { -webkit-user-select: none; user-select: none; }
+
 /* a slot: the ability's own picture in a steel well. Its state is a class (iron-slots.js slotState): st-ready, st-cast, st-cool, st-wait, st-mana, st-miss, st-off, st-lock */
 :root[data-ui="iron"] .hi-bar :is(.hb-slot, .hi-sup) { position: relative; display: block; padding: 0; border: 0; border-image: none; box-shadow: none; opacity: 1; color: var(--k-btn-hover); background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer; container: none; }
 :root[data-ui="iron"] .hi-bar .hb-slot::before { content: none; }
@@ -50,7 +54,9 @@
 :root[data-ui="iron"] .hi-lock > span { grid-column: 1 / -1; text-align: center; font: inherit; }
 :root[data-ui="iron"] .hi-lock > i { width: 22px; height: 24px; justify-self: end; background: url('../../assets/ui/iron/hud/g-lock.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-lock.is-arm > i { grid-row: 1; grid-column: 1 / -1; justify-self: center; }   /* the weapon it needs, under the padlock */
-:root[data-ui="iron"]:lang(pl) .hi-lock.is-arm > span { letter-spacing: -.5px; }   /* "Różdżka" fits the slot */
+:root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { letter-spacing: -.5px; }   /* "Różdżka", "Strzelec" and "Pontaria" fit the slot */
+:root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) { inset-inline: 1px; line-height: .95; }   /* "Corpo a corpo" is two lines: the padlock beside its Level gives way (town review T102) */
+:root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-mana > .hb-slot-ico { filter: saturate(.55) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-miss > .hb-slot-ico { filter: saturate(.5) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-cast { z-index: 3; }
@@ -524,10 +530,13 @@
 :root[data-ui="iron"] .hi-dock-c[data-nav="bestiary"]::after { background-image: url('../../assets/ui/iron/hud/nav-bestiary.png'); }
 :root[data-ui="iron"] .hi-dock-c[data-nav="work"]::after { background-image: url('../../assets/ui/iron/hud/nav-work.png'); }
 :root[data-ui="iron"] .hi-dock .hs-launch.is-open::after { left: 8px; right: 8px; bottom: 3px; height: 2px; background: var(--k-ember-2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--k-ember-2) 60%, transparent); }
-/* the name is the tooltip over the socket; the key stands in its corner */
+/* the name stands over the dock's top right corner, one place for every socket: over its own, "Hunts" lay on the Inventory's icon in the row above
+   (hunting review 2026-12-23, H101); the key stands in the socket's corner */
 :root[data-ui="iron"] .hi-dock-c .hs-launch-word { display: none; }
-:root[data-ui="iron"] .hi-dock-c > .hs-launch::before { content: attr(data-tip); top: auto; bottom: calc(100% + 12px); left: 50%; right: auto; transform: translateX(-50%); padding: 3px 8px; border: 1px solid var(--k-bronze-d); background: var(--k-body); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-value); white-space: nowrap; z-index: 5; }
-:root[data-ui="iron"] .hi-dock-c:nth-child(3n) > .hs-launch::before { left: auto; right: 0; transform: none; }
+:root[data-ui="iron"] .hi-dock-c > .hs-launch::before { content: attr(data-tip); top: auto; bottom: calc(100% + 12px + var(--dock-up, 0px)); left: auto; right: calc(-1 * var(--dock-over, 0px)); transform: none; padding: 3px 8px; border: 1px solid var(--k-bronze-d); background: var(--k-body); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-value); white-space: nowrap; z-index: 5; }
+:root[data-ui="iron"] .hi-dock-c:nth-child(3n + 1) { --dock-over: 112px; }
+:root[data-ui="iron"] .hi-dock-c:nth-child(3n + 2) { --dock-over: 56px; }
+:root[data-ui="iron"] .hi-dock-c:nth-child(n + 4) { --dock-up: 56px; }
 :root[data-ui="iron"] .hi-dock-c::before { content: attr(data-key); position: absolute; z-index: 1; right: 5px; bottom: 3px; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-title); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .hi-dock .hs-launch-count { z-index: 2; top: -3px; right: -3px; }
 :root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; margin-top: 6px; }

@@ -24,6 +24,9 @@ export const HERO_LINES = Object.freeze({
   'called out {boss} alone and brought him down.': 'called out {boss} alone and brought him down.',
 });
 
+/** A find as the server words it (1511-rare-sealed.sql v_body): `what` its marks, null for one still sealed. A HERO_LINES line. */
+export const findBody = (rarity, what) => 'found a ' + rarity + (what ? ': ' + what + '.' : ' Seal.');
+
 /** The town's line, its name in it. The server writes a live event's line once, with the day and time in UTC (hr_live_events_announce): it reads as how
     long is left ({left}), worked out from the line's own moment, and as PAST_LINES has it once that time has come. Never a clock time (owner, 2026-12-22). */
 export const TOWN_LINES = Object.freeze({

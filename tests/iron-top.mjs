@@ -23,6 +23,11 @@
 //   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 //   IT-10 the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
 //   IT-14 the notices stand clear of Item Details beside the Inventory, or wait until it closes (hunting review H87)
+//   IT-15 in a hunt: a drag over the HUD selects none of its words and Chat's still select; the Analyzer moved away and brought back to its corner has it
+//         to itself again, Tasks, Heroes and the gold beside it; a dock icon's name lies on no other icon (hunting review H109, H110, H101)
+//   IT-16 in town: R opens the Shop on Services and R again shuts it; T opens Storage with the Inventory and T again shuts both (hunting review H102);
+//         the key of a window still locked calls it by its title (H99)
+//   IT-17 six heroes in the row at 1366, two of them a friend's: the player's own names and Stamina whole, the friend's by name and Level, none over the next (H127)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
@@ -30,7 +35,7 @@
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js
+// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -376,6 +381,68 @@ async function detailsRule({ fails, open, shot }) {
 }
 
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
+async function handRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; } }), p = o.page;
+  if (!o.up || !(await wait(p, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar') && !!document.querySelector('.hi-dock-c'), GO, 8000))) { fails.push('IT-15 no hunt on screen'); await o.ctx.close(); return; }
+  await p.waitForTimeout(900);
+  const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 }); await p.mouse.move(to.x, to.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(400); };
+  /* a drag from the hunt's plate across to the action bar, on no handle */
+  const plate = await p.$eval('.ht-bar', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await drag(plate, { x: 700, y: 740 });
+  const said = await p.evaluate(() => String(document.getSelection()).trim().slice(0, 60));
+  if (said) fails.push('IT-15 a drag over the HUD selects ' + JSON.stringify(said));
+  await p.keyboard.press('Enter');
+  const chat = await p.$eval('[data-hs-win="chat"] .hs-win-body', (e) => getComputedStyle(e).userSelect).catch(() => 'no Chat');
+  if (chat !== 'text') fails.push('IT-15 Chat\'s lines read user-select ' + chat);
+  await p.keyboard.press('Escape');
+  /* the Analyzer out to the middle and home again */
+  const at = () => boxes(p, { analyzer: '[data-hs-widget="analyzer"]', right: '.hs-launchers', handle: '[data-hs-widget="analyzer"] [data-hs-wdrag]' });
+  const first = await at(), grab = { x: first.handle.l + 30, y: first.handle.t + 8 };
+  await drag(grab, { x: grab.x - 420, y: grab.y + 160 });
+  const out = await at();
+  if (Math.abs(out.analyzer.l - first.analyzer.l) < 200) fails.push('HARNESS IT-15 the Analyzer did not move: ' + JSON.stringify(out));
+  await drag({ x: out.handle.l + 30, y: out.handle.t + 8 }, { x: grab.x + 6, y: grab.y - 7 });
+  const home = await at();
+  if (over(home.analyzer, home.right) || home.analyzer.l !== first.analyzer.l || home.analyzer.t !== first.analyzer.t) fails.push('IT-15 back in its corner the Analyzer stands ' + JSON.stringify(home) + ', at first ' + JSON.stringify(first));
+  /* each dock icon's name, where it is drawn: over none of the icons */
+  const lies = await p.$$eval('.hi-dock-c > .hs-launch', (l) => { const box = l.map((e) => e.getBoundingClientRect());
+    return l.map((e, i) => { const s = getComputedStyle(e, '::before'), r = box[i], b = r.bottom - parseFloat(s.bottom), right = r.right - parseFloat(s.right), w = parseFloat(s.width) + 18, h = parseFloat(s.height) + 8, q = { l: right - w, r: right, t: b - h, b };
+      const on = box.findIndex((x) => q.l < x.right && x.left < q.r && q.t < x.bottom && x.top < q.b); return on < 0 && q.r <= innerWidth && q.t > 0 ? null : e.getAttribute('data-tip') + ' at ' + [q.l, q.t, q.r, q.b].map(Math.round) + ' on ' + (on < 0 ? 'no icon' : l[on].getAttribute('data-tip')); }).filter(Boolean); });
+  if (lies.length) fails.push('IT-15 a dock name lies on another icon: ' + lies.join(' | '));
+  if ((await p.$$('.hi-dock-c')).length < 5) fails.push('HARNESS IT-15 the dock has one row');
+  if (o.errors.length) fails.push('IT-15 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+async function keysRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: inTown }), p = o.page;
+  if (!o.up) { fails.push('IT-16 the page did not mount'); await o.ctx.close(); return; }
+  await p.waitForTimeout(600);
+  const shown = () => p.evaluate(() => [...document.querySelectorAll('.hs-win:not(.is-leaving)')].map((w) => w.getAttribute('data-hs-win')).filter((id) => id !== 'chat').sort().join());
+  const sign = () => p.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'); return b ? b.getAttribute('data-tab') : null; });
+  const press = async (key, want) => { await p.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); }); await p.keyboard.press(key); await wait(p, (w) => [...document.querySelectorAll('.hs-win:not(.is-leaving)')].map((x) => x.getAttribute('data-hs-win')).filter((id) => id !== 'chat').sort().join() === w, want, 4000); await p.waitForTimeout(500); };
+  await press('v', 'shop');
+  await wait(p, () => !!document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'), null, 4000);
+  await press('r', 'shop');
+  if (await shown() !== 'shop' || await sign() !== 'services') fails.push('IT-16 R over the open Shop shows ' + await shown() + ' on ' + await sign());
+  await press('r', '');
+  if (await shown() !== '') fails.push('IT-16 R again leaves ' + await shown() + ' open');
+  await press('t', 'inventory,storage');
+  if (await shown() !== 'inventory,storage') fails.push('IT-16 T opens ' + await shown());
+  await press('t', '');
+  if (await shown() !== '') fails.push('IT-16 T again leaves ' + await shown() + ' open');
+  /* a bag the player opened first is theirs: T shuts Storage alone */
+  await press('b', 'inventory');
+  await press('t', 'inventory,storage');
+  await press('t', 'inventory');
+  if (await shown() !== 'inventory') fails.push('IT-16 T beside a bag that stood open leaves ' + (await shown() || 'nothing'));
+  /* the note a locked window's key answers with calls it by the title it will carry (hunting review H99) */
+  const note = await p.evaluate(async () => { const q = new URL(document.querySelector('link[rel="modulepreload"]').href).search; const m = await import('/src/shell/key-locked.js' + q); m.lockedKeyNote(document, { id: 'hunt-summary', label: 'Hunt Summary' }); return (document.querySelector('.hs-key-note') || {}).textContent || ''; });
+  if (!/^Hunt Report\s*Unlocks at Level 4$/.test(note)) fails.push('IT-16 the locked Hunt Report\'s key says ' + JSON.stringify(note));
+  if (o.errors.length) fails.push('IT-16 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function phoneRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.it-heroes .it-face'), null, 6000))) { fails.push('IT-6 no top bar in town'); await o.ctx.close(); return; }
@@ -400,6 +467,41 @@ async function offRule({ fails, open }) {
   await o.ctx.close();
 }
 
+/* Six heroes in the row at 1366, two of them a friend's (hunting review 12-23 H127: "Din…", "Sa…", and each Stamina ran into the next hero). The account here has
+   one hero open, so its other three are copies of that one, put in the row before it is measured. */
+async function friendRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const m = e.party.members; inTown(e);
+    e.name = 'Dinah'; e.party = { id: '00000000-0000-4000-8000-0000000000aa', hunt: null, max: 4, open: true, hold_seat: null, invited: [], self: 2, leader: 1, self_seat: 1, leader_seat: 0,
+      members: ['Bartholomew Ashgrove', 'Dinah', 'Alaric'].map((name, seat) => ({ ...m[1], name, seat, unit: seat + 1, level: 10, hunting: false, hero_slot: 0 })) }; } });
+  const p = o.page;
+  if (!o.up || !(await wait(p, (go) => document.querySelectorAll('.it-heroes .is-ally').length === 2 && !!document.querySelector('.it-heroes .it-face') && !!document.querySelector(go), GO, 8000))) { fails.push('IT-17 no friend\'s heroes in the top bar'); await o.ctx.close(); return; }
+  await p.evaluate(() => document.fonts.ready);
+  const read = (more) => p.evaluate(async (names) => {
+    const host = document.querySelector('.char-strip'), own = [...host.querySelectorAll('.char-tab-row')].find((li) => li.querySelector('.it-face'));
+    for (const name of names) { const li = own.cloneNode(true); li.querySelector('.char-tab-name').textContent = name; own.parentElement.append(li); }
+    host.style.width = host.offsetWidth - 1 - names.length + 'px';   // another size each time, so the row is fitted again
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    const heroes = [...host.querySelectorAll('.char-tab-row')].map((li) => {
+      const edge = li.getBoundingClientRect().right, line = [...li.querySelectorAll('.it-stam, .char-tab-doing')].find((e) => e.offsetWidth), name = li.querySelector('.char-tab-name');
+      return { name: name.textContent, cut: name.scrollWidth > name.clientWidth, ally: li.classList.contains('is-ally'), line: line ? line.textContent : '', out: Math.round(Math.max(line ? box(line).right : 0, name.getBoundingClientRect().right) - edge), w: Math.round(li.getBoundingClientRect().width) };
+    });
+    const row = host.querySelector('.it-heroes').getBoundingClientRect(), place = host.querySelector('.char-place').getBoundingClientRect(), last = heroes.length && [...host.querySelectorAll('.char-tab-row')].pop().getBoundingClientRect();
+    host.style.width = '';
+    return { heroes, over: Math.round(row.right - place.left), spill: Math.round(last.right - row.right) };
+  }, more);
+  const three = await read([]);
+  if (three.heroes.length !== 3 || three.heroes.some((h) => h.cut || h.out > 0) || three.heroes.filter((h) => h.line === 'Level 10, in town').length !== 2) fails.push('IT-17 three heroes with room read ' + JSON.stringify(three.heroes));
+  const six = await read(['Liss', 'Sable', 'Ida']);
+  await shot(p, 'top-friend');
+  const own = six.heroes.filter((h) => !h.ally), ally = six.heroes.filter((h) => h.ally);
+  if (own.length !== 4 || own.some((h) => h.cut || h.out > 0 || !/\dh/.test(h.line))) fails.push('IT-17 the player\'s own heroes at 1366 read ' + JSON.stringify(own));
+  if (ally.length !== 2 || ally.some((h) => h.out > 0 || h.line !== 'Level 10') || ally.find((h) => h.name === 'Alaric').cut) fails.push('IT-17 the friend\'s heroes at 1366 read ' + JSON.stringify(ally));
+  if (six.over > 0 || six.spill > 0) fails.push('IT-17 the row of six runs past its frame or onto the place: ' + six.spill + ' and ' + six.over + ' px');
+  if (o.errors.length) fails.push('IT-17 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
@@ -412,6 +514,9 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-12')) await plateRule(k);
     if (k.runs('IT-13')) await bossRule(k);
     if (k.runs('IT-14')) await detailsRule(k);
+    if (k.runs('IT-15')) await handRule(k);
+    if (k.runs('IT-16')) await keysRule(k);
+    if (k.runs('IT-17')) await friendRule(k);
   });
 }
 
@@ -437,6 +542,8 @@ const MUTANTS = [
   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
   ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
   ['IT-1 a long name keeps the wide face', 'src/shell/widgets/iron-top.js', 'LONG_NAME = 12;', 'LONG_NAME = 99;'],
+  ['IT-17 the row never narrows', 'src/shell/widgets/iron-top.js', 'if (sum(full) <= room) return', 'if (sum(full) >= 0) return'],
+  ['IT-17 a friend\'s line stays long', 'src/shell/widgets/iron-top.js', "cls(host, 'is-close', close);", "cls(host, 'is-close', false);"],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
@@ -462,6 +569,12 @@ const MUTANTS = [
   ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],
   ['IT-12 the way back goes as the Report is closed', 'src/shell/shell-hud.js', 'back || !summaryDone(', '!summaryDone('],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
+  ['IT-15 the HUD\'s words select under a drag', 'src/styles/iron-hud.css', '.app.is-game { -webkit-user-select: none; user-select: none; }', '.app.is-game { }'],
+  ['IT-15 the Analyzer stays under Tasks and the gold', 'src/shell/widget-move.js', 'if (onCorner(el)) hud.putBack(id); else ', ''],
+  ['IT-15 Hunts is named over the Inventory\'s icon', 'src/styles/iron-hud.css', '{ --dock-up: 56px; }', '{ --dock-up: 0px; }'],
+  ['IT-16 R never shuts Services', 'src/shell/shell.js', 'onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), ', ''],
+  ['IT-16 T leaves the bag it opened', 'src/shell/windows/storage.js', "ctx.wm.openWith('storage', 'inventory')", "ctx.wm.open('inventory')"],
+  ['IT-16 a locked key names the old Hunt Summary', 'src/shell/key-locked.js', "row.id === 'hunt-summary' ? t('panes.hunt_summary') : row.label", 'row.label'],
   ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'same ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];

@@ -28,9 +28,13 @@
 // alerts (src/shell/alerts.js: rare drops, knock-outs, low supplies, ended hunts).
 // ════════════════════════════════════════════════════════════════════════
 import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
-import { lineOf, systemLine, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
+import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { askVia } from '../session/intent-ledger.js';
+import { uiIron } from '../render/ui-skin.js';
+
+/* the new interface tells a find one way, whoever says it: the server or the hero's own notice */
+const ironPage = () => typeof document !== 'undefined' && uiIron(document);
 
 const SERVER_TABS = Object.freeze(['global', 'trade', 'party', 'clan', 'system']);
 /** The new interface's first tab (?ui=iron, src/shell/windows/chat-iron.js): every room at once, so what is on it is read in all of them. */
@@ -252,7 +256,7 @@ export class ChatStore {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);
         this._push('system', Object.assign(systemLine('alert:' + a.id, a.text, this._serverNow()), a.brief ? { brief: a.brief } : null,
-          String(a.id).startsWith('piece:') && a.hero ? { foundBy: a.hero } : null), true);   // brief: the new interface's shorter line; foundBy: whose find it tells (chat-iron.js)
+          String(a.id).startsWith('piece:') && a.hero ? { foundBy: a.hero, ...(a.piece && ironPage() ? { parts: findParts(a.hero, a.piece) } : null) } : null), true);   // brief: the new interface's shorter line; foundBy: whose find it tells (chat-iron.js)
         any = true;
       }
       if (any) this._changed();

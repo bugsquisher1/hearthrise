@@ -66,13 +66,20 @@ function depthRows(cur, d) {
   return out.filter(Boolean);
 }
 
+/* What the supplies cost an hour at each Depth held, THE PARTY'S as the report's Supply Cost is: a hero's report counts its own bill alone (../../core/hunt/report.js `sup`),
+   and one hero's 441 gp an hour stood under a party's 33,471 in four (town review 2026-12-23). A Depth not every hero's report names is left out. */
+function costRows(party, d) {
+  const own = party.map(({ card }) => { const c = longestOf(card); return (c && c.report.depth && c.report.depth.sup) || []; });
+  return ((d && d.sup) || []).map(([depth]) => [depth, own.map((list) => list.find((x) => x[0] === depth))]).filter(([, each]) => each.every(Boolean))
+    .map(([depth, each]) => [t('early.rd_cost_at', { depth }), gold(each.reduce((n, x) => n + x[1], 0))]);
+}
+
 /* the party's supplies, an item a row whoever used it, the most used first; then what ran out, for whom and when, and the cost an hour by Depth */
 function supplyRows(party, d) {
   const used = new Map();
   for (const { card } of party) for (const [it, , n] of card.supplies || []) used.set(it, (used.get(it) || 0) + n);
   const dry = party.flatMap(({ name, card }) => partsOf(card).flatMap((c) => ((c.report && c.report.dry) || []).map(([it, ms]) => [t('early.rd_dry', { item: itemName(it) }), ms >= 0 ? t('early.rd_dry_at', { name, time: shortTime(ms) }) : name, 'loss'])));
-  return [...[...used].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([it, n]) => [itemName(it), times(n)]), ...dry,
-    ...((d && d.sup) || []).map(([depth, g]) => [t('early.rd_cost_at', { depth }), gold(g)])];
+  return [...[...used].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([it, n]) => [itemName(it), times(n)]), ...dry, ...costRows(party, d)];
 }
 
 const WHY = Object.freeze(['never_true', 'mana', 'cooldown', 'no_stock', 'no_target', 'out_of_range', 'gold_short', 'level', 'party_only']);

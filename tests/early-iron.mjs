@@ -33,6 +33,7 @@
 //   EI-14 a report opened afresh starts on the newest hunt (H92), whatever older one was read last; it comes back from the Inventory as it was left
 //   EI-15 an upgrade among the Loot Kept (T103): the line names its hero and the press beside it is Equip, one `equip` for the hero who holds it; the rest keep Deposit
 //   EI-16 Leave Hunt on the report asks on the foot's own line, beside its Confirm, and the second press leaves once (H136)
+//   EI-17 a running report has one scrollbar, its column's: held a few px short above the action bar it asks for no more, and a name on two lines makes no window taller (H146)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
@@ -646,6 +647,37 @@ async function stillRule({ fails, open, shot }) {
   }
 }
 
+/* EI-17 ONE SCROLLBAR (hunting review 2026-12-23 H146: at 1911 x 936, held 48 px short above the action bar, the report scrolled 146 px of nothing down its own edge;
+   a hero's name on two lines made it 15 px too tall at every size) */
+async function oneBarRule({ fails, open, shot }) {
+  for (const [width, height] of [[1911, 936], [1366, 768]]) {
+    for (const rare of [false, true]) {
+      const o = await open({ viewport: { width, height }, bars: true, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { e.name = 'Theodora Blackwood'; if (rare) hatFound('bronze_helm')(e); } }), at = ' at ' + width + 'x' + height + (rare ? ' with a Rare open' : '');
+      if (!o.up || !(await openReport(o)) || !(await wait(o.page, ([q, r]) => { const b = document.querySelector(q + '.rr-heroes b'), k = document.querySelector(q + '.rr-ink'); return !!b && b.getClientRects().length > 0 && (!r || (!!k && k.getClientRects().length > 0)); }, [HS, rare], 8000))) { fails.push('EI-17 no running report' + at); await o.ctx.close(); continue; }
+      await o.page.waitForTimeout(700);
+      const seen = await o.page.evaluate(async ([q, steps]) => {
+        const box = document.querySelector(q.trim()), body = box.querySelector('.hs-win-body'), left = box.querySelector('.rr-left'), name = box.querySelector('.rr-heroes b'), row = document.createElement('div'), px = (k) => parseFloat(box.style.getPropertyValue(k)), out = [];
+        row.style.order = 9; row.style.flex = 'none'; left.append(row);
+        /* from the room above the action bar to 60 px past it, the column's need 12 px more a step */
+        const rest = box.offsetHeight - left.clientHeight, rows = Math.max(0, ...[...left.children].filter((c) => c !== row && c.offsetHeight).map((c) => c.offsetTop + c.offsetHeight));
+        for (let more = 0; more <= steps * 12; more += 12) {
+          row.style.height = Math.max(0, px('--hs-above') - rest - rows + more) + 'px';
+          window.dispatchEvent(new Event('resize'));
+          await new Promise((k) => setTimeout(k, 420));
+          const over = body.scrollHeight - body.clientHeight;
+          if (over > 1) out.push(more + ' px: ' + over + ' in ' + box.offsetHeight);
+        }
+        return { lines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)), above: px('--hs-above'), out };
+      }, [HS, rare ? 1 : 5]);
+      if (seen.lines !== 2 || !(seen.above > 300)) fails.push('EI-17 CONTROL: the name stands on ' + seen.lines + ' lines, ' + seen.above + ' px above the action bar' + at);
+      if (seen.out.length) fails.push('EI-17 the whole report scrolls beside its column' + at + ': ' + seen.out.join(', '));
+      if (rare) await shot(o.page, 'early-one-bar-' + width);
+      if (o.errors.length) fails.push('EI-17 console errors' + at + ': ' + o.errors.slice(0, 2).join(' | '));
+      await o.ctx.close();
+    }
+  }
+}
+
 /* EI-14 THE NEWEST HUNT FIRST (hunting review 2026-12-23 H92): Meadowbrook Thicket read once under Hunt History was the report of the hunt still on, then of the one that ended */
 async function newestRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, residue: { huntSummaries: [olderHunt(1, { hunt: 'meadowbrook_thicket' })] } }), title = () => text(o.page, HS + '.hsum-title');
@@ -728,18 +760,20 @@ async function upgradeRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
+  ['EI-17 a second line of a name makes the window taller', 'src/styles/report.css', '.rr-facts { flex: 1 0 auto; }', '.rr-facts { flex: 1 0 auto; min-height: var(--rr-floor); }'],
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, sc || st, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
   ['EI-15 everything found is offered to put on', 'src/shell/windows/report-wear.js', "if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) continue;\n    const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot,", "const eq = equipmentOf(hero) || {}, ops = equipOps((j && j.slot) || 'helmet',"],
-  ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'leftRoom(cols.clientHeight - over, rowsTall(', 'leftRoom(cols.clientHeight - over, cols.clientHeight - left.clientHeight + rowsTall('],
+  ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'rows = rowsTall(left, view), rest', 'rows = cols.clientHeight - left.clientHeight + rowsTall(left, view), rest'],
   ['EI-13 a scrollbar takes the room of the lines (H93)', 'src/styles/report.css', 'overflow-y: auto; scrollbar-gutter: stable;', 'overflow-y: auto;'],
   ['EI-13 the last row\'s margin is left out', 'src/shell/windows/hunt-summary-iron.js', ' + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)', ''],
   ['EI-13 the Seals\' row goes while they open', 'src/shell/windows/report-side.js', 'finds.length + st.hold.size > 0', 'finds.length > 0'],

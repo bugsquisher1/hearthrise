@@ -125,9 +125,13 @@ function midway(w, cap, room, crest) {
 /* A MODAL POPUP under ?ui=iron stands midway between the top bar and the action bar where it fits there, not midway in the World with its foot on the
    bar (1911 x 936, the owner's screen). In a hunt it stands midway under the hunt's bar and the top corner (`tops`) where it fits (hunting review
    2026-12-23 H58, H66: the report lay over Leave Hunt, its own X under the gold). One too tall for it scrolls inside, so the slot Configure Action changes stays in
-   view. The Hunt Report, a whole stage, gives up a few px to stand there; a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
+   view. The Hunt Report, a whole stage, gives up a few px to stand there (`roomFor`); a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
    A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it; the death card has a place of its own. */
 const GIVES_PX = 48;
+/** The height a report that needs `h` px is held to: `above` the action bar when it is over that by no more than it gives up and its stage (`least`, the px
+ *  that never shrink) still stands there, else the `whole` room under the hunt's bar. Its left column asks for no more than this (windows/hunt-summary-iron.js
+ *  growLeft): asking past it drew a second scrollbar down the window's edge to nothing (hunting review 2026-12-23 H146). Pure. */
+export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above + GIVES_PX && least <= above ? above : whole);
 function liftModal(w, layer, bars, gap, tops = []) {
   const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
   if (w.style.maxHeight) w.style.maxHeight = '';
@@ -137,12 +141,15 @@ function liftModal(w, layer, bars, gap, tops = []) {
   else {
     const hangs = w.ownerDocument.defaultView.getComputedStyle(w).transform !== 'none';
     const head = hangs ? Math.max(0, ...tops.filter((q) => q.height > 0 && q.left < left + wide && left < q.left + q.width).map((q) => q.top + q.height)) : 0;
-    const most = head ? whole - head - 2 * gap + 'px' : '';   // what it may grow to under the hunt's bar (windows/hunt-summary-iron.js growLeft)
-    if (w.style.getPropertyValue('--hs-most') !== most) w.style.setProperty('--hs-most', most);
-    if (head && h > foot - head - 2 * gap) {
-      const room = (r && h > foot - head - 2 * gap + GIVES_PX ? whole : foot) - head - 2 * gap;
+    const most = whole - head - 2 * gap, above = foot - head - 2 * gap;
+    for (const [k, px] of [['--hs-most', most], ['--hs-above', above]]) {   // what it may grow to under the hunt's bar (growLeft reads them)
+      const v = head && Number.isFinite(px) ? px + 'px' : '';
+      if (w.style.getPropertyValue(k) !== v) w.style.setProperty(k, v);
+    }
+    if (head && h > above) {
+      const room = r ? roomFor(h, above, most, parseFloat(w.style.getPropertyValue('--hs-least')) || 0) : above;
       if (h > room) { w.style.maxHeight = room + 'px'; h = room; }
-      over = h > foot - head - 2 * gap;
+      over = h > above;
       up = Math.round(w.offsetTop - (head + (over ? whole : foot)) / 2);
     } else {
       const lift = liftOf(h, w.offsetTop, foot, gap, head);

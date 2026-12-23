@@ -75,6 +75,7 @@
 //  inset change; a right-click on a peer (figure or name) opens the player
 //  menu with the browser menu suppressed. --mutate plants six defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

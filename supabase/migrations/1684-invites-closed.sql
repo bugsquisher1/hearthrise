@@ -25,16 +25,18 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PINS: each body the image this file was written over, or this file's own (a second apply) ──
+-- A retry of the whole tail also finds hr_party_invite_core as 1707-party-closed-while-waiting.sql splices it over this file's own
+-- (46e548ab): this file lays its own body again and 1707's retry splices it again, so the end state is the same.
 do $mig$
 declare r record; v_md5 text;
 begin
   if to_regprocedure('public.hr_contact_ok(uuid,uuid,text)') is null then raise exception 'PRECONDITION: apply 1682-contact-picks.sql first'; end if;
   for r in select * from (values
-    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '30e065b396f501abe1419ba798e50dbc', '0b0c53f1da35d6dcc3702cd5929e243d'),
-    ('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', 'c41fcafe98c10f85f21c37fd7d2fb96f', '554e09061b8ebf1105069af02f59c8f2'),
-    ('public.hr_clan_invite(text)', '849d919ca2505dc33e0ea50009c696d4', '1aef91e0c329e69b7b836bc2c5cf1f73')) p(sig, pre, own) loop
+    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '30e065b396f501abe1419ba798e50dbc', '0b0c53f1da35d6dcc3702cd5929e243d', '46e548ab28708ff3efd574e0cfc95e9f'),
+    ('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', 'c41fcafe98c10f85f21c37fd7d2fb96f', '554e09061b8ebf1105069af02f59c8f2', null),
+    ('public.hr_clan_invite(text)', '849d919ca2505dc33e0ea50009c696d4', '1aef91e0c329e69b7b836bc2c5cf1f73', null)) p(sig, pre, own, later) loop
     v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure(r.sig));
-    if v_md5 is null or v_md5 not in (r.pre, r.own) then
+    if v_md5 is null or v_md5 not in (r.pre, r.own, coalesce(r.later, r.own)) then
       raise exception 'PIN: % is not the body this file restates (md5 %): another file moved it; re-derive', r.sig, v_md5; end if;
   end loop;
 end $mig$;

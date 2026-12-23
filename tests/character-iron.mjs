@@ -275,6 +275,18 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    /* CI-1 a Level 200 hero: XP has eight digits a side, and its label is cut at 1366 unless the numbers take a line of their own (GitHub 51186251943 read "XP" cut at Level 64 already) */
+    if (runs('CI-1')) await Promise.all([true, false].map(async (town) => {
+      const { ctx, page, up } = await start({ shippedFonts: true, mutateEnv: (e) => { hero(town)(e); const lo = charXpForLevel(200); e.state.level_xp = lo + Math.floor((charXpForLevel(201) - lo) * 0.9); } });
+      if (!up || !(await opened(page))) fails.push('CI-1 CONTROL: a Level 200 hero\'s window did not open');
+      else {
+        const l = await page.evaluate(LOOK, W), xp = (await page.evaluate(FACTS, W)).XP || '';
+        if (!/^\d\d,\d{3},\d{3} \/ \d\d,\d{3},\d{3}$/.test(xp)) fails.push('CI-1 CONTROL: a Level 200 hero\'s XP reads ' + JSON.stringify(xp));
+        if (l.cut.length || l.wide > 1) fails.push('CI-1 a Level 200 hero ' + (town ? 'in town' : 'in a hunt') + ' reads cut ' + JSON.stringify(l.cut));
+        await shot(page, 'character-iron-200-' + (town ? 'town' : 'hunt'));
+      }
+      await ctx.close();
+    }));
     if (runs('CI-7')) {
       for (const [what, o] of [['the server sends none', {}], ['the account owns none', mounted([], null)]]) {
         const { ctx, page, up } = await start({ mutateEnv: hero(true, o) });
@@ -372,6 +384,7 @@ async function checks(overrides, shots, opts) {
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > room + 1;", 'const short = false;'],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 0 1 auto; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],

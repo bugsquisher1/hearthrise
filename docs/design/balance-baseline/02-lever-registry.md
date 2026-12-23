@@ -20,7 +20,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 15 | 14 | 1 | 0 | 0 | 4 | 10 | 6 |
+| Base damage coefficients | 16 | 15 | 1 | 0 | 0 | 4 | 10 | 7 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
@@ -33,21 +33,21 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 27 | 14 | 0 | 6 | 7 | 2 | 17 | 19 |
-| Equipment stats and progression | 29 | 9 | 5 | 12 | 3 | 0 | 19 | 20 |
+| Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
+| Equipment stats and progression | 30 | 10 | 5 | 12 | 3 | 0 | 20 | 21 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
-| **All** | **268** | 150 | 30 | 59 | 29 | 25 | 156 | 161 |
+| **All** | **271** | 153 | 30 | 59 | 29 | 25 | 158 | 164 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 957 (in 390 files, 41562 typed numbers) |
-| Claimed by a lever | 345 |
+| Top-level bindings in the rule code that hold a typed number | 958 (in 390 files, 41572 typed numbers) |
+| Claimed by a lever | 346 |
 | Claimed by a not-a-lever reason | 612 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
@@ -242,7 +242,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `gear.trait-rank-gate` The highest Trait rank a ground rolls, by its entry Level | Equipment stats and progression | no roller reads it until wave 4 |
 | not-built | `guide.price` Party guide: the price and the gain of a share | Economy sources and sinks | bought in town, outside a hunted cell |
 | not-built | `imbue.parts` Imbuement parts | Imbuement effects | the Artificing bench that makes an imbuement from its part is the K1 job slice's. The switch imbuements is off |
-| not-built | `imbue.rules` Imbuements: 2 steps each, 20 hunted hours, the fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
+| not-built | `imbue.rules` Imbuements: 4 steps each, 20 hunted hours, no fee | Imbuement effects | the switch imbuements is off. The bench, the items and the fight conditions are owed (21 section 3.9) |
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |
@@ -268,6 +268,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
+| not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
@@ -294,6 +295,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `event.world-boss-marks` The world boss: his pool, his marks and what they pay | Equipment stats and progression | no run schedules an event. The switch event_world_boss is off |
 | not-in-runs | `event.world-boss-room` Mossback and his room | Monster HP, damage, armor, resistances and behavior | played by tools/balance-program/world-boss.mjs only. The switch event_world_boss is off |
 | not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
+| not-in-runs | `gear.rarity-levels` Item Levels a rarity adds | Equipment stats and progression | the matrix cells wear plain gear. A kit of each rarity was played by hand |
 | not-in-runs | `gear.trait-budget` Trait steps by rank and the Trait guards | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7) |
 | not-in-runs | `gear.trait-trade` A trade Trait's gain, and the percents a Trait card shows | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: v1-climb --traits plays the trade |
 | not-in-runs | `gear.traits` Traits: the rule, its condition and its source | Equipment stats and progression | live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql). The matrix cells wear none: v1-climb --traits plays them |

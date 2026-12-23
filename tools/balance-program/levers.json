@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "328ac16cdb65e2d9",
+ "authored": "09b4a3d909730c1f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,9 +63,9 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 268,
+  "levers": 271,
   "byCategory": {
-   "base-damage": 15,
+   "base-damage": 16,
    "skill-scaling": 10,
    "level-scaling": 9,
    "weapon-power": 6,
@@ -77,17 +77,17 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 37,
-   "monster-rewards": 27,
+   "monster-rewards": 28,
    "spawn": 10,
    "rare-drops": 9,
-   "equipment": 29,
+   "equipment": 30,
    "imbuements": 2,
    "economy": 59,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 150,
+   "global": 153,
    "archetype": 30,
    "content": 59,
    "exception-intentional": 20,
@@ -96,17 +96,17 @@
   "byPerturb": {
    "knob": 25,
    "not-playable:dead": 8,
-   "patch": 82,
+   "patch": 83,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 45,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 64,
+   "not-playable:not-in-runs": 66,
    "variant": 5,
    "not-playable:not-built": 26,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 161,
+   "asserted": 164,
    "mentioned only": 87,
    "none": 20
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 957,
-  "typed": 41562,
+  "bindings": 958,
+  "typed": 41572,
   "files": 390,
-  "lever": 345,
+  "lever": 346,
   "notLever": 612,
   "unclaimed": 0
  },
@@ -133,7 +133,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 406,
+     "line": 415,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -217,7 +217,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 406,
+     "line": 415,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -278,7 +278,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 406,
+     "line": 415,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -405,11 +405,11 @@
     {
      "file": "src/core/combat.js",
      "line": 31,
-     "text": "export const WEAKNESS_BONUS = { damage: 1.20, accuracy: 1.15 };",
+     "text": "export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };",
      "binding": "WEAKNESS_BONUS"
     }
    ],
-   "definition": "WEAKNESS_BONUS.damage 1.20: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.2",
+   "definition": "WEAKNESS_BONUS.damage 1.25: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.25",
    "range": "above 1. The damage product (weakness x bane x weapon element) is held to MAX_TOTAL_DAMAGE_MULT 1.90",
    "touches": "kill speed of the matching weapon on each ground (189 of 190 monsters carry a weaponWeak), so which way is best where",
    "outcomes": [
@@ -467,6 +467,67 @@
    "evidence": "CONFIRMED (read)"
   },
   {
+   "id": "blow.weapon-resist",
+   "category": "base-damage",
+   "name": "Weapon resistance damage",
+   "sites": [
+    {
+     "file": "src/core/combat.js",
+     "line": 31,
+     "text": "export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };",
+     "binding": "WEAKNESS_BONUS"
+    }
+   ],
+   "definition": "WEAKNESS_BONUS.resist 0.80: a basic blow from a weapon family a monster resists (its weaponResist) deals x0.8; its to-hit does not move",
+   "range": "0.7 to 0.9: under 0.7 one weapon type is shut out of a ground, over 0.9 nobody notices",
+   "touches": "kill speed of the resisted weapon types on each ground, so which party suits which ground",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-WEAKNESS"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "code: a typed number in engine code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/monster-facts.mjs",
+      "what": "the bestiary's weakness and resistance lines",
+      "reads": [
+       "WEAKNESS_BONUS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/monster-facts.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "the knob weaknessDamage picks only the damage number on this line",
+    "from": [
+     "src/core/combat.js: export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (the decision audit's combined run, 2026-12-23, S-266: an ordinary four on Steady within 3% of what it earned before)"
+  },
+  {
    "id": "blow.weakness-accuracy",
    "category": "base-damage",
    "name": "Weapon weakness accuracy",
@@ -474,7 +535,7 @@
     {
      "file": "src/core/combat.js",
      "line": 31,
-     "text": "export const WEAKNESS_BONUS = { damage: 1.20, accuracy: 1.15 };",
+     "text": "export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };",
      "binding": "WEAKNESS_BONUS"
     }
    ],
@@ -513,7 +574,7 @@
     "kind": "patch",
     "note": "the knob weaknessDamage picks only the damage number on this line",
     "from": [
-     "src/core/combat.js: export const WEAKNESS_BONUS = { damage: 1.20, accuracy: 1.15 };"
+     "src/core/combat.js: export const WEAKNESS_BONUS = { damage: 1.25, accuracy: 1.15, resist: 0.80 };"
     ],
     "existingPatches": []
    },
@@ -2123,7 +2184,7 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 119,
+     "line": 120,
      "text": "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',",
      "binding": "LIVE_EVENTS"
     },
@@ -7185,7 +7246,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 69,
+    "mentionCount": 68,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7273,7 +7334,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 69,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7881,7 +7942,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 550,
+     "line": 563,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7950,20 +8011,20 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 557,
+     "line": 570,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 558,
+     "line": 571,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 559,
-     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
+     "line": 572,
+     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),",
      "binding": "RISKS"
     }
    ],
@@ -8031,7 +8092,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 595,
+     "line": 606,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8162,6 +8223,73 @@
    "evidence": "MEASURED (refKillsHead: v1-climb.mjs base:steady 481 kills an hour), STATED (gapMax)"
   },
   {
+   "id": "danger.deep",
+   "category": "monster-rewards",
+   "name": "Depths past 20, on Bold alone",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "line": 498,
+     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });",
+     "binding": "DEEP"
+    }
+   ],
+   "definition": "a Bold hunt climbs past its ground's topStep, stepsPerDepth steps a Depth, to the hunt's Depth Limit (start for a player who set none, at most the last row's `to`); a step there pays (1 + the row's payStepXp) over PAY.gapMax, coin and loot their own step. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)",
+   "range": "to 25 at 0.7% a step; 35 at 0.45% past 25 once the new Talents are in (combat plan, release 2)",
+   "touches": "what the best-geared party earns on Bold over Steady, and how often it dies",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "P01",
+    "P02",
+    "P22"
+   ],
+   "reach": {
+    "feeds": 10,
+    "closure": 76
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "the Depth Limit: the deepest step a stance and a limit allow, and its pay",
+      "reads": [
+       "DEEP",
+       "DEPTH_LIMIT"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/bands.mjs",
+     "tests/catacombs.mjs",
+     "tests/catalogue-literal-drift.mjs",
+     "tests/danger-client.mjs",
+     "tests/danger-db.mjs",
+     "tests/hunt-core/danger.mjs",
+     "tests/patch-chain-guard.mjs",
+     "tests/store-step.mjs"
+    ],
+    "mentionCount": 8,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix cells play Steady",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (the decision audit's combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)"
+  },
+  {
    "id": "danger.coin-level",
    "category": "monster-rewards",
    "name": "The scale's coin level",
@@ -8280,7 +8408,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8534,7 +8662,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 66,
+    "mentionCount": 65,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8704,7 +8832,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8735,7 +8863,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 507,
+     "line": 520,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -11613,7 +11741,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 99,
+    "mentionCount": 100,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12770,6 +12898,87 @@
    "evidence": "STATED (JUDGMENT: the weapon a fifth, jewelry small)"
   },
   {
+   "id": "gear.rarity-levels",
+   "category": "equipment",
+   "name": "Item Levels a rarity adds",
+   "sites": [
+    {
+     "file": "src/data/gear-steps.js",
+     "line": 110,
+     "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),",
+     "binding": "GEAR_STEPS"
+    },
+    {
+     "file": "src/data/gear-steps.js",
+     "line": 111,
+     "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
+     "binding": "GEAR_STEPS"
+    }
+   ],
+   "definition": "a worn piece counts as an item of its Level plus its rarity's, stats only (src/core/gear-level.js); ownLevels: the Tower's weapons, the Catacombs' pieces and a named item that always carries a Trait, whose row is its rarity",
+   "range": "rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good",
+   "touches": "how much a rare find is worth beside the Shop's and the bench's gear, so every hunt's chase",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "a worn piece counts at its rarity's Levels",
+      "reads": [
+       "GEAR_STEPS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/bands.mjs",
+     "tests/break-down.mjs",
+     "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
+     "tests/content-coherence.mjs",
+     "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
+     "tests/gear-stats.mjs"
+    ],
+    "mentionCount": 25,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix cells wear plain gear; a kit of each rarity was played by hand",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23"
+  },
+  {
    "id": "gear.trait-budget",
    "category": "equipment",
    "name": "Trait steps by rank and the Trait guards",
@@ -12788,13 +12997,13 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 106,
+     "line": 112,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 107,
+     "line": 113,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
@@ -12812,7 +13021,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 108,
+     "line": 114,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13250,7 +13459,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13325,7 +13534,7 @@
      "tests/catalogue-coherence.mjs",
      "tests/character-sheet-core.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 64,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13350,7 +13559,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 114,
+     "line": 120,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -13407,7 +13616,7 @@
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs"
     ],
-    "mentionCount": 71,
+    "mentionCount": 70,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13439,24 +13648,30 @@
     {
      "file": "src/data/power-ledger.js",
      "line": 41,
-     "text": "consumableStepsMax: 6,",
+     "text": "consumableStepsMax: 12,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 42,
+     "line": 43,
+     "text": "mealStepsMax: 6,",
+     "binding": "POWER_LEDGER"
+    },
+    {
+     "file": "src/data/power-ledger.js",
+     "line": 44,
      "text": "temperStepsMax: 5,",
      "binding": "POWER_LEDGER"
     },
     {
      "file": "src/data/power-ledger.js",
-     "line": 45,
+     "line": 47,
      "text": "clanStepsMax: 4,",
      "binding": "POWER_LEDGER"
     }
    ],
-   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
-   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax 5 to 8 (21 D-1); temperStepsMax 5",
+   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
+   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5",
    "touches": "how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early",
    "outcomes": [
     "dps",
@@ -13961,19 +14176,19 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 123,
+     "line": 124,
      "text": "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['mosslight_glade']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 125,
+     "line": 126,
      "text": "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['bellstone_cut']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 127,
+     "line": 128,
      "text": "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['coppercap_warrens']),",
      "binding": "LIVE_EVENTS"
     },
@@ -14211,47 +14426,53 @@
   {
    "id": "imbue.rules",
    "category": "imbuements",
-   "name": "Imbuements: 2 steps each, 20 hunted hours, the fee",
+   "name": "Imbuements: 4 steps each, 20 hunted hours, no fee",
    "sites": [
     {
      "file": "src/data/imbue-rules.js",
-     "line": 50,
+     "line": 53,
      "text": "hours: 20,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 63,
-     "text": "feeHoursPm: 400,",
+     "line": 54,
+     "text": "steps: 4,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 55,
+     "line": 67,
+     "text": "feeHoursPm: 0,",
+     "binding": "IMBUE"
+    },
+    {
+     "file": "src/data/imbue-rules.js",
+     "line": 58,
      "text": "openBand: 15,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 56,
+     "line": 59,
      "text": "fullBand: 40,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 57,
+     "line": 60,
      "text": "smallPm: 500,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 84,
-     "text": "fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 50 },",
+     "line": 88,
+     "text": "fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 100 },",
      "binding": "IMBUE_RULES"
     }
    ],
    "definition": "three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)",
-   "range": "hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)",
+   "range": "hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)",
    "touches": "a consumable choice in place of a draught; Remains to the bench as well as the fire",
    "outcomes": [
     "dps",
@@ -14323,7 +14544,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 139,
+     "line": 145,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -15712,7 +15933,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 99,
+    "mentionCount": 100,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15998,13 +16219,13 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 51,
-     "text": "priceHourPm: 2000,",
+     "line": 53,
+     "text": "priceHourPm: 2150,",
      "binding": "TIME_BLOCKS"
     }
    ],
-   "definition": "block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4 then 6 hours of the hero's wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day's blocks",
-   "range": "04 section 11: 2.0 hours of wage a block hour (band 1.5 to 2.5); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero's Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)",
+   "definition": "block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4.3 then 6.45 hours of the hero's wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day's blocks",
+   "range": "2.15 hours of wage a block hour (band 1.5 to 2.5, 04 section 11; 2.0 until imbuements lost their fee, S-266); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero's Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)",
    "touches": "a gold sink and the hours past the 10 h day (14 h at most, 16 h with Premium)",
    "outcomes": [],
    "formulas": [],
@@ -16056,7 +16277,7 @@
     }
    ],
    "definition": "permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)",
-   "range": "0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block's band floor",
+   "range": "0 to 250, never falling with size: 250 leaves the block at 1.61 hours of wage, over the band floor of econ.hunt-block (1.5)",
    "touches": "what a deed past the House is worth to a company that buys hunting",
    "outcomes": [],
    "formulas": [
@@ -16098,7 +16319,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 56,
+     "line": 58,
      "text": "work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),",
      "binding": "TIME_BLOCKS"
     }
@@ -16150,7 +16371,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 85,
+     "line": 87,
      "text": "reserveHours: 20,",
      "binding": "STANDING"
     }
@@ -16205,7 +16426,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 86,
+     "line": 88,
      "text": "offerDays: 0.75,",
      "binding": "STANDING"
     }
@@ -21049,9 +21270,10 @@
    "pin": "count",
    "keys": [
     "accuracy",
-    "damage"
+    "damage",
+    "resist"
    ],
-   "typed": 2,
+   "typed": 3,
    "bindings": 1
   },
   "src/core/elements.js#MAX_ELEMENT_MULT": {
@@ -21768,10 +21990,9 @@
     "cleanPm",
     "fallPm",
     "findPm",
-    "foeBlowPm",
     "lastPm"
    ],
-   "typed": 9,
+   "typed": 8,
    "bindings": 1
   },
   "src/data/danger.js#HOLDER": {
@@ -21799,6 +22020,17 @@
     "refKillsHead"
    ],
    "typed": 12,
+   "bindings": 1
+  },
+  "src/data/danger.js#DEEP": {
+   "pin": "count",
+   "keys": [
+    "payStepXp",
+    "start",
+    "stepsPerDepth",
+    "to"
+   ],
+   "typed": 4,
    "bindings": 1
   },
   "src/data/danger.js#BAND_RULE": {
@@ -22215,10 +22447,12 @@
     "body",
     "boots",
     "cape",
+    "catacombs",
     "cellsPm",
     "conditionalStepsMax",
     "dominanceMaxPm",
     "earrings",
+    "fixedTrait",
     "gloves",
     "helmet",
     "leadSteps",
@@ -22227,19 +22461,23 @@
     "rank",
     "rankDepths",
     "rankFrom",
+    "rare",
     "ring1",
     "ring2",
     "shield",
+    "signature",
     "soloCellMax",
     "tierSteps",
+    "tower",
     "tradeGain",
     "tradeSteps",
     "traitAverageSharePm",
     "traitSteps",
+    "very_rare",
     "weapon",
     "wearAhead"
    ],
-   "typed": 37,
+   "typed": 43,
    "bindings": 1
   },
   "src/data/gear-profiles.js#FINE": {
@@ -22297,12 +22535,13 @@
     "buildStepsMax",
     "clanStepsMax",
     "consumableStepsMax",
+    "mealStepsMax",
     "rampLevel",
     "rankStepsMax",
     "temperGearStepsMax",
     "temperStepsMax"
    ],
-   "typed": 7,
+   "typed": 8,
    "bindings": 1
   },
   "src/data/auras.js#AURAS": {
@@ -22557,7 +22796,6 @@
   "src/data/imbue-rules.js#IMBUE": {
    "pin": "count",
    "keys": [
-    "feeHoursPm",
     "fireMax",
     "fullBand",
     "hours",
@@ -22566,6 +22804,7 @@
     "parts",
     "remains",
     "smallPm",
+    "steps",
     "workPm"
    ],
    "typed": 10,
@@ -22575,10 +22814,9 @@
    "pin": "count",
    "keys": [
     "fire",
-    "pm",
-    "sharePm"
+    "pm"
    ],
-   "typed": 10,
+   "typed": 9,
    "bindings": 1
   },
   "src/data/gear-steps.js#CARRY": {

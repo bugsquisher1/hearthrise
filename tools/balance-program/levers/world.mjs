@@ -319,6 +319,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'pay: one kill at the reference step pays the hours table, a step deeper (1 + payStepXp) more, held at gapMax']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by the V1 probe only; the server bounds it (hr_danger_level_xp_max, 1055)'),
     ev: 'MEASURED (refKillsHead: v1-climb.mjs base:steady 481 kills an hour), STATED (gapMax)' }),
+  L('danger.deep', 'monster-rewards', 'global', 'Depths past 20, on Bold alone', {
+    at: [at(DZ, 'export const DEEP = Object.freeze({')],
+    def: 'a Bold hunt climbs past its ground\'s topStep, stepsPerDepth steps a Depth, to the hunt\'s Depth Limit (start for a player who set none, at most the last row\'s `to`); a step there pays (1 + the row\'s payStepXp) over PAY.gapMax, coin and loot their own step. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)',
+    range: 'to 25 at 0.7% a step; 35 at 0.45% past 25 once the new Talents are in (combat plan, release 2)',
+    touches: 'what the best-geared party earns on Bold over Steady, and how often it dies', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22'],
+    tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP', 'DEPTH_LIMIT'],
+    perturb: NP('not-in-runs', 'the matrix cells play Steady'),
+    ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)' }),
   L('danger.coin-level', 'monster-rewards', 'global', 'The scale\'s coin level', {
     at: [at(DZ, 'floor: 0.575, coinPm: 6100,')],
     def: 'a scale kill\'s coin is its row\'s roll x coinPm / 1000, before the pull\'s share and the depth ratio (src/core/hunt/danger.js dangerDial)',

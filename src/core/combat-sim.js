@@ -353,6 +353,8 @@ export function simulateHuntInstance(inst, ctx) {
      2027-04-24-boss-call-series.sql): no pool is drained or proposed here, so none can end a fight; the same for every member, never stored.
      THE SERIES IS THE SERVER'S: this span plays one fight, his kill ends it `boss_felled`, and the settle starts the next or ends the series. */
   if (call) for (const m of members) m.hs.staminaMs = null;
+  /* A GROUND WHOSE SUPPLIES ARE FREE (the world boss's room): read off the ground on every span, so no setting and no row can say it (action-rules.js FREE SUPPLIES). */
+  for (const m of members) m.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;
   if (room) {
     const ends = Math.min(...members.map((m) => Number(m.hs.huntFromMs) || 0)) + room.limitMs;
     for (const m of members) { m.hs.callEndsAtMs = ends; m.hero = Object.assign({}, m.hero, { leaveTogether: true }); }

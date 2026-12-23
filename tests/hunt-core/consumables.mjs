@@ -1,7 +1,7 @@
 // tests/hunt-core/consumables.mjs — src/core/hunt/consumables.js + src/data/consumables.js
 // (spec §3.4; parity CO-01..CO-08; the one resolver src/core/action-rules.js resolveLine). Run by run-all.mjs.
 import { suiteH4, oneHero, steps, supplySession, STORE_FOOD, STORE_DRINK } from './fixtures/h4.js';
-import { spanFixture, runSpan, member, T0 } from './fixtures/h1.js';
+import { spanFixture, runSpan, member, groundRow, T0 } from './fixtures/h1.js';
 
 const consume = (M) => (inst, sc) => M.consumables.consume(inst, sc);
 const eats = (sc) => sc.events.filter((e) => e.type === 'eat');
@@ -380,6 +380,40 @@ const cases = {
     }
     return JSON.stringify(a) === JSON.stringify(b) ? null : 'attended ate ' + JSON.stringify(a) + ', away ' + JSON.stringify(b);
   },
+  /* A ROOM WHOSE SUPPLIES ARE FREE (the ground's `freeSupplies`, Mossback's: src/data/world-boss.js): a hero with two shrimps and one with none, neither with
+     a coin, both set to End the Hunt, eat as they would anywhere; nothing leaves the bag, the purse or the tally and neither is sent home, a minute of
+     watched or of closed play. The same minute on the same ground without it spends the shrimps and ends the other for want of food. */
+  'free-room-takes-nothing': (M) => {
+    const run = (free, away) => {
+      const slots = () => M.conditions.heroSlots([{ action: { type: 'consume', id: STORE_FOOD }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 90 }], join: 'and' }], null);
+      const own = member(M, 'a', { unitId: 1, seat: 0, hp: 30, maxHp: 300, bag: { cooked_shrimp: { loaded: 2 } } }), none = member(M, 'b', { unitId: 2, seat: 1, hp: 30, maxHp: 300, bag: {} });
+      for (const m of [own, none]) { m.hs.basics = supplySession(M).basics; m.hs.purse = 0; m.hs.goldFloor = 1000; m.hs.supplySource = 'mine'; m.hs.onEmpty = 'end'; m.hero.slots = slots(); }
+      const fx = spanFixture(M, 11, { spanMs: 60000, members: [own, none], ground: groundRow(free ? { freeSupplies: true } : {}) });
+      for (const u of fx.inst.world.units) if (u.side === 'hero') u.hp = 30;
+      if (away) fx.ctx.away = true;
+      const out = JSON.parse(runSpan(M, fx, away ? [] : Array.from({ length: 29 }, (_, i) => T0 + (i + 1) * 2000)));
+      const ate = (u) => out.events.filter((e) => e.type === 'eat' && e.u === u);
+      return { a: ate(1).length, b: ate(2).length, gold: out.events.reduce((n, e) => n + (e.type === 'eat' ? e.gold : 0), 0), left: own.hs.bag.cooked_shrimp.left, purse: own.hs.purse + none.hs.purse,
+        tally: out.members.map((m) => [m.tally.supplies, m.tally.bought]), ended: out.members.map((m) => m.ended) };
+    };
+    for (const away of [false, true]) {
+      const r = run(true, away), at = away ? 'closed: ' : 'watched: ';
+      if (r.a < 3 || r.b < 3) return at + 'they ate ' + r.a + ' and ' + r.b + ' times';
+      if (r.gold !== 0 || r.purse !== 0 || r.left !== 2 || JSON.stringify(r.tally) !== '[[{},{}],[{},{}]]') return at + 'the room took something: ' + JSON.stringify(r);
+      if (r.ended.some(Boolean)) return at + 'a hero was sent home: ' + JSON.stringify(r.ended);
+      const c = run(false, away);
+      if (c.a !== 2 || c.left !== 0 || c.b !== 0 || !c.ended.some(Boolean)) return at + 'any other room gave its supplies away: ' + JSON.stringify(c);
+    }
+    /* a shot and a cast's volley cost what a meal does, and a store buy there opens no sheaf to carry out */
+    const hs = supplySession(M, { purse: 0, supplySource: 'mine', onEmpty: 'end' });
+    const shot = M.SB.BASIC_SUPPLIES.find((b) => b.kind === 'ammo' && !/_rune$/.test(b.id));
+    hs.basics = { [shot.id]: { kind: 'ammo', price: 2, heals: 0, mana: 0, partner: shot.partner } };
+    if (M.AR.resolveLine(hs, shot.partner, undefined).id) return 'an empty purse shot a store arrow';
+    hs.free = true;
+    const l = M.AR.resolveLine(hs, shot.partner, undefined);
+    if (l.id !== shot.id || l.price !== 0 || !M.AR.takeLine(hs, l, 0) || M.AR.usePrices(hs, shot.id, 3).join() !== '0,0,0' || hs.purse !== 0 || JSON.stringify([hs.carry, hs.tally.bought]) !== '[{},{}]') return 'a free shot: ' + JSON.stringify([l, hs.carry, hs.tally.bought]);
+    return null;
+  },
   /* Persisted: an over-time half survives a settle cut (encode/decode between sub-steps). */
   'over-time-survives-a-cut': (M) => {
     const run = (cut) => {
@@ -445,6 +479,20 @@ const mutants = [
       "    if (!storeAllowed(hs)) return { why: 'store_off' };\n    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };"]] },
   { name: 'span: a store slot buys while the hero carries its own version', case: 'span-own-first-attended-and-away',
     edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n", '']] },
+  { name: 'the free room charges like any other', case: 'free-room-takes-nothing',
+    edits: [['src/core/combat-sim.js', 'm.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;', 'm.hs.free = false;']] },
+  { name: 'every room is free', case: 'free-room-takes-nothing',
+    edits: [['src/core/combat-sim.js', 'm.hs.free = !!ctx.ground && ctx.ground.freeSupplies === true;', 'm.hs.free = true;']] },
+  { name: 'the free room takes the hero\'s own food', case: 'free-room-takes-nothing',
+    edits: [['src/core/action-rules.js', "  if (hs.free === true) return true;\n  l.left", '  l.left']] },
+  { name: 'the free room buys from the purse', case: 'free-room-takes-nothing',
+    edits: [['src/core/action-rules.js', '  if (hs.free === true) return want;\n', '']] },
+  { name: 'the free room keeps the hero\'s own-stock-only setting', case: 'free-room-takes-nothing',
+    edits: [['src/core/action-rules.js', "(hs.free === true || hs.supplySource === 'store'", "(hs.supplySource === 'store'"]] },
+  { name: 'the free room still names a price', case: 'free-room-takes-nothing',
+    edits: [['src/core/action-rules.js', 'price: hs.free === true ? 0 : b.price } :', 'price: b.price } :']] },
+  { name: 'the free room asks what the purse can pay', case: 'free-room-takes-nothing',
+    edits: [['src/core/action-rules.js', '  return hs.free === true || Math.max(0, int(hs.purse, 0))', '  return Math.max(0, int(hs.purse, 0))']] },
   { name: 'the last slot is tried first', case: 'slot-one-first',
     edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot(inst, u, h, row.slot, atMs);', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot(inst, u, h, row.slot, atMs);']] },
   { name: 'a store use is free', case: 'configured-store-slot',

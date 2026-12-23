@@ -41,6 +41,8 @@
 //   IH-27 on a climb a target reads the floor's or the room's Level, as the engine fights it, whatever its own row says (town review 2026-12-23 T97: a
 //         Shrouded Pauper with 11 Health read Level 166 in Room 6); with the floor not known yet it says none
 //   IH-28 a hero hunting alone wears no crown and no Targeted; a party's leader and its targeted hero do (town review 2026-12-23)
+//   IH-29 in a room whose supplies are free (Mossback's, coordinator 2026-12-23) a socket, a cost line and the low-supply notice ask nothing: the shop's food
+//         is 0 gp with the store on whatever the hero saved, its own ten are not low; on any other ground, and once the hunt is over, the shop's price stands
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -85,6 +87,10 @@ import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-gr
 import { rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
 import { supplyPlan, offersOf, splitOf } from '../src/shell/widgets/iron-supplies.js';
+import { settingsOf } from '../src/session/hunt-sections.js';
+import { settingsInHunt } from '../src/shell/bar-draft.js';
+import { costLine } from '../src/shell/cast-facts.js';
+import { lowItems } from '../src/shell/low-supply.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
 import { fitsSlot, carriedFor } from '../src/shell/widgets/iron-equip.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
@@ -147,7 +153,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { settingsInHunt, costLine, lowItems, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -332,6 +338,15 @@ export function check(M) {
   /* IH-28 */
   const seat = { seat: 0, aggro: true }, seen28 = (n, card) => M.seatSeen(seat, { leaderSeat: 0, roster: { members: Array(n).fill(seat) } }, card), flat = (x) => +x.leads + '' + +x.seen.aggro;
   ok('IH-28', [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat).join() === '00,11,11' && seat.aggro, 'crown and Targeted alone, in a party of two and with the switch off: ' + [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat));
+  /* IH-29 */
+  const saved = { preset: 0, presets: [], role: 'tank', supply_source: 'mine', on_empty: 'end', store: [{ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 72, price: 3 }],
+    slots: [use('salted_shrimp', 60), use('cooked_shrimp', 60)] };
+  const in29 = (hunt_id, ended = false) => ({ read: (k) => (k === 'hunt_settings' ? saved : k === 'hunt' ? { ...HUNT21, hunt_id, ended } : k === 'inventory' ? {} : null) });
+  const says29 = (cs, n) => { const set = M.settingsInHunt(cs), p = M.supplyPlan('food', [0], set, { count: () => 0 }), own = M.supplyPlan('food', [1], set, { count: () => n });
+    return [p.next && p.next.price, own.low, M.costLine({ type: 'consume', id: 'salted_shrimp' }, { bag: [], store: set.store, set }), M.lowItems(cs, { manaMax: 50 }).length].join(); };
+  const free29 = says29(in29('mill_pond'), 5), paid29 = says29(in29('mill_cellar'), 5), over29 = says29(in29('mill_pond', true), 5);
+  ok('IH-29', free29 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free29);
+  ok('IH-29', paid29.startsWith(',true,Cost: 1 Salted Shrimp') && !paid29.includes('(0 g)') && paid29.endsWith(',2') && over29 === paid29, 'elsewhere it reads ' + paid29 + ', after his hunt ' + over29);
   /* IH-22 */
   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
@@ -414,6 +429,9 @@ const MUTANTS = [
   ['IH-27', 'the frame reads the creature\'s own row', { levelWords: (row) => levelWords(row, null) }],
   ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
+  ['IH-29', 'his room names the shop\'s price', { settingsInHunt: settingsOf }],
+  ['IH-29', 'every room is free', { settingsInHunt: (cs) => settingsInHunt({ read: (k) => (k === 'hunt' ? { ...cs.read(k), hunt_id: 'mill_pond', ended: false } : cs.read(k)) }) }],
+  ['IH-29', 'ten left of a food nothing takes is low', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, free: false }, o) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
@@ -437,5 +455,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-28 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-29 hold');
 process.exit(reds.length ? 1 : 0);

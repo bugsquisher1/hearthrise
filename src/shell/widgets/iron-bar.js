@@ -28,7 +28,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
 import { USE_LINES } from '../../data/hunt-hud.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
-import { huntOf, huntBagOf, staminaOf, settingsOf, analyzerOf } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
@@ -37,7 +37,7 @@ import { foldOpen, setFold } from '../hud-folds.js';
 import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
-import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
+import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
 import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
@@ -154,7 +154,7 @@ function patchGroups(el, n, two) {
  * Patch everything the bar draws. `b`: action-bar.js's own reading of the bar: { slots, conflicts, facts (slot-waits.js), casts, now }.
  */
 export function patchIronBar(el, ctx, b) {
-  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsOf(cs), role = set ? set.role : null;
+  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsInHunt(cs), role = set ? set.role : null;
   const v = vitalsNow(cs, heroVitalsOf(cs));   // display only (../hud-predict.js)
   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');

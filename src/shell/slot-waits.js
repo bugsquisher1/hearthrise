@@ -18,9 +18,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { METRICS } from '../data/condition-metrics.js';
 import { areaTopOf } from '../core/hunt/conditions.js';
-import { huntOf, settingsOf, partyOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { carriedOf, equipmentOf, skillsOf } from '../session/item-sections.js';
-import { conditionWords } from './bar-draft.js';
+import { conditionWords, settingsInHunt } from './bar-draft.js';
 import { reasonOf, holdingReason, aloneReason, aloneNote } from './action-facts.js';
 import { carryRows } from './carry-in.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
@@ -110,7 +110,7 @@ export function whyFacts(cs) {
   const v = heroVitalsOf(cs);
   return {
     /* the hero's mana is the one its orb shows (heroVitalsOf), so a slot never says "not enough" beside a full orb */
-    set: settingsOf(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
+    set: settingsInHunt(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,

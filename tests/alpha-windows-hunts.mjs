@@ -894,7 +894,7 @@ async function checks(overrides, shots, opts) {
         const goAs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-go')).map((b) => [b.dataset.preset, b.getAttribute('aria-checked'), b.querySelector('.hw-go-name').textContent,
           b.querySelector('.hw-go-what').textContent.split(String.fromCharCode(160)).join(' '), b.querySelectorAll('.hw-go-bar .hh-icon').length, (b.querySelector('.hw-go-weapon img') || {}).src ? b.querySelector('.hw-go-weapon img').getAttribute('src').split('/').pop() : ''].join(':')), W);
         const g0 = (await goAs()).join('|');
-        if (g0 !== '0:true:Hunt:Melee DPS · on now:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
+        if (g0 !== '0:true:Hunt:Melee DPS · Active:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
         /* AW-27 BEFORE YOU GO: what the bar spends, in slot order, from the server's bar, bag and gold. */
         /* The Before you go list itself: the boss hall's door (boss-hall-pane.js, v0.2.132) wears the same line class for its food line and
            tips, hidden on a ground with no hall, so a window-wide read took its hidden empty red line as "| !" (v0.2.132 release red). */
@@ -1133,7 +1133,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-29 the Hunts window did not open');
       else {
         await page.click(W + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
-        /* a Level 1 under the Thicket's floor: the first press arms "Enter anyway", the second goes */
+        /* a Level 1 under the Thicket's floor: the first press arms "Enter Anyway", the second goes */
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         for (let i = 0; i < 30 && !sent(s, 'hr_hunt_enter').length; i++) await page.waitForTimeout(100);
@@ -1244,7 +1244,7 @@ const MUTANTS = [
   ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', pending);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : [])", "const does = ([])"],
   ['AW-27 the food line\'s Put on the bar press is never drawn (FF round 3 pass G)', 'src/shell/windows/hunt-detail.js', ".concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);", ".concat([]);"],
-  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
+  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => to.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
   ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt, o.equipment || null, at), all =', '  const loot = lootOf(r.hunt, o.equipment || null, at).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
   /* v0.2.141 gate P3: the prep checklist under its foot */

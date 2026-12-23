@@ -1058,6 +1058,7 @@ async function runTests(mods) {
         hunt: { session_id: session, hunt_id: 'meadowbrook_thicket', ended: !!ended, session: ended ? { end_reason: 'stamina' } : {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
+    ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
     ok(back && back.kind === 'away' && /^Away 2h 0m · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
@@ -1422,7 +1423,7 @@ async function runTests(mods) {
     const hero = (e, stamp) => ({ slot: 0, env: e, record: { residue: stamp ? { awaySeen: { s: 's-y', at: T0, xp: XP.charXpForLevel(30), lv: 30 } } : {} },
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
-    /* the away line: what it did, and why it ended, in training's words */
+    /* the away line: what it did, and why it ended, in training's words ('hours': an older session's 12-hour end; there is no last hour since 1649) */
     for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
       ok(line && /^Away 2h 0m · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
@@ -1728,7 +1729,7 @@ async function runTests(mods) {
       /* the yard ended too: the server's link has moved on to it, and its start past the stamp still says it took over */
       const over = heroOf(yard({ ended: true, from: T0 + 12 * H }), STAMP, T0 + 30 * H);
       const overC = centreOf(over), later = awayLine(overC);
-      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
+      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && / · Training ended \(/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
       overC.destroy();
       /* never another session: a yard started before the stamp, with no link to it, is no part of the absence */
       const before = heroOf(Object.assign(yard({ ended: true, from: T0 - H }), {}), STAMP, T0 + 30 * H);
@@ -2525,7 +2526,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
-  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },

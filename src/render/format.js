@@ -137,6 +137,8 @@ const unbroken = (s) => s.replace(/(\d) (?=[^\d\s])/g, '$1\u00a0');
 export const shortTime = (ms) => unbroken(hoursWords(ms));
 /** "8s", "1.5s" from seconds, by the same rule. */
 export const secondsWords = (s) => unbroken(say('{s}s', { s: dec(s) }));
+/** ...a running one's: 48s before its first minute, '' with none. */
+export const lengthWords = (ms) => (!ok(ms) ? '' : ms < 60000 ? secondsWords(Math.max(0, Math.floor(ms / 1000))) : shortTime(ms));
 
 /** WHAT IS STILL TO COME, AS A LENGTH (owner, 2026-12-22: "Resets in 4h 12m", never a clock time): "2d 5h" from a day on, else shortTime's
     "4h 12m", rounded up to the minute and at least one, so it never says 0m of something still waited for. A dash for a time that has passed. */

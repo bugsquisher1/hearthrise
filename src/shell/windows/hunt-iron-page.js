@@ -30,7 +30,7 @@ import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { wantArt, paintSprite } from './hunt-detail.js';
-import { factsHtml, threatHtml } from './hunt-facts.js';
+import { factsHtml, threatHtml, wholeRows } from './hunt-facts.js';
 import { depthSectionHtml, nowBarHtml, perfHtml } from './hunts-depth.js';
 import { hover, tipCard, tipLine, tipRow, depthFacts } from './depth-bits.js';
 import { patchCrown } from './hunt-crown.js';
@@ -63,7 +63,7 @@ export function ironPageHtml(v) {
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml()
       + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
-      + '<dl class="hf-rows"></dl><button type="button" class="hh-tool hw-go-prep" data-hs-act="go-prep">' + esc(t('hunts.open_prep')) + '</button></section>'
+      + '<dl class="hf-rows"></dl></section>'
       + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
       + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>'
@@ -77,12 +77,12 @@ export function patchTabs(det, tab, warn) {
   if (!page) return;
   const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
   if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); page.scrollTop = 0; }
-  /* MORE BELOW, DRAWN (a scrollbar a system hides says nothing): the page's foot edge carries a mark while the pane runs on past the box */
   if (!page.hdMore && typeof page.addEventListener === 'function') {
-    page.hdMore = () => cls(det, 'is-more', page.scrollTop + page.clientHeight < page.scrollHeight - 2);
+    page.setAttribute('data-hs-ends', '');
+    page.hdMore = () => { cls(det, 'is-more', page.scrollHeight > page.clientHeight + 2); cls(det, 'is-end', page.scrollTop + page.clientHeight >= page.scrollHeight - 2); };
     page.addEventListener('scroll', page.hdMore, { passive: true });
   }
-  if (page.hdMore) page.hdMore();
+  if (page.hdMore) { wholeRows(det, page); page.hdMore(); }
   for (const b of det.querySelectorAll('.hw-hd-tab')) {
     const k = b.getAttribute('data-tab');
     attr(b, 'aria-selected', String(k === on));

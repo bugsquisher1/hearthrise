@@ -96,6 +96,7 @@ export function ironLine(el, l, tab) {
   el.setAttribute('data-room', room);
   /* the speaker's name alone: the Level, role and title are a press on it (the Town Crier's line keeps them) */
   if (!l.crier) for (const x of el.querySelectorAll('.hc-tag, .hc-title')) { if (x.previousSibling && x.previousSibling.nodeType === 3) x.previousSibling.remove(); x.remove(); }
+  if (l.brief) text(el.querySelector('.hc-body'), l.brief);   // an absence in one line (away-recap.js briefOf)
   const time = el.querySelector('.hc-time');
   if (tab === ALL_TAB && room !== 'system' && time) time.after(' ', element(el.ownerDocument, '<span class="hk-tag">[' + (room === 'whisper' ? t('chatbox.whisper') : labelOf(room)) + ']</span>'));
   return el;
@@ -180,7 +181,7 @@ export function actIronChat(ctx, body, action, ev, el, st, repaint) {
     const size = isLarge(ctx.wm.sizeOf('chat')) ? { w: box[0], h: box[1] } : largerSize({ width: world.clientWidth, height: world.clientHeight });
     placeStore(() => ctx.peers()).write('chat', null);
     ctx.wm.goHome('chat');
-    sizeStore(ctx.character).write('chat', ctx.wm.setSize('chat', size) || size);
+    sizeStore(ctx.character, () => ctx.peers()).write('chat', ctx.wm.setSize('chat', size) || size);
     repaint();
   } else if (action === 'close-tab' && el.getAttribute('data-tab') === COMBAT.id) { st.log = false; repaint(); }
   else return false;

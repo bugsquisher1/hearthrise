@@ -30,6 +30,7 @@ import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-l
 import { placeLink, patchParts } from '../../goto.js';
 import { roleName } from '../../role-name.js';
 import { itemOf } from '../../item-verdicts.js';
+import { shownLevel } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem } from './item-place.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows } from './item-facts.js';
@@ -42,7 +43,8 @@ export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity
 
 export function itemHtml() {
   return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-acts"></div>'
-    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p></div>',
+    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p></div>'
+    + '<button type="button" class="hh-tool it-chat" data-hs-act="it-close">' + esc(t('windows.chat_peek_open')) + '</button>',
   { title: t('details.title'), cls: 'hw-pick iv-item', cells: [{ kind: 'close', act: 'it-close', label: t('controls.close') }], attrs: { role: 'group', 'aria-label': t('details.title') } });
 }
 
@@ -55,7 +57,7 @@ function headHtml(st, ctx, sub, price) {
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
   if (il) out.push(IK.row(t('item.item_level'), whole(il)));
-  if (it.slot && it.reqLv > 1) {
+  if (it.slot && it.reqLv > 0) {
     const short = sub.unmet;
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
   }
@@ -74,10 +76,11 @@ function headHtml(st, ctx, sub, price) {
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
 function traitsHtml(id, piece) {
   const sig = signatureRuleOf(id, piece), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
-  const line = (head, words) => '<p class="it-trait">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
+  /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk is one short line */
+  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x) => line(x.head, x.text)).join('') : '')
-    + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm))).join('') : '');
+    + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm), 'is-perk')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 function factsHtml(st, sub, mine) {
@@ -117,7 +120,8 @@ export function rowHtml(r, most) {
   if (sig) bits.push('<b class="is-gain">' + esc(t('details.gain_signature')) + '</b>');
   if (n) bits.push('<b class="is-gain">' + esc(t('details.gain_trait', { count: n })) + '</b>');
   if (l.length) bits.push('<b class="is-loss">' + esc(t('details.lose_trait', { count: l.length })) + '</b>');
-  const nums = r.changes.filter((c) => c.main).slice(0, Math.max(1, most - bits.length)).map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key, true) + ' ' + statText(c.key, c.delta)) + '</b>');
+  const shown = r.changes.filter((c) => c.main).slice(0, Math.max(1, most - bits.length)), tight = shown.length > 1;   // one number has room for its full name
+  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key, tight) + ' ' + statText(c.key, c.delta)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
 
@@ -163,18 +167,18 @@ export function patchItem(root, st, ctx) {
   const wide = !!sc.wide && gear && rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price));
   /* the whole table takes the place of the attributes and Traits it repeats */
-  markup(pane.querySelector('.it-facts'), wide ? '' : factsHtml(s, sub, mine));
-  /* on a short screen a question takes the comparison's place, so nothing has to scroll */
-  markup(pane.querySelector('.it-heroes'), rows.length && !(sc.ask && at.short) ? heroesHtml(st, rows, wide, at.slim) : '');
+  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine));
+  /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
   versus(root, !sub.slot && mine && mine.worn ? mine.slot : null);
-  seatItem(root, pane);
+  seatItem(root, pane, sub.key);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il; };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : shownLevel(itemOf(sub.piece || sub.id).il); };
 /* the worn piece it is read against, marked on the doll */
 function versus(root, slot) { for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-versus', s.getAttribute('data-slot') === slot); }
 

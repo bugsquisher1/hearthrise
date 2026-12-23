@@ -193,7 +193,8 @@ export const HUNTS_TEXT = Object.freeze({
   party_bring_all: 'Bring all',
   bringing_all: 'Adding Heroes…',
   joined_all: '{names} joined the party',
-  go_on_now: 'on now',
+  go_on_now: 'Active',
+  risk_next: 'Applies to your next hunt.',
   go_puts_on: 'Enter equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
   head_stance: 'Risk',
@@ -247,7 +248,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
   bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
-  plan_anyway_hint: 'Press Set anyway to plan it',
+  plan_anyway_hint: 'Press Set Anyway to plan it',
   /* one press sending heroes to their own grounds (src/shell/go-ask.js groupAskOf): {who} is seats_under's line */
   ask_ground: '{ground}: {who}',
   gathering: 'Gathering the party for {ground}…',
@@ -330,6 +331,5 @@ export const HUNTS_TEXT = Object.freeze({
   fit_under: 'Above Your Level',
   move_party: 'Switch Hunting Ground',
   return_town: 'Return to Town',
-  open_prep: 'Hunt Preparation',
   unlimited: 'Unlimited',
 });

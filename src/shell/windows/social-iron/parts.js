@@ -87,9 +87,12 @@ export function hoverAct(ctx, root, ev, el) {
   return true;
 }
 
+/** A name goes to twenty letters: past `fits` of them it is marked is-long, which the sheet sets smaller (T33: it ran over the words beside it). Pure. */
+export const longName = (name, fits) => (String(name).length > fits ? ' is-long' : '');
+
 /** A hero in the hearth's niche: name and title over it; `dim` its player is offline; `look` null: the empty stand. */
 export const standHtml = (look, o = /** @type {{ name?: string, title?: string, dim?: boolean }} */ ({})) => '<div class="so-stand' + (o.dim ? ' is-dim' : '') + '"><i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal()
-  + (look ? figureHtml(look, { still: o.dim }) : '') + (o.name ? '<b class="so-stand-n">' + esc(o.name) + '</b>' : '') + (o.title ? '<span class="so-stand-t">' + esc(o.title) + '</span>' : '') + '</div>';
+  + (look ? figureHtml(look, { still: o.dim }) : '') + (o.name ? '<b class="so-stand-n' + longName(o.name, 12) + '">' + esc(o.name) + '</b>' : '') + (o.title ? '<span class="so-stand-t">' + esc(o.title) + '</span>' : '') + '</div>';
 
 /** A player's heroes in four sockets, the one shown selected: [{ slot, name, level, role, ... }] (or a look of its own); `dots`: the slots in your party. */
 export function heroesHtml(heroes, on, card, o = /** @type {{ dots?: Set<number> }} */ ({})) {

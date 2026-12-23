@@ -17,6 +17,7 @@ export const IRON_WORDS = Object.freeze({
   'shop.dispatch_none_set': 'bag.iv_rules_none',
   'satchel.loot_plan': 'bag.iv_rule',
   'bag.loot_plan': 'bag.iv_rule',
+  'panes.loot_plan': 'bag.iv_rule',
   'satchel.saving_the_loot_plan': 'bag.iv_rule_saving',
   'satchel.loading_loot_plans': 'bag.iv_rules_loading',
   'bag.plans_loading': 'bag.iv_rules_loading',

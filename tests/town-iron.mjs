@@ -9,8 +9,9 @@
 //
 //   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, the counter's foot stands in view, and the window is a whole one at
 //         either size (over the action bar on a 768 px screen)
-//   TI-2  the Farm: picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
-//   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed
+//   TI-2  the Farm: Buy Seeds opens the Shop on its seeds alone; picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
+//   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed;
+//         four materials stand in view by name at 1366×768, short or ready, with an answer's line under them too
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
@@ -44,10 +45,11 @@ const account = (e) => {
   const all = chests(), next = all.find((c) => !c.built);
   e.depot = { used: 62, cap: 150, tier: 1, chests: all, next: next ? Object.assign({}, next, { can_build: next.tier <= 1 }) : null };
   e.inventory = Object.assign({}, e.inventory, { oak_plank: 45, turnip_seed: 5 });
-  e.shop = { offers: ['turnip', 'carrot'].map((c, i) => ({ offer: 'seed.' + c, item: c + '_seed', kind: 'seed', price: [20, 60][i] })), bids: {} };
+  e.shop = { offers: ['turnip', 'carrot'].map((c, i) => ({ offer: 'seed.' + c, item: c + '_seed', kind: 'seed', price: [20, 60][i] })).concat({ offer: 'gear.bronze_sword', item: 'bronze_sword', kind: 'gear', price: 90 }), bids: {} };
   e.hearth_fire = { marks: 3, of: 5, fuel: 40000, goal: 70000, need: 1240, pm: 1190, full: false, next: { id: 'hr1', starts: new Date(Date.now() + 76 * 36e5).toISOString(), ends: new Date(Date.now() + 148 * 36e5).toISOString() }, lit: null };
 };
 const poor = (e) => { account(e); e.inventory.oak_plank = 39; };
+const four = (e) => { account(e); e.home.tiers.find((x) => !x.owned).items = { wolf_pelt: 4, copper_ore: 25, normal_plank: 40, cooked_shrimp: 10 }; e.inventory.cooked_shrimp = 150; };
 
 /* THE TOWN'S OWN READS. `told`: the server that also says who offered and who bought (hr_town_sinks_view, 1535 and 1626). */
 const GIVEN = { total: 118600, goal: 250000, left: 131400, perDay: 78000 };
@@ -139,6 +141,10 @@ async function farmRules(open, fails) {
     const b = farm().slice(n);
     if (b.length !== 1 || b[0].name !== 'hr_farm_tend' || b[0].body.p_crop !== 'carrot' || b[0].body.p_gold !== 120) fails.push('TI-2 Tend sent ' + JSON.stringify(b));
   }
+  /* the Shop's seeds and nothing else */
+  await act(page, 'farm', 'shop');
+  const seeds = await wait(page, (e) => !!document.querySelector(e + '.sp-ware[data-offer]'), w('shop'), 5000) && await page.$$eval(w('shop') + '.sp-ware[data-offer]', (l) => l.map((e) => e.getAttribute('data-offer')));
+  if (!seeds || seeds.join() !== 'seed.turnip,seed.carrot') fails.push('TI-2 Buy Seeds opened the Shop on ' + JSON.stringify(seeds));
   if (errors.length) fails.push('TI-2 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
@@ -175,6 +181,17 @@ async function houseRules(open, fails) {
     if (!(await page.$(w('house') + '.ti-foot [data-hs-act="house-ask"]:disabled'))) fails.push('TI-3 one plank short, the deed can still be pressed');
   }
   await ctx.close();
+  const m = await open({ viewport: SIZES[0], before: iron, shippedFonts: true, mutateEnv: four });
+  if (!m.up || !(await show(m.page, 'house'))) fails.push('TI-3 CONTROL: the House with four materials did not open');
+  else {
+    const seen = () => m.page.evaluate((e) => { const pan = document.querySelector(e + '.ti-pan').getBoundingClientRect(); return [...document.querySelectorAll(e + '.ti-mat')].filter((x) => x.getBoundingClientRect().bottom <= pan.bottom + 1).map((x) => x.querySelector('b').textContent).sort().join(); }, w('house'));
+    const all = 'Cooked Shrimp,Copper Ore,Normal Plank,Wolf Pelt', bare = await seen();
+    await m.page.evaluate((e) => { document.querySelector(e + '.ti-said').textContent = 'Unlocked: Garden, Hall Works, Training Dummy.'; }, w('house'));
+    await m.page.waitForTimeout(100);
+    const said = await seen();
+    if (bare !== all || said !== all) fails.push('TI-3 the four materials in view read ' + JSON.stringify([bare, said]));
+  }
+  await m.ctx.close();
 }
 
 async function havoraRules(open, fails, runs) {
@@ -271,6 +288,9 @@ const MUTANTS = [
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
+  ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],
+  ['TI-3 where a material comes from takes three lines', 'src/styles/iron-town.css', 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n:root[data-ui="iron"] .ti-line.ti-skill', 'white-space: normal; }\n:root[data-ui="iron"] .ti-line.ti-skill'],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
   ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],

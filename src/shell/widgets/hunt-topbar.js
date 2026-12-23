@@ -13,7 +13,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole, shortTime, secondsWords } from '../../render/format.js';
+import { clock, whole, lengthWords } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -30,7 +30,7 @@ import { tipOf } from '../../render/gloss.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
-import { huntGains } from '../hud-predict.js';
+import { taskKills } from '../hud-predict.js';
 import { ownPartyOut } from '../../session/party-home.js';
 import { leaveNow } from '../return-report.js';
 import { leaveOwnWord } from './party-leave.js';
@@ -82,14 +82,14 @@ function ironTopbar(hud) {
     + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
-    + '<span class="ht-task" hidden></span><span class="ht-wide ht-fee" hidden></span></div>'
+    + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
     + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
     + '<span class="ht-leaving" role="timer" hidden></span>'
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i></button></div>'
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
 }
@@ -182,7 +182,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
   const clk = el.querySelector('.ht-clock');
-  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? ms < 60000 ? secondsWords(Math.floor(ms / 1000)) : shortTime(ms) : clock(ms));
+  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? lengthWords(ms) : clock(ms));
   attr(clk, 'title', left ? t('training.bar_left_title') : t(iron ? 'hud.ir_duration' : 'hud.top_clock'));
   const fee = el.querySelector('.ht-fee');
   text(fee, train && train.feeH !== null ? t('training.bar_fee', { gold: whole(train.feeH) }) : '');
@@ -257,8 +257,7 @@ export function taskLine(cs, hunt) {
   const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
   const row = x ? tallyTask(x.task) : null;
   if (!x || !row) return '';
-  const since = x.done ? 0 : huntGains(cs)?.kinds[row.monster] || 0;
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: Math.max(x.kills, Math.min(x.target - 1, x.kills + since)), of: x.target });
+  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
 }
 
 /**
@@ -284,9 +283,11 @@ export function groundSteps(cs, hunt) {
 
 function patchSteps(el, cs, hunt) {
   const task = el.querySelector('.ht-task'), steps = el.querySelector('.ht-steps');
-  const line = taskLine(cs, hunt);
-  text(task, line);
-  prop(task, 'hidden', !line);
+  if (task) {
+    const line = taskLine(cs, hunt);
+    text(task, line);
+    prop(task, 'hidden', !line);
+  }
   const s = groundSteps(cs, hunt);
   prop(steps, 'hidden', !s);
   if (!s) return;

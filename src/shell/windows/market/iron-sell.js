@@ -38,8 +38,12 @@ export const ownRaresLeaf = () => leafHtml('sellp', [[t('market.mi_item')], [t('
 export function patchStacks(v) {
   const { cs, sc, root, ctx } = v, f = sc.sell, { shown, kept } = stacksOf(cs, sc, f.source), all = shown.concat(kept);
   if (shown.length) readNamed(ctx, cs, sc, shown.map((r) => r.id));
-  /* the first stack the server would list, once it has said so; a stack picked from elsewhere (the bag's menu, List Again) reads its own page */
-  if (!sc.pending && (!f.pick || !all.some((r) => r.id === f.pick))) {
+  /* A STACK THAT WENT, LISTED OR NOT, HANDS ITS PLACE TO NO OTHER: the press stands under the pointer, and a second one listed the next stack
+     whole (town review, Market 3). Nothing is picked then until the player picks. */
+  if (!sc.pending && f.pick && all.length && !all.some((r) => r.id === f.pick)) { f.pick = null; f.rest = true; }
+  /* the tab opens on the first stack the server would list, once it has said so; a stack picked from elsewhere (the bag's menu, List Again)
+     reads its own page */
+  if (!sc.pending && !f.pick && !f.rest) {
     const first = shown.find((r) => sc.known.has(r.id)) || (sc.closed ? shown[0] : null);
     f.pick = first ? first.id : null; f.qty = ''; f.ask = ''; f.filled = null;
   }
@@ -59,7 +63,8 @@ export function patchStacks(v) {
 
 export function patchOwnRares(v) {
   const { cs, sc, root, ctx } = v, f = sc.sell, free = freePiecesOf(cs);
-  if (!sc.pending && !free.some((p) => p.id === f.piece)) { f.piece = free.length ? free[0].id : null; f.pask = ''; }
+  if (!sc.pending && f.piece && free.length && !free.some((p) => p.id === f.piece)) { f.piece = null; f.rest = true; f.pask = ''; }
+  if (!sc.pending && !f.piece && !f.rest) { f.piece = free.length ? free[0].id : null; f.pask = ''; }
   rows(root.querySelector('[data-l="own"]'), free, {
     key: (p) => p.id,
     build: (p) => rowEl(ctx, 'sellp', p, { 'data-hs-act': 'mp-pick', 'data-piece': p.id }, [['lv', 'r'], ['shop', 'r g is-acct']], { two: true, rarity: p.rarity }),
@@ -85,6 +90,13 @@ function listTerms(sc, tot, cut, fee, warn) {
     warn || [t('market.mi_duration'), t('market.mi_days', { count: Math.round((r ? r.ttlH : 0) / 24), n: whole(Math.round((r ? r.ttlH : 0) / 24)) })]];
 }
 export { listTerms };
+/* What listing `qty` at `ask` pays. One Wanted at that price or better buys on arrival, at its own price and with no fee on what it takes
+   (1457-market-wanted.sql hr_market_place); with several the server alone knows how far they reach, so the ask stands for all of it. */
+export function saleOf(r, qty, ask, bids) {
+  const best = bids && bids.orders === 1 ? bids.bestEach : 0, now = ask && ask <= best ? Math.min(qty, bids.qty) : 0, rest = qty - now;
+  const tot = now * best + rest * ask, net = r ? (now ? netLotOf(r, now, best) : 0) + (rest ? netLotOf(r, rest, ask) : 0) : tot;
+  return { tot, cut: tot - net, fee: r && rest && ask ? feeOf(r, rest, ask) : 0 };
+}
 const patchChip = (sheet, chip, label, off) => { const b = sheet.querySelector('[data-chip="' + chip + '"]'); prop(b, 'hidden', !label); text(b, label || ''); prop(b, 'disabled', off); };
 
 export function patchSellSheet(v) {
@@ -92,13 +104,15 @@ export function patchSellSheet(v) {
   const page = sc.page && sc.page.id === id ? sc.page : null, s = page ? page.item : sc.known.get(id) || null, bid = shopBid(cs, id, s), r = sc.rules, purse = goldOf(cs);
   patchHead(sheet, nameWithTraits(id), kindWords(id));
   patchMarket(sheet, v, id, page, null);
-  const bidEach = fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);
+  /* the first price is the catalogue's; what another player pays stands beside it as a row (the approved Market: Security change 5) */
+  fillPrice(sc, id, s, null, bid, have.qty);
+  const bids = page ? page.bids : null, bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
   const g = sc.gesture && sc.gesture.kind === 'list' && sc.gesture.item === id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
   patchWell(sheet, ctx.doc, 'ms-qty', g ? g.qty : f.qty, off); patchWell(sheet, ctx.doc, 'ms-ask', g ? g.ask : f.ask, off);
   for (const b of sheet.querySelectorAll('[data-hs-act="ms-share"]')) prop(b, 'disabled', off);
   const sug = suggested(id, s), mine = lastAsk(sc, id);
   patchChip(sheet, 'suggested', sug === null ? '' : t('market.suggested_2', { sug: whole(sug) }), off); patchChip(sheet, 'last', mine === null ? '' : t('market.mi_my_last', { n: whole(mine) }), off);
-  const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), tot = qty * ask, cut = r ? tot - netLotOf(r, qty, ask) : 0, fee = r && qty && ask ? feeOf(r, qty, ask) : 0, setup = setupHolding(cs, id);
+  const qty = g ? g.qty : whole0(f.qty), ask = g ? g.ask : whole0(f.ask), { tot, cut, fee } = saleOf(r, qty, ask, bids), setup = setupHolding(cs, id);
   const why = s && !s.listable ? [t('market.mi_untradeable'), null, 'warn'] : (bagRulesOf(cs) || { locked: new Set() }).locked.has(id) ? [t('market.mi_locked'), null, 'warn']
     : !qty ? [t('market.mi_enter_qty'), null, 'warn'] : qty > have.qty ? [t('market.mi_not_enough_items'), t('market.mi_owned', { n: whole(have.qty) }), 'warn']
     : !ask ? [t('market.mi_enter_price'), null, 'warn'] : s && s.floor !== null && ask < s.floor ? [t('market.mi_min_price'), gp(s.floor), 'warn'] : s && s.ceiling !== null && ask > s.ceiling ? [t('market.mi_max_price'), gp(s.ceiling), 'warn']

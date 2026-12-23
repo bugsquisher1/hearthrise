@@ -231,6 +231,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hearth.js': [
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
+  /* the new Great Hearth (?ui=iron): Auto-burn is held while the hero hunts, and Sell the Rest needs Auto-burn on */
+  'src/shell/windows/hearth-iron.js': [
+    { cond: 's.out || s.busy', words: "(s.out ? '<small class=\"is-why\">' + esc(t('annex.hunting')) + '</small>' : '')", where: 'the Auto-burn choices: "Unavailable While Hunting" stands in their heading; busy is a press waiting for its answer' },
+    { cond: 's.out || s.busy || !s.flame.keep', words: "k.keep === 'off' ? t('annex.burns_out')", where: 'Sell the Rest: the same heading while hunting; with Auto-burn off, the lit choice right above it reads "Off: Fire burns out"' },
+  ],
   'src/shell/windows/house-works-body.js': [
     { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
   ],
@@ -359,20 +364,24 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/iron-parts.js': [
     { cond: '!!o.off', words: "attr(b, 'data-off-why', (o.off && o.why) || null);", where: 'the sheet\'s presses: the terms over them hold the reason as a row (Untradeable, Minimum Price, Gold After), and data-off-why says it on a press' },
-    { cond: '!!off', words: "t('market.no_sellers_2')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },
+    { cond: '!!off', words: "t('market.mi_no_sellers')", where: 'How Many and Send To: off with nobody selling, which the open listings say, or while a lost answer is out, which the terms say' },
   ],
   'src/shell/windows/market/iron-browse.js': [
     { cond: "holding || (mode === 'want' && !others)", words: 'patchMarket(sheet, v, id, page, null);', where: 'the Buy face with nobody selling: the open listings beside it say No Sellers' },
     { cond: 'holding || !s || !s.listable', words: "terms.push([t('market.mi_untradeable'), null, 'warn'])", where: 'the Wanted face on an item players cannot trade: the terms say Untradeable' },
   ],
   'src/shell/windows/market/iron-offers.js': [
-    { cond: 'off || !have', words: "t(stored.length ? 'market.mi_no_goods_pick' : 'market.storage_empty')", where: 'All, with no item picked: the terms say so, or that Storage is empty' },
+    { cond: 'off || !have', words: "t(stored.length ? 'market.mi_no_goods_pick' : 'market.mi_storage_empty')", where: 'All, with no item picked: the terms say so, or that Storage is empty' },
   ],
   'src/shell/windows/market/iron-rares.js': [
     { cond: 'p.traits.length >= WANT_TRAITS', words: "whole(p.traits.length) + '/' + WANT_TRAITS", where: 'a Trait past the most a Wanted may name: the count beside the label reads full' },
   ],
   'src/shell/windows/inventory/menu.js': [
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },
+  ],
+  'src/shell/windows/inventory/iron-menu.js': [
+    { cond: 'on && !why && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'the new item menu: an entry that is off has its reason under it, or is it ("Market Closed")' },
+    { cond: 'rules && !no && !sc.pending', words: 'held.concat(rules ?', where: 'the Loot Rule\'s choices: why one is off, and the rules still loading, stand under the group' },
   ],
   'src/shell/windows/inventory/grid.js': [
     { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
@@ -547,9 +556,8 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
-    { cond: "!f.max || (n !== 'max' && Number(n) > f.max && f.max < f.lot)", words: "markup(shortBox, shortNow ||", where: 'an amount past what can be made: the ingredient rows under the order read Required, Owned and Missing, and Start says any other rule' },
     { cond: "!f.max || (b.getAttribute('data-d') === '1' ? f.amount >= f.max : f.amount <= f.lot)", words: "prop(num, 'value', f.max > 0 ? whole(f.amount) : '')", where: 'a step past the most or the least: the box reads that amount' },
-    { cond: '!f.max', words: "markup(shortBox, shortNow ||", where: 'nothing can be made: the ingredient rows read what is missing, and Start says any other rule' },
+    { cond: '!f.max', words: "t('bench.missing_n'", where: 'an amount with nothing to make it from: the ingredient on the board reads Owned and Missing, and Start says any other rule' },
     { cond: '!f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0)', words: "attr(start, 'data-off-why', why || null);", where: 'Start: a press on it says why (off-why.js): the job running, the trade Level, the gold short; missing ingredients are the rows over it' },
   ],
   'src/shell/windows/storage-iron.js': [

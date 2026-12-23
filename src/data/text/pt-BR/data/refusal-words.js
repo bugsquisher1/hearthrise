@@ -531,7 +531,6 @@ export const REFUSAL_WORDS = {
   'Bonus already at maximum duration': 'O bônus já está na duração máxima',
   'The boost wasn\'t paid for. Nothing changed.': 'O bônus não foi pago. Nada mudou.',
   'Nothing to save': 'Nada para salvar',
-  'That hero is gone': 'Esse herói não existe mais',
   'Can\'t report that': 'Não dá para denunciar isso',
   'Report limit reached for today': 'Limite de denúncias de hoje atingido',
   'Too many reports at once. Try again in a minute.': 'Denúncias demais de uma vez. Tente de novo em um minuto.',

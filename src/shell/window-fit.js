@@ -162,18 +162,26 @@ export function needed(w) {
 /* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
    also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
    under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory), and it stays as tall as the dock let it be: a drag
-   by the title never grows it (town review 2026-12-23), and it is never taller than the room over the menu. */
-const dockedCap = new WeakMap();
+   by the title never grows it (town review 2026-12-23), and it is never taller than the room over the menu. Each pass measures from the place
+   it was put, not from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's
+   column was pushed to the top of the screen and stayed there (hunting review 2026-12-22, H28). */
+const dockedCap = new WeakMap(), heldAt = new WeakMap();
 function holdInside(w, layer, gap, floor = [], bars = []) {
-  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap);
-  if (ironRoot(w) && !w.classList.contains('is-sized')) {
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), iron = ironRoot(w);
+  if (iron && !w.classList.contains('is-sized')) {
     const v = floatCap(dockedCap.get(w), room - topEdge(true), Math.min(...bars.map((q) => q.top), Infinity) - 2 * gap) + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     if (!w.classList.contains('is-size-l')) w.removeAttribute('data-hs-over');   // dragged clear of the bar, it no longer stands over it
   }
-  if (w.offsetTop + w.offsetHeight > room) w.style.top = Math.max(topEdge(ironRoot(w)), room - w.offsetHeight) + 'px';
+  const was = iron ? heldAt.get(w) : null, same = !!was && was.top === w.style.top;
+  const at = heldTop(same ? was.put : w.offsetTop, w.offsetHeight, room, topEdge(iron));
+  if (at.top !== at.put || same) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
+  if (at.top !== at.put) heldAt.set(w, { put: at.put, top: w.style.top }); else heldAt.delete(w);
   trimEnds(w);
 }
+
+/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
+export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
 
 /** How tall a floating window may be: what the dock last gave it (`was`; null: all it needed), or for one that opens where the player left it the room
  *  over the action bar (`over`), and never more than `room`. Pure. */
@@ -199,7 +207,8 @@ function passInputs(frame, view) {
   let sig = view.innerWidth + 'x' + view.innerHeight + '|' + frame.offsetWidth + 'x' + frame.offsetHeight + '|' + frame.style.maxHeight;
   for (const s of frame.querySelectorAll('*')) {
     if (!s.hasAttribute(TRIM) && !scrolls(s, view)) continue;
-    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + (held.has(s) ? ',held' : '');
+    /* ...and the room it stands in: a tip strip that left gave its parent height back, and the held region alone would never have told */
+    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + ',' + s.parentElement.clientHeight + (held.has(s) ? ',held' : '');
   }
   return sig;
 }
@@ -219,7 +228,7 @@ export function trimEnds(frame) {
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {
-    if (!scrolls(s, view)) continue;
+    if (!scrolls(s, view) || s.hasAttribute('data-hs-ends')) continue;   // data-hs-ends: a page that ends itself on a whole row (hunt-facts.js wholeRows)
     view.setTimeout(() => seen.add(s));
     if (kept(s)) { if (s.scrollTop) stands = true; continue; }   // nothing moves under the hand
     const at = restCut(s, view);

@@ -53,6 +53,7 @@ export function subjectOf(st) {
     return id ? { key: 'worn:' + sc.worn, id, piece: wornPieceOf(st.cs, sc.worn), slot: sc.worn, qty: 1 } : null;
   }
   const id = sc.cursor;
+  if (st.door && sc.look !== id) return null;   // beside Storage a press moves the item: its menu opens this (store-side.js)
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
 
@@ -69,6 +70,7 @@ export function settleNext(st) {
   sc.itNext = null;
   if (was !== n.was) return;
   sc.piece = null; sc.worn = null; sc.cursor = null;
+  if (st.door) return;
   if (n.worn && st.eq[n.worn]) sc.worn = n.worn;
   else if (n.to && n.to.startsWith('rare:')) sc.piece = n.to.slice(5);
   else sc.cursor = n.to;
@@ -98,14 +100,14 @@ export function typeWords(id, piece) {
 }
 
 /* ── its numbers ── */
-const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'details.ranged_strength', magicAtkB: 'bag.iv_magic', magicStrB: 'details.magic_strength',
+const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'bag.iv_ranged_str', magicAtkB: 'bag.iv_magic', magicStrB: 'bag.iv_magic_str',
   critB: 'details.crit_chance', steadyPm: 'details.damage_reduction', meleePlus: 'bag.stat_melee_plus', rangedPlus: 'bag.stat_ranged_plus', magicPlus: 'bag.stat_magic_plus', defensePlus: 'bag.stat_defense_plus', hp: 'details.hp', mana: 'details.mana' });
 const SHORT = Object.freeze({ rangeAtkB: 'details.short_ranged_attack', rangeStrB: 'details.short_ranged_strength', magicAtkB: 'details.short_magic_attack', magicStrB: 'details.short_magic_strength', critB: 'details.short_crit', steadyPm: 'details.short_reduction', hp: 'details.short_health', mana: 'details.short_mana' });
 
 export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
 export function statName(key, short) {
   const [k, kind] = key.split('.');
-  if (k === 'resistPm') return t('item.resist_taken', { element: t('monster.el_' + kind) });
+  if (k === 'resistPm') return t('bag.iv_resist', { element: t('monster.el_' + kind) });
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
   return t((short && SHORT[k]) || NAMES[k]);
 }
@@ -141,7 +143,8 @@ export function huntHold(row, id, piece) {
   if (!r || r.error === 'no_change') return null;
   if (r.error === 'equip_pending') return { why: t('details.why_pending'), town: false };
   if (r.error === 'hunt_vitals') return { why: t(r.lost === 'mana' ? 'details.why_mana' : 'details.why_health'), town: true };
-  return { why: HOLDS[r.error] ? t(HOLDS[r.error]) : '', town: true };
+  const key = id && r.error === 'hunt_take_off' ? HOLDS.hunt_role : HOLDS[r.error];   // a shield over a two-handed weapon takes the weapon off
+  return { why: key ? t(key) : '', town: true };
 }
 
 /** A skill's name in a requirement ("Magic"). */

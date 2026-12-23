@@ -43,6 +43,12 @@ const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 56
 /* The narrowest the docked card stands beside a bar that clips its column (its title, its lines and its foot's two presses still fit). */
 export const COACH_NARROW = 232;
 
+/* ?ui=iron: the docked card is as wide as its column where no bar crosses it (at 260 px its third line was cut under the Party's details); null keeps its own width. */
+export function coachColumn(left, cw, col, bars, gap) {
+  const w = col.length ? Math.floor(Math.max(...col.map((q) => q.left + q.width)) - left) : 0;
+  return w > cw && !bars.some((q) => q.left < left + w + gap && q.left + q.width > left) ? w : null;
+}
+
 /** THE CARD BESIDE THE BAR (?ui=iron; final play-through 2026-12-22 s14: at 1366 the combat controls raised the action bar, whose frame
  *  reaches 9 px into the left column, and the card left the column for a strip across the field): the width the card docked at `left`,
  *  `cw` wide, takes to end one gap before the bars `bars` that cross it, or null when it needs no narrowing or that would be under
@@ -67,6 +73,11 @@ export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
 /* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);
+/* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
+const FEED_FULL_PX = 216;
+const FEED_MIN_PX = 150;
+/** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
+export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
@@ -165,11 +176,16 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   }
 
   /* ?ui=iron: the dock at the screen's bottom right and the line over it (the World's zoom, iron-hud.css) are a floor for the panels in their
-     column, like a bar: the Analyzer ends above the zoom at 1366 (it lay over it by 6 px). */
+     column, like a bar: the Analyzer ends above the zoom at 1366 (it lay over it by 6 px). The hunt's loot feed is the Party's floor at the bottom
+     left, at the height it has when full: with the Party's details open it slid aside onto the action bar, over Supplies (review 2026-12-22 H18). */
   function dockFloor(rel) {
     const doc = worldHud.ownerDocument;
     if (!uiIron(doc)) return [];
-    return Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
+    const out = Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
+    const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
+    if (!feed || !feed.offsetHeight) return out;
+    const q = fullFeed(rel(feed)), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
+    return out.concat({ ...q, left: at.left });
   }
 
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
@@ -263,24 +279,29 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = widget && widget.querySelector('.hs-launchers');
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null;
+    let at = null, waits = false;
     if (card && !isPhone() && host.offsetWidth) {
       const hb = host.getBoundingClientRect(), wb = worldHud.getBoundingClientRect();
       const w = card.offsetWidth || COACH_WIDE, h = coachNeeds(card);
       let right = wb.right - gap;
       const shown = worldEls().filter((e) => e.offsetWidth && !isBar(e) && !e.classList.contains('is-under-dock')).map((e) => e.getBoundingClientRect());
-      const way = shown.filter((q) => q.left < right && q.right > right - w);
+      /* ?ui=iron: an open window is in its way too, and the dock with the zoom over it is its floor (it lay over the Supplies window's X; review 2026-12-23
+         H50); it hangs from no ring, the icons it names being the dock's. Where the windows leave it no place it waits for them: they lie over the World for a moment, and its words are about the next thing to open. */
+      const doc = worldHud.ownerDocument, iron = uiIron(doc), wins = iron ? [...layer.querySelectorAll('.hs-win:not(.is-leaving)'), ...worldHud.querySelectorAll('.hi-supwin.is-open')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()) : [];
+      const pad = iron ? gap : 0, way = shown.concat(wins).filter((q) => q.left < right + pad && q.right > right - w - pad);
       let top = wb.top + gap;
       for (let moved = true, n = 0; moved && n <= way.length; n++) {
         moved = false;
         for (const q of way) if (q.top < top + h + gap && q.bottom + gap > top) { top = q.bottom + gap; moved = true; }
       }
-      const tip = hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);
+      const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);
       right = tip ? tip.right : right;
-      const bars = worldEls().filter(isBar).map((e) => e.getBoundingClientRect()).filter((q) => q.left < right && q.right > right - w);
+      const bars = worldEls().filter(isBar).concat(iron ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')) : []).map((e) => e.getBoundingClientRect()).filter((q) => q.height > 0 && q.left < right && q.right > right - w);
       const floor = (bars.length ? Math.min(...bars.map((q) => q.top)) : wb.bottom) - gap;
       if (floor - top >= Math.min(COACH_MIN_ROOM, h)) at = { r: Math.round(hb.right - right), y: Math.round(top - hb.top), h: Math.floor(floor - top), tip: tip ? tip.at : null };
+      waits = iron && !at && wins.some((q) => way.includes(q));
     }
+    widget.classList.toggle('is-coach-waiting', waits);
     const now = at ? [at.r + 'px', at.y + 'px', at.h + 'px', at.tip === null ? '' : at.tip + 'px'].join() : ',,,';
     const keys = ['--coach-r', '--coach-y', '--coach-h', '--coach-tip'];
     if (keys.map((k) => widget.style.getPropertyValue(k)).join() !== now) {
@@ -317,7 +338,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity, narrow = null;
+    let at = null, tight = false, strip = Infinity, narrow = null, wide = null;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -337,9 +358,12 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
       let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
         : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
-      let bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      const iron = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer'), home = barsAtHome();
+      wide = iron ? coachColumn(left, cw, col, home, gap) : null;
+      cw = wide ?? cw;
+      let bars = home.filter((q) => q.left < left + cw && q.left + q.width > left);
       /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
-      narrow = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer') ? coachBeside(left, cw, bars, gap) : null;
+      narrow = iron ? coachBeside(left, cw, bars, gap) : null;
       if (narrow !== null) { cw = narrow; bars = []; }
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
@@ -353,7 +377,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
-    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && narrow !== null ? narrow + 'px' : '';
+    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && (narrow ?? wide) !== null ? (narrow ?? wide) + 'px' : '';
     if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
@@ -385,18 +409,32 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     return { floor, ceil: Math.min(ceil, floor - ALERTS_MIN_ROOM) };
   }
 
+  /* ?ui=iron: the feed ends before the action bar wherever that starts (--feed-w; at 1366 its prices ran into the bar's frame), down to FEED_MIN_PX. */
+  function holdFeed(plate, bars) {
+    const feed = bars.length ? plate.querySelector('.hi-feed') : null;
+    if (!feed) return;
+    const from = placeWidget(hud.layoutOf('chat-peek'), { width: screenHud.clientWidth, height: screenHud.clientHeight }, { width: FEED_MIN_PX, height: 0 }).left;
+    const v = Math.max(FEED_MIN_PX, Math.floor(Math.min(...bars.map((b) => b.left)) - from - gap / 2)) + 'px';
+    if (feed.style.getPropertyValue('--feed-w') !== v) feed.style.setProperty('--feed-w', v);
+  }
+
   /* The screen's plates, after the World's panels have settled. */
   function clearPlates() {
     const alerts = screenHud.querySelector('[data-hs-widget="alerts"]');
     const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter(Boolean);
     if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
     const rel = relTo(screenHud), width = screenHud.clientWidth;
-    const way = inTheWay();
+    const way = inTheWay(), bars = uiIron(worldHud.ownerDocument) ? worldEls().filter((e) => isBar(e) && e.offsetWidth).map(rel) : [];   // the new HUD's feed is tall: aside it may stand on no bar
     for (const plate of plates) {
       if (!plate.offsetHeight) { plate.classList.remove('is-under-dock'); continue; }   // Chat, small, while its window is open: no box
-      const q = rel(plate), left = slideClear(q, way, width, gap);
+      holdFeed(plate, bars);
+      const q = rel(plate), to = slideClear(q, way, width, gap);
+      const onBar = to !== null && to > Math.round(q.left) && bars.some((b) => to < b.left + b.width && b.left < to + q.width && q.top < b.top + b.height && b.top < q.top + q.height);
+      /* the loot feed keeps its corner: with a window over it, it waits (its lines printed across Item Details beside the Inventory; review H51) */
+      const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);
+      const left = onBar || kept ? null : to;
       plate.classList.toggle('is-under-dock', left === null);
-      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(q, { left })); }
+      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q) : q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
     if (alerts) coachYields(alerts);

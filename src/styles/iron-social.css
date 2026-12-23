@@ -88,6 +88,7 @@
 :root[data-ui="iron"] .so-ban[data-at="2"] { left: 408px; }
 :root[data-ui="iron"] .so-ban[data-at="3"] { left: 608px; }
 :root[data-ui="iron"] .so-ban > b { position: absolute; left: 0; right: 0; top: 13px; display: flex; justify-content: center; align-items: center; gap: 9px; font: 700 var(--t-small)/1.12 var(--f-label); letter-spacing: .08em; color: var(--k-tab-on); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
+:root[data-ui="iron"] .so-ban[data-n="1"] > b.is-long { gap: 4px; font: 700 var(--t-micro)/1.24 var(--f-ui); letter-spacing: 0; white-space: nowrap; }
 :root[data-ui="iron"] .so-camp .so-sewn { position: static; flex: none; width: 26px; height: 18px; margin-top: -3px; background: url('../../assets/ui/iron/social/crown-sewn.png') 0 0 / 100% 100%; }
 /* the hired guide, back by the wall, named */
 :root[data-ui="iron"] .so-gfig { filter: brightness(.8); z-index: 1; }
@@ -112,9 +113,11 @@
 :root[data-ui="iron"] .so-seat[data-cloth="1"] { --so-cloth: var(--k-mp-1); }
 :root[data-ui="iron"] .so-seat[data-cloth="2"] { --so-cloth: var(--k-done); }
 :root[data-ui="iron"] .so-seat[data-cloth="3"] { --so-cloth: var(--k-bronze); }
-:root[data-ui="iron"] .so-seat-h { display: grid; }
+:root[data-ui="iron"] .so-seat-h { display: grid; grid-template-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .so-seat-n { display: flex; align-items: center; gap: 6px; height: 20px; font: 700 var(--t-body)/1.18 var(--f-display); letter-spacing: .02em; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .so-seat-n > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .so-seat-n.is-long { gap: 4px; font: 700 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; }
+:root[data-ui="iron"] .so-seat-r .so-seat-l { font-size: var(--t-micro); }
 :root[data-ui="iron"] .is-empty .so-seat-n { color: var(--k-meta); }
 :root[data-ui="iron"] .so-crown { flex: none; width: 18px; height: 14px; margin-top: -2px; background: url('../../assets/ui/iron/social/crown.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .so-seat-l { flex: none; margin-left: auto; font: 700 var(--t-small) var(--f-ui); letter-spacing: 0; }
@@ -181,6 +184,7 @@
 :root[data-ui="iron"] .so-stand.is-dim > :is(.ic-niche, .ik-pedestal, .so-hero) { filter: brightness(.5) saturate(.45); }
 :root[data-ui="iron"] .so-stand > :is(.so-stand-n, .so-stand-t) { left: 36px; right: 36px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .so-stand-n { top: 26px; font: 700 var(--t-lead)/1.19 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .so-stand > .so-stand-n.is-long { left: 24px; right: 24px; font: 700 var(--t-micro)/1.38 var(--f-ui); }
 :root[data-ui="iron"] .so-stand-t { top: 47px; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
 :root[data-ui="iron"] .so[data-short] .so-stand { height: 200px; }
 :root[data-ui="iron"] .so[data-short] .so-stand > .ic-niche { top: -46px; }
@@ -215,7 +219,10 @@
 :root[data-ui="iron"] .so-lan.is-lit .so-lan-w > b { color: var(--k-value); }
 :root[data-ui="iron"] .so-lan-w small { margin-left: 8px; font: 700 var(--t-micro) var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] .so-lan-w > span { overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); white-space: nowrap; }
+/* in your party, or asked into it: beside a short name, else under it, so a twenty-letter name keeps its line */
+:root[data-ui="iron"] .so-lan-b.is-low > .so-lan-w > span { margin-right: 104px; }
 :root[data-ui="iron"] .so-lan-b > em { position: absolute; right: 10px; top: 4px; font: 700 var(--t-micro)/0.97 var(--f-label); letter-spacing: .06em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-b.is-low > em { top: auto; bottom: 6px; }
 :root[data-ui="iron"] .so-lan-a { display: flex; gap: 4px; margin-left: 8px; }
 :root[data-ui="iron"] .so-lan-a :is(.hh-tool, .hw-primary) { min-height: 0; padding: 0 6px 1px; font-size: var(--t-micro); line-height: 14px; letter-spacing: 0; }
 :root[data-ui="iron"] .so-star { flex: none; width: 18px; height: 18px; margin: 0 8px 0 2px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/star-off.png') 0 0 / 100% 100%; cursor: pointer; }
@@ -225,6 +232,7 @@
 :root[data-ui="iron"] .so-who[data-blocked] { grid-template-columns: 0 1fr; column-gap: 0; }
 :root[data-ui="iron"] .so-who-r { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .so-name-h { height: 30px; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-h2)/1.33 var(--f-display); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .so-name-h.is-long { font: 700 var(--t-body)/1.76 var(--f-ui); }
 :root[data-ui="iron"] .so-facts .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .so-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-note { margin-top: 4px; }

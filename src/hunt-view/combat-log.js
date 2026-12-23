@@ -189,7 +189,7 @@ export function logFor(cs) {
   const lines = [];
   let version = 0;
   const push = (l) => {
-    lines.push(Object.freeze(l));
+    lines.push(Object.freeze(Object.assign(l, { hunt: huntOf(cs)?.sessionId ?? null })));   // the hunt it was said in: the HUD's feed shows this one's only
     if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);
     version++;
   };

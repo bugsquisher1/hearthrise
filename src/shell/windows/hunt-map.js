@@ -41,6 +41,10 @@ export function spotOf(L, chart, x, y) {
 /* ── THE NAMES FIND ROOM ── */
 const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
+/* two names on a line stand this far apart at least, px: nearer, they read as one ("The Sewer Wickstead", review 2026-12-23) */
+const APART = 12;
+const beside = (/** @type {number[]} */ b) => [b[0] - APART / 2, b[1], b[2] + APART / 2, b[3]];
+
 /* the places a ground's name can stand, each with what choosing it costs: under the drawing first, then lower, beside it and over it */
 function spotsFor(p, s, busy) {
   const { x, y, w, h, art } = p, out = [];
@@ -61,7 +65,7 @@ export function bestSpots(pins, { s = 1, fixed = [], inside, busy }) {
   const cost = (me, spot) => {
     let c = spot.cost + (inside(spot.box) ? 0 : 4000);
     for (const f of fixed) c += over(spot.box, f) * 6;
-    for (const o of all) { if (o !== me) c += over(spot.box, o.at.box) * 20; c += over(spot.box, o.p.art) * (o === me ? 3 : 5); }
+    for (const o of all) { if (o !== me) c += over(beside(spot.box), beside(o.at.box)) * 20; c += over(spot.box, o.p.art) * (o === me ? 3 : 5); }
     return c;
   };
   for (let pass = 0; pass < 6; pass++) for (const me of all) me.at = me.spots.reduce((a, b) => (cost(me, b) < cost(me, a) ? b : a));
@@ -69,7 +73,8 @@ export function bestSpots(pins, { s = 1, fixed = [], inside, busy }) {
 }
 
 /* how far a name of the land may move to clear the grounds, nearest first; a river's name stays on its river */
-const NUDGES = Object.freeze([[0, 0], [0, -10], [0, 10], [-16, 0], [16, 0], [0, -20], [0, 20], [-30, 0], [30, 0], [-24, -14], [24, -14], [-24, 14], [24, 14], [-50, 0], [50, 0], [0, 34], [0, -34]]);
+const NUDGES = Object.freeze([[0, 0], [0, -10], [0, 10], [-16, 0], [16, 0], [0, -20], [0, 20], [-30, 0], [30, 0], [-24, -14], [24, -14], [-24, 14], [24, 14], [-50, 0], [50, 0], [0, 34], [0, -34],
+  [0, 5], [0, -5], [-8, 6], [8, -6], [-14, 12], [14, -12], [-20, 14], [20, -14]]);
 const RIVER_REACH = 26;
 /* a name still covering more than this many square px is left off at that zoom */
 const COVERS = 6;
@@ -115,7 +120,9 @@ export function huntMap(host) {
   }
   function center() {
     const chart = chartOf(), pin = chart.pins.find((p) => p.hunt === st.o.pick), [x, y] = pin ? spotOf(st.L, chart, pin.x, pin.y) : [st.L.W / 2, st.L.H / 2];
-    move(box.clientWidth / 2 - x * st.s, box.clientHeight / 2 - y * st.s);
+    /* a box a little short of the whole land gives up the bare paper under it, never the names along its head */
+    const low = st.L.H * st.s - box.clientHeight;
+    move(box.clientWidth / 2 - x * st.s, low <= EDGE ? 0 : box.clientHeight / 2 - y * st.s);
   }
 
   /* how much is drawn under a box, 0 to 1 */
@@ -130,7 +137,7 @@ export function huntMap(host) {
   }
 
   function settle() {
-    const { L, s } = st, chart = chartOf(), W = L.W * s, H = L.H * s;
+    const { L, s } = st, chart = chartOf(), W = L.W * s, H = s === 1 && L.H - box.clientHeight <= EDGE ? Math.min(L.H, box.clientHeight) : L.H * s;
     const inside = (b) => b[0] >= 17 * s && b[1] >= 15 * s && b[2] <= W - 17 * s && b[3] <= H - 15 * s;
     /* the zoom presses and the four tacks stand over the paper, wherever it is dragged; at rest they are in its corners */
     const fixed = s === 1 ? [[W - 86, H - 38, W, H], [0, 0, 22, 22], [W - 22, 0, W, 22], [0, H - 22, 22, H]] : [];
@@ -140,7 +147,7 @@ export function huntMap(host) {
     });
     const spots = bestSpots(pins, { s, fixed, inside, busy });
     pins.forEach((p, i) => { style(p.name, 'left', Math.round(spots[i].left - p.x) + 'px'); style(p.name, 'top', Math.round(spots[i].top - p.y) + 'px'); });
-    const taken = [...spots.map((q) => q.box), ...pins.map((p) => p.art), ...fixed];
+    const taken = [...spots.map((q) => beside(q.box)), ...pins.map((p) => p.art), ...fixed];
     for (const g of board.querySelectorAll('.hmap-names g')) {
       const text = /** @type {SVGTextContentElement} */ (g.querySelector('text')), town = text.classList.contains('is-town'), letters = [];
       for (let i = 0; i < text.getNumberOfChars(); i++) { const e = text.getExtentOfChar(i); letters.push([e.x, e.y, e.x + e.width, e.y + e.height]); }

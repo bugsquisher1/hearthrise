@@ -53,6 +53,9 @@ export function beforeRow(l) {
   return { label: l.text.slice(0, at), value, more: more.join('. ') };
 }
 
+/* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
+const weakRow = (w) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_food' : 'bar.food_weak', w), more: '' });
+
 /**
  * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, take, bar }]. A supply that is
  * simply carried or bought is the table's; here is a line that stops or strips the hunt, holds goods no slot uses, or has a press. `other`: another
@@ -61,7 +64,7 @@ export function beforeRow(l) {
 export function needsOf(cs, going, hunt, other) {
   return going.flatMap((h) => {
     const mine = h === cs;
-    return (beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: beforeRow(l) }))
+    return (beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
       .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name: nameOf(h) || t('away.your_hero'), mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar }));
   }).sort((a, b) => Number(b.short) - Number(a.short));
@@ -145,8 +148,7 @@ export function patchHeroes(det, ctx, v) {
       cls(li, 'is-short', l.short);
       text(li.children[0], [heroes.length > 1 ? l.name : '', l.label].filter(Boolean).join(' · '));
       text(li.children[1], l.words);
-      /* Withdraw and Add to Action Bar are the hero on screen's own presses (hunts.js acts for no other) */
-      patchDo(li.children[2], ctx, l.mine ? l : {}, v.pending, t('hunts.add_to_bar'));
+      patchDo(li.children[2], ctx, { take: l.take, bar: l.bar, slot: l.cs.slot }, v.pending, t('hunts.add_to_bar'));
     },
   });
   patchTable(det.querySelector('.hp-table'), ctx, heroes, v.r.hunt);
@@ -157,7 +159,7 @@ export function patchHeroes(det, ctx, v) {
   prop(store, 'hidden', !buys.length);
   patchRows(store.querySelector('.hf-rows'), ctx, buys.map((b) => ['~' + b.name + (b.gives ? ' (' + b.gives + ')' : ''), t('hunts.f_price', { price: b.price, each: b.each || t('depth.each') }).trim(), 'gold'])
     .concat(keep === null ? [] : [['hunts.f_gold_reserve', gold(keep), 'gold']]));
-  /* the setup in use, as it stands; its editor is Hunt Prep, a press below */
+  /* the setup in use, as it stands */
   const s = settingsOf(cs), facts = [];
   if (s && !v.other) {
     if (HUNT_STANCES[s.stance]) facts.push(['prep.stance', HUNT_STANCES[s.stance].label, '']);

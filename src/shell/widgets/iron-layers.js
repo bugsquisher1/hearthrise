@@ -78,6 +78,18 @@ function draw(el, tip, st) {
   if (html !== st.html) { tip.innerHTML = html; st.html = html; }
 }
 
+/* A SLOT THAT COMES UNDER A STILL POINTER OPENS NO TOOLTIP (hunting review 2026-12-23 H50: Start Hunt closed its window over the bar, and "Empty Slot" stood
+   over the first fight): the browser names it as hovered where the last press was. The pointer's first move there opens it. */
+let pressedAt = null;
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', (e) => { pressedAt = e; }, true);
+/** Run `show` for the hover `ev` of `at`, or at the pointer's first move over it when it has not moved since its last press. */
+export function onHover(ev, at, show) {
+  /* within a px: a pointer event carries fractions of one, a mouse event none */
+  const still = pressedAt && Math.abs(ev.clientX - pressedAt.clientX) < 1 && Math.abs(ev.clientY - pressedAt.clientY) < 1;
+  if (ev.type === 'mouseover' && still) at.addEventListener('pointermove', show, { once: true });
+  else show();
+}
+
 /** Show the bar's tooltip over `at`; `build` writes it, again at every patch while it shows. */
 export function showIronTip(el, at, build) {
   const tip = el.querySelector('.hb-tip');

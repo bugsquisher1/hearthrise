@@ -126,6 +126,7 @@ export const TOWN_WINDOWS_TEXT = Object.freeze({
   buying: 'Buying…',
   paid: 'Paid {math}.',
   bought: 'Bought.',
+  blessed: 'Blessing received.',
   selling: 'Selling…',
   the_shop_paid: 'Sold for {paid}.',
   sold: 'Sold.',

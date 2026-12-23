@@ -16,6 +16,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
+import { paintName } from '../../render/name-fit.js';
 import { dec } from '../../data/lang.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -100,7 +101,7 @@ function patchTable(box, ctx, heroes, hunt) {
     patch: (el, h) => {
       const lv = levelOf(h), who = nameOf(h) || t('away.your_hero'), c = /** @type {any} */ (supplyCells(h, hunt) || {});
       patchFace(el.querySelector('.hi-face'), ctx, h, null);
-      text(el.querySelector('.hp-who b'), who);
+      paintName(el.querySelector('.hp-who b'), who, 8);
       text(el.querySelector('.hp-who small'), lv ? t('hunting.level', { level: lv.level }) : '');
       const cells = { food: cellOf('hunting.food', c.food, who, 'food', h), drink: cellOf('hunting.drink', c.drink, who, 'drink', h), shot: cellOf(c.ammo ? 'hunting.ammo' : 'hunting.runes', c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
       for (const cell of el.querySelectorAll('.hp-cell')) {

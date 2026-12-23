@@ -17,7 +17,7 @@
 // Shield, Light"), an add-on not owned greyed with its requirement; while the factions are on, an outfit not owned shows locked with
 // the server's own requirement. The pick is the look Equip names: one hr_outfit_set, no other verb.
 // ════════════════════════════════════════════════════════════════════════
-import { OUTFIT_ROWS, OUTFIT_IDS, STAGED_OUTFITS, BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, dyeKeyOf, outfitOfLook, lookColors } from '../../../data/outfits.js';
+import { OUTFIT_ROWS, OUTFIT_IDS, STAGED_OUTFITS, BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, dyeKeyOf, outfitOfLook, swatchColors } from '../../../data/outfits.js';
 import { factionOf } from '../../../session/faction-sections.js';
 import { wardrobeIds, teaserWords, addonChoices, lookForCard, versionWhy } from './outfit-looks.js';
 import { roleOf } from '../../../session/item-sections.js';
@@ -146,14 +146,14 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   });
   const shown = colorsShown(cs, d);
   const changedColors = !!d.colors && !!o && dyeKeyOf(d.colors) !== dyeKeyOf(o.base);
-  /* The picker: this outfit's parts, by their names, once the masks are here. The druid's row says why it has none. */
+  /* The picker: this outfit's parts, by their names, once the masks are here. A row with none says why. */
   const dyeable = !!(row && row.regions.length && masks);
   cls(root.querySelector('.hw-of-dye'), 'is-on', dyeable);
   text(root.querySelector('.hw-of-shows'), showsWords(row, changedColors && onlyHidden(row, o && o.base, d.colors)));
   if (dyeable) {
     if (!row.regions.includes(sc.region)) sc.region = row.regions[0];
-    /* the swatch pressed is the dye the preview wears: none while a faction look wears its side's own colors (data/outfits.js lookColors) */
-    const worn = lookColors(d.outfit, shown);
+    /* the swatch pressed is the dye the preview wears: none while a faction look wears its side's own colors (data/outfits.js swatchColors) */
+    const worn = swatchColors(d.outfit, shown);
     rows(root.querySelector('.hw-of-regions'), row.regions, {
       key: (g) => d.outfit + ':' + g,
       build: (g) => element(ctx.doc, '<button type="button" role="tab" class="hw-tab" data-hs-act="of-region" data-region="' + esc(g) + '">' + esc(row.parts[g]) + '</button>'),
@@ -241,8 +241,8 @@ export function actOutfit(ctx, sc, action, ev, el, repaint) {
   if (action === 'of-region') { sc.region = el.getAttribute('data-region'); repaint(); return true; }
   if (action === 'of-dye' && sc.region) {
     const d = draftOf(cs, sc);
-    const i = Number(el.getAttribute('data-dye'));
-    sc.draft = { outfit: d.outfit, colors: Object.assign({}, colorsShown(cs, d) || BASE_DEFAULT_COLORS, { [sc.region]: i }) };
+    const i = Number(el.getAttribute('data-dye')), held = colorsShown(cs, d) || BASE_DEFAULT_COLORS;
+    sc.draft = { outfit: d.outfit, colors: Object.assign({}, swatchColors(d.outfit, held) || held, { [sc.region]: i }) };
     sc.msg = '';
     repaint();
     return true;

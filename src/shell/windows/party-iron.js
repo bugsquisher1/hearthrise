@@ -39,7 +39,8 @@ import { holdAct } from '../widgets/party-hold.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { answerWords } from './friends.js';
 import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
-import { leadPressOf } from './party-roster.js';
+import { classLineOf, leadPressOf, nextStep } from './party-roster.js';
+import { fullWords } from './party.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
 import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
@@ -220,19 +221,23 @@ function openSeats(ctx, cs, c, sc) {
 
 const setRow = (label, html, o = '') => '<div class="so-row' + o + '"><span>' + label + '</span>' + html + '</div>';
 
+/* A choice: the leader's presses, or for every other hero the one that stands, read as a value (a press that is off can't show it is the picked one). */
+const choiceHtml = (mine, off, picks) => (mine ? '<span class="so-seg">' + picks.map((o) => IK.btn(o.label, { act: o.act, sel: o.on, off, attrs: o.seat === undefined ? {} : { 'data-seat': o.seat } })).join('') + '</span>'
+  : '<b>' + esc((picks.find((o) => o.on) || { label: '' }).label) + '</b>');
+
 function settingsHtml(c, sc, card) {
   const r = c.r, rule = ruleView(r), hold = r.hold, off = sc.pending, who = rule.leader || '';
   let h = IK.sec(t('crew.settings'));
   if (rule.show) {
-    h += setRow(tipped(card('rule', { name: t('crew.rule'), sub: rule.isLeader ? t('crew.set_by_leader') : t('crew.set_by', { name: who }), lines: [t('crew.rule_on'), t('crew.rule_home'), t('crew.rule_also'), t('crew.rule_alone')] }), esc(t('crew.rule'))), '', ' is-head')
-      + setRow('', '<span class="so-seg">' + [['rule-hunt-on', 'crew.rule_on_l', !rule.together], ['rule-all-home', 'crew.rule_home_l', rule.together]]
-        .map(([act, l, on]) => IK.btn(t(l), { act, sel: on, off: off || !rule.isLeader })).join('') + '</span>', rule.isLeader ? '' : ' is-read');
+    const name = tipped(card('rule', { name: t('crew.rule'), sub: rule.isLeader ? t('crew.set_by_leader') : t('crew.set_by', { name: who }), lines: [t('crew.rule_on'), t('crew.rule_home'), t('crew.rule_also'), t('crew.rule_alone')] }), esc(t('crew.rule')));
+    const pick = choiceHtml(rule.isLeader, off, [{ act: 'rule-hunt-on', label: t('crew.rule_on_l'), on: !rule.together }, { act: 'rule-all-home', label: t('crew.rule_home_l'), on: rule.together }]);
+    h += rule.isLeader ? setRow(name, '', ' is-head') + setRow('', pick) : setRow(name, pick);
   }
   if (hold && hold.show) {
-    h += setRow(esc(t('crew.tanking')), '<span class="so-seg">' + IK.btn(t('crew.take_turns'), { act: 'hold-turns', sel: !hold.one, off: off || !hold.isLeader })
-      + hold.tanks.map((x) => IK.btn(x.name, { act: 'hold-seat', sel: x.on, off: off || !hold.isLeader, attrs: { 'data-seat': x.seat } })).join('') + '</span>', hold.isLeader ? '' : ' is-read')
+    h += setRow(esc(t('crew.tanking')), choiceHtml(hold.isLeader, off, [{ act: 'hold-turns', label: t('crew.take_turns'), on: !hold.one }].concat(hold.tanks.map((x) => ({ act: 'hold-seat', label: x.name, on: x.on, seat: x.seat })))))
       + (hold.warn ? '<p class="so-warn">' + esc(hold.warn) + '</p>' : '');
-  } else if (c.p.hunt) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
+  }
+  if (c.p.hunt) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
   return h;
 }
 
@@ -265,18 +270,19 @@ function letterHtml(ctx, cs, c, i, sc) {
 
 /* ── the foot ── */
 
-function bonusHtml(c, card) {
+function bonusHtml(c, card, cs) {
   if (c.seats.length < 2 || !(PAY.partyPay > 1)) return '';
   const pct = (f) => '+' + Math.round((f - 1) * 100) + '%', two = banners(c.seats).length > 1, friend = two && PAY.friendPay > 0 ? 1 + PAY.friendPay : 0;
-  const bit = (key, name, f, lines) => tipped(card(key, { name, sub: t(key === 'bonus' ? 'crew.bonus_who' : 'crew.coop_who'), rows: [[t('hud.an_level_xp'), pct(f), 'gain']], lines }), esc(name) + ' <b>' + esc(t('crew.bonus_v', { pct: pct(f) })) + '</b>', 'so-bonus');
-  return '<span class="so-bonuses">' + bit('bonus', t('crew.bonus'), PAY.partyPay, [t('crew.bonus_when'), t('crew.bonus_not')]) + (friend ? bit('coop', t('crew.coop'), friend, [t('crew.coop_when')]) : '') + '</span>';
+  const bit = (key, name, f, lines) => tipped(card(key, { name, sub: t(key === 'bonus' ? 'crew.bonus_who' : 'crew.coop_who'), rows: [[t('hud.an_level_xp'), pct(f), 'gain'], ...(key === 'bonus' && !two ? [[t('crew.coop'), t('party.coop_needs')]] : [])], lines }), esc(name) + ' <b>' + esc(t('crew.bonus_v', { pct: pct(f) })) + '</b>', 'so-bonus');
+  return '<span class="so-bonuses">' + bit('bonus', t('crew.bonus'), PAY.partyPay, [t('crew.bonus_when'), t('crew.bonus_not'), c.p && classLineOf(c.p, c.r, cs) ? t('party.depth_tip') : ''].filter(Boolean)) + (friend ? bit('coop', t('crew.coop'), friend, [t('crew.coop_when')]) : '') + '</span>';
 }
 
 const OUT = (ctx, cs) => { const o = partyOutOf(ctx.account, cs); return o ? o.own : []; };
 
 function pressesHtml(ctx, cs, c, sc) {
   const off = sc.pending, p = c.p, out = OUT(ctx, cs), h = huntOf(cs), back = rejoinOf(p, h && !h.ended ? h : null), press = (act, word, why, o = {}) => IK.btn(word, { act, off: off || !!why, attrs: { title: why || null, 'data-off-why': why || null }, ...o });
-  return (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
+  /* a member in town reads what the party waits for: the ground is the leader's pick */
+  return (p && !c.r.isLeader && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
     + (p ? press('so-leave', t('crew.leave'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
     + (back ? press('party-hunts', t(rejoinWord(p) === 'hunts.join' ? 'crew.join_hunt' : 'crew.rejoin'), rejoinOff(back), { primary: true })
       : (p ? c.r.isLeader && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
@@ -286,9 +292,9 @@ function pressesHtml(ctx, cs, c, sc) {
 export function patchIron(root, ctx, sc, tab) {
   if (!root.querySelector('.so-camp')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
-  const short = isShort(ctx.doc), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
+  const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
   draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
-  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }));
+  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
     draw($('.so-letters'), inv.length ? inv.slice(0, 2).map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');
@@ -308,7 +314,7 @@ export function patchIron(root, ctx, sc, tab) {
   root.querySelectorAll('.so-hot').forEach((el, i) => { markPlayer(el, c.seats[i] ? c.seats[i].target : null); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); cls(el, 'is-off', !c.seats[i]); });
   draw($('.so-set'), c.seats.length > 1 ? settingsHtml(c, sc, card) : friendsHtml(ctx, cs, sc));
   draw($('.so-guides'), g ? guidesHtml(g, sc, card) : '');
-  foot(pressesHtml(ctx, cs, c, sc), bonusHtml(c, card));
+  foot(pressesHtml(ctx, cs, c, sc), bonusHtml(c, card, cs));
   settle(root, ctx, at);
 }
 

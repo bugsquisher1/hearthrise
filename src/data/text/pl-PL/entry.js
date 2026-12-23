@@ -107,7 +107,6 @@ export const ENTRY = {
   equipment: 'Ekwipunek',
   abilities: 'Zdolności',
   colors: 'Kolory',
-  fixed_colors: 'Ten strój ma stałe kolory.',
   color_of: 'Kolor: {part}',
   color_n: 'Kolor {n}: {part}',
   supplies: 'Zapasy startowe',

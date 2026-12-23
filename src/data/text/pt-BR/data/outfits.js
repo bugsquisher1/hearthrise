@@ -18,7 +18,6 @@ export const OUTFITS = {
   'Hat': 'Chapéu',
   'Robe': 'Manto',
   'Grove Robe': 'Manto do Bosque',
-  'Fixed green, colors kept for other outfits': 'Verde fixo, cores guardadas para outros trajes',
   'Quarry Brute': 'Brutamontes da Pedreira',
   'Cap': 'Boina',
   'Shirt': 'Camisa',

@@ -173,8 +173,8 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (usesSaid.some((u) => /food/i.test(u))) out.push('H-C8 a card says it uses food, which every hero does: ' + JSON.stringify(usesSaid));
   /* H-C7 (audit 2026-11-29 R-20): before a pick no outfit is named (it read "Starting outfit: Plate Harness" over every weapon); a pick names
      its own; every color region's legend says what it dyes on the outfit shown. ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"
-     offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and an outfit that
-     dyes nothing (the Staff's Grove Robe) says so in its own words */
+     offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and every
+     way to fight starts in an outfit that takes colors */
   /* H-C11 (designer re-read 2026-12-11): before a pick the preview is a blank figure with its weapon cut away, never the knight's sword and shield */
   const blank = previewLook(null), picked = previewLook('tank');
   if (!blank.blank || blank.sprite === OUTFITS[START_OUTFIT] || blank.sprite !== OUTFITS[BLANK_OUTFIT] || BLANK_CUT !== 'hunt-weapons')
@@ -185,6 +185,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const set of [null, 'tank', 'healer', 'club', 'ranger', 'mage', 'dual_axes']) {
     const row = set ? OUTFIT_ROWS[outfitFor(set)] : { regions: [] };   // H-C11: the blank figure before a pick dyes nothing, so offers nothing
     const offered = BASE_REGIONS.filter((g) => shown(g, set));
+    if (set && !offered.length) out.push('H-C7 ' + set + ' offers no color at all');
     if (offered.join() !== BASE_REGIONS.filter((g) => row.regions.includes(g)).join()) out.push('H-C7 ' + (set || 'no pick') + ' offers colors for ' + offered.join(', ') + ', its outfit dyes ' + row.regions.join(', '));
     const html = howHtmlOf(set);
     for (const g of BASE_REGIONS) {
@@ -193,7 +194,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     }
     if (/\(hidden\)/.test(html)) out.push('H-C7 a legend still says (hidden): ' + (set || 'no pick'));
   }
-  if (!noColors('healer') || noColors('tank') || !/weapon/i.test(noColors(null))) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
+  if (noColors('healer') || noColors('tank') || !/weapon/i.test(noColors(null))) out.push('H-C7 the no-colors line reads ' + JSON.stringify([noColors('healer'), noColors('tank'), noColors(null)]));
   if (region('head', 'tank') !== 'Head: Plume' || region('body', 'tank') !== 'Body: Waist cloth') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('body', 'tank'));
   /* H-C8 (playtest 2026-12-01): every legend names its piece, before a pick too (it read "Legs: other outfits") */
   for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {

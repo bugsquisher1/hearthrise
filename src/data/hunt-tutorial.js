@@ -781,8 +781,7 @@ const sewerSeats = (f) => (Array.isArray(f.partySeats) ? f.partySeats.filter((s)
 /* The account's other heroes playing and outside this hero's party (the roster's names against the server's seat names), or null while
    either is unknown. A HUNTING HERO IS ONE OF THEM (QA pass 16 B: the recruits gathered on a recruit's tab and left the first hero, out
    hunting, alone): it is invited all the same and joins at the next Start (1051-company-start.sql, the planned seat), and once planned in
-   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more. A hero in a friend's party (`withFriend`)
-   is not called back: Hunts offers no press for it (town review 2026-12-23 T148). */
+   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more; nor is one in a friend's party (T148). */
 const outsideParty = (f) => {
   const hs = heroesOn(f);
   /* a hero in no party has no seats to read: every other hero is outside it */

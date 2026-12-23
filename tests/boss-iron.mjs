@@ -132,7 +132,7 @@ async function checks(overrides, shots, opts) {
       const at = await open({ viewport, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
       const { page } = at, pick = W + '[data-hs-act="pick"][data-hunt="' + o.hunt + '"]';
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2 && (document.querySelectorAll(w + '.hmap-pin').length > 2 || !document.querySelector(w + '.hmap-tab')), W, 15000);
-      if (ok && !o.today && !(await page.$(pick))) for (const { region } of HUNT_CHART) { await press(page, '.hmap-tab[data-region="' + region + '"]'); if (await wait(page, (s) => !!document.querySelector(s), pick, 500)) break; }
+      if (ok && !o.today && !(await page.$(pick))) { await press(page, '.hmap-tab[data-region="' + (HUNT_CHART.find((c) => c.pins.some((x) => x.hunt === o.hunt)) || HUNT_CHART[0]).region + '"]'); await wait(page, (s) => !!document.querySelector(s), pick, 8000); }
       ok = ok && !!(await page.$(pick)) && await page.evaluate((s) => { document.querySelector(s).click(); return true; }, pick);
       if (ok && !o.today) {
         await page.waitForTimeout(200);

@@ -69,13 +69,13 @@
 /* a line of air over each part of the page */
 :root[data-ui="iron"] .is-iron .bf-page > section:not(:empty, [hidden]) { margin-top: calc(6 * var(--m-ap)); }
 
-/* the drops: the Loot tab's own cells, and the hall's sixteen pieces under a short word each */
+/* the drops: the Loot tab's own cells, and the hall's sixteen pieces under a short word each: two rows of weapons, two of armor */
 :root[data-ui="iron"] .is-iron .bf-page .hl-item small > i { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .is-iron .bf-prizes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) 0; margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .is-iron .bf-prizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) 0; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .is-iron .bf-prize { display: grid; justify-items: center; }
 :root[data-ui="iron"] .is-iron .bf-prize .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
 :root[data-ui="iron"] .is-iron .bf-prize .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] .is-iron .bf-prize > small { font: 500 calc(.83 * var(--t-micro))/1.2 var(--f-ui); color: var(--k-label); text-align: center; }
+:root[data-ui="iron"] .is-iron .bf-prize > small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); text-align: center; }
 :root[data-ui="iron"] .is-iron :is(.bf-mark, .bf-fig, .bf-prize):focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
 
 :root[data-ui="iron"] .is-iron .bf-advice > .ik-row { padding-block: 0; font-size: var(--t-small); line-height: 1.4; }
@@ -109,5 +109,5 @@
 /* A LARGE ONE: every hero and eight pieces to a line */
 @media (min-width: 2300px) and (min-height: 1200px) {
   :root[data-ui="iron"] .is-iron .bf-wins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :root[data-ui="iron"] .is-iron .bf-prizes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  :root[data-ui="iron"] .is-iron .bf-prizes { grid-template-columns: repeat(8, auto); justify-content: space-between; }
 }

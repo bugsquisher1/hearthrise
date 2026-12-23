@@ -265,7 +265,7 @@ async function check(M) {
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
        (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth \* size, dpr \/ size, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -1522,7 +1522,7 @@ const MUTANTS = [
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],
-  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
+  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth * size, dpr / size, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
   ['C1', 'the sandbox grid drawn at the base density (its tile twice the town\'s)', 'src/world/core/camera.js', [['  const g = grid || GRIDS.base;', '  const g = GRIDS.base;']]],
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule);', 'inset, null, margin, rule);']]],

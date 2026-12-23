@@ -339,7 +339,8 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt, and is told so
   /* its Stop takes one press today; ?ui=iron asks as Leave Hunt does, for the hour paid ahead is not given back (town review 2026-12-23) */
   attr(btn, 'data-sure', null);
-  if (!asked && (!train || ironHud(ctx.doc))) {
+  /* Training stops at the first press; ?ui=iron asks there too when an hour is paid for, since it is not refunded (review T113's note, 2026-12-23) */
+  if (!asked && (!train || (ironHud(ctx.doc) && train.feeH > 0))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);

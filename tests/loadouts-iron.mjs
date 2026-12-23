@@ -551,7 +551,7 @@ const MUTANTS = [
   ['LD-5 Swap is lit for another weapon type', DIR + 'loadouts.js', "off: !swap.ok || s.dirty, attrs", 'off: s.dirty, attrs'],
   ['LD-5 a loadout whose bar alone is in use reads In Use', DIR + 'loadouts.js', "const bar = !!x && !!x.row && x.row.wearing === false;", "const bar = false;"],
   ['LD-6 the figures are never painted', DIR + 'loadouts.js', 'if (markup(stands, standsHtml(s))) paintFigures(stands, doc);', 'markup(stands, standsHtml(s));'],
-  ['LD-6 a Rare that stays on is marked to change', DIR + 'loadout-bar.js', ' && !keeps(gear[slot], now[slot])', ''],
+  ['LD-6 a Rare that stays on is marked to change', DIR + 'loadout-bar.js', ' || (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
   ['LD-6 no piece is marked', DIR + 'loadout-bar.js', "(changed.includes(slot) ? ' is-new' : '')", "''"],
   ['LD-7 a tile\'s picture takes the pointer', 'src/styles/iron-loadouts.css', 'overflow: hidden; pointer-events: none; }\n:root[data-ui="iron"] .ld-ico >', 'overflow: hidden; }\n:root[data-ui="iron"] .ld-ico >'],
   ['LD-7 a tile leaves its group', DIR + 'grid.js', "&& li.getAttribute('data-grp') === grp", ''],

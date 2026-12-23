@@ -437,7 +437,7 @@ const MUTANTS = [
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }', ''],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
-  ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-ap)) calc(96 * var(--m-ap)) minmax(0, 1fr); }', ''],
+  ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],
   ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 76px', 'minmax(0, 1fr) 96px 186px 76px'],
   ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 76px 42px', '148px 186px 40px 42px'],
   ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],

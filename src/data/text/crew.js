@@ -190,7 +190,8 @@ export const CREW_TEXT = Object.freeze({
   unblocked: '{name} unblocked.',
   link: 'Friend Invite Link',
   copied: 'Copied',
-  hide_lists: 'Hide from Player Lists',
+  show_online: 'Show Online Status',
+  show_online_h: 'Lets other players see when your heroes are online. Leaderboards list them either way.',
   /* CLAN */
   cl_search: 'Clan Name or Tag',
   cl_browse: 'Browse Clans',

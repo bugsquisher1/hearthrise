@@ -18,7 +18,7 @@
 :root[data-ui="iron"] .wk-cw { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; min-width: 0; margin: 0; padding: 0 calc(2 * var(--m-ap)) 0 0;
   background-color: transparent; font: inherit; text-align: left; cursor: pointer; }
 :root[data-ui="iron"] .wk-cw-face { display: grid; place-items: center; }
-:root[data-ui="iron"] .wk-cw-face canvas { display: block; width: 32px; height: 32px; }
+:root[data-ui="iron"] .wk-cw-face canvas { display: block; zoom: var(--art-z); width: 32px; height: 32px; }
 :root[data-ui="iron"] .wk-cw-w { display: flex; flex-direction: column; min-width: 0; }
 :root[data-ui="iron"] .wk-cw-ln { display: flex; justify-content: space-between; align-items: baseline; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-cw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-ink); }

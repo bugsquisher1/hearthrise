@@ -41,7 +41,8 @@ function build(root, ctx, sc) {
   const win = ctx.doc.defaultView, onKey = (/** @type {KeyboardEvent} */ e) => {
     if (!root.isConnected) { win.removeEventListener('keydown', onKey, true); return; }
     const view = viewOf(sc);
-    if (e.key !== 'Escape' || !view.open || !root.getClientRects().length) return;
+    const shut = e.key === 'Escape' && view.open && root.getClientRects().length;
+    if (!shut) return;
     e.preventDefault();
     e.stopPropagation();
     view.open = null;

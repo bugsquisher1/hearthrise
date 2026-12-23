@@ -9,6 +9,8 @@
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/early.js';
+import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
 import { gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';

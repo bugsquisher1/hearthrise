@@ -44,6 +44,12 @@ const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);
 const viewOf = (sc) => sc.view || (sc.view = { hero: null, trade: null, pick: null, tiers: false, blocks: false, ask: null, typing: 0 });
 
 /** The hero whose work the screen shows: the one picked in the crew while it is open in this tab, else the one on screen. */
+/** The window's ctx for the hero picked in the hero row: Buy Job Time and its pane act for that hero, never for the one on screen (town review T44). */
+export function pickedCtx(ctx, sc) {
+  const cs = heroOf(ctx, viewOf(sc));
+  return !cs || cs === ctx.character ? ctx : Object.assign(Object.create(ctx), { character: cs });
+}
+
 export function heroOf(ctx, view) {
   const all = heroesOf(ctx);
   return (view && view.hero !== null && all.find((h) => h.slot === view.hero)) || ctx.character;
@@ -223,7 +229,7 @@ export function patchIron(root, ctx, st0) {
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
     const b = li.firstElementChild;
     text(b.querySelector('.wk-job-name'), goodsName(r.face, r.name));
-    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t('bench.running') : shutWords(cs, r) || (r.quote && r.quote.ok ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
+    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shutWords(cs, r) || (r.quote && r.quote.ok ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
     cls(b, 'is-shut', !!(r.quote && !r.quote.ok));
     cls(b, 'is-working', !!job && job.recipe === r.id);
     attr(b, 'aria-selected', String(r.id === pick));
@@ -256,7 +262,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   if (ev.type !== 'click') return false;
   if (action === 'whero') {
     const slot = Number(el.getAttribute('data-slot'));
-    if (Number.isInteger(slot) && slot !== cs.slot) { view.hero = slot; view.pick = null; view.trade = null; view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); }
+    if (Number.isInteger(slot) && slot !== cs.slot) { view.hero = slot; view.pick = null; view.trade = null; view.ask = null; sc.msg = ''; sc.wblockConfirm = null; leaveAsks('skills-trade'); }
     repaint();
     return true;
   }

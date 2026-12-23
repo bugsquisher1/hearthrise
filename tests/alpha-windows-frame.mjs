@@ -468,7 +468,7 @@ async function checks(overrides, shots, opts) {
             if (armed !== 'Confirm' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
             await page.keyboard.press('y');
           }
-          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter anyway" and sends nothing */
+          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter Anyway" and sends nothing */
           delete s.env.party;
           s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
           await pushEnvelope(page, s);
@@ -483,7 +483,7 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunts"] .hw-hunt-enter');
             await page.waitForTimeout(200);
             const armed = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { label: w.querySelector('.hw-hunt-enter').textContent, said: w.querySelector('.hh-intent-msg').textContent }; });
-            if (armed.label !== 'Enter anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
+            if (armed.label !== 'Enter Anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
             /* AW-63c A WARNING NOT ON SCREEN WAS NEVER GIVEN (QA pass 9 F1): another ground and back, then a close and a reopen, each takes the note away, so
                the next press asks again and still sends nothing */
             const pressAgain = async (how) => {

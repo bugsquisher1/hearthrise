@@ -1059,7 +1059,7 @@ async function runTests(mods) {
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
     ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
-    ok(back && back.kind === 'away' && /^Away 2 h 0 min · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
+    ok(back && back.kind === 'away' && /^Away 2h 0m · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
     ok(back && back.id === 'away:s-1:' + T0, 'the line is shown once: its id carries the stamp ' + (back && back.id));

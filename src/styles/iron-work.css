@@ -138,7 +138,8 @@
 :root[data-ui="iron"] .wk-amt-l { margin-right: calc(2 * var(--m-ap)); font: 700 var(--t-small)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .wk-presets { display: flex; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .wk .wk-presets > button { min-width: 0; margin: 0; padding-inline: calc(3.5 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .wk .wk-presets > button.is-part { color: var(--k-warn); }
+:root[data-ui="iron"] .wk .wk-presets > button.is-part { position: relative; }
+:root[data-ui="iron"] .wk .wk-presets > button.is-part::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(1.5 * var(--m-ap)); height: var(--m-ap); background: var(--k-warn); }
 :root[data-ui="iron"] .wk-typed { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); margin-left: auto; }
 :root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(14 * var(--m-ap)); margin: 0; padding: 0; }
 :root[data-ui="iron"] .wk .wk-num { width: 64px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
@@ -218,7 +219,7 @@
 :root[data-ui="iron"] .wk-tc > small { min-height: 2.5em; font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-tc.is-lock > :is(b, small) { color: var(--k-meta); }
 :root[data-ui="iron"] .wk-tc-state { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; font-variant-numeric: lining-nums; color: var(--k-label); }
-:root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { min-height: 0; margin: 0; padding: var(--m-ap) calc(3 * var(--m-ap)); color: var(--k-gold); }
+:root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { min-height: 0; margin: 0; padding: var(--m-ap) calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-tc.is-own .wk-tc-state { color: var(--k-bronze); }
 :root[data-ui="iron"] .wk-house { display: grid; grid-template-columns: 110px minmax(0, 1fr); column-gap: 10px; align-items: center; padding-top: calc(3 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); }
 :root[data-ui="iron"] .wk-house > b { font: 700 var(--t-lead)/1.15 var(--f-display); letter-spacing: .04em; color: var(--k-title); white-space: nowrap; }
@@ -238,6 +239,7 @@
   :root[data-ui="iron"] .wk-job { padding-block: var(--m-ap); }
   :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-steps { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
+  :root[data-ui="iron"] .wk-tn { letter-spacing: 0; }
   :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-cw { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr); }
   :root[data-ui="iron"] .wk-conv { padding: calc(4 * var(--m-ap)) calc(6 * var(--m-ap)); margin: var(--m-ap) 0 calc(3 * var(--m-ap)); gap: calc(4 * var(--m-ap)); }

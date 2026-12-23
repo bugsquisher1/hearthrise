@@ -121,7 +121,7 @@ async function huntRule({ fails, open, shot, runs }) {
     await o.page.waitForTimeout(400);
   }
   if (runs('IT-7')) {
-    const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.innerText.trim().toLowerCase(), asks: getComputedStyle(e, '::after').visibility }));
+    const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.innerText.trim().toLowerCase(), asks: getComputedStyle(e.querySelector('.ht-leave-q')).visibility }));
     const was = await said();
     await o.page.click('.ht-tools > .is-leave');
     const asked = await said();
@@ -265,7 +265,7 @@ const MUTANTS = [
   ['IT-3 the leader\'s rule is two dead presses', 'src/styles/iron-hud.css', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { display: none; }', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { opacity: 1; }'],
   ['IT-3 a long name is cut in the Party', 'src/styles/iron-hud.css', '.hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }', '.hp-name.is-long { letter-spacing: .06em; }'],
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
-  ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
+  ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', ".ht-leave-q { font-style: normal; visibility: hidden; }", ".is-leave:not([data-sure]) > .ht-leave-q { display: none; }"],
   ['IT-10 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
   ['IT-10 a tall screen holds suggestions back', 'src/shell/widgets/iron-tasks.js', 'let n = most;', 'let n = Math.min(most, 2);'],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],

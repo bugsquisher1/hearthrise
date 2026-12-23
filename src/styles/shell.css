@@ -888,6 +888,7 @@
 :root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }
 /* the HUD's presses (lane 1; button-system BS-1: a press is painted only in this sheet): the panels' tools, the banner's three presses, the fight panel's */
 :root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg) { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--m-stone-4); border-bottom-color: transparent; }
+:root[data-ui="iron"] .hh-panel .hp-fell .hh-tool { font: 700 var(--t-micro)/1 var(--f-label); }
 :root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg):hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
 :root[data-ui="iron"] .hh-panel :is(.hh-tool, .hh-seg)[aria-pressed="true"] { color: var(--m-bone-1); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--m-bronze-2); }
 :root[data-ui="iron"] .ht-tools > .hh-tool { min-height: 0; font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none;

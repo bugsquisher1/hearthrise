@@ -5,6 +5,7 @@
 // words (item-presses.js), so an act has one name wherever it is pressed: "Sell for 116 gp" is the sale, "Sell" under Loot Rule the rule. Why an
 // entry is off stands under it in two or three words. The Loot Rule is one group, its pickup filter ("Ignore") one of its choices.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/chests.js';
 import '../../../data/text/late/details.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -40,6 +41,8 @@ export function ironMenuHtml(ctx, st, id) {
   const item = (act, label, why = '', extra = '', on = true) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + extra + (on && !why && !sc.pending ? '' : ' disabled') + '>' + esc(label) + '</button>'
     + (why && why !== label ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
+  /* beside an open Storage a press on the bag deposits: the count and Item Details are here, and nothing is selected (store-side.js) */
+  if (st.door) h += item('m-put', t('controls.deposit')) + (st.qty.get(id) > 1 ? item('m-some', t('chests.some_in')) : '') + item('m-look', t('details.title'));
   if (k === 'gear' || loadsAmmo(st, id)) h += item('m-equip', t('controls.equip'), wearWhy(st, id, wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) }))));
   if (k === 'food') h += item('m-eat', t('bag.eat'), eatBlock(st.cs, id) ? t('details.why_full') : '');
   if (namedFuelOf(id)) h += item('m-hearth', t('details.burn'), away ? town : namedBlock(st.cs, id));
@@ -54,7 +57,7 @@ export function ironMenuHtml(ctx, st, id) {
   const shut = tradingShut(st.cs) ? t('details.why_market') : '';
   h += item('m-market', shut || t('bag.iv_market'), shut || sealed, shut ? ' data-off-why="' + esc(shut) + '"' : '');
   for (const g of giveTargets(st)) h += item('m-give', t('details.give_to', { hero: g.name }), away ? town : out(g.cs) ? t('details.why_hunting', { hero: g.name }) : '', ' data-to="' + g.cs.slot + '"');
-  h += item('m-lock', t(locked ? 'details.unlock' : 'details.lock'), '', '', !!rules) + item('m-select', t(sc.sel.has(id) ? 'controls.deselect' : 'controls.select'));
+  h += item('m-lock', t(locked ? 'details.unlock' : 'details.lock'), '', '', !!rules) + (st.door ? '' : item('m-select', t(sc.sel.has(id) ? 'controls.deselect' : 'controls.select')));
   if (ctx.account && ctx.account.social) h += item('m-link', t('details.link'));
   const now = rules ? rules.loot[id] || 'keep' : null, bids = shop ? shop.bids : null, held = [];
   const choice = ([v, w]) => {

@@ -309,7 +309,14 @@
 :root[data-ui="iron"] .hp-m .hp-kick { grid-area: auto; margin: 0; padding: 0; min-height: 0; }
 :root[data-ui="iron"] .hp-recruit { display: flex; align-items: center; gap: 8px; padding: 4px 2px; color: var(--k-label); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
 :root[data-ui="iron"] .hp-recruit .hp-portrait { display: none; }
-:root[data-ui="iron"] .hp-fell { margin-top: 5px; padding: 6px 8px; background: var(--k-body); box-shadow: inset 4px 0 0 var(--k-hp-1); }
+:root[data-ui="iron"] .hp-your { margin: 9px 0 5px; padding: 0 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .hp-your[hidden] { display: none; }
+:root[data-ui="iron"] .hp-fallen { gap: 5px; margin: 0; }
+:root[data-ui="iron"] .hp-fell .hp-state { color: var(--k-loss); }
+:root[data-ui="iron"] .hp-fell p { margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hp-fell p:empty { display: none; }
+:root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; }
+:root[data-ui="iron"] .hp-fell .hp-fell-msg:not(:empty) { font-weight: 700; color: var(--k-warn); }
 :root[data-ui="iron"] .hp-manage { display: none; margin-top: 5px; padding: 6px 8px; }
 :root[data-ui="iron"] .is-expanded .hp-manage { display: block; }
 :root[data-ui="iron"] .hp-party:has(.hp-msg:not(:empty)) .hp-manage { display: block; }
@@ -353,9 +360,9 @@
 :root[data-ui="iron"] .ht-bar.is-iron .ht-fee { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .ht-tools { display: flex; align-items: center; }
 :root[data-ui="iron"] .ht-tools > [data-hs-act="details"][aria-pressed="true"] { display: none; }
-:root[data-ui="iron"] .ht-tools > .is-leave::after { content: '?'; visibility: hidden; }
+:root[data-ui="iron"] .ht-leave-q { font-style: normal; visibility: hidden; }
 :root[data-ui="iron"] .ht-tools > .is-leave[data-sure] { color: var(--k-ember-3); }
-:root[data-ui="iron"] .ht-tools > .is-leave[data-sure]::after { visibility: visible; }
+:root[data-ui="iron"] .is-leave[data-sure] > .ht-leave-q { visibility: visible; }
 :root[data-ui="iron"] .ht-bar.is-iron .ht-leaving { font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-ember-3); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg { margin-top: 4px; padding: 3px 10px; background: var(--k-body); box-shadow: inset 4px 0 0 var(--k-ember-2); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg:empty { display: none; }

@@ -43,7 +43,7 @@ import { classLineOf, leadPressOf, nextStep } from './party-roster.js';
 import { fullWords } from './party.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
-import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
+import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
 const SEATS = 4;
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
@@ -123,7 +123,7 @@ function campHtml(c, card, lead) {
   return bans.map((b) => {
     const crown = lead >= b.i && lead < b.i + b.n && c.seats.length > 1;
     return '<span class="so-ban"' + attrsHtml({ 'data-n': b.n, 'data-cloth': b.cloth, 'data-at': b.i, ...card('ban' + b.i, { name: b.player, sub: t(crown ? 'crew.player_leader' : 'crew.player'), rows: [[t('crew.in_party'), b.names.join(', ')]] }) })
-      + '><b>' + (crown ? '<i class="so-sewn"></i>' : '') + '<span>' + esc(b.player) + '</span></b></span>';
+      + '><b class="' + longName(b.player, 12).trim() + '">' + (crown ? '<i class="so-sewn"></i>' : '') + '<span>' + esc(b.player) + '</span></b></span>';
   }).join('');
 }
 
@@ -197,8 +197,10 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
     return;
   }
   const lead = c.p && s.seat === c.r.leaderSeat && c.seats.length > 1;
-  draw(head, '<b class="so-seat-n"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
-    + (s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>') + '</b><span class="so-seat-r"><span>' + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
+  /* a long name has its line to itself: the Level goes to the one under it, before the role (T33) */
+  const long = longName(s.name, 12), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>';
+  draw(head, '<b class="so-seat-n' + long + '"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
+    + (long ? '' : level) + '</b><span class="so-seat-r"><span>' + (long ? level + ' ' : '') + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
   draw(bars, meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
   const tag = open.leaves.get(s.name), press = tag ? null : seatPress(ctx, cs, c, s, sc);
   draw(acts, tag ? '<span class="so-tag">' + esc(tag) + '</span>' : press ? press.html : '');

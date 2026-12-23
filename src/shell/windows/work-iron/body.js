@@ -95,7 +95,7 @@ const shutCrewHtml = (doc) => element(doc, '<button type="button" class="wk-cw i
 function patchCrew(root, ctx, view, picked) {
   const open = heroesOf(ctx), shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
   const clocks = open.map(serverNowOf).filter(Number.isFinite), now = clocks.length ? Math.max(...clocks) : Date.now();
-  const all = open.map((h) => ({ key: 'o' + h.slot, h })).concat(shut.map((s) => ({ key: 's' + s.slot, s }))).sort((a, b) => (a.h || a.s).slot - (b.h || b.s).slot);
+  const all = open.map((h) => ({ key: 'o' + h.slot, h, s: null })).concat(shut.map((s) => ({ key: 's' + s.slot, h: null, s }))).sort((a, b) => (a.h || a.s).slot - (b.h || b.s).slot);
   rows(root.querySelector('.wk-crew'), all, { key: (x) => x.key, build: (x) => (x.h ? crewHtml(ctx.doc, x.h) : shutCrewHtml(ctx.doc)), patch: (b, x) => {
     if (x.s) {
       attr(b, 'data-slot', String(x.s.slot));

@@ -23,7 +23,7 @@ import { skillName } from '../widgets/bits.js';
 import { askHeroes, heroesOf, mark } from '../../social/friend-more.js';
 import { doingWords } from './friends.js';
 import { lookOf } from './social-iron/figures.js';
-import { agoWords, attrsHtml, cardsOf, clearField, draw, footHtml, frameHtml, heroesHtml, hoverAct, inTown, patchField, roleName, settle, standHtml, tabsHtml, typed } from './social-iron/parts.js';
+import { agoWords, attrsHtml, cardsOf, clearField, draw, footHtml, frameHtml, heroesHtml, hoverAct, inTown, longName, patchField, roleName, settle, standHtml, tabsHtml, typed } from './social-iron/parts.js';
 
 const SKELETON = frameHtml('so-friends', { act: 'fr-name', label: t('crew.player_name'), max: 20 },
   '<div class="so-fr"><div class="so-post"></div><div class="so-who"><div class="so-who-l"></div><div class="so-who-r"><div class="so-facts"></div><div class="so-note"></div><div class="so-acts"></div></div></div></div>'
@@ -47,8 +47,10 @@ export function lineOf(f) {
 
 const head = (words, n) => '<div class="so-post-h">' + IK.sec(words + (n ? ' ' + whole(n) : '')) + '</div>';
 function rowHtml(o) {
-  return '<div class="so-lan' + (o.lit ? ' is-lit' : '') + (o.on ? ' is-on' : '') + '" data-hs-act="fr-pick" data-id="' + esc(o.id) + '"><i aria-hidden="true"></i><div class="so-lan-b">' + (o.star || '')
-    + '<div class="so-lan-w"><b>' + esc(o.name) + (o.tag ? '<small>' + esc(o.tag) + '</small>' : '') + '</b>' + (o.line ? '<span>' + esc(o.line) + '</span>' : '') + '</div>' + (o.right || '') + '</div></div>';
+  /* the row's first line holds a short name, its clan's tag and "In Your Party"; a long name keeps the line, the tag stands in the player's facts */
+  const long = o.name.length > 14, low = (o.right || '').startsWith('<em>') && o.name.length + (o.tag && !long ? o.tag.length + 2 : 0) > 12;
+  return '<div class="so-lan' + (o.lit ? ' is-lit' : '') + (o.on ? ' is-on' : '') + '" data-hs-act="fr-pick" data-id="' + esc(o.id) + '"><i aria-hidden="true"></i><div class="so-lan-b' + (low ? ' is-low' : '') + '">' + (o.star || '')
+    + '<div class="so-lan-w"><b>' + esc(o.name) + (o.tag && !long ? '<small>' + esc(o.tag) + '</small>' : '') + '</b>' + (o.line ? '<span>' + esc(o.line) + '</span>' : '') + '</div>' + (o.right || '') + '</div></div>';
 }
 const starHtml = (f, card, off) => (f.favorite === undefined ? '' : '<button type="button" class="so-star' + (f.favorite ? ' is-on' : '') + '" data-hs-act="fr-star" data-id="' + esc(f.id) + '" aria-pressed="' + f.favorite + '" aria-label="'
   + esc(t(f.favorite ? 'crew.fav_remove' : 'crew.fav_add')) + '"' + (off ? ' disabled' : '') + '></button>');
@@ -85,7 +87,7 @@ const clanRow = (p) => (p.clan === undefined ? '' : IK.row(t('crew.clan'), p.cla
 
 function factsHtml(f, party) {
   const d = f.doing, hunting = d && d.kind === 'hunting', seats = party.seats.get(f.id);
-  return '<h3 class="so-name-h">' + esc(f.name) + '</h3>' + IK.sec(t('crew.player'))
+  return '<h3 class="so-name-h' + longName(f.name, 14) + '">' + esc(f.name) + '</h3>' + IK.sec(t('crew.player'))
     + IK.row(t('crew.status'), t(f.online ? 'social.online' : 'social.offline'), f.online ? { tone: 'gain' } : {})
     + (d ? IK.row(t('crew.activity'), hunting ? byWords(d, t('crew.st_hunting')) : d.kind === 'working' && d.trade ? byWords(d, skillName(d.trade)) : t('crew.idle')) : !f.online && Number.isFinite(f.seenMin) ? IK.row(t('crew.last_online'), agoWords(f.seenMin)) : '')
     + (d ? IK.row(t('crew.location'), hunting ? huntName(d.hunt) : TOWN_NAME) : '')

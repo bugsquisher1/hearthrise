@@ -118,6 +118,7 @@ export const SHELL = {
   dispatching_loot: 'Stosowanie zasad łupów…',
   a_tier: '{monster}, {kind}, stopień {tier}.',
   weak_to: 'Słabe punkty: {weaponwords}.',
+  resists: 'Odporność: {weaponwords}.',
   party_full: 'Drużyna pełna',
   invite_sent_to: 'Zaproszenie wysłane: {name}.',
   left_the_party: '{name} opuszcza drużynę.',

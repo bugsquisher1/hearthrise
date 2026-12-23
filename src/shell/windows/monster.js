@@ -62,7 +62,7 @@ export function renderMonster(ctx) {
     + head('monster.h_homes') + '<ul class="mf-homes"></ul>'
     + head('monster.h_fight') + '<dl class="mf-facts">'
     + fact('depth', 'monster.depth') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('casts', 'monster.casts') + fact('deals', 'monster.deals')
-    + fact('weak', 'monster.weak') + fact('takes', 'monster.takes') + '</dl>'
+    + fact('weak', 'monster.weak') + fact('resists', 'monster.resists') + fact('takes', 'monster.takes') + '</dl>'
     + head('monster.h_kill') + '<dl class="mf-facts">' + fact('xp', 'monster.xp') + fact('gold', 'monster.gold') + '</dl>'
     + head('monster.h_drops', 'mf-per') + '<ul class="mf-drops"></ul><p class="mf-note mf-nodrops"></p>'
     + '</div></article>' + (iron ? '</div>' : '');
@@ -160,6 +160,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
   set('deals', listWords(f.deals.map(elWord), Infinity));
   const weak = f.weak && hasText('monster.weak_' + f.weak.weapon) ? t('monster.weak_' + f.weak.weapon, { pct: f.weak.damagePct, acc: f.weak.accuracyPct }) : '';
   show('weak', weak);
+  show('resists', listWords(f.resists.map((r) => t('monster.resist_' + r.weapon, { pct: r.damagePct })), Infinity));
   set('takes', takesWords(f.elements));
   set('xp', whole(f.xp));
   set('gold', f.gold[0] === f.gold[1] ? t('monster.gold_one', { lo: whole(f.gold[0]) }) : t('monster.gold_value', { lo: whole(f.gold[0]), hi: whole(f.gold[1]) }));

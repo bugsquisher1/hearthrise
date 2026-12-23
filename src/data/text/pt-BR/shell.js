@@ -118,6 +118,7 @@ export const SHELL = {
   dispatching_loot: 'Aplicando as regras de espólios…',
   a_tier: '{monster}, {kind} de categoria {tier}.',
   weak_to: 'Fraqueza: {weaponwords}.',
+  resists: 'Resiste a {weaponwords}.',
   party_full: 'Grupo cheio',
   invite_sent_to: 'Convite enviado para {name}.',
   left_the_party: '{name} saiu do grupo.',

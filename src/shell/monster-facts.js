@@ -12,7 +12,7 @@
 //   Abilities     the area spells the row the fight plays casts (monster-spells.js)
 //   Attack Speed  combat.js COMBAT_BALANCE.tickMs, the one basic-attack interval
 //   Damage Type   physical, the plain blow's (hunt-spawn.js gives it no element), then each element its spells hit with (ground-fight.js damageTypesOn)
-//   Weak to       the row's weaponWeak, paid by combat.js WEAKNESS_BONUS, its damage as the scale lands it (amount.js heldMorePct)
+//   Weak to       the row's weaponWeak, paid by combat.js WEAKNESS_BONUS, on every hit (src/core/hunt/damage.js typePm); a type it resists the same way
 //   Elements      core/elements.js elementPermille, for each element of data/elements.js
 //   drops         every row of its table, its chance on one kill by the roller's own sum (drops.js
 //                 effectiveDropChance) with the monster's own drop bonus (combat.js weaknessInfo),
@@ -29,7 +29,6 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { fightOf, fightersOn, rowsOn, damageTypesOn, dropMods, signaturesOn } from './ground-fight.js';
-import { heldMorePct } from '../core/hunt/amount.js';
 import { DEPTHS } from '../data/danger.js';
 import { depthOf } from '../core/drop-rate.js';
 import { castsOf } from '../data/monster-spells.js';
@@ -84,7 +83,7 @@ function usesFor(item) {
 /**
  * Monster `id`'s facts, or null for a monster no open ground holds:
  * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals: [element ids],
- *   weak: { weapon, damagePct, accuracyPct } | null, elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
+ *   weak: { weapon, damagePct, accuracyPct } | null, resists: [{ weapon, damagePct }] (LESS taken), elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
  *   party's), drops: [{ id, name, band, chance (this hero's), uses: [{ words, place }] }], homes (homesOf) },
  * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row its way does not wear is left out, as
  * the server never pays it to this hero. `atOf(hunt)`: where this hero hunts that ground, { step, level, size } (ground-fight.js).
@@ -97,7 +96,6 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
   const scale = onScale(g.hunt), at = Object.assign({ equipment }, atOf ? atOf(g.hunt) : null);
   const fight = fightOf(g, id, at);
   const weak = weaknessInfo(row, { weaponType: row.weaponWeak });
-  const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);
   const fit = lootFitOf(equipment);
   const lands = (d) => !fit || fit(d) === true;
   const mods = dropMods(g, id, at);
@@ -110,8 +108,9 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
     swingMs: COMBAT_BALANCE.tickMs,
     casts: castsOf(fightersOn(g)[id] || row).map((s) => nameOf(s) || s),
     deals: damageTypesOn(g, [id]),
-    weak: weak.matched ? { weapon: row.weaponWeak, damagePct: more(pctOf(WEAKNESS_BONUS.damage)), accuracyPct: pctOf(weak.accuracyMult) } : null,
-    elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0).map((e) => (e.pct < 0 ? { element: e.element, pct: -more(-e.pct) } : e)),
+    weak: weak.matched ? { weapon: row.weaponWeak, damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct: pctOf(weak.accuracyMult) } : null,
+    resists: (row.weaponResist || []).map((weapon) => ({ weapon, damagePct: -pctOf(WEAKNESS_BONUS.resist) })),
+    elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0),
     xp: fight.xp,
     gold: fight.gold,
     drops: ((rowsOn(g)[id] || row).drops || []).filter((d) => d && d.id && d.lucky !== true && d.salvage !== true && lands(d)).map((d) => ({

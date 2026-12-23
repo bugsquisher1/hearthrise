@@ -32,6 +32,7 @@ import { WAGE, powSquare } from '../../data/wage.js';
 import { levelHoursOf } from '../../data/core-model.js';
 import { charXpForLevel } from '../xp.js';
 import { temperLevelsOn } from '../temper-steps.js';
+import { plusLevelsOn } from '../gear-level.js';
 import { makeEvent } from './events.js';
 import { isHero, isMonster } from './sides.js';
 import { practiceOf } from './practice.js';
@@ -273,11 +274,13 @@ const weaponCutSteps = (it) => (!it || it.slot !== 'weapon' ? 0 : it.cut === 'he
  * Level X is 1000 X; an empty slot adds 0; ammo has no weight (a supply). Whole numbers. Read only on the scale (amount.js ratings).
  * TEMPER (src/core/temper-steps.js; 21 section 2): `temperSteps`, the server's seated ranks by slot, add +ilPerRank item Level a rank to
  * whatever that slot wears (a two-handed weapon's carries with it; an empty slot adds nothing). Absent: the part is what it was.
+ * RARITY (src/core/gear-level.js): `wornRarity`, the server's map by slot, adds its item Levels the same way; `false` counts the tiers alone.
  */
-export function gearPartPm(equipment, items, temperSteps) {
+export function gearPartPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return il > 0 ? il + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };
+  const plus = (slot) => (wornRarity === false ? 0 : plusLevelsOn(eq, items, wornRarity, slot));
+  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return it && (il > 0 || plus(slot)) ? il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };
   const weapon = at('weapon');
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let sum = 0;

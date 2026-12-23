@@ -20,27 +20,26 @@
 //         its best one (D-12); no family key, no in_fight, no flat row, no condition that matches nothing, no Trait's key; one stacking key
 //         each (the data's validator, and planted rows it must refuse)
 //   IM-2  LIFE: plain 20, fine 25, master 30 hunted hours (D-7); no quality, no life
-//   IM-3  THE FEE AT THE BAND (21 D-19): 0.4 h of wage at the imbuement's band, no ramp, whole gold: 6,813 for a band 70 Edge whatever
-//         the piece it goes on or the hero's Level (hr_imbue_fee's pins are 1069's VERIFY(n); the verb's are 1078's §5 and worn-imbues-db WI-6)
+//   IM-3  NO FEE: applying costs nothing at any band (owner 2026-12-23), whatever the piece or the hero's Level
 //   IM-4  THE BAND is the part's home ground's entry Level; THE RECIPE is 5 of its part and 4 Remains at that band, 0.53 work-hours
 //   IM-5  THE WORN SET: one a kind (the first stays), an unknown id, a spent one and a band no whole number dropped
-//   IM-6  THE STEPS: 2 at or under the band (1 under band 40, IMBUE.smallPm), the contest curve past it, none past wearAhead under it
-//   IM-7  THE SLICE (D-1, D-11): three worn at Level 200 fill the consumable cap of 6 between them, so a damage meal adds nothing on any
+//   IM-6  THE STEPS: 4 at or under the band (2 under band 40, IMBUE.smallPm), the contest curve past it, none past wearAhead under it
+//   IM-7  THE SLICE (D-1, D-11): three worn at Level 200 fill the consumable cap of 12 between them, so a damage meal adds nothing on any
 //         blow; one fires only on its channel and its condition; the cap and the rows are whole at every Level (21 D-16, lane/designer-
-//         imbue-calls: a Level 60 Edge reads 2 of a cap of 6, not 0.6 of 1.8); a forged fourth row is clamped at the cap; a conditional
-//         row carries its fire size, a whole number from 2 to fireMax (D-17), and a rule row none
+//         imbue-calls: a Level 60 Edge reads 4 of a cap of 12); a forged fourth row is clamped at the cap; a conditional
+//         row carries its fire size, a whole number from 4 to fireMax (D-17), and a rule row none
 //   IM-8  THE RUN-OUT (1077-worn-imbues.sql, lane/worn-imbues): heroSetup turns the server's msLeft into the instant it runs out (the read's
 //         settled_to plus msLeft) and carries no msLeft on; the engine's re-read at every boundary keeps that set whole (before this lane
 //         it dropped every imbuement heroSetup handed it: no msLeft survived); imbuesAt stands one to the millisecond before its instant
 //         and drops it at that instant; a Lab hero with no read instant lasts the span
-//   IM-9  THE FIRE SIZE (21 D-17, lane/imbue-engine): a firing Brute Edge writes its fire size 5 x c over its rated room 2 x c, a waiting
-//         one its room alone; with a meal of 6 a Level 60 brute's blow reads 5 plus what the three rated rooms leave (0.14) and a swarm's
-//         only that; Fire Ward 11 x c on an ember blow; rooms past the cap (a forged fourth) scale the firing rows to the cap's share. A
+//   IM-9  THE FIRE SIZE (21 D-17, lane/imbue-engine): a firing Brute Edge writes its fire size 10 x c over its rated room 4 x c, a waiting
+//         one its room alone; with a meal of 12 a Level 60 brute's blow reads 10 plus what the three rated rooms leave (0.28) and a swarm's
+//         only that; Fire Ward 22 x c on an ember blow; rooms past the cap (a forged fourth) scale the firing rows to the cap's share. A
 //         conversion (Fire Edge) writes its whole steps x c, a gain and a cost alike (D-21), and on a blow it does not change it waits on
 //         its room (D-22): a meal beside it on a neutral target gets only what the three rooms leave (lane/imbue-d21-d22)
 //   IM-10 THE LEECH (21 D-18, lane/imbue-engine): floor((took x pm + carry) / 1000) a blow, the remainder carried (a 30 HP blow at 20
-//         pays 0, 1, 0, 1, 1); pm is leech.pm x c at its band, whole, at least 1 (D-21, lane/imbue-d21-d22: a band 50 Life Leech 20 at
-//         Level 50, 19 at 60, 17 at 97, 12 at 200), on the rule and on a hero through the fight's door (src/core/hunt/imbue-leech.js):
+//         pays 0, 1, 0, 1, 1); pm is leech.pm x c at its band, whole, at least 1 (D-21, lane/imbue-d21-d22: a band 50 Life Leech 40 at
+//         Level 50, 39 at 60, 34 at 97, 24 at 200), on the rule and on a hero through the fight's door (src/core/hunt/imbue-leech.js):
 //         never past max HP or mana, nothing off a blow at an ally or from a Leech past wearAhead under its band (the heal cut:
 //         tests/hunt-core/necrotic-storm.mjs withered-cuts, with Withered planted live)
 // ════════════════════════════════════════════════════════════════════════
@@ -77,12 +76,12 @@ async function pure(base) {
   plant({ when: null }, 'flat number');
   plant({ when: { metric: 'hit_element', eq: 'fire' } }, 'matches nothing');
   plant({ when: { metric: 'target_role', eq: 'giant' } }, 'matches nothing');
-  /* D-17: a conditional row fires at its measured size, whole, from its rated 2 to fireMax; a rule row has none */
-  plant({ fire: null }, 'fires at'); plant({ fire: 1 }, 'fires at'); plant({ fire: 21 }, 'fires at'); plant({ fire: 4.5 }, 'fires at');
+  /* D-17: a conditional row fires at its measured size, whole, from its rated 4 to fireMax; a rule row has none */
+  plant({ fire: null }, 'fires at'); plant({ fire: 3 }, 'fires at'); plant({ fire: 41 }, 'fires at'); plant({ fire: 4.5 }, 'fires at');
   if (!D.validateImbues({ ...D.IMBUE_RULES, fire_edge: { ...D.IMBUE_RULES.fire_edge, fire: 3 } }).some((p) => p.includes('no fire size'))) out.push('IM-1 a rule row with a fire size was not refused');
   /* a conversion takes no condition (imbueRows: it writes its steps or waits, D-22, never fires) */
   if (!D.validateImbues({ ...D.IMBUE_RULES, fire_edge: { ...D.IMBUE_RULES.fire_edge, when: { metric: 'target_role', eq: 'brute' }, fire: 5 } }).some((p) => p.includes('takes no condition'))) out.push('IM-1 a conversion with a condition was not refused');
-  if (D.IMBUE_RULES.brute_edge.fire !== 5 || D.IMBUE_RULES.fire_ward.fire !== 11 || D.IMBUE_RULES.life_leech.leech.pm !== 20) out.push('IM-1 the measured sizes moved (21 section 11): Brute Edge ' + D.IMBUE_RULES.brute_edge.fire + ', Fire Ward ' + D.IMBUE_RULES.fire_ward.fire + ', Life Leech ' + D.IMBUE_RULES.life_leech.leech.pm);
+  if (D.IMBUE_RULES.brute_edge.fire !== 10 || D.IMBUE_RULES.fire_ward.fire !== 22 || D.IMBUE_RULES.life_leech.leech.pm !== 40) out.push('IM-1 the sizes moved (the measured ones of 21 section 11, doubled 2026-12-23): Brute Edge ' + D.IMBUE_RULES.brute_edge.fire + ', Fire Ward ' + D.IMBUE_RULES.fire_ward.fire + ', Life Leech ' + D.IMBUE_RULES.life_leech.leech.pm);
   plant({ best: { ground: 'pyre_field', seat: 'melee' } }, 'own best ground');
   plant({ part: 'coal_tongs' }, 'does not open');
   /* an imbuement never stacks with a Trait of its key: no imbuement key is a Trait's (held here, since the Traits are hidden data) */
@@ -92,16 +91,10 @@ async function pure(base) {
   /* IM-2 */
   const H = 3600000;
   if (C.lifeMs('plain') !== 20 * H || C.lifeMs('fine') !== 25 * H || C.lifeMs('master') !== 30 * H || C.lifeMs('epic') !== 0) out.push('IM-2 life is not 20 / 25 / 30 hunted hours');
-  /* IM-3 THE FEE AT THE BAND (21 D-19, lane/imbue-fee-timer): 0.4 h of wage at the imbuement's band, no ramp, whatever the piece or the
-     hero. A second argument (an item Level, a hero Level, as the fee read before) moves nothing */
-  if (C.applyFee(70) !== 6813) out.push('IM-3 a band 70 imbuement costs ' + C.applyFee(70) + ', want 6,813 (0.4 h of wage(70) ' + wage.wage(70) + ')');
-  if (C.applyFee(D.imbueBandOf('brute_edge')) !== 6813) out.push('IM-3 Brute Edge (band ' + D.imbueBandOf('brute_edge') + ') costs ' + C.applyFee(D.imbueBandOf('brute_edge')));
-  for (const other of [1, 20, 60, 120, 200, 400]) {
-    if (C.applyFee(70, other) !== 6813) out.push('IM-3 the band 70 fee reads its second argument ' + other + ': ' + C.applyFee(70, other));
+  /* IM-3 NO FEE (owner 2026-12-23): applying costs nothing at any band, whatever the piece or the hero */
+  for (const band of [0, 1, 15, 39, 40, 45, 70, 70.9, 120, 200, 'x']) for (const other of [undefined, 1, 60, 200]) {
+    if (C.applyFee(band, other) !== 0) out.push('IM-3 a band ' + band + ' imbuement costs ' + C.applyFee(band, other) + ' to apply, want nothing');
   }
-  if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45)) || C.applyFee(40) !== Math.ceil(0.4 * wage.wage(40))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
-  if (C.applyFee(39) !== Math.ceil(0.2 * wage.wage(39)) || C.applyFee(15) !== Math.ceil(0.2 * wage.wage(15))) out.push('IM-3 a half-size imbuement does not cost half the fee');
-  if (C.applyFee(0) !== C.applyFee(1) || C.applyFee('x') !== C.applyFee(1) || C.applyFee(70.9) !== 6813) out.push('IM-3 a band that is no whole number is not held to a whole band of 1 or more');
   /* IM-4 (the Fire Ward's home, Hask's Ford, opens at 40 since its re-cut, lane/v0312-grounds) */
   if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 40 || D.imbueBandOf('swarm_edge') !== 15 || D.imbueBandOf('small_mana_leech') !== 16 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
   const rc = C.imbueRecipe('brute_edge');
@@ -112,27 +105,27 @@ async function pure(base) {
   if (!set || set.map((w) => w.id).join() !== 'brute_edge,fire_ward,mana_leech') out.push('IM-5 the worn set is ' + JSON.stringify(set) + ': one a kind, the first, nothing spent or unknown');
   if (C.wornImbuesOf([]) !== null || C.wornImbuesOf(null) !== null) out.push('IM-5 an empty list is a worn set');
   /* IM-6 */
-  if (!near(C.imbueStepsAt(70, 70), 2) || !near(C.imbueStepsAt(70, 60), 2)) out.push('IM-6 an imbuement at or over its hero is not 2 steps');
-  if (Math.abs(C.imbueStepsAt(70, 160) - (2 * TR.behindPm(90)) / 1000) > 0.002 || !(C.imbueStepsAt(70, 160) < 2)) out.push('IM-6 a band 90 Levels behind is not the contest curve: ' + C.imbueStepsAt(70, 160));
-  if (!near(C.imbueStepsAt(39, 39), 1) || !near(C.imbueStepsAt(40, 40), 2) || C.imbueStepsAt(15, 4) !== 0 || !near(C.imbueStepsAt(15, 5), 1)) out.push('IM-6 an imbuement under band 40 is not half the size, or one at band 40 is not whole');
+  if (!near(C.imbueStepsAt(70, 70), 4) || !near(C.imbueStepsAt(70, 60), 4)) out.push('IM-6 an imbuement at or over its hero is not 4 steps');
+  if (Math.abs(C.imbueStepsAt(70, 160) - (4 * TR.behindPm(90)) / 1000) > 0.004 || !(C.imbueStepsAt(70, 160) < 4)) out.push('IM-6 a band 90 Levels behind is not the contest curve: ' + C.imbueStepsAt(70, 160));
+  if (!near(C.imbueStepsAt(39, 39), 2) || !near(C.imbueStepsAt(40, 40), 4) || C.imbueStepsAt(15, 4) !== 0 || !near(C.imbueStepsAt(15, 5), 2)) out.push('IM-6 an imbuement under band 40 is not half the size, or one at band 40 is not whole');
   if (C.imbueStepsAt(85, 74) !== 0 || !(C.imbueStepsAt(85, 75) > 0)) out.push('IM-6 an imbuement more than wearAhead over its hero is worn');
   /* IM-7: rows through the one clamp */
   const knight = { role: 'brute', element: null }, ember = { role: null, element: 'ember' }, plain = { role: 'swarm', element: null };
   const food = (ch, s) => ({ slice: 'consumable', raises: ch, steps: s, key: 'food' });
   const off = (ctx, extra = [], L = 200) => PL.clampLedger(C.imbueRows(set, 'offense', ctx, L).concat(extra), L).offense;
   const def = (ctx, L = 200) => PL.clampLedger(C.imbueRows(set, 'defense', ctx, L), L).defense;
-  /* (each at its band: it fires at its fire size, 5 and 11, D-17; IM-9 holds the rule) */
-  if (!near(off(knight), 5) || !near(off(plain), 0)) out.push('IM-7 Brute Edge reads ' + off(knight) + ' on a brute and ' + off(plain) + ' on a swarm, want 5 and 0');
-  if (!near(def(ember), 11) || !near(def(knight), 0)) out.push('IM-7 Fire Ward reads ' + def(ember) + ' on a Fire blow and ' + def(knight) + ' on a plain one, want 11 and 0');
-  if (!near(off(knight, [food('offense', 6)]), 5) || !near(off(plain, [food('offense', 6)]), 0)) out.push('IM-7 a damage meal on top of three imbuements adds ' + (off(knight, [food('offense', 6)]) - 5) + ': the room rule (D-11) is gone');
-  if (!near(PL.clampLedger([food('offense', 6)], 200).offense, 6) || !near(PL.clampLedger([food('offense', 9)], 200).offense, 6)) out.push('IM-7 a meal alone does not fill the slice to its cap of 6');
+  /* (each at its band: it fires at its fire size, 10 and 22, D-17; IM-9 holds the rule) */
+  if (!near(off(knight), 10) || !near(off(plain), 0)) out.push('IM-7 Brute Edge reads ' + off(knight) + ' on a brute and ' + off(plain) + ' on a swarm, want 10 and 0');
+  if (!near(def(ember), 22) || !near(def(knight), 0)) out.push('IM-7 Fire Ward reads ' + def(ember) + ' on a Fire blow and ' + def(knight) + ' on a plain one, want 22 and 0');
+  if (!near(off(knight, [food('offense', 12)]), 10) || !near(off(plain, [food('offense', 12)]), 0)) out.push('IM-7 a damage meal on top of three imbuements adds ' + (off(knight, [food('offense', 12)]) - 10) + ': the room rule (D-11) is gone');
+  if (!near(PL.clampLedger([food('offense', 12)], 200).offense, 12) || !near(PL.clampLedger([food('offense', 15)], 200).offense, 12)) out.push('IM-7 a meal alone does not fill the slice to its cap of 12');
   const two = C.wornImbuesOf([{ id: 'brute_edge', band: 200, msLeft: 5 }]);
-  if (!near(PL.clampLedger(C.imbueRows(two, 'offense', plain, 200).concat([food('offense', 6)]), 200).offense, 4)) out.push('IM-7 one waiting Edge does not leave a meal 4 of the 6');
+  if (!near(PL.clampLedger(C.imbueRows(two, 'offense', plain, 200).concat([food('offense', 12)]), 200).offense, 8)) out.push('IM-7 one waiting Edge does not leave a meal 8 of the 12');
   const at60 = C.wornImbuesOf([{ id: 'brute_edge', band: 60, msLeft: 5 }, { id: 'fire_ward', band: 60, msLeft: 5 }, { id: 'mana_leech', band: 60, msLeft: 5 }]);
-  const off60 = PL.clampLedger(C.imbueRows(at60, 'offense', knight, 60).concat([food('offense', 6)]), 60).offense;
-  if (!near(off60, 5) || !near(PL.sliceCap('consumable', 60), 6) || !near(PL.sliceCap('consumable', 10), 6)) out.push('IM-7 at Level 60 the Edge with a meal reads ' + off60 + ' and the cap ' + PL.sliceCap('consumable', 60) + ', want 5 and 6: the slice is whole at every Level (21 D-16)');
-  const forged = ['a', 'b', 'c', 'd'].map((k) => ({ slice: 'consumable', raises: 'offense', steps: 2, key: 'edge_' + k }));
-  if (!near(PL.clampLedger(forged, 200).offense, 6)) out.push('IM-7 four forged imbuement rows read ' + PL.clampLedger(forged, 200).offense + ', past the cap of 6');
+  const off60 = PL.clampLedger(C.imbueRows(at60, 'offense', knight, 60).concat([food('offense', 12)]), 60).offense;
+  if (!near(off60, 10) || !near(PL.sliceCap('consumable', 60), 12) || !near(PL.sliceCap('consumable', 10), 12)) out.push('IM-7 at Level 60 the Edge with a meal reads ' + off60 + ' and the cap ' + PL.sliceCap('consumable', 60) + ', want 10 and 12: the slice is whole at every Level (21 D-16)');
+  const forged = ['a', 'b', 'c', 'd'].map((k) => ({ slice: 'consumable', raises: 'offense', steps: 4, key: 'edge_' + k }));
+  if (!near(PL.clampLedger(forged, 200).offense, 12)) out.push('IM-7 four forged imbuement rows read ' + PL.clampLedger(forged, 200).offense + ', past the cap of 12');
   /* IM-8: the run-out instant, through the settle's own door (heroSetup, then syncUnit's re-read at every boundary) */
   const T0 = 1764000000000;
   const read = [{ id: 'brute_edge', band: 70, msLeft: 5000 }, { id: 'fire_ward', band: 45, msLeft: 90000 }];
@@ -154,47 +147,47 @@ async function pure(base) {
   if (!lab || lab.some((w) => w.untilMs !== null) || idsOf(C.imbuesAt(lab, T0 + 1e9)) !== 'brute_edge,fire_ward') out.push('IM-8 a hero with no read instant does not last the span: ' + JSON.stringify(lab));
   if (idsOf(C.imbuesAt([{ id: 'life_leech', band: 45, msLeft: 0 }, { id: 'nope', band: 45, msLeft: 9 }], T0)) !== 'none') out.push('IM-8 imbuesAt wears a spent or unknown imbuement');
   /* IM-9 THE FIRE SIZE OVER THE RATED ROOM (21 D-17, lane/imbue-engine): a Level 60 hero in its real three (Brute Edge band 70, Fire Ward
-     45, Mana Leech 55). On a brute the Edge's row fires at 5 x c (c = 1 at or under its band) over a room of 2; on a swarm it waits on its
-     room of 2 and fires nothing. With a meal of 6 the meal gets only what the three rooms leave (6 - 2 - 1.90 - 1.97 = 0.14), on a brute
-     and a swarm alike, so the brute's blow reads 5 + 0.14. Fire Ward on an ember blow 11 x its curve; past its band the Edge fires at
-     5 x its curve; rooms past the cap (a forged fourth) scale every firing row to the cap's share. */
+     45, Mana Leech 55). On a brute the Edge's row fires at 10 x c (c = 1 at or under its band) over a room of 4; on a swarm it waits on its
+     room of 4 and fires nothing. With a meal of 12 the meal gets only what the three rooms leave (12 - 4 - 3.80 - 3.94 = 0.28), on a brute
+     and a swarm alike, so the brute's blow reads 10 + 0.28. Fire Ward on an ember blow 22 x its curve; past its band the Edge fires at
+     10 x its curve; rooms past the cap (a forged fourth) scale every firing row to the cap's share. */
   const real = C.wornImbuesOf([{ id: 'brute_edge', band: 70, msLeft: 5 }, { id: 'fire_ward', band: 45, msLeft: 5 }, { id: 'mana_leech', band: 55, msLeft: 5 }]);
   const rowOf = (ctx, ch, L) => C.imbueRows(real, ch, ctx, L).find((r) => r.key === 'edge_brute');
   const fr = rowOf(knight, 'offense', 60), wr = rowOf(plain, 'offense', 60);
-  if (!fr || !near(fr.steps, 5) || !near(fr.room, 2) || fr.holds === false) out.push('IM-9 a firing Brute Edge at Level 60 writes ' + JSON.stringify(fr) + ', want 5 steps over a room of 2');
-  if (!wr || !near(wr.steps, 2) || wr.holds !== false || wr.room !== undefined) out.push('IM-9 a waiting Brute Edge writes ' + JSON.stringify(wr) + ', want its rated 2 as room');
-  const leftover = 6 - C.imbueStepsAt(70, 60) - C.imbueStepsAt(45, 60) - C.imbueStepsAt(55, 60);
-  const realOff = (ctx) => PL.clampLedger(C.imbueRows(real, 'offense', ctx, 60).concat([food('offense', 6)]), 60).offense;
-  if (!(leftover > 0.1 && leftover < 0.2) || !near(realOff(knight), 5 + leftover) || !near(realOff(plain), leftover)) out.push('IM-9 with a meal of 6 a brute\'s blow reads ' + realOff(knight) + ' and a swarm\'s ' + realOff(plain) + ', want 5 + ' + leftover + ' and ' + leftover + ' (the fire size over the rated rooms)');
-  const wardC = C.imbueStepsAt(45, 60) / 2, defReal = PL.clampLedger(C.imbueRows(real, 'defense', ember, 60), 60).defense;
-  if (!(wardC < 1) || !near(defReal, 11 * wardC)) out.push('IM-9 Fire Ward on an ember blow at Level 60 reads ' + defReal + ', want 11 x ' + wardC);
-  const past = rowOf(knight, 'offense', 160), pastC = C.imbueStepsAt(70, 160) / 2;
-  if (!past || !(pastC < 1) || !near(past.steps, 5 * pastC) || !near(past.room, 2 * pastC)) out.push('IM-9 a Brute Edge 90 Levels behind fires ' + JSON.stringify(past) + ', want 5 and a room of 2, each x ' + pastC);
-  const four = ['a', 'b', 'c', 'd'].map((k) => ({ slice: 'consumable', raises: 'offense', steps: 5, room: 2, key: 'edge_' + k }));
-  if (!near(PL.clampLedger(four, 200).offense, 15)) out.push('IM-9 four forged firing rows (rooms 8 of a cap of 6) read ' + PL.clampLedger(four, 200).offense + ', want 20 x 6 / 8 = 15');
+  if (!fr || !near(fr.steps, 10) || !near(fr.room, 4) || fr.holds === false) out.push('IM-9 a firing Brute Edge at Level 60 writes ' + JSON.stringify(fr) + ', want 10 steps over a room of 4');
+  if (!wr || !near(wr.steps, 4) || wr.holds !== false || wr.room !== undefined) out.push('IM-9 a waiting Brute Edge writes ' + JSON.stringify(wr) + ', want its rated 4 as room');
+  const leftover = 12 - C.imbueStepsAt(70, 60) - C.imbueStepsAt(45, 60) - C.imbueStepsAt(55, 60);
+  const realOff = (ctx) => PL.clampLedger(C.imbueRows(real, 'offense', ctx, 60).concat([food('offense', 12)]), 60).offense;
+  if (!(leftover > 0.2 && leftover < 0.4) || !near(realOff(knight), 10 + leftover) || !near(realOff(plain), leftover)) out.push('IM-9 with a meal of 12 a brute\'s blow reads ' + realOff(knight) + ' and a swarm\'s ' + realOff(plain) + ', want 10 + ' + leftover + ' and ' + leftover + ' (the fire size over the rated rooms)');
+  const wardC = C.imbueStepsAt(45, 60) / 4, defReal = PL.clampLedger(C.imbueRows(real, 'defense', ember, 60), 60).defense;
+  if (!(wardC < 1) || !near(defReal, 22 * wardC)) out.push('IM-9 Fire Ward on an ember blow at Level 60 reads ' + defReal + ', want 22 x ' + wardC);
+  const past = rowOf(knight, 'offense', 160), pastC = C.imbueStepsAt(70, 160) / 4;
+  if (!past || !(pastC < 1) || !near(past.steps, 10 * pastC) || !near(past.room, 4 * pastC)) out.push('IM-9 a Brute Edge 90 Levels behind fires ' + JSON.stringify(past) + ', want 10 and a room of 4, each x ' + pastC);
+  const four = ['a', 'b', 'c', 'd'].map((k) => ({ slice: 'consumable', raises: 'offense', steps: 10, room: 4, key: 'edge_' + k }));
+  if (!near(PL.clampLedger(four, 200).offense, 30)) out.push('IM-9 four forged firing rows (rooms 16 of a cap of 12) read ' + PL.clampLedger(four, 200).offense + ', want 40 x 12 / 16 = 30');
   /* THE CONVERSION ON THE CURVE (21 D-21, lane/imbue-d21-d22): a Fire Edge (band 70) 90 Levels past its band writes its whole steps x c,
      a gain (an Undead's +2, amount.js stepsOf) and a cost (a stone golem's -4) alike, no room. ITS WAITING ROW (D-22, D-11): on a blow it
-     does not change (n 0: a target neutral to Fire, or a Fire blow) it waits on its rated 2 x c, so beside a Fire Ward and a Mana Leech
-     at Level 60 a meal of 6 gets only what the three rooms leave (0.14, as the Brute Edge case reads), not the 2.14 two rooms leave */
+     does not change (n 0: a target neutral to Fire, or a Fire blow) it waits on its rated 4 x c, so beside a Fire Ward and a Mana Leech
+     at Level 60 a meal of 12 gets only what the three rooms leave (0.28, as the Brute Edge case reads), not the 4.28 two rooms leave */
   const fireSet = C.wornImbuesOf([{ id: 'fire_edge', band: 70, msLeft: 5 }, { id: 'fire_ward', band: 45, msLeft: 5 }, { id: 'mana_leech', band: 55, msLeft: 5 }]);
   const convRow = (n, L) => C.imbueRows(fireSet, 'offense', { role: null, element: null, convert: () => n }, L).find((r) => r.key === 'edge_fire');
-  const fireC = C.imbueStepsAt(70, 160) / 2;
+  const fireC = C.imbueStepsAt(70, 160) / 4;
   for (const n of [2, -4]) {
     const cr = convRow(n, 160);
     if (!(fireC < 1) || !cr || !near(cr.steps, n * fireC) || cr.holds === false || cr.room !== undefined) out.push('IM-9 a Fire Edge 90 Levels past its band converting ' + n + ' writes ' + JSON.stringify(cr) + ', want ' + n + ' x ' + fireC + ' and no room (D-21)');
   }
   const idle = convRow(0, 160);
-  if (!idle || !near(idle.steps, 2 * fireC) || idle.holds !== false || idle.room !== undefined) out.push('IM-9 a Fire Edge on a blow it does not change writes ' + JSON.stringify(idle) + ', want its waiting row of 2 x ' + fireC + ' (D-22)');
-  const neutral = PL.clampLedger(C.imbueRows(fireSet, 'offense', { role: null, element: null, convert: () => 0 }, 60).concat([food('offense', 6)]), 60).offense;
-  if (!near(neutral, leftover)) out.push('IM-9 a meal of 6 beside a Fire Edge, a Fire Ward and a Mana Leech on a neutral target reads ' + neutral + ', want what the three rooms leave, ' + leftover + ' (D-22)');
+  if (!idle || !near(idle.steps, 4 * fireC) || idle.holds !== false || idle.room !== undefined) out.push('IM-9 a Fire Edge on a blow it does not change writes ' + JSON.stringify(idle) + ', want its waiting row of 4 x ' + fireC + ' (D-22)');
+  const neutral = PL.clampLedger(C.imbueRows(fireSet, 'offense', { role: null, element: null, convert: () => 0 }, 60).concat([food('offense', 12)]), 60).offense;
+  if (!near(neutral, leftover)) out.push('IM-9 a meal of 12 beside a Fire Edge, a Fire Ward and a Mana Leech on a neutral target reads ' + neutral + ', want what the three rooms leave, ' + leftover + ' (D-22)');
   /* IM-10 THE LEECH (21 D-18, lane/imbue-engine): floor((took x pm + carry) / 1000) a blow, the remainder carried. At 20 permille a 30 HP
      blow pays 0, 1, 0, 1, 1 over five (600 thousandths each) on the pure rule. THE CURVE (21 D-21, lane/imbue-d21-d22): pm is leech.pm x c
-     at its band, rounded whole, at least 1: a band 50 Life Leech heals 20 at Level 50, 19 at 60, 17 at 97, 12 at 200 (1 at the very least),
-     so the Level 60 hero through the fight's own door (imbue-leech.js leechOn) pays 0, 1, 0, 1, 0 (570 each). HP never past max (the
+     at its band, rounded whole, at least 1: a band 50 Life Leech heals 40 at Level 50, 39 at 60, 34 at 97, 24 at 200 (1 at the very least),
+     so the Level 60 hero through the fight's own door (imbue-leech.js leechOn) pays 1 a blow and carries 170 more each. HP never past max (the
      carry still moves), a Mana Leech's mana never past max, nothing at an ally, and nothing past wearAhead under its band */
   const band50 = C.wornImbuesOf([{ id: 'life_leech', band: 50, msLeft: 5 }]);
   const pmAt = (L) => { const l = C.leechOf(band50, L); return l ? l.pm : null; };
-  if ([50, 60, 97, 200, 1600].map(pmAt).join() !== '20,19,17,12,1') out.push('IM-10 a band 50 Life Leech heals ' + [50, 60, 97, 200, 1600].map(pmAt).join() + ' permille at Levels 50, 60, 97, 200 and 1,600, want 20,19,17,12,1 (leech.pm x c, rounded whole, at least 1: D-21)');
+  if ([50, 60, 97, 200, 1600].map(pmAt).join() !== '40,39,34,24,1') out.push('IM-10 a band 50 Life Leech heals ' + [50, 60, 97, 200, 1600].map(pmAt).join() + ' permille at Levels 50, 60, 97, 200 and 1,600, want 40,39,34,24,1 (leech.pm x c, rounded whole, at least 1: D-21)');
   let carry = 0;
   const pays = [];
   for (let i = 0; i < 5; i++) { const p = C.leechPay(30, 20, carry); pays.push(p.back + '/' + p.carry); carry = p.carry; }
@@ -208,13 +201,13 @@ async function pure(base) {
     const h = { side: 'hero', id: 1, alive: true, heroLv: 60, hp: 50, maxHp: 100, mana: 0, maxMana: 0, leechMilli: 0, imbues: life };
     const got = [];
     for (let i = 0; i < 5; i++) { const r = LE.leechOn(h, foe, 30); got.push((r ? r.hp : 0) + '/' + h.leechMilli); }
-    if (got.join() !== '0/570,1/140,0/710,1/280,0/850' || h.hp !== 52) out.push('IM-10 a Level 60 Life Leech hero (band 50, 19 permille) healed ' + got.join() + ' over five 30 HP blows (HP ' + h.hp + '), want 0/570,1/140,0/710,1/280,0/850 and 52');
+    if (got.join() !== '1/170,1/340,1/510,1/680,1/850' || h.hp !== 55) out.push('IM-10 a Level 60 Life Leech hero (band 50, 39 permille) healed ' + got.join() + ' over five 30 HP blows (HP ' + h.hp + '), want 1/170,1/340,1/510,1/680,1/850 and 55');
     const full = { ...h, hp: 100, leechMilli: 900 };
-    if (LE.leechOn(full, foe, 30) !== null || full.hp !== 100 || full.leechMilli !== 470) out.push('IM-10 a hero at full HP healed past max or lost its carry (HP ' + full.hp + ', carry ' + full.leechMilli + ', want 470)');
-    /* a Level 200 hero's band 50 Leech pays 12 permille through the same door: a 1,000 HP blow heals 12 */
+    if (LE.leechOn(full, foe, 30) !== null || full.hp !== 100 || full.leechMilli !== 70) out.push('IM-10 a hero at full HP healed past max or lost its carry (HP ' + full.hp + ', carry ' + full.leechMilli + ', want 70)');
+    /* a Level 200 hero's band 50 Leech pays 24 permille through the same door: a 1,000 HP blow heals 24 */
     const old = { ...h, heroLv: 200, hp: 10, leechMilli: 0 };
     const or = LE.leechOn(old, foe, 1000);
-    if (!or || or.hp !== 12 || old.hp !== 22 || old.leechMilli !== 0) out.push('IM-10 a Level 200 hero\'s band 50 Life Leech on a 1,000 HP blow healed ' + JSON.stringify(or) + ' (HP ' + old.hp + '), want 12 (D-21)');
+    if (!or || or.hp !== 24 || old.hp !== 34 || old.leechMilli !== 0) out.push('IM-10 a Level 200 hero\'s band 50 Life Leech on a 1,000 HP blow healed ' + JSON.stringify(or) + ' (HP ' + old.hp + '), want 24 (D-21)');
     const mage = { side: 'hero', id: 2, alive: true, heroLv: 60, hp: 10, maxHp: 100, mana: 95, maxMana: 100, leechMilli: 0, imbues: C.wornImbuesOf([{ id: 'mana_leech', band: 55, msLeft: 5 }]) };
     const mr = LE.leechOn(mage, foe, 1000);
     if (!mr || mr.mana !== 5 || mr.hp !== 0 || mage.mana !== 100 || mage.hp !== 10) out.push('IM-10 a Mana Leech on a 1,000 HP blow at 95 of 100 mana gave ' + JSON.stringify(mr) + ' (mana ' + mage.mana + ', HP ' + mage.hp + '), want 5 mana to its max and no HP');
@@ -234,8 +227,7 @@ const MUTANTS = [
   ['an imbuement takes a Trait key', 'src/data/imbue-rules.js', "key: 'edge_brute',", "key: 'boss',"],
   ['a flat row passes', 'src/data/imbue-rules.js', 'if (!r.when && !r.convert && !r.leech)', 'if (false)'],
   ['quality sets no life', 'src/core/imbue.js', '(1000 + IMBUE.lifeRungPm * rung)', '(1000)'],
-  ['the fee reads the worn piece\'s item Level', 'src/core/imbue.js', 'export function applyFee(band) {', 'export function applyFee(band, itemLevel) { if (itemLevel) band = itemLevel;'],
-  ['the fee ramps by the hero\'s Level again', 'src/core/imbue.js', ': IMBUE.feeHoursPm, b);', ': IMBUE.feeHoursPm, b) * 60 / 200;'],
+  ['applying costs gold again', 'src/data/imbue-rules.js', '  feeHoursPm: 0,', '  feeHoursPm: 400,'],
   ['the band is the best ground\'s', 'src/data/imbue-rules.js', 'out.set(id, { ground: p.id, band: p.hunt.band[0], open:', 'out.set(id, { ground: p.id, band: p.hunt.band[1], open:'],
   ['a second of one kind is worn', 'src/core/imbue.js', 'if (!byKind.has(kind)) byKind.set(kind,', 'byKind.set(kind + byKind.size,'],
   ['a spent imbuement is worn', 'src/core/imbue.js', ': whole(x.msLeft) ? (from === null', ': true ? (from === null'],
@@ -247,7 +239,6 @@ const MUTANTS = [
   ['a run-out lands one boundary late', 'src/core/imbue.js', 'w.untilMs === null || w.untilMs > atMs', 'w.untilMs === null || w.untilMs >= atMs'],
   ['heroSetup never reads the read\'s instant', 'src/core/hunt-spawn.js', 'wornImbuesOf(o.wornImbues, o.readAtMs)', 'wornImbuesOf(o.wornImbues)'],
   ['no contest curve behind the band', 'src/core/imbue.js', 'return size / powSquare(1 + DANGER.powerStep, Math.max(0, L - b));', 'return size;'],
-  ['an early imbuement costs the whole fee', 'src/core/imbue.js', '(IMBUE.feeHoursPm * IMBUE.smallPm) / 1000', 'IMBUE.feeHoursPm'],
   ['an early imbuement is whole', 'src/core/imbue.js', 'const size = b < IMBUE.fullBand ?', 'const size = false ?'],
   ['an early part\'s band is under the opening one', 'src/data/imbue-rules.js', 'Math.max(IMBUE.openBand, home.band)', 'home.band'],
   ['an early part\'s home is another ground', 'src/data/imbue-rules.js', "kobold_scale: Object.freeze(['millrace_sewer', 5])", "kobold_scale: Object.freeze(['meadowbrook_thicket', 5])"],
@@ -255,7 +246,7 @@ const MUTANTS = [
   ['an imbuement fires on any monster', 'src/core/imbue.js', 'else if (on && holdsOn(r, ctx)) {', 'else if (on) {'],
   ['a waiting imbuement takes no room', 'src/core/power-ledger.js', 'if (ch.fire.has(key) || !ch.mine.has(key) || ch.mine.get(key)[0] <= 0) room += g;', 'if (false) room += g;'],
   /* IM-9 (D-17) */
-  ['a firing row fires its rated 2', 'src/core/imbue.js', 'const fire = Number.isInteger(r.fire) ? r.fire : IMBUE.steps;', 'const fire = IMBUE.steps;'],
+  ['a firing row fires its rated 4', 'src/core/imbue.js', 'const fire = Number.isInteger(r.fire) ? r.fire : IMBUE.steps;', 'const fire = IMBUE.steps;'],
   ['the fire size skips the contest curve', 'src/core/imbue.js', 'steps: (steps * fire) / IMBUE.steps, room: steps,', 'steps: fire, room: steps,'],
   ['a firing row reserves no room', 'src/core/power-ledger.js', '      ch.room.set(key, Math.max(ch.room.get(key) || 0, r.room));\n', ''],
   ['a firing row counts inside the cap', 'src/core/power-ledger.js', 'if (gainsOnly && r.steps > 0 && Number.isFinite(r.room) && r.room > 0) {', 'if (false) {'],

@@ -26,7 +26,7 @@
 // STARTING VALUES, NOT RULINGS (the Lab tunes them; in band is enough):
 //   rampLevel 200          19 section 2: Level 200 is where a whole build is at full size (the third vow, the final form). Lever band 120 to 200 (V8)
 //   buildStepsMax 14       19 section 1 row 7: the choice ceiling, 10% pace (1b and 17 v3 section 9: 5 to 10%)
-//   consumableStepsMax 6   19 section 1 row 10: imbuement 2 each, draught 3, camp pot 2, held to 6
+//   consumableStepsMax 12  imbuement 4 each, draught 3, camp pot 2, held to 12 (owner 2026-12-23: imbuements twice the size; 6 before)
 //   temperStepsMax 5       the slice's cap, which a steady meal's cut reads (src/core/hunt/amount.js heroRows)
 //   temperGearStepsMax 10  19 section 1 row 4: ranks 1 to 5 on a whole kit, two gear steps a rank (one until 2026-12-22, systems audit item 16)
 //   rankStepsMax 4         the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
@@ -38,7 +38,7 @@
 export const POWER_LEDGER = Object.freeze({
   rampLevel: 200,
   buildStepsMax: 14,
-  consumableStepsMax: 6,
+  consumableStepsMax: 12,
   temperStepsMax: 5,
   temperGearStepsMax: 10,
   rankStepsMax: 4,

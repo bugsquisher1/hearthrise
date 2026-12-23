@@ -430,7 +430,7 @@ export const MORE_WORDS = {
   'the Chief\'s crew': 'załoga Wodza',
   'Quick, no armor\nWeak: Bows, Fire\nResists: Magic': 'Szybkie, bez pancerza\nSłabe punkty: Łuki, Ogień\nOdporne na: Magię',
   'Come in big numbers\nWeak: Hammers, Ice\nResists: Bows, Poison': 'Przychodzą chmarą\nSłabe punkty: Młoty, Lód\nOdporne na: Łuki, Truciznę',
-  'Slow\nWeak: Swords, Fire\nResists: Bows, Poison': 'Powolne\nSłabe punkty: Miecze, Ogień\nOdporne na: Łuki, Truciznę',
+  'Slow\nWeak: Axes, Fire\nResists: Bows, Poison': 'Powolne\nSłabe punkty: Topory, Ogień\nOdporne na: Łuki, Truciznę',
   'Armored, hit hard, drop gear\nWeak: Swords, Poison': 'W pancerzu, biją mocno, zostawiają sprzęt\nSłabe punkty: Miecze, Trucizna',
   'Low HP, hit hard\nWeak: Bows, Poison\nResists: Magic': 'Mało zdrowia, biją mocno\nSłabe punkty: Łuki, Trucizna\nOdporne na: Magię',
   'Weak: Hammers, Fire\nResists: Ice, Poison': 'Słabe punkty: Młoty, Ogień\nOdporne na: Lód, Truciznę',

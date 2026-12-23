@@ -112,7 +112,7 @@ function contextOf(inst, u, channel, c) {
   return {
     inst, u, channel,
     other: channel === 'offense' ? c.target || null : channel === 'defense' ? c.source || null : null,
-    el: Number.isFinite(c.el) ? c.el : null, tag: c.tag || null, to: c.to || null,
+    el: Number.isFinite(c.el) ? c.el : null, weaponPm: Number.isFinite(c.weaponPm) ? c.weaponPm : null, tag: c.tag || null, to: c.to || null,
     /* the bar's own context: no slot, no aim, the sub-step's instant */
     bar: { inst, u, h: inst.heroes ? inst.heroes[u.id] || null : null, slot: null, aim: null, ally: null, atMs: inst.atMs },
   };
@@ -149,8 +149,8 @@ const rowIn = (inst, kind) => { const rows = inst && inst.monsters && own(inst.m
 function whenHolds(cx, w) {
   switch (w.metric) {
     case 'enemies_in_aoe': return compare(w.op, cx.tag && Number.isInteger(cx.tag.area) ? cx.tag.area : 0, w.value);
-    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w);
-    case 'target_resists': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el < 1000 : null, w);
+    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w);
+    case 'target_resists': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el < 1000 || cx.weaponPm < 1000 : null, w);
     case 'target_is_boss': return bool(isMonster(cx.other) ? isBossRow(rowIn(cx.inst, cx.other.kind)) : null, w);
     case 'effect_missing': {
       const s = w.subject || 'target';

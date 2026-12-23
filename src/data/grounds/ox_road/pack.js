@@ -89,8 +89,10 @@ export default definePack({
       name: 'Yoke Ox', icon: '🐂', tier: 6, level: 119, cls: 'undead', family: 'Undead', speed: 2400,
       role: 'brute',
       /* the heavy: a dead ox still in its yoke, dragging a wagon. It puts its head down and runs straight through whoever it's facing and
-         everyone lined up behind them (Trample, a marked line, `spells`). Undead, no override. What's in its wagon: the warhammer, and now and then a crossbow. */
+         everyone lined up behind them (Trample, a marked line, `spells`). Undead, one override: a whole ox is
+         an axe's work. What's in its wagon: the warhammer, and now and then a crossbow. */
       spells: ['trample'],
+      weaponWeak: 'axe',
       drops: [{ id: 'big_bones', everyHours: 0.0889, ch: 0.496, band: 'common' }, { id: 'grave_dust', everyHours: 0.08892, ch: 0.496, band: 'common' }, { id: 'ox_shoe', everyHours: 0.5556, ch: 0.0793, band: 'uncommon' },
         /* 0.038 to 0.0326 (lane/c-spell-rule, 2026-11-21): the spell rule's faster lone tank read a Warhammer every 0.73 h a hero, under the band's 0.75 */
         { id: 'dawn_warhammer', everyHours: 1.363, ch: 0.0323, band: 'scarce' }, { id: 'duskwood_crossbow', everyHours: 17.36, ch: 0.00254, band: 'rare' }],

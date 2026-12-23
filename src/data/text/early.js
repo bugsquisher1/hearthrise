@@ -69,7 +69,6 @@ export const EARLY_TEXT = Object.freeze({
   cb_against: 'Compared to {item}',
   cb_lasts: 'Duration',
   cb_hours: '{count}h of Hunting',
-  cb_imbue_cost: 'Imbuing Cost',
   cb_trait_part: 'Trait Material',
   cb_part_line: 'Moves a Trait found in {place} to another item.',
   imb_weapon: 'Weapon Imbuement',

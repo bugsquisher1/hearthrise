@@ -216,20 +216,18 @@ export const BAG_TEXT = Object.freeze({
   piece_gives_spent: 'Daily gift limit reached',
   giving: 'Giving…',
   /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
-     with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
+     with what it does for this hero, what it replaces, and Imbue. {effect} is the card's own line (shell/imbue-words.js) */
   imbue_head: 'Imbuement',
   imbue_none: 'None',
   imbue_worn: '{name}: {effect} ({left} left)',
   imbue_have: 'Lasts {hours}h. You have {count}.',
   imbue_replaces: 'Lasts {hours}h. Replaces {name} ({left} left).',
-  imbue_press: 'Imbue for {gold}',
   imbue_plain: 'Imbue',
-  imbue_ask: 'Replace {name} for {gold}?',
+  imbue_ask: 'Replace {name}?',
   imbue_busy: 'Imbuing…',
   imbue_done: '{name} applied for {hours}h.',
   imbue_needs_level: 'Requires Level {level}',
   imbue_needs_piece: 'Equip an item in this slot first',
-  imbue_short_gold: 'Not enough gold',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
   carry: 'Carry over',

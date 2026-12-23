@@ -113,7 +113,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   /* the second press asks (what it replaces, the fee) and sends nothing; the next replaces */
   tank.calls.length = 0;
   await tank.press(EDGE);
-  const asked = C.T.t('bag.imbue_ask', { name: 'Brute Edge', gold: C.F.gold(fee) });
+  const asked = C.T.t('bag.imbue_ask', { name: 'Brute Edge' });
   if (tank.calls.length || tank.st.sc.msg !== asked || (await journal(db, uids[0])).length !== 1) out.push('IA-1 a replacing press sent ' + JSON.stringify(tank.calls) + ' and says ' + JSON.stringify(tank.st.sc.msg) + ', want only the ask ' + JSON.stringify(asked));
   await tank.press(EDGE);
   const j = await journal(db, uids[0]);

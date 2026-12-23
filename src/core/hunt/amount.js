@@ -40,6 +40,7 @@ import { powSquare } from '../../data/wage.js';
 import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
 import { ledgerSteps, clampLedger } from '../power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
+import { plusLevelsOn } from '../gear-level.js';
 import { auraRowsOn } from './auras.js';
 import { withTraits } from './trait-rules.js';
 import { roleIdOf } from './monster-roles.js';
@@ -176,7 +177,7 @@ export function mealPct(type, magnitude) {
 /** THE GEAR PART BY ARMOR WEIGHT (data/amount.js defenseSplit): { armorPm, wardPm }, each piece's item Level plus its weight's split in
     steps (heavy more armor and less ward, light the reverse, medium and a piece with no weight neither), x its slot's weight, thousandths.
     ADDITIVE, so a heavy piece is the same steps of armor at item Level 30 and 3,000 (a share of the item Level would grow with it). */
-export function defenseGearPm(equipment, items, temperSteps) {
+export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
   const weapon = at('weapon');
@@ -187,8 +188,8 @@ export function defenseGearPm(equipment, items, temperSteps) {
     const w = carried && slot === 'weapon' ? carried.reduce((a, s) => a + (W[s] || 0), 0) : carried && carried.includes(slot) ? 0 : W[slot];
     if (!it || !w) continue;
     const split = it.slot && ARMOUR_WEIGHT[it.armourClass] ? AMOUNT.defenseSplit[ARMOUR_WEIGHT[it.armourClass]] : null;
-    /* (Temper on steps, src/core/temper-steps.js: a slot's seated ranks are item Levels on what it wears, as in the gear part) */
-    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);
+    /* (Temper on steps and a piece's rarity, src/core/temper-steps.js and gear-level.js: item Levels on what the slot wears, as in the gear part) */
+    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot) + (wornRarity === false ? 0 : plusLevelsOn(eq, items, wornRarity, slot));
     const cut = armorCutSteps(it);
     armorPm += w * (il + (split ? split.armorSteps : 0) + cut);
     wardPm += w * (il + (split ? split.wardSteps : 0) + cut);
@@ -225,7 +226,10 @@ function heroRows(u, channel, c, inst, other) {
   return rows;
 }
 
-/* CRIT, THE WEAPON WEAKNESS AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8).
+/* THE WEAPON TYPE'S ANSWER (c.weaponPm, damage.js typePm), in steps, WHOLE both ways (owner 2026-12-23): held to the conditional ceiling, +20%
+   and +60% landed the same +7%, on basic attacks alone, so which weapon a hunting ground asked for was never worth a change. */
+const weaponSteps = (c) => stepsOf(int(c.weaponPm || 1000) / 1000);
+/* CRIT, THE WEAPON'S ENCHANT AND BANE, each held to the conditional ceiling on its own, as a mark, a slow and an element's answer are (27 D-8).
    They shared the gear slice with the worn Traits until 2026-12-22, and a crit build with the right weapon filled it alone, so every damage
    Trait it wore added nothing. */
 const strikeSteps = (u, c) => held(stepsOf(1 + (int(u.critPm) / 1000) * (c.critMult - 1)))
@@ -243,7 +247,7 @@ export function chainSteps(inst, u, channel, c, other) {
   const temper = !t ? 0 : channel !== 'defense' ? t.offense : c.ward ? t.ward : t.armor;
   /* never the unspent talent points' cost (`idle`): the scale's Rating counts a hero whole, this chain never did */
   const own = { heroLv: u.heroLv, ledger: (u.ledger || []).filter((r) => r.key !== 'idle') };
-  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000 + (channel === 'defense' ? 0 : mightSteps(u));
+  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000 + (channel === 'offense' ? weaponSteps(c) : 0) + (channel === 'defense' ? 0 : mightSteps(u));
 }
 /** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
 export function chainHeal(inst, u, n, c) {
@@ -254,7 +258,7 @@ export function chainHeal(inst, u, n, c) {
 /**
  * ONE BLOW ON THE SCALE (damage.js hurt): c = { source, target, mean (the move's mean, in the source's units: a hero's thousandths of its top,
  * a monster's row blow), mult (permille: a version's step, a store shot's share, stances, a guard), el (the target's element permille for
- * this blow), ward (the blow has an element: it reads ward), answerPm (a hero's weapon weakness x enchant, permille), banePm (its bane), ammoSt (the steps
+ * this blow), ward (the blow has an element: it reads ward), weaponPm (its weapon type's answer), answerPm (its weapon's enchant, permille), banePm (its bane), ammoSt (the steps
  * of the ammo this shot spent, else the worn one's: the unit's `ammoSt`), markPm (the
  * target's mark and marking statuses), slowPm (the source's slow), critMult, rng, trace?, tag? (the hit's tag: the move a worn Trait's `move`
  * reads) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits).
@@ -271,12 +275,11 @@ export function blowAmount(inst, c) {
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
-      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
+      cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c) + weaponSteps(c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
     }
-    /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
-    const e = stepsOf(c.el / 1000);
-    cond += e > 0 ? held(e) : e;
+    /* the monster's element answer, a weakness or a resistance, whole (as the weapon type's) */
+    cond += stepsOf(c.el / 1000);
   } else {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
     const L = lvOf(target);

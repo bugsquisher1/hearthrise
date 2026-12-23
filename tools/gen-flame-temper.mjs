@@ -42,7 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1578-temper-two-levels-flame-temper-catalogue (systems audit item 16, 2026-12-22): a rank is two item Levels; 1454 is live. */
 /* 1594-journeyman-flame-temper-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1454 is APPLIED history and this forward file
    carries it whole. hr_item_levels gains the five at item Level 25; 1578's two item Levels a rank come with it. */
-export const OUT_NAME = '1594-journeyman-flame-temper-catalogue.generated.sql';
+/* 1819-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
+   Applying an imbuement costs nothing (IMBUE.feeHoursPm 0, owner 2026-12-23), so the lever's check takes 0; no other row moves. */
+export const OUT_NAME = '1819-free-imbue-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -120,7 +122,8 @@ export function rowsOf(d) {
   for (const id of Object.keys(d.imbueD.IMBUE_RULES)) if (!d.imbueC.imbueRecipe(id)) problems.push('imbuement ' + id + ' has no recipe');
   const slotSum = Object.values(G.slotPm).reduce((a, b) => a + b, 0);
   if (slotSum !== 1000) problems.push('GEAR_STEPS.slotPm sums to ' + slotSum + ', not 1000');
-  for (const k of ['hours', 'steps', 'lifeRungPm', 'feeHoursPm']) if (!(whole(I[k]) && I[k] > 0)) problems.push('IMBUE.' + k + ' is not a whole number above 0');
+  if (!whole(I.feeHoursPm)) problems.push('IMBUE.feeHoursPm is not a whole number');
+  for (const k of ['hours', 'steps', 'lifeRungPm']) if (!(whole(I[k]) && I[k] > 0)) problems.push('IMBUE.' + k + ' is not a whole number above 0');
   if (!(whole(P.pityGrowPm) && whole(P.pityBasePm) && P.pityBasePm > 0 && P.pityBasePm <= 1000)) problems.push('PERSONAL_LOOT: pityGrowPm whole, pityBasePm in 1..1000');
   if (!(whole(d.party.PITY_UNIT) && d.party.PITY_UNIT >= 1000000000)) problems.push('PITY_UNIT is not a whole number of at least 1e9 (a Very Rare miss in a party of four at depth 1 must not round away)');
   if (!(whole(C.hoursPerStepPm) && C.hoursPerStepPm > 0 && whole(C.partsBase) && whole(C.workPm) && C.workPm > 0)) problems.push('CARRY levers are not whole numbers above 0');
@@ -249,8 +252,11 @@ create table if not exists public.hr_imbue_rules (
 );
 create table if not exists public.hr_imbue_levers (
   id int primary key check (id = 1), hours int not null check (hours > 0), life_rung_pm int not null check (life_rung_pm > 0),
-  fee_hours_pm int not null check (fee_hours_pm > 0), ramp_level int not null check (ramp_level > 0), qualities text[] not null
+  fee_hours_pm int not null check (fee_hours_pm >= 0), ramp_level int not null check (ramp_level > 0), qualities text[] not null
 );
+-- the fee may be 0 since 2026-12-23 (an older file made the table with fee_hours_pm > 0)
+alter table public.hr_imbue_levers drop constraint if exists hr_imbue_levers_fee_hours_pm_check;
+alter table public.hr_imbue_levers add constraint hr_imbue_levers_fee_hours_pm_check check (fee_hours_pm >= 0);
 create table if not exists public.hr_loot_rules (id int primary key check (id = 1), pity_grow_pm int not null check (pity_grow_pm >= 0), pity_base_pm int not null check (pity_base_pm between 1 and 1000));
 create table if not exists public.hr_carry_rules (
   id int primary key check (id = 1), hours_per_step_pm int not null check (hours_per_step_pm > 0), parts_base int not null check (parts_base >= 0),

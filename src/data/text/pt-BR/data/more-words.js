@@ -431,7 +431,7 @@ export const MORE_WORDS = {
   'the Chief\'s crew': 'o bando do Chefe',
   'Quick, no armor\nWeak: Bows, Fire\nResists: Magic': 'Rápidos, sem armadura\nFraqueza: Arcos, Fogo\nResistência: Magia',
   'Come in big numbers\nWeak: Hammers, Ice\nResists: Bows, Poison': 'Vêm em grande número\nFraqueza: Martelos, Gelo\nResistência: Arcos, Veneno',
-  'Slow\nWeak: Swords, Fire\nResists: Bows, Poison': 'Lentas\nFraqueza: Espadas, Fogo\nResistência: Arcos, Veneno',
+  'Slow\nWeak: Axes, Fire\nResists: Bows, Poison': 'Lentas\nFraqueza: Machados, Fogo\nResistência: Arcos, Veneno',
   'Armored, hit hard, drop gear\nWeak: Swords, Poison': 'De armadura, batem forte, deixam equipamento\nFraqueza: Espadas, Veneno',
   'Low HP, hit hard\nWeak: Bows, Poison\nResists: Magic': 'Poucos PV, batem forte\nFraqueza: Arcos, Veneno\nResistência: Magia',
   'Weak: Hammers, Fire\nResists: Ice, Poison': 'Fraqueza: Martelos, Fogo\nResistência: Gelo, Veneno',

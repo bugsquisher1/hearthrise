@@ -158,8 +158,9 @@ export function patchIron(root, ctx, cs, tr, sc) {
 /** The limits Start sends, or null while the server takes none. */
 export function stopToSend(cs, tr, sc) {
   if (!tr.limits) return null;
-  const skill = skillPicked(sc, tr);
-  return stopOf(tr, viewOf(sc), wherePicked(sc, tr, skill), skill);
+  const skill = skillPicked(sc, tr), where = wherePicked(sc, tr, skill), stop = stopOf(tr, viewOf(sc), where, skill);
+  /* Gold Reserve None is 0: a reserve left out is the server's own (half the purse, 1790-training-gold-reserve.sql) */
+  return where === 'yard' && stop.reserve === null ? { ...stop, reserve: 0 } : stop;
 }
 
 /** An event this drawing answers itself: true when it did, else ./training.js's own act has it. */

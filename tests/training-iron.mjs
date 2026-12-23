@@ -18,6 +18,8 @@
 //         day's limit and a short purse turn Buy off and say why
 //   TI-6  why Start is off is said: hunting, under its Level, no gold, the dummy in use
 //   TI-7  the switch off: the live window as it was, and the new drawing, its sheet and its words never asked for
+//   TI-10  the server's Gold Reserve (1790-training-gold-reserve.sql): the yard's reserve opens at the quote's own and Start sends it, None sends 0 (a
+//         reserve left out is the server's), the house sends none; the cost an hour and a day stands, and with others training, all of theirs too
 //   TI-8  in English, Portuguese and Polish, in the game's own faces, the same holds: nothing cut, nothing to scroll
 //   TI-9  with no connection, Stop Training on the bar says nothing was sent (a trainee is on no hunt), and the connection's line covers neither the bar
 //         nor that answer, with a window open and without (connection sweep 2026-12-23)
@@ -46,14 +48,14 @@ function section(o = {}) {
   const held = (skill) => (skill === 'melee' ? (o.on === false ? 0 : (o.banked || 0) + (o.bag || []).reduce((n, h) => n + h.hours * h.qty * H, 0)) : 0);
   return Object.assign({
     skills: [...TRAINING_SKILLS], max_hours: o.max === undefined ? 12 : o.max,
-    quotes: TRAINING_SKILLS.map((k) => { const level = skillLevelFromXp(k, XP[k]), item = held(k) > 0; return { skill: k, level, fee_h: trainingFee(level), xp_h: trainingXpPerHour(item, k), item, hours_to_next: 3 }; }),
+    quotes: TRAINING_SKILLS.map((k) => { const level = skillLevelFromXp(k, XP[k]), item = held(k) > 0; return { skill: k, level, fee_h: trainingFee(level), xp_h: trainingXpPerHour(item, k), item, hours_to_next: 3, ...(o.reserve ? { reserve: o.reserve } : {}) }; }),
     run: o.run || null, last_stop: o.last || null,
     dummy: Object.assign({ needs: 'homestead', has_home: true, owned: ['defense'], ladder: [150000, 250000, 400000, 600000], next_price: 250000, busy: null }, o.dummy),
     rate: { xp_h: 36000, xp_h_item: 72000, boost_pm: TRAINING_GEAR.boostPermille, min_level: 10, level: o.level || 31 },
     gear: TRAINING_SKILLS.map((k) => (k === 'melee' ? { skill: k, banked_ms: o.banked || 0, on: o.on !== false, bag: o.bag || [], stored: o.stored || [] } : { skill: k, banked_ms: 0, on: true, bag: [], stored: [] })),
     offers: TRAINING_GEAR_ITEMS.filter((g) => !g.bound).map((g) => ({ item: g.id, skill: g.skill, hours: g.hours, price: g.gold })),
     shop: { on: o.shop !== false, today: o.today || 0, max: 10 },
-  }, o.limits ? { limits: true } : {});
+  }, o.limits ? { limits: true } : {}, o.others ? { others: o.others } : {});
 }
 const account = (o = {}) => (e) => {
   for (const k of HUNT) delete e[k];
@@ -187,6 +189,45 @@ async function checks(overrides, shots, opts) {
       } else fails.push('TI-3 CONTROL: the window did not open for the home dummy');
       await own.ctx.close();
     }
+    if (runs('TI-9')) {
+      const { ctx, page, s, errors, ready } = await on({ ...ITEMS, limits: true, max: null, reserve: 306200, others: { n: 2, fee_h: 5100 } });
+      if (!ready) fails.push('TI-10 CONTROL: the window did not open');
+      else {
+        const shown = await said(page, '.tr-drop[data-drop="reserve"]'), cost = await page.$$eval(W + '.tr-cost', (a) => a.map((d) => d.textContent.replace(/\s+/g, ' ').trim()));
+        if (!/^306,200 gp/.test(shown || '')) fails.push('TI-10 the Gold Reserve opens at ' + JSON.stringify(shown) + ', not the server\'s 306,200 gp');
+        if (cost.join('|') !== 'Training Cost2,700 gp/h, 64,800 gp/day|All Training Heroes (3)7,800 gp/h, 187,200 gp/day') fails.push('TI-10 the cost reads ' + JSON.stringify(cost));
+        await act(page, 'train-start');
+        await page.waitForTimeout(500);
+        const b = sent(s, 'hr_training_start').map((x) => x.body);
+        if (b.length !== 1 || JSON.stringify(b[0].p_stop) !== '{"hours":null,"level":null,"reserve":306200}') fails.push('TI-10 Start sent ' + JSON.stringify(b.map((x) => x.p_stop)));
+        await shot(page, 'training-reserve-default-1366');
+      }
+      if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+      const none = await on({ ...ITEMS, limits: true, max: null, reserve: 306200 });
+      if (!none.ready) fails.push('TI-10 CONTROL: the window did not open a second time');
+      else {
+        await pick(none.page, 'reserve', '');
+        const cost = await none.page.$$eval(W + '.tr-cost', (a) => a.length);
+        await act(none.page, 'train-start');
+        await none.page.waitForTimeout(500);
+        const b = sent(none.s, 'hr_training_start').map((x) => x.body);
+        if (cost !== 1) fails.push('TI-10 alone, ' + cost + ' cost rows stand, not one');
+        if (b.length !== 1 || JSON.stringify(b[0].p_stop) !== '{"hours":null,"level":null,"reserve":0}') fails.push('TI-10 Gold Reserve None sent ' + JSON.stringify(b.map((x) => x.p_stop)));
+      }
+      await none.ctx.close();
+      const own = await on({ ...ITEMS, limits: true, max: null, reserve: 306200, dummy: { owned: ['melee'] } });
+      if (own.ready) {
+        await act(own.page, 'where', '[data-where="house"]');
+        await own.page.waitForTimeout(200);
+        const cost = await own.page.$$eval(W + '.tr-cost', (a) => a.length);
+        await act(own.page, 'train-start');
+        await own.page.waitForTimeout(500);
+        const b = sent(own.s, 'hr_training_start').map((x) => x.body);
+        if (cost || b.length !== 1 || (b[0].p_stop && b[0].p_stop.reserve !== null)) fails.push('TI-10 the house shows ' + cost + ' cost rows and sent ' + JSON.stringify(b.map((x) => x.p_stop)));
+      } else fails.push('TI-10 CONTROL: the window did not open for the home dummy');
+      await own.ctx.close();
+    }
     if (runs('TI-4')) {
       const { ctx, page, s, ready } = await on({ ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: null, reserve: 100000 }) });
       if (!ready) fails.push('TI-4 CONTROL: the window did not open');
@@ -318,6 +359,9 @@ const MUTANTS = [
   ['TI-9 a trainee is told of a hunt', 'src/shell/widgets/hunt-topbar.js', 'noAnswer(r) || train ? refusalText(r)', 'noAnswer(r) ? refusalText(r)'],
   ['TI-9 the line lies on the training bar', 'src/styles/iron-hud.css', '> .conn-line { top: 117px; }', '> .conn-line { }'],
   ['TI-9 the line lies on the answer', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],
+  ['TI-10 the reserve opens empty', 'src/shell/windows/training-iron/plan.js', 'reserve: q && q.reserve > 0 ? q.reserve : null } : NONE;', 'reserve: null } : NONE;'],
+  ['TI-10 None leaves the reserve to the server', 'src/shell/windows/training-iron.js', "stop.reserve === null ? { ...stop, reserve: 0 } : stop;", "stop.reserve === null ? stop : stop;"],
+  ['TI-10 the others are left out of the cost', 'src/shell/windows/training-iron/results.js', "rate(feeH + o.feeH)]] : []);", "rate(feeH)]] : []);"],
   ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 

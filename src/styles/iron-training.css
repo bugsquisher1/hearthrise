@@ -89,6 +89,9 @@
 /* ── END TRAINING AT ── */
 :root[data-ui="iron"] .tr-stops { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .tr-lab { display: block; margin-bottom: var(--m-ap); color: var(--k-label); }
+:root[data-ui="iron"] .tr-cost { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); margin-bottom: var(--m-ap); }
+:root[data-ui="iron"] .tr-cost > .tr-lab { margin: 0; white-space: nowrap; }
+:root[data-ui="iron"] .tr-cost > b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-gold); }
 :root[data-ui="iron"] .tr-when { display: block; margin-top: 1px; white-space: nowrap; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .tr-when.is-first { color: var(--k-new); }
 :root[data-ui="iron"] .tr-when > b { margin-left: var(--m-ap); font: 700 var(--t-micro)/1.2 var(--f-label); color: var(--k-ember-3); }

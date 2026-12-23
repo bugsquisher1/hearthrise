@@ -115,6 +115,18 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-2')) {
+      /* the page's own reader of a hunt, as the pure rule above asks it */
+      const { ctx, page, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: town });
+      const at = !up ? 'no page' : await page.evaluate(async (shows) => {
+        const { readHunt } = await import('/src/hunt-view/scene-read.js');
+        const r = readHunt({ slot: 0, uid: 'u', record: { residue: { textFrom: 'me', combatText: shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
+        return [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
+      }, PRESETS.find((p) => p.id === 'all').shows);
+      if (at !== '11100') fails.push('ST-2 in the page, Only My Hero shows ' + at + ', want 11100');
+      await ctx.close();
+    }
+
     if (runs('ST-4', 'ST-5', 'ST-6')) {
       const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], shippedFonts: true, before: iron, mutateEnv: town });
       if (!up || !(await openSettings(page))) fails.push('ST-4 Settings did not open');
@@ -331,6 +343,7 @@ async function checks(overrides, shots, opts) {
         await press('[data-form="pass"]');
         await type({ password: 'wrong-password', new: 'a-new-password-1', again: 'a-new-password-1' });
         const wrong = [await said(), (await calls()).length];
+        if (!(await page.$(W + '[name="acc-new"]'))) { fails.push('ST-12 a wrong password changed it: ' + JSON.stringify(wrong)); await ctx.close(); return; }
         await type({ password: 'right', new: 'a-new-password-1', again: 'another' });
         const apart = [await said(), (await calls()).length];
         await type({ again: 'a-new-password-1' });

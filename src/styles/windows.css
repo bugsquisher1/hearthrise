@@ -1638,7 +1638,7 @@
 /* a row's Level line never runs under the reward box: too long for its column ("Poziom 5, około 1 h 30 min"), it breaks into two even lines */
 .ht-row-lvl { text-wrap: balance; }
 /* the ground on one line and its Level under it on EVERY row: a short ground's name pulled the Level up beside it, so rows read two ways */
-.ht-row-go, .ht-row-lvl { display: block; }
+.ht-row-go, .ht-row-lvl, .ht-row-call { display: block; }
 .ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
 .ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }

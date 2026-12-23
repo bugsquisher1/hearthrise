@@ -21,8 +21,6 @@ export const TALLY_TEXT = Object.freeze({
   say_paid_cache: 'There you go, {gold} gp, {pick} and {cache}. Want another task?',
   say_capped: 'That\'s {n} today, and {n}\'s all I pay for. Bring the {label} back tomorrow.',
   say_capped_none: 'That\'s {n} today, and {n}\'s all I pay for. Come back tomorrow.',
-  /* a held task on a ground the hero has outgrown, let go at the town visit (1133-tally-outgrown.sql; QA pass 16: the crier kept waiting) */
-  say_released: 'You\'ve outgrown {ground}, so I took {task} off your tally. Pick a harder one.',
   count_1: 'one',
   count_2: 'two',
   count_3: 'three',
@@ -52,6 +50,8 @@ export const TALLY_TEXT = Object.freeze({
   done_bag: 'Complete. Free an inventory slot to collect.',
   counting_here: 'Counting in {ground}',
   not_here: 'Not counting here',
+  /* a boss task whose boss has a Call Out press on his ground's page (tally.js callWords) */
+  call_not_counted: 'Call Out Fights: Not Counted',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */
   keep: 'Repeat',
   keep_why: 'Takes this task again as soon as Tamsin pays for it.',

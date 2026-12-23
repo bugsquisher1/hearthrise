@@ -29,6 +29,7 @@ import { equipmentOf } from '../../session/item-sections.js';
 import { WEIGHT_FOR_ROLE, ROLE_WORDS } from '../../data/hunt-tutorial.js';
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
+import { BOSS_CALLS } from '../../data/boss-calls.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
 import { uiIron } from '../../render/ui-skin.js';
@@ -106,6 +107,10 @@ export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} *
   return [[lvl, span].filter(Boolean).join(', '), farAbove(r, o.level) ? t('tally.board_far') : ''].filter(Boolean);
 }
 
+/** A boss task whose boss can also be called out: her count is the ground's own (hr_tally_count reads the session's hunt), so a fight in his hall
+    is not in it, and the task says so (a player's message 2026-12-23: five called wins, none counted). '' for every other task. Pure. */
+export const callWords = (task) => { const row = tallyTask(task); return row && Object.values(BOSS_CALLS).some((c) => c.of === row.monster && c.from === row.hunt) ? t('tally.call_not_counted') : ''; };
+
 /** A task FAR above the hero's Level, by the server's Level and the row's floor (the Hunts list's own rule, hunt-list.js FAR_UNDER_LEVELS).
     The server takes it (hr_tally_blocker has no Level rule) and any hero may walk into any ground (Tyler 2026-11-04), so the row says so
     and its Take asks once (critic 1 F21, 2026-12-13: a live Take on Level 85 tasks for a Level 7 hero). False when either is unknown. Pure. */
@@ -174,8 +179,10 @@ export function takeWhyOf(tally, hunting, suggest) {
  * task nearest done (counting, or just taken), then with nothing held a pay she just made (`justPaid`), the cap, her
  * story on a first visit, or her board. '' with no section. `firstMeet`: this opening began with no weight asked (her window
  * asks for one at once, so her story must outlive that answer); left out, no weight is a first visit. Pure.
+ * A task let go with an outgrown ground goes unsaid: the Mill Cellar's is the only one there is, and the game takes it for every new hero
+ * (app/first-entry.js), so no player knows it as theirs (2026-12-23: "You've outgrown Mill Cellar, so I took 9 Giant Rats off your tally").
  */
-export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
+export function keeperSay(tally, hunting, justPaid, firstMeet) {
   if (!tally) return '';
   const capped = tally.paidToday >= tally.perDay;
   const done = tally.held.find((h) => h.done);
@@ -183,14 +190,9 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
   if (done) return t(hunting ? 'tally.say_done_hunting' : done.wait === 'bag_full' ? 'tally.say_done_bag' : 'tally.say_done_town', { count: whole(done.target) });
   const open = tally.held.filter((h) => !h.done).sort((a, b) => b.kills / b.target - a.kills / a.target)[0];
   if (open && open.kills > 0) return t('tally.say_counting', { down: whole(open.kills), left: whole(open.target - open.kills) });
-  /* a task she let go because the hero outgrew its ground (her board's `released`, the server's last 24 hours; 1133-tally-outgrown.sql) */
-  const paid = tally.recent[0], letGo = !open && Array.isArray(released) ? released[0] : null;
-  /* ...until she pays another: it stood over two later pays and into the next day (played 2026-12-23) */
-  const gone = letGo && !(paid && paid.at && Date.parse(paid.at) > Date.parse(letGo.at)) ? letGo : null;
-  const goneTask = gone && tallyTask(gone.task);
-  if (goneTask) return t('tally.say_released', { task: titleOf(gone.task, goneTask.count), ground: huntName(gone.hunt) });
   if (open) return t('tally.say_taken', { task: titleOf(open.task, open.target), ground: huntName(open.hunt) });
   /* nothing held: a pay she just made invites the next take (played 11-12: once a task is taken, that task speaks) */
+  const paid = tally.recent[0];
   if (justPaid && paid) return t(paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid', { gold: whole(paid.gold), pick: pickWords(paid, itemNameFor), cache: paid.cache ? cacheWords(paid.cache) : '' });
   if (capped) return t('tally.say_capped_none', { n: countWord(tally.perDay) });
   return t((firstMeet ?? !tally.weight) && !tally.recent.length ? 'tally.say_first' : 'tally.say_none');
@@ -232,7 +234,7 @@ function entryHtml(h) {
 
 function rowHtml(r) {
   const task = esc(r.task);
-  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
+  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span>' + sepHtml('ht-row-sep ht-call-sep', true) + '<span class="ht-row-call"></span></small></span>'
     + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small><small class="ht-pay-cache"></small></span>'
     + '<button type="button" class="hh-tool ht-take" data-hs-act="take" data-task="' + task + '"></button></li>';
 }
@@ -272,7 +274,8 @@ function patchEntry(li, h, st) {
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
   text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
   const here = st.hunting && st.huntId === h.hunt;
-  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
+  const called = h.done ? '' : callWords(h.task);
+  patchParts(li.querySelector('.ht-where'), [...(here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]), ...(called ? [SEP_PART, called] : [])]);
   const keep = li.querySelector('[data-hs-act="keep"]');
   text(keep.nextElementSibling, t('tally.keep'));
   attr(keep.parentElement, 'title', t('tally.keep_why'));
@@ -287,9 +290,11 @@ function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
   /* behind the fold its one line already says far above: the row doesn't say it again */
-  const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party });
+  const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party }), called = callWords(r.task);
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
+  text(li.querySelector('.ht-row-call'), called);
+  prop(li.querySelector('.ht-call-sep'), 'hidden', !called);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
   const pick = st.tally && st.tally.weight ? r.pick : null;
   patchPocket(li.querySelector('.ht-pocket'), pick, st);
@@ -378,7 +383,7 @@ renderTally.patch = function patchTally(body, ctx) {
   const paid = tally && tally.recent[0];
   const justPaid = sc.paidNow || !!(paid && paid.at && nowMs - Date.parse(paid.at) < PAID_FRESH_MS);
   if (tally && sc.firstMeet == null) sc.firstMeet = !tally.weight;
-  text(root.querySelector('.ht-voice'), keeperSay(tally, hunting, justPaid, !!sc.firstMeet, sc.board && sc.board.released));
+  text(root.querySelector('.ht-voice'), keeperSay(tally, hunting, justPaid, !!sc.firstMeet));
   /* YOUR TALLIES first; the section goes when nothing is held (her line says so). */
   const held = tally ? tally.held : [];
   cls(root.querySelector('.ht-mine-head'), 'is-on', held.length > 0);

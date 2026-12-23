@@ -1413,6 +1413,16 @@
         "bytes": 4225922,
         "on": "2026-12-23",
         "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
+      },
+      {
+        "bytes": 4226815,
+        "on": "2026-12-23",
+        "why": "a boss killed in a watched hunt is saved at once (hunt-settle.js savesNow, lookDue; hunt-look.js lookNotes)"
+      },
+      {
+        "bytes": 4227513,
+        "on": "2026-12-23",
+        "why": "Train After This Job (13w51h 1a63ab3f72): training.js hands a closed Work job on to the hero's chosen training and lifts the training length limit (+681 B on its own branch, 698 B on the merged set/v0.3.39 with the late boss loot)"
       }
     ]
   }

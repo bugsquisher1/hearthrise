@@ -3,7 +3,7 @@
 //
 // A viewed hunt asks for a check every 16 s and saves every 90 s (hunt-settle.js HUNT_FLUSH_MS). Each check used to replay the hunt from
 // the last save. The engine is deterministic from that save, so the first check after it runs the engine ONCE, to the next save: 90 s on,
-// or the first thing that must save at once (flushDue: a death, a Level, an end, a rare drop). What that run found is kept in the database:
+// or the first thing that must save at once (flushDue: a death, a Level, an end, a rare drop, a boss killed). What that run found is kept in the database:
 //   light     the check of every swing nothing due has touched: its clock and its world's hash, the peers' keys, the combat seeds
 //   proposal  the save for the end of the span, exactly what commitHuntSettle would send
 //   answer    the timeline that save's answer shows
@@ -36,14 +36,15 @@ export async function askLook(o) {
 }
 
 /** The hook the engine calls after every swing (combat-sim.js ctx.onSwing, through accrue-hunt.js watching), and what it noted. It ends the run at the first swing that is
-    past `nowMs` once something due was seen, so a save never leaves the instant asked about behind. */
-export function lookNotes(saveNow, nowMs) {
+    past `nowMs` once something due was seen, so a save never leaves the instant asked about behind (`savesNow`: hunt-settle.js). */
+export function lookNotes(savesNow, nowMs) {
   const steps = [];
   let seen = 0; let due = false;
   return {
     steps,
     onSwing({ world, atMs, events, ending, gained }) {
-      for (; !due && seen < events.length; seen++) due = saveNow.includes(events[seen].type);
+      const kindOf = (id) => (world.units.find((u) => u.id === id) || {}).kind;
+      for (; !due && seen < events.length; seen++) due = savesNow(events[seen], kindOf);
       due = due || ending || gained;
       if (!due) steps.push([atMs, worldKey(world), world.swing]);
       return due && atMs >= nowMs;

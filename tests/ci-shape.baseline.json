@@ -1187,6 +1187,8 @@
     "node tools/mutant-gate.mjs node tests/replay-scope-guard.mjs --selftest": "db-replay-5",
     "node tests/charge-sheaf-db.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate": "db-replay-17",
+    "node tests/contact-picks-db.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/contact-picks-db.mjs --mutate": "db-replay-17",
     "node tests/farm-company.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/farm-company.mjs --mutate": "db-replay-17",
     "node tests/hearth-storage.mjs": "db-replay-17",

@@ -15,7 +15,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 -- splices: public.hr_party_seat_own(uuid,integer,integer)
--- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)
+-- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)   (pinned on 1684-*'s body since the contact picks joined, 2026-12-23)
 -- splices: public.hr_hunt_party_leave(integer,uuid)
 
 -- ── §1 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
@@ -24,7 +24,7 @@ declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
     ('public.hr_party_seat_own(uuid,integer,integer)', '586e5ba2ca97bddd64e0e7372aec3c0e', 'ddf3c8989c5234ecbf4355cf3641aebd'),
-    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '30e065b396f501abe1419ba798e50dbc', '20e50137304952d494be11c6a8ae465a'),
+    ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', '0b0c53f1da35d6dcc3702cd5929e243d', '46e548ab28708ff3efd574e0cfc95e9f'),
     ('public.hr_hunt_party_leave(integer,uuid)', 'd1022ba9ddb57929df55a54148616df6', '596eac3e164745e8075db687e37a811e')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
     continue when v_md5 = f.post;   -- a second apply changes nothing

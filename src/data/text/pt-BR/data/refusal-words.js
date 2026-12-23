@@ -200,6 +200,8 @@ export const REFUSAL_WORDS = {
   'Only the leader can lift that ban': 'Só o líder pode retirar esse banimento',
   'They declined your invite. Try again later.': 'O convite foi recusado. Tente de novo mais tarde.',
   'Player unavailable': 'Jogador indisponível',
+  'This player is not accepting your whispers.': 'Este jogador não está aceitando seus sussurros.',
+  'This player is not accepting your invitations.': 'Este jogador não está aceitando seus convites.',
   'Clan gone': 'O clã não existe mais',
   'This clan is open. Search again and press Join.': 'Este clã é aberto. Busque de novo e toque em Entrar.',
   'This clan already invited you': 'Este clã já convidou você',

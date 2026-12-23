@@ -39,6 +39,12 @@ export const ITEM_TEXT = Object.freeze({
   sig_needs_on: '{ability} ({weapon})',
   sig_needs_no_shield: '{ability}, no shield equipped',
   sig_any_shield: 'Any ability that casts a shield',
+  /* a rule any spell, heal or shield of one rune can start (item-lore.js sigNeedOf): what it does, then the rune's family */
+  sig_rune_cast_rupture: 'Any Rupture rune spell',
+  sig_rune_cast_poison: 'Any Poison rune spell',
+  sig_rune_heal_water: 'Any Water rune heal',
+  sig_rune_shell_earth: 'Any shield spell with an Earth rune',
+  sig_rune_then_ice: 'Any Ice rune spell, then any Fire rune spell',
   sig_off_bar: '{needs}. Missing from the action bar',
   sig_on_shield: 'Sword and Shield',
   sig_on_sword: 'Sword',

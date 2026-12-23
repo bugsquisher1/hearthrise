@@ -40,6 +40,8 @@
 //         every hero wore one): a copy of worn gear is no Best find and the line is left out; a hero's upgrade leads with who it is for, over
 //         a dearer valuable; with no use, a valuable that sells high; a Trait piece still leads
 //
+//   RC-17 a Burning Tower climb says its floors, its first-clear reward and its keys, never a loss
+//
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
 // ci-step: client-guards | Return card - one results screen, one press, the party's lines once
@@ -194,6 +196,9 @@ const hero = (slot, o = {}) => {
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
   check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3 h 0 min of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  /* played 2026-12-23: "Nothing needs you yet" over "4 heroes are hunting with better gear in their bags", folded under Details */
+  const NEED = 'Two heroes are hunting with better gear in their bags.', withNeed = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }), [], NEED);
+  check('RC-8', !!withNeed && withNeed.text === NEED + ' There\'s stamina for another 3 h 0 min of hunting.', 'still hunting, and a row of Needs You stands: it is said first (' + JSON.stringify(withNeed) + ')');
   /* playtest loop 9: the best hour of the game was never pointed at */
   const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
     const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
@@ -386,6 +391,24 @@ const hero = (slot, o = {}) => {
   check('RC-16', freeLineOf([at(0, 'Shoota', 'x'), Object.assign({}, pellow, { slot: 1 })], (a) => (a.slot === 1 ? yard() : null)).facts.name === 'Pellow', 'the press is the free hero\'s, never the first slot\'s running job');
   const jobs = [at(1, 'Shoota', 'x'), at(2, 'McGavin', 'y')];
   check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'Everyone is busy. Nothing needs you right now.', 'everyone at work: nothing to do, said');
+}
+
+/* RC-17 A BURNING TOWER CLIMB OF THE ABSENCE (play-test 2026-12-23, a first climb to Floor 69): its floors, reward and keys, never a loss */
+{
+  const sid = (n) => '00000000-0000-4000-8000-00000000000' + n;
+  const climber = (n, last) => ({ slot: n, read: (k) => (k === 'tower' ? { hunt: TOWER_RULES.hunt, best_floor: 69,
+    rules: { room_size: 1, landing_every: 10, floor_limit_ms: 1000, landing_limit_ms: 1000, floor_top: 200 },
+    chest: { keys: [{ key: 'bronze', item: 'bronze_key', name: 'Bronze Key', from: 10, held: { bag: 3, storage: 0, ring: 0 } }] },
+    last: Object.assign({ session: sid(n), start: 1, top: 69, floors: 69, end_reason: 'died', ended_at: '2026-12-07T10:00:00.000Z', first_gold: 0,
+      keys: [{ landing: 40, key: 'bronze' }, { landing: 50, key: 'bronze' }, { landing: 60, key: 'bronze' }] }, last) } : undefined) });
+  const list = [0, 1].map((n) => line(n, ['Hale', 'Yeva'][n], { lvFrom: 28, lvTo: 28 + n, gold: -784 }, { session: sid(n) }));
+  const cs = [climber(0, { first_gold: 81400 }), climber(1)], own = (a) => cs[a.slot];
+  const nums = heroesOf(list, () => null, own).map((r) => r.nums);
+  check('RC-17', nums[0] === 'Floors cleared: 1 to 69. First-clear reward: 81,400 gp. Keys earned: Bronze Key x3.', 'the climb in its own numbers (' + nums[0] + ')');
+  check('RC-17', nums[1] === 'Reached Level 29. Floors cleared: 1 to 69. Keys earned: Bronze Key x3.', 'a Level it gained, and no reward it was not paid (' + nums[1] + ')');
+  check('RC-17', resultsOf(list, own).total === null, 'no party total, which leaves the reward out');
+  const older = [climber(0, { session: sid(5) }), climber(1, { session: sid(6) })], hunts = (a) => older[a.slot];
+  check('RC-17', heroesOf(list, () => null, hunts)[0].nums === 'Supplies cost 784 gp more than the loot paid.' && resultsOf(list, hunts).total.gold === -1568, 'CONTROL: a hunt after an older climb says its gold');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

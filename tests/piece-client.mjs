@@ -362,6 +362,11 @@ async function pure(base) {
      Bar is the healer's, so cloth gloves suit Wenna and leather gloves suit nobody (the ranger wears medium but is not its seat) */
   const healOn = (base) => SU.pieceSuits([tobin, orla, wenna], { id: C, base, rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank: 1 }] }, tobin);
   if ((healOn('adept_gloves') || {}).cs !== wenna || healOn('studded_gloves')) out.push('PC-10b a healer\'s Trait on cloth and on leather suits ' + JSON.stringify([(healOn('adept_gloves') || {}).name, (healOn('studded_gloves') || {}).name]));
+  /* ...AND A WEAPON SUITS WHO WIELDS ITS KIND, not the seat of its Trait (Ram's Head is the mage's: a Rare longbow read "Suits" the mage) */
+  const armed = (slot, name, role, weapon) => ({ slot, read: (k) => ({ name, role: { id: role, weapon: 'x' }, equipment: { weapon } }[k]) });
+  const bow = armed(0, 'Corin', 'ranger', 'banded_longbow'), wand = armed(1, 'Ysolde', 'mage', 'willow_wand');
+  const armsOn = ['willow_longbow', 'willow_wand', 'iron_hatchets'].map((base) => (SU.pieceSuits([bow, wand], { id: C, base, rarity: 'rare', signature: null, traits: [{ id: 'rams_head', rank: 1 }] }, wand) || {}).name || null);
+  if (JSON.stringify(armsOn) !== JSON.stringify(['Corin', 'Ysolde', null])) out.push('PC-10b a Rare longbow, wand and hatchets suit ' + JSON.stringify(armsOn));
   /* ...and where nobody plays its seat, or it is a Signature, the hero whose armor weight it is and who gains by it (playtest loop 9) */
   const clad = (slot, name, role, body, level = 17) => ({ slot, read: (k) => ({ name, role: { id: role, weapon: 'x' }, equipment: body ? { body } : {}, skills: {}, level: { xp: 1, level, into: 0, need: 9 } }[k]) });
   const hew = clad(0, 'Hew', 'tank', 'iron_platebody'), mab = clad(1, 'Mab', 'healer', 'novice_body');
@@ -433,6 +438,12 @@ async function pure(base) {
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));
     if (tank.picks.length || (tank.wear || []).length) out.push('PC-13 (CONTROL) a tank is offered the melee seat\'s Rare: ' + JSON.stringify(tank.wear));
+    /* ...a better weapon of the kind it wields is offered whoever's its Trait is, as its base alone (play-test 2026-12-23: an archer kept a Banded
+       Longbow over two Rare Willow Longbows with the mage's Trait); another kind of weapon is not (CONTROL) */
+    const inHand = (weapon) => { const e = freeEnv('tank', {}); return planOf(Object.assign(e, { equipment: Object.assign({}, e.equipment, { weapon }) })); };
+    const step = inHand('iron_sword'), axes = inHand('iron_hatchets');
+    if (JSON.stringify(step.wear) !== wantWear || /Worrier/.test(UP.upgradeWords(step)) || !/^Upgrade: Rare Steel Sword/.test(UP.upgradeWords(step))) out.push('PC-13 a tank in an Iron Sword is offered ' + JSON.stringify([step.wear, UP.upgradeWords(step)]));
+    if ((axes.wear || []).length) out.push('PC-13 (CONTROL) a hero with hatchets is offered the Rare sword');
     const more = planOf(freeEnv('melee_dps', { rune_sword: 1 }));
     if (more.ops.weapon !== 'rune_sword' || (more.wear || []).length) out.push('PC-13 (CONTROL) a plain sword of more steps reads ' + JSON.stringify({ ops: more.ops, wear: more.wear }));
     const GG = await u('src/shell/gear-gate.js');
@@ -565,7 +576,10 @@ const MUTANTS = [
   /* (lane/nc-loot, blind playthrough 2026-12-13) a free Rare its seat suits (PC-13), a fit row's change (PC-14) */
   ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
   ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
-  ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
+  ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) ? [{ ...p, traits: [] }] : []', '[p]'],
+  ['another seat\'s Trait counts as a gain on its weapon', 'src/shell/widgets/upgrade-line.js', '[{ ...p, traits: [] }]', '[p]'],
+  ['a better weapon with another seat\'s Trait is not offered', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) ? [{ ...p, traits: [] }] : []', '[]'],
+  ['a weapon suits the seat of its Trait', 'src/shell/piece-suits.js', 'holds === null ? seats.includes(role)', 'true ? seats.includes(role)'],
   ['a hunt\'s plan leaves the Rare for town', 'src/shell/gear-gate.js', 'Object.entries(plan.ops || {}).concat(rares)', 'Object.entries(plan.ops || {})'],
   ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
   ['a plain item over a Rare of its base is no change', 'src/shell/gear-gate.js', 'huntPendingSlots(cs), huntPieceSlots(cs))', 'huntPendingSlots(cs))'],

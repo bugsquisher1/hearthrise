@@ -105,8 +105,7 @@ export function createCanvasBackend(o) {
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
   const phoneMq = () => !!(win.matchMedia && win.matchMedia(MOBILE_QUERY).matches);
-  /* the viewer picked a step itself (setZoom `own`); how far the medallion rises over the World's foot in a hunt, kept while a window hides it (setInset) */
-  let zoomOwn = false, rise = 0;
+  let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
   const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth, 1, GRIDS.base) ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
@@ -910,15 +909,13 @@ export function createCanvasBackend(o) {
     landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
     invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; },
-    /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked a step, so the
-        auto zoom's wide step is not taken, and one taken ends at once. */
+    /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked it, which ends the auto zoom's wide step. */
     setZoom(v, own = false) {
       const next = Number.isFinite(v) && v > 0 ? v : null, wide = own && wideStep() !== null;
       zoomOwn = own;
       if (next !== zoomPick || wide) { zoomPick = next; if (wide) autoPick = null; dirty = true; hold = true; lastCam = camFrom = null; }
     },
-    /** The wide step the auto zoom took for a party on a short World (camera.js AUTO_WIDE_TILES; CSS px per base art px), or null. */
-    wideStep,
+    wideStep,   // the wide step the auto zoom took for a party on a short World (camera.js AUTO_WIDE_TILES; CSS px per base art px), or null
     /** THE CAMERA INSET: the CSS px strips a docked window covers ({left, right, top, bottom}; null uncovers); the camera frames the rest. */
     setInset(o) {
       const next = cleanInset(o), first = !insetHeard;

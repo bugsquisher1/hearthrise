@@ -4,7 +4,7 @@
 //
 //   HR_PG_BIN=<bin dir of 17> node tests/loadout-race.mjs [--only=L1,L2] [--rounds=N] [--seed=N] [--without]
 //   --without   the same races on a chain that lacks 1794, to compare: HR_PG_TEMPLATE names a template built before it; its loadout rules are not judged
-//   --mutate    a defect planted in the live body; the race it belongs to must go red
+//   --mutate    a defect planted in the live body; the race it belongs to must go red (--mutant=<part of its name> plays that one)
 //
 // PGlite has one backend, so tests/setup-slots.mjs and tests/piece-verbs-db.mjs prove what each press writes, never two at once. Here each actor is
 // its own connection, parked on the hero's real lock (pg_blocking_pids says so) and let go together, in both orders. One Rare is named by a
@@ -360,6 +360,22 @@ async function storm(M) {
     await audit(w, 'L7 round ' + i);
     if (w.problems.length > 3) break;
   }
+  /* the storm writes a loadout with a bow in hand only by luck (in none of its 60 rounds about one time in seven), so each hero does it once more in town, a press at a time:
+     a bow on a sword loadout, then another loadout. The first is written as it is left, and must still be the sword set. */
+  for (const s of [0, 1]) {
+    await leave(w.A, s);
+    for (let i = 0; i < 6 && await huntsOf(w, s); i++) { await backdate(w, s, 20000); await settle(w.S, s); }   // a leave lands at the settle after it
+    await noRate(w);
+    need('a plain body', await equip(w, w.A, s, { body: KIT.body }));   // the Rare is free for either hero's loadout
+  }
+  for (const s of [0, 1]) {
+    need('a sword loadout', await use(w.A, s, LOADOUT.PLAIN));
+    need('the bow', await equip(w, w.A, s, { weapon: BOW, shield: null }));
+    if ((await wornOf(w, s)).gear.weapon !== BOW) w.problems.push(`L7: CONTROL: hero ${s} holds no bow`);
+    need('another loadout', await use(w.A, s, LOADOUT.IRON));
+    await audit(w, `L7 hero ${s} left a sword loadout with a bow in hand`);
+    need('a plain body again', await equip(w, w.A, s, { body: KIT.body }));
+  }
   const n = (re) => Object.entries(seen).filter(([k]) => re.test(k)).reduce((x, [, v]) => x + v, 0);
   if (!(n(/^use ok/) > ROUNDS / 6) || !(n(/^start .*went/) > ROUNDS / 20) || !(n(/^save ok/) > 0) || !(n(/^settle paid/) > 0)) w.problems.push('L7: CONTROL: too little landed: ' + JSON.stringify(seen));
   w.notes.push(`L7: ${ROUNDS} rounds of ${crew.length} presses, deadlocks ${codes['40P01'] || 0}, thrown ${JSON.stringify(codes)}; ${Object.entries(seen).sort().map(([k, v]) => k + ' ' + v).join(', ')}`);
@@ -391,13 +407,15 @@ async function main() {
   const M = { ...(await H.loadEdge(H.ROOT)), EQ: await import(u('supabase/functions/hr-accrue/equip.js')), VS: await import(u('supabase/functions/hr-accrue/vendor-sell.js')), CW: await import(u('supabase/functions/hr-accrue/company-wear.js')) };
   let red = 0;
   if (MUTATE) {
-    for (const m of MUTANTS) for (const name of m.races) {
+    const only = arg('mutant'), played = MUTANTS.filter((m) => !only || m.name.includes(only));
+    if (!played.length) throw new Error('no mutant is named ' + only);
+    for (const m of played) for (const name of m.races) {
       PLANT = m.plant; const r = await runOne(M, name); PLANT = null;
       const hit = r.problems.find((p) => m.want.test(p));
       if (!hit) red++;
       console.log(hit ? `✓ ${name} goes red on: ${m.name} (${hit.slice(0, 160)})` : `✗ ${name} stayed green on: ${m.name} ${say(r.problems)}`);
     }
-    console.log(red ? `loadout-race --mutate: ${red} survived` : `loadout-race --mutate: all ${MUTANTS.length} caught`);
+    console.log(red ? `loadout-race --mutate: ${red} survived` : `loadout-race --mutate: all ${played.length} caught`);
     process.exit(red ? 1 : 0);
   }
   const names = Object.keys(RACES).filter((n) => !ONLY.length || ONLY.includes(n));

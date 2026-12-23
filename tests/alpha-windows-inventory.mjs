@@ -636,9 +636,10 @@ async function checks(overrides, shots, opts) {
           artOk(m, 'Storage');
           /* TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4): the storage's well at the left, the bag's at the right, starting and ending on
              one line, each drawing the room the server says it has left (100 a container), and no pocket in view cut at either well's foot */
-          /* at the viewport's height and half a pocket shorter: one height can leave a whole row at both feet by chance (qa13-layout's kind
-             row did at 1440x900, and the snap's mutant passed), two heights half a row apart cannot both */
-          for (const short of want.apart ? [0, want.pocket / 2] : []) {
+          /* at the viewport's height and a quarter, half and three quarters of a pocket shorter: one height can leave a whole row at both feet by chance
+             (qa13-layout's kind row did at 1440x900, and the snap's mutant passed), and so did two half a row apart with GitHub's wider letters
+             (run 51406289427): the heads above the wells take part of the change. Over a whole row's steps some foot cuts a pocket. */
+          for (const short of want.apart ? [0, 0.25, 0.5, 0.75].map((k) => k * want.pocket) : []) {
             if (short) { await page.setViewportSize({ width: vw, height: vh - short }); await page.waitForTimeout(400); }
             const at = short ? tag + '(' + (vh - short) + ' high) ' : tag;
             const s = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] .hw-store-well')).map((w) => {

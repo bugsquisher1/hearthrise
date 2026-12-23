@@ -142,7 +142,7 @@ const SUPPLIES = (w) => {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, async () => pure(), async ({ fails, open, shot, runs }) => {
     if (runs('IY-1')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui) }), at = ' (' + (ui === 'iron' ? 'new' : 'live') + ' UI)', W = '[data-hs-win="configure-action"] ';
+      const { ctx, page, errors, up } = await open({ viewport: ui === 'iron' ? { width: 1920, height: 1080 } : VIEW, before: skin(ui) }), at = ' (' + (ui === 'iron' ? 'new' : 'live') + ' UI)', W = '[data-hs-win="configure-action"] ';
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-1 CONTROL: Configure Action did not open' + at);
       else {
         await page.waitForTimeout(500);
@@ -150,9 +150,10 @@ async function checks(overrides, shots, opts) {
         const first = await box(), moved = [];
         let n = 0;
         for (const tab of await page.$$eval(W + '[data-x="tab"]', (t) => t.map((x) => x.dataset.tab))) {
-          await go(page, W + '[data-x="tab"][data-tab="' + tab + '"]');
+          await page.$eval(W + '[data-x="tab"][data-tab="' + tab + '"]', (e) => e.click());   // pressed by script: a window that moved can put its own head over the tab, and the size below says so
+          await page.waitForTimeout(300);
           const all = await page.$(W + ':is([data-x="all"], [data-x="every"]):visible');
-          if (all && /All/i.test(await all.textContent())) { await all.click(); await page.waitForTimeout(150); }
+          if (all && /All/i.test(await all.textContent())) { await all.evaluate((e) => e.click()); await page.waitForTimeout(150); }
           const rows = await page.$$(W + '[data-x="pick"]');
           for (const row of rows) {
             await row.hover({ force: true });
@@ -507,15 +508,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const IRON = 'src/shell/windows/inventory/iron.js', SHEET = 'src/styles/iron-inventory.css';
-/* hunt.css's block for the window's one size, whole: with only its height gone the detail still scrolls, and nothing moves */
-const FIXED = `.hs-win[data-hs-win="configure-action"] { height: 680px; }
-.hs-win[data-hs-win="configure-action"] .hs-win-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.hs-win[data-hs-win="configure-action"] .ca { flex: 1 0 auto; display: flex; flex-direction: column; }
-.hs-win[data-hs-win="configure-action"] .ca-form { flex: 1 0 auto; }
-.hs-win[data-hs-win="configure-action"] .ca-pick { flex: 1 0 200px; grid-template-rows: minmax(0, 1fr); }
-.hs-win[data-hs-win="configure-action"] .ca-well { max-height: none; }
-.hs-win[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; overscroll-behavior: contain; }
-`;
+/* what holds the new Configure Action still: its own height, and a body that takes no size from what it holds */
+const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { height: 552px; }
+:root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-body:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; overflow: hidden; }
+:root[data-ui="iron"] .hs-shell .hs-win > .is-page[data-hs-win="configure-action"]:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding-top: 2px; padding-bottom: 4px; overflow: hidden; }
+:root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
+const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
@@ -523,7 +521,7 @@ const MUTANTS = [
   ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
   ['IY-6 a sale keeps today\'s words', 'src/shell/windows/inventory/actions.js', 'ironOn() ? t(', 'false ? t('],
   ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
-  ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
+  ['IY-1 the window is as tall as what it says', 'src/styles/iron-action.css', HELD, LOOSE],
   ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', true);"],
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
   ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],

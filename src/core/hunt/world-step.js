@@ -83,7 +83,7 @@ function stepWorld(world, swingCtx, track, events) {
   /** @type {Record<string, any>} */
   const inst = { world, ground: swingCtx.ground, grid: swingCtx.grid, occ: null, atMs: 0, heroes: swingCtx.heroes || null, tier: swingCtx.tier || null, makeUnit,
     monsters: swingCtx.monsters || MONSTERS, indexed: true, ix: null, ...(Number.isInteger(swingCtx.xpPm) ? { xpPm: swingCtx.xpPm } : {}),
-    room: swingCtx.room || null, fell: false };
+    room: swingCtx.room || null, fell: false, depthLimit: swingCtx.depthLimit ?? null };
   const atMs = Number(swingCtx.atMs);
   if (!Number.isInteger(atMs)) throw new Error('world-step: atMs must be an integer');
   /* xpMultOf: the per-hero XP multiplier hook (xp-share.js; server-read, absent = 1). */

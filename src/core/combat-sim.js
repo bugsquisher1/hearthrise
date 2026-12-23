@@ -63,7 +63,7 @@ import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
-import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
+import { dangerOn, dangerDial, openDanger, riskOf, heroCount, deepestStep } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncTalents } from './hunt/talent-rows.js';
@@ -103,8 +103,11 @@ const picker = (ms) => partyPick(ms.map((x) => ({ density: x.hero.density, lead:
 function planOf(ground, heroes) {
   if (trainOf(ground) || towerOf(ground) || roomOf(ground)) return null;
   const lead = heroes.find((h) => !!h && h.lead === true) || heroes[0];
-  return riskOf(lead);
+  const plan = riskOf(lead);
+  return plan && { ...plan, step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit)) };   // a hold from past the top opens there only on Bold
 }
+/* The Depth Limit the instance froze (one number on every member: hr_hunt_instance_read `depth_limit`), read at every settle, so no world stores it. */
+const limitOf = (members) => { const m = members.find((x) => !x.left && Number.isInteger(x.hero.depthLimit)); return m ? m.hero.depthLimit : null; };
 const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1)).map((m) => (m.frozen ? m.frozen.hero : m.hero) || {}));
 
 /**
@@ -434,7 +437,7 @@ export function simulateHuntInstance(inst, ctx) {
           /* ...and on the Danger scale at the step its plan starts at (src/core/hunt/danger.js; never on a yard, a room or the Tower), the dial
              every respawn reads below (its health is the packs' from the first); off the scale none: the ground's rows as written. */
           const plan = planOf(ctx.ground, standing.map((x) => x.hero));
-          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length, plan.risk) : null;
+          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
             { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
@@ -494,7 +497,7 @@ export function simulateHuntInstance(inst, ctx) {
       world.density = densityFor(ctx.ground, world.units.filter((u) => isHero(u)).length,
         pickOf(members.filter((m) => !m.left && m.unitId !== null)));
       /* ON THE DANGER SCALE (src/core/hunt/danger.js dangerDial): the step's own pull, and its dial in place of the tier's */
-      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world), world.risk) : null;
+      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world)) : null;
       if (scale) world.density = scale.pull[0];
       /* THE LEADER'S HOLD PICK, read every swing; it takes force at the next lap boundary (pull-cycle.js), or at once
          in a world just made (every member that enters with it has joined by now). */
@@ -504,7 +507,7 @@ export function simulateHuntInstance(inst, ctx) {
       /* the floor standing's table on the Tower (read before the swing: a room cleared in it stands again only after the stair) */
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
-        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
+        ground, grid: ctx.grid, heroes, tier: scale, accountOf: accountHook(byUnit), ...(scale ? { depthLimit: limitOf(members) } : {}), ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
         ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
       if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
       seen(r.events); for (const t of r.track) track.push(t);

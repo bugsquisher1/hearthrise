@@ -143,7 +143,7 @@ const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for th
 export function riskTip(id, det) {
   const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) }), v = FACTS.get(det);
   const r = RISKS[id], more = (words, pm) => (pm ? tipRow(t(words), t('depth.plus', { pct: dec((pm - 1000) / 10) })) : '');
-  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm) + more('depth.enemy_damage', r.foeBlowPm)   // what it gives before what it costs (H90)
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm)   // what it gives before what it costs (H90)
     + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
   if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
   const cost = v ? groundFacts({ ...v, risk: id }).death.slice(1).filter((x) => x[0] !== 'hunts.f_next_blessing') : [];

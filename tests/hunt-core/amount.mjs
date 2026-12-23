@@ -229,9 +229,9 @@ const cases = {
     const worn = {}, trait = { ...crit, ledger: [{ slice: 'gear', raises: 'offense', steps: 10, key: 't' }] };
     A.blowAmount(inst, { source: trait, target: rat, mean: 1000, el: 1000, rng: LOW, critMult: 1.5, answerPm: 1200, trace: worn });
     if (worn.steps !== 2 * CAP + 10) return 'a Trait beside a crit and an answer adds ' + (worn.steps - 2 * CAP) + ' steps, not its 10';
-    /* a monster's resistance is a whole cost; its weakness a held gain */
+    /* a monster's resistance is a whole cost and its weakness a whole gain (owner 2026-12-23; it was held to the conditional stop) */
     if (steps({ el: 800 }) !== A.stepsOf(0.8)) return 'a resistance of 800 is ' + steps({ el: 800 }) + ' steps, not ' + A.stepsOf(0.8) + ' whole';
-    if (steps({ el: 1500 }) !== CAP) return 'a weakness of 1500 is ' + steps({ el: 1500 }) + ' steps, not held';
+    if (steps({ el: 1500 }) !== A.stepsOf(1.5)) return 'a weakness of 1500 is ' + steps({ el: 1500 }) + ' steps, not ' + A.stepsOf(1.5) + ' whole';
     /* a mark is a held gain on the target, a slow a held cost on the source */
     if (steps({ markPm: 400 }) !== CAP || steps({ markPm: 50 }) !== A.stepsOf(1.05)) return 'a mark reads ' + steps({ markPm: 400 }) + ' / ' + steps({ markPm: 50 });
     if (steps({ slowPm: 300 }) !== -CAP) return 'a slow reads ' + steps({ slowPm: 300 }) + ' steps on its unit\'s blow';
@@ -396,10 +396,10 @@ cases.imbue = (M) => {
   const bare = heroAt(L, 1000 * L), worn = heroAt(L, 1000 * L, { imbues: set });
   const fed = heroAt(L, 1000 * L, { buffDmgPm: 50 }), both = heroAt(L, 1000 * L, { buffDmgPm: 50, imbues: set });
   const d = (a, b) => Math.round((a - b) * 1000) / 1000;
-  /* (each at its fire size, 21 D-17: Brute Edge 5, Fire Ward 11) */
-  if (d(cond(worn, knight), cond(bare, knight)) !== 5) return 'Brute Edge on a brute moves the blow ' + d(cond(worn, knight), cond(bare, knight)) + ' steps, want 5';
+  /* (each at its fire size: Brute Edge 10, Fire Ward 22; both doubled, owner 2026-12-23) */
+  if (d(cond(worn, knight), cond(bare, knight)) !== 10) return 'Brute Edge on a brute moves the blow ' + d(cond(worn, knight), cond(bare, knight)) + ' steps, want 10';
   if (d(cond(worn, pike), cond(bare, pike)) !== 0) return 'Brute Edge on a swarm moves the blow ' + d(cond(worn, pike), cond(bare, pike)) + ' steps, want 0';
-  if (d(cond(bare, pike, 'ember'), cond(worn, pike, 'ember')) !== 0 || d(cond(knight, bare, 'ember'), cond(knight, worn, 'ember')) !== 11) return 'Fire Ward does not take 11 steps off an ember blow at its hero, and only that';
+  if (d(cond(bare, pike, 'ember'), cond(worn, pike, 'ember')) !== 0 || d(cond(knight, bare, 'ember'), cond(knight, worn, 'ember')) !== 22) return 'Fire Ward does not take 22 steps off an ember blow at its hero, and only that';
   if (d(cond(knight, bare), cond(knight, worn)) !== 0) return 'Fire Ward moves a plain blow at its hero';
   if (!(d(cond(fed, pike), cond(bare, pike)) > 0)) return 'CONTROL: a damage meal alone moves nothing';
   if (d(cond(both, pike), cond(worn, pike)) !== 0 || d(cond(both, knight), cond(worn, knight)) !== 0) return 'a damage meal on top of three imbuements adds ' + d(cond(both, pike), cond(worn, pike)) + ' steps: the room rule is gone (21 D-11)';
@@ -429,7 +429,7 @@ cases.imbue = (M) => {
   return null;
 };
 /* THE LEECH IN THE FIGHT (21 D-18, lane/imbue-engine; src/core/hunt/imbue-leech.js through damage.js landHit, the one door every blow takes):
-   a Level 60 Life Leech hero's (band 50: 19 permille on the curve, D-21) five 30 HP swings at a monster heal 0, 1, 0, 1, 0 (570
+   a Level 60 Life Leech hero's (band 50: 39 permille on the curve, D-21) five 30 HP swings at a monster heal 1 each (170
    thousandths carried each), each a `heal` from the hero to itself naming the imbuement, after its `dmg`; a status tick (a `dot` piece) heals nothing and moves no carry; a Mana Leech's mana rides
    the blow's `dmg` as `back` and fills no HP; the same hero with nothing worn (imbuements dark) writes no heal and keeps a carry of 0. */
 cases.leech = (M) => {
@@ -452,8 +452,8 @@ cases.leech = (M) => {
     if (heal && (heal.u !== 1 || heal.t !== 1 || heal.ability !== 'life_leech' || mine.indexOf(heal) < mine.findIndex((e) => e.type === 'dmg'))) return 'the leech\'s heal is ' + JSON.stringify(heal) + ', want the hero to itself naming life_leech, after its dmg';
     heals.push((heal ? heal.amount : 0) + '/' + h.leechMilli);
   }
-  /* (a band 50 Leech at Level 60 heals 19 permille, 20 x c: 21 D-21) */
-  if (heals.join() !== '0/570,1/140,0/710,1/280,0/850' || h.hp !== 102) return 'five 30 HP swings healed ' + heals.join() + ' (HP ' + h.hp + '), want 0/570,1/140,0/710,1/280,0/850 and 102';
+  /* (a band 50 Leech at Level 60 heals 39 permille, 40 x c: 21 D-21, doubled 2026-12-23) */
+  if (heals.join() !== '1/170,1/340,1/510,1/680,1/850' || h.hp !== 105) return 'five 30 HP swings healed ' + heals.join() + ' (HP ' + h.hp + '), want 1/170,1/340,1/510,1/680,1/850 and 105';
   h.leechMilli = 500;
   const n0 = events.length;
   M.damage.landHit(inst, sc, h, m, 3000, null, { id: 'bleed', dot: true, exact: true });
@@ -504,11 +504,12 @@ const pathCases = {
   },
   'might-paths': async (M) => {
     const HELM = { tank: 'cranemans_helm', melee_dps: 'cranemans_helm', mage: 'bakers_cap', healer: 'bakers_cap' };
+    /* the plain twin counts the Catacombs' own item Levels too (core/gear-level.js ownLevels 10, a Rare's), so only the worn bonus parts them */
     const TWIN = { cranemans_helm: 'mithril_helm', bakers_cap: 'warlock_helmet' };
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
     const { kitFor } = await loadPlay(M.root);
     const on = (pick) => ({ equipment: (role, i, L) => ({ ...kitFor(L, role), helmet: pick(HELM[role]) }) });
-    const twin = await pathsOf(M, on((id) => TWIN[id])), p = await pathsOf(M, on((id) => id));
+    const twin = await pathsOf(M, { ...on((id) => TWIN[id]), wornRarity: { helmet: 'rare' } }), p = await pathsOf(M, on((id) => id));
     if (twin.closed === p.closed) return 'four Catacombs helmets played the hunt of their plain twins: the bonus never reached the settle';
     return p.closed === p.viewed ? null : 'the helmets settled in 10-minute and 100-second windows played two hunts';
   },
@@ -574,7 +575,7 @@ const mutants = [
   { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= held(', '  if (c.slowPm > 0) cond += held(']] },
   { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  const n = Math.max(1, Math.round(base * mult', '  const roll = 1000;\n  const n = Math.max(1, Math.round(base * mult']] },
   { name: 'the switch ignored', case: 'switch', edits: [['src/core/hunt/damage.js', '    if (AMOUNT.hitRoll && !sc.rng.chance(accuracy))', '    if (!AMOUNT.hitRoll && !sc.rng.chance(accuracy))']] },
-  { name: 'the snapshot reads no weapon top', case: 'snapshot', edits: [['src/core/member.js', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, critPm, buffDmgPm,', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, critPm, buffDmgPm,']] },
+  { name: 'the snapshot reads no weapon top', case: 'snapshot', edits: [['src/core/member.js', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, weaponType: wt, critPm, buffDmgPm,', 'armorGearPm: dg.armorPm, wardPm: dg.wardPm, weaponType: wt, critPm, buffDmgPm,']] },
   { name: 'the peer drops the ward', case: 'snapshot', edits: [['src/core/member.js', 'wardPm: snap.wardPm || 0, blowBp:', 'blowBp:']] },
 ];
 

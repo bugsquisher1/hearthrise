@@ -434,7 +434,7 @@ export function memberSide(mi, ctx) {
       hero: { role: h.role, element: h.element || '', settings: h.settings || null,
         slots: h.slots || [], stopRules: h.stopRules || [], density: h.density || 0, lead: h.lead === true,
         /* the Danger scale's plan (src/core/hunt/danger.js riskOf), only on a hero whose plan names one: a hunt off the scale reads none */
-        ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
+        ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0, ...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {}) } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
         /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js

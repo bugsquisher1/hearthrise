@@ -24,7 +24,6 @@ export const DEPTH_TEXT = Object.freeze({
   of: '{n}/{of}',
   times: '{n}×',
   enemy: 'Enemy Strength',
-  enemy_damage: 'Enemy Damage',
   rare: 'Rare Loot Chance',
   xp_kill: 'XP per Kill',
   gold_kill: 'Gold per Kill',

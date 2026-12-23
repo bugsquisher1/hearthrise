@@ -25,13 +25,17 @@
 //                and on a Fire blow it converts nothing and still takes its room (21 D-22)
 //   cuts-and-capes  a Reinforced or Fitted piece moves both defense ratings, a Heavy or True weapon the offense rating, each by AMOUNT.cutSteps x its
 //                slot; every cape takes off what its card says and a meal stacks on it at its own cap
+//   might        (2026-12-23) every Catacombs helmet, as a hero wears it, adds what its card says to a blow at a monster and to a heal, whole over
+//                a crit build and a damage meal, on the scale and off it (the Tower, the Catacombs), the same on the browser's peer; nothing
+//                to a blow at the hero, and nothing with none worn
+//   might-paths  the same helmets on Muster's four through the real settle, a closed hunt and a viewed one
 //   leech        (lane/imbue-engine, 21 D-18) a worn Leech through damage.js landHit: a 30 HP swing at 19 permille (a band 50 Leech at Level 60
 //                on the curve, D-21) pays 0, 1, 0, 1, 0 with the carry kept on
 //                the unit, a status tick nothing, a Mana Leech's mana on the dmg event's `back`, nothing with nothing worn
 //   temper-paths, imbue-paths   both paths: Temper 5 on every slot and three imbuements each change Muster's four through the real settle,
 //                and 10-minute and 100-second windows play one hunt (a closed hunt and a viewed one)
 //
-// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/member.js src/core/imbue.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/imbue.js src/core/hunt/imbue-leech.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world } from './fixtures/h1.js';
@@ -332,6 +336,33 @@ cases['cuts-and-capes'] = (M) => {
   return null;
 };
 
+/* DAMAGE AND HEALING ON A WORN PIECE (owner 2026-12-23: the Catacombs' helmets; src/data/catacomb-armor.js CATACOMB_ATTRS): each reads its card */
+cases.might = (M) => {
+  const A = M.amount, I = M.ITEMS, inst = instOn('steady', M), off = instOn('', M), L0 = refL(M), R = 1000 * gearL(M);
+  const ids = Object.keys(I).filter((id) => I[id].mightPm > 0);
+  if (ids.length < 12) return 'CONTROL: ' + ids.length + ' pieces carry mightPm, not the Catacombs\' twelve helmets';
+  const snapOf = (kit) => { const { eq, setBonus, profile } = M.member.loadoutOf(kit, I); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items: I, bonus: () => 0, setBonus, profile }); };
+  const hit = (at, o) => { const t = {}; A.blowAmount(at, { source: heroAt(L0, R, o), target: rat, mean: 1000, el: 1000, critMult: 1.5, rng: LOW, trace: t }); return t.steps; };
+  const heal = (o) => { const t = {}; A.healAmount(inst, heroAt(L0, R, o), 1000, { rng: LOW, trace: t }); return t.steps; };
+  const taken = (o) => { const t = {}; A.blowAmount(inst, { source: rat, target: heroAt(L0, R, o), mean: 1000, el: 1000, rng: LOW, trace: t }); return t.steps; };
+  const chain = (o, ch) => A.chainSteps(off, heroAt(L0, R, o), ch, { el: 1000, critMult: 1.5 }, ch === 'heal' ? null : rat);
+  const card = (steps) => (A.ratioOf(steps) - 1) * 1000;
+  for (const id of ids) {
+    const snap = snapOf({ helmet: id }), want = I[id].mightPm, worn = { mightPm: snap.mightPm };
+    if (snap.mightPm !== want) return id + ' is worn as ' + snap.mightPm + ', its card ' + want;
+    const full = { critPm: 600, buffDmgPm: 60 };   // a crit build on a damage meal: both of those caps are full, and the helmet still lands whole
+    for (const [what, got] of [['blow', hit(inst, worn) - hit(inst, {})], ['blow over a crit build', hit(inst, { ...full, ...worn }) - hit(inst, full)], ['heal', heal(worn) - heal({})],
+      ['blow off the scale', chain(worn, 'offense') - chain({}, 'offense')], ['heal off the scale', chain(worn, 'heal') - chain({}, 'heal')]]) {
+      if (Math.abs(card(got) - want) > 2.5) return id + ' moves a ' + what + ' by ' + card(got).toFixed(1) + ' permille, its card says ' + want;
+    }
+    if (taken(worn) !== taken({}) || chain(worn, 'defense') !== chain({}, 'defense')) return id + ' moved a blow at its wearer';
+  }
+  if (snapOf({ helmet: 'iron_helm' }).mightPm !== undefined) return 'a plain helm carries a damage bonus';
+  const side = M.member.memberSide({ key: 'a', seat: 0, equipment: { helmet: ids[0] }, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: I });
+  const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(side, [], 0, M.MONSTERS) }).member.snapshot();
+  return peer.mightPm === I[ids[0]].mightPm ? null : 'the browser\'s peer carries ' + peer.mightPm;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -468,6 +499,16 @@ const pathCases = {
     if (p.plain === p.closed) return 'Brute Edge on Muster\'s knights played the hunt of no imbuement: the worn set never reached the fight';
     return p.closed === p.viewed ? null : 'imbuements settled in 10-minute and 100-second windows played two hunts';
   },
+  'might-paths': async (M) => {
+    const HELM = { tank: 'cranemans_helm', melee_dps: 'cranemans_helm', mage: 'bakers_cap', healer: 'bakers_cap' };
+    const TWIN = { cranemans_helm: 'mithril_helm', bakers_cap: 'warlock_helmet' };
+    const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
+    const { kitFor } = await loadPlay(ROOT);
+    const on = (pick) => ({ equipment: (role, i, L) => ({ ...kitFor(L, role), helmet: pick(HELM[role]) }) });
+    const twin = await pathsOf(M, on((id) => TWIN[id])), p = await pathsOf(M, on((id) => id));
+    if (twin.closed === p.closed) return 'four Catacombs helmets played the hunt of their plain twins: the bonus never reached the settle';
+    return p.closed === p.viewed ? null : 'the helmets settled in 10-minute and 100-second windows played two hunts';
+  },
 };
 const mutants = [
   { name: 'a move never reads the bane', case: 'a-move-reads-the-bane', edits: [['src/core/hunt/damage.js', '(ability && ability.banePm) || moveBanePm(inst, source, target)', 'ability && ability.banePm']] },
@@ -507,6 +548,12 @@ const mutants = [
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
   { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm))", "add('temper', cutStepsOf(int(u.armorPm))"]] },
+  { name: 'the worn bonus never reaches the snapshot', case: 'might', edits: [['src/core/combat.js', '  if (might) Object.assign(s, { mightPm: might });', '']] },
+  { name: 'the worn bonus never reaches a blow', case: 'might', edits: [[A, ' + mightSteps(source);', ';']] },
+  { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
+  { name: 'the worn bonus does nothing in the Tower and the Catacombs', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
+  { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
+  { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15 })', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0 })']] },
   { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },

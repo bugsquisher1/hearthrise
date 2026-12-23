@@ -95,8 +95,7 @@ export const TRAITS = Object.freeze({
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
-    fixedOn: Object.freeze({ palisade_sword: 2, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3,
-      westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
+    fixedOn: Object.freeze({ westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
   snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'bellstone_cut', seat: 'melee_dps',
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets',
     fixedOn: Object.freeze({ bonesetters_staff: 2, old_ash_rake: 2, mourners_staff: 3, first_keepers_staff: 3 }) }),
@@ -198,7 +197,10 @@ export const TRAITS = Object.freeze({
      hatchets, so its two are a sword's weapon and a tank's legs. A pruning cut finishes what is already cut back; deep roots hold while the
      party is hurt */
   pruning_cut: T({ n: 43, name: 'Pruning Cut', slot: 'weapon', raises: 'offense', key: 'prune', source: 'ash_gardens', seat: 'melee_dps',
-    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health' }),
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health',
+    /* the Tower's swords (2026-12-23; they carried Worrier): no sword ability bleeds, so Worrier waited on a hatchets hero in the party, and the
+       starting party has none. Half of every fight is under half health, in any party */
+    fixedOn: Object.freeze({ palisade_sword: 2, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3 }) }),
   deep_roots: T({ n: 44, name: 'Deep Roots', slot: 'pants', raises: 'defense', key: 'rooted', source: 'ash_gardens', seat: 'tank',
     when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
   /* THE FIVE GROUNDS FOR THE LAST ART POOL (the designer, 2026-12-15; the rules review: all 40 were homed and 17 grounds sat at two, so

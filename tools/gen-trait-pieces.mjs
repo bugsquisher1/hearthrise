@@ -56,7 +56,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1335-bellstone-trait-pieces-catalogue is APPLIED history (v0.3.21); 1356-quick-cellar-trait-pieces-catalogue (2026-12-19): the Mill Cellar's kill rate 250 -> 120 raises its pity step. */
 /* 1604-wickstead-trait-pieces-catalogue (claude/project-thread-fshsik, 2026-12-22): 1406 is APPLIED (v0.3.35). No row moves: Wickstead's reference step 80 -> 72 (1602) is
    one more point the self-check pins the twins at. */
-export const OUT_NAME = '1604-wickstead-trait-pieces-catalogue.generated.sql';
+/* 1663-tower-swords-trait-pieces-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1604 is staged before it and this forward file carries it whole.
+   hr_piece_fixed: the four Tower swords carry Pruning Cut in place of Worrier, the same ranks. */
+export const OUT_NAME = '1663-tower-swords-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

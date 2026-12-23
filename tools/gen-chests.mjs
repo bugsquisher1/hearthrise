@@ -51,7 +51,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    warmth 1750 a dry key, cap 50000: a Bronze key's weapon by the fourth key. No key, weapon or price moves. */
 /* 1581-named-finds-chest-catalogue (2026-12-22, named finds before Level 35): 1453 is APPLIED history and this forward file carries it whole.
    Their weapon families join hr_chest_weapon_families; no key, chance or price moves. ORDER: after 1551. */
-export const OUT_NAME = '1581-named-finds-chest-catalogue.generated.sql';
+/* 1664-tower-keys-chest-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1581 is staged before it and this forward file carries it whole.
+   hr_chest_keys: from_landing 80 -> 70 on the Silver keys and 140 -> 130 on the Platinum ones, both families; no chance, price or haul moves. */
+export const OUT_NAME = '1664-tower-keys-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

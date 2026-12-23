@@ -356,7 +356,7 @@ const MUTANTS = [
   ['IL-15 a label never folds', SHEET, '.it-body .ik-row > :first-child { min-width: 0; white-space: normal; ', '.it-body .ik-row > :first-child { '],
   ['IL-15 a press is a third of the row in every language', SHEET, 'width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap));', 'flex: 0 0 30%; min-width: 0;'],
   ['IL-15 the open item is not ringed', SHEET, '.hw-pocket.is-cur) { box-shadow: inset 0 0 0', '.hw-pocket.is-cur) { outline: 0 none; --x: 0 0 0'],
-  ['IL-15 the lit press is a plain one', SHEET, 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
+  ['IL-15 the lit press is a plain one', 'src/styles/shell.css', 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
   ['IL-15 a long title is cut', SHEET, 'justify-content: center; overflow: visible; letter-spacing: .02em;', 'letter-spacing: .06em;'],
   ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],

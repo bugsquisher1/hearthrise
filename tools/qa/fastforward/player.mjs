@@ -11,13 +11,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { readdirSync, existsSync } from 'node:fs';
+import { launchOptions } from '../../../tests/_chrome.mjs';
 
 /* the pre-installed browser, whatever build this Playwright wants (tests/_chrome.mjs does the same for the guards) */
 function shell() {
   if (process.env.HR_CHROME) return process.env.HR_CHROME;
   const dirs = existsSync('/opt/pw-browsers') ? readdirSync('/opt/pw-browsers').filter((d) => d.startsWith('chromium_headless_shell')).sort() : [];
   for (const d of dirs.reverse()) { const f = '/opt/pw-browsers/' + d + '/chrome-headless-shell-linux64/chrome-headless-shell'; if (existsSync(f)) return f; }
-  return undefined;
+  return launchOptions({ headless: true }).executablePath;   // any other machine: Playwright's own, or the nearest build it has
 }
 
 export const PASSWORD = 'local-world-password';

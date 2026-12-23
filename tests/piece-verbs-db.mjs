@@ -12,9 +12,8 @@
 //        edge's unequip of a slot a (planted) piece is worn in still frees the piece and puts no copy of its base in the bag.
 //   PV-2 THE EQUIP DOORS NEVER MAKE A COPY (b362's class): a Level 60 hero wears a piece through hr_piece_wear (the slot's plain item to
 //        the bag, nothing debited, the answer is the envelope, a replay moves nothing); another hero is refused piece_worn; then the
-//        edge's equip verb taking it off, swapping it for a plain item and naming its own base, and a setup switch (hr_hunt_preset_apply)
-//        to a setup of other gear: each frees the piece or keeps it on, and the plain copies of its base (bag plus every slot no piece
-//        holds) never rise.
+//        edge's equip verb taking it off, swapping it for a plain item, and a setup switch (hr_hunt_preset_apply) to a setup of other gear:
+//        each frees the piece, and the plain copies of its base (bag plus every slot no piece holds) never rise.
 //   PV-3 THE SALE: every piece's `sell` in the section is the core's twin (src/core/piece-value.js pieceStoreBid); a worn piece is refused,
 //        a wrong price is quote_changed and moves nothing; the sale deletes the row, pays the purse exactly the twin, journals one shop row
 //        holding the piece, and answers an envelope without it; a replay pays nothing; another account's piece is unknown; the day fuse
@@ -27,9 +26,13 @@
 //        its base the bag holds, and the hunt reads its Trait for that hero: the player's own Use then the page's enter (hunt viewed), and
 //        the company's Start switching the ground's setup itself (browser closed). The piece sold, the setup's line says so (gone) and Use
 //        refuses piece_gone by slot, moving nothing.
+//   PV-6 A PLAIN ITEM REPLACES A WORN PIECE OF ITS OWN BASE (1716-plain-over-rare.sql; the doors compared names and called it already worn):
+//        the edge's press puts the bag's plain unit on and frees the piece, a second press moves nothing, and with no plain unit the press is
+//        refused and the piece stays on; a setup saved plain keeps the piece on, also with a plain unit in the bag (Carry On switches setups by
+//        itself, and a Rare found after the save must not come off without a word); the copies of the base never change. The company's own pick never names the base of a piece it wears (src/core/upgrade-pick.js).
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql
+// mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql
 // ci-step: in-page-6 | Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
 // ci-run: node tools/gen-piece-value.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
@@ -41,6 +44,8 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { pieceStoreBid } from '../src/core/piece-value.js';
+import { pickUpgrades } from '../src/core/upgrade-pick.js';
+import { TRAITS } from '../src/data/danger.js';
 
 const MUSTER = 'muster_barrows';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -160,17 +165,13 @@ async function doors(boot) {
   if (r.status !== 200) problems.push('PV-2 CONTROL: the unequip answered ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 120));
   if ((await wornOf(db, p)).worn_slot !== null) problems.push('PV-2 the unequip left the piece worn');
   await held('the edge\'s unequip');
-  /* (3) the edge's press naming the worn base keeps the piece on */
+  /* (3) the edge's swap to a plain item of another base (its own base: PV-6) */
   if (!(await wear(db, a, 0, p) || {}).ok) problems.push('PV-2 CONTROL: the piece would not go back on');
-  r = await edge({ body: GEAR.body });
-  if ((await wornOf(db, p)).worn_slot !== 0) problems.push('PV-2 naming the worn base took the piece off');
-  await held('a press naming the base');
-  /* (4) the edge's swap to a plain item */
   r = await edge({ body: OTHER_BODY });
   if (r.status !== 200) problems.push('PV-2 CONTROL: the swap answered ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 120));
   if ((await wornOf(db, p)).worn_slot !== null || await slotOf(db, a, 'body') !== OTHER_BODY) problems.push('PV-2 the swap to a plain body left the piece on');
   await held('the edge\'s swap');
-  /* (5) a setup switch to a setup of other gear (the bronze body), from one wearing the piece */
+  /* (4) a setup switch to a setup of other gear (the bronze body), from one wearing the piece */
   if (!(await wear(db, a, 0, p) || {}).ok) problems.push('PV-2 CONTROL: the piece would not go on again');
   const gear1 = { ...GEAR, body: OTHER_BODY };
   await db.query(`insert into public.player_hunt_presets (user_id, slot, preset, name, action_set, gear) values ($1, 0, 1, 'Bronze', 0, $2::jsonb)
@@ -179,6 +180,60 @@ async function doors(boot) {
   if (!s || s.ok !== true) problems.push('PV-2 CONTROL: the setup switch refused ' + JSON.stringify(s).slice(0, 160));
   if ((await wornOf(db, p)).worn_slot !== null || await slotOf(db, a, 'body') !== OTHER_BODY) problems.push('PV-2 the setup switch left the piece on');
   await held('the setup switch');
+  return problems;
+}
+
+/* PV-6 A PLAIN ITEM OVER A WORN PIECE OF ITS OWN BASE */
+async function plainOver(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const { a } = await heroes(db);
+  await flags(db, ['trait_pieces']);
+  const p = await plant(db, a, { base: GEAR.body, slot: 'body' });
+  const EQ = await import('../supabase/functions/hr-accrue/equip.js');
+  const edge = (ops) => EQ.runEquip({ exec: engine(db), user: a, slot: 0, intentId: idem(), equip: ops });
+  if (!(await wear(db, a, 0, p) || {}).ok) return ['PV-6 CONTROL: the piece would not go on'];
+  const copies0 = await copiesOf(db, a, GEAR.body);
+  if (copies0 !== 1 || await bagOf(db, a, GEAR.body) !== 1) return ['PV-6 CONTROL: the hero holds ' + copies0 + ' plain bodies, not the one in its bag'];
+  /* what the hero wears in the slot and holds in the bag, against what it should: 'plain' the unit on and the piece free, 'piece' the other way round */
+  const stands = async (label, want, inBag) => {
+    const on = (await wornOf(db, p)).worn_slot === 0 ? 'piece' : 'plain', bag = await bagOf(db, a, GEAR.body);
+    if (on !== want || bag !== inBag || await slotOf(db, a, 'body') !== GEAR.body) problems.push('PV-6 ' + label + ' left the ' + on + ' one on and ' + bag + ' in the bag, want the ' + want + ' one and ' + inBag);
+  };
+  const same = async (label) => { const n = await copiesOf(db, a, GEAR.body); if (n !== copies0) problems.push('PV-6 ' + label + ' moved the plain bodies from ' + copies0 + ' to ' + n + (n > copies0 ? ' (DUPLICATION)' : ' (LOST)')); };
+
+  /* (1) the player's own press, twice */
+  for (const label of ['the press', 'a second press']) {
+    const r = await edge({ body: GEAR.body });
+    if (r.status !== 200) problems.push('PV-6 ' + label + ' answered ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 160));
+    await stands(label, 'plain', 0);
+    await same(label);
+  }
+  /* (2) a setup saved in the plain one, used over the piece: the piece stays on, whatever the bag holds */
+  await db.query(`insert into public.player_hunt_presets (user_id, slot, preset, name, action_set, gear) values ($1, 0, 1, 'Plain', 0, $2::jsonb)
+                  on conflict (user_id, slot, preset) do update set gear = excluded.gear, pieces = '{}'::jsonb`, [a, JSON.stringify(GEAR)]);
+  const use = async () => { await db.query("update public.player_hunt_presets set pieces = '{}'::jsonb where user_id = $1 and slot = 0 and preset = 1", [a]);
+    return asClient(db, a, 'select public.hr_hunt_preset_apply(0, 1, $1::uuid)', [idem()]); };
+  await wear(db, a, 0, p);
+  await db.query('delete from public.player_hunt_active where user_id = $1 and slot = 0', [a]);
+  let s = await use();
+  if (!s || s.ok !== true) problems.push('PV-6 the plain setup refused ' + JSON.stringify(s).slice(0, 160));
+  await stands('the plain setup', 'piece', 1);
+  await same('the plain setup');
+  /* (3) no plain unit left: the press is refused, the setup keeps the piece on */
+  await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [a, GEAR.body]);
+  const none = await edge({ body: GEAR.body });
+  if (none.status !== 409 || !none.body || none.body.error !== 'insufficient_item') problems.push('PV-6 a press with no plain unit answered ' + none.status + ' ' + JSON.stringify(none.body).slice(0, 120));
+  await stands('a press with no plain unit', 'piece', 0);
+  s = await use();
+  if (!s || s.ok !== true) problems.push('PV-6 the plain setup with no plain unit refused ' + JSON.stringify(s).slice(0, 160));
+  await stands('the plain setup with no plain unit', 'piece', 0);
+  /* (4) THE OTHER CALLER THAT NAMES A BASE: the company's pick, whatever Trait the piece has, never names what the slot wears */
+  for (const id of Object.keys(TRAITS)) {
+    const { ops } = pickUpgrades({ equipment: GEAR, bag: Object.values(GEAR).map((x) => ({ id: x, qty: 2 })), skills: null, level: 60,
+      pieces: Object.fromEntries(Object.entries(GEAR).map(([k, base]) => [k, { base, rarity: 'rare', traits: [{ id, rank: 1 }] }])) });
+    if (Object.entries(ops).some(([k, item]) => GEAR[k] === item)) problems.push('PV-6 the company would take a worn piece off for its plain twin (' + id + '): ' + JSON.stringify(ops));
+  }
   return problems;
 }
 
@@ -393,6 +448,14 @@ const SELL = 'public.hr_piece_sell(integer,uuid,bigint,uuid)';
 const WEAR = 'public.hr_piece_wear(integer,uuid,text,uuid)';
 const PRESET_APPLY = 'public.hr_hunt_preset_apply(integer,integer,uuid)';
 const MUTANTS = [
+  /* 1716-plain-over-rare.sql */
+  { name: 'a plain item over a piece of its base reads as already worn', fn: APPLY,
+    find: ' and (v_was.id is null or v_was.base is distinct from v_cur) then continue; end if;', repl: ' then continue; end if;', want: /^PV-6 the press left the piece/, test: plainOver },
+  { name: 'the plain item goes on without leaving the bag', fn: APPLY,
+    find: '            if v_have = 1 then\n              delete from public.player_inventory', repl: '            if v_have = 1 then\n              perform 1; delete from public.player_inventory where false and user_id = v_uid; perform 1 from public.player_inventory',
+    want: /^PV-6 the press moved the plain bodies .*DUPLICATION/, test: plainOver },
+  { name: 'a setup saved plain takes the piece off', fn: PRESET_APPLY, find: "              else (x.want #>> '{}') is distinct from x.worn end;",
+    repl: "              else (x.want #>> '{}') is distinct from x.worn or x.worn_piece is not null end;", want: /^PV-6 the plain setup left the plain/, test: plainOver },
   { name: 'the unequip credits a worn piece\'s base to the bag', fn: APPLY,
     find: '              if v_was.id is null or v_was.base is distinct from v_cur then', repl: '              if true then', want: /^PV-[12] .*(DUPLICATION|copy)/, test: doors },
   { name: 'the swap credits a worn piece\'s base to the bag', fn: APPLY,
@@ -460,9 +523,9 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  /* --case=<name>: one case (dark, doors, sale, bothPaths, setups) */
+  /* --case=<name>: one case (dark, doors, plainOver, sale, bothPaths, setups) */
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const c of [dark, doors, sale, bothPaths, setups]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, doors, plainOver, sale, bothPaths, setups]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'piece-verbs-db: ' + problems.length + ' FAILED' : 'piece-verbs-db: green (dark, the equip doors never copy a piece, the store sale, the worn piece both paths)');
   process.exitCode = problems.length ? 1 : 0;

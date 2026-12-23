@@ -154,9 +154,9 @@
 //              The bag's own lines (src/shell/gear-gate.js huntSwapRefusal) answer every rule as the server does (a parity matrix).
 //   HUNT-EQUIP-SEC what the hunt's swap rules protect, measured on it (Security review of S-83): a whole plate set pressed 8 s and 2 s before
 //              a death the seeds showed still dies there and comes home whole, both doors (CONTROL: the plate worn from that instant lives);
-//              a worn Rare replaced in a hunt goes back to the free pieces and its base never reaches the bag; a two-handed bow on its way
-//              takes no shield after it. Mutants: lands at the press, the rules blind to the pieces on their way, the Rare's base to the
-//              bag, the Rare left worn.
+//              a worn Rare replaced in a hunt, by another helm or by a plain one of its own base, goes back to the free pieces and its base never
+//              reaches the bag; a two-handed bow on its way takes no shield after it. Mutants: lands at the press, the rules blind to the pieces
+//              on their way, the plain one read as already worn, the Rare's base to the bag, the Rare left worn.
 //   HUNT-EQUIP-RARE a Rare and a Signature put on in a hunt (Tyler 2026-12-21; 1490-hunt-equip-pieces.sql), the browser closed and the hunt
 //              viewed: held at the press, the engine's input holds neither before the seed horizon and both from it; worn at the landing, no copy
 //              of a base made; an end first frees them. Mutants: the hold never set, the landing leaves the piece free, its base to the bag.
@@ -3111,7 +3111,7 @@ const DB_ARMS = {
     });
 
     /* (4) THE BAG'S LINES SAY WHAT THE SERVER ANSWERS (src/shell/gear-gate.js huntSwapRefusal, the client's mirror of the hunt's rules): every
-       case, on the real chain, the same code or both none. */
+       case, on the real chain, the same code or both none. A third entry: the slots a Rare of the worn item is in (1716-plain-over-rare.sql). */
     const { huntSwapRefusal } = await import(pathToFileURL(join(ROOT, 'src', 'shell', 'gear-gate.js')).href);
     const CASES = [
       [SWORD, { weapon: 'practice_bow' }], [SWORD, { shield: 'practice_shield' }], [SWORD, { body: 'apprentice_body' }], [SWORD, { body: null }],
@@ -3124,18 +3124,21 @@ const DB_ARMS = {
       [{ weapon: 'practice_staff' }, { weapon: 'practice_wand' }],
       [{ weapon: 'practice_wand', shield: 'practice_spellbook' }, { shield: 'bronze_rimmed_shield' }],
       [{ weapon: 'practice_wand', body: 'apprentice_body' }, { body: 'bronze_platebody' }],
+      [SWORD, { weapon: 'practice_sword' }, ['weapon']], [SWORD, { weapon: 'practice_bow' }, ['weapon']],
     ];
-    for (const [set, ops] of CASES) {
+    for (const [set, ops, rares = []] of CASES) {
       await inTx(db, async () => {
         await pinNow(FROM);
         await hunter(db, M, HERO(set, { inv: { ...BAG, bronze_platebody: 1, practice_sword: 1 } }));
+        for (const k of rares) await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms,
+          worn_slot, worn_equip_slot, worn_at) values ($1, 0, $2, $3, 5, 'rare', '[{"id":"x","rank":1}]'::jsonb, 'mill_cellar', 0, 1, gen_random_uuid(), 0, 1, 0, $3, now())`, [UID, set[k], k]);
         const server = await press(ops);
-        const client = huntSwapRefusal(set, ops, []);
+        const client = huntSwapRefusal(set, ops, [], rares);
         const code = server && server.ok === true ? null : server && server.error;
-        if (code !== (client ? client.error : null)) problems.push(`parity: ${JSON.stringify(set)} + ${JSON.stringify(ops)}: the server ${JSON.stringify(code)}, the bag's line ${JSON.stringify(client)}`);
+        if (code !== (client ? client.error : null)) problems.push(`parity: ${JSON.stringify(set)}${rares.length ? ' (Rare)' : ''} + ${JSON.stringify(ops)}: the server ${JSON.stringify(code)}, the bag's line ${JSON.stringify(client)}`);
       });
     }
-    if (!CASES.some(([s, o]) => huntSwapRefusal(s, o, []) === null) || !CASES.some(([s, o]) => huntSwapRefusal(s, o, []) !== null)) problems.push('parity: CONTROL: the cases are all one verdict');
+    if (!CASES.some(([s, o, r]) => huntSwapRefusal(s, o, [], r) === null) || !CASES.some(([s, o, r]) => huntSwapRefusal(s, o, [], r) !== null)) problems.push('parity: CONTROL: the cases are all one verdict');
     return problems;
   },
   /* HUNT-EQUIP-SEC (Security review of S-83, lane/sec-hunt-equip, 2026-12-06; 1175-hunt-equip.sql): WHAT THE RULES PROTECT, MEASURED ON IT.
@@ -3144,7 +3147,8 @@ const DB_ARMS = {
      the plate never goes on and the six come home whole (hunt_equip, hunt_equip_return). CONTROL, so the plate matters: the same set worn
      from that instant (written by the fixture) and the hero lives past D. (2) A WORN RARE REPLACED IN A HUNT: a Trait piece (a Rare on a
      bronze helm) worn in the helmet slot, an iron helm pressed over it: at the landing the Rare goes back to the account's free pieces, its
-     base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made; a plain copy of the Rare's base is no change.
+     base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made. A plain bronze helm over it is the same swap
+     (1716-plain-over-rare.sql: the press compared names and answered no_change).
      (3) THE RULES READ THE PIECES ON THEIR WAY: a crossbow hero's two-handed bow on its way takes no shield after it (two_handed), so no
      landing order can leave a two-handed weapon with an off-hand. */
   'HUNT-EQUIP-SEC': async (db, M) => {
@@ -3222,8 +3226,9 @@ const DB_ARMS = {
       }
     }
 
-    /* (2) A WORN RARE, REPLACED */
-    await inTx(db, async () => {
+    /* (2) A WORN RARE, REPLACED: by another helm, and by a plain one of its own base */
+    for (const over of ['iron_helm', 'bronze_helm']) await inTx(db, async () => {
+      const rare = 'rare under ' + over;
       await pinNow(FROM);
       let pid = null;
       const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, bronze_helm: 1, iron_helm: 1 }, beforeEnter: async () => {
@@ -3238,21 +3243,20 @@ const DB_ARMS = {
       await pinNow(h.from + 10000);
       await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + 10000, mode: 'tick', session: h.sid });
       await pinNow(h.from + 12000);
-      const plain = await press({ helmet: 'bronze_helm' });
-      if (!plain || plain.error !== 'no_change') problems.push(`rare: a plain copy of the worn Rare's base answered ${JSON.stringify(plain && (plain.error || plain.ok))}`);
-      const a = await press({ helmet: 'iron_helm' });
-      if (!a || a.ok !== true) { problems.push(`rare: an iron helm over the Rare answered ${JSON.stringify(a && a.error)}`); return; }
+      const a = await press({ helmet: over });
+      if (!a || a.ok !== true) { problems.push(`${rare}: the press answered ${JSON.stringify(a && a.error)}`); return; }
+      if ((await q(db, 'select 1 from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [UID, over])).length) problems.push(`${rare}: the helm on its way is still in the bag`);
       for (const t of [30000, 50000, 70000]) {
         await pinNow(h.from + t);
         await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, mode: 'tick', session: h.sid });
       }
       const piece = (await q(db, 'select worn_slot, worn_equip_slot, base from public.trait_pieces where id = $1', [pid]))[0];
-      if ((await worn()).helmet !== 'iron_helm') problems.push(`rare: the iron helm never went on (${JSON.stringify(await worn())})`);
-      if (!piece || piece.worn_slot !== null || piece.worn_equip_slot !== null) problems.push(`rare: the replaced Rare is still worn (${JSON.stringify(piece)}): its Traits would play on another piece`);
-      if ((await units('bronze_helm')) !== 1) problems.push(`rare: ${await units('bronze_helm')} plain bronze helms held, worn or on their way, not the 1 the bag began with: the Rare's base reached the bag`);
-      if ((await units('iron_helm')) !== 1) problems.push(`rare: ${await units('iron_helm')} iron helms, not 1`);
+      if ((await worn()).helmet !== over) problems.push(`${rare}: the helm never went on (${JSON.stringify(await worn())})`);
+      if (!piece || piece.worn_slot !== null || piece.worn_equip_slot !== null) problems.push(`${rare}: the replaced Rare is still worn (${JSON.stringify(piece)}): its Traits would play on another piece`);
+      if ((await units('bronze_helm')) !== 1) problems.push(`${rare}: ${await units('bronze_helm')} plain bronze helms held, worn or on their way, not the 1 the bag began with: the Rare's base reached the bag`);
+      if ((await units('iron_helm')) !== 1) problems.push(`${rare}: ${await units('iron_helm')} iron helms, not 1`);
       const land = await one(db, `select meta->'ops'->0 from public.player_ledger where user_id = $1 and kind = 'equip' and intent = 'hunt_equip_land'`, [UID]);
-      if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`rare: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
+      if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`${rare}: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
     });
 
     /* (3) THE PIECES ON THEIR WAY: a two-handed bow on its way, then a shield */
@@ -7476,6 +7480,8 @@ const DB_MUTANTS = [
     find: '    if v_cur is not null and (v_was.id is null or v_was.base is distinct from v_cur) then\n', replace: '    if v_cur is not null then\n' },
   { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] a replaced Rare stays worn (its Traits play on another piece)', fn: 'public.hr_hunt_carry_land()',
     find: '      update public.trait_pieces set worn_slot = null, worn_equip_slot = null, worn_at = null where id = v_was.id;\n    end if;\n    if v_cur is not null', replace: '      null;\n    end if;\n    if v_cur is not null' },
+  { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] a plain helm over a Rare of its own base reads as already worn', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: 'or exists (select 1 from public.trait_pieces t where t.user_id = v_uid and t.worn_slot = p_slot and t.worn_equip_slot = v_k and t.base = v_item) then', replace: 'then' },
   { arm: 'HUNT-EQUIP', name: '[hunt-equip] a piece on its way is lost when the hunt ends first', fn: 'public.hr_hunt_carry_land()',
     find: '      if v_r.item_id is not null and v_r.piece_id is null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n',
     replace: '' },

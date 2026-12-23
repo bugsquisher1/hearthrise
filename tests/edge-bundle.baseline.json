@@ -1448,6 +1448,11 @@
         "bytes": 4197600,
         "on": "2026-12-23",
         "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
+      },
+      {
+        "bytes": 4201364,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 5949870628 merged into set/v0.3.40: training stop conditions (1709: gold reserve, target level, own hours) and the rest of v0.3.39 since the last join"
       }
     ]
   }

@@ -24,12 +24,18 @@
 //     (the server's hr_stamina_of). And THE HOUR'S EDGE (trainingStopMs, the edge settle): a settle of a yard session that
 //     still has hours to buy stops at the first instant of its next unpaid hour, so the server charges that hour (or ends
 //     the session `gold_out`) before a swing of it is played.
+//   THE PLAYER'S OWN LIMITS (hr_training_start p_stop; the first one reached ends the session). THE TARGET LEVEL is the engine's: at
+//     every swing boundary the trained skill's stored XP is read against it (trainingReads), so the session ends `target_level` at the
+//     same boundary however the windows were cut (the XP is exact, above). THE HOURS and THE GOLD RESERVE are the server's, at an hour's
+//     edge, where the settle always stops: hr_training_hour ends the session `hours` or `gold_reserve` there before it charges. The house
+//     dummy has no edge, so its hours are its hours_limit, the engine's own `hours` end.
 //
 // Draws nothing. PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
 import { TRAINING_RULES, TRAINING_GEAR, trainingXpPerHour } from '../../data/training.js';
 import { XP_FRAC_SCALE } from '../progression.js';
+import { skillXpForLevel } from '../xp.js';
 import { DEFAULT_ATTACK_ROW } from './conditions.js';
 import { isHero, isMonster } from './sides.js';
 
@@ -84,6 +90,19 @@ export function trainingStopMs(ground, session, fromMs) {
   if (!(hours >= 1) || (last !== null && hours >= last) || !Number.isFinite(from)) return Infinity;
   const stop = from + hours * TRAINING_RULES.hourMs;
   return stop > Math.floor(Number(fromMs)) ? stop : Infinity;
+}
+
+/**
+ * WHAT A TRAINING SESSION'S END CHECKS READ AT A BOUNDARY (combat-sim.js boundaryReads): no no-fight clock (the pay is the time whatever
+ * the blows), and whether the trained skill stands at the level the player asked to stop at (hs.stopLevel, the server's read of
+ * hunt_sessions.stop_level; null: no target). Read off the hero's own XP, the number the settle stores, so a window cut anywhere reads
+ * the same boundary.
+ */
+export function trainingReads(members, train) {
+  for (const m of members) {
+    m.hs.fightAtMs = null;
+    m.hs.levelMet = Number.isInteger(m.hs.stopLevel) && Math.floor(Number(m.state.skills[train.skill]) || 0) >= skillXpForLevel(train.skill, m.hs.stopLevel);
+  }
 }
 
 /* THE EXACT SLICE: K(i) = floor(i x num / den) in carry units, the fraction reduced once so i x num stays a safe integer for any

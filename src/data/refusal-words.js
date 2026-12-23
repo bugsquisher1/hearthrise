@@ -334,6 +334,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_owned: 'Skill locked on the home dummy',
     dummy_busy: 'Dummy in use',
     bad_skill: 'Melee, Ranged, Magic or Defense only',
+    /* a limit the server refused (hr_training_start p_stop); the ones with the server's numbers are training-words.js's */
+    bad_stop: 'Check the training limits and try again.',
   }),
   /* The training items (2027-04-23-training-gear.sql). The ones with the server's numbers are src/shell/training-words.js's. */
   training_gear_buy: Object.freeze({
@@ -803,6 +805,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_count: 'Keys per open: 1 to 20',
   bad_stokes: 'Stokes: 0 to 3',
   week_limit: 'Weekly limit reached',
+  short_cinders: 'Not enough Cinders for this boost. No key was used.',
   /* The training items (2027-04-23-training-gear.sql); the verbs' own lines are above, these read anywhere. */
   buy_limit: 'Daily limit reached',
   still_open: 'Training item already active',

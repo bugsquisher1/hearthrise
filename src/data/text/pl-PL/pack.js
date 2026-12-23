@@ -101,6 +101,7 @@ import { SERVER_WORDS as D_SERVER_WORDS } from './data/server-words.js';
 import { SETTINGS as D_SETTINGS } from './data/settings.js';
 import { SHELL_WINDOWS as D_SHELL_WINDOWS } from './data/shell-windows.js';
 import { SIGNATURES as D_SIGNATURES } from './data/signatures.js';
+import { SLAYER_TITLES as D_SLAYER_TITLES } from './data/slayer-titles.js';
 import { TALENTS as D_TALENTS } from './data/talents.js';
 import { THE_PATH as D_THE_PATH } from './data/the-path.js';
 import { TRADES as D_TRADES } from './data/trades.js';
@@ -189,4 +190,4 @@ const SURFACES = {
 const rows = {};
 for (const [surface, table] of Object.entries(SURFACES)) for (const [k, v] of Object.entries(table)) rows[surface + '.' + k] = v;
 
-export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_TALENTS, D_THE_PATH, D_TRADES), bend, many: manyName };
+export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_SLAYER_TITLES, D_TALENTS, D_THE_PATH, D_TRADES), bend, many: manyName };

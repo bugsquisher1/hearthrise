@@ -74,6 +74,8 @@
 :root[data-ui="iron"] .bk-row > span { color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk-row > i { flex: 1; min-width: calc(4 * var(--m-ap)); border-bottom: 1px dotted var(--m-paper-4); }
 :root[data-ui="iron"] .bk-row > b { text-align: right; }
+:root[data-ui="iron"] .bk-row.is-title { align-items: center; }
+:root[data-ui="iron"] .bk-row.is-title > i { align-self: center; }
 :root[data-ui="iron"] .bk-row > canvas { flex: none; align-self: center; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .bk .bk-note { margin: 0; padding: calc(2 * var(--m-ap)) 0 calc(1 * var(--m-ap)); color: var(--k-map-mark); text-wrap: pretty; }
 :root[data-ui="iron"] .bk .bk-note.is-field { color: var(--k-map-ink); font-size: var(--t-small); line-height: 1.25; }

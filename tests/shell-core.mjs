@@ -1423,8 +1423,8 @@ async function runTests(mods) {
     const hero = (e, stamp) => ({ slot: 0, env: e, record: { residue: stamp ? { awaySeen: { s: 's-y', at: T0, xp: XP.charXpForLevel(30), lv: 30 } } : {} },
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
-    /* the away line: what it did, and why it ended, in training's words ('hours': an older session's 12-hour end; there is no last hour since 1649) */
-    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
+    /* the away line: what it did, and why it ended, in training's words ('hours': the Duration the player picked) */
+    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended \(Duration reached\)$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
       ok(line && /^Away 2h 0m · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
         'a yard session ended ' + reason + ': ' + JSON.stringify(line && line.text));
@@ -1433,7 +1433,7 @@ async function runTests(mods) {
     ok(still && /Wren trained Magic on the home dummy · Still training$/.test(still.text) && !HUNTISH.test(still.text), 'a session still running: ' + JSON.stringify(still && still.text));
     /* the alert of a hero not on screen: the label, and Training's own door (never the hunt's restart) */
     const centreOf = (e) => AL.createAlertCenter({ viewed: 1, character: () => hero(e, false), characters: () => [hero(e, false)], subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
-    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended']]) {
+    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (Duration reached)']]) {
       const c = centreOf(env('training_yard_ranged', true, reason));
       const lines = c.list();
       ok(lines.length === 1 && lines[0].kind === 'trained' && lines[0].text === want && lines[0].action === 'training', 'a yard session ended ' + reason + ' alerts ' + JSON.stringify(lines));

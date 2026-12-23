@@ -1019,7 +1019,8 @@ const MUTANTS = [
   { arm: 'SL-CLAN-NUDGE', name: 'the removal names nobody', sql: () => clanNudgeBody("      'by', public.hr_social_name(v_by)));", "      'by', null));") },
   { arm: 'SL-STRIP', name: 'the strip lists the caller\'s own party', sql: `create or replace function public.hr_ground_presence(p_slot int, p_hunt text) returns jsonb language sql as $f$
       select jsonb_build_object('ok', true, 'hunt', p_hunt, 'total', 1, 'parties', '[]'::jsonb) $f$` },
-  /* the pre-EA Security review, part D (1129-clan-review-d.sql, 1127's cooldown): each finding back, one at a time */
+  /* the pre-EA Security review, part D (1129-clan-review-d.sql, 1127's cooldown): each finding back, one at a time. hr_clan_invite is written last by
+     1684-invites-closed.sql, so its two plant in the live body. */
   { arm: 'SL-NAMES', name: 'no word is reserved (part-d D-2)', sql: `create or replace function public.hr_name_reserved(p_text text, p_tag boolean default false)
       returns boolean language sql immutable as $f$ select false $f$` },
   /* 1134-name-confusables.sql (QA pass 16 item 3): each look-alike rule back, one at a time */
@@ -1029,7 +1030,7 @@ const MUTANTS = [
       '\n                or public.hr_name_skeleton(public.hr_name_fold(v_raw)) in (select public.hr_name_skeleton(lower(t)) from unnest(c_tags) t)', '') },
   { arm: 'SL-NAMES', name: 'the table guard forgets the tag', sql: () => reviewBody('hr_name_guard', "    if new.tag is not null and public.hr_name_reserved(new.tag, true) then\n      raise exception 'tag_reserved' using errcode = '23514'; end if;\n", '') },
   { arm: 'SL-INVITE-NO', name: 'every renewal pushes again (part-d D-3)', sql: () => clanNudgeBody('(old.created_at is not distinct from new.created_at or old.created_at > now() - c_renew)', 'old.created_at is not distinct from new.created_at') },
-  { arm: 'SL-INVITE-NO', name: 'a no holds nothing off', sql: () => reviewBody('hr_clan_invite', "    return jsonb_build_object('ok', false, 'error', 'declined'); end if;\n", "    null; end if;\n") },
+  { arm: 'SL-INVITE-NO', name: 'a no holds nothing off', sql: () => planted('public.hr_clan_invite(text)', "    return jsonb_build_object('ok', false, 'error', 'declined'); end if;\n", "    null; end if;\n") },
   { arm: 'SL-INVITE-NO', name: 'the no takes an argument the client does not send', sql: `drop function public.hr_clan_invite_decline(uuid);
       create function public.hr_clan_invite_decline(p_clan_id uuid) returns jsonb language sql as $f$ select '{"ok":true,"declined":0}'::jsonb $f$;
       grant execute on function public.hr_clan_invite_decline(uuid) to authenticated` },
@@ -1039,7 +1040,7 @@ const MUTANTS = [
         select case when public.hr_clan_name_fault(p_clan_name, p_clan_tag) is null then '{"ok":true}'::jsonb
                     else jsonb_build_object('ok', false, 'error', public.hr_clan_name_fault(p_clan_name, p_clan_tag)) end $f$;
       grant execute on function public.hr_clan_name_check(text, text) to authenticated` },
-  { arm: 'SL-BAN', name: 'an officer lifts the leader\'s ban (part-d D-4)', sql: () => reviewBody('hr_clan_invite', "      if v_role <> 'leader' and v_ban.by_user is distinct from v_uid then\n", '      if false then\n') },
+  { arm: 'SL-BAN', name: 'an officer lifts the leader\'s ban (part-d D-4)', sql: () => planted('public.hr_clan_invite(text)', "      if v_role <> 'leader' and v_ban.by_user is distinct from v_uid then\n", '      if false then\n') },
   /* the clan basics (1572-clan-basics.sql), each rule taken out of the replayed body */
   { arm: 'SL-CAP30', name: 'the limit is the castle\'s 10 again', sql: `create or replace function public.hr_clan_cap() returns int language sql stable as $f$ select 10 $f$` },
   { arm: 'SL-CAP30', name: 'nothing holds the limit', sql: 'alter table public.clan_members disable trigger user' },

@@ -193,7 +193,7 @@
 :root[data-ui="iron"] .iv.is-tight .iv-foot > :is(.iv-coin, .hw-gold, .hw-gold + .ik-vdiv) { display: none; }
 
 /* ── THE BAG: tabs, then the grid in its own scroll; what a press opens stands over it, so the window keeps its size ── */
-:root[data-ui="iron"] .iv-right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: calc(4 * var(--m-ap)); width: calc(8 * var(--iv-step) + 4 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: calc(4 * var(--m-ap)); width: max(calc(8 * var(--iv-step) + 4 * var(--m-ap)), 392px); }   /* never under its width at 100 %: between whole art px the slots stay small while the words above them grow */
 /* Portuguese and Polish name the tabs longer: the count stands on the open one only */
 :root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab[aria-selected="false"] > .ik-n { display: none; }
 :root[data-ui="iron"]:not(:lang(en)) .iv-tabs > .ik-tab { padding-inline: calc(2.5 * var(--m-ap)); }

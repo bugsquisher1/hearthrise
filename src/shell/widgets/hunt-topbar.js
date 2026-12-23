@@ -337,7 +337,9 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   clearTimeout(SURE.get(btn));
   const asked = btn.hasAttribute('data-sure');
   attr(btn, 'data-sure', null);
-  if (!asked && !trainingNowOf(ctx.character, serverNowOf(ctx.character))) {
+  /* Training stops at the first press; ?ui=iron asks there too when an hour is paid for, since it is not refunded (review T113's note, 2026-12-23) */
+  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));
+  if (!asked && (!train || (ironHud(ctx.doc) && train.feeH > 0))) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);

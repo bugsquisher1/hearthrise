@@ -33,8 +33,8 @@ const ENDS = ['gold_out', 'hours', 'target_level', 'gold_reserve', 'left'];
     end (a quiet stretch, the server's stop) reads "Training ended". */
 export function endedWords(last) {
   if (!last) return '';
-  /* an older session that ran to the longest run there used to be (none since Tyler 2026-12-21) has no hours to name: it reads as plainly ended */
-  const hours = last.hours || TRAINING_RULES.maxHours, reason = ENDS.includes(last.reason) && (last.reason !== 'hours' || hours) ? last.reason : 'other';
+  /* `hours` with no number sent is the Duration the player picked (there is no longest run since Tyler 2026-12-21) */
+  const hours = last.hours || TRAINING_RULES.maxHours, reason = !ENDS.includes(last.reason) ? 'other' : last.reason === 'hours' && !hours ? 'duration' : last.reason;
   return t('training.ended_' + reason, { hours });
 }
 

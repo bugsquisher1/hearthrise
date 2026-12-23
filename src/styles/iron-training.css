@@ -168,4 +168,5 @@
 }
 
 /* the hover card's plain lines */
+:root[data-ui="iron"] .hw-tip:has(> .tr-tip) { width: max-content; padding: 0; border: 0; background: none; box-shadow: none; }   /* the card has its own frame */
 :root[data-ui="iron"] .tr-tip p { margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }

@@ -156,7 +156,9 @@ function checks(o = {}) {
   ph.phone(false);
   if (!drawsIron(ph.state()) || ph.told.join() !== UI_SKIN_EVENT + ':iron') fail('US-7', 'the window grown past the phone query must draw the new interface and tell the page once, drew ' + JSON.stringify([ph.state(), ph.told]));
   ph.phone(true);
-  if (!drawsNothing(ph.state()) || ph.told.length !== 2) fail('US-7', 'the window back under the phone query must draw today\'s game again and tell the page, drew ' + JSON.stringify([ph.state(), ph.told]));
+  /* iron.css stays, in its place before the screens' own sheets: put back later it won over them, and the action bar was gone (2026-12-23) */
+  const back = ph.state();
+  if (back.html !== null || back.body !== null || back.iron || back.sheets !== 1 || ph.told.length !== 2) fail('US-7', 'the window back under the phone query must draw today\'s game again, keep iron.css where it stands and tell the page, drew ' + JSON.stringify([ph.state(), ph.told]));
   const desk = fakePage({ phone: false });
   if (mount(desk.win) !== 'iron' || !drawsIron(desk.state())) fail('US-7', 'a desktop with the switch on must draw the new interface, drew ' + JSON.stringify(desk.state()));
   const off = fakePage({ stored: null, phone: false });
@@ -180,7 +182,7 @@ function selftest() {
   /* a class some docked row still takes its width from (one with a width of its own never reads it, and no plain S row is left) */
   const sized = SHELL_WINDOWS.find((r) => r.size && r.size !== 'l' && !r.ironWidth && !r.modal && !r.home && !r.resizable);
   say(!!sized && has(checks({ ironWidth: (s, w) => (s === sized.size ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a width the manager does not draw is red');
-  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
+  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, shortWidth: sw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');

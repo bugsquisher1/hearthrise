@@ -33,7 +33,8 @@ export const sizeShown = (win) => Math.round(sizeNow(win) * 100);
 /** Whether `size` percent fits the browser's window now. */
 export const sizeOffered = (win, size) => { const o = outerOf(win); return sizeFits(size, o.innerWidth, o.innerHeight); };
 
-/* Whether this browser's zoom on a frame is its own (Chromium 128): asked once, of a frame nobody sees. */
+/* Whether this browser's zoom on a frame is its own (Chromium 128): asked once, of a frame nobody sees (its
+   width is read first: the zoom reaches the frame with the layout). */
 let can = null;
 export function sizeWorks(win) {
   if (frameOf(win)) return true;
@@ -41,7 +42,7 @@ export function sizeWorks(win) {
   const f = win.document.createElement('iframe');
   f.style.cssText = 'position: absolute; width: 10px; height: 10px; visibility: hidden; zoom: 2;';
   win.document.body.appendChild(f);
-  can = !!f.contentWindow && Math.abs(f.contentWindow.devicePixelRatio / win.devicePixelRatio - 2) < 0.05;
+  can = f.offsetWidth > 0 && !!f.contentWindow && Math.abs(f.contentWindow.devicePixelRatio / win.devicePixelRatio - 2) < 0.05;
   f.remove();
   return can;
 }

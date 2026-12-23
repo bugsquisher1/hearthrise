@@ -200,6 +200,8 @@ export const REFUSAL_WORDS = {
   'Invitation declined. Try again later.': 'Convite recusado. Tente de novo mais tarde.',
   'Player unavailable': 'Jogador indisponível',
   'This clan no longer exists.': 'Este clã não existe mais.',
+  'This player is not accepting your whispers.': 'Este jogador não está aceitando seus sussurros.',
+  'This player is not accepting your invitations.': 'Este jogador não está aceitando seus convites.',
   'This clan is open. Search again and press Join.': 'Este clã é aberto. Busque de novo e toque em Entrar.',
   'Invitation already received. Accept it under Invitations.': 'Convite já recebido. Aceite-o em Convites.',
   'This clan declined your request. Try again later.': 'Este clã recusou seu pedido. Tente de novo mais tarde.',

@@ -75,9 +75,9 @@ export function mountUiSkin(win) {
    downloads none of it; at this module's own release stamp, like every other file the page asks for. */
 const IRON_SHEET = new URL('../styles/iron.css', import.meta.url).href + new URL(import.meta.url).search;
 function ironSheet(doc, on) {
-  const had = doc.querySelector('link[data-ui-sheet="iron"]');
-  if (!on) { if (had) had.remove(); return; }
-  if (had || !doc.head) return;
+  /* once read it stays, its every rule scoped to the skin: taken out and put back it stood after the screens' own sheets and won over them
+     (2026-12-23: a window made phone-sized and large again lost the action bar and the menu buttons until a reload) */
+  if (!on || !doc.head || doc.querySelector('link[data-ui-sheet="iron"]')) return;
   const link = doc.createElement('link');
   link.rel = 'stylesheet'; link.href = IRON_SHEET; link.setAttribute('data-ui-sheet', 'iron');
   doc.head.appendChild(link);

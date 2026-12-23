@@ -6648,6 +6648,12 @@ jobs:
         run: |
           node tests/shop-iron.mjs
           node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
+      # tests/small-iron.mjs
+      - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/small-iron.mjs
+          node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
       # tests/social-iron.mjs
       - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
         if: ${{ !cancelled() }}

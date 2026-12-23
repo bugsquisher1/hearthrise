@@ -18,6 +18,12 @@ import { huntName } from '../../session/party-sections.js';
 import { text, prop, cls, rows, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
+import { smallDoor, HOST, hostIn } from './small-iron/door.js';
+
+/* THE NEW INTERFACE'S SHARE PLAN (?ui=iron, ./small-iron/share.js): its two fields carry these names too */
+const IRON = smallDoor(new URL('./small-iron/share.js', import.meta.url).href + new URL(import.meta.url).search);
+const codeIn = (root) => root.querySelector('.hps-code, .sm-ps-code');
+const pasteIn = (root) => root.querySelector('.hps-paste, .sm-ps-paste');
 
 const SCRATCH = new WeakMap();
 /* this hero's editor: the decoded plan (null: none read), the last refusal of a paste, the press state, and the copy line */
@@ -97,7 +103,6 @@ function actPlanShare(ctx, root, action, ev, repaint) {
   const cs = ctx.character;
   if (!cs || !String(action).startsWith('ps-')) return false;
   const sc = scratchOf(cs);
-  const box = root.querySelector('.hps');
   if (action === 'ps-type' && ev.type === 'input') {
     /* new words are a new paste: the last reading and its refusal go */
     if (!sc.pending) { sc.draft = null; sc.error = null; sc.msg = ''; }
@@ -106,7 +111,7 @@ function actPlanShare(ctx, root, action, ev, repaint) {
   }
   if (ev.type !== 'click') return false;
   if (action === 'ps-read') {
-    const r = decodePlanCode(box.querySelector('.hps-paste').value);
+    const r = decodePlanCode(pasteIn(root).value);
     sc.draft = r.ok ? r.plan : null;
     sc.error = r.ok ? null : r.error;
     sc.msg = '';
@@ -114,10 +119,10 @@ function actPlanShare(ctx, root, action, ev, repaint) {
     return true;
   }
   if (action === 'ps-copy') {
-    const out = box.querySelector('.hps-code');
+    const out = codeIn(root);
     const nav = ctx.doc.defaultView && ctx.doc.defaultView.navigator;
     const said = (ok) => { sc.copied = ok ? t('share.copied') : t('share.copy_failed'); repaint(); };
-    if (!out.value) return true;
+    if (!shareCodeOf(cs)) return true;
     if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') nav.clipboard.writeText(out.value).then(() => said(true), () => { out.select(); said(false); });
     else { out.select(); said(false); }
     return true;
@@ -133,9 +138,13 @@ function actPlanShare(ctx, root, action, ev, repaint) {
 }
 
 /** The window: the component alone. */
-export function renderPlanShare() { return planShareHtml(); }
+export function renderPlanShare(ctx) { return IRON.on(ctx && ctx.doc) ? HOST : planShareHtml(); }
 renderPlanShare.events = ['input'];
-renderPlanShare.patch = function patchPlanShareWindow(body, ctx) { patchPlanShare(body, ctx); };
+renderPlanShare.patch = function patchPlanShareWindow(body, ctx) {
+  const host = hostIn(body);
+  if (!host) patchPlanShare(body, ctx);
+  else IRON.patch(host, () => renderPlanShare.patch(body, ctx), (m) => { if (ctx.character) m.patchShare(host, ctx, scratchOf(ctx.character), partWords); });
+};
 renderPlanShare.act = function actPlanShareWindow(ctx, body, action, ev) {
-  return actPlanShare(ctx, body, action, ev, () => patchPlanShare(body, ctx));
+  return actPlanShare(ctx, body, action, ev, () => renderPlanShare.patch(body, ctx));
 };

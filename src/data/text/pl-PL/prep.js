@@ -3,7 +3,7 @@ export const PREP = {
   saving: 'Zapisywanie…',
   slot_off: 'Wył.',
   put_on_bar: 'Umieść na pasku',
-  price_range: 'od {from} do {to}',
+  price_range: '{from}–{to}',
   target: 'Cel',
   distance: 'Dystans',
   go_gold: 'Złoto: {gold}',

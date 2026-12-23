@@ -184,7 +184,7 @@ export const SUMMARY = {
   rr_empty: 'Puste',
   rr_all_accuracy: 'Ogólna Celność',
   rr_all_damage: 'Wszystkie obrażenia',
-  rr_gained: 'Nowa',
+  rr_gained: 'Nowe',
   rr_lost: 'Utracone',
   rr_item_level: 'Poziom przedmiotu',
   rr_req: 'Wymagany Poziom',

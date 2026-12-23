@@ -20,6 +20,7 @@ import { CHAT_TABS } from '../../data/chat-channels.js';
 import { GROUND_LOOT } from '../../session/residue.js';
 import { isRareOnly } from '../bag-model.js';
 import { heroNow } from '../hud-predict.js';
+import { trainingOf } from '../../data/training.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
@@ -72,7 +73,7 @@ export function unreadOf(social) {
 
 /** Patch the feed. */
 export function patchIronFeed(el, ctx, ground) {
-  const box = el.querySelector('.hi-feed'), cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended, open = ctx.wm.isOpen('chat');
+  const box = el.querySelector('.hi-feed'), cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended && !trainingOf(h.huntId), open = ctx.wm.isOpen('chat');   // training drops nothing: the town's own row
   prop(box, 'hidden', open && !hunting);
   const tab = box.getAttribute('data-tab');
   cls(box, 'is-town', !hunting);

@@ -308,15 +308,6 @@ jobs:
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
 
-      - name: Hand the readings to client-guards-6
-        uses: actions/upload-artifact@v4
-        with:
-          name: lineup-part-1
-          path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ignore
-          overwrite: true
-          retention-days: 3
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/lineup-v4.mjs
       - name: Lineups, every third ground from the first - measured for client-guards-6 to judge
@@ -324,6 +315,15 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=1/3
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Hand the readings to client-guards-6
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineup-part-1
+          path: /tmp/hr-lineup-v4-parts
+          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          overwrite: true
+          retention-days: 3
 
   client-guards-9:
     runs-on: ubuntu-latest
@@ -343,15 +343,6 @@ jobs:
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
 
-      - name: Hand the readings to client-guards-6
-        uses: actions/upload-artifact@v4
-        with:
-          name: lineup-part-2
-          path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ignore
-          overwrite: true
-          retention-days: 3
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/lineup-v4.mjs
       - name: Lineups, every third ground from the second - measured for client-guards-6 to judge
@@ -359,6 +350,15 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=2/3
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Hand the readings to client-guards-6
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineup-part-2
+          path: /tmp/hr-lineup-v4-parts
+          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          overwrite: true
+          retention-days: 3
 
   client-guards-10:
     runs-on: ubuntu-latest
@@ -378,15 +378,6 @@ jobs:
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
 
-      - name: Hand the readings to client-guards-6
-        uses: actions/upload-artifact@v4
-        with:
-          name: lineup-part-3
-          path: /tmp/hr-lineup-v4-parts
-          if-no-files-found: ignore
-          overwrite: true
-          retention-days: 3
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/lineup-v4.mjs
       - name: Lineups, every third ground from the third - measured for client-guards-6 to judge
@@ -394,6 +385,15 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --measure --shard=3/3
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Hand the readings to client-guards-6
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineup-part-3
+          path: /tmp/hr-lineup-v4-parts
+          if-no-files-found: ${{ github.event_name == 'schedule' && 'error' || 'warn' }}
+          overwrite: true
+          retention-days: 3
 
   # client-guards-6: Lineups (V4), alone (lane/ci-job-budgets, 2026-11-27). In client-guards-2 it ran out that job's 60 four times
   # (45885226247, 45897216951, 45912760535, 45919097452); its PLAIN run alone is 28.3-39.0 min on a four-core runner (45900652922,
@@ -963,37 +963,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2
       # ── END SELF-REGISTERED GUARDS ──
 
-  # economy-selftests-5: the Hunt core alone (lane/ci-reds-1127, 2026-11-27), out of economy-selftests, which it took past its 52 on
-  # 45939361593. THE MUTANTS HAVE THEIR OWN COMMAND (Tyler, 2026-12-23): the cases on every run (about half of the time below), the
-  # cases and mutants at night. Two commands: setup 0.4 + 15 + 26.5 = 41.9 min; x2 = 84. Before the split: 11.0 min on the nightly 45822566260, 26.5 on 45939361593 (first-week-bands 24.4 of it, every file about twice its
-  # time on 45931376842: the runner, not the tree). Registered by run-all.mjs's header.
-  economy-selftests-5:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 84
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/hunt-core/run-all.mjs
-      - name: Hunt core — movement, leash, world step (cases; the mutants at night)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunt-core/run-all.mjs
-          node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
   # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
   # was CANCELLED at its 36-min timeout on runs 39822946872 and 39833140559 with
   # the Alpha windows step still in its --mutate; in-page alone then measured
@@ -1416,44 +1385,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure-in-page-42
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # in-page-45: Chat and social, split out of in-page-13 (lane/ci-speed, 2026-11-18): 19.8 min on the full sweep 44144849725,
-  # where in-page-13 ran 39.8. With setup 20.7; x2 = 42.
-  # 2026-12-20: timeout 42 -> 76, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-45:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 76
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Chat and social (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/chat-social.mjs
-          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-45
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -2848,6 +2779,16 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hud-reachable.mjs
+      - name: HUD in reach (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hud-reachable.mjs
+          node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
+      # ── END SELF-REGISTERED GUARDS ──
+
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -2858,15 +2799,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/hud-reachable.mjs
-      - name: HUD in reach (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hud-reachable.mjs
-          node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2
-      # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 47: the full sweep measured 23.5 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Inner Flame 236 s and Trait piece verbs 184 s from db-replay (47486391292), the first
@@ -2897,17 +2829,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=4/13
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-6
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/break-down.mjs
@@ -2961,6 +2882,17 @@ jobs:
           node tests/trait-reroll-db.mjs
           node tools/mutant-gate.mjs node tests/trait-reroll-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-6
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # economy-selftests-4: the Hearthfind steps of economy-selftests-2, split out 2026-11-18 (lane/ci-speed). economy-selftests-2
   # ran 40.6 min on the full sweep 44144849725. Here: Hearthfind 10.4 + boss rate 0.2 + Lucky finds 2.7 + Field salvage 5.1 +
@@ -3076,17 +3008,6 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=5/13
 
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-7
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/frame-delta.mjs
       - name: Frame deltas - only what moved, the client's record whole, viewed, tick and closed (1076)
@@ -3119,6 +3040,17 @@ jobs:
           node tests/recruits.mjs
           node tools/mutant-gate.mjs node tests/recruits.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-7
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # db-replay-12 (its leaderboard half is db-replay-18 since 2026-12-17): the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
   # so they share a job with nothing else that reads those files (2026-11-13, lane/a-audit-guards). Measured locally:
@@ -4079,7 +4011,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
 
-
   # ── in-page-3 ── THE HUNT SCREEN, SPLIT OUT 2026-10-21. in-page-2 was
   # CANCELLED at its 36-min timeout on runs 39582844664 and 39584226867 (v0.2.22)
   # with every assertion green: hunt-screen --mutate grew to 36 mutants at ~34 s
@@ -4207,16 +4138,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/character-sheet-core.mjs --mutate
 
       # A failing run is far easier to diagnose with the page state attached.
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-25
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/character-window.mjs
@@ -4255,6 +4176,17 @@ jobs:
           node tests/worn-imbues-db.mjs
           node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-25
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
   # Firefox: "the page is slowing down", "the analyser seems to have slowed
@@ -4706,17 +4638,6 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=7/13
 
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-9
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/chest-signatures-db.mjs
       - name: Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1163)
@@ -4775,6 +4696,17 @@ jobs:
           node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-9
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.7 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Work blocks from db-replay-17 (263 s there; here it builds the chain cold, ~3 min).
   # The full sweep: 7.8 (its slowest of 47475933443, 47485177151, 47486391292) + 3.0 + 4.4 = 15.2 min; x2 = 31, under 48.
@@ -4806,17 +4738,6 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=6/13
 
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-8
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/job-took-from.mjs
       - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
@@ -4837,6 +4758,17 @@ jobs:
           node tests/work-blocks.mjs
           node tools/mutant-gate.mjs node tests/work-blocks.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-8
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # client-guards-5: the client half of client-guards-2, from Hunt floor warning to Guard hygiene (lane/ci-job-budgets, 2026-11-27;
   # see client-guards-2). Each at its slowest of 12 runs (set pushes 45885226247..45931376842, rehearsals, nightly 45822566260):
@@ -5614,6 +5546,87 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # economy-selftests-6, -7, -8: the hunt core's mutants, a third of its files each (2026-12-23; tests/hunt-core/run-all.mjs --shard). They ran
+  # after the cases in economy-selftests-5: 24 of its 33 minutes on 51335892552. One file (first-week-bands) took 20 of them by itself.
+
+  economy-selftests-6:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-6|') }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-core/run-all.mjs
+      - name: Hunt core, mutants shard 1 of 3
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=1/3
+      # ── END SELF-REGISTERED GUARDS ──
+
+  economy-selftests-7:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-7|') }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-core/run-all.mjs
+      - name: Hunt core, mutants shard 2 of 3
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=2/3
+      # ── END SELF-REGISTERED GUARDS ──
+
+  economy-selftests-8:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|economy-selftests-8|') }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-core/run-all.mjs
+      - name: Hunt core, mutants shard 3 of 3
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/hunt-core/run-all.mjs --mutate --shard=3/3
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-6 / db-replay-7 ── MUTATION PROOFS NOTHING RAN (2026-10-07,
@@ -6600,6 +6613,16 @@ jobs:
           node tools/mutant-gate.mjs node tests/report-problem.mjs --mutate
 
       # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/account-privacy-client.mjs
+      - name: Account privacy client (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/account-privacy-client.mjs
+          node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -6610,15 +6633,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/account-privacy-client.mjs
-      - name: Account privacy client (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/account-privacy-client.mjs
-          node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-54: HUD in reach --mutate, shard 2 of 2 (lane/ci-reds-1127, 2026-11-27; see in-page-46). On 45948810667's mutant times: setup
   # 1.1 + the gate 1.2 + the clean control 4.3 + 13 mutants 13.4 = 20.0 min; x2 = 40. Registered by the guard's own header.
@@ -6704,6 +6718,87 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # in-page-67, -68, -69: Chat's mutants, a third each (2026-12-23; tests/chat-social.mjs --shard). All 186 held in-page-45 for 37 of the 40
+  # minutes of v0.3.39's release run (51335892552). A third is about 12 min, the clean control 2, setup 1: x2 on a slow machine is 40.
+
+  in-page-67:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-67|') }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-social.mjs
+      - name: Chat and social, mutants shard 1 of 3 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=1/3
+      # ── END SELF-REGISTERED GUARDS ──
+
+  in-page-68:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-68|') }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-social.mjs
+      - name: Chat and social, mutants shard 2 of 3 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
+      # ── END SELF-REGISTERED GUARDS ──
+
+  in-page-69:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-69|') }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-social.mjs
+      - name: Chat and social, mutants shard 3 of 3 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=3/3
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the
@@ -7266,6 +7361,15 @@ jobs:
           node tests/client-boot.mjs
 
       # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/return-load.mjs
+      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-load.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -7276,14 +7380,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/return-load.mjs
-      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/return-load.mjs
-      # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
   # 2026-12-04 (lane/inpage-timeouts2): CANCELLED at its 34 on 47336044489 once Return load's mutants registered here; they moved to
@@ -7754,17 +7850,6 @@ jobs:
           node tests/boss-hall-window.mjs
           node tools/mutant-gate.mjs node tests/boss-hall-window.mjs --mutate
 
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-23
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/boss-call-window.mjs
       - name: Call out window (play.html)
@@ -7776,6 +7861,88 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/roads-window.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-23
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # in-page-45: Chat and social, split out of in-page-13 (lane/ci-speed, 2026-11-18): 19.8 min on the full sweep 44144849725,
+  # where in-page-13 ran 39.8. With setup 20.7; x2 = 42.
+  # 2026-12-23: the rules alone, 2 min; the mutants have in-page-67 to -69. Timeout 76 -> 30.
+  in-page-45:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-social.mjs
+      - name: Chat and social (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chat-social.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-45
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # economy-selftests-5: the Hunt core alone (lane/ci-reds-1127, 2026-11-27), out of economy-selftests, which it took past its 52 on
+  # 45939361593. THE MUTANTS HAVE THEIR OWN COMMAND (Tyler, 2026-12-23): the cases on every run (about half of the time below), the
+  # cases and mutants at night. Two commands: setup 0.4 + 15 + 26.5 = 41.9 min; x2 = 84. Before the split: 11.0 min on the nightly 45822566260, 26.5 on 45939361593 (first-week-bands 24.4 of it, every file about twice its
+  # time on 45931376842: the runner, not the tree). Registered by run-all.mjs's header.
+  # 2026-12-23: the cases alone, 8.4 min on 51335892552; the mutants have economy-selftests-6 to -8. Timeout 84 -> 30.
+  economy-selftests-5:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-core/run-all.mjs
+      - name: Hunt core — movement, leash, world step (cases; the mutants at night)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-core/run-all.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen
@@ -7862,6 +8029,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/beta-load.mjs --accounts=12 --heroes=4 --minutes=3 --warm=60 --workers=2 --json=beta-load.json
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tools/beta-load.mjs
+      - name: The heavy four at the beta's concurrency, its journal rows and statements a hero-hour in band (nightly, PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json
+      # ── END SELF-REGISTERED GUARDS ──
+
       - name: Keep the load report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -7870,14 +8045,6 @@ jobs:
           path: beta-load.json
           if-no-files-found: ignore
           retention-days: 14
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tools/beta-load.mjs
-      - name: The heavy four at the beta's concurrency, its journal rows and statements a hero-hour in band (nightly, PostgreSQL 17)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json
-      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-63: THE REAL ENGINE IN A BROWSER WALK, ON NODE 26 (lane/inpage46-node, 2026-12-10). tests/hero-colors-world.mjs plays
   # tools/qa/local-world.mjs, which loads the real hr-accrue index.ts by Node's own type stripping (23.6+) and module.registerHooks
@@ -7905,17 +8072,6 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-63
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/hero-colors-world.mjs
       - name: A hero's colors, played (play.html, two accounts on the replayed chain)
@@ -7941,6 +8097,17 @@ jobs:
           node tests/window-rules.mjs
           node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-63
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there
   # plays each order the locks admit one after the other and can never show that the locks admit ONLY those orders. These
@@ -8124,7 +8291,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, economy-selftests-5, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-45, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, in-page-65, in-page-66, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, in-page-65, in-page-66, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, utc-midnight-replay-3, utc-midnight-replay-4, utc-midnight-replay-5, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, in-page-67, in-page-68, in-page-69, db-replay-3, in-page-22, in-page-61, artisan-selftest-2, artisan-selftest-3, artisan-selftest-4, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 6

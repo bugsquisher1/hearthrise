@@ -286,7 +286,7 @@ async function joined(n) {
       part = JSON.parse(readFileSync(partFile(k, n), 'utf8'));
       why = badPart(part, base, k, n);
     } catch (e) { why = e.code === 'ENOENT' ? 'no job handed it over' : e.message; }
-    if (why) console.log(`lineup-v4 --joined: part ${k} of ${n} is measured here: ${why}`);
+    if (why) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}lineup-v4 --joined: part ${k} of ${n} is measured here: ${why}`);
     parts.push(why ? await measure({ part: [k, n] }) : part);
   }
   return joinParts(base, parts);

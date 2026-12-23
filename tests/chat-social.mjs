@@ -7,7 +7,18 @@
 //   node tests/chat-social.mjs --mutate       every planted defect must turn a NAMED rule RED; a throw, a plant that does not parse
 //                                             or a line with no rule id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
+//   ...--mutate --shard=K/N                   every Nth of those from the Kth. smoke.yml runs three: all 186 took 35 of the 40 minutes of
+//                                             v0.3.39's release run (51335892552), which edited this file
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
+//
+// ci-step: in-page-45 | Chat and social (play.html)
+// ci-run: node tests/chat-social.mjs
+// ci-step: in-page-67 | Chat and social, mutants shard 1 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=1/3
+// ci-step: in-page-68 | Chat and social, mutants shard 2 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
+// ci-step: in-page-69 | Chat and social, mutants shard 3 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=3/3
 //
 // mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
@@ -2385,7 +2396,7 @@ const PURE_MUTANTS = [
   ['a channel named twice joins twice', 'src/social/realtime.js', "        if (named.has(c)) continue;   // a channel named twice joins once: Global and System are the only public joins\n", ''],
   ['a chat topic is joined as a public channel', 'src/social/realtime.js', "client.channel(topic, { config: { private: true } })", 'client.channel(topic)'],
   ['the inbox is a shared party topic', 'src/social/realtime.js', "if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));\n          continue;",
-    "const ch = join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined); leaves.push(() => leave(ch));\n          continue;"],
+    "leaves.push(join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined));\n          continue;"],
   ['a rejoin tells nobody', 'src/social/realtime.js', 'upAt = now(); onJoin(); }', 'upAt = now(); }'],
   ['[RJ-3] every try offline queues a join of its own', 'src/app/channel-for.js', "!client.realtime.isConnected() ? 'OFFLINE' : status", 'false ? 0 : status'],
   ['[RJ-3] offline the hero\'s topic is left for good', 'src/session/character-session.js', "if (st !== 'OFFLINE') this._dropChannel();", 'this._dropChannel();'],
@@ -2546,6 +2557,10 @@ async function main() {
       : 'chat-social: lines are the server\'s rows; one intent per send; the server\'s channels; unread; whispers; blocks; links; the one menu' + (onlyPure ? '' : '; the window in the page') + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
+  /* --shard=K/N, as tests/boss-call-window.mjs reads it (N shards hold every mutant once). Malformed: exit 2, before a browser opens */
+  const sh = process.argv.find((x) => x.startsWith('--shard')), sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
+  const shard = sm && +sm[1] >= 1 && +sm[1] <= +sm[2] ? [+sm[1], +sm[2]] : null;
+  if (sh && !shard) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
   const clean = await cleanControl(async () => [...await pureRules(await load(ROOT)), ...(onlyPure ? [] : await pageRules(null, null))]);
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
@@ -2556,7 +2571,7 @@ async function main() {
   const counts = { caught: 0, harness: 0, escaped: 0 };
   /* --only=<text>: just the mutants whose name holds it (the rule tag in brackets, e.g. --only=FR-2). */
   const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
-  const pick = (list) => (only ? list.filter(([name]) => name.includes(only)) : list);
+  const pick = (list) => (only ? list.filter(([name]) => name.includes(only)) : list).filter((_, i) => !shard || i % shard[1] === shard[0] - 1);
   for (const [name, file, from, to] of pick(PURE_MUTANTS)) {
     const tmp = copySrc();
     try {
@@ -2574,7 +2589,7 @@ async function main() {
   }
   const n = pick(PURE_MUTANTS).length + (onlyPure ? 0 : pick(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'chat-social --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'chat-social --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');
+    : 'chat-social --mutate' + (shard ? ' --shard=' + shard.join('/') : '') + ': ' + n + '/' + n + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 

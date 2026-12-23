@@ -149,6 +149,38 @@ export function nightDecide(cmd, plan, guard = guardFileOf(cmd), { open = OPEN, 
   return why ? { run: true, why } : { run: false, why: proof ? 'its test was not edited' : nights[key] };
 }
 
+/** The tests/ files with no run by day, and why that is right. */
+export const PROOF_IS_THE_TEST = Object.freeze({
+  'tests/run-ci-local.mjs': 'a tool that runs smoke.yml\'s steps on a PC; its selftest runs when it is edited',
+  'tests/mutation-proof.mjs': 'the driver other proofs run on; without --selftest it does nothing, and its selftest runs when it is edited',
+});
+const SMOKE = 'tests/run-smoke.mjs';
+/** The tests run-smoke.mjs plays itself: it imports one and calls something it imported, or starts its file. `source` is its text. Pure. */
+export function playedInside(source) {
+  const code = source.replace(/^\s*\/\/.*$/gm, '');
+  const out = new Set([...code.matchAll(/join\(ROOT, 'tests', '([\w-]+\.mjs)'\)/g)].map((m) => `tests/${m[1]}`));
+  for (const m of code.matchAll(/(?:^import \{([^}]*)\} from |const \{([^}]*)\} = await import\()'\.\/([\w-]+\.mjs)'/gm)) {
+    const names = (m[1] || m[2]).split(',').map((x) => x.split(/ as |:/).pop().trim()).filter(Boolean);
+    if (names.some((n) => new RegExp(`\\b${n}\\(`).test(code))) out.add(`tests/${m[3]}`);
+  }
+  return out;
+}
+/**
+ * The tests whose proof waits for the night and that nothing plays by day. A proof plays the test's own checks first, and thirty tests
+ * (the Market, purchases, equipping, character slots) stand in smoke.yml with nothing but a proof: run-smoke.mjs plays them by day, and
+ * one it stopped calling would be gone until the night. `cmds` is every command of smoke.yml, `smoke` the text of run-smoke.mjs. Pure.
+ */
+export function nothingByDay(cmds, smoke, { but = PROOF_IS_THE_TEST } = {}) {
+  const day = new Set(); const proved = new Set();
+  for (const c of cmds) {
+    const inner = unwrapGate(c); const g = guardFileOf(inner);
+    if (!g || !norm(g).startsWith('tests/')) continue;
+    if (PROOF_FLAG.test(inner)) { if (isGated(c)) proved.add(norm(g)); } else day.add(norm(g));
+  }
+  if (day.has(SMOKE)) for (const g of playedInside(smoke)) day.add(g);
+  return [...proved].filter((g) => !day.has(g) && !Object.hasOwn(but, g));
+}
+
 /* THE NIGHTLY GATE under this rule. A release no longer proves what the sweep left out, so a sweep has to have happened: one that
    judged nearly every job, on main, inside three days. It need not have seen the release's own base, which is what forced a second
    full sweep on main after every ship; what a sweep finds is fixed forward, and what it went red on is asked again (redRuns). */

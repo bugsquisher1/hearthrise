@@ -21,6 +21,7 @@
 //   NP-LOST     a command that a push stops running is still red
 //   NP-SWEEP    a release is red when no sweep has finished for three days, and a sweep that judged too little does not count
 //   NP-LISTS    smoke.yml sets the rule; every entry of both lists names a test that is there, behind the gate
+//   NP-DAY      every test under tests/ with a proof that waits is also played by day, in its own step or inside run-smoke.mjs
 //   NP-MONEY    the tests of gold, items, trade, accounts, saves, sign-in and the live database are protected
 //
 // Every run also takes rules out of the two sources, one at a time, each of which must turn its own arm red. No database, no network.
@@ -34,11 +35,14 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { load } from '../tools/lib/gate-moves.selftest.mjs';
+import { flatSteps, parseWorkflow } from './run-ci-local.mjs';
 import { GATE_PREFIX, guardFileOf, isGated, isProofCommand, unwrapGate } from '../tools/lib/guard-deps.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WF = '.github/workflows/smoke.yml';
 const YML = readFileSync(join(ROOT, WF), 'utf8').replace(/\r\n/g, '\n');
+const COMMANDS = flatSteps(parseWorkflow(YML)).flatMap((s) => s.run);
+const SMOKE = readFileSync(join(ROOT, 'tests/run-smoke.mjs'), 'utf8').replace(/\r\n/g, '\n');
 const NP = 'tools/lib/night-proofs.mjs';
 const GT = 'tools/mutant-gate.mjs';
 const G = GATE_PREFIX;
@@ -135,6 +139,14 @@ function arms({ N, M, HI }) {
     if (stale.length) throw new Error(`stale: ${stale.join(', ')}`);
     return M.releaseProofsOf(YML) === 'protected-only' && [...Object.values(N.OPEN), ...Object.values(N.NIGHT_RUNS)].every((w) => typeof w === 'string' && w.length > 10);
   });
+  arm('NP-DAY', 'every test with a proof that waits is played by day too, in its own step or inside run-smoke; one that is not is named', () => {
+    const none = N.nothingByDay(COMMANDS, SMOKE);
+    if (none.length) throw new Error(`only a proof runs: ${none.join(', ')}`);
+    const less = (cmd) => N.nothingByDay(COMMANDS.filter((c) => c !== cmd), SMOKE);
+    const uncalled = N.nothingByDay(COMMANDS, SMOKE.replace('await marketV2Guard()', '{}'));
+    return less(`node ${GOLD}`).join() === GOLD && uncalled.join() === 'tests/market-v2.mjs' && less('node tests/run-smoke.mjs').includes('tests/unlock-buy.mjs')
+      && Object.keys(N.PROOF_IS_THE_TEST).every((g) => existsSync(join(ROOT, g)) && COMMANDS.some((c) => guardFileOf(unwrapGate(c)) === g));
+  });
   arm('NP-MONEY', 'the tests of items, gold, XP, trade, saves, accounts and security are protected', () => {
     const open = MONEY.filter((g) => !N.isProtected(g));
     const gone = MONEY.filter((g) => !existsSync(join(ROOT, g)));
@@ -176,6 +188,10 @@ const MUTANTS = [
   ['NP-FRAME', 'an edit of smoke.yml is an unreadable diff', GT, "    const scope = releaseScope(files, 'protected');", "    if (files.includes('.github/workflows/smoke.yml')) throw new Error('frame');\n    const scope = releaseScope(files, 'protected');"],
   ['NP-PROVED', 'a proved commit is proved again', GT, 'if (proved) return { ...plan, proved };', ''],
   ['NP-PROVED', 'a proof that waits does not say which run proved it', NP, 'if (plan.proved) return', 'if (false) return'],
+  ['NP-DAY', 'a test with only a proof is not named', NP, 'filter((g) => !day.has(g) && ', 'filter((g) => false && '],
+  ['NP-DAY', 'a proof counts as the test\'s own run', NP, 'if (isGated(c)) proved.add(norm(g)); } else day.add(norm(g));', 'if (isGated(c)) proved.add(norm(g)); } day.add(norm(g));'],
+  ['NP-DAY', 'a test run-smoke imports and never calls counts as played', NP, 'if (names.some((n) => new RegExp(`\\\\b${n}\\\\(`).test(code)))', 'if (names.length)'],
+  ['NP-DAY', 'run-smoke counts where it does not run', NP, 'if (day.has(SMOKE)) for', 'for'],
   ['NP-LOST', 'a command a push lost is not said', GT, 'if (was !== now) plan.lost = ', 'if (was !== now) '],
   ['NP-SWEEP', 'a sweep of any age opens the gate', NP, 'if (!(age <= SWEEP_MAX_MS)) return', 'if (false) return'],
   ['NP-SWEEP', 'a sweep that was mostly cancelled counts', NP, 'length >= all.length * SWEEP_JUDGED', 'length >= 0'],

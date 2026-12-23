@@ -26,6 +26,8 @@ export const SHELL = {
   tamsin_paid_cache_for: 'Tamsin płaci. {name} otrzymuje: {gold}, {p} i {cache} ({label}).',
   a_tally: 'zlecenie',
   is_out_of: '{name}: skończył się zapas, {item}.',
+  no_ammo: '{name} nie może atakować bez amunicji.',
+  select_ammo: 'Wybierz amunicję',
   rare_drop_for: 'Rzadki łup, {name}: {item}!',
   slot_takes_over: ': działa teraz miejsce {slot} ({item}).',
   next_used: '. Teraz w użyciu: {item}.',

@@ -7,6 +7,8 @@ export const SHELL_TEXT = Object.freeze({
   tamsin_paid_cache_for: 'Tamsin paid {name} {gold}, {p} and {cache} for {label}.',
   a_tally: 'a tally',
   is_out_of: '{name} is out of {item}.',
+  no_ammo: '{name} cannot attack without ammunition.',
+  select_ammo: 'Select Ammo',
   rare_drop_for: 'Rare drop for {name}: {item}!',
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot

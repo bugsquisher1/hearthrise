@@ -66,7 +66,7 @@ import { noticeWords } from '../data/party-words.js';
 import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { noShotWords } from './hunt-go.js';
+import { noShotAlert } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
@@ -192,8 +192,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
         text: t('shell.is_out_of', { name: who(cs), item: itemName(l.item) }) });
     }
-    const noShot = noShotWords(cs);
-    if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
+    const noShot = noShotAlert(cs, who(cs));
+    if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, ...noShot });
     /* A friend's stamina, before it sends anyone home: one line a party (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
     out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat, killer));

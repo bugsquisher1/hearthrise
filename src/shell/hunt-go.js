@@ -41,6 +41,7 @@ import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
@@ -255,6 +256,15 @@ export function noShotWords(cs) {
   const s = settingsOf(cs);
   const shot = s ? shotLine(s, cs, carriedOf(cs) || []) : null;
   return shot && shot.short ? shot.text.replace(t('hunting.ammo') + ': ', '') : '';
+}
+
+/** That warning as an alert's own fields, null when the hero can shoot. ?ui=iron: one sentence, its button opening the pick itself, up until the
+    hero can shoot (review A12, 2026-12-23: "Liss: none loaded", three steps to follow, See the hunt inside that hunt, gone in 30 seconds). */
+export function noShotAlert(cs, name) {
+  const words = noShotWords(cs);
+  if (!words) return null;
+  return typeof document !== 'undefined' && uiIron(document) ? { text: t('shell.no_ammo', { name }), action: 'ammo', button: t('shell.select_ammo'), stays: true, transient: true }
+    : { text: name + ': ' + words };
 }
 
 /* HELD TASKS THAT DO NOT COUNT HERE (the panel 2026-11-01: 11 h at 0/120 because the list had moved its pick): said, never

@@ -27,6 +27,8 @@
 //                                character's ONE bar intent (bar-assign.js
 //                                addMovesOrOpen), the same way; with the bar full
 //                                it opens Hunt prep on that hero instead
+//   Select Ammo                  a hero that cannot shoot (?ui=iron): Configure
+//                                Action on that hero's ammunition
 //   Accept / Decline             a clan's invite (1127-clan-nudge.sql): the account's ordinary join
 //                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
 //                                the same way; the server decides it afresh
@@ -49,6 +51,7 @@ import { goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
+import { readyAmmo } from './action-bar.js';
 import { homeThenJoin } from '../../session/party-home.js';
 import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
@@ -347,6 +350,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc)) { ctx.wm.openTab('friends', 'requests'); return; }
     /* a friend's Bold pick on an unblessed hero: Shop on Services, for the hero on screen when it is one the line names */
     if (a.action === 'bless' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('shop', 'services'); return; }
+    /* a hero with nothing to shoot: Configure Action on that hero's ammunition; with no slot free for it, Preparation */
+    if (a.action === 'ammo') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyAmmo(cs) ? 'configure-action' : 'hunt-prep'); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */
     const here = a.action === 'party' && ctx.character && partyPeersOf(ctx.account, ctx.character).some((o) => o.slot === a.slot);
     /* a pair that stepped out for a friend: its leader's Hunts (`go`, party-end-lines.js steppedOutOf) */

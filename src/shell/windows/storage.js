@@ -114,15 +114,15 @@ export function renderStorage(ctx) {
     + '<div class="hw-store-bank hw-store-well" data-well="bank"><p class="hh-empty hw-store-none" data-none="bank"></p><ul class="hw-pockets" data-side="bank" role="listbox" aria-label="' + t('bag.store_in_storage') + '"></ul></div>'
     + '<div class="hw-store-bag hw-store-well" data-well="bag"><p class="hh-empty hw-store-none" data-none="bag"></p><ul class="hw-pockets" data-side="bag" role="listbox" aria-label="' + t('bag.store_in_bag') + '"></ul></div>'
     + '<div class="hw-tools hw-store-do"><button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><p class="hw-why"></p><p class="hw-why hw-store-mats-why"></p></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p><p class="hw-why hw-store-mats-why"></p><p class="hw-why hw-store-grow-why"></p></div>'
     /* DETAILS (../more.js): how a press moves a stack and what it moves (a thumb has no Shift), what a loot plan is, and how each container grows.
-       Expand is the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
+       Expand bag, in view beside the deposits (2026-12-23: under Details none of 37 live heroes had bought one), is the bag's next rung at the server's
+       price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
     + moreHtml('<p class="hs-note hw-store-help"></p>'
       + '<label class="hw-sort hw-store-press"><span>' + t('bag.store_press') + '</span><select class="hh-select" data-hs-act="press-moves" aria-label="' + t('bag.store_press') + '">'
       + '<option value="one">' + t('bag.store_press_one') + '</option><option value="all">' + t('bag.store_press_all') + '</option></select></label>'
       + '<p class="hs-note hw-store-plan-what"></p><button type="button" class="hh-tool is-link" data-hs-act="plan-where" hidden>' + t('bag.store_plan_open') + '</button>'
-      + '<p class="hs-note hw-store-room"></p>'
-      + '<div class="hw-tools hw-store-grow"><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p></div>', 'hw-store-more')
+      + '<p class="hs-note hw-store-room"></p>', 'hw-store-more')
     /* The press's answer: "Putting it away…", then the result or the refusal. At the foot, it stands in view however the window is scrolled
        (windows.css, sticky), and its coming moves no stack from under the hand. Above the grids, a bag scrolled into reach left it out of sight, and a
        press read as nothing at all (Andy 10-26, a refused 12k-arrow press; 11-02, 14 presses in 25 s). */
@@ -269,13 +269,11 @@ renderStorage.patch = function patchStorage(body, ctx) {
     bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0, raresShown(cs, 'bag', o));
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
-  text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
-  /* a full bag's next step is Expand, so Details opens on it, once (the end card's Expand bag lands here) */
-  const more = root.querySelector('.hw-store-more');
-  if (bag && grow && grow.next && bag.length >= grow.cap && !more.hasAttribute('data-full')) { attr(more, 'data-full', ''); more.open = true; }
+  text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand_bag'));
+  prop(gb, 'hidden', !grow || !grow.next);   // not read yet, or at its largest: no press to say anything about
   prop(gb, 'disabled', sc.pending || !!gWhy);
   attr(gb, 'title', gWhy || t('bag.store_expand_tip', { n: whole(grow.next.adds) }));
-  text(root.querySelector('.hw-store-grow .hw-why'), gWhy);
+  text(root.querySelector('.hw-store-grow-why'), grow && grow.next ? gWhy : '');
   /* Dispatch loot: off with the server-sections' reason; a hunt's reason is the note above, any other is said here. */
   const dWhy = dispatchBlock(cs);
   const db = root.querySelector('[data-hs-act="dispatch"]');

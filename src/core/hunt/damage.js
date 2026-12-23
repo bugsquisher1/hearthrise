@@ -31,7 +31,7 @@ import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
 import { atTier, levelAtTier } from './dial.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { HUNT_STANCES, DEFAULT_STANCE } from '../../data/rule-subjects.js';
-import { COMBAT_BALANCE, rollAttack, rollCrit, applyCrit, defenceReduction, monsterAccuracy, monsterMaxHit } from '../combat.js';
+import { COMBAT_BALANCE, rollAttack, rollCrit, applyCrit, defenceReduction, monsterAccuracy, monsterMaxHit, typePmOf } from '../combat.js';
 import { cheb } from './grid.js';
 import { atRest, unitById } from './movement.js';
 import { makeEvent } from './events.js';
@@ -182,7 +182,7 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   n = Math.floor((n * stanceOf(source).dealt) / 1000);
   n = Math.floor((n * stanceOf(target).taken) / 1000);
   /* THE WORN TRAITS, IMBUEMENTS, TALENT ROWS AND TEMPER of the hero on either side (amount.js chainSteps), 0 for a hero with none */
-  const cc = { source, target, el, ward: !!element && element !== 'physical', element: element || null, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
+  const cc = { source, target, el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target), tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
   const by = isHero(source) && isMonster(target) ? chainSteps(inst, source, 'offense', cc, target) : isHero(target) ? -chainSteps(inst, target, 'defense', cc, isMonster(source) ? source : null) : 0;
   /* (a fraction of a point lands that often: on a blow of 40 two steps are a quarter of a point, and any rounding makes it nothing. Only a
      hero with steps draws, so every other fight draws what it drew) */
@@ -211,6 +211,10 @@ function roadsOff(inst, source, target, cc) {
 const moveBanePm = (inst, source, target) => (source && source.bane && isMonster(target)
   ? Math.round(baneMultFor(classOfMonster(rowOf(inst, target.kind)), source.bane) * 1000) : undefined);
 
+/* THE WEAPON TYPE'S ANSWER, permille: a hero's every hit on a monster (a swing, an ability, a tick) is worth more from the type it is weak to and
+   less from one it resists (combat.js typePmOf). 1000 for any other blow. */
+const typePm = (inst, source, target) => (isHero(source) && isMonster(target) && source.weaponType ? typePmOf(rowOf(inst, target.kind), source.weaponType) : 1000);
+
 /* THE PIPELINE'S BLOW (src/core/hunt/amount.js blowAmount), its context from what hurt was handed: the move's multipliers (its version or
    store share, the dealer's stance, the target's stance, a called boss's guard) as one base-share permille, the element answer as steps,
    the mark and the slow that landHit and the dealer carry (`ability.markPm`, the source's slowPm), and the hit's tag (`tag`: the move a
@@ -223,7 +227,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   const arm = isMonster(target) ? armorKept(inst, target) : 0;
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
-  return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null,
+  return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target),
     answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0, guardedPm: isHero(target) ? guardedPm(target, inst) : 0,
     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
 }
@@ -390,9 +394,9 @@ function swing(inst, sc, u, t, accuracy, maxHit, critChance) {
   restart(u, inst);
   return roll(inst, sc, u, t, accuracy, roleMaxHit(inst, u, maxHit), critChance);
 }
-/* THE TAG OF A HERO'S BASIC BLOW on the scale: { id, answerPm (weakness x enchant), banePm, ammoSt }, null with nothing to say */
+/* THE TAG OF A HERO'S BASIC BLOW on the scale: { id, answerPm (its enchant), banePm, ammoSt }, null with nothing to say */
 function blowTag(weak, ammoSt) {
-  const all = Math.round(((weak && weak.damageMult) || 1) * 1000), bane = Math.round(((weak && weak.baneMult) || 1) * 1000);
+  const all = Math.round(((weak && weak.itemMult) || 1) * 1000), bane = Math.round(((weak && weak.baneMult) || 1) * 1000);
   if (all === 1000 && bane === 1000 && ammoSt === undefined) return null;
   return { id: 'basic', answerPm: Math.round((all * 1000) / bane), banePm: bane, ...(ammoSt === undefined ? {} : { ammoSt }) };
 }
@@ -533,13 +537,13 @@ function blow(inst, sc, u, h, t, price, sharePm) {
     const base = h.shotRolls(null, price, sharePm), spent = h.shotRolls(rowOf(inst, t.kind), price, sharePm, t.kind);
     /* on the scale the hero's top, its to-hit, its answer and the steps of the ammo it spent (amount.js ammoStepsOf) */
     if (stepsOn(inst)) return roll(inst, sc, u, t, spent.accuracy, PIPE_TOP, 0, spent.weak, ammoStepsOf(price, sharePm));
-    return roll(inst, sc, u, t, spent.accuracy, Math.max(1, Math.floor(Math.max(1, base.maxHit) * ((spent.weak && spent.weak.damageMult) || 1))),
+    return roll(inst, sc, u, t, spent.accuracy, Math.max(1, Math.floor(Math.max(1, base.maxHit) * ((spent.weak && spent.weak.itemMult) || 1))),
       Number(spent.critChance) || 0);
   }
   const vs = h && isMonster(t) && typeof h.rollsVs === 'function' ? h.rollsVs(rowOf(inst, t.kind), t.kind) : null;
   if (stepsOn(inst)) return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000, PIPE_TOP, 0, vs && vs.weak);
   return roll(inst, sc, u, t, vs ? vs.accuracy : u.acc / 1000,
-    vs ? Math.max(1, Math.floor(Math.max(1, u.maxHit) * ((vs.weak && vs.weak.damageMult) || 1))) : Math.max(1, u.maxHit),
+    vs ? Math.max(1, Math.floor(Math.max(1, u.maxHit) * ((vs.weak && vs.weak.itemMult) || 1))) : Math.max(1, u.maxHit),
     vs ? Number(vs.critChance) || 0 : 0);
 }
 

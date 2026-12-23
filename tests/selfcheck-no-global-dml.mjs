@@ -902,7 +902,7 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
-  '1810-talent-roads.sql :: dml :: delete hero_talents': {
+  '1946-talent-roads.sql :: dml :: delete hero_talents': {
     verdict: 'scoped-by-proof',
     sites: 1,
     why: 'Section 1 is the file\'s WORK, not a self-check: the old Talent map is gone, so every point comes back (Tyler 2026-12-23, the '
@@ -916,7 +916,7 @@ export const ACKNOWLEDGED = {
       'delete from public.hero_talents;',
     ],
   },
-  '1810-talent-roads.sql :: dml :: update player_talent_resets': {
+  '1946-talent-roads.sql :: dml :: update player_talent_resets': {
     verdict: 'scoped-by-proof',
     sites: 1,
     why: 'The same one-time block of 1810: a reset made under the free Levels no longer counts as the one free reset after them, so each '

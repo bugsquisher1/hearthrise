@@ -2,7 +2,7 @@
 // supabase/functions/hr-accrue/talent-test.js — VERB: TEST A TALENT BUILD BEFORE SPENDING POINTS.
 //
 // "What would this build do for me?" The caller names a hero and a draft. The server reads the account's own company
-// (hr_talent_test_read, 1810-talent-roads.sql), plays the same practice fights with the build the hero holds and with the draft
+// (hr_talent_test_read, 1946-talent-roads.sql), plays the same practice fights with the build the hero holds and with the draft
 // (src/core/practice-run.js, the engine every hunt plays), and answers damage, healing, damage taken and mana a minute for each
 // with the spread those numbers carry.
 //

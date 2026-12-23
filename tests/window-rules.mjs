@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-63 | Window rules - every window opened, read and pressed, on a desktop and a phone
 // ci-run: node tests/window-rules.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
@@ -16,6 +17,7 @@
 //   details-closed  what is tucked away starts tucked away
 //   said-twice      no sentence stands on the screen twice
 //   plain words     tests/plain-words.mjs's rules on the lines AS DRAWN, where pieces that each pass are strung into one that doesn't
+//   value-sentence  no label and value row holds a sentence where its value belongs (owner, 2026-12-23)
 //   broken-line     no line with a part that came out empty or raw: "Makes 20 . Takes", {count}, undefined, "Done. · Reward"
 //   cut-text        no words cut off with no way to read the rest
 //   small-type      nothing under 12 px
@@ -37,7 +39,7 @@ import { settleHero } from '../tools/qa/settled-hero.mjs';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { readWindows } from './_window-rules-page.mjs';
 import { winDrawn } from './_client-harness.mjs';
-import { judge, owedTexts, SCREEN_RULES } from './plain-words.mjs';
+import { judge, owedTexts, valueSentence, SCREEN_RULES } from './plain-words.mjs';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMet, monsterFactsOf } from '../src/shell/monster-facts.js';
 import { factsTarget, gotoKey } from '../src/shell/goto.js';
@@ -148,6 +150,7 @@ function gate(walks) {
     for (const v of r.views) {
       for (const h of v.hits) hit(size, v.view, h.rule, h.what);
       for (const h of judge(v.lines.filter((l) => !told.has(l) && !OWED_TEXTS.has(l.trim())).map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES)) hit(size, v.view, h.rule, JSON.stringify(h.text));
+      for (const [k, x] of v.rows) if (valueSentence(x)) hit(size, v.view, 'value-sentence', JSON.stringify(k + '   ' + x));
       v.lines.forEach((l) => told.add(l));
       if (aside) continue;
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
@@ -170,6 +173,8 @@ async function mutate(read) {
     ['details-closed', add('<details open><summary>Details</summary><p>The rest</p></details>')],
     ['said-twice', add('<p>Rats took over my mill last week.</p><p>Rats took over my mill last week.</p>')],
     ['dot-chain', add('<p><span>Party came home</span><span> · 3 heroes</span><span> · No XP lost</span></p>')],
+    ['value-sentence', add('<dl><dt>Surge</dt><dd>6.7% of your spells, abilities and heals land half again as hard</dd></dl>')],
+    ['value-sentence', add('<div class="ik-row"><span>Heavy Armor</span><b>It adds max HP and absorbs part of each blow</b></div>')],
     ['broken-line', add('<p>Makes 20 . Takes 3 h</p>')],
     ['broken-line', add('<p>Done. She pays after the reset. · Reward: 780 gp</p>')],
     ['cut-text', add('<p data-css="width:60px;overflow:hidden;white-space:nowrap">A long line nobody can finish reading</p>')],
@@ -182,7 +187,7 @@ async function mutate(read) {
   ]);
   let bad = 0;
   const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) bad++; };
-  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES).map((h) => h.rule)]));
+  const rulesOf = (r) => new Set(r.views.flatMap((v) => [...v.hits.map((h) => h.rule), ...(v.rows.some((r) => valueSentence(r[1])) ? ['value-sentence'] : []), ...judge(v.lines.map((text) => ({ lang: 'en', id: v.view, text })), {}, {}, SCREEN_RULES).map((h) => h.rule)]));
   const clean = rulesOf(await read({ ids: ['chat'], plant: {} }));
   say(!clean.size, 'the window as it ships breaks no rule' + (clean.size ? ': ' + [...clean] : ''));
   for (const [rule, plant] of PLANTS) {

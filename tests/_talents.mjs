@@ -1,4 +1,4 @@
-// tests/_talents.mjs — THE TALENTS A TEST'S HERO HOLDS: the envelope's `talents` section (1810-talent-roads.sql hr_talents_view) built by the
+// tests/_talents.mjs — THE TALENTS A TEST'S HERO HOLDS: the envelope's `talents` section (1946-talent-roads.sql hr_talents_view) built by the
 // game's own rules, so a fixture can hold only what a hero of that Level could learn.
 import { autoSpend, bothAt, buildProblems, cleanBuild, PLAN_LEVEL, pointsAt } from '../src/core/roads.js';
 import { FIRST_ROAD, ROADS } from '../src/data/roads.js';

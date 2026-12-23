@@ -29,8 +29,8 @@ const S = 'slagling', G = 'goblin_coaler', T = 'turncoat_smelter', C = 'crucible
 
 export default definePack({
   id: 'greenfire_smelter',
-  status: "staged",
-  sql: null,
+  status: "open",
+  sql: "1901-pack-greenfire_smelter.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Slaglings, 6 Coalers, 4 Crucibles, 3 Turncoats, the Old Furnace */
   hunt: {
     region: 'greenhaven',
@@ -69,25 +69,25 @@ export default definePack({
       elements: { ember: 50, frost: -15 },
       /* the common body: a lump of slag that rolled off the tip and grew legs. The boots, and the wands */
       role: 'swarm',
-      drops: [{ id: 'magic_essence', everyHours: 0.0408, ch: 0.408, band: 'common' }, { id: 'slag_glass', everyHours: 0.1786, ch: 0.0933, band: 'uncommon' },
-        { id: 'willow_wand', everyHours: 0.736, ch: 0.0226, band: 'scarce' },
-        { id: 'steel_boots', everyHours: 0.734, ch: 0.0227, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 0.734, ch: 0.0227, band: 'scarce' }, { id: 'scholar_boots', everyHours: 0.734, ch: 0.0227, band: 'scarce' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.0408, ch: 0.38, band: 'common' }, { id: 'slag_glass', everyHours: 0.1786, ch: 0.0868, band: 'uncommon' },
+        { id: 'willow_wand', everyHours: 0.736, ch: 0.0211, band: 'scarce' },
+        { id: 'steel_boots', everyHours: 0.734, ch: 0.0211, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 0.734, ch: 0.0211, band: 'scarce' }, { id: 'scholar_boots', everyHours: 0.734, ch: 0.0211, band: 'scarce' }],
       hp: 55, atk: 24, aim: 52, evasion: 17, def: 1, xp: 331, gp: [8, 24], formula: true },
     goblin_coaler: {
       name: 'Goblin Coaler', icon: '👺', tier: 3, level: 38, cls: 'humanoid', family: 'Humanoid', speed: 3600,
       /* the glass: he throws the hot coal he is meant to be carrying. The helmets, and a stolen longbow */
       role: 'shooter',
-      drops: [{ id: 'coal', everyHours: 0.066, ch: 0.466, band: 'common' }, { id: 'bones', everyHours: 0.0527, ch: 0.584, band: 'common' }, { id: 'coalers_scarf', everyHours: 0.3297, ch: 0.0933, band: 'uncommon' },
-        { id: 'willow_longbow', everyHours: 1.36, ch: 0.0226, band: 'scarce' },
-        { id: 'steel_helm', everyHours: 1.36, ch: 0.0226, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.36, ch: 0.0226, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.36, ch: 0.0226, band: 'scarce' }],
+      drops: [{ id: 'coal', everyHours: 0.066, ch: 0.434, band: 'common' }, { id: 'bones', everyHours: 0.0527, ch: 0.543, band: 'common' }, { id: 'coalers_scarf', everyHours: 0.3297, ch: 0.0868, band: 'uncommon' },
+        { id: 'willow_longbow', everyHours: 1.36, ch: 0.021, band: 'scarce' },
+        { id: 'steel_helm', everyHours: 1.36, ch: 0.021, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.36, ch: 0.021, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.36, ch: 0.021, band: 'scarce' }],
       hp: 54, atk: 32, aim: 72, evasion: 18, def: 2, xp: 399, gp: [8, 24], formula: true },
     turncoat_smelter: {
       name: 'Turncoat Smelter', icon: '🔥', tier: 3, level: 40, cls: 'human', family: 'Human', speed: 3000,
       /* the warder: a Wickstead smith who sold the goblins his trade. The rest of the yard works while he stands. The bodies, and the Smelter's Ring */
       role: 'warder',
-      drops: [{ id: 'coal', everyHours: 0.2286, ch: 0.583, band: 'common' }, { id: 'bones', everyHours: 0.2286, ch: 0.583, band: 'common' }, { id: 'smelters_tongs', everyHours: 1.14, ch: 0.117, band: 'uncommon' },
-        { id: 'steel_platebody', everyHours: 5.85, ch: 0.0228, band: 'scarce' }, { id: 'boarhide_body', everyHours: 5.85, ch: 0.0228, band: 'scarce' }, { id: 'scholar_body', everyHours: 5.85, ch: 0.0228, band: 'scarce' },
-        { id: 'smelters_ring', everyHours: 61.2, ch: 0.00218, band: 'rare' }],
+      drops: [{ id: 'coal', everyHours: 0.2286, ch: 0.543, band: 'common' }, { id: 'bones', everyHours: 0.2286, ch: 0.543, band: 'common' }, { id: 'smelters_tongs', everyHours: 1.14, ch: 0.109, band: 'uncommon' },
+        { id: 'steel_platebody', everyHours: 5.85, ch: 0.0212, band: 'scarce' }, { id: 'boarhide_body', everyHours: 5.85, ch: 0.0212, band: 'scarce' }, { id: 'scholar_body', everyHours: 5.85, ch: 0.0212, band: 'scarce' },
+        { id: 'smelters_ring', everyHours: 61.2, ch: 0.00203, band: 'rare' }],
       hp: 90, atk: 24, aim: 46, evasion: 27, def: 10, xp: 622, gp: [13, 40], formula: true },
     crucible: {
       name: 'Crucible', icon: '🫕', tier: 3, level: 42, cls: 'elemental', family: 'Elemental', speed: 2800,
@@ -95,20 +95,20 @@ export default definePack({
       spells: ['smelter_slag_toss'],
       /* the caster: a pot of molten copper on three legs, and it throws what is in it. The legs, the staff and the spellbook */
       role: 'caster',
-      drops: [{ id: 'magic_essence', everyHours: 0.0816, ch: 0.7, band: 'common' }, { id: 'copper_ore', everyHours: 0.098, ch: 0.583, band: 'common' }, { id: 'crucible_handle', everyHours: 0.49, ch: 0.117, band: 'uncommon' },
-        { id: 'willow_staff', everyHours: 1.68, ch: 0.034, band: 'scarce' },
-        { id: 'steel_platelegs', everyHours: 1.68, ch: 0.034, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 1.68, ch: 0.034, band: 'scarce' }, { id: 'scholar_pants', everyHours: 1.68, ch: 0.034, band: 'scarce' },
-        { id: 'willow_spellbook', everyHours: 20.8, ch: 0.00275, band: 'rare' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.0816, ch: 0.651, band: 'common' }, { id: 'copper_ore', everyHours: 0.098, ch: 0.542, band: 'common' }, { id: 'crucible_handle', everyHours: 0.49, ch: 0.108, band: 'uncommon' },
+        { id: 'willow_staff', everyHours: 1.68, ch: 0.0316, band: 'scarce' },
+        { id: 'steel_platelegs', everyHours: 1.68, ch: 0.0316, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 1.68, ch: 0.0316, band: 'scarce' }, { id: 'scholar_pants', everyHours: 1.68, ch: 0.0316, band: 'scarce' },
+        { id: 'willow_spellbook', everyHours: 20.8, ch: 0.00256, band: 'rare' }],
       hp: 95, atk: 25, aim: 47, evasion: 28, def: 10, xp: 669, gp: [14, 42], formula: true },
     the_old_furnace: {
       name: 'The Old Furnace', icon: '🏭', tier: 3, level: 47, cls: 'construct', family: 'Construct', speed: 2600,
       spells: ['smelter_slag_rain'],
       /* the brute and the rare carrier: the first furnace the goblins built, all copper, still lit. It climbed out of its pit */
       role: 'brute',
-      drops: [{ id: 'magic_essence', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.4286, ch: 0.933, band: 'common' }, { id: 'furnace_hinge', everyHours: 2.86, ch: 0.14, band: 'uncommon' },
-        { id: 'steel_gauntlets', everyHours: 77, ch: 0.00519, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 77, ch: 0.00519, band: 'rare' }, { id: 'scholar_gloves', everyHours: 77, ch: 0.00519, band: 'rare' },
-        { id: 'steel_belt', everyHours: 77, ch: 0.00519, band: 'rare' }, { id: 'boarhide_belt', everyHours: 77, ch: 0.00519, band: 'rare' }, { id: 'scholar_belt', everyHours: 77, ch: 0.00519, band: 'rare' },
-        { id: 'greenfire_wand', everyHours: 60.4, ch: 0.00662, band: 'rare' }],
+      drops: [{ id: 'magic_essence', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.4286, ch: 0.868, band: 'common' }, { id: 'furnace_hinge', everyHours: 2.86, ch: 0.13, band: 'uncommon' },
+        { id: 'steel_gauntlets', everyHours: 77, ch: 0.00483, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 77, ch: 0.00483, band: 'rare' }, { id: 'scholar_gloves', everyHours: 77, ch: 0.00483, band: 'rare' },
+        { id: 'steel_belt', everyHours: 77, ch: 0.00483, band: 'rare' }, { id: 'boarhide_belt', everyHours: 77, ch: 0.00483, band: 'rare' }, { id: 'scholar_belt', everyHours: 77, ch: 0.00483, band: 'rare' },
+        { id: 'greenfire_wand', everyHours: 60.4, ch: 0.00616, band: 'rare' }],
       hp: 140, atk: 34, aim: 66, evasion: 34, def: 15, xp: 1078, gp: [21, 61], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

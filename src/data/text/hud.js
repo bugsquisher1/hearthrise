@@ -106,7 +106,7 @@ export const HUD_TEXT = Object.freeze({
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
   /* the hours of this company's own hunting pay the price is (the server's estimate, 1119-ground-pay.generated.sql), on the ground the Hunts window recommends */
-  stam_cost: 'That\'s about {hours} of hunting pay in {ground}.',
+  stam_cost: 'Equal to about {hours} of hunting profit in {ground}.',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
@@ -150,8 +150,9 @@ export const HUD_TEXT = Object.freeze({
   leaving_lost: 'No connection yet…',
   leaving_slow: 'Still connecting…',
   leaving_in: 'Leaving in {s}s',
-  /* @sentence: the phone's one line under the bar says what the countdown is for */
-  leave_why: 'Leaves after the current fight',
+  /* @sentence: the one line under "Leaving in 5s" while it counts, in today's interface alone. A Leave lands on the clock, 4 to 6 s after the press, never at a fight's
+     end (1191-leave-one-hero.sql hr_hunt_close_at; owner 2026-12-23), and until then the hunt goes on: XP, loot, and a death on Bold */
+  leave_why: 'The hunt continues until then.',
   hunting: 'Hunting',
   last_hunt: 'Last hunt: {ground}',
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
@@ -187,7 +188,7 @@ export const HUD_TEXT = Object.freeze({
   an_hero_profit: 'Profit/h',
   an_hero_loot: 'Gold and Loot/h',
   an_hero_later: 'Hourly rates available after {min}m',
-  an_hero_soon: 'Rates in a moment',
+  an_hero_soon: 'Calculating rates…',
   an_later: 'Hourly rates available after {min}m',
   an_later_premium: 'Hourly rates available after {min}m',
   an_tab_session: 'Session',
@@ -247,6 +248,7 @@ export const HUD_TEXT = Object.freeze({
   ir_remove_ask: 'Remove?',
   ir_disband: 'Disband Party',
   ir_disband_ask: 'Disband Party?',
+  ir_party_settings: 'Party Settings',
   ir_leave_party: 'Leave Party',
   ir_leave_party_ask: 'Leave Party?',
   ground_loot: 'Show Loot',

@@ -23,7 +23,7 @@ import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
 
 export const FULL = STEPS.length, VOW = FULL - 1;
-/** A plan may stand for any Level: the server judges a saved one at the last (1810 hr_talent_build_save). */
+/** A plan may stand for any Level: the server judges a saved one at the last (1946 hr_talent_build_save). */
 export { PLAN_LEVEL };
 export const WEAPONS = Object.freeze([...new Set(ROADS.map((r) => r.weapon))]);
 const PICKS = Object.freeze(['c1', 'c2']);

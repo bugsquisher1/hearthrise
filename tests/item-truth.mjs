@@ -36,7 +36,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   return { P: await loadPlay(root), ...(await imp('src/data/items.js')), ...(await imp('src/data/amount.js')), ...(await imp('src/data/monsters.js')), ...(await imp('src/data/hunt-grounds.js')),
-    AM: await imp('src/core/hunt/amount.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
+    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
 }
 
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
@@ -91,7 +91,9 @@ const RULES = {
       let last = 0;
       for (const id of list) {
         const got = more(base, hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: id }), danger: 200 })), want = M.AM.ratioOf(S[id]) - 1;
-        if (!(S[id] > 0) || got === null || Math.abs(got - want) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its row says ' + pct(want));
+        /* the card's Critical Chance row is worth its share too: a Dawnpoint Arrow's 3% makes its 7.2% an 8.8% a hit (8 played hours: 8.8%) */
+        const whole = (1 + want) * (1 + (M.ITEMS[id].critB || 0) * (M.CB.critMult - 1)) - 1;
+        if (!(S[id] > 0) || got === null || Math.abs(got - whole) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its rows say ' + pct(whole));
         last = want;
       }
       if (Math.abs(last - 0.072) > 0.002) bad.push('the best ammo is worth ' + pct(last) + ', not one gear tier');
@@ -110,21 +112,21 @@ const RULES = {
   'IT-3': (M) => {
     const hunt = 'mosslight_glade';
     const at = (weapon, own) => hits(M, hunt, 25, 1, { ...kit(M, 1, 25, { weapon }), bar: plainBar(M, hunt, own), spanMs: 10800000 });
-    const sword = at('iron_sword', 'reprisal'), hammer = at('iron_warhammer', 'dig_in'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
+    const sword = at('iron_sword', 'reprisal'), hammer = at('iron_warhammer', 'dig_in'), axe = at('iron_hatchets', 'red_harvest'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
     const bad = [];
     let read = 0;
-    const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer'); });
-    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword]]) {
+    for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword], ['axe', sword, axe]]) {
+      const same = more(lo, hi, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer' && w.weapon !== 'axe'); });
       const kinds = Object.keys(lo).filter((k) => said(k) && said(k).weapon === weapon);
       const lands = more(lo, hi, (k) => kinds.includes(k));
       if (lands === null || same === null) continue;
       read += 1;
       /* against what the same two weapons do to a monster weak to neither (the two weapon types' plain blows are not the same size), over three
          hours: a hit rolls from 1 to its top, so 7% needs the count, and 5% is what is left of the dice */
-      const got = (1 + lands) / (weapon === 'hammer' ? 1 + same : 1 / (1 + same)) - 1, want = said(kinds[0]).damagePct / 100;
+      const got = (1 + lands) / (1 + same) - 1, want = said(kinds[0]).damagePct / 100;
       if (Math.abs(got - want) > NEAR + 0.05) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
     }
-    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword or a hammer');
+    return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword, a hammer or an axe');
   },
   'IT-4': (M) => {
     /* a basic hit there rolls 1 to its top, so a mean needs too many: the same 700 fights with and without the thing, every hero wearing it, and

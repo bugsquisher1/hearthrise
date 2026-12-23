@@ -110,7 +110,10 @@ function fit(root, sc, v) {
   const view = root.querySelector('.itl-view'), tall = view.clientHeight, short = tall > 0 && tall < PLACE.h, win = root.ownerDocument.defaultView;
   cls(root, 'is-short', short);
   const at = short ? sc.view + '|' + sc.sel : null, place = short ? placeOf(v, sc.sel) : null;
-  if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, place[1] - tall / 2) : PLACE.h;
+  /* the picked press itself in the middle of what shows: an ability's place is its first stop, 48 px over its card, and its row's points stood under the foot at 1366x641 */
+  const cur = place && view.querySelector('.itl-map [aria-pressed="true"]'), box = cur ? cur.getBoundingClientRect() : null;
+  const mid = box && box.height ? box.top + box.height / 2 - view.getBoundingClientRect().top + view.scrollTop : place && place[1];
+  if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, mid - tall / 2) : PLACE.h;
   sc.shown = at;
   const watched = STANDS.has(root);
   STANDS.set(root, [sc, v]);

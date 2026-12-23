@@ -29,7 +29,7 @@
 //   LC-BLESS    THE PURCHASE, AS THE CLIENT MAKES IT: a new hero's section is one Blessing at 0 gold and buys it free; a Level 40 hero's
 //               section quotes the JS price, a wrong price is quote_changed and moves nothing, the right one moves exactly it (one shop
 //               row), a replayed key charges nothing, a second is already_blessed, a tier 2 is unknown_tier, anon cannot buy
-//   LC-RESET    THE RESET, BEHIND THE TALENTS SWITCH (1810-talent-roads.sql opens it to the signed-in client, refused talents_closed while
+//   LC-RESET    THE RESET, BEHIND THE TALENTS SWITCH (1946-talent-roads.sql opens it to the signed-in client, refused talents_closed while
 //               hr_talent_config.live is false: nothing charged, nothing counted); anon may not run it, no client may read its quote; with
 //               the switch on inside the arm's rolled-back transaction
 //               the first is free, the next is the JS price at the hero's Level, a wrong price is quote_changed, the one after costs
@@ -443,7 +443,7 @@ const MUTANTS = [
   { arm: 'LC-RESET-FREE', name: 'Premium\'s free one read first (used up under the Level)', fn: 'public.hr_talent_reset_quote(uuid,integer)',
     find: "v_free := case when v_lv < c.reset_free_until then 'level'",
     repl: "v_free := case when public.hr_premium_active(p_user, p_slot, now()) and not v_prem_used then 'premium' when v_lv < c.reset_free_until then 'level'" },
-  /* the Talents switch (1810-talent-roads.sql): a reset that ignores it is reachable by any signed-in client while the Talents are off */
+  /* the Talents switch (1946-talent-roads.sql): a reset that ignores it is reachable by any signed-in client while the Talents are off */
   { arm: 'LC-RESET', name: 'the reset ignores the Talents switch', fn: 'public.hr_talent_reset(integer,bigint,uuid)',
     find: "if not coalesce((select live from public.hr_talent_config where id), false) then", repl: 'if false then' },
 ];

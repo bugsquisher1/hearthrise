@@ -87,12 +87,14 @@ export function patchList(host, ctx, q) {
   }
 }
 
-/** Bring the pick into view: `top` the list starts over (another tab), else it moves only as far as it must. */
+/** Bring the pick into view: `top` the list starts over (another tab), else it moves only as far as it must. A list with room for one row keeps that
+    row's top, under the table's heading. */
 export function seePick(host, top) {
   if (top) host.scrollTop = 0;
   const on = host.querySelector('.is-on');
   if (!on) return;
-  const a = host.getBoundingClientRect(), b = on.getBoundingClientRect();
-  if (b.bottom > a.bottom) host.scrollTop += b.bottom - a.bottom + 4;
-  else if (b.top < a.top + 24) host.scrollTop -= a.top + 24 - b.top;
+  const a = host.getBoundingClientRect(), b = on.getBoundingClientRect(), run = on.closest('.cfa-run'), head = run ? run.firstElementChild.getBoundingClientRect().height : 0;
+  const from = a.top + (a.height < 80 ? head : 24);
+  if (b.bottom > a.bottom) host.scrollTop += Math.min(b.bottom - a.bottom + 4, b.top - from);
+  else if (b.top < from) host.scrollTop -= from - b.top;
 }

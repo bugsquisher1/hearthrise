@@ -96,13 +96,15 @@ export function reachable(inst, u, gx, gy) {
  * Aim `u` at the NEAREST tile `goal(x, y)` accepts that it can reach round every
  * monster standing now (occupancy fresh; grid.bfsTo). Answers that tile (its own
  * when it already stands on one: the goal is cleared) or null, leaving `u` as it was.
- * `veto(x, y)` (optional) refuses more tiles on the way, as the leash does.
+ * `veto(x, y)` (optional) refuses more tiles on the way, as the leash does. `slack` (optional) refuses a way more than that many
+ * tiles longer than the straight one: a corridor a monster fills is waited out, never walked round the map (as wayRound, below).
  */
-export function goToNearest(inst, u, goal, veto) {
+export function goToNearest(inst, u, goal, veto, slack) {
   const p = bfsTo(inst.grid, u.x, u.y, goal, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false), HUNT_TUNING.pathNodeCap);
   if (!p) return null;
   if (!p.length) { clearGoal(u); return [u.x, u.y]; }
   const end = p[p.length - 1];
+  if (p.length > slack && p.length > slack + (plan(inst, u, end[0], end[1]) || p).length) return null;
   u.goal = [end[0], end[1]];
   u.path = p;
   return u.goal;

@@ -498,7 +498,7 @@ function sheetContract(R, cs, body) {
   const tt = R.CS.titlesOf(cs);
   need('titles', !!tt && tt.rows.length > 0 && tt.rows.every((r) => isNum(r.price) && isNum(r.kills) && isNum(r.have)),
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
-  /* talents (1810-talent-roads.sql; the switch is src/data/roads.js ROAD_RULES.live, read through the data the catalogue is generated from).
+  /* talents (1946-talent-roads.sql; the switch is src/data/roads.js ROAD_RULES.live, read through the data the catalogue is generated from).
      DARK: the server projects null and the reader yields null (the window stays hidden). LIT: this account's first hero has not chosen how its
      points are spent (`asks`), so every point its Level gives is left on the weapon type in hand, and a reset has a quote */
   const tlr = R.TL.talentsOf(cs), tls = body.talents;

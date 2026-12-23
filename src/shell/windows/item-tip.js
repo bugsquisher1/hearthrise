@@ -17,19 +17,21 @@ import { itemName } from '../widgets/bits.js';
 import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
-import { shownLevel } from '../iron-stats.js';
+import { shownLevel, plusOf } from '../iron-stats.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules, pieceName, nameWithTraits } from '../piece-words.js';
+import { traitRules, pieceName, nameWithTraits, standingWord } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords, pieceVital } from '../../data/armour-weights.js';
 import { ironOn, tw } from './inventory/iron-words.js';
 import { ITEMS } from '../../data/items.js';
-import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
+import { JEWEL_PERKS } from '../../data/jewelry.js';
+import { perkRows } from '../perk-rows.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
 import { demandWords } from '../market-demand.js';
 
 const GAP = 10;
+const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
 
 /**
  * The tooltip's HTML for one item.
@@ -75,10 +77,11 @@ export function tipHtml(id, o) {
      time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
      Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
   const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
-  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, il = (gear && iron ? shownLevel(own) : own) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, plus = gear ? plusOf(id, opt.piece) : 0, il = (gear && iron ? shownLevel(own) : own) + plus + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   /* a short fact is a label and value row (`is-row`: the new interface, ?ui=iron, lays it label left, value right; CLAUDE.md §11) */
   const tl = (k, v) => '<p class="hw-tip-line is-row"><small>' + esc(t(k)) + '</small>' + esc(v) + '</p>';
   if (gear && il && (tp || !opt.piece)) h += tl('item.item_level', whole(il));
+  if (plus && opt.piece) h += tl('item.rarity_bonus', t('item.rarity_bonus_of', { n: plus }));
   if (tp && tp.rank) h += tl('item.temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: TEMPER_STEPS.ranks }));
   if (opt.imbue) h += tl('item.imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
@@ -86,9 +89,9 @@ export function tipHtml(id, o) {
   const stats = statLines(id), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
   const given = stats.map((s) => ({ label: s.label, text: s.text })).concat(adds ? [{ label: t(adds.pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), text: adds.pct }] : []);
   if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + '</dd>').join('') + '</dl>';
-  /* A crafted piece's perks (src/data/jewelry.js), each in what a player sees; each counts once on a hero, however many pieces carry it. */
+  /* A piece's perks (src/data/jewelry.js): the name, then a label and value row a fact (../perk-rows.js); each counts once on a hero, however many pieces carry it. */
   const perks = ITEMS[id] && ITEMS[id].jewelPerks ? Object.entries(ITEMS[id].jewelPerks) : [];
-  if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt>' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt><dd>' + esc(perkWords(p, pm)) + '</dd>').join('') + '</dl>'
+  if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt class="is-name">' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt>' + pairs(perkRows(p, pm))).join('') + '</dl>'
     + '<p class="hw-tip-line"><small>' + t('panes.perks') + '</small>' + t('panes.no_stacking_across_pieces') + '</p>';
   /* a plain crafted piece: the perks a gem set in it at its bench can add (item-lore.js possiblePerksOf) */
   const may = possiblePerksOf(id);
@@ -98,21 +101,22 @@ export function tipHtml(id, o) {
   const edge = groundEdgeWords(id, opt.ground);
   if (edge) h += '<p class="hw-tip-line hw-tip-ground"><small>' + esc(edge.ground) + '</small>' + esc(edge.lines.join('. ')) + '</p>';
   if (stats.length && opt.worn !== undefined) {
-    /* `free`: a Rare in the bag on the worn piece's base. The new interface heads nothing with "Equipped": the item is the worn one */
-    if (opt.worn === id && !iron) h += '<p class="hw-tip-cmp">' + t(opt.free ? 'bag.same_stats' : 'panes.equipped') + '</p>';
-    else if (opt.worn !== id || opt.free) {
+    /* the worn one itself: today's screen heads it "Equipped", the new interface nothing. `free`: a Rare in the bag on the worn piece's base;
+       `wornPiece`: the Rare worn there, whose plain twin is another piece, its rarity's item Levels lower */
+    if (opt.worn === id && !opt.free && (!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id))) h += iron ? '' : '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
+    else {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
-      const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null);
-      /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up */
-      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
+      const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null, { piece: opt.piece, worn: opt.wornPiece });
+      /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up; a worn Rare by its own name (`wornPiece`) */
+      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(opt.wornPiece ? standingWord(opt.wornPiece) + ' ' + pieceName(opt.wornPiece) : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
       h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + (x.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
         : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
     }
   }
   /* what its weight gives (Tyler 2026-10-25: players did not know heavy, medium and light differ) */
   const wt = iron ? null : pieceWords(id);
-  if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small>' + esc(wt.text) + '</p>';
+  if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small></p><dl class="hw-tip-stats is-under">' + pairs(wt.rows) + '</dl>';
   const need = needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
   /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
@@ -177,23 +181,30 @@ export function showTip(doc, anchor, id, o) {
 }
 
 /** The same card for what is no item (the Character screen's facts): `html()` is built only when `key` is not the card shown.
-    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. */
-export function showHtml(doc, anchor, key, html, label = false) {
+    `label`: a name alone (an empty slot's), small and right over what it names, not beside the window. `right`: right of it where it fits (a mark in
+    the World: the fight stands left of it). */
+export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
   el.classList.toggle('is-label', label);
+  el.classList.remove('is-tall');
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
+  /* a card taller than the page is drawn wider, so its last rows stay on it (a Rare in Portuguese at 1366x641: the Shop's price was off the foot) */
+  if (el.offsetHeight > view.innerHeight - 8) el.classList.add('is-tall');
   const w = el.offsetWidth, h = el.offsetHeight;
   /* BESIDE ITS WINDOW, NEVER OVER IT (Tyler 2026-12-19: "I still can't click into my inventory"): the card of a hovered item lay over the
      worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */
   const win = anchor.closest('.hs-win'), b = win && !touch ? win.getBoundingClientRect() : null;
-  let x = b && b.left - w - GAP >= 4 ? b.left - w - GAP : b && b.right + GAP + w <= view.innerWidth - 4 ? b.right + GAP : r.left - w - GAP;
-  if (x < 4) x = touch ? 4 : r.right + GAP;
+  const fitsLeft = b && b.left - w - GAP >= 4, fitsRight = b && b.right + GAP + w <= view.innerWidth - 4;
+  /* ?ui=iron: on the side the pointer is nearer (Fable review 2026-12-23 B2: a row at the right of Talents had its card at the far left of the screen) */
+  const nearRight = fitsRight && ironOn() && b.right - r.right < r.left - b.left;
+  let x = fitsLeft && !nearRight ? b.left - w - GAP : fitsRight ? b.right + GAP : r.left - w - GAP;
+  if (x < 4 || (right && r.right + GAP + w <= view.innerWidth - 4)) x = touch ? 4 : r.right + GAP;
   if (x + w > view.innerWidth - 4) x = Math.max(4, view.innerWidth - w - 4);
   let y = Math.max(4, Math.min(view.innerHeight - h - 4, r.top));
   if (label && !touch) { x = Math.max(4, Math.min(view.innerWidth - w - 4, (r.left + r.right - w) / 2)); y = r.top - h - 4 >= 4 ? r.top - h - 4 : r.bottom + 4; }

@@ -12,7 +12,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_depth: 'Depth',
   tip_depth: 'How deep the party is hunting. It rises while fights go well, and deeper Depths pay more.',
   word_risk: 'Risk',
-  tip_risk: 'How hard the party pushes before it retreats to a lower Depth. On Bold, monsters hit 15% harder and heroes can die, but Rares are 25% more likely.',
+  tip_risk: 'How hard the party pushes before it retreats to a lower Depth. On Bold, Rares are 25% more likely and the party can go past Depth 20, but heroes can die.',
   word_stamina: 'Stamina',
   tip_stamina: 'Daily hunting time: {free} hours, or {premium} with Premium. When it runs out, heroes can return to their last town job.',
   word_hunting_block: 'Extra Hunting Time',

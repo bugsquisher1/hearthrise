@@ -71,7 +71,7 @@ function boxFight(M, gid, p, at, o = {}) {
  * real ground, a four of `roles` in seat order that never kills against a pack that never dies: from 6 s to 30 s after the pull, how many of the
  * swings end with the tank out of the healer's reach (its range, in sight: abilities.js inReach). { n, hidden, at: [healer, tank] tiles }.
  */
-function hiddenTank(M, gid, p, roles, density) {
+function hiddenTank(M, gid, p, roles, density, dist) {
   const { ground, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt);
   const w = M.hs.newHuntWorld(ground, grid, roles.map((role) => ({ role, maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' })), { density });
   for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
@@ -82,13 +82,21 @@ function hiddenTank(M, gid, p, roles, density) {
   const heroes = Object.fromEntries(hs.map((k) => [k.id, { hs: M.AR.newHuntSession({ id: 'hidden-tank', huntFromMs: 0, purse: 1e9 }),
     slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: M.roleData.HUNT_ROLES[k.role].range, ammo: null }]));
   const heal = hs.find((u) => u.role === 'healer'); const tank = hs.find((u) => u.role === 'tank');
+  heal.dist = dist;
   const out = { n: 0, hidden: 0, at: null };
+  let walked = false;
   for (let s = 0, pulled = -1; s < 200 && (pulled < 0 || s - pulled < 15); s++) {
     const r = M.worldstep.stepSwing(w, { ground, grid, heroes, swingMs: 2000, atMs: s * 2000, rng: M.rng.createRng(M.rng.hashSeed('hidden-tank', gid, p, s)) });
     if (pulled < 0 && r.events.some((e) => e.type === 'pull')) pulled = s;
     if (pulled < 0 || s - pulled < 3 || w.phase !== 'fight') continue;
     out.n++;
-    if (!M.abilities.inReach({ grid }, heal, M.roleData.HUNT_ROLES.healer.range, tank)) { out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]]; }
+    const sees = (u) => M.abilities.inReach({ grid }, u, M.roleData.HUNT_ROLES.healer.range, tank);
+    /* (one read on its way to a tile that reaches him is a walk, not a wall: at Distance 3 it comes 2 tiles farther in from the Pyre
+       Field's P5 door. Two reads in a row are hidden, walking or not; from 5, where no ground asks for the walk, one is) */
+    const walks = dist < 5 && !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
+    if (sees(heal)) { walked = false; continue; }
+    if (walks && !walked) { walked = true; continue; }
+    out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]];
   }
   return out;
 }
@@ -208,6 +216,26 @@ const cases = {
     run(M, inst, 80, sc);
     if (Math.max(Math.abs(d.x - 5), Math.abs(d.y - 3)) > 1) return 'after 8 s the second hero stands at ' + d.x + ',' + d.y + ' (goal ' + JSON.stringify(d.goal) + '), not beside its target';
     return sc.events.some((e) => (e.type === 'dmg' || e.type === 'miss') && e.u === 2) ? null : 'the second hero reached its target but never swung';
+  },
+  /* NO LAP OF THE MAP (2026-12-23, ring-dance.mjs in the Unmarked Catacombs): a one-wide corridor that comes round on itself, the tank in it with
+     a monster on each side. The hero behind the nearer one can reach the tank's mark only the long way round. When that is a lap, it hits the
+     monster in front of it; when it is a few steps more than the straight way, it still walks round. */
+  'melee-never-laps-the-map': (M) => {
+    const stage = (wide) => {
+      const wall = (x, y) => x < 1 || y < 1 || x > wide || y > 5 || (x > 1 && x < wide && y > 1 && y < 5);
+      const grid = M.grid.makeGrid(wide + 2, 7, (x, y) => !wall(x, y), wall);
+      const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, wide, 5], spawns: [{ monster: 'rat', x: 7, y: 1 }] }] });
+      const d = H(M, 2, 3, 1, 'melee_dps', { tmode: 'follow' });
+      const near = E(M, 3, 0, 5, 1, 1, { hp: 5000, maxHp: 5000 }), mark = E(M, 4, 0, 7, 1, 1, { hp: 9, maxHp: 5000 });
+      const w = world(M, [H(M, 1, 6, 1, 'tank', { target: 4 }), d, near, mark], { phase: 'fight', leader: 1, leaderLast: 4, packs: [{ aggro: true, holder: 1 }] });
+      const inst = { world: w, ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      d.target = 4;
+      M.movement.occupancy(inst); M.roles.positionHeroes(inst, sc2(M, 1));
+      return { d, says: 'target ' + d.target + ', goal ' + JSON.stringify(d.goal) + ', ' + d.path.length + ' tiles' };
+    };
+    const lap = stage(40), bend = stage(10);
+    if (lap.d.target !== 3 || String(lap.d.goal) !== '4,1') return 'cut off from the mark by a lap of the map, it does not fight the monster in front of it: ' + lap.says;
+    return bend.d.target === 4 && String(bend.d.goal) === '8,1' ? null : 'a short way round to the mark is not taken: ' + bend.says;
   },
   /* A SECOND TANK the pack is not on walks to its mark (its Target setting), not holding beside the
      first monster that stands next to it. */
@@ -385,9 +413,10 @@ const cases = {
     let pulls = 0;
     /* (the Glade first: the case it was found on, and the first a mutant fails) */
     for (const gid of ['mosslight_glade', ...Object.keys(M.grounds.HUNT_GROUNDS).filter((g) => g !== 'mosslight_glade')]) {
-      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) {
-        const r = hiddenTank(M, gid, p, roles, density);
-        const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/');
+      /* (Distance 5, where the walls hid him, and the healer's own default, 3 since 2026-12-23) */
+      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) for (const dist of [5, M.RS.ROLE_DEFAULTS.healer.dist]) {
+        const r = hiddenTank(M, gid, p, roles, density, dist);
+        const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/') + ', Distance ' + dist;
         if (r.n < 8) return where + ': the fight was read ' + r.n + ' times';
         if (r.hidden) return where + ': the tank was out of the healer\'s reach ' + r.hidden + ' swings of ' + r.n + ' (healer ' + r.at[0] + ', tank ' + r.at[1] + ')';
         pulls++;
@@ -591,7 +620,7 @@ const cases = {
   'defaults-per-role': (M) => {
     const d = M.roles.defaultSettings;
     const party = ['tank', 'ranger', 'mage', 'healer'];
-    const want = { tank: [1, true], ranger: [3, true], mage: [6, true], healer: [5, true], melee_dps: [1, true] };
+    const want = { tank: [1, true], ranger: [3, true], mage: [4, true], healer: [3, true], melee_dps: [1, true] };
     for (const [role, [dist, chase]] of Object.entries(want)) {
       const s = d(role, party);
       if (s.dist !== dist || s.chase !== chase) return role + ': expected dist ' + dist + ' chase ' + chase + ', got ' + JSON.stringify(s);
@@ -713,7 +742,9 @@ const mutants = [
   { name: 'the tank chases with a monster on him', case: 'tank-holds',
     edits: [[R, "  if (mons.some((m) => cheb(m, h) <= 1)) { clearGoal(h); return; }\n", '']] },
   { name: 'the nearest free tile by straight line, reachable or not (live v0.2.22)', case: 'melee-reaches-a-free-tile',
-    edits: [[R, '  if (goToNearest(inst, h, beside([tgt]))) return;', "  { const t = ringFree(inst.grid, tgt, 1, h, (x, y) => !standable(inst, h, tgt.pocket, x, y)); if (t) { setGoal(inst, h, t[0], t[1]); return; } }"]] },
+    edits: [[R, '  if (goToNearest(inst, h, beside([tgt]), null, SURROUND.wayRound)) return;', "  { const t = ringFree(inst.grid, tgt, 1, h, (x, y) => !standable(inst, h, tgt.pocket, x, y)); if (t) { setGoal(inst, h, t[0], t[1]); return; } }"]] },
+  { name: 'any way to a mark is walked, however long', case: 'melee-never-laps-the-map', edits: [[R, 'beside([tgt]), null, SURROUND.wayRound)', 'beside([tgt]))']] },
+  { name: 'no way round to a mark is walked', case: 'melee-never-laps-the-map', edits: [[R, 'beside([tgt]), null, SURROUND.wayRound)', 'beside([tgt]), null, 0)']] },
   { name: 'a second tank stands by whatever is beside it (live v0.2.20)', case: 'second-tank-walks-to-its-mark',
     edits: [[R, "  if (!h.chase) { h.spot = null; clearGoal(h); return; }\n  /* A tank no monster", "  if (!h.chase || mons.some((m) => cheb(m, h) <= 1)) { h.spot = null; clearGoal(h); return; }\n  /* A tank no monster"]] },
   { name: 'the farthest monster picks first', case: 'surround-then-queue',

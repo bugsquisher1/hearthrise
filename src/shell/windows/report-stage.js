@@ -34,7 +34,7 @@ import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.
 import { putOn } from './inventory/piece-acts.js';
 import { statName, statText, roleWords, huntHold } from './inventory/item-facts.js';
 import { storeOffWhy } from '../storage-model.js';
-import { ironStat } from '../iron-stats.js';
+import { ironStat, levelStep } from '../iron-stats.js';
 import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { signatureRuleOf } from '../item-lore.js';
@@ -49,14 +49,17 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearFind } from './report-wear.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
-import { allOwn, counted, evenOf, readMates } from './report-live.js';
+import { allOwn, counted, evenOf, readMates, toldOf } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
-import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
+import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
+import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './report-find.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
+import { heldCard } from '../launcher-coach.js';
+import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
 
@@ -66,13 +69,13 @@ const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900, NAME_CH = 14
 /* one account's stage: `pick` SEAL, a piece's id or null (the hunt's figures); `kind` the picked stack's rarity; `opened` the ids opened here,
    newest first; `led` the pick made for the player, not by them; `hold` the ids a press has asked for, off the shelf until the sheet is open;
    `lay` the stacks as drawn and `from` the pressed one; `broke` when the wax gave (ms), null when nothing moves; `hero` the chosen hero's slot; `tab` gear or res; `loot` the picked find,
-   `lootLed` when it was picked for the player.
+   `lootLed` when it was picked for the player; `side` whose pick holds the sheet (./report-find.js).
    Display only: a reload forgets it, the Rares are the server's */
 const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open windows' stages, so a window opened again is known
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -94,7 +97,7 @@ export function stageHtml() {
 /* A NEW REPORT STARTS OVER: what was opened on another hunt's is in the Inventory (review 2026-12-23 H41: two minutes into a hunt that had found
    nothing, its report showed the last one's Rare as if it had just dropped; 2026-12-23: Loot Kept opened on the last hunt's Bones, two rows out of
    sight, and not on the Strongbox). */
-const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.pick = undefined; st.opened = []; st.loot = null; } };
+const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; } };
 
 /**
  * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
@@ -102,15 +105,18 @@ const newReport = (st, card) => { if (card && st.card !== card) { st.card = card
  * earlier hunt led, ahead of this hunt's unopened Seal). The figures are nobody's pick, so the first find takes their place, and a window opened again
  * (`again`) keeps only what the player pressed (review 2026-12-23 H89: a report first opened on an empty hunt never showed a Seal's Break Seal), in
  * Loot Kept too (./report-side.js lootPick).
- * `card`: the report's id, null for none. Writes and returns st.pick. Pure but for `st`.
+ * `card`: the report's id, null for none. `fold`: nothing is picked for the player, only by them (a running hunt on a 1366x641 screen: the Seals took the
+ * room of every hero's gains). Writes and returns st.pick. Pure but for `st`.
  */
-export function stagePick(st, card, wait, finds, here, again = false) {
+export function stagePick(st, card, wait, finds, here, again = false, fold = false) {
   newReport(st, card);
   if (again && st.loot === st.lootLed) st.loot = null;
+  if (again && st.side === 'none') st.side = null;
   const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
-  if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {
-    st.pick = wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
+  if (st.pick === undefined || st.pick === null || gone || ((again || fold) && st.pick === st.led)) {
+    st.pick = fold ? null : wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
     st.led = st.pick;   // chosen for the player, not by them
+    if (gone && st.side === 'none') st.side = null;
   }
   return st.pick;
 }
@@ -127,7 +133,7 @@ const READ = Object.freeze({ worn: 'worn', best: 'best', upgrade: 'up', tradeoff
  */
 export function verdictsOf(heroes, p, placed = !!p.worn) {
   const out = new Map();
-  for (const row of rowsFor(p, heroes, p.worn ? { hero: p.worn.slot, slot: p.worn.equipSlot } : null)) {
+  for (const row of rowsFor(p.plain ? p.base : p, heroes, p.worn ? { hero: p.worn.slot, slot: p.worn.equipSlot } : null)) {
     const v = placed && row.verdict === 'best' ? 'upgrade' : row.verdict, { need } = row;
     out.set(row.hero.slot, { key: READ[v], row, words: !need ? t('details.verdict_' + v) : need.req === 'level' ? t('item.need_level', { level: need.level }) : t('item.need_skill', { skill: skillWord(need.req), level: need.level }) });
   }
@@ -211,8 +217,8 @@ export function swapFacts(cs, p, row) {
   if (!row || row.verdict === 'worn' || row.verdict === 'cannot') return [];
   if (row.verdict === 'build') return [fact(roleWords(row), '')];
   const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity));
-  return row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss'))
-    .concat(traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
+  return (row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
+    .concat(row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss')), traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity || 'rare'), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
 const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assign({ i }, f)), { key: (f) => String(f.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
@@ -236,7 +242,7 @@ function play(el, ctx, st, repaint) {
 }
 function paintSheet(el, ctx, st) {
   const p = st.shown, now = clock(ctx.doc);
-  if (p) drawSheet(el.querySelector('.rr-paper'), { lay: st.lay, from: st.from, rarity: p.rarity, at: st.pick === SEAL ? null : st.broke === null ? SHEET_DONE : (now - st.broke) / 1000, now });
+  if (p) drawSheet(el.querySelector('.rr-paper'), { lay: st.lay, from: st.from, rarity: p.rarity, at: !p.plain && st.pick === SEAL ? null : st.broke === null ? SHEET_DONE : (now - st.broke) / 1000, now });
 }
 
 /* what a piece does: its Traits by name, or a Signature's one fixed rule, which has none */
@@ -259,16 +265,17 @@ export function sheetStats(list, room) {
 const SHEET_ROWS = 7;   // above the presses
 function patchInk(ink, ctx, p, fresh) {
   const item = ink.querySelector('.rr-item');
-  if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, p); }
+  const find = p.plain ? findFacts(p, (levelOf(ctx.character) || { level: 1 }).level) : null;   // an ordinary find's own words (./report-find.js)
+  if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
   attr(ink, 'data-r', p.rarity);
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
-  text(ink.querySelector('.rr-kick'), standingWord(p));
+  text(ink.querySelector('.rr-kick'), find ? find.kind : standingWord(p));
   text(ink.querySelector('.rr-name b'), pieceName(p));
-  rows(ink.querySelector('.rr-traits'), rulesOfPiece(p), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
+  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
   fitWords(ink, p);
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
-  const about = [pieceLevel(p) ? fact(t('summary.rr_item_level'), whole(pieceLevel(p))) : null, need && need.reqLv > 1 ? fact(t('summary.rr_req'), whole(need.reqLv)) : null,
+  const about = find ? find.rows.map(([label, value]) => fact(label, value)) : [pieceLevel(p) ? fact(t('summary.rr_item_level'), whole(pieceLevel(p))) : null, need && need.reqLv > 1 ? fact(t('summary.rr_req'), whole(need.reqLv)) : null,
     p.ground ? fact(t('summary.rr_ground'), huntName(p.ground)) : null, found ? fact(t('summary.ir_found_by'), nameOf(found)) : null].filter(Boolean);
   factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
 }
@@ -299,11 +306,15 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
   const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
-  if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
-  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el)); DRAWN.add(el); }
+  if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; st.side = null; }
+  st.fold = !!cur && !!cur.live && !!el.closest('.is-squat');
+  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el), st.fold); DRAWN.add(el); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
     st.lay = layOf(stacks); }
-  const sealed = st.pick === SEAL, p = busy ? byId.get(st.pick) || st.shown : sealed ? wait.find((x) => x.rarity === st.kind) || null : byId.get(st.pick) || null;
+  const sums = toldOf(ctx, cur, cards), haul = cur ? lootKept(cards, loot || [], sums.loot) : [], find = !busy && st.side === 'loot' ? haul.find((r) => r.it === st.loot) || null : null;
+  if (!busy && st.side === 'loot' && !find) st.side = null;
+  const away = !busy && st.side !== null, sealed = !away && st.pick === SEAL;
+  const p = busy ? byId.get(st.pick) || st.shown : find ? findOf(find) : away ? null : sealed ? wait.find((x) => x.rarity === st.kind) || null : byId.get(st.pick) || null, weighs = !!p && (!p.plain || p.gear);
   st.shown = p;
   const inked = !!p && !sealed && !!p.base && (st.broke === null || (clock(ctx.doc) - st.broke) / 1000 >= SHEET_INK), still = sealed && !busy;
   prop(el.querySelector('.rr-sheet'), 'hidden', !p);
@@ -316,19 +327,23 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (inked) patchInk(ink, ctx, p, st.fresh === p.id);
   paintSheet(el, ctx, st);
   /* the heroes: the ones who were in this hunt, a recruit who joined after it is not one of them (review 2026-12-23 H03); a Rare is weighed on the whole account */
-  const went = account.filter((o) => cards.has(o.slot)), heroes = inked || !went.length ? account : went;
-  const going = inked && heroes.some((o) => comingOf(o, p)), verdicts = inked ? verdictsOf(heroes, p, going || !!p.worn) : new Map();
+  const went = account.filter((o) => cards.has(o.slot)), heroes = (inked && weighs) || !went.length ? account : went;
+  const going = inked && heroes.some((o) => comingOf(o, p)), verdicts = inked && weighs ? verdictsOf(heroes, p, going || !!p.worn) : new Map();
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
-  if (inked && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
+  if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
+  /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
+  const step = newest && cur && !cur.live && !end && !p ? reportStep(ctx, heldCard(ctx)) : null;
+  if (step) way.lead = false;
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
+  cls(el, 'is-put', !p && st.side === 'none' && !end && !on2.party);   // a pick put away: the window keeps the sheet's height, so the square under the hand stays there
   patchEnd(root, el, ctx, { end, cur, open: !p, newest });
   cls(root, 'is-way', on2.next || on2.party); cls(root, 'is-recruiting', on2.party);
-  const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && st.tab === 'gear';
-  prop(el.querySelector('.rr-tabs'), 'hidden', !inked);
+  const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && weighs && st.tab === 'gear';
+  prop(el.querySelector('.rr-tabs'), 'hidden', !inked); cls(el.querySelector('.rr-tabs'), 'is-away', !weighs);   // a find nobody wears keeps their room, so no square moves
   for (const b of el.querySelectorAll('.rr-tabs button')) { const picked = b.getAttribute('data-id') === st.tab; cls(b, 'is-on', picked); attr(b, 'aria-selected', picked ? 'true' : 'false'); }
   style(el.querySelector('.rr-row'), '--rr-n', String(Math.max(1, heroes.length)));
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
@@ -337,17 +352,19 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
+  /* ...and on a low window a hero's own name on two lines is one row more: with four changes under it the report needed 10 px it had not, and jumped between two heights */
+  const most = lowOf(ctx) ? LINES[0] - (comparing && [...el.querySelectorAll('.rr-heroes b')].some(onTwo) ? 1 : 0) : LINES[1];
   rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),
     patch: (li, o) => {
       cls(li, 'is-sel', on(o));
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
-      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), tall); else patchResult(li, ctx, o, cards, !cur || newest);
+      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), most - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
-  const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';
+  const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.plain && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';
   show('.rr-break', still);
   show('.rr-all-kind', still && stacks.length > 1 && n > 1, still ? t('summary.rp_all_kind', { rarity: standingWord({ rarity: st.kind }), count: whole(n) }) : '');
   show('.rr-all', still && wait.length > 1, t('summary.rp_all', { count: whole(wait.length) }));
@@ -359,11 +376,11 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (hold) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   /* Storage is in town, for a Rare too (1627): the press is off during a hunt and says so, as the Inventory's is */
-  const away = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
-  if (away) prop(store, 'disabled', true);
-  attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
+  const shut = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  if (shut) prop(store, 'disabled', true);
+  attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -376,8 +393,10 @@ const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf
 const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty'));
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
-/* a hero under the open Rare: what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
-function patchGear(li, ctx, o, p, v, tall) {
+const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
+const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);
+/* a hero under the open Rare: `max` the lines it has for changes, what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
+function patchGear(li, ctx, o, p, v, max) {
   const row = v && v.row, coming = comingOf(o, p), left = coming ? coming.landsAtMs - (serverNowOf(o) ?? Date.now()) : 0, mine = wearsIt(o, p), worn = wornFor(o, p, v), sock = li.querySelector('.rr-worn .ik-sock');
   const key = worn ? (typeof worn === 'string' ? worn : worn.id) : '-';
   if (sock.getAttribute('data-ico') !== key) {
@@ -392,7 +411,7 @@ function patchGear(li, ctx, o, p, v, tall) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
-  const all = coming ? [] : swapFacts(o, p, row), max = LINES[ctx.doc.defaultView.innerHeight >= TALL_PX ? 1 : 0] - tall, cut = all.length > max ? max - 1 : all.length;
+  const all = coming ? [] : swapFacts(o, p, row); const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');
@@ -423,14 +442,16 @@ function patchResult(li, ctx, o, cards, newest) {
 export function actStage(ctx, el, action, target, repaint, pressed = null, sc = null) {
   if (!action.startsWith('rare-')) return false;
   const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot')), foot = sc || st;   // Loot Kept's presses answer in the foot: "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114)
-  const moving = st.broke !== null, pick = (id) => { if (!moving && !st.pending) { st.pick = id; st.msg = ''; repaint(); } };
-  if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (!moving && !st.pending) { if (r) st.kind = r; st.pick = SEAL; st.msg = ''; repaint(); } return true; }
+  /* where the Seals start folded (stagePick), the lit Seal pressed again folds them back; any other pick is put away by its own press (./report-find.js) */
+  const lit = st.fold && target.getAttribute('aria-pressed') === 'true';
+  const moving = st.broke !== null, pick = (press) => { if (!moving && !st.pending) { press(); st.msg = ''; repaint(); } };
+  if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (!moving && !st.pending) { if (r) st.kind = r; pick(() => pickSeals(st, lit ? null : SEAL)); } return true; }
   if (actReportCache(ctx, st, action, target)) return true;
-  if (action === 'rare-next') { pick(SEAL); return true; }
-  if (action === 'rare-show') { pick(target.getAttribute('data-piece')); return true; }
+  if (action === 'rare-next') { pick(() => pickSeals(st, SEAL)); return true; }
+  if (action === 'rare-show') { pick(() => pickPiece(st, target.getAttribute('data-piece'))); return true; }
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
-  if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); st.lootLed = null; repaint(); return true; }
+  if (action === 'rare-loot') { pick(() => pickFind(st, target.getAttribute('data-it'))); return true; }
   if (actSide(ctx, foot, action, repaint)) return true;
   if (action === 'rare-on') { ctx.wm.close('hunt-summary'); return true; }
   if (action === 'rare-auto') {
@@ -443,7 +464,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (action === 'rare-break' || action === 'rare-all') {
     /* a press while the wax breaks goes straight to the open sheet */
     if (moving) { st.broke = null; st.hold.clear(); repaint(); return true; }
-    if (st.pick !== SEAL || st.pending) return true;
+    if (st.pick !== SEAL || st.side !== null || st.pending) return true;   // the sheet of another find is no seal
     /* another stack under the pointer is picked first */
     const near = target.classList.contains('rr-paper') && pressed ? stackAt(target, st.lay, pressed) : null;
     if (near && near !== st.kind) { st.kind = near; repaint(); return true; }
@@ -461,7 +482,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     };
     runIntent(st, repaint, send, t('summary.rr_opening'), () => {
       const gone = ids.filter((p) => done.has(p.id)).map((p) => p.id).sort((a, b) => Number(b === first.id) - Number(a === first.id));
-      st.opened = gone.concat(st.opened); st.pick = gone[0]; st.tab = 'gear';
+      st.opened = gone.concat(st.opened); st.pick = gone[0]; st.side = null; st.tab = 'gear';
       play(el, ctx, st, repaint);
       return '';
     }, cs).then((r) => { if (!(r && r.ok)) { st.hold.clear(); repaint(); } });

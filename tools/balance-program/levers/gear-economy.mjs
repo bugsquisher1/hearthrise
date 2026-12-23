@@ -121,6 +121,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-1 the slot weights']], testReads: ['GEAR_STEPS'],
     perturb: NP('not-built', 'the power step (R9) reads it'),
     ev: 'STATED (JUDGMENT: the weapon a fifth, jewelry small)' }),
+  L('gear.rarity-levels', 'equipment', 'global', 'Item Levels a rarity adds', {
+    at: [at(GS, 'rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),'), at(GS, 'ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),')],
+    def: 'a worn piece counts as an item of its Level plus its rarity\'s, stats only (src/core/gear-level.js); ownLevels: the Tower\'s weapons, the Catacombs\' pieces and a named item that always carries a Trait, whose row is its rarity',
+    range: 'rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good',
+    touches: 'how much a rare find is worth beside the Shop\'s and the bench\'s gear, so every hunt\'s chase', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/amount.mjs', 'a worn piece counts at its rarity\'s Levels']], testReads: ['GEAR_STEPS'],
+    perturb: NP('not-in-runs', 'the matrix cells wear plain gear; a kit of each rarity was played by hand'),
+    ev: 'STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23' }),
   L('gear.trait-budget', 'equipment', 'global', 'Trait steps by rank and the Trait guards', {
     at: [at(GS, 'traitSteps: Object.freeze([4, 7, 10]),'), at(GS, 'conditionalStepsMax: 20,'), at(GS, 'traitAverageSharePm: 500,'), at(GS, 'dominanceMaxPm: 400,'), at(GS, 'veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),'), at(GS, 'soloCellMax: 5'), at(GS, 'rankDepths: Object.freeze([1, 8, 15]),')],
     def: 'a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait\'s average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there',
@@ -192,9 +200,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'no roller reads it until wave 4'),
     ev: 'STATED (19-power-ledger.md section 2 rule 2)' }),
   L('ledger.ramp-slices', 'equipment', 'global', 'The power ledger: the ramp and the slice caps', {
-    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
-    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
-    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax 5 to 8 (21 D-1); temperStepsMax 5',
+    at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 12,'), at('src/data/power-ledger.js', 'mealStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
+    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
+    range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5',
     touches: 'how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/danger.mjs', 'ledger: the caps at Levels 10 to 400, the clamp, the power step']], testReads: ['POWER_LEDGER', 'LEDGER_SLICES'],
     perturb: NP('not-built', 'no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4)'),
@@ -284,10 +292,10 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
-  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 2 steps each, 20 hunted hours, the fee', {
-    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  feeHoursPm: 400,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 50 },")],
+  L('imbue.rules', 'imbuements', 'global', 'Imbuements: 4 steps each, 20 hunted hours, no fee', {
+    at: [at('src/data/imbue-rules.js', '  hours: 20,'), at('src/data/imbue-rules.js', '  steps: 4,'), at('src/data/imbue-rules.js', '  feeHoursPm: 0,'), at('src/data/imbue-rules.js', '  openBand: 15,'), at('src/data/imbue-rules.js', '  fullBand: 40,'), at('src/data/imbue-rules.js', '  smallPm: 500,'), at('src/data/imbue-rules.js', "convert: { element: 'ember', sharePm: 100 },")],
     def: 'three a hero (Edge, Ward, Leech), each rated imbueSteps averaged on its best cell in the consumable slice, whole at every Level (21 D-16); a conditional row fires at its measured fire steps (2 over the share its condition touches, at most fireMax, D-17) and takes its rated room; a leech heals leech.pm of the HP its blows take, a conversion resolves sharePm of a blow at the target element (D-18); plain 20, fine 25, master 30 hunted hours; made from parts of another ground, none under band openBand, and one under band fullBand at smallPm of the size (lane/hunt-drops-2); the apply fee is feeHoursPm of wage at the imbuement band (smallPm of it under fullBand), no ramp, on any piece at any Level (21 D-19; hr_imbue_fee, 1078-imbue-fee-timer.sql)',
-    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 3, lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee 0.2 to 0.6 (21 section 3.2)',
+    range: 'hours 12 to 30, openBand 10 to 30, smallPm 400 to 700, steps 1.5 to 5 (4 since 2026-12-23, owner: twice the size), lifeRung 0.15 to 0.35, parts 3 to 10, remains 2 to 8, fee none (owner 2026-12-23; 0.2 to 0.6 before, 21 section 3.2)',
     touches: 'a consumable choice in place of a draught; Remains to the bench as well as the fire', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
     tests: [['tests/imbue.mjs', 'IM-1 to IM-4: the rows, life, the fee, the band']], testReads: ['IMBUE', 'IMBUE_RULES'],
     perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
@@ -508,9 +516,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'retired from play; tools/balance-program/stamina-day.mjs models the day'),
     ev: 'CONFIRMED (read)' }),
   L('econ.hunt-block', 'economy', 'global', 'Bought hunting block price', {
-    at: [at('src/data/time-blocks.js', 'priceHourPm: 2000,')],
-    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4 then 6 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
-    range: '04 section 11: 2.0 hours of wage a block hour (band 1.5 to 2.5); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
+    at: [at('src/data/time-blocks.js', 'priceHourPm: 2150,')],
+    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4.3 then 6.45 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
+    range: '2.15 hours of wage a block hour (band 1.5 to 2.5, 04 section 11; 2.0 until imbuements lost their fee, S-266); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
     touches: 'a gold sink and the hours past the 10 h day (14 h at most, 16 h with Premium)', out: [], f: [],
     tests: [['tests/hunting-blocks.mjs', 'the wage twin at every step, the day, two blocks at x1.5 priced on the wage, the third refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/stamina-day.mjs models the day'),
@@ -518,7 +526,7 @@ export const GEAR_ECONOMY = [
   L('econ.house-block-off', 'economy', 'global', 'What a larger house takes off a hunting block', {
     at: [at('src/data/homestead-tiers.js', 'const HOUSE_BLOCK_OFF_PM =')],
     def: 'permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)',
-    range: '0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block\'s band floor',
+    range: '0 to 250, never falling with size: 250 leaves the block at 1.61 hours of wage, over the band floor of econ.hunt-block (1.5)',
     touches: 'what a deed past the House is worth to a company that buys hunting', out: [], f: ['E43'],
     tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),

@@ -91,8 +91,8 @@ export const TRAITS = Object.freeze({
       lamplighters_wand: 2, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
-  /* (2026-12-23, counted over 960 test hunts) the mage's: only an element is resisted, so it never once held on a melee weapon. It is a
-     melee Trait again on the day a monster can resist a weapon type */
+  /* (measured 2026-12-23 with weapon types resisted, ten grounds, Steady) the mage's: a resisted hit is 30 to 80% of a mage's on eight of the ten, 17 to
+     91% of a ranger's on nine, and 0% of a hammer's on eight. Its home asks it of the tank's sword alone */
   rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'mage',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
@@ -109,7 +109,7 @@ export const TRAITS = Object.freeze({
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_80'), tip: '−{pct}% damage taken while 2+ party members are below 80% health' }),
   /* body */
-  tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'tank',
+  tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'ranger',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting' }),
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
@@ -133,7 +133,7 @@ export const TRAITS = Object.freeze({
   paupers_share: T({ n: 17, name: 'Pauper\'s Share', slot: 'helmet', raises: 'defense', key: 'dry_healer', source: 'catacomb_bone_wing', seat: 'tank',
     when: W('ally_mana_pct', 'lt', 30, 'healer'), tip: '−{pct}% damage taken while your healer is below 30% mana' }),
   /* boots */
-  floodmark: T({ n: 18, name: 'Floodmark', slot: 'boots', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'ranger',
+  floodmark: T({ n: 18, name: 'Floodmark', slot: 'boots', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'tank',
     when: W('enemy_casting', 'gte', 1, 'self'), tip: '−{pct}% damage taken while an enemy is casting on you' }),
   ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'meadowbrook_thicket', seat: 'ranger',
     when: W('allies_below', 'eq', 0, 'under_90'), tip: '+{pct}% damage while no party member is below 90% health' }),
@@ -209,8 +209,8 @@ export const TRAITS = Object.freeze({
      each new ground gets two new Traits on slots its tier base drops, on two seats). Staged with their grounds */
   long_draw: T({ n: 45, name: 'Long Draw', slot: 'weapon', raises: 'offense', move: 'ranged', key: 'fresh', source: 'the_tanyards', seat: 'ranger',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% ranged damage vs targets above 70% health' }),
-  liquor_soak: T({ n: 46, name: 'Liquor Soak', slot: 'boots', raises: 'defense', key: 'casting', source: 'the_tanyards', seat: 'tank',
-    when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting' }),
+  liquor_soak: T({ n: 46, name: 'Liquor Soak', slot: 'boots', raises: 'defense', key: 'soak', source: 'the_tanyards', seat: 'tank',
+    when: W('last_move', 'eq', 'challenge'), tip: '−{pct}% damage taken between Challenge and your next ability' }),
   slaked_lime: T({ n: 47, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
     when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
   kiln_watch: T({ n: 48, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
@@ -234,8 +234,8 @@ export const TRAITS = Object.freeze({
   damped_down: T({ n: 55, name: 'Damped Down', slot: 'weapon', raises: 'heal', key: 'forewarn', source: 'charwood', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting',
     fixedOn: Object.freeze({ smolders_poker: 3 }) }),
-  ash_walker: T({ n: 56, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'brace', source: 'charwood', seat: 'tank',
-    when: W('target_winding_up', 'eq', true), tip: '−{pct}% damage taken while your target is winding up' }),
+  ash_walker: T({ n: 56, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'last_embers', source: 'charwood', seat: 'tank',
+    when: W('target_hp_pct', 'lt', 20), tip: '−{pct}% damage taken while your target is below 20% health' }),
   /* ONE TRAIT A SEAT ON THE SIX GROUNDS UNDER LEVEL 40 (the designer, lane/hunt-drops 2026-12-20, Tyler's approved drops redesign): each
      ground held two, so three of a four's heroes found nothing of their own there for their first weeks. Eighteen new rules fill the empty
      seats: Mill Cellar, Meadowbrook Thicket, Millrace Sewer, Wickstead, Mosslight Glade and Bellstone Cut each hold five. Every condition is
@@ -246,8 +246,9 @@ export const TRAITS = Object.freeze({
     when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% damage vs targets below 40% health' }),
   held_stair: T({ n: 59, name: 'Held Stair', slot: 'helmet', raises: 'offense', key: 'cover', source: 'mill_cellar', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 70, 'tank'), tip: '+{pct}% damage while your tank is below 70% health' }),
-  den_watch: T({ n: 60, name: 'Den Watch', slot: 'body', raises: 'defense', key: 'healer_hurt', source: 'meadowbrook_thicket', seat: 'tank',
-    when: W('ally_hp_pct', 'lt', 85, 'healer'), tip: '−{pct}% damage taken while your healer is below 85% health' }),
+  /* (2026-12-23: two under 80% read 4% of a tank's hits once every weapon type had its own heal or shield, one under 70% reads 16 to 21%) */
+  den_watch: T({ n: 60, name: 'Den Watch', slot: 'body', raises: 'defense', key: 'pack_loose', source: 'meadowbrook_thicket', seat: 'tank',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
   scatter_the_pack: T({ n: 61, name: 'Scatter the Pack', slot: 'helmet', raises: 'offense', move: 'spell', key: 'fresh', source: 'meadowbrook_thicket', seat: 'mage',
     when: W('target_hp_pct', 'gt', 60), tip: '+{pct}% spell damage vs targets above 60% health' }),
   briar_salve: T({ n: 62, name: 'Briar Salve', slot: 'pants', raises: 'heal', key: 'rescue', source: 'meadowbrook_thicket', seat: 'healer',
@@ -271,7 +272,7 @@ export const TRAITS = Object.freeze({
   spore_dust: T({ n: 71, name: 'Spore Dust', slot: 'helmet', raises: 'offense', key: 'poison', source: 'mosslight_glade', seat: 'mage',
     when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   covering_shot: T({ n: 72, name: 'Covering Shot', slot: 'body', raises: 'offense', key: 'cover', source: 'bellstone_cut', seat: 'ranger',
-    when: W('ally_hp_pct', 'lt', 85, 'healer'), tip: '+{pct}% damage while your healer is below 85% health' }),
+    when: W('ally_hp_pct', 'lt', 75, 'tank'), tip: '+{pct}% damage while your tank is below 75% health' }),
   first_blast: T({ n: 73, name: 'First Blast', slot: 'helmet', raises: 'offense', move: 'spell', key: 'fresh', source: 'bellstone_cut', seat: 'mage',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% spell damage vs targets above 70% health' }),
   field_dressing: T({ n: 74, name: 'Field Dressing', slot: 'pants', raises: 'heal', key: 'mass_heal', source: 'bellstone_cut', seat: 'healer',

@@ -7,8 +7,8 @@
 // catalogue names it, with its kind in words (src/data/item-uses.js). A new
 // row unlocks itself. Read by the skill ledgers (src/shell/windows/skills.js).
 // Gear names the hero's LEVEL (gear-tiers.js LEVEL_REQ, Tyler 2026-10-24), so
-// `nextUnlock(LEVEL_REQ, level)` is the next gear by Level (the coach's line,
-// src/data/hunt-tutorial.js nextGoal); a skill's list keeps its supplies.
+// `nextUnlock(LEVEL_REQ, level)` is the next gear by Level; a skill's list
+// keeps its supplies. (The coach names no later Level's gear: owner 2026-12-23.)
 // An ITEM unlock is listed only when a player can actually get it
 // (catalogue-coherence.js reachableSources: the open grounds, the listed Shop,
 // the kit, gathering, crafts from reachable inputs). A piece no door reaches is
@@ -54,8 +54,8 @@ function unlocks() {
 
 /**
  * What this skill (or LEVEL_REQ: the hero's Level) opens next above `level`: "Next at level 3: Bronze Axe (woodcutting
- * tool), Bronze Pickaxe (mining tool)", or ''. `keep(id)`, when given, keeps only the item unlocks it answers true for
- * (the coach names the gear the hero's role wears); crops always count.
+ * tool), Bronze Pickaxe (mining tool)", or ''. `keep(id)`, when given, keeps only the item unlocks it answers true for;
+ * crops always count.
  */
 export function nextUnlock(skill, level, keep) {
   const n = nextUnlocks(skill, level, keep);

@@ -76,6 +76,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the lifetime counters (1533-lifetime-hunting.sql, S-158): triggers add to life:hunts and life:hunt_ms as a session ends and to life:rares as a Chest\'s Signature lands. A settle reads only the deaths stat rows (kind stat, key deaths) and nothing in it reads a life: row, so no fight, end or pay moves' },
   { col: 'hero_plans.*', verbs: ['hr_hunt_risk_set', 'hr_hunt_room_risk_set', 'hr_hunt_party_invite_own'],
     why: 'the plan, not the hunt: hr_danger_freeze freezes the stance and start step on the instance at its first session, and a room\'s Risk in the insert that opens it (Security part C cleared S-17, S-50, H-4)' },
+  { col: 'hero_plans.*', verbs: ['hr_hunt_depth_limit_set'],
+    why: 'the plan, not the hunt (1929-depth-limit.sql, S-266): hr_danger_freeze copies the limit onto the instance with its Risk, and the settle bounds a step by the instance\'s own copy, so a limit moved in a hunt plays from the next one' },
   { col: 'hunt_parties.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'],
     why: 'a seat added or a party opened changes no open session (a hero joins a hunt only by entering: hr_hunt_enter_check refuses an open one); a kick closes the kicked session at the horizon (hr_hunt_close_at) and its read flag only stops the kicked end sending anyone home, which can bring no end forward' },
   { col: 'hunt_party_members.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'], why: 'the seats, as hunt_parties above' },
@@ -92,7 +94,7 @@ export const ACCEPTED = Object.freeze([
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   { col: 'hero_talents.active', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
-    why: 'which saved build the hero wears (1810-talent-roads.sql), carried over by the commit when it places a Level\'s points (hr_talent_standing): the read hands the engine no such field (hr_talents_live_of), so no fight plays it' },
+    why: 'which saved build the hero wears (1946-talent-roads.sql), carried over by the commit when it places a Level\'s points (hr_talent_standing): the read hands the engine no such field (hr_talents_live_of), so no fight plays it' },
   ...['user_id', 'slot'].map((c) => ({ col: 'hero_talents.' + c, verbs: ['hr_talent_build_save'],
     why: 'the key of the row that says which saved build the hero wears (above): the verb writes no learned Talent, and a row it makes holds none' })),
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
@@ -318,7 +320,7 @@ export async function play(db) {
     const ASK = [
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
-      /* a Reset and another build are made in town (1810-talent-roads.sql, the approved table; 1491 held the Reset) */
+      /* a Reset and another build are made in town (1946-talent-roads.sql, the approved table; 1491 held the Reset) */
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
       ['hr_talent_build_use', 'select public.hr_talent_build_use(0, 1, 0, $1::uuid)', () => [key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
@@ -354,7 +356,7 @@ export async function play(db) {
         (select jsonb_agg(b order by b.id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
-    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql, 1810-talent-roads.sql): the presses that only add answer in a hunt, and what the engine reads
+    /* HELD, NOT REFUSED (1366-talents-in-hunt.sql, 1946-talent-roads.sql): the presses that only add answer in a hunt, and what the engine reads
        stays as the hunt was shown until the horizon (hr_talents_engine_of answers the hold) */
     await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0", [U]);
     const reads = () => one('select public.hr_talents_engine_of($1::uuid, 0)::text', [U]);

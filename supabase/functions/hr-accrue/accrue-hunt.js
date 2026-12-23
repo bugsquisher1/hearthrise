@@ -430,8 +430,9 @@ export function huntProposal(hs, swingFrom, settledToMs, summary, tickMs) {
     paid_ms: Math.max(0, Math.floor(Number(t.paidMs) || 0)),
     raw_xp: rawXp,
     hints,
-    /* `ability`: the spell whose slot left the hunt out of its ticked runes (runes_out), which the server's re-proof reads. */
-    ended: hs.endedReason ? { reason: hs.endedReason, at: huntIso(hs.endedAtMs),
+    /* `ability`: the spell whose slot left the hunt out of its ticked runes (runes_out), which the server's re-proof reads. `danger`: the step and Risk
+       the hero left at (combat-sim.js endMember), on the Danger scale: the Depth it keeps (1947-depth-at-the-end.sql bounds it; a server before it reads none). */
+    ended: hs.endedReason ? { reason: hs.endedReason, at: huntIso(hs.endedAtMs), ...(hs.leftAt ? { danger: hs.leftAt } : {}),
       ...(hs.endedReason === 'runes_out' && typeof hs.runesOut === 'string' ? { ability: hs.runesOut } : {}) } : null,
     buys: pos(t.bought),
     /* THE SHEAF (action-rules.js): the store uses in hand at `to`, said only while one is (1097-charge-sheaf.sql proves it) */

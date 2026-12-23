@@ -175,9 +175,9 @@ export const HUNTS_TEXT = Object.freeze({
   move_here: 'Move party here',
   move_risk: 'Restart on {stance}',
   move_off: '{names} still hunting {ground}',
-  moving: 'Party coming home…',
+  moving: 'Party returning to town…',
   party_home: 'Bring party home',
-  party_home_done: 'Party is home',
+  party_home_done: 'Party returned to town',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
   off_outgrown: 'You outgrew this ground at Level {level}. Pick a harder one.',
@@ -217,13 +217,11 @@ export const HUNTS_TEXT = Object.freeze({
   stance_under_steady: 'No Death · Safe Depth',
   stance_under_bold: 'Death Risk · Rares +25%',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Death Risk · Rares +25%',
-  bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',
   stance_next_is: 'Your next hunt is on {stance}.',
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_after: 'A death made this hunt safer.',
+  stance_after: 'Risk was lowered after a death.',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
@@ -234,7 +232,7 @@ export const HUNTS_TEXT = Object.freeze({
   depth_new: 'Starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'Depth Rules',
-  depth_how_moves: 'Every ground has {of} Depths. Your party goes deeper by itself while fights go well, and backs off when one gets too close.',
+  depth_how_moves: 'Every ground has {of} Depths, and a party on Bold Risk can go past them. Your party goes deeper by itself while fights go well, and backs off when a fight gets too dangerous.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'Heroes near a hunting ground\'s lowest Level earn extra XP there. The bonus shrinks with each Level a hero is under it, and is gone at 10 Levels under. Heroes whose gear and skills are far too weak for the ground also deal less damage and heal less.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */

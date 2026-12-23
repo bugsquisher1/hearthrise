@@ -33,7 +33,7 @@ const HTML = (rows) => '<div class="sm sm-hl">' + secHtml(t('annex.hud_always'))
 /* how far the slider's fire reaches */
 const fill = (fade) => fade.style.setProperty('--at', String((Number(fade.value) - LEAST) / (MOST - LEAST)));
 /* has any window been put somewhere of its own? Reset Layout sends those home too, so it stays lit for them */
-const windowMoved = (ctx) => { const kept = placeStore(ctx.peers); return ctx.wm.rows().some((r) => !!(ctx.wm.placedAt(r.id) || kept.read(r.id))); };
+const windowMoved = (ctx) => { const kept = placeStore(ctx.peers, () => true); return ctx.wm.rows().some((r) => !!(ctx.wm.placedAt(r.id) || kept.read(r.id))); };
 const panelIn = (doc, id) => doc.querySelector('[data-hs-widget="' + id + '"]');
 /* the pointer on a panel in the World marks its row; gone with the window */
 function followPanels(doc, root) {

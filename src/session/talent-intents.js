@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/talent-intents.js — THE TALENTS: THEIR PRESSES (supabase/migrations/1810-talent-roads.sql).
+// src/session/talent-intents.js — THE TALENTS: THEIR PRESSES (supabase/migrations/1946-talent-roads.sql).
 //
 // What a hero has learned lives on the server (hero_talents); the client reads the `talents` section (src/session/talent-sections.js) and sends
 // one intent a press. A build goes as it should stand, never a point count or a Level: the server counts and judges it.

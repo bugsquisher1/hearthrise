@@ -257,8 +257,6 @@ export const UNREACHABLE = Object.freeze({
      Wraith Veil, the Hall Key and Lord Krell's prize) is reachable and left this list. Only a ground whose opening C11 proves may add rows here. */
   staged: Object.freeze([
     /* THE TWO SECOND CHOICES (the designer, 2026-12-23): Quickthorn Maze beside the Glade, the Greenfire Smelter beside the Warrens, and their named pieces */
-    'maze_ticket', 'hawthorn_sprig', 'split_rosehip', 'boxwood_horn', 'yew_plume', 'sir_yews_sword', 'rose_wreath',
-    'slag_glass', 'coalers_scarf', 'smelters_tongs', 'crucible_handle', 'furnace_hinge', 'greenfire_wand', 'smelters_ring',
     /* THE MORROW HILLS' FIRST THREE STAGED PACKS (lane/d-morrow-grounds, 2026-11-14). Carter's Rest: tier 7's boots, gloves, legs and belts in
        three weights (they were AWAITING_ROSTER rows), Troll Hide and five imbuement items. The Ox Road: the eight tier-7 weapons again (Krell's
        prize above) and five imbuement items. Wyvern Roost: Dragon Bones and Dragon Scale (they were `later`) and five imbuement items. */

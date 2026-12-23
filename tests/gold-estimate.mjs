@@ -68,7 +68,7 @@ const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: fals
   getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
 function stanceLinesOf(X, sections) {
   const lines = {}, box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => (lines[q] ||= el()) });
-  X.PANE.patchStance({ querySelector: () => box }, { character: csOf(sections) }, { hunt: M, pending: false, follower: false });
+  X.PANE.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: csOf(sections) }, { hunt: M, pending: false, follower: false });
   return Object.values(lines).map((l) => l.textContent).join(' ');
 }
 

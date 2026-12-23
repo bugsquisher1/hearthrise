@@ -504,7 +504,7 @@ function selfCheckOff(file = FILE) {
 
 /* LD-IDEM lays the older files again as a retry of the tail would. The Talents of today (1809, 1810) dropped the tables and the presses those files
    write, so it runs on the chain as it stood before them; what 1810 itself moves is its own guard's (tests/talent-roads.mjs, tests/schema-drift.mjs). */
-const BEFORE = Object.freeze({ 'LD-IDEM': '1808-weapon-abilities-purse-plan-cache.sql' });
+const BEFORE = Object.freeze({ 'LD-IDEM': '1939-weapon-abilities-purse-plan-cache.sql' });
 
 async function runArms(db, ctx, only) {
   const out = [];

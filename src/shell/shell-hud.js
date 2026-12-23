@@ -7,6 +7,7 @@
 // (`narrow`, tokens.css --hud-fold-below). Display only: gates and spends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../render/ui-skin.js';
+import { attr } from '../render/paint.js';
 import { HUD_WIDGETS } from '../data/hud-widgets.js';
 import { createHud, residueStore } from './hud.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -22,6 +23,16 @@ export function fightOn(opts) {
 }
 /** ...and it is a training: nothing on the bar is pressed in it, so a window may lie over the bar as in town (window-fit.js). Display only. */
 export const calmOn = (opts) => !!trainingOf((huntOf(opts.character) || {}).huntId);
+
+/* ?ui=iron: THE MENU BESIDE THE ACTION BAR NEEDS 1280 px. Under it (a browser on half a screen) the menu is one row over the bar's right half, and
+   what stands over the menu and the bar's left end rises with it (hud-widgets.js `slim`; town review T158, T159). One mark for the sheet
+   (iron-hud.css) and the layout, so the two never differ. `low`: too short a screen for four seats over the whole loot list, which keeps three lines. */
+const SLIM_UNDER_PX = 1280, LOW_UNDER_PX = 740;
+function markSlim(host, phone) {
+  const slim = !phone && uiIron(host.document) && host.innerWidth < SLIM_UNDER_PX;
+  attr(host.document.documentElement, 'data-hud-slim', slim && (host.innerHeight < LOW_UNDER_PX ? 'low' : 'yes'));
+  return slim;
+}
 
 /**
  * @param {object} o
@@ -52,6 +63,7 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     widgets: HUD_WIDGETS,
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
     iron: () => uiIron(host.document),
+    slim: () => markSlim(host, phoneMq.matches),
     store: residueStore(opts.character),
     inHunt: huntUp,
     alone: () => heroIsAlone(opts.character, opts.account),

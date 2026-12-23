@@ -244,7 +244,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 /* 1690-tool-fittings-items-catalogue (09-crafting 4.22, 2026-12-23): 1665 is STAGED before it and this forward file carries it whole. Three rows are
    added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1690-tool-fittings-items-catalogue.generated.sql');
+const OUT = join(ROOT, 'supabase', 'migrations', '1906-open-quickthorn-maze-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1819,7 +1819,7 @@ end $$;
 const { defaultSettings } = await imp('src/core/hunt/roles.js');
 const { HUNT_ROLES: ROLE_ROWS } = await imp('src/data/hunt-roles.js');
 const { PARTY } = await imp('src/data/party.js');
-const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1621-party-styles-role-defaults.generated.sql');
+const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1826-closer-role-defaults.generated.sql');
 const ROLE_IDS = Object.keys(ROLE_ROWS).sort();
 const optsOf = (d) => ({ chase: d.chase, distance: d.dist, stance: d.stance, target_mode: d.tmode });
 /* THE SERVER'S RULE (hr_hunt_role_default, 2027-01-25-town-defaults.sql), stated once more here so it can be proved. */
@@ -1871,7 +1871,8 @@ const sqlRoleDefaults = `-- ═════════════════�
 -- through hr_hunt_role_default. Server-only.
 --
 -- THE STYLES (the decision audit, 2026-12-22): the tank Defensive, everyone else Offensive (src/data/rule-subjects.js
--- ROLE_DEFAULTS). Restates 2027-01-25-hunt-role-defaults.generated.sql, which stays as applied.
+-- ROLE_DEFAULTS). THE DISTANCES (Tyler 2026-12-23): healer 3, Mage 4, were 5 and 6. Restates
+-- 1621-party-styles-role-defaults.generated.sql, which stays as applied.
 --
 -- APPLY ORDER: the sequence in this file's name, with the hr-accrue that plays the same defaults. SAFE TO RE-RUN.
 -- ════════════════════════════════════════════════════════════════════════
@@ -1947,9 +1948,9 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    forward file comes after 1148-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
    own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace.
    EACH WEAPON'S OWN (claude/project-thread-b3aj5x, 2026-12-23; owner: "no weapons share skills anymore"): 1149-undertow-cut-rune-spells is APPLIED history; the
-   forward file comes after 1800-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
+   forward file comes after 1931-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1801-weapon-abilities-rune-spells.generated.sql');
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1932-weapon-abilities-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1991,8 +1992,8 @@ const sqlRuneSpells = `-- ══════════════════
 -- Magic) the Water family. Carried from 1149-undertow-cut-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows,
 -- unchanged.
 --
--- APPLY ORDER: after 1800-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 1802-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 1931-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it), before 1933-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()
@@ -2080,17 +2081,17 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
 {
   /* THE KIT CARRIES ONLY WHAT ITS WEAPON SPENDS (QA pass 13, lane/qa13-orphans: a Club hero's kit held 50 Bronze Arrows). A hero kit
      line that is ammo goes only to the sets whose worn weapon spends it: its reqSkill is the combat skill of the role that weapon plays
-     (hunt-roles.js roleForWeapon, hunt-tutorial.js ROLE_SKILL: arrows to the bow, whetstones to the sword, axes and club, a rune to a
+     (hunt-roles.js roleForWeapon, ROLE_SKILL below: arrows to the bow, whetstones to the sword, axes and club, a rune to a
      caster). Written as `sets` on the hero line (null: every set, as food is); hr_create_character__as (1097-start-body.sql) pays a hero
      kit line only to a set it names. An ammo line no set spends is a kit item nobody uses, and fails here. The account kit (a seed, a
      raw fish) is no weapon's and goes to the first hero whatever it fights with. */
   const { wornRoleKey, roleForWeapon } = await imp('src/data/hunt-roles.js');
-  const { ROLE_SKILL } = await imp('src/data/hunt-tutorial.js');
+  const ROLE_SKILL = { tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' };   // as tests/_role-wear.mjs, which start-kits.mjs holds the kit to
   const skillOf = {};
   for (const set of Object.keys(STARTER_SETS)) {
     const gear = Object.fromEntries(kitLines.filter((l) => l.set_id === set && l.worn).map((l) => [l.equip_slot, l.item_id]));
     const role = roleForWeapon(wornRoleKey(gear, ITEMS));
-    if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which hunt-tutorial.js ROLE_SKILL gives no combat skill`);
+    if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which ROLE_SKILL gives no combat skill`);
     skillOf[set] = ROLE_SKILL[role];
   }
   for (const l of kitLines.filter((x) => x.kit === 'hero' && (legalSlots.get(x.item_id) || new Set()).has('ammo'))) {

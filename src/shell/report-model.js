@@ -7,7 +7,7 @@
 //   description   all of it
 //   build         BUILD.version
 //   state         what the Coordinator needs to find it, read from what the
-//                 client already holds: the device and screen, the open
+//                 client already holds: the device and screen, which interface, the open
 //                 windows, the character (slot, name), its envelope (version
 //                 and age on the server's clock), its hunt (id, ground, session,
 //                 party id and seats, the live engine's state) and this load's
@@ -61,7 +61,7 @@ function envelopeState(cs) {
  * @param {object} o
  * @param {string} o.text        what the player wrote
  * @param {object|null} o.character  the viewed CharacterSession
- * @param {{w,h,screenW,screenH,dpr,rootFont,phone,ua}} o.view
+ * @param {{w,h,screenW,screenH,dpr,rootFont,phone,ui,ua}} o.view
  * @param {string[]} o.windows   the open windows' ids
  * @param {{recent: Function, perf: Function}} o.diag   src/net/diagnostics.js
  * @param {number|null} o.fps
@@ -72,11 +72,12 @@ export function reportBody(o) {
   const text = String(o.text || '').trim().slice(0, REPORT_LIMITS.text);
   const first = text.split(/\r?\n/)[0].trim();
   const summary = first.length > REPORT_LIMITS.summary ? first.slice(0, REPORT_LIMITS.summary - 1) + '…' : first;
-  const v = o.view || {};
+  const v = /** @type {any} */ (o.view || {});
   const cs = o.character || null;
   const perf = o.diag ? o.diag.perf() : {};
   const state = {
     device: v.phone ? 'phone' : 'desktop',
+    ui: v.ui,
     orientation: v.w >= v.h ? 'landscape' : 'portrait',
     activeTab: (o.windows || []).filter((id) => id !== 'report').join(', ') || 'world',
     viewport: v.w + 'x' + v.h,

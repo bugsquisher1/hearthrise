@@ -26,10 +26,11 @@
 //   LO-11 another player's hero keeps its look in the Party list after it leaves the hunt (T128)
 //   LO-9  Tamsin's Tally: her presses are the new interface's, each task and its ground take one line, a task of five has five marks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
+// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css src/shell/windows/wardrobe.js src/shell/widgets/iron-party.js src/render/ui-skin.js src/shell/shell.js src/shell/windows/tally.js src/data/shell-windows.js
 // mutant-anchors: src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css src/shell/windows/tally.js src/data/shell-windows.js src/render/ui-skin.js src/shell/shell.js src/shell/widgets/iron-party.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
@@ -40,7 +41,7 @@ import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { hasVersion } from '../src/data/hunt-outfits.js';
 import { burn, decayPpm, luckPm, roomMpts } from '../src/core/inner-flame.js';
 
-const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }], LAPTOP = { width: 1366, height: 641 };   // LAPTOP: 768 less the browser's own bars
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const LEVEL = 31, FUEL = { bones: 24, big_bones: 24, bone_chips: 24, grave_dust: 24, razor_claw: 70 };
 const flame = (height, o = {}) => ({ level: 7, height, room: roomMpts(7), luck_pm: luckPm(height), burn_ppm: decayPpm(7), stoke: Object.assign({ keep: 'two_thirds', own_first: true, buy_per_day: 0, cap_hours_pm: 0, sell_rest: false }, o), fuel: FUEL, hunts: [] });
@@ -89,14 +90,14 @@ const faction = (o) => (e) => { inTown(e); e.factions = sides(e, o); };
 const joinUp = (page) => wait(page, (q) => { const r = document.querySelector(q + '.is-iron'); return !!r && r.querySelectorAll('.ti-side').length === 2 && r.querySelectorAll('.ti-scene canvas').length > 8; }, w('faction-join'), 15000);
 
 async function joinLooks(open, shot, fails) {
-  for (const viewport of SIZES) {
+  for (const viewport of [LAPTOP, ...SIZES]) {
     const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: faction({ canJoin: true }), shippedFonts: true });
     if (!up || !(await joinUp(page))) fails.push('LO-4 Choose a Side did not open by itself' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('faction-join'), '.ti-cloth']);
-      await shot(page, 'leftovers-join-' + viewport.width);
+      await shot(page, 'leftovers-join-' + viewport.width + 'x' + viewport.height);
       if (r.colors < 40 || r.signs !== 2 || r.out.length || !r.foot || !r.wide || r.scrolls > 1) fails.push('LO-4 Choose a Side' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-4 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -323,18 +324,18 @@ async function fireLooks(open, shot, fails) {
 
 async function hearthLooks(open, shot, fails) {
   /* Polish needs a row more than English: the lowest screen in a hunt fits it only by the panel's own steps */
-  for (const [viewport, out, lang] of [[SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt'], [SIZES[0], ' in a hunt', 'pl-PL']]) {
+  for (const [viewport, out, lang] of [[LAPTOP, ''], [SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt'], [SIZES[0], ' in a hunt', 'pl-PL']]) {
     const at = ' at ' + viewport.width + 'x' + viewport.height + out + (lang ? ' in Polish' : ''), { ctx, page, errors, up } = await open({ viewport, before: lang ? async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } : iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 the Hearth did not open' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('hearth'), '.ti-rem, .ti-mark']);
-      await shot(page, 'leftovers-hearth-' + viewport.width + (out ? '-hunt' : '') + (lang ? '-pl' : ''));
+      await shot(page, 'leftovers-hearth-' + viewport.width + 'x' + viewport.height + (out ? '-hunt' : '') + (lang ? '-pl' : ''));
       /* every row is in view, the last of them the Hearthrise's date (town review T51) */
       const said = await words(page, w('hearth') + '.ti-pan');
       if (r.scrolls > 1 || !(lang || /Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said))) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
-      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
+      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar !== (viewport === LAPTOP)) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -500,6 +501,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['LO-1 a small laptop\'s Hearth drops the Hearthrise', 'src/shell/windows/hearth-iron.js', "if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight));", ''],
+  ['LO-4 a small laptop\'s choice keeps the whole picture', 'src/styles/iron-town.css', 'clamp(120px, 100vh - 516px, 252px)', '252px'],
   ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
   ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],
   ['LO-1 the panel is cut short on a low screen', 'src/styles/iron-town.css', '.ti-keeps { flex-direction: row; margin: 4px 0; }', '.ti-keeps { margin: 4px 0; }'],
@@ -511,7 +514,7 @@ const MUTANTS = [
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
   ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
-  ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: 252px; }', '.ti-join > .ti-scene { height: 340px; }'],
+  ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],
   ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
   ['LO-5 every other hero says it again', 'src/shell/windows/faction-join.js', "all.some((o) => {", "[cs].some((o) => {"],
   ['LO-5 a side joined elsewhere leaves the choice standing', 'src/shell/windows/faction-join.js', 'if (open && showing && f && f.side &&', 'if (false && f && f.side &&'],
@@ -531,7 +534,7 @@ const MUTANTS = [
   ['LO-10 the sheet comes back over the HUD\'s own', 'src/render/ui-skin.js', 'next && next.parentNode === doc.head ? next : null', 'null'],
   ['LO-10 a small window opens what waits', 'src/shell/shell.js', '(uiIron(doc) || !ironSeen(doc))', 'true'],
   ['LO-9 Abandon wears the hunting bar\'s press', 'src/shell/windows/tally.js', '<span class="ht-acts"><label class="ht-keep">', '<span class="ht-tools"><label class="ht-keep">'],
-  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 560,', 'width: 460, ironWidth: 460,'],
+  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 940,', 'width: 460, ironWidth: 460,'],
   ['LO-9 a task of five has ten marks', 'src/shell/windows/tally.js', '(iron && target < MARKS ? target : MARKS)', 'MARKS'],
 ];
 

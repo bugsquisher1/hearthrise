@@ -248,7 +248,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunting: 'Loot Rules can only be applied in town.',
     storage_full: 'Storage is full, so nothing was stored.',
   }),
-  /* The Talents (1810-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
+  /* The Talents (1946-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
   talent_learn: TALENT_WORDS,
   talent_auto: TALENT_WORDS,
   talent_build: TALENT_WORDS,
@@ -466,7 +466,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The factions (2027-04-22-faction-standing.sql, 2027-04-23-faction-section.sql). The ones with the server's numbers are
      src/shell/faction-words.js's. feature_off is every switched-off feature's line (the training items' too), written once. */
   feature_off: 'Not open yet',
-  /* The Talents' switch (1810-talent-roads.sql hr_talent_config); their other codes are further down */
+  /* The Talents' switch (1946-talent-roads.sql hr_talent_config); their other codes are further down */
   talents_closed: 'Not open yet',
   /* The Trait pieces (1072-piece-verbs.sql: hr_piece_wear, hr_piece_sell, hr_apply's piece op; 1267-piece-give.sql: a give to a friend). quote_changed is the sale's own line. */
   pieces_dark: 'Not open yet',
@@ -508,7 +508,7 @@ export const REFUSAL_WORDS = Object.freeze({
   guide_full: 'All shares bought',
   equip_slot_needed: 'Pick a slot',
   owned: 'Already learned',
-  /* The Talents (1810-talent-roads.sql hr_talent_build_problem and the verbs; core/roads.js buildProblems says the same) */
+  /* The Talents (1946-talent-roads.sql hr_talent_build_problem and the verbs; core/roads.js buildProblems says the same) */
   no_points: 'No Talent Points available',
   vow_level: 'Requires a higher Level',
   both_level: 'Requires a higher Level',

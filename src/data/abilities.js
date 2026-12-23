@@ -354,7 +354,7 @@ export const ABILITIES = Object.freeze([
   /* CLEAR SPRING, THE STAFF'S COUNTER (owner 2026-12-23): a small heal on the whole party that takes every harmful effect off it (a poison, a
      curse, a slow). MEASURED (four grounds, 1.5 h): no XP and 1.7% more supplies while nothing poisons the party; it is worth its slot where
      something does. */
-  ab({ id: 'clear_spring', n: 'Clear Spring', type: 'group_heal', counter: true, disciplines: ['restoration'], lane: 'heal', cdMs: 15000, mana: 35,
+  ab({ id: 'clear_spring', n: 'Clear Spring', type: 'group_heal', counter: true, takes: 'mend', disciplines: ['restoration'], lane: 'heal', cdMs: 15000, mana: 35,
     rune: 'chalked_water_rune', unlock: 8, target: 'party', healPm: 900, base: 15, whenBelowPct: 80, minHurt: 2, radius: 8, fx: Object.freeze({ cleanse: 9 }),
     magicXpMult: 1600, versions: [35, 42, 50, 60, 72] }),
   /* SPRING TIDE (Tyler 2026-11-08: "instead of a healer area spell lets just do a party heal with a long cooldown", "and

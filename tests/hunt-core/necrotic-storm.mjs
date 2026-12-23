@@ -180,7 +180,7 @@ const cases = {
     const lee = Math.floor((took * 300) / 1000);
     if (!(took > 10) || back !== lee) return 'Reave took ' + took + ' and healed ' + back + ', want ' + lee;
     if (tookW !== took || backW !== lee - Math.floor((lee * 300) / 1000)) return 'Reave on a Withered caster healed ' + backW + ', want ' + (lee - Math.floor((lee * 300) / 1000));
-    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 20 permille of a 5,000 HP blow is 100 back, 70 Withered
+    /* A WORN LIFE LEECH (src/core/hunt/imbue-leech.js, 21 D-18; lane/imbue-engine): 40 permille (doubled, owner 2026-12-23) of a 5,000 HP blow is 200 back, 140 Withered
        (a hero at its band's own Level, so the contest curve leaves it whole: 21 D-21) */
     const worn = (withered) => {
       const x = oneHero(M, { hp: 10, maxHp: 1000 }, {}, [{ x: 13, y: 3, hp: 50000, maxHp: 50000 }]);
@@ -190,7 +190,7 @@ const cases = {
       const h = of(x.sc, 'heal').find((e) => e.ability === 'life_leech');
       return h ? h.amount : 0;
     };
-    if (worn(false) !== 100 || worn(true) !== 70) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 100 and 70';
+    if (worn(false) !== 200 || worn(true) !== 140) return 'a worn Life Leech healed ' + worn(false) + ' off a 5,000 HP blow and ' + worn(true) + ' Withered, want 200 and 140';
     /* THE WRAPS' OWN HEAL (pull-cycle.js tickHeroes): one second at 8 permille/s, Withered and not; regeneration alone is never cut */
     const second = (own, withered) => {
       const h = H(M, 1, 2, 8, 'tank', { hp: 1000, maxHp: 2000 });

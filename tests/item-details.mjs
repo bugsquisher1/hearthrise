@@ -12,6 +12,8 @@
 //         a one-handed weapon for a two-handed one leaves a hand empty, so it is never an Upgrade (G13)
 //   ID-2  one hero of four is Recommended, the one it does most for, and never a hero it is not an Upgrade for
 //   ID-3  a Trait lifts the verdict only of a hero who can use it, a Signature of one whose weapon plays its moves and rune spells (G4)
+//   ID-8  a Trait names the Traits of its key as ones it never stacks with, open grounds only, and what this hero wears of them, or a party-wide one of another hero;
+//         the piece it would replace is no clash
 //   ID-4  a ring is read against an empty finger first, then the weaker of the two
 //   ID-5  the window stands left of the Inventory, else right of it, clear of the party's cards and other windows, and over it only with room on
 //         neither side; it never leaves the World
@@ -29,6 +31,9 @@ import * as Names from '../src/shell/stat-names.js';
 import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
 import { roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { ITEMS } from '../src/data/items.js';
+import { TRAITS } from '../src/data/traits.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
 import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
 import { DETAILS as PL } from '../src/data/text/pl-PL/details.js';
@@ -60,6 +65,9 @@ export function checks(o = {}) {
   must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
   const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', true], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
   for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
+  /* a Catacombs helmet's Damage and Healing is a number of every role: the plain helm a tier up gives it away, so it is no plain Upgrade (gear check 2026-12-23 G18) */
+  const cap = V.verdictFor(V.itemOf('rune_helm'), hero(0, Object.assign({}, melee, { helmet: 'cranemans_helm' }), 85)), might = cap.changes.find((c) => c.key === 'mightPm');
+  must('ID-1', cap.verdict === 'tradeoff' && might && might.delta === -15 && might.main, 'a Rune Helm over a Craneman\'s Helm reads ' + cap.verdict + ' ' + JSON.stringify(cap.changes));
   must('ID-1', !Facts.isWorn('carved_fire_rune') && Facts.isWorn('iron_arrows') && Facts.isWorn('steel_helm'), 'a rune is offered to be put on, or arrows are not');
   /* ID-2 */
   const four = [hero(0, Object.assign({}, melee, { helmet: 'mithril_helm' })), hero(1, melee), hero(2, Object.assign({}, melee, { helmet: null })), hero(3, melee, 10)];
@@ -101,6 +109,10 @@ export function checks(o = {}) {
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
   for (const k of [...V.STAT_KEYS, 'hp', 'mana']) { const told = (o.statTip || Names.statTip)(k); must('ID-6', !!told === /^(range|magic)?str/i.test(k), k + (told ? ' says it counts only in ' + told : ' does not say where it counts')); }
+  /* every number a piece of gear gives has a name and is read by the verdicts: one without either drew a row with no label (G18) */
+  const given = [...new Set(Object.keys(ITEMS).filter((id) => ITEMS[id].slot).flatMap((id) => statLines(id).map((s) => s.key)))];
+  const nameless = given.filter((k) => !(o.statName || Names.statName)(k)), unread = given.filter((k) => !/^(resistPm|bane)\./.test(k) && !V.STAT_KEYS.includes(k));
+  must('ID-6', !nameless.length && !unread.length, 'no name for ' + nameless.join() + ', not compared: ' + unread.join());
   for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
   /* ID-7: a Rare hat between two others; `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
   const F = { ...Facts, ...o }, pid = (n) => String(n).repeat(8) + '-1111-4111-8111-' + String(n).repeat(12);
@@ -120,6 +132,17 @@ export function checks(o = {}) {
     ['on its way over one of the same base', after(HAT, 'mithril_helm', 'gone'), 'shut'], ['on another hero', after({ slot: null }, 'steel_helm', 'gone'), 'shut'], ['sold', after(null, 'steel_helm', 'gone'), pid(3)]]) {
     must('ID-7', got === meant, 'a Rare ' + what + ' leaves the window on ' + got + ', not ' + meant);
   }
+  /* ID-8: a shield of Stand Between beside a ring of Banded Oath, one key; over another shield of the key nothing clashes */
+  const relic = (base, id, worn = null) => V.itemOf({ id: base, base, rarity: 'rare', il: 5, traits: [{ id, rank: 1 }], signature: null }, worn);
+  const wears = (slot, eq, pieces) => Object.assign(hero(slot, eq), { pieces: Object.fromEntries(Object.entries(pieces).map(([k, id]) => [k, { id: k, base: eq[k], il: 5, traits: [{ id, rank: 1 }], signature: null }])) });
+  const clash = (id, item, heroes) => { const rows = heroes.map((h) => V.verdictFor(item, h)), x = V.stackClash(id, item, rows[0], rows); return x ? x.id + ' ' + x.item.id + (x.hero ? ' ' + x.hero.name : '') : null; };
+  const shield = relic('bronze_rimmed_shield', 'stand_between'), onRing = { ...melee, ring1: 'copper_ring' }, held = { ...melee, shield: 'bronze_rimmed_shield' };
+  for (const [what, got, meant] of [['beside a ring of its kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring'], ['over a shield of its kind', clash('stand_between', shield, [wears(0, held, { shield: 'stand_between' })]), null],
+    ['beside a ring of another kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'first_bloom' })]), null], ['of a hero\'s own, with a copy on another hero', clash('stand_between', shield, [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), null],
+    ['that counts once a party, with a copy on another hero', clash('banded_oath', relic('copper_ring', 'banded_oath'), [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring H1']]) must('ID-8', got === meant, 'a Trait ' + what + ' clashes with ' + got + ', not ' + meant);
+  const mates = V.stackMates('stand_between'), fresh = V.stackMates('early_start');
+  must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
+  must('ID-8', fresh.includes('first_blast') && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Early Start names ' + fresh.join());
   return bad;
 }
 
@@ -131,6 +154,9 @@ const MUTANTS = [
   ['ID-1', 'a low Level is not said', { verdictFor: (item, h) => Verdicts.verdictFor(item, Object.assign({}, h, { level: 99 })) }],
   ['ID-1', 'a hand left empty is not counted', { verdictFor: over((r) => (r.freed ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
   ['ID-6', 'Strength does not say where it counts', { statTip: () => '' }],
+  ['ID-1', 'Damage and Healing given away is not counted', { verdictFor: over((r) => Object.assign(r, { verdict: r.verdict === 'tradeoff' && r.changes.some((c) => c.key === 'mightPm') ? 'upgrade' : r.verdict })) }],
+  ['ID-6', 'a number with no name', { statName: (k) => (k === 'mightPm' ? '' : Names.statName(k)) }],
+  ['ID-6', 'a number no verdict reads', { STAT_KEYS: Verdicts.STAT_KEYS.filter((k) => k !== 'mightPm') }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
   ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
@@ -139,6 +165,9 @@ const MUTANTS = [
   ['ID-5', 'it covers the party', { placePane: (f, b, lo, hi, w) => Place.placePane(f, [], lo, hi, w) }],
   ['ID-5', 'always on the left', { placePane: (f, b, lo, hi, w) => ({ side: 'left', x: f.left - w - 4, width: w }) }],
   ['ID-5', 'Open Chat stays on the window\'s frame', { chatPressAt: (o, c, k) => c.bottom - k.h }],
+  ['ID-8', 'the piece it replaces is a clash', { stackClash: (id, item, row, rows) => Verdicts.stackClash(id, item, row, rows) || (row.worn && row.worn.traits[0] ? { ...row.worn.traits[0], item: row.worn, hero: null } : null) }],
+  ['ID-8', 'a party\'s copy is not seen', { stackClash: (id, item, row) => Verdicts.stackClash(id, item, row) }],
+  ['ID-8', 'Traits nobody can find are named', { stackMates: (id) => Object.keys(TRAITS).filter((x) => x !== id && TRAITS[x].key === TRAITS[id].key) }],
   ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
   ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],

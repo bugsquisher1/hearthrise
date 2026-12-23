@@ -63,6 +63,7 @@
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
 //         foot's "Go to The Sewer", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, waitWin } from './_client-harness.mjs';
@@ -455,7 +456,7 @@ async function checks(overrides, shots, opts) {
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 60' || a.rows[1].words !== 'Item Level 60') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 70') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
         s.answer = { hr_piece_sell: (body) => {

@@ -6,7 +6,7 @@
 // 1,600. Every number here comes from the function the engine itself calls, at the depth this hero's next hunt opens around:
 //   rowsOn(ground), fightersOn(ground)   the rows its loot reads and the rows its fight reads (play-rows.js huntPlayOf, swingRows)
 //   depthAt(cs, hunt)                    the step: the running hunt's, else the hero's best there, else the ground's opening step
-//   fightOf(ground, id, at)              { hp, maxHit, xp, gold } at `at` = { step, level, size, equipment }
+//   fightOf(ground, id, at)              { hp, maxHit, xp, gold } at `at` = { step, level, size, equipment, wornRarity }
 //   dropMods(ground, monster, at)        the roller's own modifiers (drops.js effectiveDropChance): the depth's, each hero's part of a kill, and a
 //                                        ground weekend's (`at.findMult`, live-events-view.js findsOn: a Rare row's and a Signature's alone)
 //   damageTypesOn(ground, ids)          what the monsters `ids` hit with there: ['physical', ...elements of their spells]
@@ -54,7 +54,7 @@ function readAt(g, at) {
   const row = scaleRow(g), a = at || {};
   const size = Number.isInteger(a.size) && a.size > 0 ? a.size : REF_HEROES;
   return { step: Number.isInteger(a.step) ? a.step : row ? openStepOf(row) : null, size, share: Number.isInteger(a.share) && a.share > 0 ? a.share : size,
-    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null, findMult: a.findMult > 1 ? a.findMult : 1 };
+    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null, wornRarity: a.wornRarity || null, findMult: a.findMult > 1 ? a.findMult : 1 };
 }
 
 /** The roller's modifiers for a kill of `monster` on `g`: its own drop bonus, the depth's share and the heroes who roll it. */
@@ -110,7 +110,7 @@ const landed = (g, row, level, gap) => baseHit(row) * HIT_SHARE * (refHealth(lev
 /* The most one plain hit of `row` takes from a hero of `level` in `equipment` (nothing known worn: gear that fits the ground), before its Traits,
    statuses and shields: the amount pipeline's blow (amount.js blowAmount) at the top of its roll. */
 function topHit(g, row, a) {
-  const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS).armorPm } : null;
+  const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS, null, a.wornRarity || null).armorPm } : null;
   const gap = worn ? (refRatingPm(g) - defensePm(worn, false)) / 1000 : 0;
   return Math.max(1, Math.round(landed(g, row, a.level, gap)));
 }

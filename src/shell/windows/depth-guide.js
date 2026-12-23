@@ -24,7 +24,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { stanceName } from './company-pane.js';
 import { lastRow } from './hunt-facts.js';
 import { linesOf, landing, entryBonus, kitExample } from '../depth-math.js';
-import { ROWS, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, modeBest } from './depth-bits.js';
+import { ROWS, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, marksOf, modeBest } from './depth-bits.js';
 import { drawScene, sceneFit, drawSpread, drawCurve, drawLines, columnTop, lineX, segAt } from './depth-scene.js';
 import { showHtml, hideTip } from './item-tip.js';
 
@@ -97,7 +97,7 @@ const partyWords = (f) => { const lo = Math.min(...f.levels), hi = Math.max(...f
 
 function rewardsLeaf(L, R, o) {
   const { f } = o.v, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
-  L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: f.of })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
+  L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: DEPTHS })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
     + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
   /* a picture of another size comes after its page is drawn (a browser window made larger): it is painted as it comes, the page itself has nothing new */
@@ -117,14 +117,14 @@ function rewardsLeaf(L, R, o) {
 const tone = (k, up) => (up === 0 ? '' : (k === 'pack') === (up > 0) ? 'is-foe' : 'is-good');
 
 function compare(R, o) {
-  const { f } = o.v, { sc } = o, [a, b] = sc.cmp || (sc.cmp = [1, f.of]), stat = ROWS.some((r) => r[1] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[1] === stat);
+  const { f } = o.v, { sc } = o, [a, b] = (sc.cmp || (sc.cmp = [1, f.of])).map((d) => Math.min(d, f.of)), stat = ROWS.some((r) => r[1] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[1] === stat);
   const go = (cmp, next) => { sc.cmp = cmp; sc.stat = next; o.again(); };
   R.innerHTML = head(t('depth.compare'), t('depth.preview_only')) + [a, b].map((d) => '<b class="dg-at">' + esc(t('depth.at_of', { n: d, of: f.of })) + '</b>' + barHtml('is-paper')).join('')
     + table([[[''], [t('depth.at', { n: a })], [t('depth.at', { n: b })], [t('depth.change')]], ...ROWS.map(([label, k]) => {
       const x = f.factors[k][a - 1], y = f.factors[k][b - 1], pct = Math.round((y / x - 1) * 100);
       return [[t(label)], [times(x)], [times(y)], [(pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%', tone(k, pct)]];
     })], 'is-pick') + head(t('depth.by_depth', { what: t(row[0]) }), t('depth.select_row')) + '<div class="dg-curve"><canvas aria-hidden="true"></canvas><div class="dg-axis"></div></div>';
-  R.querySelectorAll('.dp-bar').forEach((bar, i) => mountBar(bar, { w: Math.floor(o.w / 2), start: [a, b][i], sel: [a, b][i], at: [a, b][i], paper: true, tip: (d) => depthTip(f, d), pick: (d) => go(i ? [a, d] : [d, b], stat) }));
+  R.querySelectorAll('.dp-bar').forEach((bar, i) => mountBar(bar, { w: Math.floor(o.w / 2), of: f.of, start: [a, b][i], sel: [a, b][i], at: [a, b][i], paper: true, tip: (d) => depthTip(f, d), pick: (d) => go(i ? [a, d] : [d, b], stat) }));
   R.querySelectorAll('.dg-tr').forEach((tr, i) => {
     if (!i) return;
     attr(tr, 'tabindex', 0); attr(tr, 'aria-selected', ROWS[i - 1][1] === stat);
@@ -142,7 +142,7 @@ function curve(box, o, c) {
   let over = 0;
   const draw = () => drawCurve(cv, w, h, { v: c.v, on: [c.a, c.b], hover: over, foe: c.foe });
   draw();
-  const wide = cv.width * 2 / DEPTHS, mid = (d) => (d - 0.5) * wide - 1, pair = [...new Set([c.a, c.b])].sort((a, b) => a - b);
+  const of = c.v.length, wide = cv.width * 2 / of, mid = (d) => (d - 0.5) * wide - 1, pair = [...new Set([c.a, c.b])].sort((a, b) => a - b);
   /* each tag over its own column, held inside the page and clear of the other */
   const at = pair.map((d) => Math.max(TAG / 2, Math.min(cv.width * 2 - TAG / 2, mid(d)))), tight = pair.length > 1 ? TAG - (at[1] - at[0]) : 0;
   if (tight > 0) { at[0] = Math.max(TAG / 2, Math.min(at[0] - tight / 2, cv.width * 2 - 1.5 * TAG)); at[1] = at[0] + TAG; }
@@ -152,14 +152,14 @@ function curve(box, o, c) {
     tag.style.left = at[i] + 'px'; tag.style.top = ((columnTop(h, Math.max(...under) / most) - 1) * 2 - 17) + 'px'; tag.style.transform = 'translateX(-50%)';
     box.append(tag);
   });
-  box.querySelector('.dg-axis').innerHTML = [...new Set([1, 5, 10, 15, DEPTHS, c.a, c.b])].filter((d) => d === c.a || d === c.b || ![c.a, c.b].some((q) => Math.abs(q - d) < 2))
+  box.querySelector('.dg-axis').innerHTML = [...new Set([...marksOf(of), c.a, c.b])].filter((d) => d === c.a || d === c.b || ![c.a, c.b].some((q) => Math.abs(q - d) < 2))
     .map((d) => '<span class="' + (d === c.a || d === c.b ? 'is-on' : '') + '" style="left:' + mid(d) + 'px">' + d + '</span>').join('');
-  const doc = box.ownerDocument, under = (e) => segAt(cv, e.clientX - cv.getBoundingClientRect().left);
+  const doc = box.ownerDocument, under = (e) => segAt(cv, e.clientX - cv.getBoundingClientRect().left, of);
   cv.addEventListener('pointermove', (e) => {
     const d = under(e);
     if (d === over) return;
     over = d; draw();
-    const html = tipCard(t('depth.at_of', { n: d, of: DEPTHS }), c.name, tipRow(t('depth.tip_sub'), times(c.v[d - 1])));
+    const html = tipCard(t('depth.at_of', { n: d, of }), c.name, tipRow(t('depth.tip_sub'), times(c.v[d - 1])));
     showHtml(doc, cv, html, () => html);
   });
   cv.addEventListener('pointerleave', () => { over = 0; draw(); hideTip(doc); });
@@ -170,7 +170,7 @@ function curve(box, o, c) {
 function movesLeaf(L, R, o) {
   const { risk } = o.v, pct = (n) => dec(n) + '%', on = (id) => (id === risk ? 'is-on' : '');
   L.innerHTML = head(t('depth.advancing')) + para(t('depth.advancing_1')) + head(t('depth.retreating')) + para(t('depth.retreating_1', { n: CLIMB.coolPulls })) + head(t('depth.returning')) + para(t('depth.returning_1'))
-    + head(t('depth.resulting'), o.v.r.name) + table([['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((k) => [t(k)]), ...[5, 10, 15, DEPTHS].map((d) => { const to = landing(o.hunt, d); return [[t('depth.at', { n: d })], [span(to.back)], [span(to.dead), 'is-foe'], [to.next]]; })], 'is-four');
+    + head(t('depth.resulting'), o.v.r.name) + table([['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((k) => [t(k)]), ...(o.v.f.of > DEPTHS ? [10, 15, DEPTHS, o.v.f.of] : [5, 10, 15, DEPTHS]).map((d) => { const to = landing(o.hunt, d); return [[t('depth.at', { n: d })], [span(to.back)], [span(to.dead), 'is-foe'], [to.next]]; })], 'is-four');
   R.innerHTML = head(t('depth.risk'), t('depth.lowest')) + STANCE_IDS.map((id) => { const l = linesOf(id);
     return '<div class="dg-lines ' + on(id) + '"><b>' + esc(stanceName(id)) + '</b><div><canvas aria-hidden="true"></canvas><p>' + [l.retreat, l.advance].map((n) => '<span data-pct="' + n + '">' + pct(n) + '</span>').join('') + '</p></div></div>'; }).join('')
     + '<p class="dg-key">' + ['retreat', 'hold', 'advance'].map((k) => '<span class="is-' + k + '">' + esc(t('depth.key_' + k)) + '</span>').join('') + '</p>'
@@ -201,7 +201,7 @@ function recordsLeaf(L, R, o) {
       + para(t('depth.above_eg', { level: eg.level, ground: own ? r.name : HUNT_INDEX[EXAMPLE].name, lo: eg.lo, hi: eg.hi, ok: eg.ok, low: eg.low, pct: eg.pct })) + para(t('depth.above_bonus'))
       + table([['depth.hero_level', 'depth.bonus_xp', 'depth.bonus_gold'].map((k) => [t(k)]), ...bonus.map((b) => [[t('hunting.level', { level: b.level })], got(b.xp), got(b.gold)])], 'is-bonus') : '');
   const { mode, best } = modeBest(bests && bests.grounds[o.hunt], f.levels.length > 1), list = (o.recent || []).filter((x) => x.mode === mode).slice(0, KEPT), dash = '–';
-  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && ofDepths(f.last)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && ofDepths(f.deep)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', ofDepths(f.start)]];
+  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && ofDepths(f.last, f.of)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && ofDepths(f.deep, f.of)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', ofDepths(f.start, f.of)]];
   const counted = list.filter((x) => x.xpH !== null), top = (k) => Math.max(...counted.map((x) => (x[k] === null ? -Infinity : x[k]))), at = (step) => { const d = depthOf(o.hunt, step); return d ? d.depth : dash; };
   const cell = (x, words, k) => [words, x.xpH === null ? 'is-off' : k && x[k] !== null && x[k] === top(k) ? 'is-top' : ''];
   R.innerHTML = head(t('depth.records'), t(mode === 'party' ? 'depth.who_party' : 'depth.who_solo', { name: nameOf(o.ctx.character) || t('away.your_hero') }))

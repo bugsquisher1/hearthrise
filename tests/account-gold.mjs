@@ -101,7 +101,7 @@ const TALLY = '2026-12-23-tally-tasks.sql';
 const LAST = '1536-best-with-the-end.sql';
 const CHAIN_END = (await manifest()).order.at(-1);
 /* hr_purse_of's last author: the same body as plpgsql, so its mutant is planted THERE and G12 judges the chain end too (huntArms). */
-const PURSE_READ = '1808-weapon-abilities-purse-plan-cache.sql';
+const PURSE_READ = '1939-weapon-abilities-purse-plan-cache.sql';
 
 /* §0's pins (G9 re-applies the MUTATED file, whose own bodies are not its pinned post-images) and §7's
    self-check are blinded so the arms below, not the migration, judge each mutant. */

@@ -3,7 +3,7 @@
 // tests/recruit-company.mjs — THE RECRUITED COMPANY'S FIRST PARTY HUNT: THE BOW SHOOTS, AND AUTO-SPEND PLACES EVERY NEW TALENT POINT,
 //   WINDOW OPEN OR BROWSER CLOSED (lane/recruits-ammo-talents, 2026-11-23; the first-hour walk on the set: "Bren: none loaded (no attacks)"
 //   for the whole first party hunt, and a recruit asked about points it would spend the same way; docs/design/redesign/20-v030-the-roads.md
-//   section 3.3; supabase/migrations/1038-start-kits.sql THE SHOT, 1053-recruits.sql, 1810-talent-roads.sql; CLAUDE.md §4 both paths).
+//   section 3.3; supabase/migrations/1038-start-kits.sql THE SHOT, 1053-recruits.sql, 1946-talent-roads.sql; CLAUDE.md §4 both paths).
 //
 // On the replayed chain with the SHIPPED edge, through the client's own doors: a brand-new account makes ONE Club hero (hr_create_hero),
 // reaches Level 5 (its level_xp set as its hunts would leave it, the one fixture shortcut), presses for its recruits (hr_recruit_company),
@@ -23,7 +23,7 @@
 //   node tests/recruit-company.mjs --arm=hunt   one arm
 //   node tests/recruit-company.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: supabase/migrations/1038-start-kits.sql supabase/migrations/1810-talent-roads.sql
+// mutant-anchors: supabase/migrations/1038-start-kits.sql supabase/migrations/1946-talent-roads.sql
 //   (each mutant is planted in a live body read from the booted chain with pg_get_functiondef and restored after its arm)
 // ci-step: db-replay | The recruited company's first party hunt - the bow shoots and auto-spend places each Talent point, both doors (1038, 1810)
 // ci-run: node tests/recruit-company.mjs

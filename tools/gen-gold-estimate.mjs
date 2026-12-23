@@ -45,7 +45,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (1642, owner 2026-12-22) are staged before it: the three grounds re-measured at their Levels and the gear-and-skill rule.
    Display and the Recommended tag only: no settle, purse or bound reads it. */
 /* 1679-coin-by-depth-estimate (systems audit, 2026-12-23, S-222): 1608 ships with v0.3.38; every open ground whose coin moved with the Depth fix. */
-export const OUT_NAME = '1679-coin-by-depth-estimate.generated.sql';
+export const OUT_NAME = '1910-open-quickthorn-maze-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

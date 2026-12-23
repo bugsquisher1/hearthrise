@@ -36,8 +36,8 @@
 //   hit-silence       #15 Catacomb Shroud: a Hoarfrost hit Silences its monster 3 s; another move's hit nothing
 //   break-kindle      #16 Lamplighter's Robe: the wearer's own shell breaking Kindles it; its next Fireball casts 30% stronger and spends it,
 //                     the one after casts plain
-//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under 45% of its health as it begins (healed past the line or not) Guards it -10% for 2 s
-//                     taken for 4 s; one on a hero over the line nothing
+//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under 45% of its health as it begins (healed past the line or not) Guards it -10% for 2s
+//                     taken for 4s; one on a hero over the line nothing
 //   absorb-reflect    #21 Drover's Hat (cut to 25%, lane/designer-sig-metric: 50% read 19.6 pace steps): a monster's blow the wearer's
 //                     shell takes lands a quarter of what it took back on that monster, exact; another hero's shell nothing
 //   low-mend-blunt    #23 Ferry Pennies (reshaped): a recovery ability begun under 60% (healed past it or not) Blunts every monster next to the wearer
@@ -45,7 +45,7 @@
 //   reset-from-move   The Wood Book: any Frost Lance hit makes Hoarfrost ready now, another move's nothing; the has filter (a planted
 //                     row): only on a chilled target, or another move's
 //                     hit on a chilled one, nothing; the chill is read as the hit lands
-//   heal-boon         Brewer's Apron: a Circle of Renewal landing on a hero gives it Emboldened for 4 s (+10% dealt), once a hero a cast;
+//   heal-boon         Brewer's Apron: a Circle of Renewal landing on a hero gives it Emboldened for 4s (+10% dealt), once a hero a cast;
 //                     another heal gives nothing
 // BATCH 3 (lane/signatures-batch-3, 2026-11-27; one case a row, each with its mutant, a new piece's seam or filter where it has one):
 //   taunt-party-guard #1 Bannerman's Pavise (reshaped, lane/designer-sig-batch4): a Challenge that takes monsters Guards every living hero of
@@ -65,13 +65,14 @@
 //   heal-mana         #27 Riverstone Earrings (reshaped, lane/designer-sig-batch4): a Water rune heal gives the wearer 0.5% of its max mana;
 //                     Mend none; the piece it carried (a planted row): mana to the hero healed, 10% of the HP it landed
 //   sickness-passes   #28 Vault Leech Ring: a monster dying with the wearer's Sickness passes it, time left, to the nearest monster
-//   bleed-six         #29 Fledgling Claw: the wearer's sixth Bleed lands on a monster at five; a plain hero's stays at five; never past six
+//   bleed-one-more       #29 Fledgling Claw (reshaped 2026-12-23): the wearer's Rend lays three Bleed stacks, a plain hero's two; never past five
 //   every-fifth-death the piece #31 carried (a planted row): the fifth death (whoever's blow) heals each hero of the party 3% of its own max
 //   ally-low-heal     #31 The Cellar Key (reshaped, lane/designer-sig-batch4): a blow that leaves an ally under the line heals that ally, once a
 //                     clock for each ally; one over the line, or on the wearer, nothing
 //   kill-mana         #33 Teamster's Mitts: a kill gives 2% of max mana, a hit that does not kill nothing
-//   boss-low-party    #38 Drowned Signet: a boss left under 25% Emboldens every living hero of the party (1.5 times its row, 10 s), once a
-//                     boss; a monster that is no boss nothing; a fallen hero nothing
+//   gain-as-dealt     every Signature that gives a hero more damage says the percent the hunt lands (a bonus held to 20 steps), never its row's
+//   low-target-party  #38 Drowned Signet (reshaped 2026-12-23): a hit leaving any monster under half Emboldens every living hero of the party
+//                     (0.7 of its row, 4 s); a fallen hero nothing; the piece it carried (a planted row): a boss alone, once a boss
 //   pull-chill        #42 Night Carter's Boots: a pull's start Chills its pack 3 s, none outside it (the seam is real-settle's)
 //   single-carry      the piece #43 carried (a planted row): a single-target move's kill carries its overkill to the nearest monster
 //   single-low-double #43 Bull's Tooth (reshaped, lane/designer-sig-batch4): a single-target hit that leaves a monster under 30% lands again
@@ -142,6 +143,7 @@ async function load(root) {
   M.RC = await imp('tests/hunt-core/fixtures/react-check.mjs');
   M.AD = await imp('src/data/abilities.js');
   M.ST = await imp('src/data/statuses.js');
+  M.AM = await imp('src/core/hunt/amount.js');
   M.DG = await imp('src/data/danger.js');
   M.RO = await imp('src/data/hunt-roles.js');
   M.RS = await imp('src/data/rule-subjects.js');
@@ -233,7 +235,7 @@ const cases = {
     if (BATCH_2.length + 1 > 20) return 'batch 2 is ' + (BATCH_2.length + 1) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_3.length > 20) return 'batch 3 is ' + BATCH_3.length + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     /* a rune Signature names a family (CC-5), and a rule that is no reaction reads it: a rune it saves (every 1: each cast, The Cold Candle
-       since lane/designer-sig-batch4), a stack cap it raises */
+       since lane/designer-sig-batch4) */
     const fams = Object.keys(M.RF.RUNE_FAMILIES);
     for (const [id, s] of Object.entries(M.SG.SIGNATURES)) {
       if (s.family !== undefined && !fams.includes(s.family)) return id + ': rune family ' + s.family;
@@ -245,7 +247,6 @@ const cases = {
       /* (batch 5) a standing raise on a family's casts (signature-casts.js castRaiseOf) */
       const rz = s.raise;
       if (rz && !(Object.keys(rz).every((k) => ['family', 'pm', 'of'].includes(k)) && fams.includes(rz.family) && Number.isInteger(rz.pm) && rz.pm > 0 && rz.pm <= 1000 && (rz.of === undefined || rz.of === 'shell'))) return id + ': raise ' + JSON.stringify(rz);
-      if (s.stackPlus && !(M.ST.STATUSES[s.stackPlus.status] && Number.isInteger(s.stackPlus.n) && s.stackPlus.n >= 1 && s.stackPlus.n <= 3)) return id + ': stackPlus ' + JSON.stringify(s.stackPlus);
       /* (batch 4) a cast's cost, an aura and a fall-back save, each in the shape its reader reads (signature-costs.js, signature-auras.js, fall-save.js) */
       const c = s.costs;
       if (c && !(['spell', 'heal'].includes(c.of) && ['none', 'hp'].includes(c.pay) && Object.keys(c).every((k) => ['of', 'pay', 'every', 'aboveHpPm', 'belowManaPm', 'ms', 'clockMs'].includes(k))
@@ -260,7 +261,7 @@ const cases = {
         && (a.to === undefined || (a.to === 'party' && a.with === undefined && a.r === undefined) || (a.to === 'with' && a.with !== undefined && a.r === undefined)) && (a.with === undefined || (M.SG.SIGNATURES[a.with] && a.with !== id))
         && (a.belowPm === undefined || (Number.isInteger(a.belowPm) && a.belowPm > 0 && a.belowPm < 1000)))) return id + ': aura ' + JSON.stringify(a);
       if (s.save && !(Object.keys(s.save).join() === 'clockMs' && Number.isInteger(s.save.clockMs) && s.save.clockMs >= 60000 && s.save.clockMs % 100 === 0)) return id + ': save ' + JSON.stringify(s.save);
-      if (!s.reacts.length && !s.saves && !s.stackPlus && !c && !a && !s.save && !rz) return id + ': a Signature with no rule';
+      if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz) return id + ': a Signature with no rule';
     }
     const slots = new Set(Object.values(M.ITEMS).map((it) => it.slot).filter(Boolean)), kinds = new Set(Object.values(M.ITEMS).map((it) => it.weaponType).filter(Boolean));
     const keys = new Set(M.CH.HEARTH_CHEST_KEYS.map((k) => k.id));
@@ -641,7 +642,7 @@ const cases = {
     a.hp = 44;
     M.HR.landHeal(g, a, 35, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     const s = stacksOf(a, 'guarded');
-    if (s.length !== 1 || s[0].left !== 2000 || M.SE.effectPm(a, 'takenPm') !== -100) return 'a Greater Mend begun at 44%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -10% for 2 s)';
+    if (s.length !== 1 || s[0].left !== 2000 || M.SE.effectPm(a, 'takenPm') !== -100) return 'a Greater Mend begun at 44%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -10% for 2s)';
     /* a planted row with a strength of its own (`pw`, permille of the status's row): half as much again */
     a.hp = 25; a.statuses = [];
     g.reacts = [{ kind: 'react', id: 'strong_test', on: 'heal', of: 'greater_mend', do: 'boon', status: 'guarded', pw: 1500, ms: 2000 }];
@@ -890,24 +891,25 @@ const cases = {
     if (a.mana !== 25) return 'the planted row gave the healed ' + a.mana + ' mana (want 10% of the 250 healed, 25)';
     return null;
   },
-  'bleed-six': (M) => {
-    /* #29 Fledgling Claw: the wearer's sixth Bleed lands on a monster at five; a plain hero's stays at five, and no landing goes past six */
-    const play = (worn) => {
-      const u = H(M, 1, 12, 3, 'melee_dps', { maxHit: 50 }), o = H(M, 2, 11, 3, 'ranger', { maxHit: 50 }), m = E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 });
+  'bleed-one-more': (M) => {
+    /* #29 Fledgling Claw: a Rend lays two Bleed stacks (one a hit) and one more for its wearer, never past the row's own five; a move that
+       spends no Rupture rune lays none */
+    const play = (worn, casts, move = 'rend') => {
+      const u = H(M, 1, 12, 3, 'melee_dps', { mana: 500, maxMana: 500, maxHit: 50 }), o = H(M, 2, 10, 8, 'healer'), m = E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 });
       const inst = fight(M, [u, o, m]);
+      inst.heroes = { 1: entry(M, [move]) };
+      u.target = 10;
       if (worn) wear(M, u, 'fledgling_claw');
       const sc = sc2(M, 70);
-      const lay = (by) => M.STS.applyStatus(inst, m, M.ST.STATUSES.bleed, { u: by.id, maxHit: 50, runeTier: 1 }, sc);
-      for (let i = 0; i < 5; i++) lay(o);
-      const five = stacksOf(m, 'bleed').length;
-      lay(u); const six = stacksOf(m, 'bleed').length;
-      lay(u); lay(o); const after = stacksOf(m, 'bleed').length;
-      return { five, six, after };
+      for (let k = 0; k < casts; k++) { u.cds = {}; u.gcdUntil = 0; at(inst, sc, k * 2000); M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc); }
+      if (!sc.events.some((e) => e.type === 'dmg' && e.ability === move && e.t === 10)) return 'CONTROL: no ' + move + ' landed';
+      return stacksOf(m, 'bleed').length;
     };
-    const w = play(true), p = play(false);
-    if (w.five !== 5 || p.five !== 5) return 'CONTROL: five stacks laid read ' + w.five + ', ' + p.five;
-    if (w.six !== 6 || w.after !== 6) return 'the wearer\'s Bleeds on a monster at five: ' + w.six + ', then ' + w.after + ' (want 6, 6)';
-    if (p.six !== 5) return 'a plain hero\'s Bleed went past five: ' + p.six;
+    const p = play(false, 1), w = play(true, 1), w2 = play(true, 2), q = play(true, 1, 'turning_cut');
+    if (p !== 2) return 'a plain hero\'s Rend: ' + p + ' Bleed stacks (want 2)';
+    if (w !== 3) return 'the wearer\'s Rend: ' + w + ' Bleed stacks (want 3)';
+    if (w2 !== 5) return 'the wearer\'s second Rend: ' + w2 + ' Bleed stacks (want the row\'s 5)';
+    if (q !== 0) return 'a Turning Blow laid ' + q + ' Bleed stacks';
     return null;
   },
   'every-fifth-death': (M) => {
@@ -950,25 +952,47 @@ const cases = {
     if (g.hp !== 250) return 'a blow on the wearer itself (left at 25%) healed it to ' + g.hp;
     return null;
   },
-  'boss-low-party': (M) => {
-    /* #38 Drowned Signet: a hit that leaves a boss under 25% makes every living hero of the party Emboldened at 1.5 times its row for 10 s,
-       once a boss; a monster that is no boss nothing */
+  'gain-as-dealt': (M) => {
+    /* a Signature that gives a hero more damage says what the hunt lands: a dealer's bonus is held to one tier of steps (amount.js
+       heldMorePct), so Emboldened's 10% deals 7% (the Kobold Idol said 10% until 2026-12-23) */
+    let read = 0;
+    for (const [id, s] of Object.entries(M.SG.SIGNATURES)) for (const r of s.reacts) {
+      const row = r.do === 'boon' ? M.ST.STATUSES[r.status] : null;
+      if (!row || !(row.dealtPm > 0)) continue;
+      const pct = M.AM.heldMorePct(Math.floor((row.dealtPm * (r.pw || 1000)) / 1000));
+      read++;
+      if (!s.tip.includes(' ' + pct + '% more damage') && !s.tip.includes('damage by ' + pct + '%')) return id + ' says "' + s.tip + '", the hunt lands ' + pct + '%';
+    }
+    return read >= 2 ? null : 'CONTROL: ' + read + ' Signatures give more damage (want the Signet and the Idol at least)';
+  },
+  'low-target-party': (M) => {
+    /* #38 Drowned Signet: a hit that leaves any monster under half makes every living hero of the party Emboldened at 0.7 of its row for
+       4 s; one that leaves it at half or over nothing, and no other hero's hit starts it */
     const r = H(M, 1, 10, 3, 'ranger'), k = H(M, 2, 12, 3, 'tank'), dead = H(M, 3, 11, 5, 'mage', { alive: false, hp: 0 });
     const boss = E(M, 10, 0, 13, 3, 2, { kind: 'captain_hask', hp: 1000, maxHp: 1000 }), mob = E(M, 11, 0, 13, 4, 2, { hp: 1000, maxHp: 1000 });
     const inst = fight(M, [r, k, dead, boss, mob]);
     if (M.MONSTERS[boss.kind].boss !== true || M.MONSTERS[mob.kind].boss === true) return 'CONTROL: the fixture\'s boss ' + boss.kind + ' and monster ' + mob.kind;
     wear(M, r, 'drowned_signet');
     const sc = sc2(M, 73, 1000);
-    blowAt(M, inst, sc, r, mob, 800, 'basic'); M.RX.drainReactions(inst, sc);
-    if (stacksOf(r, 'emboldened').length) return 'a monster that is no boss, under 25%, Emboldened the party';
-    blowAt(M, inst, sc, r, boss, 700, 'basic'); M.RX.drainReactions(inst, sc);
-    if (stacksOf(r, 'emboldened').length) return 'a boss at 30% Emboldened the party';
-    blowAt(M, inst, sc, r, boss, 100, 'basic'); M.RX.drainReactions(inst, sc);
-    for (const h of [r, k]) {
-      const s = stacksOf(h, 'emboldened');
-      if (s.length !== 1 || s[0].left !== 10000 || M.SE.effectPm(h, 'dealtPm') !== 150) return 'hero ' + h.id + ' after the boss fell under 25%: ' + JSON.stringify(h.statuses);
+    blowAt(M, inst, sc, r, mob, 500, 'basic'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(r, 'emboldened').length) return 'a monster left at half Emboldened the party';
+    blowAt(M, inst, sc, k, mob, 100, 'basic'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(r, 'emboldened').length) return 'another hero\'s hit Emboldened the party';
+    for (const [m, n] of [[mob, 10], [boss, 510]]) {
+      blowAt(M, inst, sc, r, m, n, 'basic'); M.RX.drainReactions(inst, sc);
+      for (const h of [r, k]) {
+        const s = stacksOf(h, 'emboldened');
+        if (s.length !== 1 || s[0].left !== 4000 || M.SE.effectPm(h, 'dealtPm') !== 70) return 'hero ' + h.id + ' after ' + m.kind + ' fell under half: ' + JSON.stringify(h.statuses);
+      }
+      r.statuses = []; k.statuses = [];
     }
     if (stacksOf(dead, 'emboldened').length) return 'a fallen hero was Emboldened';
+    /* the piece the row used to carry (a planted row): a boss alone, once a boss */
+    r.reacts = [{ kind: 'react', id: 'boss_test', on: 'hit', boss: true, belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', ms: 4000, clockMs: 600000, per: 'target' }];
+    blowAt(M, inst, sc, r, mob, 10, 'basic'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(r, 'emboldened').length) return 'the planted boss row fired on a monster that is no boss';
+    blowAt(M, inst, sc, r, boss, 10, 'basic'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(r, 'emboldened').length !== 1) return 'the planted boss row did not fire on a boss';
     r.statuses = []; k.statuses = [];
     blowAt(M, inst, sc, r, boss, 10, 'basic'); M.RX.drainReactions(inst, sc);
     if (stacksOf(r, 'emboldened').length) return 'the same boss Emboldened the party twice';
@@ -1635,10 +1659,10 @@ const cases = {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
-      /* (the Bold four: a Level 55 four at step 720 (680 until its heroes' default stances moved, 2026-12-22), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
+      /* (the Bold four: a Level 55 four at step 760 (680 until its heroes' default stances moved, 2026-12-22, and 720 until weapon types answered on every hit), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 720 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 760 : 570 }),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
@@ -1852,7 +1876,7 @@ const cases = {
   },
   'idol-cast-embolden': (M) => {
     /* #52 Kobold Idol (batch 6 read: the cooldown cut it was drafted with read -1.6 pace steps, Turning Blow already as often as its lane
-       lets it): a Flame Strike cast Emboldens every living hero of the party for 4 s; another move's cast nothing */
+       lets it): a Flame Strike cast Emboldens every living hero of the party for 4s; another move's cast nothing */
     const play = (move) => {
       const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 }), a = H(M, 2, 11, 3, 'healer');
       const m = E(M, 10, 0, 13, 3, 1, { hp: 90000, maxHp: 90000 });
@@ -1889,7 +1913,7 @@ const cases = {
     return null;
   },
   'chain-pack-guard': (M) => {
-    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4 s, once every 6 s. Two on it, a third on another
+    /* #54 Quarry Chain: a hit taken with three living monsters on the wearer Guards it (10% less damage) for 4s, once every 6 s. Two on it, a third on another
        hero or fallen, another hero's own hit: nothing */
     const k = H(M, 1, 12, 3, 'tank', { hp: 9000, maxHp: 9000 }), o = H(M, 2, 11, 3, 'healer', { hp: 9000, maxHp: 9000 });
     const ms = [0, 1, 2, 3].map((i) => E(M, 10 + i, 0, 13, 2 + i, 1));
@@ -1906,7 +1930,7 @@ const cases = {
     if (stacksOf(k, 'guarded').length || stacksOf(o, 'guarded').length) return 'another hero\'s hit Guarded somebody';
     hit(k);
     const g = stacksOf(k, 'guarded');
-    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4 s)';
+    if (g.length !== 1 || g[0].left !== 4000) return 'three on it: ' + JSON.stringify(g) + ' (want Guarded for 4s)';
     if (stacksOf(o, 'guarded').length) return 'the whole party was Guarded';
     const again = (ms) => { k.statuses = []; at(inst, sc, ms); hit(k); return stacksOf(k, 'guarded').length; };
     if (again(5900)) return 'Guarded again inside 6 s';
@@ -1986,8 +2010,8 @@ const mutants = [
   { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
   { name: 'the Pole\'s line at half health', case: 'heal-guard', edits: [[SG, "of: 'greater_mend', belowPm: 450,", "of: 'greater_mend', belowPm: 500,"]] },
   /* ── batch 3: each row's case, its mutant (a new piece's seam or filter, else the row itself) ── */
-  /* (lane/designer-sig-batch4) the Pavise at the -15% for 4 s that read 17.6 pace steps, over the band */
-  { name: 'the Pavise at -15% for 4 s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },
+  /* (lane/designer-sig-batch4) the Pavise at the -15% for 4s that read 17.6 pace steps, over the band */
+  { name: 'the Pavise at -15% for 4s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },
   { name: 'the Pavise guards only the tank', case: 'taunt-party-guard', edits: [[SG, "{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded'", "{ on: 'taunt', do: 'boon', to: 'self', status: 'guarded'"]] },
   { name: 'a taunt names no monsters', case: 'taunt-armor-break', edits: [[TG, "queueOn(inst, k, 'taunt', { n: took.length, list: took })", "queueOn(inst, k, 'taunt', { n: took.length })"]] },
   { name: 'an ally near its line queues nothing', case: 'near-fall-ready', edits: [[DM, "queueOn(inst, h, 'near_fall', { t: target });", ';']] },
@@ -2012,7 +2036,8 @@ const mutants = [
   { name: 'a heal to the moment\'s hero lands on the wearer', case: 'shell-break-heal', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", "for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) {"]] },
   { name: 'a heal moment carries no amount', case: 'heal-mana', edits: [[HRL, 'was, dmg: landed });', 'was });']] },
   /* (lane/signatures-batch-4: the Leech Ring's passed Sickness is retired with its row; a passed status is pass-on-death's planted Bleed) */
-  { name: 'a raised stack cap is never read', case: 'bleed-six', edits: [[ST, '    else if (before < row.maxStacks + stackPlus(inst, row, src)) list.push(fresh());\n', '']] },
+  { name: 'the Claw lays nothing more', case: 'bleed-one-more', edits: [[SG, "reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }]", 'reacts: []']] },
+  { name: 'the Claw reads any cast', case: 'bleed-one-more', edits: [[SG, "reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }", "reacts: [{ on: 'cast', do: 'status', status: 'bleed' }"]] },
   { name: 'every is never counted', case: 'every-fifth-death', edits: [[RX, '    if (c !== 0) return;\n', '']] },
   { name: 'a party heal lands on the wearer only', case: 'every-fifth-death', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", 'for (const t of [u]) {']] },
   { name: 'the Key heals the wearer\'s own hits too', case: 'ally-low-heal', edits: [[DM, '  if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(', '  if (blow && isMonster(source)) for (const h of rs) if (isAlly(h, target) || h === target) queueOn(']] },
@@ -2030,8 +2055,10 @@ const mutants = [
   /* (lane/designer-sig-batch5: the line as it was, 30%, read 2.2 pace steps at home with the brute filter) */
   { name: 'the Tooth\'s line at 30%', case: 'single-low-double', edits: [[SG, "{ on: 'hit', single: true, belowPm: 500,", "{ on: 'hit', single: true, belowPm: 300,"]] },
   /* (lane/signatures-batch-4: the Mitts' mana on a kill is retired with its row; the wearer's mana doer is #27's) */
-  { name: 'boss is never read', case: 'boss-low-party', edits: [[RQ, '(row.boss !== true || bossOf(inst, ctx.t))', 'true']] },
-  { name: 'the Signet has no clock', case: 'boss-low-party', edits: [[SG, "pw: 1500, ms: 10000, clockMs: 600000, per: 'target' }", 'pw: 1500, ms: 10000 }']] },
+  { name: 'boss is never read', case: 'low-target-party', edits: [[RQ, '(row.boss !== true || bossOf(inst, ctx.t))', 'true']] },
+  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "Casting Flame Strike or Kindled Edge increases your party's damage by 7% for 4s", "Casting Flame Strike or Kindled Edge increases your party's damage by 10% for 4s"]] },
+  { name: 'the Signet\'s boon falls under its words', case: 'gain-as-dealt', edits: [[SG, "status: 'emboldened', pw: 700", "status: 'emboldened', pw: 400"]] },
+  { name: 'the Signet reads a target at any health', case: 'low-target-party', edits: [[SG, "on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700", "on: 'hit', do: 'boon', to: 'party', status: 'emboldened', pw: 700"]] },
   { name: 'a moment\'s monsters are never read', case: 'pull-chill', edits: [[RX, '    : Array.isArray(ctx.list) ? ctx.list : [ctx.src || ctx.t];', '    : [ctx.src || ctx.t];']] },
   /* (lane/designer-sig-batch4: "a pull queues nothing" is retired with the Boots' pull-start Chill, the seam's one shipped reader, which read
      under on five shapes. The seam stays for a future pull row, which brings its real-settle case back: HANDOFFS 2026-11-28 designer-sig-batch4) */

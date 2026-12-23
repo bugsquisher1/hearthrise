@@ -65,7 +65,7 @@ const MID = autoBuild('sword', 18), AT22 = talentsAt(22, 'sword', [MID]), STEP =
 /* a Level 64 hero with everything placed but the Vow */
 const FULL = autoBuild('sword', 64), AT64 = talentsAt(64, 'sword', [FULL], PAID);
 
-const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
+const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['laptop-hunt', 1366, 641, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
 /* the window as a player sees it, and what stands out of its box or on its neighbour */
 const LOOK = (w) => {
   const root = document.querySelector(w + '.itl'), win = root && root.closest('.hs-win'), bar = document.querySelector('.hb-bar');
@@ -217,6 +217,22 @@ async function checks(overrides, shots, opts) {
         }
       }
       await q.ctx.close();
+    }
+    if (runs('TI-9')) {
+      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+      if (!up || !(await opened(page))) fails.push('TI-9 CONTROL: the window did not open');
+      else {
+        const ends = await page.evaluate((w) => { const e = [...document.querySelectorAll(w + '[data-ic-tip]')].map((n, i) => [i, n.getBoundingClientRect()]).filter(([, r]) => r.width && r.height && r.top > 150 && r.bottom < 850).sort((a, b) => a[1].left - b[1].left); return e.length > 1 ? [e[0][0], e[e.length - 1][0]] : []; }, W);
+        if (ends.length < 2) fails.push('TI-9 CONTROL: no two lines with a card');
+        for (const [k, side] of [[ends[0], 'left'], [ends[1], 'right']]) if (k !== undefined) {
+          const el = (await page.$$(W + '[data-ic-tip]'))[k];
+          await el.hover(); await page.waitForTimeout(350);
+          const at = await page.evaluate((w) => { const t = document.querySelector('.hw-tip.is-on'), b = document.querySelector(w.trim()).getBoundingClientRect(), r = t && t.getBoundingClientRect(); return !r ? 'nowhere' : r.right <= b.left ? 'left' : r.left >= b.right ? 'right' : 'over it'; }, W);
+          if (at !== side) fails.push('TI-9 the ' + side + ' line has its card ' + at);
+          await page.mouse.move(960, 5); await page.waitForTimeout(200);
+        }
+      }
+      await ctx.close();
     }
     if (runs('TI-3')) {
       const { ctx, page, errors, s, up } = await start({ mutateEnv: hero(22, AT22) });

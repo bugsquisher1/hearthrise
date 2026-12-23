@@ -1495,19 +1495,44 @@
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
       },
       {
-        "bytes": 4276627,
+        "bytes": 4264449,
         "on": "2026-12-23",
-        "why": "the fifteen weapon-type abilities (claude/project-thread-b3aj5x): their rows, Counters, statuses and the rules that read them in the hunt engine, and the Signatures and Talents that name them"
+        "why": "S-266, owner 2026-12-23 'Build all four': item Levels by rarity (gear-level.js), weapon resistances on every monster row, Depths past 20 on Bold with the Depth Limit, and it94d5's Trait and Signature conditions; rules and rows the engine reads"
       },
       {
-        "bytes": 4208426,
+        "bytes": 4264764,
         "on": "2026-12-23",
-        "why": "cut locked in (67615 bytes)"
+        "why": "the join of S-266 with set/v0.3.40 504f298671 (the Smelter's two spell rows, the Thicket's raise)"
       },
       {
-        "bytes": 4209012,
+        "bytes": 4264821,
         "on": "2026-12-23",
-        "why": "Greenfire Smelter's own two spell rows, from the set (1ce0f88f2b)"
+        "why": "two Very Rare pairs no hero can use both halves of join the banned list (gear-steps.js), measured with rarity stats and weapon weaknesses"
+      },
+      {
+        "bytes": 4265551,
+        "on": "2026-12-23",
+        "why": "S-276 (1947-depth-at-the-end.sql): each hero's end says the step and Risk it left at (combat-sim.js endMember leftAt, accrue-hunt.js hunt.ended.danger), code and its comments"
+      },
+      {
+        "bytes": 4290729,
+        "on": "2026-12-23",
+        "why": "each weapon type its own abilities (fifteen new, none shared), joined on the Bold Depth Limit, stats by rarity and weapon weaknesses"
+      },
+      {
+        "bytes": 4290744,
+        "on": "2026-12-23",
+        "why": "a saved Staff bar's old Mend slot is Clear Spring"
+      },
+      {
+        "bytes": 4291359,
+        "on": "2026-12-23",
+        "why": "the weapon abilities joined with v0.3.40: the Culvert Bat that keeps its hero and the reworded lines the engine's data carries"
+      },
+      {
+        "bytes": 4291665,
+        "on": "2026-12-23",
+        "why": "v0.3.41's two grounds joined under the weapon abilities (their rows, words and Traits)"
       }
     ]
   }

@@ -208,8 +208,9 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
   const killsOf = (out) => (out.members || []).reduce((n, m) => n + Number((m.delta && m.delta.journal && m.delta.journal.meta && m.delta.journal.meta.kills) || 0), 0);
   const ledgerRows = async () => Number(await one(db, `select count(*) from public.player_ledger where session_id = any($1::uuid[])`, [sids]));
   /* `so`: the viewed hello's own options for this one window (tests/danger-db.mjs DZ-7: `{ minWindowMs: 0 }`, the floor a switch's
-     collect settles at mid-hunt, set-activity.js collectCurrentWindow), so a viewed window may be shorter than HUNT_SETTLE_MIN_MS */
-  const settle = async (toMs, so = {}) => {
+     collect settles at mid-hunt, set-activity.js collectCurrentWindow), so a viewed window may be shorter than HUNT_SETTLE_MIN_MS.
+     `quiet`: no early asks before it (DZ-10: with an end of the hunt already due, an ask settles it instead of answering the start point) */
+  const settle = async (toMs, { quiet = false, ...so } = {}) => {
     const t0 = performance.now();
     try {
       if (door === 'fire' && !seam) {
@@ -233,7 +234,7 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
       if (door === 'viewed') {
         const w = Math.round((toMs - from) / windowMs);
         const early = Math.floor((w * VIEWED_ASKS[0]) / VIEWED_ASKS[1]) - Math.floor(((w - 1) * VIEWED_ASKS[0]) / VIEWED_ASKS[1]);
-        for (let i = 0; i < early; i++) {
+        for (let i = 0; i < early && !quiet; i++) {
           const a = await hello({ minWindowMs: 1e15 });
           if (a.reason !== 'below_min_span' || !a.body.hunt_live || (!a.body.state && a.body.hunt_slim !== true)) throw new Error('an early ask did not answer the live start point: ' + JSON.stringify({ o: a.outcome, r: a.reason }));
           if (recording) { asks++; answers.push(a.body); }

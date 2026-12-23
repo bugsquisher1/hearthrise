@@ -87,7 +87,7 @@ async function send(ctx, root) {
   const body = reportBody({
     text: box.value, character: ctx.character, windows: ctx.wm.openIds(), diag, fps, shot, idem,
     view: { w: win.innerWidth, h: win.innerHeight, screenW: scr.width, screenH: scr.height, dpr: win.devicePixelRatio,
-      rootFont: win.getComputedStyle(doc.documentElement).fontSize, phone: ctx.isPhone(), ua: win.navigator.userAgent },
+      rootFont: win.getComputedStyle(doc.documentElement).fontSize, phone: ctx.isPhone(), ui: ctx.iron && ctx.iron() ? 'new' : 'classic', ua: win.navigator.userAgent },
   });
   let r;
   try { r = await ctx.account.reportProblem(body); } catch (e) { r = { ok: false, status: 'network' }; }

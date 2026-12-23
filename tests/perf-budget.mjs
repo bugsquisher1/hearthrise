@@ -51,6 +51,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { signIn } from './_client-harness.mjs';
 import { HARNESS as LIVE_H } from './hunt-live.mjs';
 import { LOG_MAX_LINES } from '../src/data/combat-text.js';
 import { STATIONS } from '../src/data/world/stations.js';
@@ -682,13 +683,11 @@ async function leakRule(extra) {
       return { nodes: m.Nodes, listeners: m.JSEventListeners };
     };
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await signIn(page);
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForFunction(() => !!document.querySelector('.char-tab[data-slot="1"]') && !!document.querySelector('.hs-launchers'));
     await page.waitForTimeout(6000);
-    const tab = (s) => page.click('.char-tab[data-slot="' + s + '"]');
+    const tab = (s) => showHero(page, s);
     const hop = async (s) => { await tab(s); await page.waitForTimeout(900); };
     const bag = async () => { await page.click('[data-hs-open="inventory"]'); await page.waitForTimeout(350); await page.click('[data-hs-open="inventory"]'); await page.waitForTimeout(350); };
     await hop(1); await hop(0); await bag();
@@ -709,6 +708,9 @@ async function leakRule(extra) {
     return fails;
   } finally { srv.close(); await browser.close(); server.close(); }
 }
+
+/* A hero comes on screen by its tab; the new interface puts the tabs away in a hunt, and there the press is on the hero's portrait in the Party. */
+const showHero = (page, slot) => page.click(['.char-tab', '.hp-portrait[data-app="open-hero"]'].map((c) => c + '[data-slot="' + slot + '"]:visible').join(', '));
 
 /* ── one run ── */
 async function scenario(o) {
@@ -740,10 +742,7 @@ async function scenario(o) {
     const cdp = o.browser === 'chromium' ? await ctx.newCDPSession(page) : null;
     const heap = async () => { if (!cdp) return null; await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize; };
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-    await page.waitForSelector('form[data-auth="sign-in"]');
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await signIn(page);
     await page.waitForSelector('[data-app="play"][data-slot="0"]');
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers');
@@ -786,7 +785,7 @@ async function scenario(o) {
     if (cdp && o.profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
     const t0 = Date.now();
     const at = async (ms) => { const d = t0 + ms - Date.now(); if (d > 0) await page.waitForTimeout(d); };
-    const tab = (slot) => page.click('.char-tab[data-slot="' + slot + '"]').catch((e) => errors.push('switch: ' + pressWhy(e)));
+    const tab = (slot) => showHero(page, slot).catch((e) => errors.push('switch: ' + pressWhy(e)));
     await at(D * 0.15); await page.evaluate(() => window.__perf.mark('switch B')); await tab(1);
     await at(D * 0.25); await page.evaluate(() => window.__perf.mark('switch A')); await tab(0); if (!phone) await showLog(); await showAnalyzer();
     await at(D * 0.35); await page.evaluate(() => window.__perf.mark('storm')); srv.S.storm = true;

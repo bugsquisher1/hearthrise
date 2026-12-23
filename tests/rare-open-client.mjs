@@ -105,14 +105,14 @@ async function pure(base) {
   is('RC-4 another weapon is another build', v(raw(1, 'bronze_sword', 'weapon'), { weapon: 'oak_staff' }), 'side');
   is('RC-4 the same stats and a Trait more', v(raw(1, 'bronze_helm', 'helmet'), { weapon: 'bronze_sword', helmet: 'bronze_helm' }), 'best');
   is('RC-4 a Level short', [v(raw(1, 'iron_helm', 'helmet'), { weapon: 'bronze_sword' }), G.verdictsOf([hero({}, { equipment: {} })], piece(raw(1, 'iron_helm', 'helmet'))).get(0).words], ['no', 'Requires Level 10']);
-  /* H76: a hat with spell damage for a party of four, whose tank wears a helm: Item Details and the report give one answer, and Equip stands on the healer */
+  /* H76: a hat with spell damage for a party of four, whose tank wears an iron helm (a bronze one is under the hat's Rare item Levels): Item Details and the report give one answer, and Equip stands on the healer */
   const seat = (slot, equipment) => Object.assign(hero({}, { equipment }), { slot }), hat = (o) => piece(raw(1, 'apprentice_helmet', 'helmet', { traits: [{ id: 'down_the_drain', rank: 1 }], ...o }));
-  const party = [seat(0, { weapon: 'bronze_sword', shield: 'bronze_shield', helmet: 'bronze_helm' }), seat(1, { weapon: 'bronze_sword' }), seat(2, { weapon: 'shortbow' }), seat(3, { weapon: 'apprentice_staff' })];
+  const party = [seat(0, { weapon: 'bronze_sword', shield: 'bronze_shield', helmet: 'iron_helm' }), seat(1, { weapon: 'bronze_sword' }), seat(2, { weapon: 'shortbow' }), seat(3, { weapon: 'apprentice_staff' })];
   const said = (p, ...more) => G.verdictsOf(party, p, ...more), keys = (m) => [...m.values()].map((x) => x.key), told = said(hat());
   is('RC-4 one Rare, four heroes', keys(told), ['down', 'side', 'side', 'best']);
   is('RC-4 the report says Item Details\' words', [...told.values()].map((x) => x.words), V.rowsFor(hat(), party).map((r) => L.DETAILS_TEXT['verdict_' + r.verdict]));
   is('RC-4 Equip stands on the hero it is Recommended for', G.heroFor(party, told, party[0]), 3);
-  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Magic Attack +2', 'Defense +1', 'Max Mana +8']);
+  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +15', 'Magic Attack +2', 'Defense +1', 'Max Mana +8']);
   is('RC-4 worn or on its way, it is Recommended to nobody else', [keys(said(hat({ worn: { slot: 1, equip_slot: 'helmet' } }))), keys(said(hat(), true))], [['down', 'worn', 'side', 'up'], ['down', 'side', 'side', 'up']]);
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
@@ -148,7 +148,9 @@ async function pure(base) {
   is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   /* H176: the leader fell, rejoined a few seconds before the end, and its short part took every hourly figure off a 30 minute hunt */
   const half = { ms: 1800000, xp: 1000, xpH: 2000, kills: 60, balance: 500, balanceH: 1000 }, brief = { ms: 20000, xp: 50, xpH: null, kills: 1, balance: 5, balanceH: null }, rates = (l) => D.figures(l, 0).figs.slice(1).map((f) => f[3]);
-  is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
+  /* the figure over the party's XP is the party's, one hero's is not called that (Fable review 2026-12-23 A3) */
+  is('RC-6 the hourly XP says whose it is', [rates([half])[0], rates([half, half])[0]], ['2,000 XP/h', '4,000 Party XP/h']);
+  is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 Party XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
   const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
@@ -199,6 +201,10 @@ async function pure(base) {
   is('RC-12 ...on the next opening where a Rare stood', [look([], [here]), look([shut(3)], [here]), look([shut(3)], [here], true)], [ID(8), ID(8), 'seal']);
   looked.pick = ID(8);
   is('RC-12 ...but never over the player\'s own press', look([shut(3)], [here], true), ID(8));
+  /* RC-13 a running hunt on a 1366x641 screen (`fold`): nothing is picked for the player, what they pressed stands, and a larger window leads with the Seal again */
+  const small = { card: SID }, fold = (on) => G.stagePick(small, SID, [shut(3)], [here], [ID(8)], false, on);
+  const turns = [fold(true), fold(false), fold(true)]; small.pick = 'seal'; small.led = null;
+  is('RC-13 the Seals start folded', [turns, fold(true)], [[null, 'seal', null], 'seal']);
   /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
      lets go of the Rares opened on the last one's */
   const mineNow = new Set([SID.toLowerCase()]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
@@ -268,8 +274,9 @@ const MUTANTS = [
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
   ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'live && d.held ? d.held : ', ''],
   ['RC-12 the figures stand over a new Seal', 'src/shell/windows/report-stage.js', 'st.pick === undefined || st.pick === null || gone', 'st.pick === undefined || gone'],
-  ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'false'],
-  ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'again'],
+  ['RC-13 the Seal a larger window led with stays open', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', '(again && st.pick === st.led)'],
+  ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'false'],
+  ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'again'],
   ['RC-11 the count stays as found', 'src/shell/windows/report-cache.js', '? Math.min(row.n, ', '? Math.max(row.n, '],
   ['RC-11 Open is only for the hero on screen', 'src/shell/windows/report-cache.js', " || own[0] || null;", ' || null;'],
   ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],

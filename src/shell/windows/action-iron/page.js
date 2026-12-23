@@ -1,13 +1,15 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/action-iron/page.js — CONFIGURE ACTION'S BODY UNDER ?ui=iron: ONE SLOT OF THE ACTION BAR (the owner's leftover screens, 2026-12-22).
 //
-//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and a change not saved is asked about first
+//   the strip    where the slot stands among the ones it takes turns with (./strip.js); another cell opens in place, and the changes made so far are kept;
+//                a pick of another kind (food with an ability's slot open) opens the slot that holds it, or takes a free one
 //   the list     what the hero can use, two columns of abilities or a table of supplies (./list.js)
 //   Use When     up to three conditions, a line each (./when.js)
 //   the facts    the row under the pointer, else the pick, in its niche (./facts.js, ./alcove.js); a spell's runes; what the hunt can still carry in
-//   the foot     the answer, Empty Slot, Cancel, Save
-// The draft and its one intent are today's window's (../../bar-draft.js, ../configure-action.js act): nothing applies until Save, every press is off while
-// the server answers, a refusal keeps the draft and marks its condition. Hosted by Loadouts, a change lands in the loadout's copy as it is made.
+//   the foot     the answer, Clear Slot, Discard (once something changed), Save
+// The slot's draft is today's window's (../../bar-draft.js, ../configure-action.js act); every change lands in a copy of the bar as it is made (./copy.js, or
+// the loadout's while Loadouts hosts the window), so several slots are set before the one Save, which closes the window or goes back to Loadouts. Every press
+// is off while the server answers, and a refusal keeps the changes and marks its condition.
 // The window keeps one size, and the list its top row, whatever is picked or pointed at.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
@@ -24,20 +26,23 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
+import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editSet, hosted, keepInHost, moveSlot, openOther, saveOpen, slotChanged } from '../../bar-draft.js';
+import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther } from '../../bar-draft.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
 import { setupState } from '../../slot-waits.js';
+import { redrawn } from '../../window-fit.js';
 import { actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
 import { readBar, slotTip } from '../hunt-prep/loadout-bar.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { drawFor } from '../town-iron/brush.js';
 import { alcove } from './alcove.js';
+import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
-import { groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { metricOf, whenHtml, within } from './when.js';
+import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
+import { condTip, metricOf, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -54,7 +59,8 @@ const press = (x, key, primary) => IK.btn(t(key), { act: 'cfg', primary, attrs: 
 /* everything the window draws, read once a patch */
 function read(ctx, v, s, lastTab) {
   const cs = ctx.character, d = s.draft, set = editSet(cs), tab = lastTab(), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo;
-  const facts = { bag: carriedOf(cs), store: set.store, skills, set, worn };
+  /* what this hero can use now: in a hunt its bag; in town the Storage a start draws too, or food kept there reads 0 and stands behind Show All */
+  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, set, worn };
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);
@@ -96,38 +102,72 @@ export function patchAction(host, ctx, v, lastTab) {
     host.innerHTML = FRAME;
     attr(host.querySelector('.cfa-groups'), 'aria-label', t('configure.slots'));
     attr(host.querySelector('.cfa-list'), 'aria-label', t('configure.list'));
-    host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'hunting.empty_slot') + press('cancel', 'controls.cancel') + press('save', 'ironhud.save', true));
+    host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'ironhud.discard') + press('save', 'ironhud.save', true));
   }
-  const q = read(ctx, v, s, lastTab), d = s.draft, off = s.pending, list = host.querySelector('.cfa-list');
+  const copy = holdCopy(cs, !!host.closest('.is-page')), changed = !!copy && copy.changed();
+  /* a refusal is read on its own slot, under its own list */
+  if (s.error && v.error !== s.error) { v.tab = null; v.hover = null; }
+  v.error = s.error;
+  const q = read(ctx, v, s, lastTab), d = s.draft, off = s.pending, list = host.querySelector('.cfa-list'), lit = ctx.doc.activeElement;
+  if (off && lit && host.contains(lit)) v.focus = lit.getAttribute('data-focus') || v.focus;
   markup(host.querySelector('.cfa-groups'), groupsHtml(ctx, q.strip, s.open));
   markup(host.querySelector('.cfa-prio'), priorityHtml(q.strip, s.open));
   markup(host.querySelector('.cfa-tabs'), tabsHtml(q.tab, q.shown, v.all));
   const onBar = new Set(q.wires.filter((w, i) => w && i !== s.open).map((w) => keyOf(w.action)));
   patchList(list, ctx, { tab: q.tab, shown: q.shown, groups: q.strip.lanes, worn: q.facts.worn, pick: keyOf(d.action), onBar, empty: q.table.empty });
-  /* another list or another slot starts at its top; a pick only comes into view */
-  const at = q.tab + '|' + s.open, now = at + '|' + keyOf(d.action);
-  if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
   const w = whenHtml(d, { risk: q.risk, note: q.note, bad: s.error && Number.isInteger(s.error.condition) ? s.error.condition : null });
   prop(host.querySelector('.cfa-when'), 'hidden', !d.action.id);
   markup(host.querySelector('.cfa-when-h'), w.head);
   markup(host.querySelector('.cfa-when ol'), w.list);
+  /* another list or another slot starts at its top; a pick only comes into view. A condition more or less is other room for the list: it lets go of the
+     height the shell fitted it to (window-fit.js), or it stood at one row over an empty half */
+  const at = q.tab + '|' + s.open, room = at + '|' + d.conditions.length, now = room + '|' + keyOf(d.action);
+  if (list.getAttribute('data-room') !== room) { attr(list, 'data-room', room); list.style.maxHeight = ''; redrawn(list); }
+  if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
   patchSide(host, ctx, q, s);
-  const say = host.querySelector('.cfa-say');
-  text(say, s.ask ? t('ironhud.unsaved') : s.msg);
-  cls(say, 'is-bad', !!s.error && !s.ask);
-  cls(say, 'is-ask', s.ask);
+  const say = host.querySelector('.cfa-say'), foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
+  text(say, s.msg || (changed ? t('ironhud.unsaved') : ''));
+  cls(say, 'is-bad', !!s.error);
+  cls(say, 'is-ask', !s.msg && changed);
   for (const b of host.querySelectorAll('button, select, input')) prop(b, 'disabled', off || b.hasAttribute('data-off'));
-  const foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]'), held = hosted(cs);
-  text(foot('cancel'), t(s.ask ? 'ironhud.discard' : 'controls.cancel'));
+  /* a page of Loadouts leaves without its change by Cancel; the window by its X, or by Discard once something changed */
+  text(foot('cancel'), t(copy ? 'ironhud.discard' : 'controls.cancel'));
+  prop(foot('cancel'), 'hidden', !!copy && !changed);
   prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);
-  prop(foot('save'), 'disabled', off || !d.action.id || !(held || slotChanged(cs)));
+  prop(foot('save'), 'disabled', off || (!copy && !d.action.id));
+  attr(foot('save'), 'data-idle', copy && !changed ? '' : null);   // a lesson points at Save only once there is something to save (launcher-coach.js)
+  if (s.ask) { s.ask = false; answerShut(say, foot('save')); }
+  if (!off && v.focus) { focusBack(host, ctx.doc, v.focus, s.open); v.focus = null; }
+}
+
+/* The X, Escape or the window's key with changes not saved: every try is answered as Supplies answers it (widgets/iron-bar.js asked), the words light up
+   again and Save has the focus. */
+function answerShut(say, save) {
+  if (say.animate) say.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 220, iterations: 2, easing: 'steps(4)' });
+  save.focus({ preventScroll: true });
+}
+
+/* a press that is off loses the keyboard's place: once the server has answered it goes back there, or to the open slot */
+function focusBack(host, doc, key, open) {
+  const at = doc.activeElement;
+  if (at && at !== doc.body && !at.disabled) return;
+  const to = [key, 'slot.' + open].map((k) => host.querySelector('[data-focus="' + k + '"]:not([disabled], [hidden])')).find(Boolean);
+  if (to) to.focus();
 }
 
 /* ── THE TOOLTIPS ── */
 
+/* does the choice of this box not fit it? A select scrolls nothing, so its words are measured in its own face. */
+let pen = null;
+function isCut(el) {
+  const g = el.ownerDocument.defaultView.getComputedStyle(el), words = el.options[el.selectedIndex];
+  pen = pen || el.ownerDocument.createElement('canvas').getContext('2d');
+  pen.font = g.font;
+  return !!words && pen.measureText(words.text).width + parseFloat(g.paddingLeft) + parseFloat(g.paddingRight) > el.clientWidth + 0.5;
+}
 const label = (words) => () => '<b class="hw-tip-name">' + esc(words) + '</b>';
 /** @returns {[() => string, boolean]|null} what writes the tooltip, and whether it is only a name */
-function tipOf(ctx, v, s, lastTab, key) {
+function tipOf(ctx, v, s, lastTab, key, el) {
   const dot = key.indexOf('.'), kind = dot < 0 ? key : key.slice(0, dot), id = key.slice(dot + 1), d = s.draft, cs = ctx.character, set = editSet(cs);
   if (kind === 'slot') {
     if (Number(id) === s.open) return null;   // the open slot's facts stand beside the list
@@ -137,6 +177,7 @@ function tipOf(ctx, v, s, lastTab, key) {
   if (kind === 'earlier' || kind === 'later') return [label(kind === 'earlier' ? t('ironhud.earlier') : t('ironhud.later')), true];
   if (kind === 'held') return [label(t('ironhud.on_bar')), true];
   if (kind === 'item') return [label(itemName(id)), true];
+  if (kind === 'cond') return d.conditions[Number(id)] && isCut(el) ? [() => condTip(d.conditions[Number(id)]), false] : null;
   if (kind === 'leave') return [() => IK.tip({ name: t('configure.leave') }, '<p>' + esc(t(runeSupplyOf(d.action).own.length ? 'configure.leave_tip' : 'configure.leave_off')) + '</p>'), false];
   const q = read(ctx, v, s, lastTab);
   if (kind === 'risk') return q.risk ? [() => IK.tip({ name: t('configure.risk') }, '<p>' + esc(t('configure.risk_tip')) + '</p>'), false] : null;
@@ -152,7 +193,7 @@ function dragGauge(ctx, cs, s, i, ev, el, repaint) {
   if (!c || !(box.width > 0)) return;
   const to = (e) => {
     const n = within(c, Math.round(((e.clientX - box.left) / box.width) * (100 / DRAG_STEP)) * DRAG_STEP);
-    if (s.draft && !s.pending && n !== c.value) { c.value = n; s.ask = false; s.go = null; repaint(); }
+    if (s.draft && !s.pending && n !== c.value) { c.value = n; repaint(); }
   };
   const end = () => {
     for (const [type, fn] of [['pointermove', to], ['pointerup', end], ['pointercancel', end]]) doc.removeEventListener(type, fn);
@@ -168,7 +209,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (ev.type === 'mouseover' || ev.type === 'focusin') {
     if (!s.draft) return false;
     const on = ev.target.closest('[data-tip]'), key = on && host.contains(on) && (ev.type === 'mouseover' || on.matches(':focus-visible')) ? on.getAttribute('data-tip') : null;
-    const tip = key ? tipOf(ctx, v, s, lastTab, key) : null;
+    const tip = key ? tipOf(ctx, v, s, lastTab, key, on) : null;
     if (tip) showHtml(ctx.doc, on, 'cfa|' + key + '|' + s.open + '|' + JSON.stringify(s.draft), tip[0], tip[1]);
     const row = ev.target.closest('[data-x="pick"]'), k = row ? { type: row.getAttribute('data-type'), id: row.getAttribute('data-id') } : null;
     if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
@@ -193,25 +234,44 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (action !== 'cfg' || ev.type !== 'click') return undefined;
   const x = hit.getAttribute('data-x'), d = s.draft, store = (editSet(cs) || {}).store;
   hideTip(ctx.doc);
-  const go = s.go, turn = (to) => { openOther(cs, to.i, to.kind); v.tab = null; v.hover = null; v.grp = to.grp; repaint(); };
   if (x === 'slot') {
-    const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp'), to = { i, grp, kind: ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells' };
-    if (i === s.open) { s.ask = false; s.go = null; v.grp = grp; repaint(); }
-    else if (!hosted(cs) && slotChanged(cs)) { s.ask = true; s.go = to; repaint(); }
-    else turn(to);
+    const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp');
+    v.grp = grp;
+    if (i !== s.open) { openOther(cs, i, ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells'); v.tab = null; v.hover = null; }
+    repaint();
     return true;
   }
-  /* a change not saved, and another slot pressed: Save or Discard, then that slot */
-  if (go && x === 'save') { s.ask = false; s.go = null; saveOpen(cs, repaint, () => turn(go)); return true; }
-  if (go && x === 'cancel') { turn(go); return true; }
-  s.go = null;
+  /* a pick of another kind never takes the open slot's place: in an ability's slot, food did, while the strip had moved on to Food (player review 2026-12-23,
+     T165). One the bar holds opens its own slot; any other takes a free one, where today's act then puts it. */
+  if (x === 'pick' && d.action.id) {
+    const a = { type: hit.getAttribute('data-type'), id: hit.getAttribute('data-id') };
+    if (tabOf(a) === tabOf(d.action)) return undefined;
+    const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a)), i = held < 0 ? freeFor(cs, (editSet(cs) || {}).role, a) : held;
+    /* the same list, which stays where it was pressed: another slot's would start at its top, under a pointer that never moved */
+    if (i !== null) { openOther(cs, i, tabOf(a)); v.tab = null; v.hover = null; v.seen = tabOf(a) + '|' + i + '|'; }
+    if (held < 0) return undefined;
+    repaint();
+    return true;
+  }
+  const bar = hosted(cs);
+  if (x === 'cancel' && bar && bar.drop) bar.drop();
+  /* emptied in the copy, under the list it stood in, and still the slot that is open */
+  if (x === 'clear' && bar && bar.send) {
+    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp), own = p.groups.find((g) => g.at.includes(s.open));
+    if (own) v.grp = own.id;
+    v.hover = null;
+    v.focus = x;
+    bar.write(s.open, null);
+    openOther(cs, s.open, p.kind);
+    repaint();
+    return true;
+  }
   if (x === 'move') { moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
   if (x === 'every') { v.all = !v.all; v.seen = null; repaint(); return true; }
   if (x !== 'rune' && x !== 'store' && x !== 'leave') return undefined;
   if (hit.getAttribute('aria-disabled') !== 'true') {
     const id = hit.getAttribute('data-' + x);
     d.action = withSupply(d.action, x === 'rune' ? { tick: id, on: !runeSupplyOf(d.action).own.includes(id) } : x === 'store' ? { store: id } : { onEmpty: runeSupplyOf(d.action).onEmpty === 'leave' ? 'store' : 'leave' }, store);
-    s.ask = false;
     keepInHost(cs);
     repaint();
   }

@@ -13,7 +13,7 @@ export const SETGUIDE = {
   top_stamina_r2: 'Dodatkowy czas polowania',
   top_stamina_v2: '+{block} h, najwyżej {blocks} razy dziennie',
   top_depth: 'Głębia i Ryzyko',
-  top_depth_1: 'Każde łowisko ma {depths} Głębi. Drużyna idzie dalej, gdy walki idą dobrze, i cofa się, gdy stają się zbyt groźne.',
+  top_depth_1: 'Każde łowisko ma {depths} Głębi, a przy Śmiałym Ryzyku można zejść jeszcze niżej. Drużyna idzie dalej, gdy walki idą dobrze, i cofa się, gdy stają się zbyt groźne.',
   top_depth_2: 'Głębiej potwory są silniejsze i dają więcej XP, złota i łupów.',
   top_depth_r1: 'Ostrożne',
   top_depth_v1: 'Wczesny odwrót',

@@ -119,6 +119,7 @@ const COMPONENT_SCOPED = {
   '--tr-mk': 'the Burning Tower stage: one hero marker leader colour (you, party, rival); varies per .tt-mk',
   '--tr-loop': 'the Burning Tower chest scene: one sprite loop, last frame offset, from its own frame count; varies per .tc-fire / .tc-chest',
   '--tr-row': 'the Burning Tower stage: one landing row in landings.png (the metal of its key), set per landing by src/shell/tower-stage.js',
+  '--tip-gap': 'the space between an item tooltip\'s blocks: smaller on the short screen\'s wide tooltip, set on .hw-tip in windows.css',
   '--tr-colw': 'the Burning Tower stage: the chimney width, set from src/data/tower-art.js on .tt-stage and narrowed on the phone sheet (.tt-shaft)',
   '--tr-lw': 'the Burning Tower stage: a landing band width, set from src/data/tower-art.js on .tt-stage and narrowed on the phone sheet (.tt-shaft)',
   '--tr-hi': 'the Burning Tower stage: one marker head in heads.png (its outfit), set per marker by src/shell/tower-stage.js',

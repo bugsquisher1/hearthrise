@@ -254,6 +254,8 @@ export const SETWIN = {
   row_mark_white: 'Biały',
   row_isize: 'Rozmiar interfejsu',
   row_isize_h: 'Rozmiar wszystkich okien, paneli i tekstu. Nie można wybrać rozmiaru, który nie mieści się w oknie gry.',
+  row_style: 'Styl interfejsu',
+  row_style_h: 'Po zmianie gra wczyta się ponownie.',
   row_full: 'Pełny ekran',
   row_full_h: 'Wypełnia cały ekran. Esc wyłącza pełny ekran.',
   row_fps: 'Limit klatek na sekundę',

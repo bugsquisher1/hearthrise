@@ -58,6 +58,8 @@ export const DETAILS_TEXT = Object.freeze({
   worn_by: 'Equipped on {hero}',
   trait: 'Trait',
   traits: 'Traits',
+  no_stack: 'Doesn\'t Stack With',
+  no_stack_party: 'Another Copy in the Party',
   signature: 'Signature Effect',
   signature_one: 'One Active per Hero',
   restores_health: 'Restores Health',
@@ -104,6 +106,7 @@ export const DETAILS_TEXT = Object.freeze({
   hp: 'Max Health',
   mana: 'Max Mana',
   crit_chance: 'Critical Chance',
+  damage_healing: 'Damage and Healing',
   damage_reduction: 'Damage Reduction',
   strength_tip: 'Raises damage only in Halls, the Burning Tower and the Catacombs.',
   /* its presses, and what holds one off */

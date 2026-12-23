@@ -47,7 +47,7 @@ export const COMBAT = [
     ev: 'CONFIRMED' }),
   L('blow.weakness-damage', 'base-damage', 'global', 'Weapon weakness damage', {
     at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
-    def: 'WEAKNESS_BONUS.damage 1.20: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.2',
+    def: 'WEAKNESS_BONUS.damage 1.25: a basic blow from the weapon family a monster is weak to (its weaponWeak) deals x1.25',
     range: 'above 1. The damage product (weakness x bane x weapon element) is held to MAX_TOTAL_DAMAGE_MULT 1.90',
     touches: 'kill speed of the matching weapon on each ground (189 of 190 monsters carry a weaponWeak), so which way is best where', out: KILL, f: ['C-WEAKNESS'],
     tests: [['tests/monster-facts.mjs', 'the bestiary\'s weakness line']],
@@ -55,6 +55,14 @@ export const COMBAT = [
     flags: [flag('ineffective', 'Spells do not read it: a cast is a share of the NEUTRAL blow, so a caster gets nothing from a weakness', '44 X-SPELLS-SKIP-WEAKNESS, CONFIRMED (that it is unintended is a HYPOTHESIS)'),
       flag('ineffective', 'The hatchets (weaponType axe) match no monster: WEAPON_AXES has no axe side, so the axes way never gets this bonus', '52-review-combat H1 and patches/combat-1.json, CONFIRMED there')],
     ev: 'CONFIRMED (read)' }),
+  L('blow.weapon-resist', 'base-damage', 'global', 'Weapon resistance damage', {
+    at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
+    def: 'WEAKNESS_BONUS.resist 0.80: a basic blow from a weapon family a monster resists (its weaponResist) deals x0.8; its to-hit does not move',
+    range: '0.7 to 0.9: under 0.7 one weapon type is shut out of a ground, over 0.9 nobody notices',
+    touches: 'kill speed of the resisted weapon types on each ground, so which party suits which ground', out: KILL, f: ['C-WEAKNESS'],
+    tests: [['tests/monster-facts.mjs', 'the bestiary\'s weakness and resistance lines']],
+    perturb: P('the knob weaknessDamage picks only the damage number on this line'),
+    ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23, S-266: an ordinary four on Steady within 3% of what it earned before)' }),
   L('blow.weakness-accuracy', 'base-damage', 'global', 'Weapon weakness accuracy', {
     at: [at('src/core/combat.js', 'export const WEAKNESS_BONUS = ')],
     def: 'WEAKNESS_BONUS.accuracy 1.15: the matching weapon\'s to-hit ratio x1.15',

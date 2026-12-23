@@ -7,12 +7,12 @@
 //   DG-4  the server's recent hunts are read whole or dropped: a broken row never reaches the page, and no answer is null, not an empty list
 //   DG-5  the plate's glow: the first advance and the first retreat of an account, once each, only inside one hunt, and only once the server has
 //         said what the account has seen
-//   DG-6  a click on Depth asks for the guide on the ground being hunted, once, and an ended hunt asks for nothing
+//   DG-6  a click on Depth opens the Book on its Hunting Depth page, never the Hunts window (owner 2026-12-23), and that page is in the Book's list
 //   DG-7  the preview opens at the party's own Depth (Depth 1 on a first visit), and selecting another leaves the Starting Depth alone
 //
 // Run: node tests/depth-guide.mjs            green only when every rule holds
 //      node tests/depth-guide.mjs --mutate   each rule bites: every planted fault below must turn it red by name
-// mutant-anchors: src/shell/depth-math.js, src/session/hunt-records.js, src/shell/widgets/depth-glow.js, src/shell/depth-door.js
+// mutant-anchors: src/shell/depth-math.js, src/session/hunt-records.js, src/shell/widgets/depth-glow.js
 //
 // ci-step: client-guards | Depth guide - the engine's own numbers, and a glow once an account
 // ci-run: node tests/depth-guide.mjs
@@ -27,12 +27,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 async function rules(base) {
   const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
   const at = (p) => import(pathToFileURL(join(base, p)).href);
-  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS } = await at('src/data/danger.js');
+  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS, DEPTH_LIMIT } = await at('src/data/danger.js');
   const { HUNT_GROUNDS } = await at('src/data/hunt-grounds.js'), { dangerDial } = await at('src/core/hunt/danger.js');
 
   for (const [hunt, d] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
     const f = M.factorsOf(hunt, Array(n).fill(d.refLevel || d.entryLevel || 20));
-    for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTHS || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
+    for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTH_LIMIT.max || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
+    /* past the ground's Depths a four's XP and gold still rise, each Depth over the last (Bold's Depth Limit, owner 2026-12-23) */
+    if (f && n === 4 && [f.xp, f.gold].some((v) => v.slice(DEPTHS).some((x, i) => !(x > v[DEPTHS - 1 + i])))) bad('DG-1', hunt + ' past Depth ' + DEPTHS, [f.xp.slice(DEPTHS - 1), f.gold.slice(DEPTHS - 1)]);
     const p = M.packsOf(hunt, n), top = dangerDial(HUNT_GROUNDS[hunt], d.topStep, n).pull[0];
     if (!p || p.max < top || p.min > p.max || p.respawnS * 1000 !== DANGER.respawnMs) bad('DG-2', hunt + ' for ' + n, [p, top]);
   }
@@ -46,7 +48,7 @@ async function rules(base) {
   }
 
   for (const hunt of Object.keys(DANGER_GROUNDS)) {
-    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTHS }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
+    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTH_LIMIT.max }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
     if (!all.includes(most) || all.some((n) => n > most)) bad('DG-3', hunt + ' most a death takes', most);
   }
   const reads = [[{ live: false, last: null, start: 1 }, 0], [{ live: false, last: null, start: 1 }, 13], [{ live: false, last: 14, start: 10 }, 0], [{ live: true, last: 14, start: 10 }, 0]].map((a) => { const r = M.readingAt(...a); return r.own + '>' + r.read; }).join();
@@ -69,11 +71,9 @@ async function rules(base) {
   const deaf = new AccountCoach({ rpc: async () => { throw new Error('offline'); } }), dark = await walk({ accountCoach: deaf }, plate(), [['a', 1], ['a', 2]]);
   if (dark !== ',' || deaf.read.size) bad('DG-5', 'it lights before the server has said what was seen', dark);
 
-  const { takeGuide } = await at('src/shell/depth-door.js'), asked = [];
-  const out = () => ({ character: cs, wm: { openTab: (...a) => asked.push(a.join()) }, refresh: () => {} });
-  cs.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: true } : undefined); G.openDepthGuide(out());
-  cs.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended: false } : undefined); G.openDepthGuide(out());
-  if (asked.join() !== 'hunts,mill_cellar' || takeGuide(cs, 'the_sewer') || !takeGuide(cs, 'mill_cellar') || takeGuide(cs, 'mill_cellar')) bad('DG-6', 'the ask', asked);
+  const { LISTS } = await at('src/shell/windows/book-iron/model.js'), asked = [];
+  G.openDepthGuide({ character: cs, wm: { openTab: (...a) => asked.push('tab ' + a.join()), goTo: (win, o) => asked.push([win, o.tab, o.find].join()) }, refresh: (id) => asked.push('refresh ' + id) });
+  if (asked.join('; ') !== 'wiki,grounds,depth; refresh wiki' || LISTS.grounds()[0] !== 'depth') bad('DG-6', 'the press opens', [asked, LISTS.grounds()[0]]);
   return fails;
 }
 
@@ -86,7 +86,7 @@ const MUTANTS = [
   ['DG-4', 'src/session/hunt-records.js', "&& nat(h.ms) !== null)", ')'],
   ['DG-5', 'src/shell/widgets/depth-glow.js', '|| was.key !== now.key ', ''],
   ['DG-5', 'src/shell/widgets/depth-glow.js', 'if (!ok || held', 'if (held'],
-  ['DG-6', 'src/shell/depth-door.js', '  WISH.delete(cs);\n', ''],
+  ['DG-6', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
 ];
 
 if (process.argv.includes('--mutate')) {

@@ -25,7 +25,7 @@ import { copyOf } from './inks.js';
 
 /** How often a creature is met on a ground. */
 export const freq = (how) => t('book.how_' + how);
-const WEAPON_SIGN = Object.freeze({ sword: 'sword', hammer: 'hammer', ranged: 'ranged', magic: 'magic' });
+const WEAPON_SIGN = Object.freeze({ sword: 'sword', hammer: 'hammer', axe: 'axe', ranged: 'ranged', magic: 'magic' });
 /* the drawing's height by the room the window has, and how little of the foot is worth filling with tracks */
 const DRAWING = Object.freeze({ short: 218, tall: 310 }), TRACKS_FROM = 74, STUDY_FROM = 90;
 const SLAYER = MASTERY.findIndex((r) => r.id === 'slayer');
@@ -126,7 +126,7 @@ function facts(k, R, c, titles) {
     k.head(t('book.per_kill')), k.row(t('book.xp_hero'), t('book.xp_n', { n: whole(c.xp) }), 'xp'), k.row(t('book.gold_party'), c.gold[0] === c.gold[1] ? gold(c.gold[0]) : t('book.gold_span', { lo: whole(c.gold[0]), hi: whole(c.gold[1]) }), 'gold'), ...titles);
   const lives = k.el('div', '', k.head(t('book.weaknesses')), weapon && k.row(t('book.weapon_' + weapon), damage(c.weak.damagePct), weapon), weapon && k.row('', t('book.more_accuracy', { pct: dec(c.weak.accuracyPct) })),
     ...more.map((e) => k.row(elementName(e.element), damage(-e.pct), e.element)), !weapon && !more.length && k.row(t('book.weaknesses'), t('book.none')),
-    less.length > 0 && k.head(t('book.resistances')), ...less.map((e) => k.row(elementName(e.element), t('book.less_damage', { pct: dec(e.pct) }), e.element)),
+    less.length + c.resists.length > 0 && k.head(t('book.resistances')), ...c.resists.map((r) => k.row(t('book.weapon_' + r.weapon), t('book.less_damage', { pct: dec(r.damagePct) }), WEAPON_SIGN[r.weapon])), ...less.map((e) => k.row(elementName(e.element), t('book.less_damage', { pct: dec(e.pct) }), e.element)),
     k.head(t('book.habitat'), k.el('small', '', k.toHunts(c.homes[0].hunt))), ...c.homes.flatMap((h) => [k.ground(h.hunt, freq(h.how)), h.band && k.row(t('book.recommended'), span(h.band))]));
   R.append(k.el('div', 'bk-two', fight, lives));
 }
@@ -150,7 +150,7 @@ function drops(k, R, c, { rec, short }) {
 
 /* the studies the first two ranks earn; until then their places wait in pencil. With no kill log both are open: nothing is held back on a guess */
 function studies(k, c, o, known, rank) {
-  const marks = masteryKills(c.id), wide = (o.rw - 26) >> 1, open = (i) => !o.rec.log || (known && rank > i);
+  const marks = masteryKills(c.id), wide = o.half ? o.rw & ~1 : (o.rw - 26) >> 1, open = (i) => !o.rec.log || (known && rank > i);
   const one = (i, draw) => k.el('div', 'is-' + MASTERY[i].id, k.head(rewardOf(i)), open(i) ? draw(k.doc, c.id, wide) : k.el('div', 'bk-locked', t('book.unlocks_at', { count: marks[i], n: whole(marks[i]) })));
   return k.el('div', 'bk-studies', one(0, poses), one(1, bones));
 }

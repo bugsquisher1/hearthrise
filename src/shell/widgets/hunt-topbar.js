@@ -21,7 +21,7 @@ import { connection } from '../../net/connection.js';
 import { t } from '../../render/player-text.js';
 import { trainingNowOf } from '../training-now.js';
 import { patchTowerBar } from './tower-bar.js';
-import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthNow } from '../../session/danger-sections.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -88,16 +88,15 @@ function ironTopbar(hud) {
     + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.ir_report') + '</button>' + hud.wayBackHtml()
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
-    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
-    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place, and says it all: "Leaving in 5s", with no line under it (owner 2026-12-23)
+    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>' + hud.targetHtml();
 }
 
 /** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
     `danger` section, as depthMark reads it. Pure. */
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
@@ -226,7 +225,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   else if (!LEAVE_SINCE.has(el) || (cd && cd.phase === 'counting')) LEAVE_SINCE.set(el, ctx.now());
   text(line, leaving && !over ? leavingLine(cd, ctx.now() - LEAVE_SINCE.get(el), connection.state()) : '');
   prop(line, 'hidden', !leaving || over);
-  prop(el.querySelector('.ht-why'), 'hidden', over || !cd || cd.phase !== 'counting');
+  const why = el.querySelector('.ht-why');
+  if (why) prop(why, 'hidden', over || !!train || !cd || cd.phase !== 'counting');   // a training stops at the press: no hunt goes on
   attr(leave, 'data-leaving', leaving);
   prop(leave, 'disabled', over || leaving);
   /* A hunt that is over (the hero is back in town) keeps only the way back to its summary (Tyler 10-19):
@@ -249,7 +249,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
     server's `danger` section ("Steady, Depth 7 of 20"), never the raw step; '' off the scale. */
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
 }
@@ -280,7 +280,7 @@ export function groundSteps(cs, hunt) {
     return { pips, on, end: t('hud.steps_level', { n: ends }), words: t('hud.steps_level_aria', { n: ends, at: lv.level }) };
   }
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const at = p ? depthOf(hunt, p.step) : null;
+  const at = depthNow(p);
   if (!at) return null;
   return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
 }

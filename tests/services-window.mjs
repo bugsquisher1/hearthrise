@@ -42,6 +42,7 @@
 //  name change, every control off while in flight, missing sections fail
 //  safe. --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

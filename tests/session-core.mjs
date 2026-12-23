@@ -319,7 +319,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/imbue-intents.js': { rule: 1 },
   /* lane/temper-pane: a Temper rank and a re-seat at the shown price, one askVia each on the one rule */
   'src/session/temper-intents.js': { rule: 2 },
-  /* the Talents (1810-talent-roads.sql): learn, auto-spend, the reset, and a build saved, used and deleted, one askVia each on talent-intents.js press */
+  /* the Talents (1946-talent-roads.sql): learn, auto-spend, the reset, and a build saved, used and deleted, one askVia each on talent-intents.js press */
   'src/session/talent-intents.js': { rule: 6 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
@@ -2275,7 +2275,7 @@ async function rules(M) {
     await PI.startPartyHunt(acc, cs, 'millrace_sewer');
     return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
-  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
+  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Hunt not started. Bram is
      still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
      says it is home, then starts the party; a hero on a real hunt is not sent home by it. The server is asked first: with another seat that
      cannot go (a full bag, played 2026-12-23) the training, paid by the hour, goes on and that seat alone is named. */

@@ -169,8 +169,10 @@ export const SPOT = Object.freeze({
    corridor mouth and was held there by the pack). */
 export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });
 
-/* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). */
-export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2 });
+/* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). `wayRound`: how many tiles more than the
+   straight way a Melee hero walks to a tile beside a monster (roles.js closeIn). No way round measured on the other grounds is longer;
+   past 40 it is a lap of the Catacombs, begun while a monster stood in the short way and left again half a second later. */
+export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2, wayRound: 20 });
 
 /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "fix pathing so that the tank doesn't stand next to the wall. During an
    8 box it ruins the whole point"). A holding tank whose pack is still walking in, more of it than his tile's box
@@ -246,6 +248,7 @@ export function validate() {
   if (!Number.isInteger(CHALLENGE.holderMinHpPm) || CHALLENGE.holderMinHpPm < 0 || CHALLENGE.holderMinHpPm > 1000) out.push('CHALLENGE.holderMinHpPm is permille 0..1000');
   for (const [k, v] of Object.entries(AI_REPATH_MS)) if (!Number.isInteger(v) || v <= 0 || v % 100 !== 0) out.push('AI_REPATH_MS.' + k + ' must be a whole number of sub-steps');
   if (!Number.isInteger(SURROUND.repathMs) || SURROUND.repathMs % 100 !== 0) out.push('SURROUND.repathMs must be a whole number of sub-steps');
+  if (!Number.isInteger(SURROUND.wayRound) || SURROUND.wayRound < 1) out.push('SURROUND.wayRound must be whole tiles, at least 1');
   if (!Number.isInteger(OPEN_GROUND.steps) || OPEN_GROUND.steps < 0 || OPEN_GROUND.steps > 4) out.push('OPEN_GROUND.steps must be whole moves 0..4, a small step');
   if (!Number.isInteger(OPEN_GROUND.wayRound) || OPEN_GROUND.wayRound < 2 || OPEN_GROUND.wayRound > 8) out.push('OPEN_GROUND.wayRound must be whole tiles 2..8, box and ring at least');
   if (!(SPOT.hysteresis >= 0)) out.push('SPOT.hysteresis must be >= 0');

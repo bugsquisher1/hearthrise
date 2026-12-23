@@ -50,6 +50,7 @@ export const KNOB_MOVES = Object.freeze({
 export const LEVER_MOVES = Object.freeze({
   // ── the hero's blow ──
   'blow.weakness-accuracy': ['+hero.hitChance'],
+  'blow.weapon-resist': ['+hero.weakFactor'],
   'damage.element-cap': ['+hero.weakFactor'],
   'damage.total-cap': ['+hero.weakFactor'],
   'damage.bane-cap': ['+hero.weakFactor'],
@@ -150,6 +151,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.answers': [['-tier.dmg', 'a Parried monster\'s next blow lands nothing, and a Staggered one loses its wind-up and swings pushMs later (abilities.js answer, damage.js resolveAttacks, monster-spells.js land)']],
   /* THE OPENING GAP (lane/regen-throw EP-6): a start ground pays its XP gap from openStep + PAY.openGap, not its band's refStep (danger.js payRefOf) */
   'danger.open-gap': [['~kill.xp', 'the start ground XP gap is read from openStep + openGap (danger.js payRefOf, hunt/danger.js gapOf)']],
+  'danger.deep': [['+kill.xp', 'on Bold a hunt climbs past its ground\'s top to its Depth Limit and each step there pays 1 + payStepXp more (danger.js DEEP)']],
   'danger.pay': [['+kill.xp', 'on a stance a kill pays a share of the killer\'s own Level from the hours table (danger.js levelShareXp, read by xp-share.js), x the depth ratio'],
     ['+kill.coin', 'on a stance a kill\'s coin is the roll x the pull\'s share x the depth ratio at the wage\'s coin ratio (dangerDial coinPm, read by hunt-rewards.js payKill)']],
   /* THE POWER STEP ON GEAR (lane/r9; declared by lane/econ-levers on the merge, the base's graph --check named it) */
@@ -215,6 +217,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
+  'gear.rarity-levels': [['+gear.weapon', 'a worn piece counts as an item of its Level plus its rarity\'s, in every slot (src/core/gear-level.js)']],
   'gear.slot-weights': [['~gear.weapon', 'the weights split a kit\'s item Level between slots, summing to 1000 (GS-1): a raised slot takes share from the others'],
     ['~gear.armor', 'the same split, the armor slots\' side']],
   'gear.named-piece': [['+gear.weapon', 'a named Scarce piece keeps its own item Level, up to 5 over the ground base, and the power step reads it as it is (danger.js named)']],

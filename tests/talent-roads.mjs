@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/talent-roads.mjs — THE TALENTS ON THE SERVER (supabase/migrations/1810-talent-roads.sql), on the replayed chain, against the rules the
+// tests/talent-roads.mjs — THE TALENTS ON THE SERVER (supabase/migrations/1946-talent-roads.sql), on the replayed chain, against the rules the
 // engine and the browser read (src/core/roads.js, src/data/roads.js).
 //
 //   node tests/talent-roads.mjs              the guard
@@ -29,7 +29,7 @@ import { bootReplay } from './schema-replay.mjs';
 import { ROAD_RULES, ROADS, HEARTH, FAVORED, roadsOf } from '../src/data/roads.js';
 import { pointsAt, bothAt, cleanBuild, buildOn, buildProblems, autoSpend, spentRoad, spentHearth } from '../src/core/roads.js';
 
-const FILE = '1810-talent-roads.sql';
+const FILE = '1946-talent-roads.sql';
 const WEAPONS = [...new Set(ROADS.map((r) => r.weapon))];
 const one = async (db, sql, args) => { const r = (await db.query(sql, args)).rows[0]; return r ? Object.values(r)[0] : undefined; };
 const sorted = (o) => Object.fromEntries(Object.entries(o || {}).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -296,7 +296,7 @@ async function presses(db) {
 /* TR-REFUND: the file applied over heroes of the old map (its own replay, up to the file before it) */
 async function refund() {
   const { readFile } = await import('node:fs/promises');
-  const { db } = await bootReplay({ upTo: '1809-talent-roads-catalogue.generated.sql' }), bad = [];
+  const { db } = await bootReplay({ upTo: '1945-talent-roads-catalogue.generated.sql' }), bad = [];
   const C = ['000000c1-0000-4000-a000-00001810b001', '000000c1-0000-4000-a000-00001810b002', '000000c1-0000-4000-a000-00001810b003'];
   await db.query('begin');
   for (const [i, u] of C.entries()) {

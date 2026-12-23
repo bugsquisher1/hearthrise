@@ -381,6 +381,17 @@ const SEED = '-4611686018427387904';
    world, every four's tally, and sewer-2's timeline; every kill count held (281 / 592 / 151 / 116 / 195).
    Cause, read by laying the settles beside origin/set/v0.3.40's (6f3508686a): a unit carries its opening (openOn, openPm), and the start bars hold
    each weapon type's Counter, so the fight's report lists one more action (Stand Fast, Clear Spring). Sewer-2's front hero casts its own moves. */
+/* RE-PINNED 2026-12-23 (the weapon abilities joined with claude/project-thread-djrvqr 633fb6b469), RULES MEANT TO MOVE THEM (owner 2026-12-23:
+   weapon weaknesses and resistances on every hit, stats by rarity): all five from settle 1 (kills 281 -> 286, 592 -> 578, 151, 116, 195 -> 201).
+   Proved by laying the old files back one at a time over the join: with a weakness at x1.20 on a basic alone and no resistance (combat.js
+   WEAKNESS_BONUS, damage.js typePm) warrens-4 holds; with the slimes weak to Swords again (monster-classes.js) glade-4, glade-1-kite and sewer-2
+   hold; with an element's answer held to the conditional ceiling again (amount.js) muster-steps-4's world and timeline hold, its tally alone
+   moving with what a kill pays (danger.js). The Catacombs lap fix (movement.js, roles.js) moves none of them. */
+/* RE-PINNED 2026-12-23 (new heroes at Distance 3 and 4, Tyler), DEFAULTS MEANT TO MOVE THEM: every pin with a healer or a Mage (kills warrens-4
+   281 -> 288, glade-4 592 -> 584, sewer-2 116 -> 115, muster-steps-4 195 -> 204); glade-1-kite, a lone ranger, held. Cause: the healer's
+   default 5 -> 3 and the Mage's 6 -> 4 (src/data/rule-subjects.js, 1826). Proved: with 5 and 6 put back every pin holds. */
+/* RE-PINNED 2026-12-23 (the weapon abilities joined with main 9a5d855792, v0.3.40): both sides above, together. Proved: with main's Distances
+   (rule-subjects.js) and its Culvert Bat (monster-roles.js, monsters.js) put back to the abilities' own, all five pins of 5bbe48c12a hold. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

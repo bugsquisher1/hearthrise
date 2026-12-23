@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // mutant-rule-functions: checks pure selectRules armourWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
@@ -262,9 +263,11 @@ async function armourWordRules(base) {
     const w = it.slot ? ARMOUR_WEIGHT[it.armourClass] : null;
     const pw = AW.pieceWords(id);
     if (!w) { if (pw) fails.push('AW-34 ' + id + ' (no armor weight) gets a weight line'); continue; }
-    const f = FULL[w];
-    const ok = pw && pw.head.toLowerCase() === w + ' armor'
-      && (f ? pw.text.includes(pc(f[1] / ARMOUR_SLOTS.length) + ' ' + f[0] + ', of the ' + pc(f[1]) + ' a full ' + w + ' set') : /no HP or mana/.test(pw.text) && /miss/.test(pw.text));
+    const f = FULL[w], rows = pw ? pw.rows.map((r) => r.join(' ')) : [];
+    const pool = f && f[0].replace('max', 'Max').replace('mana', 'Mana').replace('HP', 'Health');
+    const ok = pw && pw.head.toLowerCase() === w + ' armor' && rows.length >= 2
+      && (f ? rows[0] === pool + ' ' + pc(f[1] / ARMOUR_SLOTS.length) && rows[1] === 'Total, Full Set of ' + ARMOUR_SLOTS.length + ' ' + pc(f[1])
+        : rows[0] === 'Max Health and Mana No Bonus' && rows[1] === 'Enemy Hit Chance Reduced');
     if (!ok) { fails.push('AW-34 ' + id + ' (' + w + ') tooltip weight line reads ' + JSON.stringify(pw)); break; }
   }
   const wornW = AW.wornWeights({ helmet: 'iron_helm', body: 'bronze_platebody', boots: 'leather_boots', pants: 'apprentice_pants', cape: Object.keys(ITEMS).find((k) => ITEMS[k].slot === 'cape'), weapon: 'iron_sword' });
@@ -522,8 +525,8 @@ async function checks(overrides, shots, opts) {
         if ((await weightsLine()) !== want) fails.push('AW-34 the worn-weight line reads ' + JSON.stringify(await weightsLine()) + ', want ' + JSON.stringify(want));
         if (shots) await shot(page, 'armour-weight-1440x900-doll');
         await page.hover('.hw-slot[data-slot="helmet"]');
-        const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on .hw-tip-weight'); return t ? t.textContent : null; });
-        if (!tip || !tip.startsWith('Heavy armor') || !tip.includes(share(VITALS.heavyHpPermille, 1) + ' max HP, of the ' + share(VITALS.heavyHpPermille, ARMOUR_SLOTS.length) + ' a full heavy set of ' + ARMOUR_SLOTS.length))
+        const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on .hw-tip-weight'); return t ? t.textContent + '|' + [...t.nextElementSibling.children].map((e) => e.textContent).join('|') : null; });
+        if (!tip || !tip.startsWith(['Heavy Armor', 'Max Health', share(VITALS.heavyHpPermille, 1), 'Total, Full Set of ' + ARMOUR_SLOTS.length, share(VITALS.heavyHpPermille, ARMOUR_SLOTS.length)].join('|')))
           fails.push('AW-34 the worn plate helmet\'s tooltip weight line reads ' + JSON.stringify(tip));
         if (shots) await shot(page, 'armour-weight-1440x900-doll-tip');
         /* AW-21 IN THE PAGE: a side-grade's own attribute on its card and its compare (lane/a-compare-lines 2026-11-16, re-landed by lane/a-honesty-rescue;
@@ -634,9 +637,10 @@ async function checks(overrides, shots, opts) {
           artOk(m, 'Storage');
           /* TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4): the storage's well at the left, the bag's at the right, starting and ending on
              one line, each drawing the room the server says it has left (100 a container), and no pocket in view cut at either well's foot */
-          /* at the viewport's height and half a pocket shorter: one height can leave a whole row at both feet by chance (qa13-layout's kind
-             row did at 1440x900, and the snap's mutant passed), two heights half a row apart cannot both */
-          for (const short of want.apart ? [0, want.pocket / 2] : []) {
+          /* at the viewport's height and a quarter, half and three quarters of a pocket shorter: one height can leave a whole row at both feet by chance
+             (qa13-layout's kind row did at 1440x900, and the snap's mutant passed), and so did two half a row apart with GitHub's wider letters
+             (run 51406289427): the heads above the wells take part of the change. Over a whole row's steps some foot cuts a pocket. */
+          for (const short of want.apart ? [0, 0.25, 0.5, 0.75].map((k) => k * want.pocket) : []) {
             if (short) { await page.setViewportSize({ width: vw, height: vh - short }); await page.waitForTimeout(400); }
             const at = short ? tag + '(' + (vh - short) + ' high) ' : tag;
             const s = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] .hw-store-well')).map((w) => {

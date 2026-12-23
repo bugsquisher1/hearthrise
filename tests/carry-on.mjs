@@ -665,7 +665,7 @@ async function wordsArm() {
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
   if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. During the hunt the store only sells Salted Shrimp\.$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. Your hero won't buy more, because you asked to keep 100,000 gp\.$/.test(kept)
+  if (!/\. You're 5 Cooked Shrimp and 3 Salted Shrimp short of what the last hunt used\. The Gold Reserve of 100,000 gp stops further purchases\.$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes
@@ -752,7 +752,7 @@ async function wordsArm() {
       return [...first, went()];
     };
     const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
-    if (!/^Gold: 250 gp\. .*300 gp .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+    if (!/^Gold: 250 gp\. .*300 gp, .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
     if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a hero that can eat is asked first: ' + JSON.stringify([own, rich]));
     const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
     if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
@@ -799,9 +799,9 @@ const SUPERSEDED = Object.freeze({
   /* 1684-invites-closed.sql restates hr_party_invite_core whole, and 1707 splices that image; laid whole, 1238 would put its own older one back
      under 1707. 1238's watched body (hr_party_seat_own) is still its own */
   '1238-party-join-with.sql': '1684-invites-closed.sql',
-  /* 1810-talent-roads.sql restates hr_talent_spent for the new Talents and drops the plan's own table, which 1152 pins and reads; 1152's watched
+  /* 1946-talent-roads.sql restates hr_talent_spent for the new Talents and drops the plan's own table, which 1152 pins and reads; 1152's watched
      body (hr_hero_ground_of) is still its own */
-  '1152-talents-plan-cache.sql': '1810-talent-roads.sql',
+  '1152-talents-plan-cache.sql': '1946-talent-roads.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
@@ -1874,7 +1874,7 @@ async function homeViewed(db, M) {
 }
 
 /* ── CO-AWAY: ONE RULE FOR A SEAT THAT IS AWAY, BY BOTH DOORS, BROWSER CLOSED (1127-party-start-leaves-away.sql; QA pass 15 B: Brannoc's Enter
-   with party answered "Nobody went in. Corwenna is away." while the away card's Carry on had gone without her) ── */
+   with party answered "Hunt not started. Corwenna is away." while the away card's Carry on had gone without her) ── */
 async function awayArm(db, M) {
   const bad = [];
   return H.inTx(db, async () => {

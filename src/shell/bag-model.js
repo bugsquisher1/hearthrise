@@ -48,7 +48,7 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
+import { t } from '../render/player-text.js'; import { ironStat, levelSwap } from './iron-stats.js';
 import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js';
@@ -456,10 +456,12 @@ export function statLines(id) {
 }
 
 /** The change wearing `id` instead of `worn` makes, stat by stat: [{ label, delta, text }]. An attribute only one of the two carries is
-    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters"). */
-export function compare(id, worn, hero) {
+    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters").
+    `p` { piece, worn }: the Rare `id` is and the Rare worn there, each its row or null: what a rarity, or a Tower weapon's own row, adds stands in
+    no stat, so where the two differ the step in item Level is said first (./iron-stats.js levelSwap). */
+export function compare(id, worn, hero, p = {}) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
-  const out = [];
+  const out = levelSwap(id, worn, p);
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
@@ -516,7 +518,7 @@ export function sortFits(slot, fits, worn) {
   const sum = (f) => f.delta.reduce((n, d) => n + d.delta, 0);
   if (slot !== 'weapon') return fits.slice().sort((a, b) => sum(b) - sum(a));
   const mine = styleOf(worn);
-  const rank = new Map(fits.map((f) => { const st = styleOf(f.id); return [f, { other: mine && st !== mine ? 1 : 0, gain: styleGain(f.id, worn, st) }]; }));
+  const rank = new Map(fits.map((f) => { const st = styleOf(f.id); return [f, { other: mine && st !== mine ? 1 : 0, gain: styleGain(f.id, worn, st) + f.delta.reduce((n, d) => n + (d.key === 'level' ? d.delta : 0), 0) }]; }));
   return fits.slice().sort((a, b) => rank.get(a).other - rank.get(b).other || rank.get(b).gain - rank.get(a).gain || sum(b) - sum(a));
 }
 

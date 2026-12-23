@@ -73,27 +73,27 @@ export default definePack({
       elements: { ember: 50, frost: -15 },
       /* the common majority: a whirl of soot and sparks off the mounds, a dust devil, grey-black, not a flame */
       role: 'swarm',
-      drops: [{ id: 'coal', everyHours: 0.0673, ch: 0.274, band: 'common' }, { id: 'soot_knot', everyHours: 0.2, ch: 0.0922, band: 'uncommon' }],
+      drops: [{ id: 'coal', everyHours: 0.0673, ch: 0.241, band: 'common' }, { id: 'soot_knot', everyHours: 0.2, ch: 0.081, band: 'uncommon' }],
       hp: 195, atk: 128, aim: 128, evasion: 47, def: 5, xp: 1998, gp: [29, 86], formula: true },
     dead_collier: {
       name: 'Dead Collier', icon: '🧟', tier: 6, level: 138, cls: 'undead', family: 'Undead', speed: 4000,
       /* the stalker the hammer breaks: one of Gault's dead charcoal burners, soot-black, with a long rake. He goes round to the back row */
       role: 'stalker',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.0917, ch: 0.273, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.1, band: 'uncommon' },
-        { id: 'colliers_hood', everyHours: 22, ch: 0.00114, band: 'rare' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.0917, ch: 0.24, band: 'common' }, { id: 'collier_rake_tine', everyHours: 0.25, ch: 0.0879, band: 'uncommon' },
+        { id: 'colliers_hood', everyHours: 22, ch: 0.000999, band: 'rare' }],
       hp: 198, atk: 130, aim: 129, evasion: 48, def: 6, xp: 2041, gp: [29, 87], formula: true },
     reek: {
       name: 'Reek', icon: '💨', tier: 6, level: 140, cls: 'elemental', family: 'Elemental', speed: 3400,
       elements: { poison: 50, frost: -15 },
       /* the glass: a hunched shape of thick smoke with two red glints, throwing hot cinders from behind the oaks */
       role: 'shooter',
-      drops: [{ id: 'magic_essence', everyHours: 0.183, ch: 0.274, band: 'common' }, { id: 'reek_jar', everyHours: 0.4, ch: 0.125, band: 'uncommon' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.183, ch: 0.24, band: 'common' }, { id: 'reek_jar', everyHours: 0.4, ch: 0.11, band: 'uncommon' }],
       hp: 189, atk: 171, aim: 178, evasion: 48, def: 6, xp: 2351, gp: [28, 83], formula: true },
     char_oak: {
       name: 'Char Oak', icon: '🌳', tier: 6, level: 142, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a burned oak walking, split with orange cracks. Slow and thick, weak to the sword */
       role: 'brute',
-      drops: [{ id: 'coal', everyHours: 0.183, ch: 0.274, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.1, band: 'uncommon' }],
+      drops: [{ id: 'coal', everyHours: 0.183, ch: 0.24, band: 'common' }, { id: 'char_oak_knot', everyHours: 0.5, ch: 0.0879, band: 'uncommon' }],
       hp: 306, atk: 126, aim: 112, evasion: 73, def: 34, xp: 3509, gp: [45, 135], formula: true },
     smolder: {
       name: 'Smolder', icon: '🔥', tier: 6, level: 147, cls: 'demon', family: 'Demon', speed: 3000, boss: true,
@@ -101,8 +101,8 @@ export default definePack({
          HIS TWO LINES (src/core/hunt/boss-phases.js): at half his health he calls a wave of Soot Devils out of the clamp (the pocket's
          `adds`), and under a quarter he hits 15% harder (Captain Hask's lines). No guard: the four must reach him through the wave */
       role: 'brute',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.768, ch: 0.456, band: 'common' }, { id: 'smolder_coal', everyHours: 3.2, ch: 0.109, band: 'uncommon' },
-        { id: 'smolders_poker', everyHours: 60, ch: 0.00584, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coal', everyHours: 0.768, ch: 0.401, band: 'common' }, { id: 'smolder_coal', everyHours: 3.2, ch: 0.0962, band: 'uncommon' },
+        { id: 'smolders_poker', everyHours: 60, ch: 0.00513, band: 'rare' }],
       hp: 1318, atk: 178, aim: 154, evasion: 83, def: 47, xp: 16718, gp: [194, 581], formula: true,
       phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1150 } },
   },

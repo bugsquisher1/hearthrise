@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/talent-test.mjs — TESTING A TALENT BUILD BEFORE SPENDING POINTS (supabase/functions/hr-accrue/talent-test.js, src/core/practice-run.js,
-// src/core/hunt/practice.js, 1565-talent-test.sql, 1810-talent-roads.sql), on the replayed chain with the shipped edge.
+// src/core/hunt/practice.js, 1565-talent-test.sql, 1946-talent-roads.sql), on the replayed chain with the shipped edge.
 //
 //   node tests/talent-test.mjs            the guard
 //   node tests/talent-test.mjs --mutate [k/n]   every planted defect must turn it red (k/n: that share of them)
 //   node tests/talent-test.mjs --cost     what one press costs, cold and warm, and twenty presses at once (no verdict on the clock)
 //
-// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/core/hunt-rewards.js supabase/migrations/1810-talent-roads.sql
+// mutant-anchors: supabase/functions/hr-accrue/talent-test.js src/core/practice-run.js src/core/hunt/practice.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/core/hunt-rewards.js supabase/migrations/1946-talent-roads.sql
 //
 //   TT-ANSWER   a four's press answers damage, healing, damage taken and mana a minute for both builds, each with a spread; the hero's own build as
 //               the draft reads no difference at all; a build that gives up its damage talents reads a clear loss on the Mage
@@ -24,7 +24,7 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// ci-step: db-replay-17 | Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
+// ci-step: db-replay-4 | Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
 // ci-run: node tests/talent-test.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/talent-test.mjs --mutate
 import { join } from 'node:path';

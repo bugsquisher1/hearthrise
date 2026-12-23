@@ -20,6 +20,7 @@
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 //   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
@@ -327,8 +328,8 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth */
-const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, rat: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
+/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth, and hangs by the Level 10 his page shows, under a Level 19 */
+const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, glade_poacher: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
 const WALL = (q) => { const c = document.querySelector(q + '.ti-canvas canvas'); return Array.from(c.getContext('2d').getImageData(139, 0, 30, c.height).data).join(); };
 async function trophyRules(open, shot, fails) {
   const walls = await Promise.all([['held', KILLED], ['new', { ok: true, kills: { 0: { rat: 14 } }, found: {} }], ['unsaid', null]].map(async ([kind, log]) => {
@@ -348,7 +349,7 @@ async function trophyRules(open, shot, fails) {
       wall = await page.evaluate(WALL, w('house'));
       const names = await page.$$eval(w('house') + '.ti-trophies > span', (all) => all.map((e) => e.getAttribute('data-id') + (e.querySelector('canvas') ? '' : ' undrawn') + (e.innerText.trim() ? '' : ' unnamed')));
       await shot(page, 'town-iron-trophies');
-      if (names.join() !== 'rat_king,rat') fails.push('TI-7 the trophies read ' + names.join());
+      if (names.join() !== 'glade_poacher,rat_king') fails.push('TI-7 the trophies read ' + names.join());
       await page.hover(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
       const tip = await wait(page, () => { const e = document.querySelector('.hw-tip.is-on'); return !!e && /Rat King/.test(e.textContent); }, null, 4000) ? await page.evaluate(() => document.querySelector('.hw-tip.is-on').innerText.replace(/\s+/g, ' ')) : '';
       if (!/Hero \S+ Kills 2,000/i.test(tip)) fails.push('TI-7 a trophy names no hero: ' + tip);
@@ -380,6 +381,7 @@ const MUTANTS = [
   ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
   ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
   ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
+  ['TI-7 a trophy hangs by a Level no page shows', 'src/shell/windows/town-iron/trophies.js', 'level: shownLevelOf(MONSTERS[id])', 'level: MONSTERS[id].level'],
   ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
   ['TI-8 a label stands against its value', 'src/styles/windows.css', '.hw-row { display: flex; justify-content: space-between;', '.hw-row {'],
   ['TI-8 a line\'s two facts run together', 'src/styles/windows.css', '.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }', '.hw-estate .hw-line-name small { white-space: normal; }'],

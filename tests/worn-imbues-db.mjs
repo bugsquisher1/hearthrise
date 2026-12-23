@@ -35,8 +35,8 @@
 //        while the other three hunt on to 270 s: on each door its session settles to its end + 1 ms and its body's Fire Ward loses exactly
 //        that (its helmet's Edge, in another kind's slot, nothing), the leader's rows lose the whole 270 s, and the two doors store the
 //        same heroes (CONFLICTS 2026-11-27 worn imbuements (5)).
-//   WI-6 THE FEE AT THE BAND (D-19): lit, in town, the section shows Brute Edge at applyFee(70) = 6,813 on a Bronze and a Mithril sword
-//        at Levels 60 and 200; a price read off the worn piece is quote_changed and moves nothing; the band's price applies on each piece.
+//   WI-6 NO FEE (owner 2026-12-23): lit, in town, the section shows Brute Edge at 0 on a Bronze and a Mithril sword at Levels 60 and 200;
+//        a page still quoting the old band's price is quote_changed and moves nothing; it applies on each piece for nothing.
 //   WI-7 A LIT LEECH FOUR (lane/imbue-engine, 21 D-18): every hero wears a Life Leech on a helmed head; the closed hunt (three 90 s windows)
 //        and the viewed one (nine 30 s windows) store the same world and heroes (bags, Level XP, tallies), every hero healed by its Leech,
 //        and the stored world carries each hero's carry (src/core/hunt/imbue-leech.js leechMilli, 0 to 999 thousandths).
@@ -62,7 +62,7 @@ const HELD = 570;
 const SPAN_MS = 270000;
 const RUN_MS = 90037;
 /* THE LOUD EDGE (the header): the fire size planted on WI-2's edge, every door alike (counted over the Edge's rated room, outside the cap) */
-const LOUD = Object.freeze([['src/data/imbue-rules.js', "key: 'edge_brute', fire: 5,", "key: 'edge_brute', fire: 40,"]]);
+const LOUD = Object.freeze([['src/data/imbue-rules.js', "key: 'edge_brute', fire: 10,", "key: 'edge_brute', fire: 40,"]]);
 const LONG_MS = 72000000;
 /* the play-ground's Level 60 kit (tests/hunt-core/fixtures/play-ground.mjs kitFor): a tank, then three hammers; the second hero's head is
    bare, so its Life Leech row has no piece to sit on */
@@ -326,10 +326,10 @@ async function leech(boot, o = {}) {
   return problems;
 }
 
-/* WI-6 THE FEE AT THE BAND (1078-imbue-fee-timer.sql, lane/imbue-fee-timer; 21 D-19): lit and in town, a Level 60 hero with a Bronze sword,
-   then a Mithril one, then the same pieces at Level 200, is shown Brute Edge (band 70) at applyFee(70), 6,813 gold (tests/imbue.mjs IM-3
-   pins the JS); a price read off the Mithril sword's item Level is quote_changed and moves nothing; the band's price applies on the cheap
-   piece and again on the dear one, each burning exactly 6,813 in one shop row. The section and the verb read one function. */
+/* WI-6 NO FEE (1927's catalogue over 1078; owner 2026-12-23): lit and in town, a Level 60 hero with a Bronze sword, then a Mithril one, then the
+   same pieces at Level 200, is shown Brute Edge (band 70) at 0 gold (tests/imbue.mjs IM-3 pins the JS); the 6,813 gold a page open since before
+   the change still quotes is quote_changed and moves nothing; it applies on the cheap piece and again on the dear one, each journalled at 0. */
+const OLD_FEE = 6813, FEE_PM = 400;
 async function fee(boot) {
   const problems = [];
   const { db } = await boot();
@@ -339,9 +339,11 @@ async function fee(boot) {
   const { imbueBandOf } = await import('../src/data/imbue-rules.js');
   const { goldOf } = await import('./_gold.mjs');
   const uid = H.UIDS[0], band = imbueBandOf('brute_edge'), want = applyFee(band);
-  if (band !== 70 || want !== 6813) return ['WI-6 CONTROL: Brute Edge is band ' + band + ' at ' + want + ' gold (IM-3 holds 6,813 at band 70)'];
+  if (band !== 70 || want !== 0) return ['WI-6 CONTROL: Brute Edge is band ' + band + ' at ' + want + ' gold (IM-3 holds nothing at any band)'];
   /* one transaction, rolled back: the signed-in subject (set_config local) holds for the probe and every apply */
-  return H.inTx(db, () => feeIn(db, H, M, { uid, want, goldOf, problems }));
+  await H.inTx(db, () => feeIn(db, H, M, { uid, want, goldOf, problems }));
+  /* and with the fee's lever set again, at the band: the price is a lever, so what reads it stays proven */
+  return H.inTx(db, async () => { await db.query('update public.hr_imbue_levers set fee_hours_pm = $1', [FEE_PM]); return feeIn(db, H, M, { uid, want: OLD_FEE, goldOf, problems }); });
 }
 async function feeIn(db, H, M, { uid, want, goldOf, problems }) {
   await H.character(db, M, uid, { level: 60, gold: 10000000 });
@@ -365,7 +367,7 @@ async function feeIn(db, H, M, { uid, want, goldOf, problems }) {
   }
   await level(60);
   const g0 = await purse();
-  const pieceFee = Number(await one(db, "select public.hr_imbue_fee(item_level) from public.hr_item_levels where item_id = 'mithril_sword'"));
+  const pieceFee = want === 0 ? OLD_FEE : Number(await one(db, "select public.hr_imbue_fee(item_level) from public.hr_item_levels where item_id = 'mithril_sword'"));
   if (!(pieceFee > 0) || pieceFee === want) return [...problems, 'WI-6 CONTROL: a price read off the Mithril sword is ' + pieceFee + ', not apart from the band\'s ' + want];
   await wear('mithril_sword');
   const off = await apply(pieceFee);

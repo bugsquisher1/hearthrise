@@ -25,6 +25,8 @@
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
 //   HU-19 the answer to a Risk press in a hunt lies over no Risk, no press and no penalty at any size
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
+//   HU-26 on Bold the Depth Limit stands on the Hunting Risk head's line at every size, the deepest Depth held and the last death on one line over the plates (in the Depth Limit's tooltip where the window is low), on Steady none does; the Bold plate says Higher Death Risk while the limit is past Depth 20; its two presses
+//         send the number they end on once, a Start pressed with them waits for it, and the bar ends at the limit (owner 2026-12-23: past Depth 20 on Bold alone)
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
 //         view at every size; Keep Current Hunt closes it and sends nothing
@@ -40,6 +42,9 @@
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
+//   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
+//   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
+//         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
@@ -50,16 +55,18 @@
 //         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js
+// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
 import { depthAt } from '../src/core/bands.js';
@@ -83,7 +90,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
     members: (alone ? kit.slice(0, 1) : kit).map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
   if (home) Object.assign(e.party, { hunt: home, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
-  e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
   if (now) e.hunt.hunt_id = now;
@@ -347,12 +354,13 @@ async function checks(overrides, shots, opts) {
         await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
         await page.waitForTimeout(700);
         await shot(page, 'hunts-iron-low');
+        /* the map stands 277 px tall here; with the pictures back it is squeezed to its least, 200 */
         const low = await page.evaluate((w) => {
           const q = (s) => document.querySelector(w + s), m = q('.hmap-sheet').getBoundingClientRect(), d = q('.dp-bar').getBoundingClientRect(), p = q('.hw-hd-page').getBoundingClientRect();
           return { cap: parseFloat(q('.hw-hunts').closest('.hs-win').style.maxHeight), map: Math.round(m.height), depth: d.height > 0 && d.top >= p.top - 1 && d.bottom <= p.bottom + 1, guide: !!q('[data-hs-act="depth-guide"]').getClientRects().length };
         }, W);
         if (!(low.cap < 450)) fails.push('HU-14 CONTROL: the action bar\'s rows did not open: ' + JSON.stringify(low));
-        else if (low.map < 200 || !low.depth || !low.guide) fails.push('HU-14 over a fight with both rows of the action bar open ' + JSON.stringify(low));
+        else if (low.map < 240 || !low.depth || !low.guide) fails.push('HU-14 over a fight with both rows of the action bar open ' + JSON.stringify(low));
       }
       await done('HU-14', it);
     }
@@ -373,6 +381,43 @@ async function checks(overrides, shots, opts) {
       const all = went(), want = saves ? 'bold,careful,start' : 'bold';
       if (soon.includes('start') || !off || [...new Set(all)].join() !== want) fails.push('HU-15 Bold, Careful and Start Hunt pressed at once, the save ' + (saves ? 'kept' : 'refused') + ': ' + JSON.stringify([soon, off, all]));
       await it.ctx.close();
+    }));
+    if (runs('HU-26')) await Promise.all([...SIZES.map((v) => [v, 'en']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']].map(async ([viewport, lang]) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height + ' in ' + lang, it = await show(viewport, { risk: 'bold', lang, answer: {
+        hr_hunt_risk_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { risk: b.p_risk }); return { ok: true, envelope: it.s.next() }; },
+        hr_hunt_depth_limit_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { limit: b.p_limit }); return { ok: true, limit: b.p_limit, envelope: it.s.next() }; },
+      } }), { page, s } = it;
+      await page.route(/hr_hunt_depth_limit_set/, async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.fallback(); });
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-26 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
+      await page.waitForTimeout(400);
+      const read = () => page.evaluate((w) => {
+        const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), kids = [...box.children].slice(1).filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()),
+          set = q('.hw-limit-set'), at = set.getBoundingClientRect(), head = q('.hf-risk-head .ik-sec'), more = q('.hf-more'), left = Math.max(head.getBoundingClientRect().right, more.getClientRects().length ? more.getBoundingClientRect().right : 0);
+        return { lang: document.documentElement.lang, up: box.getClientRects().length > 0, head: at.left >= left - 1 && at.right <= foot.right + 1 && at.top < head.getBoundingClientRect().bottom && at.bottom <= q('.hf-pen').getBoundingClientRect().top + 1, tip: set.title, says: box.innerText.replace(/\s+/g, ' ').trim(), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
+          out: kids.some((b) => b.right > foot.right + 1 || b.bottom > foot.top + 1), bar: Number(q('.hd-depth .dp-bar').getAttribute('aria-valuemax')),
+          warn: q('[data-risk="bold"] .is-warn').textContent, cut: [...document.querySelectorAll(w + '[data-risk] span')].some((e) => { const p = e.closest('[data-risk]').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(); return t.left < p.left || t.right > p.right || t.bottom > p.bottom; }) };
+      }, W);
+      await shot(page, 'hunts-iron-limit-' + viewport.width + '-' + lang);
+      const a = await read();
+      /* a low window leaves both records to the Depth Limit's tooltip, and the page above keeps the height */
+      const low = viewport.height < 900, want = low ? /^Depth Limit − 25 \+$/ : /^Depth Limit − 25 \+ Deepest Held 16 Last Death Depth 19, 3h ago$/;
+      if (a.lang !== lang || !a.up || !a.head || a.line !== (low ? 0 : 1) || a.meet || a.out || a.bar !== 25 || a.cut || (lang === 'en' && a.warn !== 'Higher Death Risk') || a.tip.split('\n').length !== 3 || (lang === 'en' && (!want.test(a.says) || !/\nDeepest Held: 16\nLast Death: Depth 19, 3h ago$/.test(a.tip)))) fails.push('HU-26 the row' + size + ' ' + JSON.stringify(a));
+      if (viewport === SIZES[0] && lang === 'en') {
+        const from = s.calls.length, sent = () => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_depth_limit_set').map((c) => c.body.p_limit);
+        await page.evaluate((w) => { for (let i = 0; i < 3; i++) document.querySelector(w + '[data-by="-1"]').click(); }, W);
+        if (!(await wait(page, (w) => document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '22', W, 8000)) || sent().join() !== '22' || !/Depth Limit − 22/.test((await read()).says)) fails.push('HU-26 three presses down ' + JSON.stringify([sent(), await read()]));
+        const was = s.calls.length, order = () => s.calls.slice(was).filter((c) => c.name === 'hr_hunt_depth_limit_set' || /enter|start/.test((c.body && c.body.verb) || c.name)).map((c) => (c.name === 'hr_hunt_depth_limit_set' ? 'limit' : 'start'));
+        await page.evaluate((w) => { document.querySelector(w + '[data-by="1"]').click(); document.querySelector(w + '.hw-hunt-enter').click(); }, W);
+        for (let i = 0; i < 90 && !order().includes('start'); i++) await page.waitForTimeout(100);
+        if ([...new Set(order())].join() !== 'limit,start') fails.push('HU-26 Start pressed with the Depth Limit went ' + JSON.stringify(order()));
+      }
+      if (viewport === SIZES[1]) {
+        await page.evaluate((w) => { for (let i = 0; i < 5; i++) document.querySelector(w + '[data-by="-1"]').click(); }, W);
+        if (!(await wait(page, (w) => document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '20', W, 8000)) || (await read()).warn !== 'Death Possible') fails.push('HU-26 Bold held to Depth 20 ' + JSON.stringify(await read()));
+        await page.click(W + '[data-risk="steady"]');
+        if (!(await wait(page, (w) => !document.querySelector(w + '.hw-limit').getClientRects().length && document.querySelector(w + '.hd-depth .dp-bar').getAttribute('aria-valuemax') === '20', W, 8000))) fails.push('HU-26 Steady keeps the Depth Limit: ' + JSON.stringify(await read()));
+      }
+      await done('HU-26', it);
     }));
     if (runs('HU-16')) {
       const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, name: 'Bartholomew Ashgrove' }), { page } = it;
@@ -423,11 +468,11 @@ async function checks(overrides, shots, opts) {
         if (names.length) fails.push('HU-16 with both rows open a hero\'s name is cut or broken: ' + names.join(', '));
         if (!(two.cap < 450 && low.cap > 450 && low.cap < 530 && one.cap > 530 && [one, low, two].every((x) => x.warned && x.costs))) fails.push('HU-16 CONTROL: ' + JSON.stringify([one, low, two]));
         for (const [n, x] of [['one row', one], ['one row on a screen 720 px high', low], ['both rows', two]]) if (!x.bar || !x.ends) fails.push('HU-16 on a ground far above the party, ' + n + ' of the action bar open, the Depth bar ' + (x.bar ? 'keeps its numbers' : 'is') + ' out of view');
-        /* the browser of a test draws no scrollbar: a thin one's 10 px are taken off the list */
+        /* the browser of a test draws no scrollbar (HR_SCROLLBARS=1 does): a thin one's 10 px are taken off the list */
         for (const { region } of HUNT_CHART) {
           await page.click(W + '.hmap-tab[data-region="' + region + '"]');
           await page.waitForTimeout(250);
-          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + 10 + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
+          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + Math.max(0, 10 - (l.offsetWidth - l.clientWidth)) + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
           if (cut.length) fails.push('HU-16 a name in the list is cut beside its scrollbar: ' + cut.join(', '));
         }
       }
@@ -538,7 +583,7 @@ async function checks(overrides, shots, opts) {
         };
         if (runs('HU-9')) {
           const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')], bold = await tip('[data-risk="bold"]'), up = (pm) => '+' + (pm - 1000) / 10 + '%';
-          if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm) + '\\s+Enemy Damage\\s+\\' + up(RISKS.bold.foeBlowPm)).test(bold) || /Enemy Damage/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
+          if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm)).test(bold) || /Rare Loot Chance/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
           tips.push(await tip('.hp-cell'));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
@@ -634,6 +679,53 @@ async function checks(overrides, shots, opts) {
       if (under.length) fails.push('HU-19 the Risk\'s answer lies over' + size + ' ' + JSON.stringify(under));
       await done('HU-19', it);
     }));
+    if (runs('HU-26')) for (const lang of ['pt-BR', 'pl-PL']) {
+      const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-26 CONTROL: the window did not open ' + lang);
+      else for (const tab of ['loot', 'creatures']) {
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
+        if (tab === 'loot') await page.click(W + '.hl-tab[data-tab="materials"]');
+        await page.waitForTimeout(300);
+        const r = await page.evaluate((w) => {
+          const p = document.querySelector(w + '.hw-hd-page'), v = p.getBoundingClientRect(), list = document.querySelector(w + '.hw-hunt-list'), wide = [p, list].map((e) => (e.scrollLeft = 99, e.scrollLeft));
+          p.scrollTop = 140;
+          const at = [...p.querySelectorAll('.hl-item')].filter((e) => { const b = e.getBoundingClientRect(); return b.top >= v.top - 1 && b.bottom <= v.bottom + 1 && e.contains(document.elementFromPoint(b.left + 12, b.top + b.height / 2)); });
+          const sides = [...p.querySelectorAll('*')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > v.right + 1).map((e) => String(e.className).slice(0, 24));
+          return { read: at.length, room: Math.round(v.height), wide, sides: sides.slice(0, 4) };
+        }, W);
+        await shot(page, 'hunts-iron-laptop-' + tab + '-' + lang);
+        if ((tab === 'loot' && r.read < 7) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+      }
+      await done('HU-26', it);
+    }
+    if (runs('HU-27')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-27 CONTROL: the window did not open ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        const look = () => page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), box = (s) => q(s).getBoundingClientRect(), win = box(''), page = box('.hw-hd-page');
+          const within = (s, v) => { const b = box(s); return b.height > 8 && b.width > 8 && b.top >= v.top - 1 && b.bottom <= v.bottom + 1 && b.right <= v.right + 1; };
+          const over = [...document.querySelectorAll(w + '.hmap-tab, ' + w + '.hi-seat')].map((e) => e.getBoundingClientRect()).some((b, i, l) => i && b.left < l[i - 1].right - 1);
+          return { map: !!q('.hmap-frame').getClientRects().length, seen: ['.dp-bar', '.dp-ends', '.hd-read', '.hd-perf'].filter((s) => !within(s, page)), foot: ['.hf-risks', '.hw-hunt-enter', '.hi-party', '.hmap-tabs'].filter((s) => !within(s, win)), over };
+        }, W.trim() + ' ');
+        const r = await look();
+        await shot(page, 'hunts-iron-laptop-overview-' + lang);
+        if (r.map || r.seen.length || r.foot.length || r.over) fails.push('HU-27 the Overview at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+        if (lang === 'en') {
+          await page.click(W + '[data-hs-act="depth-guide"]');
+          const book = await wait(page, (w) => { const e = document.querySelector(w + '.dg-book'); return !!e && e.getBoundingClientRect().width > 600; }, W, 6000);
+          if (!book) fails.push('HU-27 the Depth Guide has no room at 1366x641 in a hunt');
+          else await page.click(W + '.dg-back');
+          await page.setViewportSize(SIZES[0]);
+          await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
+          await page.waitForTimeout(700);
+          const cap = await page.evaluate((w) => parseFloat(document.querySelector(w).style.maxHeight), W.trim());
+          if (!(cap < 450) || !(await look()).map) fails.push('HU-27 at 1366x768 with both rows open the map is gone: ' + cap);
+        }
+      }
+      await done('HU-27', it);
+    }
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
       const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
@@ -715,6 +807,10 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
+  ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],
+  ['HU-26 the Loot page is all head on a small laptop', 'src/styles/hunts-iron.css', '.is-iron.is-low .hl-head { position: static; }', '.is-iron.is-low .hl-head { position: sticky; }'],
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
   ['HU-17 what a death takes keeps one line in every language', 'src/styles/hunts-iron.css', 'min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }', 'min-content; }'],
@@ -733,7 +829,7 @@ const MUTANTS = [
   ['HU-25 the member\'s own Steady is lit', 'src/shell/windows/company-pane.js', 'live.risk : o.back ? null : plan', 'live.risk : plan'],
   ['HU-25 the warning says no death can come', 'src/shell/windows/hunt-facts.js', "prop(death, 'hidden', !!v.unsaid);", ''],
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
-  ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/styles/hunts-iron.css', '.is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }', '.is-iron.is-low :is(.hd-intro, .hd-scene) { min-height: 140px; }'],
+  ['HU-14 a low window keeps its pictures and the map loses its room', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
@@ -744,6 +840,10 @@ const MUTANTS = [
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = false;'],
+  ['HU-26 the Depth Limit stands on every Risk', 'src/shell/windows/depth-limit.js', "on = !!d && deeper(o.risk);", 'on = !!d;'],
+  ['HU-26 the presses before the first is sent are lost', 'src/shell/windows/company-pane.js', "{ sc.saving[key] = to; repaint(); return; }", 'return;'],
+  ['HU-26 the Bold plate says the same at every Depth Limit', 'src/shell/windows/company-pane.js', "t(hot ? 'depth.higher_risk' : 'depth.death_possible')", "t('depth.death_possible')"],
+  ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, levels,', '  return { of: DEPTHS, levels,'],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],

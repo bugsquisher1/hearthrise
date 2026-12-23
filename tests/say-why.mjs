@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ════════════════════════════════════════════════════════════════════════
 // tests/say-why.mjs — IF THE PLAYER TRIES SOMETHING AND CAN'T, THE GAME SAYS WHY.
 //
@@ -464,7 +465,7 @@ export const REASONS = Object.freeze({
     { cond: 'off(o.value)', words: "prop(o, 'hidden', off(o.value));", where: 'kind picker: a held-only kind with none held is hidden, never shown off' },
   ],
   'src/shell/windows/storage.js': [
-    { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow .hw-why'), gWhy);", where: 'Expand in Storage: the line under it says the bag is being read, at its top, the gold is being read, or how much more gold (expandBlock)' },
+    { cond: 'sc.pending || !!gWhy', words: "text(root.querySelector('.hw-store-grow-why'), grow && grow.next ? gWhy : '');", where: 'Expand bag in Storage: the line under it says the gold is being read, or how much more gold (expandBlock); before the bag size is read, and at the largest, the press is not drawn' },
     { cond: 'sc.pending || !!dWhy', words: "text(root.querySelector('.hw-store-do .hw-why'), away || unplanned ? '' : dWhy);", where: 'Dispatch loot in Storage: its own line (the store note says a hunt; with no plan set the press is not drawn)' },
     { cond: 'sc.pending || off', words: "text(root.querySelector('.hw-store-note'), away ?", where: 'Deposit all materials (audit 2026-11-18 A8): off only while a hunt runs or Storage loads, which the store note says; with no material in the bag it is not drawn' },
   ],
@@ -578,6 +579,9 @@ export const REASONS = Object.freeze({
     { cond: 'shut', words: "fact('estate.status', t('estate.limit_reached'))", where: 'Donate\'s field and Max: the row over them reads Daily Limit Reached, or Available Gold shows a purse under the least gift' },
     { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('estate.daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
+  ],
+  'src/shell/windows/depth-limit.js': [
+    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and Party Leader Chooses stands under the Risk' },
   ],
   'src/shell/windows/work-iron/order.js': [
     { cond: 'locked || !!sc.pending', words: "const note = locked ? t('bench.train_locked', { level: whole(TRAINING_RULES.minLevel) })", where: 'Train After This Job: the line under the switch names the Level it needs' },
@@ -718,7 +722,7 @@ export const REASONS = Object.freeze({
   /* the same window under ?ui=iron: a press whose [data-off] its markup wrote, and Save */
   'src/shell/windows/action-iron/page.js': [
     { cond: "hasAttribute('data-off')", words: 'priorityHtml(q.strip, s.open)', where: 'Use Earlier on the first slot of its line and Use Later on the last, the number beside them; a step at the end of its range, the number between the two (when.js)' },
-    { cond: 'slotChanged(cs)', words: 'patchSide(host, ctx, q, s)', where: 'Save: with no pick the head beside the list reads Empty Slot (facts.js), and with nothing changed there is nothing to save' },
+    { cond: '!d.action.id', words: "'controls.cancel'", where: 'Save on a page of Loadouts: with no pick the head beside the list reads Empty Slot (facts.js); in its own window Save is never off' },
   ],
   'src/shell/widgets/settings-intent.js': [
     { cond: 'v === null', words: 'v === null', where: 'an option the server has not sent' },

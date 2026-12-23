@@ -391,7 +391,7 @@ const START = 'public.hr_hunt_after_trade_start(uuid)', RESUME = 'public.hr_hunt
 const MUTANTS = [
   { name: 'the end never marks the job (every hero waits, as before)', arm: 'closed', want: /SW-CLOSED the end left/, fn: RESUME, find: 'when v_tj is not null then jsonb_build_object', replace: 'when false then jsonb_build_object' },
   { name: 'the sweep forgets the town job', arm: 'closed', want: /SW-CLOSED the sweep left/, fn: 'public.hr_hunt_after_start(uuid)', find: 'then return public.hr_hunt_after_trade_start(p_session); end if;', replace: 'then return null; end if;' },
-  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: "v_spent := p_end in ('stamina', 'hours')", replace: 'v_spent := true' },
+  { name: 'any end sends the hero to work', arm: 'ends', want: /SW-ENDS bag_full/, fn: RESUME, find: "v_spent := v_event or p_end in ('stamina', 'hours')", replace: 'v_spent := true' },
   { name: 'only the hero that ran out goes to work (live, 2026-12-23)', arm: 'mates', want: /SW-MATES hero 3/, fn: RESUME, find: "or p_end = 'party_member_left' and exists", replace: 'or false and exists' },
   { name: 'a hero answered before the one that ran out waits', arm: 'mates', want: /SW-MATES hero 0/, fn: RESUME, find: "if p_end in ('stamina', 'hours') then", replace: 'if false then' },
   { name: 'the marking overrules a hero set to wait', arm: 'mates', want: /SW-MATES the hero set to wait/, fn: RESUME, find: "coalesce(m.after_choice, v_def) and c.runs = 'job'", replace: 'v_def' },

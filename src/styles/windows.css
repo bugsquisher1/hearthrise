@@ -305,16 +305,17 @@
 .hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
 .hw-tip-flavour { display: block; margin-top: 4px; color: var(--ink-2); }
-.hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }
+.hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 0; }
+.hw-tip-cmp, .hw-tip-need, .hw-tip-line, .hw-tip-stats:where(:not(.is-under)) { margin: var(--tip-gap, 6px) 0 0; }
 .hw-tip-stats dt { color: var(--ink-2); }
 .hw-tip-stats dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-.hw-tip-cmp { margin: 6px 0 0; color: var(--ink-3); }
+.hw-tip-stats > .is-name { grid-column: 1 / -1; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink); }
+.hw-tip-cmp { color: var(--ink-3); }
 .hw-tip-delta { margin: 0; padding: 0; list-style: none; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .hw-tip-delta .is-gain { color: var(--green); }
 .hw-tip-delta .is-loss { color: var(--red); }
-.hw-tip-need { margin: 6px 0 0; color: var(--ink-2); }
+.hw-tip-need { color: var(--ink-2); }
 :is(.hw-tip-need, .hw-tip-needs, .hw-before-line, .hw-check, .hw-char-ready, .hw-mat).is-short { color: var(--red); }
-.hw-tip-line { margin: 6px 0 0; }
 .hw-tip-line small { display: block; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
 
 /* ── The Inventory (src/shell/windows/inventory/*): the doll beside the grid, one iron-and-slate window ── */
@@ -503,10 +504,10 @@
 .hw-store-well > .hw-store-none { margin: 2px 2px 6px; }
 .hw-store.is-off .hw-pocket:not([data-piece]) { cursor: default; opacity: .6; }
 .hw-store-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
-/* under both, the bulk moves and their words; then Details: how a press moves a stack, a loot plan, the House's next chest and Expand with why it is off beside it */
+/* under both, the bulk moves and their words; then Details: how a press moves a stack, a loot plan and the House's next chest; Expand and why it is off stand with the bulk moves */
 .hw-store .hs-note:empty { display: none; }
 .hw-store > .hw-store-do { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--steel-sep); }
-.hw-store :is(.hw-store-grow, .hw-store-do) > .hw-why { flex: 0 1 auto; margin: 0; }
+.hw-store .hw-store-do > .hw-why { flex: 0 1 auto; margin: 0; }
 
 /* ── Hunts (src/shell/windows/hunts.js): the grounds as lines, the picked one's page beside them ──
    FORGED STEEL (Tyler approved 2026-10-24): two panels in steel, the list and the page. The window does not scroll:
@@ -666,6 +667,12 @@
 .hw-hd-foot .hw-hunt-alone { order: 3; margin-left: auto; }
 .hw-hd-foot:has(.hw-hunt-alone:not([hidden])) .hw-plan-here { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty { display: none; }
+/* how deep Bold may go and how deep this party has been (depth-limit.js), on the foot's second line */
+.hw-limit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-limit[hidden], .hw-limit > [hidden] { display: none; }
+.hw-limit > * { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.hw-limit b { color: var(--ink); font-weight: 700; }
+.hw-hd-foot .hw-limit .hh-seg { min-height: 26px; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
 /* Go as: the setups as lines, chosen the way a ground is (lifted, outlined in gold, the gold bar): the weapon's own
@@ -1063,8 +1070,8 @@
   .hw-mi { min-height: 40px; }
   /* THE TOOLTIP ON A SHORT SCREEN (QA 10-24: an iron helm's was 411 px on a 390 px screen, its foot cut off): it
      runs wide, in two columns, and never past the screen's height. */
-  .hw-tip { width: 460px; columns: 2; column-gap: 16px; max-height: calc(100vh - 8px); overflow: hidden; }
-  .hw-tip > * { break-inside: avoid; }
+  .hw-tip { --tip-gap: 3px; width: 460px; columns: 2; column-gap: 16px; max-height: calc(100vh - 8px); overflow: hidden; }
+  .hw-tip > :not(.hw-tip-stats) { break-inside: avoid; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one

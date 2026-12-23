@@ -1087,7 +1087,7 @@ export function memberInput(m, inst, perks) {
     relicMults: env.account_bestiary && typeof env.account_bestiary === 'object' && env.account_bestiary.relic_mult
       && typeof env.account_bestiary.relic_mult === 'object' ? env.account_bestiary.relic_mult : null,
     _weaponType: weaponType, _options: options, _bar: m.session.bar,
-    /* THE TALENTS (hr_hunt_member_state's `talents`, hr_talents_live_of: 1810-talent-roads.sql; held through a hunt's seeds shown by
+    /* THE TALENTS (hr_hunt_member_state's `talents`, hr_talents_live_of: 1946-talent-roads.sql; held through a hunt's seeds shown by
        hr_talents_engine_of): what the hero learned on every weapon type, its Hearth, its Favored Enemy and whether auto-spend is on; null while
        the switch is off. The engine grants the build of the weapon in hand at every boundary, auto-spend's points placed from the swing a Level
        arrives (src/core/roads.js buildOn, standingBuild), the ones the commit that credits the Level writes (hr_talent_standing) */

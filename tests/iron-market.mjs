@@ -25,8 +25,10 @@
 //   IM-13 a browser on half the screen (955x936) and a small one (1024x768), in Polish with long names: on every tab no word cut or on another, no press outside the
 //         window, the deal beside its goods and three rows of the ledger over them; two leaves one over the other stand on a single page (town review T134)
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
+//   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
@@ -57,10 +59,12 @@ const DEAR = 'duskwood_wand_heavy';   // a price of five digits, beside the one 
 const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
   { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
 
-const inTown = (e) => {
-  for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
-  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 50000 });
-  e.bank = { slime_gel: 4, wolf_pelt: 30 };
+/* two rows of goods in New Offer */
+const STORE = Object.fromEntries('oak_log normal_log iron_ore coal copper_ore tin_ore bronze_bar iron_bar steel_bar carrot turnip raw_trout raw_shrimp bones wheat'.split(' ').map((x) => [x, 200]));
+const inTown = (e, o = {}) => {
+  if (!o.hunt) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+  e.state = Object.assign({}, e.state, { gold: 50000 }, o.hunt ? {} : { active_kind: 'idle', active_id: null });
+  e.bank = Object.assign({ slime_gel: 4, wolf_pelt: 30 }, o.bank);
 };
 /** hr-accrue's market, by its contract. `o.old` answers as the engine did before 1550-market-trait-filter.sql; `o.closed` is the market shut. */
 function stub(s, o = {}) {
@@ -118,7 +122,7 @@ const PAST_DEAL = (w) => { const d = [...document.querySelectorAll(w + '.mk-deal
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e); if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
+      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
@@ -137,6 +141,18 @@ async function checks(overrides, shots, opts) {
       await rares(page); await look('rares'); await pick(page, 'trait', 'last_file'); await look('rares-trait'); await pick(page, 'rank', '3'); await look('rares-rank');
       for (const t of ['sell', 'offers', 'mine', 'history']) { await tab(page, t); await look(t); }
       await end('IM-1', A);
+    }
+    /* a small laptop: the browser's own bars leave 641 px, and a hunt's plate and action bar take 180 more. A Storage of two rows. */
+    if (runs('IM-14')) for (const [lang, hunt, height = 641] of [['en', false], ['pt-BR', false], ['en', true], ['pl-PL', true], ['en', true, 768], ['en', true, 936]]) {
+      const A = await start('IM-14', { lang: lang === 'en' ? null : lang, hunt, bank: STORE }, { width: height > 900 ? 1911 : 1366, height });
+      if (!A) continue;
+      const { page } = A, where = (hunt ? ' in a hunt' : ' in town') + ' at ' + height + ', ' + lang;
+      const look = async (what) => { const bad = await page.evaluate(LOOK, W); if (bad.length) fails.push('IM-14 ' + what + where + ': ' + bad.slice(0, 3).join(' | ')); await shot(page, 'iron-market-' + height + '-' + (hunt ? 'hunt-' : '') + what + '-' + lang); };
+      await look('browse'); await rares(page); await look('rares');
+      await tab(page, 'sell'); await look('sell');
+      await tab(page, 'offers'); await page.click(W + '[data-hs-act="mi-new"]'); await page.waitForTimeout(400); await look('new-offer');
+      if (await page.evaluate((w) => document.querySelectorAll(w + '.mk-socks > .ik-sock').length, W) < 15) fails.push('IM-14 CONTROL: Storage is not two rows');
+      await end('IM-14', A);
     }
     if (runs('IM-11')) for (const lang of ['pl-PL', 'pt-BR']) {
       const A = await start('IM-11', { lang, dear: true, items: ['duskwood_wand_heavy', 'warlock_gloves_fitted', 'drakehide_gloves_reinforced', 'wolf_pelt'] });
@@ -445,6 +461,8 @@ const MUTANTS = [
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !uiIron(win.document)', '!told'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
+  ['IM-14 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
+  ['IM-14 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];
 

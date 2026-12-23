@@ -6,6 +6,7 @@
 //   node tests/fight-explains.mjs --mutate      every planted defect must turn its rule red
 //   node tests/fight-explains.mjs --shots <dir> also writes 1366x657 and 844x390 pictures
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-60 | The fight screen explains itself
 // ci-run: node tests/fight-explains.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
@@ -101,7 +102,7 @@ async function checks(overrides, shots) {
       const end = await page.evaluate(() => { const x = document.querySelector('.ht-end'), b = x.closest('.ht-bar').getBoundingClientRect(), q = x.getBoundingClientRect(); return { words: x.textContent, seen: q.width > 0, inside: q.left >= b.left && q.right <= b.right, bar: Math.round(b.height) }; });
       if (end.words !== 'Ends at Level 5' || end.seen === phone || (!phone && !end.inside)) fails.push('FE-4 [' + tag + '] the steps do not say where they end: ' + JSON.stringify(end));
       /* FE-2 */
-      const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold to keep/], ['target', null, /attack first/],
+      const want = [['setup', null, /saved?|settings/i], ['prep', null, /Hunt prep.*setups/], ['more', null, /More fight settings.*Gold Reserve/], ['target', null, /attack first/],
         /* a stance's line is its Hunt prep stat row (§11): the tip's <b> name and <p> line join in textContent, so the row is matched as it ends */
         ['stance', 'offensive', lineRe(t('prep.stance_more', { dealt: 10, taken: 10 }))], ['stance', 'balanced', lineRe(t('prep.stance_balanced'))], ['stance', 'defensive', lineRe(t('prep.stance_less', { dealt: 10, taken: 15 }))],
         ['chase', null, /Chase on: the hero walks up/], ['distance', null, /A melee hero fights next to its target/]];

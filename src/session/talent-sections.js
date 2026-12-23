@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/talent-sections.js — THE TALENTS: THE SERVER'S SECTION, READ SAFELY (supabase/migrations/1810-talent-roads.sql hr_talents_view).
+// src/session/talent-sections.js — THE TALENTS: THE SERVER'S SECTION, READ SAFELY (supabase/migrations/1946-talent-roads.sql hr_talents_view).
 //
 // A reader, never an intent: the presses are src/session/talent-intents.js. The server holds what a hero has learned on EVERY weapon type, the
 // Hearth and the Favored Enemy; src/core/roads.js holds the rules both sides read it by.
@@ -60,7 +60,7 @@ export const leftOf = (tl) => { const l = pointsLeft(tl, tl.hand); return l.road
 /** Every point spent, on every weapon type and in the Hearth: what a reset gives back. */
 export const spentAll = (tl) => Object.keys(tl.weapons).filter(isWeapon).reduce((n, w) => n + spentRoad(buildOf(tl, w)), spentHearth(buildOf(tl, null)));
 
-/** What wearing saved build `b` costs now, as the server prices it (1810 hr_talent_use_quote): free when the hero has worn it before, under the
+/** What wearing saved build `b` costs now, as the server prices it (1946 hr_talent_use_quote): free when the hero has worn it before, under the
     free Levels, and for the first few of each weapon type, else a reset; null when no reset is offered today. */
 export function useQuote(tl, b) {
   if (b.used) return { price: 0, free: 'used' };

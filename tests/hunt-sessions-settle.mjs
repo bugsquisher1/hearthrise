@@ -255,7 +255,7 @@
 //              engine inputs (hr_hunt_member_state): the engine input built from
 //              it is the one built from hr_state_of, and three windows proposed
 //              from it and from a twin read of whole envelopes are byte-identical.
-//   TALENTS-LIT  (1810-talent-roads.sql, 1141-talents-armed.sql) the data's Talent switch and the chain's agree, and the settle reads the build: a
+//   TALENTS-LIT  (1946-talent-roads.sql, 1141-talents-armed.sql) the data's Talent switch and the chain's agree, and the settle reads the build: a
 //              hero whose Level 25 was written while the switch was off (nothing learned, auto-spend on) reads its points placed in its envelope and
 //              plays its first window exactly as the same hero with that build written; auto-spend off, another Road and the switch off differ.
 //   TALENTS-IN-HUNT  (1366-talents-in-hunt.sql, 1810) a point learned in a hunt counts from the seed horizon: the fight already shown stays, then the
@@ -1743,7 +1743,7 @@ async function character(db, M, uid, o) {
   await asUser(db, uid);
   const c = await one(db, 'select public.hr_create_character(0)');
   if (!c || c.created !== true) throw new Error('probe character refused: ' + JSON.stringify(c));
-  /* an account's first hero starts not having chosen auto-spend (1360-talents-one-route.sql, 1810-talent-roads.sql), so a probe at Level 60 would
+  /* an account's first hero starts not having chosen auto-spend (1360-talents-one-route.sql, 1946-talent-roads.sql), so a probe at Level 60 would
      hunt with no Talents: every probe here has it on. An arm that wants another answer sets it; `talentAsks` leaves it unasked. Read off the
      catalogue: a replay may end before the column, or before it became a yes or no */
   const auto = o.talentAsks ? null : await one(db, "select data_type from information_schema.columns where table_schema = 'public' and table_name = 'player_state' and column_name = 'talent_auto'");
@@ -1945,7 +1945,7 @@ const attendedCuts = (from, a) => {
   return [...new Set(cuts)].filter((t) => t > from && t <= from + SPAN_MS).sort((x, y) => x - y);
 };
 const STRONG = { minutesAgo: 25, level: 25, inv: { cooked_shrimp: 30 }, bag: [{ item: 'cooked_shrimp', qty: 25 }], gold: 100000 };
-/* THE TALENTS (1810-talent-roads.sql): the rules and rows of the tree under test, a build as the server's row holds it, and the probe's own row */
+/* THE TALENTS (1946-talent-roads.sql): the rules and rows of the tree under test, a build as the server's row holds it, and the probe's own row */
 const roadsMods = async (M) => {
   const imp = (p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
   return { R: await imp('src/core/roads.js'), D: await imp('src/data/roads.js') };
@@ -1958,7 +1958,7 @@ const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
 /* (Balanced, the default until 1621-party-styles-role-defaults.generated.sql: a tank's own default is Defensive now, on which this hero
-   lives, and a lever that puts it on Defensive would change nothing; no Talents learned, for the same reason: 1810-talent-roads.sql) */
+   lives, and a lever that puts it on Defensive would change nothing; no Talents learned, for the same reason: 1946-talent-roads.sql) */
 const DOOMED = { ...WEAK, deadly: true, level: 5, talentAsks: true, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 }, options: { ...WEAK.options, stance: 'balanced' } };
 /* THE TOWN JOB A HUNT GOES BACK TO (1079-one-town-work-cut.sql): the gathering nodes and the bench are cut, a trade job keeps its
    hero idle (and out of every hunt door, 1080), so the one run a hero can be ON at Enter is the Great Hearth's fuel run. `hearth(o, n)`:
@@ -5199,7 +5199,7 @@ const DB_ARMS = {
     }
     return problems;
   }),
-  /* TALENTS-LIT (1810-talent-roads.sql; 1141-talents-armed.sql): THE SETTLE READS THE BUILD. The data's switch and the chain's agree. A hero whose
+  /* TALENTS-LIT (1946-talent-roads.sql; 1141-talents-armed.sql): THE SETTLE READS THE BUILD. The data's switch and the chain's agree. A hero whose
      Level was written while the switch was off (nothing learned; auto-spend on, the column's default) reads its Level's points in its envelope and
      the build they make placed along the first Road of its weapon; the member read hands the engine its empty rows and the setting, and its first
      window plays exactly as the same hero with that build written (src/core/roads.js standingBuild): no hero is weaker for points it holds.
@@ -5286,7 +5286,7 @@ const DB_ARMS = {
     }
     return problems;
   }),
-  /* TALENTS-IN-HUNT (1366-talents-in-hunt.sql, 1810-talent-roads.sql): a point learned in a hunt counts from the seed horizon, as a bar edit does
+  /* TALENTS-IN-HUNT (1366-talents-in-hunt.sql, 1946-talent-roads.sql): a point learned in a hunt counts from the seed horizon, as a bar edit does
      (1005), so the fight the browser was already shown stays. On the Danger scale (TALENTS-LIT's ground), a Level 25 hero with nothing learned,
      settled every 10 s to a minute in, where the player turns auto-spend on, or learns its points by hand. Up to the hold's end the hunt is the one
      with no press; the first window past it plays the build, and from one cut there THE HUNT VIEWED (10 s) and THE BROWSER CLOSED (90 s windows)
@@ -6159,7 +6159,7 @@ const DB_ARMS = {
      Before the fix the sixth refusal forfeited BOTH hunts. */
   'PARTY-GRIEF': async (db, M) => inTx(db, async () => {
     const problems = [];
-    /* neither hero has learned a Talent (1810-talent-roads.sql): with theirs they eat too little to sell a bone */
+    /* neither hero has learned a Talent (1946-talent-roads.sql): with theirs they eat too little to sell a bone */
     const GRIEFER = { minutesAgo: 25, inv: {}, bag: [], gold: 40, level: 3, talentAsks: true,   // a thin purse at the store's 3 g meal (lane/b-econ2)
       options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_trout' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } };
@@ -6918,7 +6918,7 @@ async function runArms(root, db, only) {
 /* JS mutants: planted in a temp copy of the edge + src/core + src/data. A name
    in [brackets] is the C2 mutant this one re-anchors (its catch is kept). */
 const MUTANTS = [
-  /* TALENTS (1810-talent-roads.sql): auto-spend's points played at the commit only, and the settle's read of the build */
+  /* TALENTS (1946-talent-roads.sql): auto-spend's points played at the commit only, and the settle's read of the build */
   { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not auto-spend's points from the swing a Level arrives (C-2 lighting note)", file: join('src', 'core', 'hunt', 'road-rows.js'),
     from: 'grantsOf(standingBuild(hero.roads, level))', to: 'grantsOf(standingBuild(hero.roads, 25))' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine that auto-spend is on', file: join(FN, 'hunt-settle.js'),
@@ -7785,7 +7785,7 @@ const DB_MUTANTS = [
   { arm: 'ITINERARY', name: '[itinerary] the refusal does not say why', fn: AT,
     find: "    v_done := jsonb_build_object('state', 'waited', 'why', v_why, ", replace: "    v_done := jsonb_build_object('state', 'waited', 'why', 'no', " },
   { arm: 'ITINERARY', name: '[itinerary] a hunt the player left runs its choice', fn: HR,
-    find: '  if p_end is null or not coalesce((select r.resumes from public.hr_hunt_end_reasons r where r.reason = p_end), false) then\n    return; end if;\n',
+    find: '  if p_end is null or not (v_event or coalesce((select r.resumes from public.hr_hunt_end_reasons r where r.reason = p_end), false)) then\n    return; end if;\n',
     replace: '  if p_end is null then\n    return; end if;\n' },
   { arm: 'ITINERARY', name: '[itinerary] the verb stores a skill no yard trains', fn: AS,
     find: "  if (v_c.runs = 'training' and not exists (select 1 from public.hr_training_grounds g where g.place = v_c.place and g.skill = p_skill))\n",

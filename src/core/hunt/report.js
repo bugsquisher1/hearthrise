@@ -34,7 +34,12 @@
 //          the last HUNT_REPORT.fallsMax kept. One entry an instant, so the
 //          party's fold of its heroes (each credited the company's falls)
 //          and any cut of the windows keep the same list. Absent with none.
-//   Both are the company's: every hero of the hunt is credited them alike.
+//   held   ON THE DANGER SCALE: the deepest step the company HELD, a pull
+//          fought there with no fall back and no death; a step only touched
+//          on the way to a fall back is not held (`deep` counts it).
+//   died   ON THE DANGER SCALE: the last death, { at, from }: its instant and
+//          the step it happened at. Kept apart from `falls`, whose oldest go.
+//   All four are the company's: every hero of the hunt is credited them alike.
 //   THE LEDGER (19-power-ledger L7), ON THE DANGER SCALE (the tally's roster carries `scale`: the step the window ended at, its span and
 //   each hero's seat; off it none of these is counted):
 //   heal   the company's healing by source: { ability | item | 'heal': n } off every hero's `heal` (a monster's mend is no hero's),
@@ -116,6 +121,8 @@ export function reportEvent(ev, ids, kinds, reportOf, scale = null) {
       for (const id of [...ids].sort((a, b) => a - b)) {
         const r = reportOf(id, ev);
         r.deep = Math.max(nat(r.deep) === null ? 0 : r.deep, step, to);
+        if (ev.why === 'climb' || ev.why === 'hold') r.held = Math.max(nat(r.held) === null ? 0 : r.held, step);
+        if (ev.why === 'death' && nat(ev.atMs) !== null) r.died = laterDeath(r.died, { at: ev.atMs, from: step });
         if (fall) r.falls = foldFalls(r.falls, [fall]);
       }
       return;
@@ -187,6 +194,12 @@ function foldFalls(a, b) {
   return [...byAt.values()].sort((x, y) => x.at - y.at).slice(-HUNT_REPORT.fallsMax);
 }
 
+/* The later of two deaths, copied; the first of one instant. hr_hunt_report_add's twin. */
+function laterDeath(a, b) {
+  const [x, y] = [a, b].map((d) => (isMap(d) && nat(d.at) !== null && nat(d.from) !== null ? { at: d.at, from: d.from } : null));
+  return !x ? y : !y || y.at <= x.at ? x : y;
+}
+
 /* Count maps added key by key (two levels for `waits`). */
 function addCounts(a, b, deep) {
   const out = {};
@@ -208,7 +221,7 @@ function addCounts(a, b, deep) {
  */
 export function addReport(a, b) {
   const x = isMap(a) ? a : emptyReport(), y = isMap(b) ? b : emptyReport();
-  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, heal?: object, took?: object, sup?: object }} */
+  /** @type {{ low: any, close: number, fired: object, waits: object, bar?: any, gear?: any, dry?: Record<string, number>, falls?: object[], deep?: number, held?: number, died?: object, heal?: object, took?: object, sup?: object }} */
   const out = { low: lower(x.low, y.low), close: (nat(x.close) || 0) + (nat(y.close) || 0),
     fired: addCounts(x.fired, y.fired, false), waits: addCounts(x.waits, y.waits, true) };
   for (const k of ['bar', 'gear']) { const v = k in y ? y[k] : x[k]; if (v !== undefined) out[k] = v; }
@@ -221,6 +234,9 @@ export function addReport(a, b) {
   if (Array.isArray(x.falls) || Array.isArray(y.falls)) out.falls = foldFalls(x.falls, y.falls);
   const deep = [x.deep, y.deep].filter((v) => nat(v) !== null);
   if (deep.length) out.deep = Math.max(...deep);
+  const held = [x.held, y.held].filter((v) => nat(v) !== null), died = laterDeath(x.died, y.died);
+  if (held.length) out.held = Math.max(...held);
+  if (died) out.died = died;
   /* THE LEDGER (absent off the scale): the counts added, the supplies' gold and time added bucket by bucket */
   for (const k of ['heal', 'took']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
   if (isMap(x.sup) || isMap(y.sup)) {
@@ -305,6 +321,9 @@ export function reportProposal(r, bar, gear) {
   const deep = nat(r.deep);
   if (deep !== null && deep <= STEP_MAX) {
     out.deep = deep;
+    if (nat(r.held) !== null && r.held <= deep) out.held = r.held;
+    const died = laterDeath(r.died, null);
+    if (died && died.from <= deep && died.at <= 999999999999999) out.died = died;
     const falls = (Array.isArray(r.falls) ? r.falls : []).filter((f) => isMap(f) && nat(f.at) !== null && f.at <= 999999999999999
       && nat(f.from) !== null && f.from <= deep && nat(f.to) !== null && f.to <= f.from && nat(f.pm) !== null && f.pm < FALL_PM_MAX
       && (!('hero' in f) || (nat(f.hero) !== null && f.hero <= 9)) && ID64.test(f.monster)).slice(-HUNT_REPORT.fallsMax);

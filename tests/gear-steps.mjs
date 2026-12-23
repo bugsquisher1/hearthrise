@@ -71,8 +71,8 @@ const NESTS = {
 const nests = (a, b) => a.metric === b.metric && (NESTS[a.metric] ? NESTS[a.metric](a, b)
   : a.op === b.op && (a.subject || '') === (b.subject || '') && (a.op === 'lt' ? a.value <= b.value : a.op === 'gt' ? a.value >= b.value : a.value === b.value));
 const shadows = (a, b) => a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
-/* the shadows agreed, narrow Trait first. Floodmark still ties Liquor Soak on a tank, whom every caster strikes */
-const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack', 'floodmark<liquor_soak'];
+/* the shadows agreed, narrow Trait first */
+const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack'];
 /* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
    rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
    one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
@@ -419,7 +419,10 @@ const MUTANTS = [
   ['GS-5 a pool of one seat', (d) => { for (const id of d.traitPool('wyvern_roost')) d.TRAITS[id].best.seat = 'ranger'; }],
   ['GS-5 a ground not open yet that never gets back the Trait it lent', (d) => { delete d.TRAITS.bolting_team.movesTo; }],
   ['GS-5 a pair roller that pairs one key', (d) => { d.veryRarePairs = (tr, b, src, s) => (s === 'cape' ? [['captains_due', 'raised_colors']] : []); }],
-  ['GS-5 a slot whose only pairs are banned', (d) => { d.GEAR_STEPS.veryRareBanned = ['banded_oath+bottom_of_the_quiver', 'banded_oath+full_cellar', 'banded_oath+hasks_bargain', 'banded_oath+lookouts_promise', 'bottom_of_the_quiver+full_cellar', 'bottom_of_the_quiver+hasks_bargain', 'bottom_of_the_quiver+lookouts_promise', 'full_cellar+hasks_bargain', 'full_cellar+lookouts_promise', 'hasks_bargain+lookouts_promise']; }],
+  ['GS-5 a slot whose only pairs are banned', (d) => {   // every pair of rings there is, read off the data: a new ring Trait is banned with the rest
+    const ring = Object.keys(d.TRAITS).filter((id) => d.TRAITS[id].slot === 'ring');
+    d.GEAR_STEPS.veryRareBanned = ring.flatMap((a, i) => ring.slice(i + 1).map((b) => [a, b].sort().join('+')));
+  }],
   ['GS-5 a cell of three', (d) => { d.TRAITS.keepers_carry.source = 'catacomb_bone_wing'; d.TRAITS.keepers_carry.best.ground = 'catacomb_bone_wing'; }],
   ['GS-5 a lone cell past one a seat', (d) => { d.GEAR_STEPS.traitRoll = { ...d.GEAR_STEPS.traitRoll, soloCellMax: 4 }; }],
   ['GS-5 a lone cell with a seat twice', (d) => { d.TRAITS.low_beam.best.seat = 'healer'; }],

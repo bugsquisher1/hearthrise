@@ -9,6 +9,7 @@
 //   node tests/market-pieces-window.mjs --mutate        every planted defect must turn a NAMED rule red
 //   node tests/market-pieces-window.mjs --shots <dir>   also write the visual-gate screenshots (1440x900)
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-63 | Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
 // ci-run: node tests/market-pieces-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
@@ -197,7 +198,7 @@ async function checks(overrides, shots, opts) {
     const r = found ? await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm') : null;
     if (!found) fails.push('MPW-BROWSE Browse\'s Rares does not show the listed piece');
     else {
-      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 40/], ['where it was found', /Found at [^\n]*Muster Barrows, Depth 3/], ['its price', /30,000 gp/], ['its time left', /7 days left/]]) {
+      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 50/], ['where it was found', /Found at [^\n]*Muster Barrows, Depth 3/], ['its price', /30,000 gp/], ['its time left', /7 days left/]]) {
         if (!re.test(r)) fails.push('MPW-BROWSE the row does not say ' + what + ': ' + JSON.stringify(r));
       }
       const cheap = await b.evaluate(() => [...document.querySelectorAll('.hw-mk-rlist li b')].map((x) => x.textContent));

@@ -105,6 +105,10 @@ export function reachPick(inst, m, role) {
   return pick ? pick.id : null;
 }
 
+/* A row that names `keepsTarget` (monsters.js, the Culvert Bat) dives once: it keeps the hero it is on while that hero stands, so a
+   Challenge that takes it has it for good. Its role's other rows turn as reaimOf says. */
+const keepsTarget = (inst, m) => (inst.monsters || MONSTERS)[m.kind].keepsTarget === true;
+
 /**
  * A ROLE KEEPS TO ITS REACH (targeting.js chooseTargets, every sub-step): the hero monster `m` turns on now, or null to keep its target.
  * At its aim (aimOf) the hero its reach wants may still be walking in, outside the pack's area, and a Challenge takes it for a while;
@@ -119,6 +123,7 @@ export function reaimOf(inst, m) {
   const role = roleOf(inst, m);
   if (!role || role.reach === 'spread' || held(role, m, inst)) return null;
   const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
+  if (cur && keepsTarget(inst, m)) return null;
   const keep = ROW_OF_REACH[role.reach];
   /* (on a hero of its row it keeps it, whoever its reach would pick: asked first, the pick reads every hero) */
   if (cur && keep && rowOf(cur) === keep) return null;

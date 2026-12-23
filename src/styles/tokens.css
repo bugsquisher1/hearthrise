@@ -64,12 +64,6 @@
   --r:12px;
   --r-lg:16px;
   --tap:44px;            /* min touch target */
-  --hr-fab-col:56px;     /* right-edge column the bug/chat FABs float in */
-}
-
-/* The landscape rail seats the bug FAB in its foot, so no right column. */
-@media (max-height: 540px) and (orientation: landscape) and (max-width: 1024px) {
-  :root {--hr-fab-col:0px}
 }
 
 /* ── legacy.css · tablet dial — the nav collapses to a 64px icon rail
@@ -114,7 +108,6 @@
   --bg-1:        #ede0b8;             /* sidebar surface */
   --bg-2:        #faf0d4;             /* card surface */
   --bg-3:        #fff7e0;             /* elevated surface (modal) */
-  --bg-card:     linear-gradient(180deg,#fff7e0,#faf0d4);
 
   /* Shell surfaces (b151) — tokenized so themes drive them, not hardcoded
      values in component rules. These MUST match the old cozy look exactly. */
@@ -212,10 +205,6 @@ body[data-theme="hearthlight"] {
   --scene-lit:       #ffb457;   /* candle / hearth window */
 }
 
-/* ── theme-cozy.css · Hearthlight card surface
-   · 1 token ── */
-body[data-theme="hearthlight"] { --bg-card: linear-gradient(180deg, #20242b, #14161b);}
-
 
 /* ══════════════════════════════════════════════════════════════════════════
    3 · from art-direction.css — Forge & Stone: the type scale, the spacing
@@ -296,12 +285,12 @@ body[data-theme="hearthlight"] {
 
   /* ── 3. COLOUR ROLES ───────────────────────────────────────────────────
    * Every accent below has exactly one job. Nothing in the UI may use a hue
-   * for a purpose not on this list. */
-  --role-action: var(--gold);      /* interactive, selected, currency */
-  --role-danger: var(--red);       /* destructive + lethal only */
-  --role-success: var(--green);    /* XP, growth, completion */
-  --role-premium: var(--gem);      /* real-money currency only */
-  --role-quiet: var(--steel);      /* informational, disabled */
+   * for a purpose not on this list:
+   *   --gold   interactive, selected, currency
+   *   --red    destructive + lethal only
+   *   --green  XP, growth, completion
+   *   --gem    real-money currency only
+   *   --steel  informational, disabled */
 
   /* ── 4. SURFACES ───────────────────────────────────────────────────────
    * Four treatments, each with a distinct meaning:
@@ -327,7 +316,6 @@ body[data-theme="hearthlight"] {
   --bg-1: #101217;   /* sidebar / rails */
   --bg-2: #1a1d23;   /* panel + card surface */
   --bg-3: #252931;   /* elevated: modals, hovered objects */
-  --bg-card: linear-gradient(180deg, #20242b, #14161b);
 
   /* THE LIGHT. Every highlight, hairline and lift in the UI is this one colour
      at its own strength: color-mix(in srgb, var(--hl) N%, transparent). It was
@@ -406,7 +394,7 @@ body[data-theme="hearthlight"] {
   --world-bar-mid:       #e8c547;
   --world-bar-low:       #c23a2a;
   --world-bar-mana:      #4fa8e8;
-  --world-bleed:         #8e1f1f;
+  --world-bleed:         #cf2f2a;
   --world-bleed-ink:     #e6dcbc;
   --world-corpse-0:      #17141a;
   --world-corpse-1:      #231d1f;
@@ -557,7 +545,6 @@ body[data-theme-palette="midnight"] {
   --bg-1: #0b1020;
   --bg-2: #131a2e;
   --bg-3: #1c253f;
-  --bg-card: linear-gradient(180deg, #182139, #0e1426);
   --modal-bg: linear-gradient(180deg, #172036, #0a0f1d);
   --hl: #b0c6ff;
 
@@ -581,7 +568,6 @@ body[data-theme-palette="iron"] {
   --bg-1: #1f2124;
   --bg-2: #2d3034;
   --bg-3: #3a3e42;
-  --bg-card: linear-gradient(180deg, #35393d, #26292c);
   --modal-bg: linear-gradient(180deg, #33363a, #1d1f22);
   --hl: #e8eaee;
 
@@ -744,7 +730,7 @@ body[data-ui="iron"] {
   --f-ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
 
   /* today's roles, re-pointed (BUILD-PLAN.md §2): gold is only the one primary press and a chased number; a picked tab is bronze */
-  --bg-0: var(--m-void); --bg-1: var(--m-body); --bg-2: var(--m-raised); --bg-3: var(--m-hover); --bg-card: var(--m-raised);
+  --bg-0: var(--m-void); --bg-1: var(--m-body); --bg-2: var(--m-raised); --bg-3: var(--m-hover);
   --ink: var(--m-bone-1); --ink-2: var(--m-bone-0); --ink-3: var(--m-stone-3);
   --gold: var(--m-gold); --gold-3: var(--m-bronze-2); --red: var(--m-blood-1); --green: var(--m-leaf-5);
   --steel: var(--m-iron-2); --hl: var(--m-bone-1);

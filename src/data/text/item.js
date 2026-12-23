@@ -16,6 +16,8 @@ export const ITEM_TEXT = Object.freeze({
   piece_item_level: 'Item Level {level}',
   /* a card's item Level, a worn slot's Temper and imbuement (src/shell/windows/item-tip.js; fast-forward playtest 2026-12-06 B) */
   item_level: 'Item Level',
+  rarity_bonus: 'Rarity Bonus',
+  rarity_bonus_of: '+{n} Item Levels',
   temper: 'Temper',
   temper_of: '{rank} of {cap}',
   temper_unseated: '{rank} / {cap}, inactive',
@@ -37,6 +39,12 @@ export const ITEM_TEXT = Object.freeze({
   sig_needs_on: '{ability} ({weapon})',
   sig_or: ' or ',
   sig_any_shield: 'Any ability that casts a shield',
+  /* a rule any spell, heal or shield of one rune can start (item-lore.js sigNeedOf): what it does, then the rune's family */
+  sig_rune_cast_rupture: 'Any Rupture rune spell',
+  sig_rune_cast_poison: 'Any Poison rune spell',
+  sig_rune_heal_water: 'Any Water rune heal',
+  sig_rune_shell_earth: 'Any shield spell with an Earth rune',
+  sig_rune_then_ice: 'Any Ice rune spell, then any Fire rune spell',
   sig_off_bar: '{needs}. Missing from the action bar',
   sig_on_shield: 'Sword and Shield',
   sig_on_sword: 'Sword',
@@ -57,6 +65,14 @@ export const ITEM_TEXT = Object.freeze({
   tier: 'Tier {tier}',
   /* A plain crafted jewel's card (src/shell/windows/item-tip.js): the perks a gem set in it at its bench can add (post-140 audit C11). */
   perks_possible: 'Possible perks',
+  /* a perk's rows, under its name (src/shell/perk-rows.js) */
+  perk_per_ability: 'Chance per Ability',
+  perk_power: 'Damage, Healing and Shields',
+  perk_per_attack: 'Chance per Basic Attack',
+  perk_targets: 'Extra Targets',
+  perk_misses: 'Basic Attack Miss Chance',
+  perk_mana_kill: 'Mana per Kill',
+  perk_of_mana: '{pct} of Max Mana',
   kind_drink: 'Drink that restores {mana} mana',
   kind_rune: 'Rune',
   kind_whetstone: 'Whetstone',

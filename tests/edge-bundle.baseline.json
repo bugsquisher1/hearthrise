@@ -1493,6 +1493,11 @@
         "bytes": 4252841,
         "on": "2026-12-23",
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
+      },
+      {
+        "bytes": 4253214,
+        "on": "2026-12-23",
+        "why": "the Culvert Bat keeps the hero it is on: monsters.js keepsTarget and its one reader in monster-roles.js"
       }
     ]
   }

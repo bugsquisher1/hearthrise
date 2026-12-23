@@ -14,6 +14,8 @@
 //   NP-NIGHT    a listed plain run waits, and runs when its own protected test was edited
 //   NP-BLIND    a diff that cannot be read runs every protected proof
 //   NP-RED      a protected proof the last nightly went red on runs again, in full
+//   NP-CUT      a job the last nightly cut off is no pass: its protected proofs that did not finish green run again; so does a job with
+//               no steps to show, and a red run no job explains is not a nightly
 //   NP-TOOL     a tool's selftest runs when a file the tool loads was edited
 //   NP-WHO      pull requests, main, releases and rehearsals follow the rule; the nightly, a sweep by hand and a local run prove all
 //   NP-FRAME    an edit of smoke.yml's frame or of package.json starts no full sweep
@@ -41,9 +43,11 @@ import { GATE_PREFIX, guardFileOf, isGated, isProofCommand, unwrapGate } from '.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WF = '.github/workflows/smoke.yml';
 const YML = readFileSync(join(ROOT, WF), 'utf8').replace(/\r\n/g, '\n');
-const COMMANDS = flatSteps(parseWorkflow(YML)).flatMap((s) => s.run);
+const FLAT = flatSteps(parseWorkflow(YML));
+const COMMANDS = FLAT.flatMap((s) => s.run);
 const SMOKE = readFileSync(join(ROOT, 'tests/run-smoke.mjs'), 'utf8').replace(/\r\n/g, '\n');
 const NP = 'tools/lib/night-proofs.mjs';
+const HIST = 'tools/lib/ci-history.mjs';
 const GT = 'tools/mutant-gate.mjs';
 const G = GATE_PREFIX;
 
@@ -95,6 +99,23 @@ function arms({ N, M, HI }) {
     const p = plan({ files: [], history: { nightly: nightly({ x: 'failure' }, [{ job: 'x', step: stepOf(GOLD) }]) } });
     const d = M.decide(proofOf(GOLD), p);
     return d.run && d.inFull === true && !runs(proofOf('tests/market-v2.mjs'), p);
+  });
+  arm('NP-CUT', 'a job the nightly cut off runs its unfinished protected proofs again, and no other job\'s; a red run nothing explains is no nightly', () => {
+    const inJob = (j) => FLAT.filter((s) => s.job === j);
+    const proofs = (steps) => steps.flatMap((s) => s.run).filter((c) => isGated(c) && isProofCommand(c) && N.isProtected(guardFileOf(c)));
+    /* as GitHub lists it: green steps, then the running one and all after it with no conclusion */
+    const CUT = 'db-replay-10'; const BARE = 'artisan-selftest';
+    const at = inJob(CUT).findIndex((s, i) => i > 0 && proofs(inJob(CUT).slice(0, i)).length && proofs(inJob(CUT).slice(i)).length);
+    const jobs = [...new Set(FLAT.map((s) => s.job))].map((name) => ({ name, conclusion: name === CUT || name === BARE ? 'cancelled' : 'success',
+      steps: name === BARE ? [] : inJob(name).map((s, i) => ({ name: s.name, conclusion: name === CUT && i >= at ? null : 'success' })) }));
+    const list = [{ id: 5, h: 2, jobs: jobs.map((j) => ({ ...j, conclusion: 'success' })) }, { id: 4, h: 9, jobs }]
+      .map((r) => ({ ...r, event: 'schedule', conclusion: 'cancelled', status: 'completed', head_sha: A, updated_at: new Date(NOW - r.h * HOUR).toISOString() }));
+    const read = HI.readNightly((path) => { const m = /runs\/(\d+)\/jobs/.exec(path); return m ? { jobs: list.find((r) => String(r.id) === m[1]).jobs } : { workflow_runs: list }; }, N.sweepJudged);
+    const p = plan({ files: [], history: { nightly: read } });
+    const again = [...proofs(inJob(CUT).slice(at)), ...proofs(inJob(BARE))];
+    const rest = proofs(FLAT.filter((s) => s.job !== CUT && s.job !== BARE)).concat(proofs(inJob(CUT).slice(0, at)));
+    return at > 0 && read.id === 4 && proofs(inJob(BARE)).length > 0 && again.every((c) => M.decide(c, p).inFull === true && /cut off/.test(M.decide(c, p).why))
+      && rest.filter((c) => !again.includes(c)).every((c) => !runs(c, p)) && new RegExp(`2 job.*${CUT}`).test(N.sweepFresh(read, NOW).why.replace(BARE, CUT));
   });
   arm('NP-TOOL', 'a tool\'s selftest runs when a file it loads was edited; a test that loads the same file waits', () => runs(`${G}node ${GT} --selftest`, files('tools/lib/ci-history.mjs'))
     && [...N.editedGuards(['tools/lib/x.mjs'], [], new Map([['tools/a.mjs', "import './lib/x.mjs';\n"], ['tests/b.mjs', "import '../tools/lib/x.mjs';\n"]])).keys()].join() === 'tools/a.mjs');
@@ -160,7 +181,8 @@ function arms({ N, M, HI }) {
 const MONEY = ['account-gold', 'account-wallet', 'account-depot', 'account-privacy', 'auth-lock', 'client-boot', 'session-core', 'conservation-fuzz', 'market-v2', 'market-edge', 'market-pieces-db',
   'market-wanted-db', 'market-race', 'player-offers', 'crowns-store', 'unlock-buy', 'gold-intents', 'piece-verbs-db', 'piece-give-db', 'item-give', 'trait-pieces-db', 'loot-dispatch', 'hearthfind-roll',
   'personal-loot-db', 'settle-properties', 'settle-hooks', 'hunt-sessions-settle', 'xp-frac-carry', 'ledger-hours', 'intent-mismatch', 'key-under-lock', 'world-tick-double-pay', 'world-tick-token-leak',
-  'world-tick-writer-authz', 'edge-jwt-gate', 'readonly-rpc', 'leaderboard-server-source', 'schema-drift', 'live-hash-drift', 'restore-census', 'store-day-budget', 'start-kits', 'closed-rebuild'].map((x) => `tests/${x}.mjs`);
+  'world-tick-writer-authz', 'edge-jwt-gate', 'readonly-rpc', 'leaderboard-server-source', 'schema-drift', 'live-hash-drift', 'restore-census', 'store-day-budget', 'start-kits', 'closed-rebuild',
+  'temper-pane', 'ground-pack', 'return-load', 'chat-social', 'instant-press', 'alpha-windows-inventory'].map((x) => `tests/${x}.mjs`);
 
 /** smoke.yml's step, and its first proof command, for a test. */
 const STEPS = [...YML.matchAll(/^ {6}- name: (.+)\n((?: {8}.*\n)+)/gm)].map((m) => ({ name: m[1], cmds: m[2].split('\n').map((l) => l.trim().replace(/^run: /, '')).filter(isGated) }));
@@ -180,8 +202,13 @@ const MUTANTS = [
   ['NP-NIGHT', 'the night\'s plain runs run by day', NP, 'if (!proof && !Object.hasOwn(nights, key)) return', 'if (!proof) return'],
   ['NP-BLIND', 'a diff nobody can read proves nothing', NP, 'if (proof && plan.all) return', 'if (false) return'],
   ['NP-BLIND', 'a diff nobody can read drags the night in', NP, 'if (proof && plan.all) return', 'if (plan.all) return'],
-  ['NP-RED', 'the nightly\'s reds are not asked again', NP, "if (names.has(s.name))", 'if (false)'],
-  ['NP-RED', 'a red nightly asks every proof again', NP, "if (names.has(s.name))", 'if (true)'],
+  ['NP-RED', 'the nightly\'s reds are not asked again', NP, 'const why = red.has(s.name) ?', 'const why = false ?'],
+  ['NP-RED', 'a red nightly asks every proof again', NP, 'const why = red.has(s.name) ?', 'const why = red.size ?'],
+  ['NP-CUT', 'a job cut off in the night passes', NP, 'const cut = open.has(s.name) || ', 'const cut = false && '],
+  ['NP-CUT', 'a cut-off job with no steps to show passes', NP, 'open.has(s.name) || (done.has(s.job) && !done.get(s.job).has(s.name))', 'open.has(s.name)'],
+  ['NP-CUT', 'a cut-off job runs what it had finished green again', NP, '!done.get(s.job).has(s.name)', 'true'],
+  ['NP-CUT', 'the reader names no cut-off job', HIST, "list.filter((j) => j.conclusion !== 'success').map((j) => ({ job", 'list.filter(() => false).map((j) => ({ job'],
+  ['NP-CUT', 'a red run nothing explains is the last nightly', HIST, '!(explains(r, jobs) && counts(', '!(counts('],
   ['NP-TOOL', 'a tool\'s own files are not followed', NP, 'if (tools.length) for', 'if (false) for'],
   ['NP-TOOL', 'every test that loads an edited tool file runs its proof', NP, "if (g.startsWith('tools/') && !out.has(g))", 'if (!out.has(g))'],
   ['NP-WHO', 'main and pull requests keep the older rule', GT, "  if (how === 'protected') return how;\n", ''],

@@ -9,7 +9,7 @@
 // THE RULE (HR_RELEASE_PROOFS: protected-only). On every run but the full sweep (the nightly, a sweep asked for by hand, a local run):
 //   a plain test                 always runs, but for the few in NIGHT_RUNS
 //   a proof, or a NIGHT_RUNS     runs when ITS OWN TEST WAS EDITED since the commit this job is measured from, or when the last
-//                                nightly went red on it, and the test is PROTECTED; otherwise the nightly runs it
+//                                nightly went red on it or was cut off before it, and the test is PROTECTED; otherwise the nightly runs it
 // PROTECTED is every test that is not in OPEN: a new test is protected until somebody writes down why it need not be. OPEN holds
 // the tests that judge how the game looks, reads or paces: a proof of theirs that breaks says nothing about anybody's items, gold,
 // XP, saves, account or security, and the nightly says so the next morning.
@@ -40,7 +40,6 @@ const SPEED = 'how fast a page is';
 export const OPEN = Object.freeze({
   'tests/alpha-windows-frame.mjs': SCREEN,
   'tests/alpha-windows-hunts.mjs': SCREEN,
-  'tests/alpha-windows-inventory.mjs': SCREEN,
   'tests/alpha-windows-pure.mjs': SCREEN,
   'tests/alpha-windows-return.mjs': SCREEN,
   'tests/alpha-windows-storage.mjs': SCREEN,
@@ -48,7 +47,6 @@ export const OPEN = Object.freeze({
   'tests/boss-call-window.mjs': SCREEN,
   'tests/catacombs-window.mjs': SCREEN,
   'tests/character-window.mjs': SCREEN,
-  'tests/chat-social.mjs': SCREEN,
   'tests/death-popup.mjs': SCREEN,
   'tests/faction-window.mjs': SCREEN,
   'tests/farm-window.mjs': SCREEN,
@@ -57,7 +55,6 @@ export const OPEN = Object.freeze({
   'tests/hunt-floor-warning.mjs': SCREEN,
   'tests/hunt-screen.mjs': SCREEN,
   'tests/hunt-summary.mjs': SCREEN,
-  'tests/instant-press.mjs': SCREEN,
   'tests/live-events-window.mjs': SCREEN,
   'tests/party-ui.mjs': SCREEN,
   'tests/phone-touch.mjs': SCREEN,
@@ -68,7 +65,6 @@ export const OPEN = Object.freeze({
   'tests/services-window.mjs': SCREEN,
   'tests/shell-core.mjs': SCREEN,
   'tests/tally-window.mjs': SCREEN,
-  'tests/temper-pane.mjs': SCREEN,
   'tests/top-bar.mjs': SCREEN,
   'tests/tower-window.mjs': SCREEN,
   'tests/wiki-window.mjs': SCREEN,
@@ -85,12 +81,10 @@ export const OPEN = Object.freeze({
   'tests/world-town-home.mjs': WORLD,
   'tests/balance-calibration.mjs': PACE,
   'tests/balance-guard.mjs': PACE,
-  'tests/ground-pack.mjs': PACE,
   'tests/level-curve.mjs': PACE,
   'tests/lineup-v4.mjs': PACE,
   'tests/start-kit-pace.mjs': PACE,
   'tests/perf-budget.mjs': SPEED,
-  'tests/return-load.mjs': SPEED,
 });
 
 const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
@@ -123,14 +117,22 @@ export function editedGuards(changed, guards, sources = new Map()) {
 }
 
 /**
- * The runs the last nightly went red on, as smoke.yml has them now: { run (runKey) -> why }. `failed` is the sweep's failed steps
- * ([{ job, step }], ci-history.mjs readNightly) and `steps` smoke.yml's ({ job, name, run }, run-ci-local flatSteps): a step is known
- * by its name, wherever it sits now. A step stops at its first red, so every run of it behind the gate is asked again. Pure.
+ * The runs the last nightly did not prove, as smoke.yml has them now: { run (runKey) -> why }. `failed` and `unfinished` are the
+ * sweep's (ci-history.mjs readNightly) and `steps` smoke.yml's ({ job, name, run }, run-ci-local flatSteps). A step is known by its
+ * name, wherever it sits now. A step stops at its first red, so every run of it behind the gate is asked again.
+ * A JOB CUT OFF IS ASKED AGAIN TOO (the safety review, 2026-12-23): it has no red step to name, so each of its steps that did not
+ * finish green counts, the listed ones by name and those smoke.yml has in that job by their absence from what it finished. Pure.
  */
-export function redRuns(failed, steps, id = '?') {
-  const names = new Set(failed.map((f) => f.step));
+export function redRuns({ failed = [], unfinished = [] }, steps, id = '?') {
+  const red = new Set(failed.map((f) => f.step));
+  const open = new Set(unfinished.flatMap((u) => u.open));
+  const done = new Map(unfinished.map((u) => [u.job, new Set(u.done)]));
   const out = {};
-  for (const s of steps) if (names.has(s.name)) for (const c of s.run) if (isGated(c)) out[runKey(c)] = `the last nightly (${id}) went red on "${s.name}"`;
+  for (const s of steps) {
+    const cut = open.has(s.name) || (done.has(s.job) && !done.get(s.job).has(s.name));
+    const why = red.has(s.name) ? 'went red on' : cut ? 'was cut off before it finished' : null;
+    if (why) for (const c of s.run) if (isGated(c)) out[runKey(c)] = `the last nightly (${id}) ${why} "${s.name}"`;
+  }
   return out;
 }
 
@@ -183,7 +185,7 @@ export function nothingByDay(cmds, smoke, { but = PROOF_IS_THE_TEST } = {}) {
 
 /* THE NIGHTLY GATE under this rule. A release no longer proves what the sweep left out, so a sweep has to have happened: one that
    judged nearly every job, on main, inside three days. It need not have seen the release's own base, which is what forced a second
-   full sweep on main after every ship; what a sweep finds is fixed forward, and what it went red on is asked again (redRuns). */
+   full sweep on main after every ship; what a sweep finds is fixed forward, and what it went red on or never finished is asked again (redRuns). */
 export const SWEEP_MAX_MS = 72 * 3600 * 1000;
 export const SWEEP_JUDGED = 0.9;
 const VERDICT = new Set(['success', 'failure', 'timed_out']);
@@ -198,5 +200,6 @@ export function sweepFresh(n, now) {
   const age = now - Date.parse(n.at);
   if (!(age <= SWEEP_MAX_MS)) return { ok: false, why: `the last nightly sweep that finished (run ${n.id}, ${n.at}) is over ${SWEEP_MAX_MS / 3600000} hours old` };
   const red = (n.failed || []).map((f) => f.step);
-  return { ok: true, why: `the last nightly sweep (run ${n.id}, ${n.at}) finished${red.length ? `; it went red on ${red.length} step(s), whose protected proofs run here: ${red.slice(0, 5).join(' | ')}${red.length > 5 ? ' | …' : ''}` : ' green'}` };
+  const cut = (n.unfinished || []).filter((u) => (n.jobs || {})[u.job] !== 'failure').map((u) => u.job);
+  return { ok: true, why: `the last nightly sweep (run ${n.id}, ${n.at}) finished${cut.length ? `, but for ${cut.length} job(s) cut off, whose unfinished protected proofs run here: ${cut.join(', ')}` : ''}${red.length ? `; it went red on ${red.length} step(s), whose protected proofs run here: ${red.slice(0, 5).join(' | ')}${red.length > 5 ? ' | …' : ''}` : cut.length ? '' : ' green'}` };
 }

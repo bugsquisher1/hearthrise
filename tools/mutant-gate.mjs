@@ -78,7 +78,7 @@
 //   anything else   every guard the diff touches; a stale or unreadable nightly puts every job in full (before).
 //   protected-only  what smoke.yml sets. Every push, pull request and rehearsal, main's push included (nothing but the nightly and a sweep
 //                   asked for by hand is a full one): a proof runs when its test is PROTECTED and was itself edited since the job's
-//                   base, or the last sweep went red on it (its step, not its job). It also holds back the plain runs of NIGHT_RUNS.
+//                   base, or the last sweep went red on it or never finished it (its step, not its job). It also holds back the plain runs of NIGHT_RUNS.
 //                   An unreadable diff runs every protected proof. STEPS MOVED starts no full sweep here; `lost` is still red.
 //                   --nightly-gate is red when no sweep that judged nine jobs in ten has finished on main for 72 h; it no longer has to
 //                   have seen the release's base, so a release can leave the day it is built.
@@ -466,7 +466,7 @@ function makePlan(env, mode, io, stand) {
 
 /**
  * PROTECTED ONLY (tools/lib/night-proofs.mjs, the rule): the plan of one gated run under it. No answer here is the full sweep: a diff
- * nobody can read is `all`, every protected proof; a history nobody can read costs the runs the last nightly went red on, and
+ * nobody can read is `all`, every protected proof; a history nobody can read costs the runs the last nightly did not prove, and
  * --nightly-gate says so in its own step. `lost` is what a push no longer runs since the release's base, red as under every value.
  */
 function nightPlan(env, mode, io, get, stand) {
@@ -480,8 +480,8 @@ function nightPlan(env, mode, io, get, stand) {
   if (!mode.rehearsal) {
     try {
       const n = stand?.history ? stand.history.nightly : stand?.files ? null : readNightly(get, sweepJudged);
-      if (n) plan.red = redRuns(n.failed || [], flatSteps(parseWorkflow(text())), n.id);
-    } catch (e) { console.log(`mutant-gate: the last nightly could not be read (${String(e.message).split('\n')[0]}): what it went red on is not asked again here`); }
+      if (n) plan.red = redRuns(n, flatSteps(parseWorkflow(text())), n.id);
+    } catch (e) { console.log(`mutant-gate: the last nightly could not be read (${String(e.message).split('\n')[0]}): what it did not prove is not asked again here`); }
   }
   try {
     let files; let release = null;

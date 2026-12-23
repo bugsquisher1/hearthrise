@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 42267,
+  "replay_ms": 47782,
   "counts": {
-    "tracked_names": 1535,
-    "entries": 1332
+    "tracked_names": 1539,
+    "entries": 1336
   },
   "functions": [
     {
@@ -6700,7 +6700,8 @@
         "restate"
       ],
       "touched_by": [
-        "1056-danger-scale.sql"
+        "1056-danger-scale.sql",
+        "1643-hunt-depth-records.sql"
       ],
       "live": {
         "md5": "4ef39c36fddfe3d305af2602206de186",
@@ -6709,11 +6710,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4ef39c36fddfe3d305af2602206de186",
-        "norm_len": 1050,
+        "md5": "747cd3cc0dcc70c328ecaacc8a6ac513",
+        "norm_len": 1181,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1056-danger-scale.sql, 1643-hunt-depth-records.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1643-hunt-depth-records.sql."
     },
     {
       "sig": "hr_danger_freeze()",
@@ -12171,6 +12173,7 @@
       "touched_by": [
         "1072-retire-tier-chain.sql",
         "1532-hunt-report-numbers.sql",
+        "1643-hunt-depth-records.sql",
         "2026-11-04-hunt-bests.sql",
         "2026-12-06-hunt-bests-supply.sql",
         "2027-03-22-live-events.sql",
@@ -12183,11 +12186,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "535e7edec7c4cc3a7b234979277508d9",
-        "norm_len": 2798,
+        "md5": "2c9199aa5a1e7109213d3c17b19b48ac",
+        "norm_len": 2003,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1072-retire-tier-chain.sql, 1532-hunt-report-numbers.sql, 1643-hunt-depth-records.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1643-hunt-depth-records.sql."
     },
     {
       "sig": "hr_hunt_best_min()",
@@ -12243,6 +12247,7 @@
       ],
       "touched_by": [
         "1532-hunt-report-numbers.sql",
+        "1643-hunt-depth-records.sql",
         "2026-11-04-hunt-bests.sql",
         "2026-12-06-hunt-bests-supply.sql",
         "2027-02-10-settle-plan-cache.generated.sql"
@@ -12254,11 +12259,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a56ae9eeb0197efe567fd34d3c9f8d93",
-        "norm_len": 1526,
+        "md5": "122f7f923b2121df8f1bb683555efb25",
+        "norm_len": 1722,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1532-hunt-report-numbers.sql, 1643-hunt-depth-records.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1643-hunt-depth-records.sql."
     },
     {
       "sig": "hr_hunt_carry_land()",
@@ -12884,6 +12890,25 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_figures(p_session uuid)",
+      "name": "hr_hunt_figures",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1643-hunt-depth-records.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ba2fd41bb98bb7fb37529c1f15b1bb14",
+        "norm_len": 1971,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1643-hunt-depth-records.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1643-hunt-depth-records.sql."
+    },
+    {
       "sig": "hr_hunt_forfeit(p_instance uuid, p_code text, p_detail jsonb)",
       "name": "hr_hunt_forfeit",
       "tracked_by": [
@@ -12932,6 +12957,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_found_on_end()",
+      "name": "hr_hunt_found_on_end",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1647-hunt-log.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b83cb9e34e2bc8a2560086fbe3836a00",
+        "norm_len": 1180,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1647-hunt-log.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1647-hunt-log.sql."
     },
     {
       "sig": "hr_hunt_gap_ms(p_s hunt_sessions)",
@@ -13338,6 +13381,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_log()",
+      "name": "hr_hunt_log",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1647-hunt-log.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "c087eeca7689a84569201fc7147dfe66",
+        "norm_len": 1365,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1647-hunt-log.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1647-hunt-log.sql."
     },
     {
       "sig": "hr_hunt_look(p_user uuid, p_slot integer, p_bucket text, p_at_ms bigint)",
@@ -14385,6 +14446,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_records(p_slot integer, p_hunt text)",
+      "name": "hr_hunt_records",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1643-hunt-depth-records.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6354650c11477d330f0c0b26ca1be128",
+        "norm_len": 1669,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1643-hunt-depth-records.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1643-hunt-depth-records.sql."
     },
     {
       "sig": "hr_hunt_report_add(p_a jsonb, p_b jsonb)",
@@ -27373,9 +27453,11 @@
       "sig": "hr_titles_view(p_user uuid, p_slot integer)",
       "name": "hr_titles_view",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1678-slayer-titles.sql",
         "2027-02-28-titles.sql"
       ],
       "live": {
@@ -27385,11 +27467,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ae9121e3e43161eacd6904d2952f5f0f",
-        "norm_len": 811,
+        "md5": "3ad9af54683d6b92c54e716ca1f37e71",
+        "norm_len": 1110,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1678-slayer-titles.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1678-slayer-titles.sql."
     },
     {
       "sig": "hr_total_level(p_user uuid, p_slot integer)",

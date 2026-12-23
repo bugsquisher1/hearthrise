@@ -269,7 +269,7 @@ export function patchTools(root, st, ctx) {
   const cur = onBag && sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   const pick = root.querySelector('.hw-pick');
   if (!pick.classList.contains('iv-item')) patchPick(root, pick, st, ctx, cur);   // ?ui=iron: iron-item.js fills it
-  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
+  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { choose: ironOn(), locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
   /* ?ui=iron: the hero strip says the job and the Work window stops it; a line over the grid for hours was in the way (Tyler 2026-12-22) */

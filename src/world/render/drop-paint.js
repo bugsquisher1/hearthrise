@@ -1,6 +1,6 @@
 // src/world/render/drop-paint.js — AN ITEM FALLING FROM A BODY, ON THE WORLD'S CANVAS (split from canvas-backend.js). Its own icon (32 px;
 // the gold a wider heap, so four heroes' fight never hides it) at a whole-number scale in a one px outline, gold or its rarity's color, so it reads on any ground; on a small shadow, a Rare's six sparks round it; the pose is compose.js `drops` (src/hunt-view/loot-fall.js).
-// A Trait piece falls as its wax seal at that picture's own size, and a Very Rare's or a Signature's stands in a column of light: flat bands of its color, never a gradient.
+// A Trait piece falls as its wax seal at that picture's own size (40 x 48; compose.js puts it last), and a Very Rare's or a Signature's stands in a column of light: flat bands of its color, never a gradient.
 import { heldImage } from '../../render/images.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { LOOT_FALL, SEAL_FALL } from '../../data/hunt-vfx.js';
@@ -61,7 +61,7 @@ export function createDropPaint(o) {
       if (!d.rare) continue;
       ctx.fillStyle = o.tone('drop-' + d.rare);
       for (let i = 0; i < SPARKS; i++) {
-        const a = (i / SPARKS + d.turn) * Math.PI * 2, r = LOOT_FALL.sparkPx * k;
+        const a = (i / SPARKS + d.turn) * Math.PI * 2, r = (d.item.startsWith('seal:') ? SEAL_FALL : LOOT_FALL).sparkPx * k;
         ctx.fillRect(Math.round(x + Math.cos(a) * r) - k, Math.round(foot - h / 2 + Math.sin(a) * r) - k, 3 * k, 3 * k);
       }
     }

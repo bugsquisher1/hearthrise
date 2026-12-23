@@ -46,8 +46,8 @@ export const HUNT_TUNING = Object.freeze({
      a route pocket ahead in the lap that the walking leader comes this many tiles of, inside its area and in sight, sees him and is
      pulled where he stands (src/core/hunt/pull-cycle.js packOnTheWay). */
   passNotice: 5,
-  /* hunt_instances.world may not exceed this many UTF-8 bytes (engine contract #4, ASSUMED). */
-  worldMaxBytes: 16384,
+  /* hunt_instances.world's UTF-8 byte cap (tests/hunt-core/world-size.mjs; its CHECK, 1680). */
+  worldMaxBytes: 32768,
   /* THE LIVE LOOK-AHEAD (Tyler 2026-10-20): a settle answer seeds the viewer's browser with this many
      combat swings (16 x the 2 s swing = 32 s, two server commits), never more. The edge's hunt_live
      (hunt-settle.js liveSeeds) and the browser's live engine read it (tests/hunt-live.mjs LV-H). */

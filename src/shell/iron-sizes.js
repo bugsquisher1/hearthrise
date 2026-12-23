@@ -3,8 +3,9 @@
 // PURE: numbers and functions, so node proves them (tests/ui-skin.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
-/* The window manager's own edge and smallest width, repeated here so this module imports nothing (window-manager.js imports it). */
+/* The window manager's own edge, smallest width and gap between two windows, repeated here so this module imports nothing (window-manager.js imports it). */
 const EDGE = 12, MIN_W = 280;
+const GAP = 8;
 /* THE NEW INTERFACE'S SIZES (?ui=iron, src/render/ui-skin.js; owner 2026-12-21: windows over the world, never a full-screen
    takeover, 1366×768 the smallest screen drawn for). A row's `size` sets its width while the switch is on:
    s  lists, the bag's neighbours, small tools            560, or 456 on a World under IRON_COMPACT_BELOW
@@ -39,12 +40,13 @@ export function ownWidth(row, worldWidth, isOpen) {
 /** ?ui=iron: A CENTRED WINDOW STEPS ASIDE for a docked one opened over it (final play-through 2026-12-22: the Inventory opened from the Hunt
     Report lay over the report's Town Tasks and their presses at 1366): while a docked window stands above it and across its centred span, a
     modal the player has not dragged stands at the World's left edge (`aside`), its own left column in view; it centres again once that
-    window closes. The entries of layout(), marked in place. Pure. */
+    window closes. The Hunt Report stands aside whichever is on top, so the press that raises it never moves it from under the pointer. The entries of
+    layout(), marked in place. Pure. */
 export function asideOf(placed, worldWidth) {
   placed.forEach((m, i) => {
     if (!m.modal || Number.isFinite(m.x) || m.leaving) return;
     const right = (worldWidth + m.width) / 2;
-    if (placed.slice(i + 1).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
+    if ((m.size === 'r' ? placed : placed.slice(i + 1)).some((d) => d.docked && !d.leaving && worldWidth - d.right - d.width < right - 1)) m.aside = true;
   });
   return placed;
 }
@@ -52,14 +54,27 @@ export function asideOf(placed, worldWidth) {
 /** ?ui=iron: A WINDOW OPENS IN THE MIDDLE OF THE SCREEN (owner 2026-12-22: "hunts screen doesn't start in the center of the screen which is odd").
     The docked windows of layout(), taken together, stand centred in the World: one alone in the middle, a pair side by side about it. The dock's own
     slots stay as they are, so a dragged or remembered place is unchanged. `anchored(id)`: a window that keeps its own side (the Inventory), and any
-    beside it, stand where the dock puts them. `was`: where each last stood, for one sliding out. The entries, marked in place. Pure. */
-export function centreDocked(placed, worldWidth, anchored, was) {
-  const row = placed.filter((d) => d.docked && !d.leaving);
+    beside it, stand where the dock puts them. A window the player placed (`solid(id)`: any but Chat) keeps the middle clear of itself: what opens beside it
+    steps to the side with the room (town review 2026-12-23 T31: with the Inventory dragged left, Storage opened over it), and stays there while either is
+    dragged. `was`: where each last stood, for one sliding out, and for which windows. The entries, marked in place. Pure. */
+export function centreDocked(placed, worldWidth, anchored, was, solid = () => true) {
+  const row = placed.filter((d) => d.docked && !d.leaving), floats = placed.filter((f) => !f.docked && !f.modal && !f.leaving && f.y !== undefined && solid(f.id));
+  const key = placed.filter((d) => !d.leaving && !d.modal).map((d) => d.id).sort().join() + '|' + worldWidth, same = was.key === key;
+  was.key = key;
+  /* the px a span `l`..`r` moves to clear the placed windows: to the nearer side with room, else to the World's edge on the roomier one */
+  const clear = (l, r) => {
+    const met = floats.filter((f) => f.x < r + GAP && l < f.x + f.width + GAP);
+    if (!met.length) return 0;
+    const west = Math.min(...met.map((f) => f.x)) - GAP - r, east = Math.max(...met.map((f) => f.x + f.width)) + GAP - l;
+    const go = [west, east].filter((by) => l + by >= EDGE && r + by <= worldWidth - EDGE).sort((a, b) => Math.abs(a) - Math.abs(b));
+    return go.length ? go[0] : l + west - EDGE > worldWidth - EDGE - r - east ? EDGE - l : worldWidth - EDGE - r;
+  };
   const boards = row.filter((d) => d.size === 'l'), rest = row.filter((d) => d.size !== 'l');
   const middle = (group) => {
     if (!group.length || group.some((d) => anchored(d.id))) return;
     const right = Math.min(...group.map((d) => d.right)), left = Math.max(...group.map((d) => d.right + d.width));
-    const by = Math.round((worldWidth - (left - right)) / 2) - right;
+    if (floats.length && same && group.every((d) => was.has(d.id))) { for (const d of group) Object.assign(d, was.get(d.id)); return; }
+    const mid = Math.round((worldWidth - (left - right)) / 2), by = mid - right - clear(worldWidth - mid - (left - right), worldWidth - mid);
     for (const d of group) { d.right = Math.max(EDGE, d.right + by); d.centred = true; }
   };
   for (const b of boards) middle([b]);

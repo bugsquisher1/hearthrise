@@ -227,6 +227,9 @@ export function deathWords(cs, d) {
   };
 }
 
+/* the hunt's report is being read: open, or under a window opened from it */
+const reading = (wm) => wm.isOpen('hunt-summary') || wm.comesBack('hunt-summary');
+
 /**
  * Open the popup on this shell when its character dies (on mount too: a death
  * while away shows on return), and record the dismissal however it closes.
@@ -249,8 +252,9 @@ export function followDeaths(ctx) {
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === d.cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;
-    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed */
-    if (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)) { held = true; return; }
+    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed for good (a window opened from it, the
+       Inventory, brings it back) */
+    if (reading(ctx.wm) && returnOf(ctx)) { held = true; return; }
     /* THE FALL IS SEEN FIRST (session/fall-hold.js): on a hunt the screen was showing, the card waits for the hero's fall */
     const wait = fallHoldLeft(d.cs, d.session, Date.now());
     if (wait > 0) { if (!timer) timer = setTimeout(() => { timer = 0; check(); }, wait); return; }
@@ -260,7 +264,7 @@ export function followDeaths(ctx) {
   };
   const offWm = ctx.wm.subscribe(() => {
     if (showing !== null && !ctx.wm.isOpen('death')) { const s = showing; showing = null; dismissDeath(s.cs, s.session); }
-    if (held && !ctx.wm.isOpen('hunt-summary')) { held = false; queueMicrotask(check); }
+    if (held && !reading(ctx.wm)) { held = false; queueMicrotask(check); }
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();

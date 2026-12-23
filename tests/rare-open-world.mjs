@@ -15,7 +15,7 @@
 //   RW-5  Auto Open opens what waits and is the server's after a reload
 //   RW-6  with the switch off the page opens what waits, so the same account sees every Rare as it always did
 //   RW-8  a Rare opens with a hunt on, and the hunt goes on
-//   RW-9  the return card shows the seal and its count, never the Rare's name, and its press opens the report on the seal
+//   RW-9  the return (the Hunt Report's Welcome Back) shows the seal, never the Rare's name, and Break Seal opens it where it stands
 //   RW-10 a Rare moves in town only (1627): Deposit is off during a hunt; in town it goes into Storage from the Hunt Report, stands there after a reload,
 //         and comes out from the Storage window
 //   RW-7  no console error, nothing left the machine
@@ -127,10 +127,16 @@ try {
   const kept = async () => (await section()).pieces.filter((x) => x.stored === true).map((x) => x.base).join();
   const offWhy = await p.page.evaluate((w) => { const e = document.querySelector(w + ' .rr-store'); return e && !e.hidden && e.disabled ? e.title : null; }, WIN);
   step('RW-10 Deposit is off during a hunt and says why', /town/i.test(offWhy || ''), offWhy);
-  /* Leave Hunt, asked once */
+  /* Leave Hunt, asked once, with the report closed */
+  await p.page.keyboard.press('Escape'); await p.page.waitForTimeout(500);
   await p.page.click('[data-hs-act="leave"]:not([hidden])'); await p.page.waitForTimeout(600);
   await p.page.click('[data-hs-act="leave"]:not([hidden])').catch(() => {});
+  /* the leave lands at the hunt's next settle, after the fight on screen: this world has no clock of its own, so it is moved on */
   await p.page.waitForTimeout(4000);
+  for (let i = 0; i < 12 && !(await sql(last, [uid]))[0].ended_at; i++) await world.skip(1);
+  step('CONTROL the hunt was left', !!(await sql(last, [uid]))[0].ended_at, JSON.stringify((await sql(last, [uid]))[0]));
+  /* town's report holds the last hunt's own finds, so this one is a find of the hunt just left */
+  await sql('update public.trait_pieces set session_id = $2 where user_id = $1 and base = $3', [uid, going.id, FINDS[1][0]]);
   await enter('?ui=iron');
   await open();
   if (await p.page.$(WIN + ' .rr-square')) await press('.rr-square').catch(() => {});
@@ -140,7 +146,7 @@ try {
   await p.shot('rare-stored');
   await enter('?ui=iron');
   await p.page.keyboard.press('t');
-  const BANK = '[data-hs-win="storage"] [data-side="bank"] [data-piece]';
+  const BANK = '[data-hs-win="storage"] .stg [data-piece]';   // the new Storage's own grid (storage-iron.js)
   await p.page.waitForSelector(BANK, { timeout: 20000 });
   await p.page.waitForTimeout(800);
   await p.shot('rare-in-storage');
@@ -156,15 +162,17 @@ try {
   await p.page.goto('about:blank');
   await world.skip(60, { away: true });
   await enter('?ui=iron');
-  const AWAY = '[data-hs-win="away"]';
-  await p.page.waitForSelector(AWAY + ' .rr-square', { timeout: 20000 });
-  await p.page.waitForTimeout(1500);
-  const told = await p.page.evaluate((w) => document.querySelector(w).innerText, AWAY);
-  await p.shot('rare-return-card');
-  step('RW-9 the return card shows the seal and names nothing', /Rare Seal/i.test(told) && !/Bronze Sword/i.test(told), told);
-  await p.page.click(AWAY + ' button[data-hs-act="rare-square"]:not(.rr-square)');
+  /* a return to one hunt is the Hunt Report itself, open on the seal (the approved early game prototype's Welcome Back) */
   await p.page.waitForSelector(WIN + ' .rr-break:not([hidden])', { timeout: 20000 });
-  step('RW-9 its press opens the Hunt Report on the seal', true);
+  await p.page.waitForTimeout(1500);
+  const told = await text();
+  await p.shot('rare-return-card');
+  step('RW-9 the return shows the seal and names nothing', /Welcome Back/i.test(told) && /Break Seal/i.test(told) && !/Bronze Sword/i.test(told), told);
+  /* the hour away may have found seals of its own: the press opens one of them all */
+  const sealed = async () => (await section()).pieces.filter((x) => x.unopened).length, before = await sealed();
+  await press('.rr-break');
+  await p.page.waitForTimeout(2500);
+  step('RW-9 its press opens one where it stands', before > 0 && (await sealed()) === before - 1, JSON.stringify([before, await section()]));
 
   step('RW-7 no console error, nothing left the machine', !p.errors.length && !p.offsite.length, JSON.stringify([p.errors, p.offsite]));
 } catch (e) { console.error('rare-open-world: HARNESS ' + (e && e.stack || e)); code = 2; }

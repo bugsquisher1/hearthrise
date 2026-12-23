@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/session/hunt-summaries.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -30,6 +30,7 @@
 //        the role picks what leads; a Personal Best is told only by the hunt that set it, and a creature once a party
 //   RC-8 THE SQUARE (rare-square.js): it names each rarity that waits, the best first, and wears the best; a press asks the report for a Seal, once
 //   RC-9 THE SHEET'S WORDS (report-stage.js fitWords): a name and two Traits end above the buttons, whatever their length and language
+//   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -116,14 +117,14 @@ async function pure(base) {
   const shutUp = await P.storePieces(account({ ok: true, body: { ok: false, error: 'piece_sealed' } }), cs, [{ id: ID(1) }], true);
   is('RC-5 a refusal in game words', [I.refusalWords(shutUp.error, shutUp.verb), I.refusalWords('piece_stored', 'piece_sell')], ['Break Its Seal First', 'In Storage. Withdraw it first.']);
   /* RC-6: the bones are both cards', so one row and both heroes; a hero whose card is not here is no zero */
-  const D = await load('src/shell/windows/report-side.js'), bone = { it: 'bones', n: 3, use: '' };
+  const D = await load('src/shell/windows/report-side.js'), C = await load('src/shell/windows/report-cards.js'), bone = { it: 'bones', n: 3, use: '' };
   is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
-  is('RC-6 a mate\'s card joins', [...D.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
+  is('RC-6 a mate\'s card joins', [...C.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
   /* the header tells the whole hunt, whoever is on screen and whoever fell and came back late (review 2026-12-23 H16) */
   const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
   is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
-  is('RC-6 no death is told without the report\'s', [D.deathsOf(cs, { id: SID }), D.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
+  is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
   /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
   const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
   const tally = { dealt: 72000, healed: 9000, taken: 3600, first_kills: ['rat', 'Bad Id'] };
@@ -151,6 +152,13 @@ async function pure(base) {
   const old = { id: ID(9) }, here = { id: ID(8) }, st = { pick: ID(9), card: 'earlier' };
   is('RC-FIN3-4 a new report leads with its Seal', [G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)]), G.stagePick(st, SID, [shut(3)], [old, here], [ID(8)])], ['seal', 'seal']);
   is('RC-FIN3-4 ...else its own Rare, and a pick stands on its own report', [G.stagePick({ pick: ID(9), card: 'earlier' }, SID, [], [old, here], [ID(8)]), G.stagePick({ pick: ID(9), card: SID }, SID, [], [old, here], [ID(8)])], [ID(8), ID(9)]);
+  /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
+     lets go of the Rares opened on the last one's */
+  const mineNow = new Map([[0, { id: SID }]]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
+  is('RC-10 the count stands as they open', [G.foundIn([shut(3), shut(4)], mineNow, []), G.foundIn([shut(4)], mineNow, [rareOf(3)]), G.foundIn([], mineNow, [rareOf(3), rareOf(4)])], [2, 2, 2]);
+  is('RC-10 an older hunt\'s Seal is not this one\'s', G.foundIn([{ ...shut(3), session: 'eeeeeeee-0000-4000-8000-000000000001' }], mineNow, []), 0);
+  const last = { pick: ID(9), card: 'earlier', opened: [ID(9)] };
+  is('RC-10 a new report starts over', [G.stagePick(last, SID, [], [], []), last.opened], [null, []]);
   const four = [0, 1, 2, 3].map((slot) => ({ slot })), says = (m) => new Map(Object.entries(m).map(([k, key]) => [Number(k), { key }]));
   is('RC-FIN3-5 Equip stands on the hero it is an Upgrade for', [G.heroFor(four, says({ 0: 'side', 3: 'up' }), null, four[0]), G.heroFor(four, says({ 0: 'up', 3: 'up' }), null, four[0]),
     G.heroFor(four, says({ 1: 'best', 3: 'up' }), { cs: four[1] }, four[0]), G.heroFor(four, says({ 0: 'side' }), null, four[0])], [3, 0, 1, 0]);
@@ -160,6 +168,8 @@ async function pure(base) {
     [false, true, false, true, false]);
   const fell = { depth: { held: 4, deep: 6, of: 20, risk: 'steady', n: 3, last: ['Bran', 230, 'rat'] } };
   is('RC-FIN3 the report says the retreats', [high(best('other'), [[0, { id: SID }]], { report: fell }), high(best('other'), [[0, { id: SID }]], { report: { depth: { ...fell.depth, n: 0, last: null } } })], [['Retreats 3'], []]);
+  /* ...the ones from before a hero went back in too, from the hero who was there throughout (H56) */
+  is('RC-FIN3 a hero back in tells the hunt\'s Retreats', high(best('other'), [[0, { id: SID, ms: 50 }], [1, { id: 'm', ms: 90, report: fell }]], { ms: 50, report: { depth: { ...fell.depth, n: 0, last: null } } }), ['Retreats 3']);
   /* RC-8: what waits, by its rarity, the best first */
   const mix = [shut(3), shut(1, 'very_rare'), shut(2)];
   is('RC-8 the square names each rarity that waits', [Q.sealWords(mix), Q.bestSeal(mix), Q.bestSeal([shut(3)])], [['Very Rare Seal', 'Rare Seal ×2'], 'very_rare', 'rare']);
@@ -208,15 +218,18 @@ const MUTANTS = [
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 an empty slot is a sidegrade', RS, "if (gains && !worn && d.every((x) => x.delta > 0)) return { key: 'up', words: t('summary.rr_up') };", ''],
   ['RC-4 the same stats are a loss', RS, 'gains = d.some((x) => x.delta > 0) || !d.length', 'gains = d.some((x) => x.delta > 0)'],
+  ['RC-10 an opened Seal leaves the count', RS, 'new Set(rares.map((x) => x.p.id).concat(', 'new Set([].concat('],
+  ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 any weapon fits', RS, 'cur && cur.weaponType !== it.weaponType', 'false'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],
   ['RC-7 a Tank leads with its damage dealt', RS, "r === 'tank' ? 'taken'", "r === 'tank' ? 'dealt'"],
-  ['RC-7 an older hunt\'s best is told', RD, 'l && c && l.session === c.id', 'l && c'],
+  ['RC-7 an older hunt\'s best is told', RD, 'l && c && idsOf(c).includes(l.session)', 'l && c'],
   ['RC-7 one hero\'s best is the party\'s', RD, 'set.length === cards.size && ', ''],
   ['RC-7 a first kill is told a hero at a time', RD, "[...new Set([...cards.values()].flatMap((c) => c.first || []))]", '[...cards.values()].flatMap((c) => c.first || [])'],
+  ['RC-FIN3 a hero back in tells only its own Retreats', 'src/shell/windows/report-cards.js', 'return read(long) || read(cur) || null;', 'return read(cur) || null;'],
   ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],
   ['RC-5 Withdraw deposits', PI, 'p_stored: stored === true', 'p_stored: true'],
   ['RC-5 a press takes from the wrong side', SR, "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],

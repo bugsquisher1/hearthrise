@@ -186,7 +186,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const li = alertRow(ctx);
       /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame, or its Seal */
       const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece);
-      li.querySelector('.hw-alert-glyph').innerHTML = !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
+      li.querySelector('.hw-alert-glyph').innerHTML = !big && std && a.piece.unopened && ctx.iron() ? '<i class="hw-find-wax"></i>' : !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
       li.setAttribute('data-kind', a.kind);
       if (std) li.setAttribute('data-std', std);
       cls(li, 'is-big', big);

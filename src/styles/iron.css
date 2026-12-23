@@ -351,7 +351,7 @@
 :root[data-ui="iron"] .hs-win-body > [data-hs-door] { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--t-small); pointer-events: none; }
 @keyframes ik-wait { from { visibility: hidden; } }
 :root[data-ui="iron"] .ik-win { position: relative; isolation: isolate; padding: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--k-body); }
+:root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body); }   /* frame.png's foot rail is one art px thinner than its others: the World and the hearth showed through that line (hunting review H10) */
 :root[data-ui="iron"] .hs-win::before { opacity: var(--panel-alpha); }
 :root[data-ui="iron"] :is(.hs-win, .ik-win)::after {
   content: ''; position: absolute; inset: calc(-10 * var(--m-ap)); z-index: -1; pointer-events: none;
@@ -386,7 +386,7 @@
 :root[data-ui="iron"] .ik-win > .ik-cells { position: absolute; z-index: 3; top: calc(-9 * var(--m-ap)); right: calc(12 * var(--m-ap)); display: flex; }
 :root[data-ui="iron"] .ik-cells > .ik-cell + .ik-cell { margin-left: calc(-1 * var(--m-ap)); }
 :root[data-ui="iron"] .ik-choices { display: flex; gap: var(--m-ap); }
-:root[data-ui="iron"] .hs-win-crumb { color: var(--k-count); }
+:root[data-ui="iron"] .hs-win-crumb { display: none; }   /* the plate holds one name; Back beside it says where the page came from (as on a phone) */
 /* the rail cells: 22 px, glyph in the art, overlapping by 2 px; a hover lifts the bronze, a press sinks them 2 px */
 :root[data-ui="iron"] :is(.hs-close, .hs-back, .hs-help, .ik-cell) {
   width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); min-width: 0; padding: 0; flex: none; border: 0; border-image: none; box-shadow: none;
@@ -793,6 +793,10 @@
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .hw-alert::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(1.5 * var(--m-ap)); background: var(--k-bronze); }
 :root[data-ui="iron"] .hw-alert[data-kind="rare"]::before { background: var(--k-gold); }
+/* a find's line stands in its rarity's color, as it does everywhere else, under its own wax seal while it is sealed (review 2026-12-23 H81) */
+:root[data-ui="iron"] .hw-alert[data-std]::before { background: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert[data-std]:not(.is-big) .hw-alert-text { color: var(--std-ink); }
+:root[data-ui="iron"] .hw-find-wax { display: block; width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); background: url('../../assets/ui/iron/report/bag-rare.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hw-alert:is([data-kind="fall"], [data-kind="death"])::before { background: var(--k-loss); }
 :root[data-ui="iron"] .hw-alert-glyph { color: var(--k-head); }
 /* its close in the corner, so a line with no press of its own stays one line */

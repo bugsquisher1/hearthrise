@@ -16,6 +16,8 @@ import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { spanWords } from '../after-hunt.js';
+import { ownPartyOf } from '../carry-on.js';
+import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
@@ -24,6 +26,22 @@ export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 /** THE REPORT KEEPS NO TOWN TASKS (owner 2026-12-22): they stand in the Tasks list (../widgets/iron-tasks.js), and here only the way on leads the
     foot, never a chore. `town` as the switch leaves it, and `list`, the rows the card draws. */
 export const ironTown = (ctx, town) => (ironOn(ctx) ? { steps: town.steps, list: [], primary: town.primary === 'ground' || town.primary === 'party' ? town.primary : 'again' } : Object.assign({ list: town.steps }, town));
+
+/* a party that left its hunt lands in town a hero at a time, up to a flush apart */
+const COMING_MS = 40000;
+/* a Stamina bar under this reads 0m */
+const SPENT_MS = 60000;
+const partyComing = (ctx, cs, cur, route) => !!cur && cur.reason === 'left' && !!route && route.how === 'enter' && (serverNowOf(cs) ?? Date.now()) - cur.at < COMING_MS && !!ownPartyOf(ctx, cs);
+/** WHY HUNT AGAIN WAITS under the switch, '' when it goes: the player left the hunt and the rest of its own party is not in town yet (the press read
+    "Rejoin" for those seconds, then "Hunt again, all four (Steady)", and every button moved: review 2026-12-23 H26), or nobody going has Stamina. */
+export function againWait(ctx, cs, cur, route, own) {
+  if (!ironOn(ctx)) return '';
+  if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');
+  const going = own ? ctx.account.characters().filter((o) => own.includes(o.slot)) : [cs];
+  return going.every((o) => { const s = staminaOf(o); return !!s && s.msLeft <= 0 && s.shownMs < SPENT_MS; }) ? t('summary.rp_tired') : '';
+}
+/** Hunt Again keeps one name under the switch, whoever goes; the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
+export const againName = (ctx, cs, cur, route, own, words) => (ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
 
 /* the stage is only the new interface's: its code comes with the first report shown under it (the town's boot path, SITE-10) */
 const STAGE = bodyLoader(new URL('./report-stage.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
@@ -65,12 +83,13 @@ function columns(root, ctx) {
 
 /** The two columns, the result's head and the stage, painted under the switch; nothing runs with it off.
  * @param {Element} root @param {any} ctx
- * @param {{ cur: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any }} v  `cur` null: no card, or a climb's, which keeps its own table: the
+ * @param {{ cur: any, name?: string, first?: boolean, rares?: any, mates?: any, loot?: any, newest?: boolean, town?: any, sc?: any, risk?: string|null }} v  `cur` null: no card, or a climb's, which keeps its own table: the
  *   stage then stands only while a Rare waits or was just opened. @returns {boolean} whether the stage stands */
-export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newest, town, first }) {
+export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newest, town, sc, risk, first }) {
   if (!ironOn(ctx)) return false;
   const cols = columns(root, ctx), stage = cols.querySelector('.rr'), told = !!cur && !cur.train, on = told || unopenedOf(ctx.character).length > 0 || (!!STAGE.body && STAGE.body.openedHere(ctx)), head = cols.querySelector('.ir-res-head');
   prop(stage, 'hidden', !on);
+  cls(root, 'is-loading', on && !STAGE.body);   // today's card and its presses never show for the moment the stage takes to come (report.css)
   cls(cols, 'is-staged', on);
   prop(head, 'hidden', !told);
   /* the result's owner and period: the hero on screen, the hunt's length */
@@ -79,7 +98,7 @@ export function patchIronReport(root, ctx, { cur, name, rares, mates, loot, newe
   if (on && !STAGE.body) { text(stage.firstElementChild, STAGE.words()); STAGE.load(() => ctx.refresh('hunt-summary')); }
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
-    STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town, first });
+    STAGE.body.patchStage(root, stage, ctx, { cur: told ? cur : null, rares: rares || [], mates, loot, newest, town, sc, risk, first });
     growLeft(cols);
   }
   return on;
@@ -95,12 +114,13 @@ export const leftRoom = (row, view, scroll, spare) => Math.round(row + Math.min(
 const rowsTall = (left) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight));
 
 /** The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
-   16 px (shell.css .hs-win.is-modal max-height), and a window body that already scrolls has that much less. */
+   16 px (shell.css .hs-win.is-modal max-height), or under a hunt's bar, which leaves it less (`--hs-most`, ../window-fit.js liftModal); what a window
+   body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt). */
 export function growLeft(cols) {
   const left = cols.querySelector(':scope > .rr-left'), frame = cols.closest('.hs-win'), world = frame && frame.parentElement, body = cols.closest('.hs-win-body');
   if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
-  const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0;
-  const v = Math.max(0, leftRoom(cols.clientHeight, left.clientHeight, rowsTall(left), world.clientHeight - 16 - frame.offsetHeight - over)) + 'px';
+  const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0, most = parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16;
+  const v = Math.max(0, leftRoom(cols.clientHeight - over, left.clientHeight - over, rowsTall(left), most - frame.offsetHeight)) + 'px';
   if (cols.style.minHeight !== v) cols.style.minHeight = v;
 }
 

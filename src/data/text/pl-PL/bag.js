@@ -175,6 +175,7 @@ export const BAG = {
   carrying: 'Przenoszenie…',
   carried: 'Cechy przeniesione na: {name}',
   slot_choice: 'Czeka wybór sprzętu',
+  choose_upgrade: 'Wybierz sprzęt',
   store_press: 'Kliknięcie',
   store_press_one: 'Przenosi jeden',
   store_press_all: 'Przenosi wszystko',

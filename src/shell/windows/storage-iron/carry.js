@@ -20,6 +20,7 @@ import { pieceName } from '../../piece-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
+import { rowsFor } from '../../item-verdicts.js';
 import { pieceSlotOf } from '../inventory/doll.js';
 import { putOn } from '../inventory/piece-acts.js';
 import { press } from '../storage.js';
@@ -77,8 +78,9 @@ export function moveRareOut(ctx, sc, repaint, p) {
 export function equipOn(ctx, sc, repaint, h, id) {
   const p = h && storedPiecesOf(ctx.character).find((x) => x.id === id);
   if (sc.pending || !p) return;
+  const [row] = rowsFor(p, [h]), slot = (row && row.slot) || pieceSlotOf(p);   // of two rings, the empty finger or the weaker one
   sc.form = null;
-  runIntent(sc, repaint, () => putOn(ctx.account, h, p, pieceSlotOf(p)), t('bag.equipping'), () => t('chests.equipped', { name: nameOf(h) || '', item: pieceName(p) }), h);
+  runIntent(sc, repaint, () => putOn(ctx.account, h, p, slot), t('bag.equipping'), () => t('chests.equipped', { name: nameOf(h) || '', item: pieceName(p) }), h);
 }
 
 /** The next chest at the price asked; `then` opens it once it stands. */

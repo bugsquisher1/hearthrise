@@ -172,6 +172,9 @@ async function checks(overrides, shots, opts) {
         await go(page, R + '.rp-loot [data-it="' + C + '"]');
         const read = () => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), on = (e) => !!e && e.getClientRects().length > 0; const nm = q('.rp-act b'); return { cut: nm.scrollWidth > nm.clientWidth + 1, open: on(q('.rp-open')) && !q('.rp-open').disabled, stow: on(q('[data-hs-act="rare-stow"]')), box: on(q('.rp-cache')) ? q('.rp-cache').textContent : '' }; }, R);
         const a = await read();
+        /* H82: a browser that draws its scrollbars takes 10 px from the squares' row, twice where the column scrolls too */
+        const shelf = await page.evaluate((w) => { const e = document.querySelector(w + '.rp-loot .rp-shelf'), full = e.clientWidth; e.style.width = full - 20 + 'px'; const r = { over: e.scrollWidth - e.clientWidth, full }; e.style.width = ''; return r; }, R);
+        if (shelf.over > 0) fails.push('IY-2 with scrollbars drawn the loot squares are ' + shelf.over + ' px wider than their row of ' + (shelf.full - 20));
         if (a.cut) fails.push('IY-2 the cache\'s name is cut short beside its presses');
         if (!a.open || !a.stow) fails.push('IY-2 a cache in the report offers ' + JSON.stringify(a) + ', want Open and Deposit');
         else {
@@ -438,8 +441,9 @@ const MUTANTS = [
   ['IY-6 a sale keeps today\'s words', 'src/shell/windows/inventory/actions.js', 'ironOn() ? t(', 'false ? t('],
   ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
   ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
-  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', true);"],
-  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],
+  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', true);"],
+  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
+  ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],
   ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],

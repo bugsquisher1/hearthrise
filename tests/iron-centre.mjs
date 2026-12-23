@@ -22,7 +22,8 @@
 //         ground's name comes back as the window closes; a drag to the side leaves the bar where it is; no part of the bar lies under Tasks, Heroes and
 //         the gold (at 1366 half of Leave Hunt did), and where the party's cards leave no room to slide it keeps its own row
 //   IC-10 in a hunt a popup (the Hunt Report, Configure Action, Settings) stands in the middle between the hunt's bar and the action bar, its X free
-//         (H58, H63, H66); under the report the action bar and the dock stay on screen, the dock dimmed (H17); no strip of the World shows in its foot (H10)
+//         (H58, H63, H66); under the report the action bar and the dock stay on screen, the dock dimmed (H17); no strip of the World shows in its foot (H10);
+//         the report dragged into the corner has no press under the dock (H86)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -142,6 +143,13 @@ const POP = (id) => {
   const at = q && document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2), css = (e) => getComputedStyle(e), dock = document.querySelector('.hi-dock'), bar = document.querySelector('.hi-bar');
   return w && { off: Math.round((r.left + r.right) / 2 - (s.left + s.right) / 2), free: !!at && x.contains(at), foot: parseFloat(getComputedStyle(w, '::before').bottom), dock: css(dock).visibility, dim: css(dock).filter, bar: css(bar).visibility };
 };
+/* the presses of window `id` that something else lies over, and whether the window stands across the dock's place */
+const LAID = (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]'), r = w.getBoundingClientRect(), q = document.querySelector('.hi-dock').getBoundingClientRect(), over = [];
+  for (const b of w.querySelectorAll('button')) { const s = b.getBoundingClientRect(); if (!s.width || getComputedStyle(b).visibility === 'hidden') continue;
+    for (const f of [.1, .5, .9]) { const x = s.left + s.width * f, y = s.top + s.height / 2, at = x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null; if (at && !w.contains(at)) { over.push((b.textContent || '').trim() || b.className); break; } } }
+  return { across: r.right > q.left && r.bottom > q.top, at: [r.right, q.left, r.bottom, q.top].map(Math.round).join(), over };
+};
 async function popups({ fails, page, shot, shots, size, viewport, still }) {
   for (const id of ['hunt-summary', 'configure-action', 'settings']) {
     await shut(page);
@@ -159,6 +167,17 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
       if (c.w.t < c.bar.b || c.w.b > viewport.height - 8 || !c.leave) fails.push('IC-10 a long Hunt Report passes the hunt\'s bar or the screen\'s foot' + size + ': ' + JSON.stringify(c));
       await long.evaluate((e) => e.remove());
     }
+    if (id !== 'hunt-summary') continue;
+    /* H86: let go in the bottom right corner, over the dock's own place */
+    /* on a busy machine the report can still settle under the hand, so a press that missed its plate is made again */
+    for (let i = 0; i < 3 && !(await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"]').classList.contains('is-moved'))); i++) {
+      const h = await (await page.$('[data-hs-win="hunt-summary"] [data-hs-drag]')).boundingBox(), x = h.x + 60, y = h.y + h.height / 2;
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 200, y + 100, { steps: 4 }); await page.mouse.move(viewport.width - 40, viewport.height - 60, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(300);
+    }
+    const d = await page.evaluate(LAID, id);
+    if (shots) await shot(page, 'popup-corner-' + viewport.width);
+    if (!d.across) fails.push('IC-10 CONTROL: the report let go in the corner is not across the dock' + size + ': ' + d.at);
+    if (d.over.length) fails.push('IC-10 the dock lies over the report\'s ' + d.over.join(', ') + size);
   }
   await shut(page);
 }
@@ -274,6 +293,7 @@ const MUTANTS = [
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [])', 'liftModal(w, layer, bars, gap)'],
   ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = (r && h >', 'const room = (h >'],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
+  ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],

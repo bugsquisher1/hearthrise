@@ -27,8 +27,9 @@ import { pieceName, standingWord } from '../../piece-words.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { gearLocked, huntGear, huntBase, huntOps, huntPendingSlots, huntSwapRefusal } from '../../gear-gate.js';
-import { itemOf, heroFacts, verdictsFor } from '../../item-verdicts.js';
+import { rowsFor } from '../../item-verdicts.js';
 import { statName, statText } from '../../stat-names.js';
+import { roleName } from '../../role-name.js';
 import { bundleOutfitOf } from './outfit-bundle.js';
 import { selectedIds } from './selection.js';
 import { stackPieces } from './doll.js';
@@ -122,9 +123,10 @@ export function effectsOf(id, level) {
 /* ── the heroes ── */
 export function heroRows(st, sub) {
   const all = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs];
-  const item = itemOf(sub.piece || sub.id, sub.slot ? { hero: st.cs.slot, slot: sub.slot } : null);
-  return verdictsFor(item, all.filter((c) => c && c.status !== 'closed').sort((a, b) => a.slot - b.slot).map(heroFacts));
+  return rowsFor(sub.piece || sub.id, all, sub.slot ? { hero: st.cs.slot, slot: sub.slot } : null);
 }
+/** What a Different Build comes to: the role it makes of the hero, or the weapon it takes off. */
+export const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(r.role) }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
 const HOLDS = Object.freeze({ hunt_role: 'details.why_role', two_handed: 'details.why_role', hunt_weapon_type: 'details.why_weapon', hunt_ammo: 'details.why_ammo', hunt_take_off: null });
 export function huntHold(row, id, piece) {

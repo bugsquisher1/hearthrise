@@ -4,7 +4,8 @@
 //   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), the Risk Hunt Again plays, and why it is off. The line that
 //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
 //   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
-//                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close.
+//                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
+//                stands nowhere another press closes the report.
 // Display and presses only; the presses are hunt-summary.js's and report-stage.js's.
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
@@ -52,5 +53,5 @@ export function patchFoot(root, ctx, { cur, newest, first, way, ret, st, town, s
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   prop(home, 'hidden', !now || live || first); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way);   // a press in flight turns nothing gold
-  prop(q('.rp-close'), 'hidden', !home.hidden);   // Return to Town closes the report
+  prop(q('.rp-close'), 'hidden', !home.hidden || live);   // Return to Town closes the report, and so does Continue Hunting
 }

@@ -153,9 +153,9 @@ async function checks(overrides, shots, opts) {
         /* FINISHED, not yet collected (town review T46: "Made So Far 0 of 100", Working, no XP): Made the whole amount, Sent To Storage, its Skill XP */
         s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true, landed: { tries: 0, made: 0 } }); await pushEnvelope(page, s); await page.waitForTimeout(400);
         const fin = await page.$eval(W + '.wk-board', (b) => { const f = (k) => { const r = b.querySelector('[data-f="' + k + '"]'); return r.hidden ? null : r.firstElementChild.textContent + '=' + r.lastElementChild.textContent; };
-          return { sofar: f('sofar'), sent: f('sent'), gain: f('gain'), end: b.querySelector('.wk-end').textContent }; });
+          return { sofar: f('sofar'), sent: f('sent'), gain: f('gain'), end: b.querySelector('.wk-end').textContent, out: b.querySelector('.wk-out-n').textContent }; });
         const line = await page.$eval(W + '.wk-job[data-id="meal_b0"] .wk-job-line, ' + W + '[data-id="meal_b0"] .wk-job-line', (e) => e.textContent).catch(() => null);
-        if (fin.sofar !== 'Made=250 Cooked Shrimp' || fin.sent !== 'Sent To=Storage' || !/^Skill XP=[\d,]+ Cooking$/.test(fin.gain || '') || fin.end !== 'Collect' || line !== 'Finished') fails.push('WK-2 the finished job' + at + ' reads ' + JSON.stringify({ fin, line }));
+        if (fin.sofar !== 'Made=250 Cooked Shrimp' || fin.sent !== 'Sent To=Storage' || !/^Skill XP=[\d,]+ Cooking$/.test(fin.gain || '') || fin.end !== 'Collect' || fin.out !== '250 Cooked Shrimp' || line !== 'Finished') fails.push('WK-2 the finished job' + at + ' reads ' + JSON.stringify({ fin, line }));
       }
       if (runs('WK-3') && viewport.width === 1920) {
         /* the running job of WK-2 ends on the server first: the board is an order board again */

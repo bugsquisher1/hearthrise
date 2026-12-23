@@ -82,6 +82,7 @@
 //   BOOT-ONE a reload joins its heroes' topics FIRST, then ONE hr_boot: each opens on its answer, its join asks nothing, the answer is
 //          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
 //   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
+//   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
@@ -195,6 +196,7 @@ async function load(base) {
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
     PI: await import(u('src/session/party-intents.js')),
+    PH: await import(u('src/session/party-home.js')),
     OV: await import(u('src/session/offer-view.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
@@ -478,7 +480,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2214,6 +2216,30 @@ async function rules(M) {
     await PI.startPartyHunt(acc, cs, 'millrace_sewer');
     return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
+  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
+     still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
+     says it is home, then starts the party; a hero on a real hunt is not sent home by it. */
+  await t('START-YARD', async () => {
+    const PID = '22222222-3333-4444-5555-777777777777';
+    const party = (self) => ({ id: PID, self_seat: self, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Bram' }] });
+    let yard = { session_id: 'sy', hunt_id: 'training_yard_melee', ended: false };
+    const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, party: party(0) }), 1: env(3, { name: 'Bram', party: party(1), hunt: yard }) };
+    const calls = [];
+    const srv = fakeServer(bySlot);
+    const rpc0 = srv.rpc;
+    srv.rpc = async (name, args) => {
+      if (name === 'hr_hunt_leave') { calls.push(name + ':' + args.p_slot); yard = Object.assign({}, yard, { ended: true }); bySlot[1] = env(4, { name: 'Bram', party: party(1), hunt: yard }); return { ok: true, status: 200, closed: false, body: Object.assign({ ok: true }, bySlot[1]) }; }
+      if (name === 'hr_hunt_party_start') { calls.push(name); return { ok: true, status: 200, closed: false, body: { ok: true, entered: 2 } }; }
+      return rpc0(name, args);
+    };
+    const acc = mkAccount(srv);
+    await acc.roster();
+    for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    if (PH.partyOutOf(acc, acc.character(0))) return 'a training seat counts as out hunting: ' + JSON.stringify(PH.partyOutOf(acc, acc.character(0)).own.map((o) => o.slot));
+    const r = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (!r.ok) return 'the Start answered ' + JSON.stringify(r);
+    return calls.join() === 'hr_hunt_leave:1,hr_hunt_party_start' || 'the Start sent ' + calls.join() + ' (want the yard left first, then the Start)';
+  });
   /* VIEW-3 (perf audit 10-23, Tyler: unviewed sessions off the live view; CLAUDE.md §6 "only the viewed character
      streams live; the others keep playing on the server"). Four heroes of one account in one party hunt, slot 0
      viewed: the viewed session asks at most 5 times a minute, an unviewed one makes at most 1 call a minute and never
@@ -3552,6 +3578,8 @@ async function viewRules(base) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
+  ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
+  ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],
   ['All characters holds the last read\'s stamina (QA pass 10)', 'src/session/party-sections.js', 'staminaMs: s ? s.shownMs : null,', 'staminaMs: s ? s.msLeft : null,'],
   ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'const rests = s.hunting === false && ', 'const rests = '],

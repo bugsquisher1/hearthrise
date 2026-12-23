@@ -8,12 +8,13 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/crew.js';
 import { IK } from '../../../render/iron-kit.js';
-import { attr } from '../../../render/paint.js';
+import { attr, text } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { draw } from '../character/iron-parts.js';
@@ -40,7 +41,7 @@ export function agoWords(min) {
 
 /** A window's skeleton: the tabs, a name field with its press, the body's hosts, the foot. `field`: { act, label, press, max } or null. */
 export const frameHtml = (cls, field, body) => '<div class="is-iron so ' + cls + '"><div class="so-top"><div class="so-tabs"></div>'
-  + (field ? '<div class="so-field">' + IK.search({ placeholder: field.label, label: field.label, name: field.act, attrs: { maxlength: field.max || 24, 'data-hs-act': field.act + '-key' } }) + '<span class="so-field-do"></span></div>' : '')
+  + (field ? '<div class="so-field"><span class="so-field-says" role="status"></span>' + IK.search({ placeholder: field.label, label: field.label, name: field.act, attrs: { maxlength: field.max || 24, 'data-hs-act': field.act + '-key' } }) + '<span class="so-field-do"></span></div>' : '')
   + '</div>' + body + '<div class="so-foot" role="status" aria-live="polite"></div></div>';
 
 /** The tab row: [[id, label, count]], a count shown only when there is one. */
@@ -97,10 +98,11 @@ export function heroesHtml(heroes, on, card, o = /** @type {{ dots?: Set<number>
     + '" aria-label="' + esc(h.name) + '">' + faceHtml(h.look || lookOf(h)) + (o.dots && o.dots.has(h.slot) ? '<i></i>' : '') + '</button>').join('') + '</div>';
 }
 
-/** The name field's press, redrawn beside the field so a caret in it stays. */
-export function patchField(root, press) {
-  const host = root.querySelector('.so-field-do');
+/** The name field's press, redrawn beside the field so a caret in it stays; `note`: what a name sent now will do, shown while one is being typed. */
+export function patchField(root, press, note = '') {
+  const host = root.querySelector('.so-field-do'), says = root.querySelector('.so-field-says');
   if (host) draw(host, press);
+  if (says) text(says, note);
 }
 /** The name typed, trimmed; and the field emptied. */
 export const typed = (root) => { const i = root.querySelector('.so-field input'); return i ? i.value.replace(/\s+/g, ' ').trim() : ''; };
@@ -108,10 +110,21 @@ export const clearField = (root) => { const i = root.querySelector('.so-field in
 
 /** After every draw: the heroes under `root`, and which tab stands open (the sheet reads it). */
 export function settle(root, ctx, tab) {
-  const so = root.querySelector('.so');
+  const so = root.querySelector('.so'), form = formOf(root, ctx);
   attr(so, 'data-tab', tab);
-  attr(so, 'data-short', isShort(ctx.doc) ? '' : null);
+  attr(so, 'data-short', form === 'tall' ? null : form === 'hunt' ? 'hunt' : '');
   paintFigures(root, ctx.doc);
 }
-/** A short screen (1366×768): the room over the action bar is about 450 px, so a window takes its short form (the sheet's [data-short]). */
-export function isShort(doc) { const v = doc && doc.defaultView; return !!(v && v.matchMedia && v.matchMedia('(max-height: 899px)').matches); }
+/** The form a window takes, by the room its frame leaves it: 'tall', 'short' (1366×768 in town, 1600×900 in a hunt) or 'hunt' (1366×768 in a hunt, where
+    the frame also starts under the hunt's plate). The frame's cap is ./window-fit.js's; until it has one the screen says it (the same arithmetic). */
+const FORM = new WeakMap(), TALL_PX = 540, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86;
+export function formOf(root, ctx) {
+  const v = ctx.doc && ctx.doc.defaultView, w = root.closest('.hs-win'), cap = w ? w.style.maxHeight : '', was = FORM.get(root);
+  if (!v || !v.innerHeight) return 'tall';
+  if (was && was.cap === cap) return was.form;
+  const body = cap && w.offsetHeight ? w.querySelector('.hs-win-body') : null, h = huntOf(ctx.character);
+  const room = body ? parseFloat(cap) - (w.offsetHeight - body.clientHeight) : v.innerHeight - BARS_PX - (h && !h.ended ? PLATE_PX : 0), form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt';
+  if (body) FORM.set(root, { cap, form });
+  return form;
+}
+export const isShort = (root, ctx) => formOf(root, ctx) !== 'tall';

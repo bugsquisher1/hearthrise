@@ -103,7 +103,7 @@ $fn$;
 revoke all on function public.hr_party_risk_above(uuid, uuid, text) from public, anon, authenticated, service_role;
 
 -- ── §2 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
--- `old_sig`: the arguments a function had before this file gave it one more; it is dropped and made again, so no second overload is left.
+-- `old_sig`: the arguments a function had before this file gave it one more; it is made again under the new ones, and the old one is dropped below.
 do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
@@ -322,12 +322,16 @@ $n$),
         raise exception 'TOLD-FIRST: % does not hold this line exactly once: %', f.sig, left(r.was, 80); end if;
       v_def := replace(v_def, r.was, r.now);
     end loop;
-    if f.old_sig is not null and to_regprocedure(f.old_sig) is not null then execute format('drop function %s', to_regprocedure(f.old_sig)); end if;
     execute v_def;
     select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure(f.sig);
     if v_md5 is distinct from f.post then raise exception 'TOLD-FIRST: % came out as %, not the body reviewed', f.sig, v_md5; end if;
   end loop;
 end $mig$;
+
+-- the three that gained an argument, under the arguments they had: no second overload is left
+drop function if exists public.hr_hunt_enter(integer, text, jsonb, integer, integer, uuid);
+drop function if exists public.hr_carry_on(integer[], bigint, uuid);
+drop function if exists public.hr_hunt_restart(integer, uuid, uuid);
 
 -- ── §3 THE GRANTS of the three made again: a signed-in player's, nobody else's ──
 revoke all on function public.hr_hunt_enter(integer, text, jsonb, integer, integer, uuid, text) from public, anon, authenticated, service_role;

@@ -409,7 +409,16 @@ const ARMS = {
         update public.hr_road_grounds set ord = 2, band_hi = 19 where hunt_id = 'millrace_sewer';
         update public.hr_road_grounds set ord = 1, band_lo = 5, band_hi = 15 where hunt_id = 'meadowbrook_thicket';
         update public.hr_road_grounds set band_lo = 10 where hunt_id = 'wickstead'`);
+      /* 1912-party-told-before-bold.sql gave hr_carry_on one more argument, and 1186's precondition and self-check name it under the three it had: it stands
+         under those while 1186 is laid (its own body, naming no Risk), then it is itself again, and 1912, laid last, gives it back its grant. */
+      const press = (await db.query("select pg_get_functiondef('public.hr_carry_on(integer[],bigint,uuid,jsonb)'::regprocedure) as d")).rows[0].d;
+      const before1912 = press.replace(', p_risks jsonb DEFAULT NULL::jsonb)', ')').replaceAll('p_risks', 'null::jsonb');
+      if (before1912.includes('p_risks') || before1912 === press) return ['HARNESS: hr_carry_on no longer takes p_risks as 1912 wrote it'];
+      await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb)');
+      await db.exec(before1912);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid)');
+      await db.exec(press);
       await db.exec(work);
       /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
          1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all, and 1800-tools-wear-from.sql the job's close after it;
@@ -452,6 +461,7 @@ const ARMS = {
       await db.exec(mig('1705-wanted-top-quantity.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
+      await db.exec(mig('1912-party-told-before-bold.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     if (before === after) return [];

@@ -219,6 +219,11 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en refusal-words.js REFUSAL_WORDS.own_report': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.bad_slots': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
   'en refusal-words.js REFUSAL_WORDS.not_own_party': ['second-person', 'an error: says what the server refused, in the sentence an error needs'],
+  'en summary.end_gold_reserve': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en away.lead_yard_gold_reserve_party': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en hunt-sessions.js END_REASON_COPY.gold_reserve.one': ['jargon', 'the approved term Gold Reserve, a training session\'s own limit'],
+  'en refusal-words.js REFUSAL_VERB_WORDS.training_start.bad_stop': ['jargon', 'the approved term Gold Reserve, named with the other two limits a refused start may have wrong'],
 }));
 
 /* OWED: lines CLAUDE.md §11's rules (question-heading, pronoun-label, your-heading) found on 2026-12-21, each to be re-worded by the UI

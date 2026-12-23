@@ -205,6 +205,8 @@ declare
     'friend_link_codes', 'friend_link_redeemed',
     /* an account's own favorites and notes on its friends (1650-friend-marks.sql): part of the friend graph, which stays */
     'friend_marks',
+    /* who may whisper to an account and who may invite it (1682-contact-picks.sql): a player's social choice, as its blocks are, never progress */
+    'account_contact',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a

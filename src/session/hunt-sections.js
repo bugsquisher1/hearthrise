@@ -23,6 +23,7 @@ import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
+import { endReasonOf } from './world-boss-sections.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
 import { t } from '../data/player-text.js';
@@ -107,7 +108,8 @@ export function huntOf(cs) {
     sessionId: h.session_id,
     huntId: str(h.hunt_id),
     ended: bool(h.ended),
-    endReason: isObj(h.session) ? str(h.session.end_reason) : null,
+    /* the server's reason, or `event_over` where the world boss's event sent it home (world-boss-sections.js) */
+    endReason: isObj(h.session) ? endReasonOf(cs, h.session_id, str(h.session.end_reason)) : null,
     /* When it ended (the away line's "ended 5 h 46 min ago"), or null */
     endedAtMs: isObj(h.session) && str(h.session.ended_at) ? Date.parse(h.session.ended_at) || null : null,
     /* LEAVE TOGETHER: who sent this hero home (the member whose own end did, hr_hunt_view `end_by`), or null. */

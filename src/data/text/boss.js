@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/boss.js — THE WORLD BOSS PANEL'S WORDS (src/shell/windows/world-boss-pane.js), read by t('boss.<key>').
+// src/data/text/boss.js — THE WORLD BOSS PANEL'S WORDS (src/shell/windows/world-boss-pane.js) and the Hunt summary's Event Points, read by t('boss.<key>').
 // {mark} is WORLD_BOSS_MARKS' own size and days (src/data/world-boss.js); every other number is the server's.
 // ════════════════════════════════════════════════════════════════════════
 export const WORLD_BOSS_TEXT = Object.freeze({

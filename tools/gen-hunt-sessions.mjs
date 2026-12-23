@@ -474,9 +474,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
    train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
    training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
    past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-/* 1694-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1686 is STAGED before it and this forward file carries it whole. Only the
-   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690. EDGE-ORDER: either. */
-export const OUT_NAME = '1694-tool-fittings-hunt-sessions-catalogue.generated.sql';
+/* 1708-training-limits-hunt-sessions-catalogue (iron-fs-server, 2026-12-23; the player's own training limits): 1686 is STAGED before it and this forward file
+   carries it whole, 1641's Levels and max_hours null with it. END_ORDER's gold_reserve (after gold_out) and target_level (before hours) join hr_hunt_end_reasons and
+   hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). ORDER: right before 1709-training-limits.sql. EDGE: either. */
+/* 1793-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1708 is STAGED before it and this forward file carries it whole. Only the
+   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690 and 1709. EDGE-ORDER: either. */
+export const OUT_NAME = '1793-tool-fittings-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1298,11 +1301,11 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1641-early-levels-hunt-sessions-catalogue and
---   1686-train-no-limit-hunt-sessions-catalogue (both STAGED) whole, 1653's max_hours null (no longest session) with them. END_ORDER's gold_reserve, right after gold_out, and target_level, right before hours, join
---   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins hr_hunt_limits (src/data/training.js stopHoursMax).
---   These read as 1641 has them, not as 1653 (cut before both): the early grounds' Levels and their bounds, world_max_bytes 32768, which
---   1680-world-save-room.sql asks for, and the called Chief Coppercap's Cauldron. No other row moves. ORDER: the sequence in its name, right before 1709-training-limits.sql, which writes the two ends. EDGE: either.
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
+--   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
+--   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins
+--   hr_hunt_limits (src/data/training.js stopHoursMax). No other row moves. ORDER: the sequence in its name, right before
+--   1709-training-limits.sql, which writes the two ends. EDGE: either.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,

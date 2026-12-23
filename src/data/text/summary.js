@@ -225,6 +225,8 @@ export const SUMMARY_TEXT = Object.freeze({
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',
+  /* the world boss's event sent the hunt home (src/session/world-boss-sections.js) */
+  end_event: 'Event ended',
   /* a leave its party's leader made (1124-removed-by.sql: the server names that hero) */
   end_removed: 'Removed by {name}',
   end_changed: 'Moved to another hunt',

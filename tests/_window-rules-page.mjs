@@ -2,7 +2,7 @@
 // imports nothing. It opens each window as its icon does, reads it and each of its tabs as they stand on opening, then presses what can be pressed.
 // mutant-anchors: none — a library; its proof is tests/window-rules.mjs --mutate
 /**
- * @param {{ ids: string[], press?: boolean, plant?: { html?: string, css?: string, blank?: string }, skip?: string }} o   `plant`: a defect put in the window before it is
+ * @param {{ ids: string[], links?: { id: string, link: string }[], press?: boolean, plant?: { html?: string, css?: string, blank?: string }, skip?: string }} o   `plant`: a defect put in the window before it is
  *   read: markup (its styles in data-css, the page refuses inline ones), styles on the window, or a selector whose words go
  * @returns {Promise<{ views: { view: string, score: number, words: number, numbers: number, presses: number, lines: string[], hits: { rule: string, what: string }[] }[], pressed: number }>}
  */
@@ -14,10 +14,11 @@ export async function readWindows(o) {
   const winOf = (id) => document.querySelector('[data-hs-win="' + id + '"]:not(.is-leaving)');
   const name = (e) => JSON.stringify(say(e.getAttribute('aria-label') || e.innerText || e.title).slice(0, 60) || e.className);
   const closeAll = () => $$('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); });
-  const open = async (id) => {
+  /* as its icon opens it, or as a link in another window does (src/shell/goto.js: a creature's page is opened no other way) */
+  const open = async (id, link = '') => {
     closeAll();
     const b = document.createElement('button');
-    b.setAttribute('data-hs-open', id);
+    if (link) b.setAttribute('data-hs-goto', link); else b.setAttribute('data-hs-open', id);
     (document.querySelector('.hs-launchers') || document.body).appendChild(b);
     b.click();
     b.remove();
@@ -133,6 +134,10 @@ export async function readWindows(o) {
       views.push(read(w, id + '/' + (say(t.innerText).toLowerCase().replace(/[^\p{L}]+/gu, '-') || i)));
     }
     if (o.press) pressed += await press(id, views[views.length - 1]);
+  }
+  for (const l of o.links || []) {
+    const w = await open(l.id, l.link);
+    if (w) views.push(read(w, l.link.split('|').filter(Boolean).join('/')));
   }
   closeAll();
   return { views, pressed };

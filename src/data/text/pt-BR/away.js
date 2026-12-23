@@ -72,6 +72,7 @@ export const AWAY = {
   got_level_lost: 'Caiu para o nível {level}.',
   got_gold: 'Ganhou {gold}.',
   got_gold_lost: 'Os suprimentos custaram {gold} a mais do que os espólios renderam.',
+  got_gold_yard: 'O treino custou {fee}.',
   got_skill: 'Chegou a {skill} {level}.',
   got_skill_xp: 'Ganhou {xp} XP de {skill}.',
   total_gold: 'Todos os heróis juntos: {gold}',

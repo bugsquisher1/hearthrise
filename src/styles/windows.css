@@ -1702,6 +1702,7 @@
 .mf-drop[data-band="rare"] .mf-drop-name { color: var(--rar-rare); }
 .mf-drop[data-band="trophy"] .mf-drop-name { color: var(--rar-legendary); }
 .mf-drop-use { grid-column: 2 / 4; margin: 0; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
+.mf-drop-use .hs-place { display: block; }
 /* A creature on a hunt's page opens its page: the figure is pressed whole, and its name is the button a key reaches. */
 .hw-hd-mon[data-hs-goto] { cursor: pointer; }
 /* The name clips a long one (overflow hidden), so the underline gets its own room under the line. */

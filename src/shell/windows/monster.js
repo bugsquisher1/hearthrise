@@ -31,7 +31,7 @@ import { equipmentOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { dangerOf } from '../../session/danger-sections.js';
-import { targetOf, placesParts, patchParts } from '../goto.js';
+import { targetOf, patchPlaces, patchParts } from '../goto.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { indexHtml, patchIndex, bestiaryIndex } from './monster-index.js';
 
@@ -173,7 +173,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
       text(li.querySelector('.mf-drop-band'), withNeed(cs, d.id, bandWord(d.band)));
       attr(li, 'data-band', d.band);
       text(li.querySelector('.mf-odds'), chance(d.chance));
-      patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));
+      patchPlaces(li.querySelector('.mf-drop-use'), d.uses);
     },
   });
   text(root.querySelector('.mf-nodrops'), f.drops.length ? '' : t('monster.no_drops'));

@@ -13,6 +13,7 @@ export const TRAINING_TEXT = Object.freeze({
   lead: 'Pay gold to train a skill while not hunting.',
   lead_house: 'The home dummy trains {skill} with no fee.',
   lead_gold_out: '{name} ran out of gold while training {skill}.',
+  lead_gold_reserve: '{name} stopped training {skill}. Another hour would have cut into the gold you\'re keeping.',
   lead_hours: '{name} trained {skill} for the full {hours}.',
   lead_run: '{name} is training {skill}.',
   lead_run_left: '{name} is training {skill} and stops in {time}.',
@@ -39,6 +40,10 @@ export const TRAINING_TEXT = Object.freeze({
   covers_all: 'Gold covers the full {max}h, paid hourly in advance',
   covers_open: 'Gold covers {hours}h, paid hourly in advance',
   covers_week: 'Gold covers more than a week, paid hourly in advance',
+  /* 1790-training-gold-reserve.sql: the gold a start keeps (the server's Gold Reserve, said as the hunt's "Gold to keep"), then the yard's cost an hour and a day, every training hero of the account together */
+  reserve: 'Gold to keep: {gold} gp',
+  cost: 'Cost: {hour} gp/h, {day} gp/day',
+  cost_all: 'Cost for {count} heroes: {hour} gp/h, {day} gp/day',
 
   /* The press and its answer. */
   press_start: 'Start Training',

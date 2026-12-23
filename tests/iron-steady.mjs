@@ -15,14 +15,14 @@
 //   IY-3  Hunt Loot stands in the Inventory only during a hunt, pressed while it is the page; in town the same rows are Loot Rules behind More;
 //         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
 //   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
-//         keeps its size
+//         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
 //   IY-5  Configure Action with a change not saved: Escape and the X ask, Unsaved Changes with Save and Discard, and the window stays (owner: "clicking
 //         the x isn't intuitive"); going on answers the question, Discard sends nothing, Save sends the bar once; with no change, and in the live UI, Escape closes
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css
+// mutant-anchors: src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -74,6 +74,9 @@ const LOOK = (b) => {
   return { box: [r.top, r.height].map(Math.round).join(), grid: Math.round(g.height), says: says.map((x) => x.c), lap: says.filter((x) => x.q.top < g.bottom - .5).length, over: [...new Set(over)], job: shown('.hw-burying'),
     hunt: shown('.iv-foot > .hw-tab[data-tab="hunt"]'), pressed: hunt.getAttribute('aria-pressed') === 'true', head: shown('.iv-page') ? win.querySelector('.iv-page .ik-sec').textContent : '', back: shown('.iv-page [data-tab="bag"]'), bag: shown('[data-pane="bag"]') };
 };
+
+/* the Item Details window as drawn, or null */
+const ITEM = (b) => { const e = document.querySelector(b + '.iv-item'), r = e && e.getBoundingClientRect(); return r && r.width ? { over: e.classList.contains('is-over'), box: [r.left, r.top, r.right, r.bottom].map(Math.round).join() } : null; };
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, async () => pure(), async ({ fails, open, shot, runs }) => {
@@ -176,6 +179,7 @@ async function checks(overrides, shots, opts) {
           if (!/Working/.test(await page.evaluate(() => document.body.textContent))) fails.push('IY-4 CONTROL: no job is at work on screen');
           clear(a, 'the job at work');
           await go(page, B + '.hw-pocket[data-item="bones"]', { modifiers: ['Control'] });
+          if (await page.evaluate(ITEM, B)) fails.push('IY-4 a Ctrl+click opens Item Details, over the stacks still to pick');
           await go(page, B + '.hw-pocket[data-item="rat_tail"]', { modifiers: ['Control'] });
           const two = await page.evaluate(LOOK, B);
           if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
@@ -185,6 +189,11 @@ async function checks(overrides, shots, opts) {
           if (!said.says.some((c) => /intent-msg/.test(c)) || said.grid >= a.grid) fails.push('IY-4 CONTROL: the answer takes no room: ' + JSON.stringify(said));
           clear(said, 'an answer');
           if (shots) await shot(page, 'steady-town-bag');
+          await go(page, B + '.hw-pocket[data-item="bones"]');
+          const it = await page.evaluate(ITEM, B);
+          if (shots) await shot(page, 'steady-town-item');
+          if (!it) fails.push('IY-4 a plain click after a selection does not open Item Details');
+          else if (it.over) fails.push('IY-4 Item Details lies over the bag in town: ' + JSON.stringify(it));
         }
         if (runs('IY-3')) {
           if (a.hunt) fails.push('IY-3 Hunt Loot is offered in town');
@@ -257,6 +266,8 @@ const MUTANTS = [
   ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', "s.ask = true;\n  return false;", 'return true;'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
+  ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
+  ['IY-4 Item Details covers the bag rather than Chat', 'src/shell/windows/inventory/item-place.js', 'blocks.filter((b) => !b.chat)', 'blocks'],
 ];
 
 const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, and Configure Action asks about a change not saved', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

@@ -25,6 +25,7 @@ export { AccountSession } from '../session/account-session.js';
 export { createPressKeys } from '../session/press-keys.js';
 export { createTabBus } from '../session/tab-bus.js';
 export { channelFor } from './channel-for.js';
+export { watchTabLeft } from './tab-left.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
 export { renderHeroCreate } from './hero-create.js';

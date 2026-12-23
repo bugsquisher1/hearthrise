@@ -7,6 +7,7 @@
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { OUTFIT_ROWS } from '../../../data/outfits.js';

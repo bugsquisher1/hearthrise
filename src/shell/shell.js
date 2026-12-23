@@ -292,6 +292,7 @@ export function mountShell(root, o) {
         dockHome.set(e, home.left);
         if (left !== null) e.style.left = left + 'px';
       }
+      if (uiIron(doc)) for (const e of edgeEls) e.classList.toggle('is-beside', dockHome.has(e));   // the small top bar takes the room it left (iron-top.css)
       for (const e of els.filter(centred)) {
         const at = clearOfEdges(rel(e), edgeEls.map(rel), b.width, DOCK_EDGE, fixed);
         e.style.left = at.left + 'px';
@@ -569,7 +570,7 @@ export function mountShell(root, o) {
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
-  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh), offTalentAsk = followTalentAsk(ctx);
+  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx, refresh), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh), offTalentAsk = followTalentAsk(ctx);
   return {
     wm, hud,
     open: (id) => wm.open(id), close: (id) => wm.close(id), toggle: (id) => wm.toggle(id),

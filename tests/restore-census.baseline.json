@@ -798,7 +798,8 @@
   "trait_piece_seats",
   "trait_pieces",
   "trait_rerolls",
-  "world_finds"
+  "world_finds",
+  "trade_job_then"
  ],
  "_player_value_tables_why": [
   "THE CLASS OF THESE IS NOT NEGOTIABLE: restore_only, always. They hold a",
@@ -875,7 +876,6 @@
   "hr_mode_board": "The Burning Tower's board (2027-04-30-tower-board.sql): each hero's best floor and when it was first reached, one row per hero per session mode. Player-scoped by user_id, but DERIVED: tower_progress (restore_only) is the record, and re-running the file's §3 backfill (raise-only) rebuilds every row from it. Lost and not rebuilt, nobody holds a place until each hero's next record.",
   "hr_mode_board_last": "The last climb's place on the Tower board (2027-04-30-tower-board.sql): its rank when it ended and the heroes it passed, one row per hero per mode, overwritten by the next climb. Player-scoped by user_id, no value: lost, one end card shows no Rank or Passed row.",
   "friend_link_codes": "A server-made code a player shares to bring a friend in. No value: a lost code is re-made on the next ask (a link already shared stops working).",
-  "friend_marks": "A player's own favorites and notes on friends (1650-friend-marks.sql). It carries no value and gates nothing; lost, a player marks and writes them again.",
   "friend_link_redeemed": "A once-per-account marker for arriving by a friend's link. It carries no value: what it guards is a friendship, and a lost row lets a new account make one more.",
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
@@ -1182,9 +1182,7 @@
    "note": "2026-10-25-social.sql, ships EMPTY. Accepted friendships, one row per pair (lo < hi), written only by hr_friend_request / hr_friend_answer and ended by hr_friend_remove / hr_block_set; no client grant. A player-built social graph: lost, every player has to re-add every friend, so a restore must carry it."
   },
   "friend_marks": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "1650-friend-marks.sql, ships EMPTY. One row an account and friend: a favorite and a private note of 90 characters, the writer's alone. Written only by hr_friend_mark, ended with the friendship (a trigger on friend_links); no client grant. Lost, every player's notes on friends are gone and have to be written again; no value at stake.",
+   "class": "UNCLASSIFIED — decide and edit",
    "replay": 0
   },
   "friend_requests": {
@@ -3205,8 +3203,10 @@
    "note": "SHARED VALUE. One row per Town Works project that has a gift: its total and when it finished (2027-03-04-town-works.sql). Written only by hr_town_works_give under the project's key. Lost, the Weighhouse goes back to its stakes and a server's gold is forgotten; town_works_gifts can only partly rebuild it, as a deleted account's gifts leave the plaque and stay in the building. No row reads as 0, so the wipe's truncate needs no reseed."
   },
   "trade_job_then": {
-   "class": "UNCLASSIFIED — decide and edit",
-   "replay": 0
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1654-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
   },
   "trade_jobs": {
    "class": "restore_only",

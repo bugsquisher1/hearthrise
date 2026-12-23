@@ -422,7 +422,8 @@ export const REASONS = Object.freeze({
     { cond: '!can || !!sc.wblockConfirm', words: "t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote'", where: 'the work block quote line: how much more gold the next block needs' },
   ],
   'src/shell/windows/work-bench.js': [
-    { cond: 'short || !!sc.pending || !!sc.benchAsk', words: 'short ? feeShort(cs, next.price)', where: 'the workstation\'s next tier: beside Buy, its price and how much more gold it takes (while the question is open the question stands there)' },
+    { cond: '!!sc.pending || !!sc.benchAsk', words: "sc.benchAsk || ''", where: 'the workstation\'s Buy while its question is open: the question under it (or, on a sheet, over it)' },
+    { cond: 'short || !!lack || !!sc.pending', words: 'short ? feeShort(cs, next.price)', where: 'the question\'s Buy: the line beside the tier (its price and how much more gold, or Not enough materials) and the table over it, a row a good with what is missing' },
   ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */

@@ -908,7 +908,7 @@ async function checks(overrides, shots, opts) {
 
     for (const [size, viewport] of [['1440x900', { width: 1440, height: 900 }], ['844x390', { width: 844, height: 390 }]]) {
       if (!runs('AW-WB')) continue;   // AW-WB A WORN TOOL AND THE WORKSTATION, IN TODAY'S WINDOW (1502-work-benches.sql), which phones keep under the new interface
-      const W = '[data-hs-win="skills-trade"]', HOUR = 3600000, NEXT = { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true };
+      const W = '[data-hs-win="skills-trade"]', HOUR = 3600000, NEXT = { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true, goods: { iron_bar: 45, oak_plank: 45, silk_thread: 120 } };
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 200000, gold_v: 60 });
@@ -916,6 +916,10 @@ async function checks(overrides, shots, opts) {
         e.trade_jobs = tradeJobsFixture(e.now, { cooking: 24, smithing: 5 });
         const cook = e.trade_jobs.recipes[0], gold = 5316;
         cook.quote.work = { tools: 1, made: 0, tool_gold: gold, gold };
+        /* the tier's goods, in Storage but for the Silk Thread: some in each, 20 short */
+        e.skill_inputs = { from: ['bag', 'storage'] };
+        e.bank = Object.assign({}, e.bank, { iron_bar: 45, oak_plank: 300, silk_thread: 60 });
+        e.inventory = Object.assign({}, e.inventory, { silk_thread: 40 });
         /* the only job past Level 20 stands behind a tier, and the forge's behind a Level */
         e.trade_jobs.recipes.push(Object.assign({}, cook, { id: 'meal_b2', name: 'Cook Trout', r_level: 21, quote: { ok: false, error: 'bench_locked', need: 2 } }));
         const own = (tier) => ({ tier, pace: 1000, worn_ms: 0, life_ms: 12 * HOUR, tools: 0, tool_gold: 0 });
@@ -925,10 +929,12 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, s, up } = await open({ viewport, mutateEnv: town });
       s.onCall = (name, b) => {
         const tj = s.env.trade_jobs;
-        if (name === 'hr_bench_buy') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false }; tj.recipes[1].quote = tj.recipes[0].quote; }
+        if (name === 'hr_bench_buy') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false, goods: {} }; tj.recipes[1].quote = tj.recipes[0].quote; }
       };
       const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job'), seen = (q) => { const el = c && c.querySelector(q); return el && el.getClientRects().length ? el.textContent : ''; };
-        return { quote: seen('.hw-job-quote'), tool: seen('.hw-job-tool'), own: seen('.hw-bench-own'), next: seen('.hw-bench-next > span'), buy: seen('[data-hs-act="tjob-bench"]'), ask: seen('.hw-confirm-q') }; }, W);
+        return { quote: seen('.hw-job-quote'), tool: seen('.hw-job-tool'), own: seen('.hw-bench-own'), next: seen('.hw-bench-next > span'), buy: seen('[data-hs-act="tjob-bench"]'), ask: seen('.hw-confirm-q'),
+          goods: Array.from(c ? c.querySelectorAll('.hw-bench-goods tr') : []).filter((e) => e.getClientRects().length).map((e) => Array.from(e.children).map((x) => x.textContent).join('|')).join(' / '),
+          off: (() => { const el = c && c.querySelector('[data-hs-act="tjob-bench-yes"]'); return el && el.disabled ? el.getAttribute('data-off-why') || 'no reason' : ''; })() }; }, W);
       const phone = viewport.height < 540;   // a sheet shows a workstation only once its next tier can be bought
       const say = (what) => fails.push('AW-WB ' + size + ' ' + what);
       const pick = async (id) => { await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick'); await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000); };
@@ -937,12 +943,25 @@ async function checks(overrides, shots, opts) {
       else {
         await pick('meal_b2');
         const shut = await card();
-        if (shut.quote !== 'Requires Sturdy Kitchen' || shut.own !== (phone ? '' : 'Rustic Kitchen') || !/^Sturdy Kitchen \+5% speed$/.test(shut.next) || shut.buy !== 'Buy for 150,000 gp') say('a job behind its workstation reads ' + JSON.stringify(shut));
+        if (shut.quote !== 'Requires Sturdy Kitchen' || shut.own !== (phone ? '' : 'Rustic Kitchen') || shut.next !== 'Sturdy Kitchen Not enough materials' || shut.buy !== 'Buy for 150,000 gp') say('a job behind its workstation reads ' + JSON.stringify(shut));
+        /* the goods: Required, Owned over the bag and Storage, Missing; a good short holds Buy and says which, and the next envelope frees it */
+        const HEAD = 'Materials|Required|Owned|Missing / Iron Bars|45|45|0 / Oak Planks|45|300|0 / Silk Thread|120|';
+        await page.click(W + ' [data-hs-act="tjob-bench"]');
+        const lack = await card();
+        if (lack.goods !== HEAD + '100|20' || lack.off !== 'Needs 120 Silk Thread, have 100') say('a tier 20 Silk Thread short reads ' + JSON.stringify(lack));
+        s.env.bank.silk_thread = 80;
+        await pushEnvelope(page, s);
+        await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-bench-yes"]').disabled, W, 8000);
+        const full = await card();
+        if (full.goods !== HEAD + '120|0' || full.off || full.next !== 'Sturdy Kitchen +5% speed') say('with every good held the tier reads ' + JSON.stringify(full));
+        await page.click(W + ' [data-hs-act="tjob-bench-no"]');
+        await page.waitForTimeout(300);
+        if (sent(s, 'hr_bench_buy').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
         /* Buy asks; Cancel sends nothing; the yes sends ONE purchase at the price read, and the tier and its job are the server's next read */
         await page.click(W + ' [data-hs-act="tjob-bench"]');
         const ask = (await card()).ask;
         const inside = await page.evaluate((w) => { const b = document.querySelector(w).getBoundingClientRect(); return ['yes', 'no'].every((k) => { const el = document.querySelector(w + ' [data-hs-act="tjob-bench-' + k + '"]'); el.scrollIntoView({ block: 'nearest' }); const q = el.getBoundingClientRect(); return q.width > 0 && q.left >= b.left && q.right <= b.right && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === el; }); }, W);
-        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp?' || !inside || sent(s, 'hr_bench_buy').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy').length);
+        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy').length);
         await page.click(W + ' [data-hs-act="tjob-bench-no"]');
         await page.waitForTimeout(300);
         if ((await card()).ask || sent(s, 'hr_bench_buy').length) say('Cancel left the question or bought it');
@@ -951,7 +970,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => document.querySelector(w + ' .hw-bench-own').textContent === 'Sturdy Kitchen', W, 8000);
         const buy = sent(s, 'hr_bench_buy').map((c) => c.body), after = await card();
         if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
-        if (after.own !== (phone ? '' : 'Sturdy Kitchen') || after.buy || after.ask) say('a bought tier reads ' + JSON.stringify(after));
+        if (after.own !== (phone ? '' : 'Sturdy Kitchen') || after.buy || after.ask || after.goods) say('a bought tier reads ' + JSON.stringify(after));
         /* a worn tool: its price is in the quote, and Start sends exactly that */
         await pick('meal_b0');
         const worn = await card();
@@ -1075,6 +1094,10 @@ const MUTANTS = [
   ['AW-WB Start sends the fee alone', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, startGold(r.quote))', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)'],
   ['AW-WB Buy asks nothing', 'src/shell/windows/work-bench.js', "if (action !== 'tjob-bench-yes' || !next || was !== askWords(trade, next)) {", "if (action === 'tjob-bench-no' || !next) {"],
   ['AW-WB Cancel buys', 'src/shell/windows/work-bench.js', "if (action !== 'tjob-bench-yes' || ", "if (action === 'tjob-bench' || "],
+  ['AW-WB the goods are not read', 'src/session/job-quotes.js', 'goods: inputsOf(x.goods)', 'goods: {}'],
+  ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
+  ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
+  ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
   ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],

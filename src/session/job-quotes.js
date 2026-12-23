@@ -114,8 +114,10 @@ function benchesOf(w) {
   const benches = [];
   for (const b of Array.isArray(w.benches) ? w.benches : []) {
     if (!isObj(b) || !id(b.trade)) continue;
-    const n = isObj(b.next) ? { tier: count(b.next.tier), opens: count(b.next.opens), price: count(b.next.price), pacePm: count(b.next.pace_pm), open: b.next.open === true } : null;
-    benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null });
+    const tierOf = (x) => ({ tier: count(x.tier), opens: count(x.opens), price: count(x.price), pacePm: count(x.pace_pm), open: x.open === true, goods: inputsOf(x.goods) });
+    const n = isObj(b.next) ? tierOf(b.next) : null;
+    benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null,
+      later: (Array.isArray(b.later) ? b.later : []).filter(isObj).map(tierOf).filter((x) => x.tier !== null && x.price !== null) });
   }
   return { tool, trades, benches };
 }

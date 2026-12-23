@@ -1318,6 +1318,17 @@ A company past a gate at the apply buys the tier before it works those recipes a
 
 **A company past a gate already (2026-12-23, the owner: "Yes").** The first time the switch is lit, every account at Level 21 or more in Cooking, Smithing, Woodcrafting or Runecutting is given that trade's Sturdy tier free, so nobody loses jobs it had. Once an account and trade, by the Level held at that moment; higher tiers are bought as by everyone. Built in `1662-bench-gift.sql` (S-223), proven by `tests/work-benches.mjs` WB-GIFT.
 
+**A tier costs goods too (2026-12-23, the owner: "Build all of it, in order", before the switch is lit).** The gold stays. From tier 2 up a tier also takes bars, planks and one part found on a hunt, from the bag first and then Storage (`1675`, generated from `WORK_BENCH_GOODS` in `src/data/bench-goods.js`; `1676`, S-227). The free Sturdy tier takes none.
+
+| Tier | Kitchen | Forge | Workshop | Library |
+|---|---|---|---|---|
+| Sturdy | 45 Iron Bars, 45 Oak Planks, 120 Silk Thread | 60 Iron Bars, 30 Oak Planks, 150 Wolf Pelts | 30 Iron Bars, 60 Oak Planks, 60 Snare Wire | 30 Iron Bars, 60 Oak Planks, 120 Crow Quills |
+| Artisan | 80 Steel Bars, 80 Willow Planks, 60 Dented Copper Pots | 110 Steel Bars, 50 Willow Planks, 40 Bear Pelts | 50 Steel Bars, 110 Willow Planks, 80 Bowman's Fletching | 50 Steel Bars, 110 Willow Planks, 200 Magic Essence |
+| Masterwork | 130 Rune Bars, 130 Yew Planks, 200 Ice Shards | 175 Rune Bars, 85 Yew Planks, 150 Cutter's Tongs | 85 Rune Bars, 175 Yew Planks, 90 Barge Nails | |
+| Hearthforged | 180 Dawn Bars, 180 Duskwood Planks, 180 Pike Ferrules | 240 Dawn Bars, 120 Duskwood Planks, 60 Rake Tines | | |
+
+Why these. The House rooms held off sale took most of the demand for bars and planks with them. The bars and planks are the tier behind the one bought, so no tier waits on itself: 8.8, 15.7, 25.5 and 35.3 work-hours, about 245 over all the benches (a bar or a plank is 0.098 from its ore or log). MEASURED on the drop tables: each part is 4 to 10 hours of hunting for a party of four, on a ground reached before the gold is saved. One exception: a company playing 2 hours a day has the gold for the Artisan Kitchen near day 16 to 20 and reaches the Coppercap Warrens near day 29. Nine of the parts were Junk before. Proven by `tests/work-benches.mjs` WB-GOODS.
+
 **Today's Work window** shows the same tool price and sells the same tiers (`src/shell/windows/work-bench.js`), because phones keep it. Proven by `tests/alpha-windows-work.mjs` AW-WB.
 
 ### 4.20 Work ordered by an exact amount (2026-12-22, game designer; the owner: "600 turnip juice", "instead of 2 hours of turnip juice")

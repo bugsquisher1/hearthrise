@@ -201,6 +201,12 @@ export const WORK_TEXT = Object.freeze({
   bench_speed: '+{pct}% speed',
   bench_buy: 'Buy for {gold}',
   bench_ask: 'Buy the {name} for {gold}?',
+  /* the materials stand in the table above it */
+  bench_ask_goods: 'Buy the {name} for {gold} and these materials?',
+  bench_goods: 'Materials',
+  bench_required: 'Required',
+  bench_owned: 'Owned',
+  bench_missing: 'Missing',
   bench_confirm_label: 'Workstation',
   bench_buying: 'Buying…',
   bench_bought: '{name} bought',

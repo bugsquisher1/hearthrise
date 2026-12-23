@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "1c6c7dd1a0a6b205b8fb456e0bbeec24af22d6dca5ba0a8cda0e315719fb3f89",
+ "digest": "23d05e0d276b32decdbc375b1603dd2ca2ba0a2331bd40e363c89bfbbcf2e012",
  "counts": {
   "relations": 469,
   "functions": 1311,
@@ -15,7 +15,7 @@
   "indexes": 689,
   "triggers": 171,
   "constraints": 2222,
-  "columns": 2818,
+  "columns": 2819,
   "rls": 431,
   "event_triggers": 1
  },
@@ -5599,6 +5599,7 @@
    "hr_ban_marks.marked_at timestamp with time zone NOT NULL",
    "hr_bans.banned_at timestamp with time zone NOT NULL",
    "hr_bans.user_id uuid NOT NULL",
+   "hr_bench_tiers.goods jsonb NOT NULL",
    "hr_bench_tiers.hours_pm bigint NOT NULL",
    "hr_bench_tiers.opens integer NOT NULL",
    "hr_bench_tiers.pace_pm integer NOT NULL",

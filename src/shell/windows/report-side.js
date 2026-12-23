@@ -13,7 +13,7 @@
 import '../../data/text/late/ironhud.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
-import { whole, gold, shortTime } from '../../render/format.js';
+import { whole, gold, shortTime, lengthWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -130,7 +130,7 @@ export function figures(cards, lost, list = cards) {
   const xp = sum((c) => c.xp), xpH = rated ? sum((c) => c.xpH) : null, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
-    ms > 0 ? ['ms', t('panes.for_how_long'), shortTime(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
+    ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
     xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the count of the one there longest, never the sum */

@@ -655,12 +655,14 @@ async function newestRule({ fails, open }) {
 async function upgradeRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', does = (q) => drawn(o.page, act + ' [data-hs-act="' + q + '"]');
   base.residue.huntSummaries[0].loot = [['bronze_helm', 1], ['rat_tail', 38]];
+  base.residue.huntSummaries[0].ms = 48000;   // a hunt left in its first minute: its Duration read "0m"
   const o = await open({ ...base, oneHero: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; e.equipment = { weapon: 'bronze_sword' }; e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report keeps no helmet');
   else {
     await o.page.click(at('bronze_helm'));
     await o.page.waitForTimeout(400);
     await shot(o.page, 'early-upgrade');
+    if (!/Duration\s+48s/i.test(await text(o.page, HS + '.rp-figs'))) fails.push('EI-15 a hunt of 48 seconds reads ' + (await text(o.page, HS + '.rp-figs')));
     if (!/Upgrade for Tyler/.test(await text(o.page, act)) || !(await does('rare-don')) || (await does('rare-stow'))) fails.push('EI-15 an upgrade the hero holds offers ' + (await text(o.page, act)));
     await o.page.click(at('rat_tail'));
     await o.page.waitForTimeout(300);
@@ -687,6 +689,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
   ['EI-15 everything found is offered to put on', 'src/shell/windows/report-wear.js', "if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) continue;\n    const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot,", "const eq = equipmentOf(hero) || {}, ops = equipOps((j && j.slot) || 'helmet',"],

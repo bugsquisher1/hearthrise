@@ -49,7 +49,7 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearFind } from './report-wear.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
-import { evenOf } from './report-live.js';
+import { allOwn, evenOf, readMates } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
@@ -286,6 +286,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   dressReport(root, ctx);
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
+  readMates(ctx, cur, cards);
   const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
@@ -392,8 +393,8 @@ function patchResult(li, ctx, o, cards, newest) {
   if (lv) { style(bar.firstElementChild, 'width', Math.min(100, lv.into * 100 / lv.need).toFixed(2) + '%'); attr(bar, 'title', t('summary.rp_to_next', { level: lv.level + 1, pct: Math.floor(lv.into * 100 / lv.need) })); }
   const k = leadOf(o, card), xp = k ? card[k] : card && Number.isFinite(card.xp) ? card.xp : null;
   prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : whole(xp)); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
-  /* its part of the party's, where every hero's card says its own, all of one moment */
-  const all = k && cards.size > 1 && evenOf(cards) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  /* its part of the party's, where every hero's card says its own, all of one moment; a friend's heroes have none here (H129: 61% of the player's two was 32% of the four) */
+  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
   attr(li.querySelector('.rr-res'), 'title', k ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);

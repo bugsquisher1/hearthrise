@@ -135,10 +135,9 @@
 :root[data-ui="iron"] .ti-line > em { font: 500 var(--t-body)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; text-align: right; white-space: nowrap; color: var(--k-value); }
 :root[data-ui="iron"] .ti-line > em.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .ti-line.ti-mat { padding: var(--m-ap) 0; }
+/* where it comes from stands on one line, the whole of it on hover */
+:root[data-ui="iron"] .ti-mat small, :root[data-ui="iron"] .ti-mat small > * { max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .ti-line.ti-skill { grid-template-columns: minmax(0, 1fr) auto; min-height: calc(18 * var(--m-ap)); box-sizing: border-box; }
-:root[data-ui="iron"] .ti-ready { display: flex; flex-wrap: wrap; gap: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .ti-ready > span { display: flex; flex-direction: column; align-items: center; }
-:root[data-ui="iron"] .ti-ready small { font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 
 /* ── HAVORA: three pennants over the counter, and what each place has standing in it ── */
 :root[data-ui="iron"] .ti-over { position: absolute; inset: 0; pointer-events: none; }
@@ -249,6 +248,11 @@
   :root[data-ui="iron"] .ti-top { height: calc(46 * var(--m-ap)); }
   :root[data-ui="iron"] .ti .ti-counter .ik-row { line-height: 1.3; }
   :root[data-ui="iron"] .ti-pan > .ik-sec { margin-top: calc(2 * var(--m-ap)); }
+  /* an answer stands where the purse did (the top bar holds the gold too), so the panel over it keeps its height */
+  :root[data-ui="iron"] .ti-foot > .ti-said:not(:empty) + .ik-row { display: none; }
+  :root[data-ui="iron"] .ti-line.ti-mat { padding: 1px 0; }
+  :root[data-ui="iron"] .ti-mat > .ik-sock { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); background-size: 100% 100%; }
+  :root[data-ui="iron"] .ti-mat > .ik-sock > .hw-ico { left: var(--m-ap); top: var(--m-ap); }
   :root[data-ui="iron"] .ti-seed { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; margin: var(--m-ap) 0; padding: 0 0 0 calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .ti-seed > small { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-micro); }
   :root[data-ui="iron"] .ti-seed > :is(b, em) { font-size: var(--t-small); }

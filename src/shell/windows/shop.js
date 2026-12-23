@@ -356,12 +356,15 @@ renderShop.patch = function patchShop(body, ctx) {
   const items = bagOf(cs) || [];
   const st = { cs, sc: scratchOf(cs), shop: shopOf(cs), rules: rulesOf(cs), items, gold: goldOf(cs), qty: new Map(items.map((r) => [r.id, r.qty])) };
   /* a press that asked for a tab (R: Services; the coach's next step) shows it */
-  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null;
+  const wish = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null, [want, kind] = wish ? wish.split(':') : [null];   // 'buy:seed': that shelf alone (?ui=iron)
   if (want && TABS.some(([id]) => id === want) && want !== st.sc.tab) { st.sc.tab = want; leaveAsks('shop'); st.sc.msg = ''; st.sc.msgAt = null; st.sc.wear = false; }
   const root = body.querySelector('.hw-shop');
   if (root.classList.contains('is-iron')) {
+    /* Services has a key of its own (R): the Shop's key opens the Shop's own shelves after it */
+    if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';
+    attr(root, 'data-opened', '');
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('shop')); return; }
-    IRON.body.patchIron(root, ctx, st, !!want);
+    IRON.body.patchIron(root, ctx, st, want ? kind || 'all' : null);
     return;
   }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));

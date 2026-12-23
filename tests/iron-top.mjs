@@ -15,11 +15,12 @@
 //   IT-5  the switch off: the strip, the World and the launcher as they were, and the new stylesheet never asked for
 //   IT-6  a window made a phone's under the page gets today's strip back whole, and a desktop's again the new one
 //   IT-7  Leave Hunt pressed once asks with a "?" and keeps its words (who leaves) and its width under the pointer
+//   IT-8  the Tasks list in town: a hunting task is in view under the suggested actions on a short screen, and a tall one shows four of them
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-top.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css
+// mutant-anchors: src/shell/widgets/iron-top.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -107,6 +108,27 @@ async function huntRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
+/* Seven suggested actions and a held task are more than 768 px hold: the suggestions give way, never the task. */
+async function listRule({ fails, open, shot }) {
+  const held = [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 4, target: 40, done: false }];
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.tally = Object.assign({}, TALLY, { held }); } });
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hk-tasks-go'), null, 6000))) { fails.push('IT-8 no Tasks icon in town'); await o.ctx.close(); return; }
+  await o.page.evaluate(() => document.fonts.ready);
+  await o.page.click('.hk-tasks-go');
+  await o.page.waitForTimeout(600);
+  await shot(o.page, 'tasks-town');
+  const read = () => o.page.$eval('.hk-tasks', (e) => { const body = e.querySelector('.hk-tasks-body'), end = body.getBoundingClientRect().bottom, task = [...e.querySelectorAll('.hk-group.is-held li')].filter((l) => l.offsetHeight).map((l) => l.getBoundingClientRect().bottom);
+    return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
+  const short = await read();
+  await o.page.setViewportSize({ width: 1920, height: 1080 });
+  await o.page.waitForTimeout(700);
+  const tall = await read();
+  if (!short.task || short.rows.length < 2 || !short.more) fails.push('IT-8 at 768 the hunting task is under the fold: ' + JSON.stringify(short));
+  if (!tall.task || tall.rows.length < 4) fails.push('IT-8 at 1080 the list holds suggestions back with room to spare: ' + JSON.stringify(tall));
+  if (o.errors.length) fails.push('IT-8 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function phoneRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
@@ -138,6 +160,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-3') || k.runs('IT-4') || k.runs('IT-7')) await huntRule(k);
     if (k.runs('IT-5')) await offRule(k);
     if (k.runs('IT-6')) await phoneRule(k);
+    if (k.runs('IT-8')) await listRule(k);
   });
 }
 
@@ -150,6 +173,8 @@ const MUTANTS = [
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
+  ['IT-8 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
+  ['IT-8 a tall screen holds suggestions back', 'src/shell/widgets/iron-tasks.js', 'let n = most;', 'let n = Math.min(most, 2);'],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];

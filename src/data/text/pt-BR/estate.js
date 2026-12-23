@@ -114,6 +114,8 @@ export const ESTATE = {
   storage_chest: 'Baú do Depósito',
   status: 'Estado',
   upgraded: 'Melhorado',
+  bought: 'Comprado: {name}.',
+  bought_unlocks: 'Liberado: {list}.',
   fully: 'Melhoria Completa',
   none: 'Nenhum',
   locked: 'Bloqueado',

@@ -34,4 +34,5 @@ export const TASKS = {
   bless: 'Receber uma Bênção',
   bless_free: 'Grátis até o Nível {level}',
   bless_go: 'Abençoar',
+  tower: 'Sem perda de XP na derrota',
 };

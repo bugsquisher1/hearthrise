@@ -36,9 +36,11 @@ export function cueLine(id, d, heroes) {
   return null;
 }
 
-/** @param {string} id @param {{result?: any}} entry @returns {string|null} */
-export function askLine(id, entry) {
+/** `iron`: under the new interface a line with no gold in it is left out, for the window has already answered the press.
+    @param {string} id @param {{result?: any}} entry @param {boolean} [iron] @returns {string|null} */
+export function askLine(id, entry, iron = false) {
   const paid = entry.result && entry.result.paid, known = Number.isSafeInteger(paid);
+  if (iron && !known) return null;
   if (id === 'buy') return known ? t('town.paid', { math: gold(Math.abs(paid)) }) : t('town.bought');
   if (id === 'sell') return known ? t('town.the_shop_paid', { paid: gold(paid) }) : t('town.sold');
   return null;

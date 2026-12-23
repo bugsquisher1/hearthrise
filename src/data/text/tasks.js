@@ -39,4 +39,5 @@ export const TASKS_TEXT = Object.freeze({
   bless: 'Receive a Blessing',
   bless_free: 'Free Until Level {level}',
   bless_go: 'Bless',
+  tower: 'No XP Loss on Defeat',
 });

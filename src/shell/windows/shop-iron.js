@@ -48,11 +48,11 @@ function heldKey(root) {
   return el && root.contains(el) && el.getAttribute('data-hs-act') ? MARKS.filter((a) => el.hasAttribute(a)).map((a) => '[' + a + '="' + el.getAttribute(a) + '"]').join('') : null;
 }
 
-/** Draw the Shop into its root. `st` is ./shop.js's read; `sought`: a press elsewhere asked for this tab, so every shelf shows. */
+/** Draw the Shop into its root. `st` is ./shop.js's read; `sought`: the shelf a press elsewhere asked this tab for ('all': every one). */
 export function patchIron(root, ctx, st, sought) {
   const sc = st.sc, view = viewOf(sc), held = heldKey(root);
   if (!root.querySelector('.sp-awning')) build(root);
-  if (sought) view.cat = 'all';
+  if (sought) view.cat = sought;
   attr(root, 'data-tab', sc.tab);
   for (const b of root.querySelectorAll('.sp-sign')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   text(root.querySelector('.sp-purse > b'), st.gold === null ? gold(null) : whole(st.gold));

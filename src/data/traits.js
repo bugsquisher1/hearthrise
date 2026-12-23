@@ -125,7 +125,7 @@ export const TRAITS = Object.freeze({
   keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health',
     /* fixed on the Charwood's Collier's Hood (28-named-pieces.md (b), 2026-12-15) */
-    fixedOn: Object.freeze({ colliers_hood: 3 }) }),
+    fixedOn: Object.freeze({ colliers_hood: 3, rose_wreath: 2 }) }),
   full_wick: T({ n: 16, name: 'Full Wick', slot: 'helmet', raises: 'offense', move: 'spell', key: 'mana', source: 'mill_cellar', seat: 'mage',
     when: W('self_mana_pct', 'gt', 80), tip: '+{pct}% spell damage above 80% mana' }),
   paupers_share: T({ n: 17, name: 'Pauper\'s Share', slot: 'helmet', raises: 'defense', key: 'dry_healer', source: 'catacomb_bone_wing', seat: 'tank',
@@ -274,6 +274,30 @@ export const TRAITS = Object.freeze({
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% spell damage vs targets above 70% health' }),
   field_dressing: T({ n: 74, name: 'Field Dressing', slot: 'pants', raises: 'heal', key: 'mass_heal', source: 'bellstone_cut', seat: 'healer',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% healing while 2+ party members are below 70% health' }),
+  /* QUICKTHORN MAZE's five (the designer, 2026-12-23), one a seat as every ground under Level 40, in a gardener's words. Three sit on
+     jewelry (the ring, the necklace, the earrings), which no ground under Level 24 gives a home, so a hero of 18 finds a first blue one here */
+  first_bloom: T({ n: 75, name: 'First Bloom', slot: 'ring', raises: 'offense', key: 'fresh', source: 'quickthorn_maze', seat: 'ranger',
+    when: W('target_hp_pct', 'gt', 75), tip: '+{pct}% damage vs targets above 75% health' }),
+  evergreen: T({ n: 76, name: 'Evergreen', slot: 'necklace', raises: 'heal', key: 'mass_heal', source: 'quickthorn_maze', seat: 'healer',
+    when: W('allies_below', 'gte', 2, 'under_80'), tip: '+{pct}% healing while 2+ party members are below 80% health' }),
+  deadheading: T({ n: 77, name: 'Deadheading', slot: 'gloves', raises: 'offense', key: 'execute', source: 'quickthorn_maze', seat: 'melee_dps',
+    when: W('target_hp_pct', 'lt', 35), tip: '+{pct}% damage vs targets below 35% health' }),
+  high_hedge: T({ n: 78, name: 'High Hedge', slot: 'belt', raises: 'defense', key: 'fresh', source: 'quickthorn_maze', seat: 'tank',
+    when: W('target_hp_pct', 'gt', 60), tip: '−{pct}% damage taken while your target is above 60% health' }),
+  hard_frost: T({ n: 79, name: 'Hard Frost', slot: 'earrings', raises: 'offense', move: 'spell', key: 'execute', source: 'quickthorn_maze', seat: 'mage',
+    when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% spell damage vs targets below 40% health' }),
+  /* THE GREENFIRE SMELTER's five (the designer, 2026-12-23), one a seat, in a foundry's words */
+  quench: T({ n: 80, name: 'Quench', slot: 'necklace', raises: 'offense', move: 'spell', key: 'chill', source: 'greenfire_smelter', seat: 'mage',
+    when: on('chill'), tip: '+{pct}% spell damage vs chilled targets' }),
+  slag_skin: T({ n: 81, name: 'Slag Skin', slot: 'cape', raises: 'defense', key: 'low_hp', source: 'greenfire_smelter', seat: 'tank',
+    when: W('self_hp_pct', 'lt', 75), tip: '−{pct}% damage taken below 75% health' }),
+  strike_hot: T({ n: 82, name: 'Strike Hot', slot: 'ring', raises: 'offense', key: 'fresh', source: 'greenfire_smelter', seat: 'melee_dps',
+    when: W('target_hp_pct', 'gt', 65), tip: '+{pct}% damage vs targets above 65% health',
+    fixedOn: Object.freeze({ smelters_ring: 2 }) }),
+  rising_heat: T({ n: 83, name: 'Rising Heat', slot: 'boots', raises: 'offense', key: 'caster_hunt', source: 'greenfire_smelter', seat: 'ranger',
+    when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
+  long_burn: T({ n: 84, name: 'Long Burn', slot: 'gloves', raises: 'heal', key: 'rescue', source: 'greenfire_smelter', seat: 'healer',
+    when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

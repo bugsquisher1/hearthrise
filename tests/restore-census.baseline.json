@@ -1416,7 +1416,7 @@
   },
   "hr_carry_parts": {
    "class": "seeded",
-   "replay": 120,
+   "replay": 130,
    "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
   },
   "hr_carry_ranks": {
@@ -2269,7 +2269,7 @@
   },
   "hr_piece_traits": {
    "class": "seeded",
-   "replay": 74,
+   "replay": 84,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Trait's slot, key, home ground and scope. Empty, every found piece is refused (piece_traits). Rebuilt from repo, never restored."
   },
   "hr_piece_value_hours": {

@@ -90,7 +90,7 @@ const DOC_GROUNDS = Object.freeze({
   'Mill Cellar': 'mill_cellar', 'Millrace Sewer': 'millrace_sewer', 'Meadowbrook Thicket': 'meadowbrook_thicket', 'Wickstead': 'wickstead',
   /* the five grounds for the last art pool (2026-12-15) */
   'The Tanyards': 'the_tanyards', 'Lime Kilns': 'lime_kilns', 'Sallow Moss': 'sallow_moss', 'Cobalt Delvings': 'cobalt_delvings', 'Gallowgate': 'gallowgate', 'Charwood': 'charwood', 'The Icehouse': 'the_icehouse', 'The Ash Gardens': 'ash_gardens',
-  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens',
+  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens', 'Quickthorn Maze': 'quickthorn_maze', 'Greenfire Smelter': 'greenfire_smelter',
 });
 const DOC_SLOTS = Object.freeze({ Weapon: 'weapon', Shield: 'shield', Body: 'body', Legs: 'pants', Helmet: 'helmet', Boots: 'boots',
   Gloves: 'gloves', Belt: 'belt', Cape: 'cape', Necklace: 'necklace', Ring: 'ring', Earrings: 'earrings' });

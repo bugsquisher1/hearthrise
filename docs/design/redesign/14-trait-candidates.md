@@ -475,6 +475,79 @@ Note: Similar to #11 and #26.
 Added 2026-12-20 (the designer, lane/hunt-drops, the approved drops redesign): one Trait a seat on the six grounds under Level 40. Each
 held two; these eighteen fill the empty seats. The Mill Cellar drops helmets alone, so its one cell holds five (`GEAR_STEPS.traitRoll.soloCellMax`).
 
+## Ring
+
+**75. First Bloom** · Quickthorn Maze
++1.5 / 2.5 / 3.5% damage vs targets above 75% health
+Best for: Ranger
+Note: Holds on 14 to 19% of a Ranger's hits at home. Similar to #73.
+
+## Necklace
+
+**76. Evergreen** · Quickthorn Maze
++1.5 / 2.5 / 3.5% healing while 2+ party members are below 80% health
+Best for: Healer
+Note: 10 to 29% of heals. Similar to #74.
+
+## Gloves
+
+**77. Deadheading** · Quickthorn Maze
++1.5 / 2.5 / 3.5% damage vs targets below 35% health
+Best for: Melee
+Note: 38 to 40% of hits. Similar to #79.
+
+## Belt
+
+**78. High Hedge** · Quickthorn Maze
+−1.5 / 2.5 / 3.5% damage taken while your target is above 60% health
+Best for: Tank
+Note: 30 to 33% of hits taken.
+
+## Earrings
+
+**79. Hard Frost** · Quickthorn Maze
++1.5 / 2.5 / 3.5% spell damage vs targets below 40% health
+Best for: Mage
+Note: 44% of spells. Similar to #77.
+
+## Necklace
+
+**80. Quench** · Greenfire Smelter
++1.5 / 2.5 / 3.5% spell damage vs chilled targets
+Best for: Mage
+Note: Needs Chill. 13% of spells.
+
+## Cape
+
+**81. Slag Skin** · Greenfire Smelter
+−1.5 / 2.5 / 3.5% damage taken below 75% health
+Best for: Tank
+Note: 34 to 39% of hits taken.
+
+## Ring
+
+**82. Strike Hot** · Greenfire Smelter
++1.5 / 2.5 / 3.5% damage vs targets above 65% health
+Best for: Melee
+Note: 22 to 25% of hits. Similar to #75. The Smelter's Ring always carries it.
+
+## Boots
+
+**83. Rising Heat** · Greenfire Smelter
++1.5 / 2.5 / 3.5% damage while an enemy is casting
+Best for: Ranger
+Note: 7 to 8% of hits: the Crucibles and the Old Furnace cast.
+
+## Gloves
+
+**84. Long Burn** · Greenfire Smelter
++1.5 / 2.5 / 3.5% healing on targets below 65% health
+Best for: Healer
+Note: 20 to 25% of heals.
+
+Added 2026-12-23 (the designer, the second-choice grounds beside the Mosslight Glade and Coppercap Warrens): one Trait a seat on each. The shares are measured at
+home with a party of four on Steady, with and without a Mage. Both grounds are staged.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

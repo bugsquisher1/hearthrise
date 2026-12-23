@@ -684,6 +684,52 @@
    ],
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 3300 -> 3310, the sale of the Commons that left its drop tables; the band steps stand as measured",
    "coinRaise": "systems audit item 19 2026-12-22: coinPm 3310 -> 4300 by hand, the four at 90 to 99 measured at 1.14 to 1.02 of the wage; coin moves no fight, so the band steps stand as measured"
+  },
+  "quickthorn_maze": {
+   "refStep": 165,
+   "floorStep": 125,
+   "topStep": 285,
+   "refHeld": 210,
+   "coinPm": 17500,
+   "print": "2922db684e668de9",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 18,
+    "top": 27,
+    "mid": 22
+   },
+   "measured": "2026-12-23",
+   "hand": "the designer 2026-12-23 (the second choice beside the Mosslight Glade): refStep 180 -> 165, topStep 295 -> 285 to keep PAY.gapMax, coinPm 8200 -> 17500. As measured the four earned 0.87x to 0.95x the Glade's XP and 0.4x its gold; so set, 0.98x to 1.10x the XP and 0.91x to 1.10x the gold after supplies at Levels 18, 22 and 27, with and without a Mage (Steady, seeds of an hour, no deaths).",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/quickthorn_maze-ref.json",
+    "tools/balance-program/redesign/grounds/quickthorn_maze-top.json",
+    "tools/balance-program/redesign/grounds/quickthorn_maze-floor.json",
+    "tools/balance-program/redesign/grounds/quickthorn_maze-held.json",
+    "tools/balance-program/redesign/grounds/quickthorn_maze-deep.json"
+   ]
+  },
+  "greenfire_smelter": {
+   "refStep": 145,
+   "floorStep": 130,
+   "topStep": 265,
+   "refHeld": 205,
+   "coinPm": 9000,
+   "print": "b51caf70ce7cff3b",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 36,
+    "top": 46,
+    "mid": 41
+   },
+   "measured": "2026-12-23",
+   "hand": "the designer 2026-12-23 (the second choice beside Coppercap Warrens): refStep 180 -> 145, coinPm 4800 -> 9000. As measured the four earned 0.67x to 0.83x the Warrens' XP and 0.3x its gold; so set, 0.80x to 0.84x the XP at Level 36 and 0.97x to 1.01x at 41 and 46, the gold after supplies 0.8x to 1.2x, with and without a Mage (Steady, seeds of an hour, no deaths).",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/greenfire_smelter-ref.json",
+    "tools/balance-program/redesign/grounds/greenfire_smelter-top.json",
+    "tools/balance-program/redesign/grounds/greenfire_smelter-floor.json",
+    "tools/balance-program/redesign/grounds/greenfire_smelter-held.json",
+    "tools/balance-program/redesign/grounds/greenfire_smelter-deep.json"
+   ]
   }
  }
 }

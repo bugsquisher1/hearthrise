@@ -61,7 +61,7 @@ import '../../data/text/late/details.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
-const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900;
+const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900, NAME_CH = 14;
 /* one account's stage: `pick` SEAL, a piece's id or null (the hunt's figures); `kind` the picked stack's rarity; `opened` the ids opened here,
    newest first; `led` the pick made for the player, not by them; `hold` the ids a press has asked for, off the shelf until the sheet is open;
    `lay` the stacks as drawn and `from` the pressed one; `broke` when the wax gave (ms), null when nothing moves; `hero` the chosen hero's slot; `tab` gear or res; `loot` the picked find,
@@ -334,13 +334,15 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
+  const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
+  cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
   rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),
     patch: (li, o) => {
       cls(li, 'is-sel', on(o));
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
-      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot)); else patchResult(li, ctx, o, cards, !cur || newest);
+      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
@@ -367,15 +369,21 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
 
 /* the piece on its way to this hero in a hunt (the server's `hunt_equip` section), or null */
 const comingOf = (o, p) => huntEquipOf(o).find((x) => x.piece === p.id) || null;
+const wearsIt = (o, p) => !!comingOf(o, p) || (!!p.worn && p.worn.slot === o.slot);
+/* what a hero wears where the open Rare goes: the Rare itself, another piece, an item id, or null for an empty slot */
+const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf(p); return wearsIt(o, p) ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || null; };
+const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty'));
+/* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
+const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
 /* a hero under the open Rare: what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
-function patchGear(li, ctx, o, p, v) {
-  const row = v && v.row, slot = (row && row.slot) || slotOf(p), coming = comingOf(o, p), left = coming ? coming.landsAtMs - (serverNowOf(o) ?? Date.now()) : 0, mine = !!coming || (!!p.worn && p.worn.slot === o.slot), worn = mine ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || null, sock = li.querySelector('.rr-worn .ik-sock');
+function patchGear(li, ctx, o, p, v, tall) {
+  const row = v && v.row, coming = comingOf(o, p), left = coming ? coming.landsAtMs - (serverNowOf(o) ?? Date.now()) : 0, mine = wearsIt(o, p), worn = wornFor(o, p, v), sock = li.querySelector('.rr-worn .ik-sock');
   const key = worn ? (typeof worn === 'string' ? worn : worn.id) : '-';
   if (sock.getAttribute('data-ico') !== key) {
     attr(sock, 'data-ico', key); sock.innerHTML = worn ? itemIconHtml(ctx.glyphs, worn) : '';
     sock.className = 'ik-sock is-eq' + (!worn ? ' is-empty' : typeof worn === 'string' ? '' : ' r-' + gemOf(worn.rarity));
   }
-  const name = worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty');
+  const name = wornName(worn);
   text(li.querySelector('.rr-worn b'), name); attr(li.querySelector('.rr-worn'), 'title', name);
   prop(li.querySelector('.rr-worn small'), 'hidden', !worn); text(li.querySelector('.rr-worn small'), t(coming ? 'summary.rr_coming' : 'summary.rr_worn'));
   cls(sock, 'is-coming', !!coming);
@@ -383,7 +391,7 @@ function patchGear(li, ctx, o, p, v) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
-  const all = coming ? [] : swapFacts(o, p, row), max = LINES[ctx.doc.defaultView.innerHeight >= TALL_PX ? 1 : 0], cut = all.length > max ? max - 1 : all.length;
+  const all = coming ? [] : swapFacts(o, p, row), max = LINES[ctx.doc.defaultView.innerHeight >= TALL_PX ? 1 : 0] - tall, cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');

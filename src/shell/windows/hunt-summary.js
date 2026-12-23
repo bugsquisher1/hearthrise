@@ -65,7 +65,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
@@ -556,9 +556,9 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter';
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf) */
-  return goAskOf(cs, hunt, { party, rejoining, heroes: goingOwn(ctx.peers(), cs, party, rejoining) });
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
+  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
+  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while

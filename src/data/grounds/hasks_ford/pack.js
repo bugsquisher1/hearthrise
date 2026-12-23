@@ -158,7 +158,7 @@ export default definePack({
          his own pack). Kill him first. The first Warder with a body (20-v030 C2) */
       role: 'warder',
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.273, ch: 0.249, band: 'common' }, { id: 'toll_token', everyHours: 0.818, ch: 0.0832, band: 'uncommon' },
-        { id: 'coppercap_shield', everyHours: 1.636, ch: 0.0416, band: 'scarce' },
+        { id: 'coppercap_shield', everyHours: 1.4, ch: 0.0486, band: 'scarce' },
         { id: 'steel_gauntlets', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' },
         { id: 'steel_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }],
       hp: 166, atk: 39, aim: 74, evasion: 38, def: 18, xp: 1399, gp: [24, 74], formula: true },

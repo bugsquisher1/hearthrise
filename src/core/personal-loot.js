@@ -38,3 +38,28 @@ export function pityAfter(missed, p, hit) {
   const pr = Number(p);
   return Math.max(0, Math.floor(Number(missed) || 0)) + (pr > 0 ? Math.round(((pr * P.pityBasePm) / 1000) * UNIT) : 0);
 }
+
+/* the misses a find takes at `m` times every roll, over the same at one: the area under exp(-m (x + grow x^2 / 2)), x the finds owed */
+const waitAt = (m) => {
+  const n = 1500, h = 3 / n;
+  let area = 0.5;
+  for (let i = 1; i <= n; i++) { const x = i * h; area += Math.exp(-m * (x + (P.pityGrowPm / 2000) * x * x)); }
+  return area * h;
+};
+const LIFTS = new Map([[1000, 1]]);
+/**
+ * WHAT TO MULTIPLY A PITIED ROLL BY SO THAT RARES COME `mult` TIMES AS OFTEN (a ground weekend, a Risk that finds more). Pity already holds a dry
+ * run to its hours, so a roll 1.25x as likely brought only 1.12x the Rares: at 1.25 this answers 1.425. The carry is untouched (pityAfter), so a miss
+ * owes what it always owes. Whole permille, so two runtimes agree.
+ */
+export function pityLift(mult) {
+  const pm = Math.round(1000 * Number(mult));
+  if (!(pm > 0)) return 1;
+  if (!LIFTS.has(pm)) {
+    const want = (waitAt(1) * 1000) / pm;
+    let lo = 0, hi = 100;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (waitAt(mid) > want) lo = mid; else hi = mid; }
+    LIFTS.set(pm, Math.round(1000 * hi) / 1000);
+  }
+  return LIFTS.get(pm);
+}

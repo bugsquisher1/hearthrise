@@ -2188,3 +2188,35 @@ No Careful or Steady four died. Bold read 0 to 1 deaths a cell, 0 to 3 before.
 **Owner, 2026-12-22:** "yes it should guarantee it, if a huge hit occurs they don't die and just retreat and heal up." The stances broke off before a death (RD-Q3 a), so a death needed one hit from over the line to nothing; no measured hunt had one, and nothing forbade it. Boss rooms already held the rule (section 15).
 
 **It gives no Depth away.** The save is an ordinary fall back: `CLIMB.fallSteps` down, ten fights that don't count, and the same rest. Measured with and without it, 9 parties 24 to 145 Levels under their ground (fours, one-style fours and heroes alone; Muster, Gallowgate, Krell's Hold, the Warrens, Pyre Field), Careful and Steady, 2 hours, 2 seeds: every number is the same, all stood at Depth 1, no deaths either way.
+
+## 40. Defaults that fight well, and a Bold worth weighing (the decision audit, 2026-12-22)
+
+**The rule.** The settings a hero starts with fight as well as a good player's own, so a player changes them to suit a ground and never to repair them. Steady is safe. Bold finds more Rares, and its monsters hit harder.
+
+**How it plays.** The Mage casts Frost Lance and Hoarfrost whenever they are ready, the tank starts on Defensive and everyone else on Offensive. A setting a player changed stays. On Bold a Rare is 25% likelier, monsters hit 15% harder and a hero can die; after a death the hunt goes on at Steady.
+
+| Dial | Value | Why |
+|---|---|---|
+| Mage's Frost Lance, Hoarfrost (`rule-subjects.js`) | no mana gate (was 70%) | the gate held back the hero's strongest casts; off, +20% to +34% XP above the Sewer |
+| Starting style | tank Defensive, the rest Offensive | +14% to +20% on four grounds |
+| Monster Health (`MONSTER_FORMULA.REF.dps`) | not moved (the Cellar's own dial below) | the owner, 2026-12-22: "No Health increase". A trial at x1.24 kept the Mage four at the old pace and took 20% from every hero whose settings were already good |
+| The Charwood | `floorStep` 15, `topStep` 150, `coinPm` 2000 (`1622`) | a four on the new defaults holds 50 to 66 there, where the old ones held 12 to 42; its hour pays 1.015 of the wage |
+| The Cellar `hpPm` | 380 (was 400) | the first hero is a tank and starts on Defensive, so Level 5 came at 0.087 h, over its 0.085 h; now 0.082 h, and Level 10 at 1.95 h (aim 2) |
+| The Slake `fadeSteps`, `topLevel` | 3, 65 | a lone Mage twenty Levels past the ground still read 1.01 of the hours table (GA-OUT); inside the band nothing moves |
+| `RISKS.bold.findPm`, `blowPm` | 1250, 1150 | the prize and its price |
+
+**Measured (Steady, each ground's reference Level, 26 grounds, 3 seeds x 2 h, against set/v0.3.38 at b9cfa02e2e; no fall):**
+
+| Company | Level XP | Net gold | Range, XP |
+|---|---|---|---|
+| Tank, ranger, Mage, healer on the new defaults | +22.7% | +24.0% | the Icehouse +15% to the Warrens and Wickstead +35% |
+| Melee, tank, healer, ranger on the new defaults (what the recruits make) | +12.9% | +20.4% | the Sewer +3% to the Charwood +36% |
+| Either four on good settings of its own (6 grounds, 2 seeds) | 0.0% | 0.0% | the same to the number |
+
+So the first weeks run faster than the pace of record for a company that never opened its settings, and level with it for one that had. Always read both fours.
+
+**Bold against Steady (6 grounds, both fours, 3 seeds x 3 h):** XP -2.0% and gold -4.0% with a Mage, -0.4% and -5.4% without; the melee four's Ford and Warrens read +5% and +6% XP on Bold. 8 deaths in 108 party-hours, about 0.7 a ten-hour day. An earlier trial at x1.24 Health (4 seeds x 10 h) read XP -1.6% to -6.2% and gold -4.0% to -7.5%.
+
+**Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
+
+**Not moved.** Bold's thresholds, and every other ground's XP and coin rows.

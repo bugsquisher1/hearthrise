@@ -28,7 +28,7 @@
 :root[data-ui="iron"] .sp .sp-sign:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
 :root[data-ui="iron"] .sp-purse { position: absolute; right: var(--m-ap); top: 46px; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
 :root[data-ui="iron"] .sp:is([data-tab="buy"], [data-tab="sell"]) .sp-purse { display: none; }
-:root[data-ui="iron"] .sp-coin { flex: none; width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: linear-gradient(var(--k-xp-0) 25%, var(--k-bronze-d) 25% 38%, var(--k-gold) 38% 63%, var(--k-bronze-d) 63% 76%, var(--k-gold) 76%); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .sp-coin { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 
 /* ── THE SHELVES ── */
 :root[data-ui="iron"] .sp-left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -83,7 +83,9 @@
 :root[data-ui="iron"] .sp-nm.is-very_rare { color: var(--rar-epic); }
 :root[data-ui="iron"] .sp-nm.is-signature { color: var(--rar-legendary); }
 :root[data-ui="iron"] .sp-ty { font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
-:root[data-ui="iron"] .sp-pairs { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(11 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-pairs { display: flex; flex-wrap: wrap; column-gap: calc(11 * var(--m-ap)); }
+/* two facts a line while both fit; a longer one (a purse in the millions) takes a line of its own, never a cut number (review T02) */
+:root[data-ui="iron"] .sp .sp-pairs > .ik-row { flex: 1 1 calc(50% - 5.5 * var(--m-ap)); box-sizing: border-box; min-width: max-content; }
 :root[data-ui="iron"] .sp-pairs > .ik-row:has(> span:empty) { visibility: hidden; }
 :root[data-ui="iron"] .sp .sp-counter .ik-row { gap: calc(4 * var(--m-ap)); font-size: var(--t-small); line-height: 1.4; }
 :root[data-ui="iron"] .sp-desc { margin: calc(2 * var(--m-ap)) 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
@@ -194,6 +196,8 @@
 :root[data-ui="iron"] .sp-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(5 * var(--m-ap)); align-items: center; padding: var(--m-ap) 0; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .sp-hero b { display: block; overflow-wrap: anywhere; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .sp-hero small { font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .sp-hero > .ik-gold { font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gold); }
+:root[data-ui="iron"] .sp-hero > em { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .sp-ok { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-gain); }
 :root[data-ui="iron"] .sp-ok > i { width: calc(2 * var(--m-ap)); height: calc(4 * var(--m-ap)); margin-top: calc(-1.5 * var(--m-ap)); border: solid var(--k-gain); border-width: 0 var(--m-ap) var(--m-ap) 0; transform: rotate(45deg); }
 :root[data-ui="iron"] .sp-tslots { display: grid; grid-template-columns: repeat(6, 44px); justify-content: space-between; gap: calc(3 * var(--m-ap)) 0; margin: calc(3 * var(--m-ap)) 0; }
@@ -233,6 +237,10 @@
   :root[data-ui="iron"] .sp .sp-who > .hh-seg { flex-direction: row; justify-content: center; gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap); }
   :root[data-ui="iron"] .sp .sp-who .sp-face { transform-origin: 50% 50%; width: 32px; height: 32px; padding: 0; overflow: hidden; background: none; }
   :root[data-ui="iron"] .sp-tslots { margin: calc(2 * var(--m-ap)) 0; gap: var(--m-ap) 0; }
+  /* the heroes one purchase covers, a line each, so the auto-buy under them needs no scroll */
+  :root[data-ui="iron"] .sp-covers > .sp-hero { padding: 0; }
+  :root[data-ui="iron"] .sp-covers > .sp-hero > span:not(.sp-face) { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-covers .sp-face { width: 26px; height: 26px; padding: 0; overflow: hidden; background: none; }
 }
 @media (min-width: 1600px) and (min-height: 960px) {
   :root[data-ui="iron"] .sp-niche { background-size: calc(204 * var(--m-ap)) calc(150 * var(--m-ap)); }

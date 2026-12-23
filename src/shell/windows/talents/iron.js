@@ -15,7 +15,7 @@ import { nameKey } from '../../inline-name.js';
 import '../../../data/text/late/roads.js';
 import '../../../data/text/late/talents.js';
 import { COUNTRY_ROADS, NODE_INDEX } from '../../../data/talents.js';
-import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { roleName } from '../../role-name.js';
 import { attr, rows, text, cls, prop, element } from '../../../render/paint.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
@@ -92,10 +92,10 @@ function show(sc, id, pick = null) {
 // ── THE TOP ─────────────────────────────────────────────────────────────
 /* the weapons the tabs offer: the hero's own and those the path visits, or every one */
 function tabsHtml(v, sc) {
-  const mine = [...new Set([v.disc].concat(sharedOf(v, v.disc).map(countryOf)).filter((c) => c && COUNTRY_ROADS[c]))], list = sc.all ? Object.keys(COUNTRY_ROADS) : mine.concat(mine.includes(sc.view) ? [] : [sc.view]);
+  const mine = [...new Set([v.disc].concat(sharedOf(v, v.disc).map(countryOf)).filter((c) => c && COUNTRY_ROADS[c]))], list = mine.concat((sc.all ? Object.keys(COUNTRY_ROADS) : [sc.view]).filter((c) => !mine.includes(c)));
   const count = (c) => Object.entries(v.nodes).reduce((n, [id, x]) => n + (countryAt(id) === c ? (typeof x === 'number' ? x : 1) : 0), 0);
   return IK.tabs(list.map((c) => IK.tab(countryName(c), { act: 'itl-view', on: c === sc.view, n: sc.all ? null : whole(count(c)), attrs: { 'data-country': c } })).join(''))
-    + (v.disc ? '<button type="button" class="itl-more" data-hs-act="itl-all" aria-pressed="' + sc.all + '">' + esc(t(sc.all ? 'roads.equipped_weapon' : 'roads.all_weapons')) + '</button>' : '');
+    + (v.disc ? '<button type="button" class="itl-more" data-hs-act="itl-all" aria-pressed="' + sc.all + '"><i aria-hidden="true"></i>' + esc(t('roads.all_weapons')) + '</button>' : '');
 }
 const leftOf = (cs) => { const tl = talentsOf(cs, null, 'party'); return tl ? Math.max(0, tl.left) : 0; };
 function patchParty(root, ctx, book) {
@@ -104,14 +104,14 @@ function patchParty(root, ctx, book) {
     key: (cs) => String(cs.slot),
     build: (cs) => element(ctx.doc, '<button type="button" class="ik-sock ic-face" data-hs-act="itl-hero" data-slot="' + cs.slot + '"><canvas width="' + FACE * 2 + '" height="' + FACE * 2 + '" aria-hidden="true"></canvas><b></b></button>'),
     patch: (b, cs) => {
-      const on = cs.slot === ctx.character.slot, lv = levelOf(cs), name = heroName(cs) || '', left = leftOf(cs), role = HUNT_ROLES[roleIdOf(cs)];
+      const on = cs.slot === ctx.character.slot, lv = levelOf(cs), name = heroName(cs) || '', left = leftOf(cs), role = roleName(roleIdOf(cs));
       cls(b, 'is-me', on);
       cls(b, 'is-eq', on);
       attr(b, 'aria-pressed', String(on));
       attr(b, 'aria-label', on ? name : t('character.switch_to', { name }));
       text(b.querySelector('b'), lv ? whole(lv.level) : '');
       paintFace(ctx.doc, b.querySelector('canvas'), cs, FACE);
-      attr(b, 'data-ic-tip', book.add('hero:' + cs.slot, { name, sub: role ? role.label : '', rows: (lv ? [[t('character.level'), whole(lv.level)]] : []).concat(left ? [[t('roads.points_available'), whole(left)]] : []) })['data-ic-tip']);
+      attr(b, 'data-ic-tip', book.add('hero:' + cs.slot, { name, sub: role, rows: (lv ? [[t('character.level'), whole(lv.level)]] : []).concat(left ? [[t('roads.points_available'), whole(left)]] : []) })['data-ic-tip']);
     },
   });
 }

@@ -160,6 +160,7 @@ export const BOOK_TEXT = Object.freeze({
   use_cache: 'Cache',
   use_crafting: 'Crafting Material',
   use_trade: '{trade} Material',
+  use_bench: 'Workstation Material',
   use_house: 'House Material',
   use_temper: 'Tempering Material',
   use_carry: 'Trait Carry Over Material',

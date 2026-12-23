@@ -1,6 +1,6 @@
 // src/data/text/pt-BR/early.js — src/data/text/early.js in Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const EARLY = {
-  rc_head: 'Monte o Grupo',
+  rc_head: 'Montar o Grupo',
   rc_lead: { one: 'Um herói se junta a {name} no Nível {level}. A arma do herói define a função e pode ser trocada na cidade.',
     other: '{count} heróis se juntam a {name} no Nível {level}. A arma de cada herói define a função e pode ser trocada na cidade.' },
   rc_wait: { one: 'Um herói pode ser recrutado quando {name} chegar ao Nível {level}.',

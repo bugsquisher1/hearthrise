@@ -94,6 +94,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_hud_open_h: 'Adjusts panel opacity and resets panel positions. Shortcut: {key}.',
   row_hud_alerts: 'Alerts',
   row_hud_alerts_h: 'Shows recent events for each hero, with available actions.',
+  row_hud_alerts_s: 'Alerts',
   row_hud_online: 'Players Online',
   row_hud_online_h: 'Shows the number of players online.',
   row_hud_online_s: 'Online',

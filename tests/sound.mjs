@@ -304,8 +304,8 @@ const bootSrc = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8'), halfSrc = r
 ok(/G\.mountSoundWatch\(win, account\)/.test(bootSrc), 'SND-7 boot mounts the sound watch (through the game half)');
 const importsOf = (src) => Array.from(src.matchAll(/^(?:import|export)[^;]*?from\s*'([^']+)'/gm), (m) => m[1]);
 ok(!importsOf(bootSrc).concat(importsOf(halfSrc)).some((f) => /sound-watch|render\/sound\.js|data\/sounds\.js/.test(f)), 'SND-7 neither boot nor the game half imports the watch, the player or the rows (SITE-10)');
-ok(importsOf(halfSrc).includes('../shell/sound-door.js'), 'SND-7 the game half hands boot the door');
-const doorSrc = readFileSync(join(ROOT, 'src/shell/sound-door.js'), 'utf8');
+ok(importsOf(halfSrc).includes('../shell/watch-doors.js'), 'SND-7 the game half hands boot the door');
+const doorSrc = readFileSync(join(ROOT, 'src/shell/watch-doors.js'), 'utf8');
 ok(/new URL\('\.\/sound-watch\.js', import\.meta\.url\)/.test(doorSrc) && !importsOf(doorSrc).some((f) => /sound-watch/.test(f)), 'SND-7 the door asks for the watch by URL, never by an import');
 ok('src/shell/sound-watch.js' in RUNTIME_MODULES, 'SND-7 the site build bundles the watch as a runtime entry');
 const cueSrc = readFileSync(join(ROOT, 'src/hunt-view/sound-cues.js'), 'utf8');

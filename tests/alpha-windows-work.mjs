@@ -527,7 +527,7 @@ async function jobWordRules(base) {
   const back1 = live({ trade_jobs: { trades: {}, job: null } }, t0 + 6 * 3600000, { s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }), c3 = centreOf(back1, []);
   await say(back1); await say(back1);
   const awaySaid = c3.list().filter((a) => a.kind === 'away').map((a) => a.text);
-  if (awaySaid.length !== 1 || !/^Away 6h 0m · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, \+35,964 Fishing XP$/.test(awaySaid[0])) fails.push('AW-J2 the away line of a job reads ' + JSON.stringify(awaySaid));
+  if (awaySaid.length !== 1 || !/^Away 6h · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, \+35,964 Fishing XP$/.test(awaySaid[0])) fails.push('AW-J2 the away line of a job reads ' + JSON.stringify(awaySaid));
   c3.destroy();
   /* THE AWAY LINE for a job: still running, and done with the server's result */
   const stamp = AW.workStampOf(busy);

@@ -182,7 +182,7 @@ function drawIndex(k, el, o, fresh) {
   box.replaceChildren();
   contents(k, box, o);
   box.scrollTop = fresh ? 0 : top;
-  const on = box.querySelector('.is-on');
+  const on = box.querySelector('.bk-entry-row.is-on');   // the open page's row, never a lit kill mark
   if (on && (on.offsetTop < box.scrollTop + 28 || on.offsetTop > box.scrollTop + box.clientHeight - 44)) box.scrollTop = Math.max(0, on.offsetTop - Math.round(box.clientHeight * 0.4));
 }
 

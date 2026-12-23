@@ -7,7 +7,8 @@
 //   node tests/book-iron.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                          the Book at each size, for the visual gate
 //
-//   BK-1  at 1366x768 and 1920x1080 every page of every section draws with no error, its name and something under it, and the left page of
+//   BK-1  at 1366x768 and 1920x1080 every page of every section draws with no error, its name and something under it, its row in view in the index,
+//         a slot's Traits on the right page, and the left page of
 //         every creature and every ground fits with nothing to scroll (a ground's ends on its framed View in Hunts)
 //   BK-2  kills, ranks and "Undiscovered" are this hero's own from the server: another hero's count is never shown, a hero with no kills has
 //         none discovered, and with no answer from the server nothing is called undiscovered or not yet found
@@ -73,8 +74,9 @@ const CUT = ([w, ms]) => {
 const TIP = () => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.textContent : ''; };
 const words = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), W + sel);
 const PAGE = (w) => {
-  const [L, R] = document.querySelectorAll(w + '.bk-leaf');
-  return { name: (L.querySelector('.bk-title') || L).textContent.trim(), under: L.children.length, over: L.scrollHeight - L.clientHeight, tool: parseFloat(getComputedStyle(L.querySelector('.bk-open') || L).borderTopWidth), bare: R.querySelectorAll('.bk-shelf .bk-plate').length, text: L.textContent.length + R.textContent.length, raw: ((L.textContent + R.textContent).match(/undefined|NaN|\[object|\bbook\.[a-z_]+|\{[a-z]+\}/) || [''])[0] };
+  const [L, R] = document.querySelectorAll(w + '.bk-leaf'), index = document.querySelector(w + '.bk-index'), on = index.querySelector('.bk-entry-row.is-on'), at = on && on.getBoundingClientRect(), box = index.getBoundingClientRect();
+  return { name: (L.querySelector('.bk-title') || L).textContent.trim(), under: L.children.length, over: L.scrollHeight - L.clientHeight, tool: parseFloat(getComputedStyle(L.querySelector('.bk-open') || L).borderTopWidth), bare: R.querySelectorAll('.bk-shelf .bk-plate').length, text: L.textContent.length + R.textContent.length, raw: ((L.textContent + R.textContent).match(/[Uu]ndefined|NaN|\[object|\bbook\.[a-z_]+|\{[a-z]+\}/) || [''])[0],
+    right: R.textContent.trim().length, seen: !!on && at.top >= box.top - 1 && at.bottom <= box.bottom + 1 };
 };
 
 /* the rules no page is needed for, over the src at `base` */
@@ -153,7 +155,7 @@ async function titleWatch(imp) {
 }
 
 async function checks(overrides, shots, opts) {
-  const { library, LISTS, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
+  const { library, LISTS, HOW_TO, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG, env = {}, town = true) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, town ? account(e) : {}, env), answer: log ? { hr_hunt_log: () => log } : null });
@@ -179,6 +181,8 @@ async function checks(overrides, shots, opts) {
         if (sec === 'bestiary') await page.waitForTimeout(60);
         const r = await page.evaluate(PAGE, W);
         if (!r.name || r.under < 2 || r.text < 40 || r.raw) fails.push('BK-1 the page ' + sec + '/' + id + ' at ' + viewport.width + ' ' + JSON.stringify(r));
+        if (!r.seen) fails.push('BK-1 the index at ' + viewport.width + ' does not show the open page, ' + sec + '/' + id);
+        if (sec === 'traits' && !HOW_TO.includes(id) && !r.right) fails.push('BK-1 the right page of ' + id + '\'s Traits at ' + viewport.width + ' is blank');
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
         if (sec === 'grounds' && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
         if (sec === 'bestiary' && r.bare && lib.creatures.get(id).drops.filter((d) => lib.items.get(d.id).slot && !isRareBand(d.band)).length < 4) fails.push('BK-1 ' + id + ' at ' + viewport.width + ' shows ' + r.bare + ' pieces with no name');
@@ -398,6 +402,9 @@ async function planted(over) {
 const MUTANTS = [
   ['BK-1 a page a little too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
   ['BK-12 a low window keeps the book\'s first size (H170)', 'src/shell/windows/book-iron/book.js', 'LEAST_H = 180', 'LEAST_H = 300'],
+  ['BK-1 a workstation\'s material names a trade it has not', 'src/shell/windows/book-iron/bits.js', "trades = jobs.filter((p) => /** @type {any} */ (p.place).trade)", 'trades = jobs'],
+  ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
+  ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],
   ['BK-2 another hero\'s kills are counted', 'src/shell/windows/book-iron/model.js', 'mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}', 'mine = log ? Object.assign({}, ...Object.values(log.kills)) : {}'],
   ['BK-2 with no answer every creature reads as never killed', 'src/shell/windows/book-iron/model.js', 'known: (id) => !log || kills(id) > 0', 'known: (id) => kills(id) > 0'],
   ['BK-2 with no answer nothing has been found', 'src/shell/windows/book-iron/model.js', '(log ? log.items.has(item) : null)', '!!(log && log.items.has(item))'],

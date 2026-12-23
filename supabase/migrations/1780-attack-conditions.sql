@@ -8,8 +8,8 @@
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- hr_hunt_condition_metrics  ⟦metrics⟧ full replace from src/data/condition-metrics.js (`node tests/hunt-core/conditions.mjs --print`, pinned
---   equal by its sql-rows): enemy_hiding, enemy_in_shell, enemy_healing and party_poisoned are new, each a yes/no test a slot or a stop rule may
---   use; every other row is what the last full replace wrote.
+--   equal by its sql-rows): enemy_hiding, enemy_in_shell, enemy_healing and party_poisoned are new, each a yes/no test. The first three aim a
+--   slot and never hold it back, so a stop rule may not use them (slot_only); every other row is what the last full replace wrote.
 -- No function body, grant, table or player row moves. EXPLOIT SURFACE: none new, a condition only decides when a hero casts, and each is checked
 -- by the existing hr_hunt_cond_check.
 -- REVERSIBILITY: re-apply the metric block of 1150-undertow-cut.sql; a bar that saved one of the four then reads that slot empty.
@@ -43,9 +43,9 @@ insert into public.hr_hunt_condition_metrics (metric, kind, ops, lo, hi, subject
   ('target_hp_pct', 'pct', array['lt', 'lte', 'gt', 'gte', 'eq', 'ne']::text[], 0, 100, '{}'::text[], false, '{}'::text[]),
   ('target_marked', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('target_winding_up', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
-  ('enemy_hiding', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
-  ('enemy_in_shell', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
-  ('enemy_healing', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
+  ('enemy_hiding', 'bool', array['eq']::text[], null, null, '{}'::text[], true, '{}'::text[]),
+  ('enemy_in_shell', 'bool', array['eq']::text[], null, null, '{}'::text[], true, '{}'::text[]),
+  ('enemy_healing', 'bool', array['eq']::text[], null, null, '{}'::text[], true, '{}'::text[]),
   ('party_poisoned', 'bool', array['eq']::text[], null, null, '{}'::text[], false, '{}'::text[]),
   ('target_stacks', 'count', array['lt', 'lte', 'gt', 'gte', 'eq', 'ne']::text[], 0, 5, array['bleed']::text[], false, '{}'::text[]),
   ('last_move', 'move', array['eq', 'ne']::text[], null, null, '{}'::text[], false, array['challenge', 'frost_slam', 'shelter', 'flame_strike', 'power_strike', 'stand_fast', 'mend', 'lunge', 'kindled_edge', 'cross_cut', 'turning_cut', 'reprisal', 'parry', 'crack_plate', 'dig_in', 'harrow', 'red_harvest', 'rend', 'gash', 'stagger', 'hunters_mark', 'flame_volley', 'precision_shot', 'raking_shot', 'bind_wounds', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'fireball', 'frost_lance', 'hoarfrost', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'clear_spring', 'spring_tide', 'green_sickness', 'protective_ward']::text[])
@@ -53,7 +53,8 @@ insert into public.hr_hunt_condition_metrics (metric, kind, ops, lo, hi, subject
 ;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED ───────────────────────────────────
--- Each new test passes the server's own check as a slot's condition and as a stop rule's, and refuses what is not a yes/no; a kept one still passes.
+-- Each new test passes the server's own check as a slot's condition, the three that aim are refused in a stop rule, and each refuses what is not
+-- a yes/no; a kept one still passes both.
 do $$
 declare m text; t text;
 begin
@@ -63,7 +64,7 @@ begin
     t := public.hr_hunt_cond_check(jsonb_build_object('metric', m, 'op', 'eq', 'value', true), false);
     if t is not null then raise exception 'VERIFY: % was refused as a slot condition: %', m, t; end if;
     t := public.hr_hunt_cond_check(jsonb_build_object('metric', m, 'op', 'eq', 'value', true), true);
-    if t is not null then raise exception 'VERIFY: % was refused in a stop rule: %', m, t; end if;
+    if (t is null) <> (m in ('party_poisoned', 'target_winding_up')) then raise exception 'VERIFY: % in a stop rule answers %', m, t; end if;
     if public.hr_hunt_cond_check(jsonb_build_object('metric', m, 'op', 'eq', 'value', 3), false) is null
        or public.hr_hunt_cond_check(jsonb_build_object('metric', m, 'op', 'gt', 'value', true), false) is null then
       raise exception 'VERIFY: % takes a number or a comparison', m; end if;

@@ -703,7 +703,8 @@ export function holds(cx, c) {
   if (v === null || v === undefined) return false;
   if (m.value === 'pct') return compare(c.op, v.n * 100, c.value * v.d);
   if (m.value === 'count') return compare(c.op, int(v), c.value);
-  if (m.value === 'bool') return compare(c.op, v === true, c.value === true);
+  /* (a test that AIMS never holds its slot back: condition-metrics.js `aims`) */
+  if (m.value === 'bool') return (m.aims === true && c.value === true) || compare(c.op, v === true, c.value === true);
   if (m.value === 'effect') return c.op === 'has_effect' ? v.includes(c.value) : !v.includes(c.value);
   /* (a move the hero's own row took over from is that row: abilities.js isMove) */
   if (m.value === 'move') return isMove(v, c.value) === (c.op === 'eq');

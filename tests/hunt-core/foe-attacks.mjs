@@ -278,6 +278,10 @@ const cases = {
     if (M.foe.answers(i4, well, spring, null)) return 'Clear Spring skips its cooldown with nobody poisoned';
     M.status.applyStatus(i4, ill, M.ST.STATUSES.venom, { u: 10, maxHit: 5, runeTier: 1 }, recorder(M, 1));
     if (!M.foe.answers(i4, well, spring, null) || M.foe.answers(i4, well, M.AD.ABILITIES.circle_of_renewal, null)) return 'Clear Spring alone is ready for a poisoned party';
+    /* AN AIMED SLOT IS USED AS EVER while no attack stands (it aims, it never waits): the same casts as a slot with no condition */
+    const calm = (on) => { const h = H(M, 1, 13, 3, 'melee_dps', { target: 10 }), inst = fight(M, [h, foe(M, 10, 'drain_rat', 14, 3, { spellCds: { feed: 1e9 } })]); bar(M, h, inst, [on ? ['rend', cond(on)] : ['rend']]);
+      const sc = recorder(M, 23); run(M, inst, sc, 200, () => M.abilities.castAbilities(inst, sc)); return of(sc, 'cast', (e) => e.ability === 'rend').map((e) => e.atMs + ':' + e.t).join(); };
+    if (!calm(null) || calm('enemy_healing') !== calm(null)) return 'Rend set to a healing enemy was held back: ' + calm('enemy_healing') + ' against ' + calm(null);
     /* a slot with no condition waits on its cooldown, whatever the monsters do; so does another ability on the same condition */
     const free = play('crack_plate', null, 'sump_slime', 'thick_skin', 'melee_dps', { target: 10 });
     if (free.casts) return 'a slot with no condition skipped its cooldown';
@@ -316,9 +320,11 @@ const cases = {
   conditions: (M) => {
     const t = H(M, 1, 13, 3, 'ranger', { target: 11 }), a = foe(M, 10, 'culvert_bat', 14, 3), b = foe(M, 11, 'drain_rat', 13, 4), inst = fight(M, [t, a, b]);
     const h = { range: 6, hs: {} };
-    const holds = (m) => { const cx = { inst, u: t, h, slot: { action: { type: 'ability', id: 'hunters_mark' }, conditions: [] }, atMs: 0 }; return M.conditions.holds(cx, cond(m)) ? (cx.foe ? cx.foe.id : true) : false; };
+    /* the monster a test found, else whether it holds: the three about an enemy AIM, so with none to find they hold and aim at nobody */
+    let free = 0;
+    const holds = (m) => { const cx = { inst, u: t, h, slot: { action: { type: 'ability', id: 'hunters_mark' }, conditions: [] }, atMs: 0 }; const ok = M.conditions.holds(cx, cond(m)); if (m !== 'party_poisoned' && !ok) free++; return cx.foe ? cx.foe.id : ok && m === 'party_poisoned'; };
     const all = ['enemy_hiding', 'enemy_in_shell', 'enemy_healing', 'party_poisoned'];
-    if (all.some(holds)) return 'a condition held with no attack standing';
+    if (all.some(holds)) return 'a condition found an attack with none standing';
     a.cast = { s: 'roost', ms: 4000, left: 2000, kind: 'strike', x: 13, y: 3, dx: 0, dy: 0, r: 0, len: 0, hide: true, counter: 'hunters_mark' };
     if (holds('enemy_hiding') !== 10) return 'a hiding bat was not found';
     h.range = 1; a.x = 20;
@@ -329,7 +335,10 @@ const cases = {
     a.statuses = st('feed'); if (holds('enemy_healing') !== 10 || holds('enemy_in_shell')) return 'feeding was not read';
     b.statuses = st('feed'); if (holds('enemy_healing') !== 11) return "the hero's own target does not come first";
     t.statuses = st('venom'); if (holds('party_poisoned') !== true) return 'poison on the party was not read';
-    t.statuses = st('venom', 0); return holds('party_poisoned') ? 'spent poison was read' : null;
+    t.statuses = st('venom', 0); if (holds('party_poisoned')) return 'spent poison was read';
+    if (free) return 'an aim held its slot back ' + free + ' times';
+    const stop = (m) => M.conditions.stopRulesProblem([{ conditions: [cond(m)], join: 'and', forMs: 0 }]);
+    return stop('party_poisoned') || all.slice(0, 3).some((m) => !stop(m)) ? 'a stop rule may aim, or may not read poison: ' + JSON.stringify(all.map(stop)) : null;
   },
 };
 
@@ -407,6 +416,8 @@ const mutants = [
   { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[inst.world.risk].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
   { name: 'a Counter waits on its cooldown', case: 'always', edits: [['src/core/hunt/abilities.js', "gate === 'cooldown' && answers(inst, hero, row, cx);", 'false;']] },
   { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && m.cast.counter === row.id) || lifts(m));', 'true);']] },
+  { name: 'an aim holds its slot back', case: 'always', edits: [['src/core/hunt/conditions.js', '(m.aims === true && c.value === true) || ', '']] },
+  { name: 'a stop rule may aim', case: 'conditions', edits: [['src/data/condition-metrics.js', "ops: Object.freeze(['eq']), slotOnly: true, aims: true }),\n  Object.freeze({ id: 'enemy_in_shell'", "ops: Object.freeze(['eq']), aims: true }),\n  Object.freeze({ id: 'enemy_in_shell'"]] },
   { name: 'a ready Counter is free', case: 'always', edits: [['src/core/hunt/abilities.js', 'const mana = react && react.free ? 0', 'const mana = lifted || (react && react.free) ? 0']] },
   { name: 'a stance is recast while it stands', case: 'always', edits: [[F, ' && !(u.statuses || []).some((s) => s.s === row.selfStatus && s.left > 0);', ';']] },
   { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },

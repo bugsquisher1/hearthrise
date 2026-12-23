@@ -28,7 +28,8 @@
 // hr-accrue (hr_tick_config.save_pools). A copy is the same pack under another name, so EVERY deploy and every rollback names each copy that is
 // live beside hr-accrue itself, asked or not: a copy left behind would settle hunts on the old engine. The deploy is verified only when all of
 // them report the pack's hash. A copy whose state cannot be read stops the deploy before it starts. Turn the dial up only after this says VERIFIED;
-// to retire copies, set the dial to 0 first.
+// to retire copies, set the dial to 0 first. NEVER a dial above the live copies: the hunt furthest behind is always body 1, so a missing copy
+// stalls the same hunts every fire. The dial goes to 0 before a rollback from a checkout older than this tool, which doesn't know the copies.
 //
 // THE CLI IS PINNED (audit finding 11). `supabase@latest` ran whatever npm served that minute, with the access token in its
 // environment. SUPABASE_CLI is the version that deployed v0.3.15 (2026-12-17 03:56 UTC); it is fetched and its --version read

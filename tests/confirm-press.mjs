@@ -69,6 +69,8 @@ const homeFrom = (ground) => (e) => {
 /* CP-SWEEP: the modules whose markup draws a confirm, or that arm one, and the shared panes each window's scratch holds for. */
 const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
+  /* a workstation tier's Buy asks once (1502-work-benches.sql), on the Work window's scratch (sc.benchAsk) */
+  'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',

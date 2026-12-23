@@ -172,6 +172,14 @@ export function statsOfRow(row, iL, items) {
     the view held, 1.30x grown, tests/lineup-v4.mjs). Off the scale a piece fights its own stats, which grow with its item Level. */
 export const scaleStatLevel = (base, own) => Math.min(GEAR_CURVE_TOP, base + ((own - base) * GEAR_SCALE_STAT_PM) / 1000);
 const VIEWS = new WeakMap();
+/* one gear row of the view below: `it` with its base stats at base item Level `base`; `it` itself when the formula gives it none */
+function scaledRow(it, base, items) {
+  const s = statsOfRow(it, scaleStatLevel(base, baseOf(it, undefined, items).iL), items);
+  if (!s) return it;
+  const r = {};
+  for (const [k, v] of Object.entries(it)) if (!GEAR_STAT_FIELDS.includes(k)) r[k] = v;
+  return Object.freeze(Object.assign(r, s));
+}
 /**
  * THE CATALOGUE AS A DANGER-SCALE GROUND FIGHTS IT: `items` with every gear row's base stats re-derived at the ground's base item Level
  * (DANGER_GROUNDS[ground.id].gearLevel) moved GEAR_SCALE_STAT_PM of the way to the piece's own (scaleStatLevel); every other field (its `iL`, read by the power step) as it was. `items` itself
@@ -187,12 +195,14 @@ export function scaleItems(items, ground) {
   const hit = byLevel.get(row.gearLevel);
   if (hit) return hit;
   const view = {};
-  for (const [id, it] of Object.entries(items)) {
-    const s = isGearRow(it) && profileKeyOf(it) ? statsOfRow(it, scaleStatLevel(row.gearLevel, baseOf(it, undefined, items).iL), items) : null;
-    if (!s) { view[id] = it; continue; }
-    const r = {};
-    for (const [k, v] of Object.entries(it)) if (!GEAR_STAT_FIELDS.includes(k)) r[k] = v;
-    view[id] = Object.freeze(Object.assign(r, s));
+  /* each gear row is derived the first time it is read (2026-12-23): a hunt reads the few its heroes wear, and a settle on a fresh worker
+     paid 17 ms of its two seconds of CPU for the other twelve hundred */
+  for (const id of Object.keys(items)) {
+    const it = items[id];
+    if (!isGearRow(it) || !profileKeyOf(it)) { view[id] = it; continue; }
+    /** @type {any} */
+    let made = null;
+    Object.defineProperty(view, id, { enumerable: true, get: () => made || (made = scaledRow(it, row.gearLevel, items)) });
   }
   Object.freeze(view);
   byLevel.set(row.gearLevel, view);

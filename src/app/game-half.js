@@ -13,11 +13,14 @@
 import { observeSessions } from '../session/session-observers.js';
 import { followLanguage } from '../session/language-pick.js';
 import { attach as recordHunts } from '../hunt-view/summary-recorder.js';
+import { followWorkSwitch } from '../session/work-switch.js';
 
 /* Every hero the account opens is recorded for its hunt summary from its first envelope, so no hunt event is played unseen while
    the summary window's code waits for its first open (src/shell/renderers.js windowDoor). Registered here, before boot.js makes
    the account, and never as an import of the recorder: the modules that read its cards load in tests with a bare session. */
 observeSessions(recordHunts);
+/* what an item is for follows the server's Work switch (its details name workstations only while it is on) */
+observeSessions(followWorkSwitch);
 /* the player's language follows their account: a newer pick held by a hero, or made on this device before signing in */
 if (typeof window !== 'undefined') followLanguage(window);
 

@@ -66,7 +66,7 @@ const signatureHtml = (ctx, list) => (list.length ? head(t('depth.signature_seal
 
 /* an item's cell: the socket, its name, its chance at the Depth read ('–' for one no hero here can land) */
 const cellHtml = (ctx, x, v, rare) => { const share = v.share(x.id); return '<li class="hl-item' + (share ? '' : ' is-off') + (rare ? ' is-rare' : '') + (v.log && v.log.items.has(x.id) ? ' is-had' : '') + '" data-item="' + esc(x.id) + '" data-by="' + esc(x.carrier ? x.carrier.id : '') + '" tabindex="0"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, x.id)
-  + '</span><span><b>' + esc(x.name) + '</b><small>' + esc(share ? oddsWords(oddsAt(x.chance, v.scale(v.depth), share)) : '–') + '</small></span></li>'; };
+  + (v.log && v.log.items.has(x.id) ? '<i class="hl-had" aria-hidden="true">✓</i>' : '') + '</span><span><b>' + esc(x.name) + '</b><small>' + esc(share ? oddsWords(oddsAt(x.chance, v.scale(v.depth), share)) : '–') + '</small></span></li>'; };
 const gridHtml = (ctx, list, v, rare) => '<ul class="hl-grid">' + list.map((x) => cellHtml(ctx, x, v, rare)).join('') + '</ul>';
 
 function listHtml(ctx, title, list, v) {

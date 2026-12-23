@@ -21,12 +21,15 @@
 // Incoming whispers arrive pushed to this account's private inbox topic
 // (src/social/realtime.js); every (re)join of it re-reads hr_whispers_recent and
 // ADDS what the socket missed, so a blip loses nothing.
+// A LINE THIS PLAYER SENT is pushed to the other player only, so their own other screens learn it by a read: another
+// tab of this login is told one went out, and a conversation brought on screen re-reads after REREAD_MS without one.
 // ════════════════════════════════════════════════════════════════════════
 import { WHISPER, CHAT_LIMITS } from '../data/chat-channels.js';
 import { lineOf, bodyOf } from './chat-lines.js';
 import { askVia } from '../session/intent-ledger.js';
 import { t } from '../data/player-text.js';
 
+const REREAD_MS = 60000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const whisperTab = (id) => WHISPER.prefix + id;
 export const isWhisperTab = (tab) => typeof tab === 'string' && tab.startsWith(WHISPER.prefix);
@@ -49,6 +52,7 @@ export class WhisperStore {
     this._leave = null;
     this._me = null; this._loaded = null;   // the login whose inbox this hears (listen); the login whose history was read (load)
     this._busy = false; this._again = false; this._dead = false;
+    this._readFrom = 0;   // when the recent whispers were last asked for
   }
 
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
@@ -79,6 +83,7 @@ export class WhisperStore {
      (a catch-up after a join), so one to this account opens its conversation as a pushed one does. `snap`: that read's answer, already
      here (the start read's); one that is not the server's word is read again. */
   async _read(told, live, snap) {
+    this._readFrom = this._now();
     const ans = snap && snap.ok === true ? { ok: true, body: snap } : await this._account.server.rpc('hr_whispers_recent', {});
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) return false;
@@ -137,8 +142,9 @@ export class WhisperStore {
   }
   _keepMark(id, at) { for (const cs of this._heroes()) cs.setResidue('whisperRead', Object.assign({}, this._marks(cs), { [id]: at })); }
 
-  /** Another tab of this login read a conversation up to `at` (QA pass 11: its dot and its alert stayed here until a reload). */
+  /** Another tab of this login read a conversation up to `at` (QA pass 11: its dot and its alert stayed here until a reload), or sent the line `said`. */
   heard(m) {
+    if (UUID.test(m.said)) { if (!this._ids.has(m.said)) this._catchUp(); return; }
     if (!(m.at > this._readAt(m.id))) return;   // raise-only; the residue's own rule drops a forged shape
     this._keepMark(m.id, m.at);
     this.recheck();
@@ -242,8 +248,10 @@ export class WhisperStore {
 
   /* The window reports what it shows on every paint; a report older than a second means it closed. */
   view(tab, open) {
+    const was = this._screen;
     this._screen = { tab, open: !!open, at: this._now() };
     const c = open && isWhisperTab(tab) ? this._convs.get(tab.slice(WHISPER.prefix.length)) : null;
+    if (c && !(was.open && was.tab === tab) && this._now() - this._readFrom > REREAD_MS) this._catchUp();
     if (c) this._markRead(c);
     if (c && c.unread) { c.unread = 0; this._changed(); }
   }
@@ -275,8 +283,10 @@ export class WhisperStore {
     const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: target, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
+    const line = lineOf(b.line);
     if (this._take(b.line, false)) this._changed();
-    return { ok: true, line: lineOf(b.line) };
+    if (line && a.tellTabs) a.tellTabs({ read: { said: line.id } });
+    return { ok: true, line };
   }
 
   /** A player was blocked: their conversation closes and its lines go. */

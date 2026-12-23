@@ -724,6 +724,27 @@ async function rules(M) {
     await auth.refresh();
     return tokens.held() === null || 'an expired token was held: ' + tokens.held();
   });
+  /* NET-LOGIN (connection sweep 2026-12-23): the token runs out while the login server is down. Nothing can be sent, and the page said nothing: the
+     hunt stood still, and a press read "You were signed out. Sign in again." to a player who was not. The ask is a failed one for the connection's
+     line, a press says what is true, and only a login that is over reads no_token. */
+  await t('NET-LOGIN', async () => {
+    let down = 'late', offline = false; const seen = [], sent = [];
+    const dead = { access_token: 'jwt', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: UID } };
+    const no = (name, status) => ({ data: { session: null }, error: Object.assign(new Error(name), { name, status, __isAuthError: true }) });
+    const answer = async () => (down === 'over' ? no('AuthApiError', 400) : down === 'late' ? { data: { session: dead }, error: null } : no('AuthRetryableFetchError', 503));
+    const device = memStore();
+    const auth = AU.createAuth({ client: { auth: { getSession: answer, refreshSession: answer, signOut: async () => {}, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } }, device, tab: memStore(), redirectTo: 'https://x/' });
+    await auth.refresh();
+    const tokens = auth.tokensFor(UID), watch = { asked: () => seen.push('asked'), failed: () => seen.push('failed'), answered: () => seen.push('answered'), hold() {} };
+    const link = S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: tokens.fresh, renew: tokens.renew, held: tokens.held, kept: tokens.kept, watch, offline: () => offline, fetch: async (u) => { sent.push(u); return new Response('{"ok":true}', { status: 200 }); } });
+    dead.expires_at = 1;
+    down = 'down'; const a = await link.rpc('hr_load', {});
+    offline = true; const b = await link.rpc('hr_load', {});
+    down = 'over'; const c = await link.rpc('hr_load', {});
+    if (sent.length) return 'an ask left with no token';
+    if ([a, b, c].map((r) => r.error).join() !== 'auth_unavailable,offline,no_token') return 'the login server down, the page offline and a login that is over read ' + [a, b, c].map((r) => r.error).join();
+    return seen.join() === 'asked,failed,asked,failed,asked,answered' || 'the connection\'s line is told ' + seen.join();
+  });
   /* NET-DOORS (hr-accrue cors.js, THE PAGE DOORS): the engine's answer names the copies pages may ask, and the page keeps to one of them; a copy
      that is not there or loses an answer is left alone and the engine's own name asked; nothing named, every ask goes to hr-accrue. */
   await t('NET-DOORS', async () => {
@@ -3757,6 +3778,9 @@ const MUTANTS = [
   ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],
   ["the form does not say the rule","src/app/sign-in.js","\n    + '<p class=\"auth-lead\" id=\"auth-password-rule\">' + esc(AUTH_COPY.passwordRule) + '</p>',",","],
   ['the engine runs in the players\' region', 'src/session/server.js', '?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard)', '`, body, false, heard)'],
+  ['[NET-LOGIN] the connection is not told of an ask with no token', 'src/session/server.js', "if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);", ''],
+  ['[NET-LOGIN] a login the server cannot renew reads as signed out', 'src/session/server.js', "!kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable'", "'no_token'"],
+  ['[NET-LOGIN] a login whose token ran out is not held', 'src/net/auth.js', 'const kept = () => !!uid && userOf(session) === uid;', 'const kept = () => !!held();'],
   ['[NET-DOORS] a page never leaves the engine\'s own name', 'src/session/server.js', 'door = open.length ? open[Math.floor(pick * open.length)] : 0;', 'door = 0;'],
   ['[NET-DOORS] a page draws another copy every answer', 'src/session/server.js', 'open[Math.floor(pick * open.length)]', 'open[Math.floor(Math.random() * open.length)]'],
   ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', 'return ans.status === 404 ? askAt(0, body) : ans;', 'return ans;'],

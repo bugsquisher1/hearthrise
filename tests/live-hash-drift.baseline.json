@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 40027,
+  "replay_ms": 44794,
   "counts": {
-    "tracked_names": 1523,
-    "entries": 1320
+    "tracked_names": 1522,
+    "entries": 1319
   },
   "functions": [
     {
@@ -13765,25 +13765,6 @@
       "agree": true
     },
     {
-      "sig": "hr_hunt_party_invite_cancel(p_slot integer, p_invite uuid, p_idem uuid)",
-      "name": "hr_hunt_party_invite_cancel",
-      "tracked_by": [
-        "pin",
-        "restate"
-      ],
-      "touched_by": [
-        "1706-party-invite-cancel.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "23eed8a606f5fd7dae236d79617f2578",
-        "norm_len": 3060,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1706-party-invite-cancel.sql."
-    },
-    {
       "sig": "hr_hunt_party_invite_own(p_slot integer, p_other_slot integer, p_idem uuid)",
       "name": "hr_hunt_party_invite_own",
       "tracked_by": [
@@ -14013,7 +13994,6 @@
         "1130-lever-sweep.sql",
         "1531-own-party-stamina.sql",
         "1587-friends-stay-grouped.sql",
-        "1706-party-invite-cancel.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -14036,12 +14016,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "dba6daa7a28aaa8932e64e19c4bdcc08",
-        "norm_len": 11784,
+        "md5": "bbcdf23e6ee984549c798f20f4940875",
+        "norm_len": 11257,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql, 1531-own-party-stamina.sql, 1587-friends-stay-grouped.sql, 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1706-party-invite-cancel.sql."
+      "agree": true
     },
     {
       "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -14940,6 +14919,7 @@
         "restate"
       ],
       "touched_by": [
+        "1631-piece-depth-hold.sql",
         "2026-11-16-hunt-density-bounds.sql",
         "2027-01-22-party-settle-isolation.sql",
         "2027-02-10-party-instance-reset.sql"
@@ -14951,11 +14931,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2f914374f8c2c72d50cba83912a9412e",
-        "norm_len": 4088,
+        "md5": "5b86995887828b710511d2a2196f46f1",
+        "norm_len": 4816,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1631-piece-depth-hold.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1631-piece-depth-hold.sql."
     },
     {
       "sig": "hr_hunt_settle_session(p_user uuid, p_slot integer, p_session uuid, p_delta jsonb)",
@@ -16058,6 +16039,24 @@
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
+      "sig": "hr_job_then_prune()",
+      "name": "hr_job_then_prune",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1687-job-then-train.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0f809543d59829f70143775cedcdfdd8",
+        "norm_len": 339,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
+    },
+    {
       "sig": "hr_job_then_section(p_user uuid, p_slot integer)",
       "name": "hr_job_then_section",
       "tracked_by": [
@@ -16104,15 +16103,15 @@
       ],
       "live": null,
       "replay": {
-        "md5": "0319e7f9e903bc98ca248d57f2902b7a",
-        "norm_len": 4247,
+        "md5": "9d29393fe550d89cd094a4fc8579da80",
+        "norm_len": 4299,
         "source": "computed-from-replay"
       },
       "agree": false,
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
-      "sig": "hr_job_then_sweep(p_limit integer)",
+      "sig": "hr_job_then_sweep(p_limit integer, p_user uuid)",
       "name": "hr_job_then_sweep",
       "tracked_by": [
         "restate"
@@ -16122,8 +16121,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "c8ba1ac5bb101a2f446ea35c9382b9f9",
-        "norm_len": 797,
+        "md5": "0b6140fc3540c8774296a6679b92c45d",
+        "norm_len": 776,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -17883,7 +17882,6 @@
       "touched_by": [
         "1092-market-reserved.sql",
         "1457-market-wanted.sql",
-        "1705-wanted-top-quantity.sql",
         "2027-01-12-market-account.sql",
         "2027-01-21-market-same-network.sql"
       ],
@@ -17894,12 +17892,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a55d59f2ec571c9dc86dc29c0a1eca6d",
-        "norm_len": 2930,
+        "md5": "8572d57845d97ae64be607e274446351",
+        "norm_len": 2740,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1092-market-reserved.sql, 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
+      "agree": true
     },
     {
       "sig": "hr_market_item_summary(p_item text)",
@@ -18535,8 +18532,7 @@
         "restate"
       ],
       "touched_by": [
-        "1457-market-wanted.sql",
-        "1705-wanted-top-quantity.sql"
+        "1457-market-wanted.sql"
       ],
       "live": {
         "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
@@ -18545,12 +18541,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "692101096311c67bc13e318993b65905",
-        "norm_len": 1617,
+        "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
+        "norm_len": 1394,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
+      "agree": true
     },
     {
       "sig": "hr_materials_take(p_user uuid, p_slot integer, p_items jsonb, p_storage boolean)",
@@ -20752,14 +20747,12 @@
       "sig": "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
       "name": "hr_piece_book",
       "tracked_by": [
-        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1270-market-pieces-piece-value-catalogue.generated.sql",
-        "1403-hunt-drops-piece-value-catalogue.generated.sql",
-        "1655-very-rares-piece-value-catalogue.generated.sql"
+        "1403-hunt-drops-piece-value-catalogue.generated.sql"
       ],
       "live": {
         "md5": "74caa2609cb41f0dfbb94984458fd60a",
@@ -20768,12 +20761,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0cee6419c707b26f7e152d543c4e1ca4",
+        "md5": "74caa2609cb41f0dfbb94984458fd60a",
         "norm_len": 970,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1270-market-pieces-piece-value-catalogue.generated.sql, 1403-hunt-drops-piece-value-catalogue.generated.sql, 1655-very-rares-piece-value-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1655-very-rares-piece-value-catalogue.generated.sql."
+      "agree": true
     },
     {
       "sig": "hr_piece_break(p_slot integer, p_piece uuid, p_idem uuid)",
@@ -20843,9 +20835,7 @@
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
-        "1635-early-levels-trait-pieces-catalogue.generated.sql",
-        "1654-very-rares-trait-pieces-catalogue.generated.sql",
-        "1663-tower-swords-trait-pieces-catalogue.generated.sql"
+        "1635-early-levels-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
@@ -20854,12 +20844,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e795db2b3b04e3419c3581336cd31e60",
+        "md5": "ba335bd0199fc20b221fd8eaf6cd0825",
         "norm_len": 496,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1663-tower-swords-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -21033,8 +21023,7 @@
       "touched_by": [
         "1072-piece-verbs-catalogue.generated.sql",
         "1270-market-pieces-piece-value-catalogue.generated.sql",
-        "1403-hunt-drops-piece-value-catalogue.generated.sql",
-        "1655-very-rares-piece-value-catalogue.generated.sql"
+        "1403-hunt-drops-piece-value-catalogue.generated.sql"
       ],
       "live": {
         "md5": "cd89721eb9405382c7d1dfc5a1077bcc",
@@ -21095,9 +21084,7 @@
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
-        "1635-early-levels-trait-pieces-catalogue.generated.sql",
-        "1654-very-rares-trait-pieces-catalogue.generated.sql",
-        "1663-tower-swords-trait-pieces-catalogue.generated.sql"
+        "1635-early-levels-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
@@ -21106,12 +21093,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e2bbf3d6e72b25793b9db0cd8ae3063f",
+        "md5": "bf0d06b28da1a46d7b4b6e39b5d82d7c",
         "norm_len": 692,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1663-tower-swords-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -29071,17 +29058,16 @@
         "restate"
       ],
       "touched_by": [
-        "1646-kit-real-hours.sql",
-        "1703-kit-hours-no-training.sql"
+        "1646-kit-real-hours.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "a64534c71df0ebed9ed86136e52a29ae",
-        "norm_len": 1977,
+        "md5": "d3ab9c187a5c042ee451b8c383c2a5f0",
+        "norm_len": 1535,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1646-kit-real-hours.sql, 1703-kit-hours-no-training.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1703-kit-hours-no-training.sql."
+      "why": "STAGED for the v0.3.39 release by 1646-kit-real-hours.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1646-kit-real-hours.sql."
     },
     {
       "sig": "hr_trade_job_begin(p_slot integer, p_recipe text, p_count integer, p_amount bigint, p_fee bigint, p_idem uuid)",
@@ -29796,8 +29782,7 @@
         "1109-job-quote-time-left.sql",
         "1502-work-benches.sql",
         "1523-work-tools.sql",
-        "1645-work-amounts.sql",
-        "1689-work-row-each.sql"
+        "1645-work-amounts.sql"
       ],
       "live": {
         "md5": "da096d33bfeeaf7887b3755751a52e40",
@@ -29806,12 +29791,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "be47e0555a658f67f3e0aabcf565fe0e",
-        "norm_len": 5640,
+        "md5": "7312888a9414eced44e7bce697cc5374",
+        "norm_len": 5165,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql, 1689-work-row-each.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1689-work-row-each.sql."
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
     },
     {
       "sig": "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",
@@ -29844,24 +29829,6 @@
         "source": "computed-from-replay"
       },
       "agree": true
-    },
-    {
-      "sig": "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
-      "name": "hr_trade_row_each",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "1689-work-row-each.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "80391c77887fa634fe916c309a8d9708",
-        "norm_len": 1426,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1689-work-row-each.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1689-work-row-each.sql."
     },
     {
       "sig": "hr_trade_speed_pm(p_level integer)",
@@ -32051,7 +32018,6 @@
       "touched_by": [
         "1207-piece-drop-notice.sql",
         "1511-rare-sealed.sql",
-        "1656-very-rare-told.sql",
         "2026-11-24-rare-broadcast.sql"
       ],
       "live": {
@@ -32061,12 +32027,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bcc90657c0e221b5716d631d79e40d70",
-        "norm_len": 4775,
+        "md5": "18af08f65592bcfdf66f5d60978d4f30",
+        "norm_len": 4587,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.40 release by 1207-piece-drop-notice.sql, 1511-rare-sealed.sql, 1656-very-rare-told.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1656-very-rare-told.sql."
+      "agree": true
     },
     {
       "sig": "hr_world_notices_immutable()",

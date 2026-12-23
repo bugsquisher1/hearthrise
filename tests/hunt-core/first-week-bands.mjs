@@ -167,8 +167,8 @@ cases['risk-ladder'] = (R) => {
   const play = (ground, party, level, build, o) => R.runCell({ id: 'risk:' + ground + ':' + party + ':' + level + ':' + JSON.stringify([build, o]), ground, party, level, hours: 1, seeds: 1, windowMs: 120000, ...build, ...(o || {}) }).heroes;
   /* IN RANGE IS SAFE: the top ground, a full mix on store food at its floor. */
   for (const h of play('coppercap_warrens', PARTIES.four, 32, AVERAGE)) if (h.deaths) return 'in range, the Warrens at 32 killed ' + h.style + ' ' + h.deaths + ' time(s)';
-  /* A PUSH PAYS AND THE BILL FOLLOWS, ON ITS OWN: a Level 10 alone, six Levels under the Glade, against Wickstead in its range. */
-  const [avg] = play('mosslight_glade', ['tank'], 10, AVERAGE), [fits] = play('wickstead', ['tank'], 10, AVERAGE);
+  /* A PUSH PAYS AND THE BILL FOLLOWS, ON ITS OWN: a Level 10 tank, six Levels under the Glade, against the Thicket, the ground its Level fits (8 to 14; Wickstead opens at 12). */
+  const [avg] = play('mosslight_glade', ['tank'], 10, AVERAGE), [fits] = play('meadowbrook_thicket', ['tank'], 10, AVERAGE);
   if (!(avg.levelXpPerH > fits.levelXpPerH * 1.5)) return 'pushing pays ' + avg.levelXpPerH + ' XP/h against ' + fits.levelXpPerH + ' on the ground that fits: the push is the fastest way up, or there is no reason to try';
   if (!(avg.storePerH > 1000 && avg.storePerH > fits.storePerH * 3)) return 'the push bills ' + avg.storePerH + ' g/h on the store against ' + fits.storePerH + ' on the ground that fits: harder monsters cost supplies, or nothing is at stake';
   /* THE BUILD DECIDES: fifteen Levels under, the practice set dies; ten under, a built hero holds, and eats far more of its own food than on the ground that fits. */

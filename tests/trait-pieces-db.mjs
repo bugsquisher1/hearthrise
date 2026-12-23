@@ -32,19 +32,23 @@
 //   TP-4 THE BOUNDS, THROUGH THE REAL COMMIT: a found piece the edge proposes, tampered (a rank over the ground's, a base off the ground's,
 //        more pieces than kills, a pity past the kills' worth), refuses the whole settle with its code and lands nothing; the untampered proposal
 //        then lands and answers what it found.
+//   TP-5 A MOVED DEPTH STEP (S-207, 1631-piece-depth-hold.sql): the engine's own piece refused by steps the catalogue just moved is held for
+//        30 minutes, never counted, then counts and ends at six as before; once the edge reads the new steps the owed window lands.
 //
-// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/migrations/1631-piece-depth-hold.sql supabase/functions/hr-accrue/hunt-settle.js
 // ci-step: db-replay-17 | Trait pieces - the worn projection and the settle's Trait roll, both paths, the bounds through the real commit (1071)
 // ci-run: node tools/gen-trait-pieces.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-trait-pieces.mjs --selftest
 // ci-run: node tests/trait-pieces-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/trait-pieces-db.mjs --mutate
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
-import { plant } from './hunt-core/fixtures/h1.js';
+import { plant, ROOT } from './hunt-core/fixtures/h1.js';
 import { decodeStored } from '../src/core/hunt/world-state.js';
-import { pityStep } from '../tools/gen-trait-pieces.mjs';
+import { pityStep, OUT_NAME as TRAIT_CATALOGUE } from '../tools/gen-trait-pieces.mjs';
 import * as DR from '../src/core/drop-rate.js';
 import * as DH from '../src/data/drop-hours.js';
 import * as PARTY from '../src/data/party.js';
@@ -380,6 +384,67 @@ async function bounds(boot) {
   return problems;
 }
 
+/* TP-5 A MOVED DEPTH STEP NEVER ENDS A HUNT (Security S-207, 1631-piece-depth-hold.sql, 1635): the catalogue moves Muster's steps the way its
+   own file does, minutes before the edge that reads them. The engine's own piece is refused piece_depth, deterministically: inside 30
+   minutes it is held (seven in a row, no count on seat or instance, the hunt open); past them it counts and the sixth ends the hunt. */
+async function moved(boot) {
+  const problems = [];
+  const edge = fastEdge();
+  try {
+    const { db } = await boot();
+    const run = await prepare({ heroes: 4, windows: 12, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot: edge.root,
+      beforeEnter: fixture({ flags: ['trait_drops', 'trait_pieces'] }) });
+    const M = await (await import('./hunt-sessions-settle.mjs')).HARNESS.loadEdge(edge.root);
+    const ex = exec(db);
+    let commit = null;
+    for (let w = 1; w <= 12 && !commit; w++) {
+      const plan = await M.HS.readHuntSettle({ exec: ex, user: run.users[0], slot: 0, atMs: run.fromMs + w * 90000 }, 'tick');
+      if (plan.answer) return ['TP-5 CONTROL: window ' + w + ' skipped (' + plan.answer.reason + ')'];
+      const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+      if (p.commit.members.some((m) => m.traits && m.traits.found.length)) { commit = { ...p.commit, project: null }; break; }
+      const res = await M.HS.commitHuntSettle(ex, p.commit);
+      if (!res || res.ok !== true) return ['TP-5 CONTROL: window ' + w + ' refused ' + JSON.stringify(res).slice(0, 160)];
+    }
+    if (!commit) return ['TP-5 CONTROL: no proposal found a piece in 12 windows'];
+    /* the shipped catalogue file's own mark: it stamps the move when a step really changes, and a second apply of the same rows stamps nothing */
+    const file = readFileSync(join(ROOT, 'supabase/migrations', TRAIT_CATALOGUE), 'utf8');
+    const mark = (/do \$moved\$[\s\S]*?end \$moved\$;/.exec(file) || [])[0];
+    if (!mark) return ['TP-5 HARNESS: ' + TRAIT_CATALOGUE + ' has no move mark'];
+    const at = () => one(db, 'select extract(epoch from now() - moved_at)::float8 from public.piece_depth_move where id');
+    const settle = () => M.HS.commitHuntSettle(ex, commit);
+    const counts = async () => (await db.query(`select i.refusals + (select sum(h.refusals) from public.hunt_sessions h where h.instance_id = i.id) as n,
+        (select count(*) from public.hunt_sessions h where h.instance_id = i.id and h.ended_at is null)::int as open from public.hunt_instances i where i.hunt_id = $1`, [MUSTER])).rows[0];
+    await db.query('update public.piece_depth_move set moved_at = null where id');
+    await db.exec(mark);
+    if (await at() !== null) problems.push('TP-5 the same steps applied again were stamped as a move');
+    await db.query('update public.hr_piece_depths set depth = depth + 100 where hunt_id = $1', [MUSTER]);
+    await db.exec(mark);
+    const age = await at();
+    if (age === null || Math.abs(age) > 60) problems.push('TP-5 the catalogue moved Muster\'s steps and stamped ' + age);
+    for (let i = 1; i <= 7; i++) {
+      const r = await settle();
+      if (!r || r.ok !== false || r.error !== 'piece_depth' || r.counted !== false || r.forfeit) { problems.push('TP-5 refusal ' + i + ' inside the gap answered ' + JSON.stringify(r).slice(0, 160)); break; }
+    }
+    const held = await counts();
+    if (Number(held.n) !== 0 || held.open !== 4) problems.push('TP-5 the gap left ' + held.open + ' open hunts and a count of ' + held.n + ' (want 4 and 0)');
+    await db.query('begin');
+    await db.query("update public.piece_depth_move set moved_at = now() - interval '31 minutes' where id");
+    let last = null;
+    for (let i = 1; i <= 6; i++) {
+      last = await settle();
+      if (!last || last.error !== 'piece_depth' || Number(last.refusals) !== i || !!last.forfeit !== (i === 6)) { problems.push('TP-5 refusal ' + i + ' past the gap answered ' + JSON.stringify(last).slice(0, 160)); break; }
+    }
+    if ((await counts()).open !== 3) problems.push('TP-5 the sixth past the gap left ' + (await counts()).open + ' open hunts (want the finder\'s ended)');
+    await db.query('rollback');
+    /* the deploy lands: the engine that reads the new steps settles the same owed window, nothing lost */
+    await db.query('update public.hr_piece_depths set depth = depth - 100 where hunt_id = $1', [MUSTER]);
+    const done = await settle();
+    if (!done || done.ok !== true) problems.push('TP-5 after the deploy the owed window answered ' + JSON.stringify(done).slice(0, 160));
+    EVIDENCE.push('TP-5 a moved step: 7 refusals held, then past the gap ' + (last && last.refusals) + ' counted; the owed window landed after the deploy');
+  } finally { edge.done(); }
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body (danger-db's harness), or an edge defect planted on the fast edge */
 const MUTANTS = [
   { name: 'the land skips the rank', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
@@ -388,6 +453,10 @@ const MUTANTS = [
     find: 'if v_after > v_before + v_kills * v_pstep or (v_rar = any (v_found) and v_after > v_kills * v_pstep) then', repl: 'if false then', want: /^TP-4/, test: bounds },
   { name: 'the land counts no kills', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: 'if v_n > v_kills or v_n > r.found_max then', repl: 'if false then', want: /^TP-4/, test: bounds },
+  { name: 'a moved step counts at once (hold)', fn: 'public.hr_hunt_settle_refused(uuid,bigint,jsonb,jsonb)',
+    find: "if v_ans->>'error' = 'piece_depth'", repl: "if v_ans->>'error' = 'never'", want: /^TP-5 refusal \d inside/, test: moved },
+  { name: 'a wrong Depth is held for good (hold)', fn: 'public.hr_hunt_settle_refused(uuid,bigint,jsonb,jsonb)',
+    find: 'm.moved_at > now() - c_depth_grace', repl: 'm.moved_at is not null', want: /^TP-5 refusal \d past/, test: moved },
   { name: 'the settle never lands the pieces', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
     find: "      if v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", repl: "      if false and v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", want: /^TP-2/, test: roll },
   { name: 'the read hands no pity', fn: 'public.hr_trait_drops_of(uuid,integer)',
@@ -456,7 +525,7 @@ async function main() {
   /* ONE CASE'S REPLAYS AT A TIME (boss-call-db's lesson): an unclosed replay is ~300 MB that is never collected, and seven of them stalled a
      loaded machine; each case closes what it booted */
   const problems = [];
-  for (const c of [dark, roll, worn, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, roll, worn, bounds, moved]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'trait-pieces-db: ' + problems.length + ' FAILED' : 'trait-pieces-db: green (dark, the roll as shipped both paths, Rares and Very Rares, the worn piece both paths, the bounds through the real commit)');

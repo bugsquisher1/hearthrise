@@ -27,6 +27,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, loadCore, plant, makeReport, groundRow, instOf, hero, world, subStep, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href + V);
@@ -248,6 +249,7 @@ if (!inMutantBatch()) {
 const TREES = ['src', 'tests/hunt-core/fixtures', ...PLAY_TREES];
 const BREAK = ['src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);',
   '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc);'];
+casesDone(R);
 const MUTANTS = [
   { name: 'a fall back heals the pack at once', edits: [BREAK], cases: ['hold'] },
   { name: 'a fall back heals the pack at once (the Sewer\'s hammer)', edits: [BREAK], cases: ['sewer'] },

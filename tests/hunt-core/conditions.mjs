@@ -52,6 +52,7 @@ import { loadPlay } from './fixtures/play-ground.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { newestOwned } from '../../tools/lib/generated-target.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const MIGRATION = 'supabase/migrations/2026-10-25-action-conditions.sql';
@@ -1518,6 +1519,7 @@ if (!inMutantBatch()) for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 if (!process.argv.includes('--no-mutate')) {
   for (const mu of mutants) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = mutants.filter((mu) => cases[mu.case] && (!only.length || only.includes(mu.case)));

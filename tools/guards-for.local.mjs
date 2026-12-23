@@ -24,11 +24,11 @@
 //
 // THE PROOFS (lane r-green-first, 2026-11-07): a lane whose change moved a mutant's anchor is the one that should find it, so
 // --run ran every proof the diff touched (tools/mutant-gate.mjs's selection, through tools/preflight.local.mjs --proofs).
-// LANES RUN LIGHT (Tyler 2026-11-21, after the 11-19 "nightly only" ruling): a release now proves only the guards whose own
-// side moved (smoke.yml HR_RELEASE_PROOFS=nightly-only; the nightly sweep proves the rest), yet lanes kept running the rest
+// LANES RUN LIGHT (Tyler 2026-11-21, after the 11-19 "nightly only" ruling; since 2026-12-23 protected-only): a release proves only
+// the protected guards it edited (smoke.yml HR_RELEASE_PROOFS; the nightly sweep proves the rest), yet lanes kept running the rest
 // here, eight at once on one PC (a 30-min browser --mutate, a 1,042 s schema-drift --mutate). So --run now proves exactly what
 // a release proves of the lane's diff: preflight --proofs --as-release, which reads the switch from smoke.yml and filters the
-// diff with mutant-gate.mjs's releaseScope (one rule, three callers), and names every touched proof it left to the nightly.
+// diff with mutant-gate.mjs's releaseScope and lib/night-proofs.mjs's lists (one rule, three callers), and names every touched proof it left to the nightly.
 // --proofs is the old full run. --remote hands the same plan to GitHub: a workflow_dispatch rehearsal of the lane's own range
 // (its base's merge base..HEAD), which the gate plans as a release push of that range: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
@@ -661,7 +661,7 @@ async function main(args) {
     if (proofs === 3) console.log('guards-for: some proofs were NOT JUDGED here; GitHub will judge them');
   }
   const how = !pArgs ? 'no proofs (--no-proofs)' : pArgs.includes('--as-release')
-    ? 'the proofs a release runs (guards whose own files moved); any touched proof listed as skipped is proved by GitHub\'s nightly sweep. --proofs runs them here, --remote runs this plan on GitHub'
+    ? 'the proofs a release runs (the protected guards you edited); any touched proof listed as skipped is proved by GitHub\'s nightly sweep. --proofs runs them here, --remote runs this plan on GitHub'
     : 'every touched proof (--proofs)';
   console.log(`\nguards-for: ${list.length} plain test(s) ${red ? `RED ${red}` : 'green'}; ${how}. ${Math.round((Date.now() - t0) / 1000)} s`);
   return exitCode(red, proofs);

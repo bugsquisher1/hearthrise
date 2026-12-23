@@ -1,9 +1,9 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
 0USqiHMj 1-hfQ4en 12mI67QH 1B5B1oy_ 1I_PAd9J 1pl2WkSn 1pym2-7g 28YWNvjg 28eu3NhM 2tbpju3U 36DwGBg0 3bOnC__G 4Qb7F5yQ 4eV44HIz 4yVLCKvJ 53s4CFlW
-8Yueh5Y4 8bUQLO3D 8kueEk7x 9480DJgJ BTqFUtDR C-WuKVcE CLwgG-La CgiIXs3L CtWS4psy DLrNGdqx DRq-z0oC DlTJNql0 EAz5221V EWUu7i4J Ejr_jC5u GFukOtXl
-GVHAeQs9 Gm8MiwmR GupxHyJX H3Fg_XAJ H8OA0UIh HgTDy1ow JQ4sbRso K3YEYkHM Kes8YtBr KtB-1_UM Kw9Y55oL MM4cWeKx MTg5FATS McsRl9ur MiR8wZLe N0jzAa9t
-NuuJBt49 QXhvtQsl QmPzWjud S5EhJtXe SqSuIpyc THtTog3T TxWX6GyN UC7NRCpu UQUS0InM V7IeKhHu Vn7lqHs4 WcJZO-FO X1b6PKV3 XUgwwALN XUxaf5HV YbGadrDX
-Z0fEEQG3 Z2um8L70 Z935HA2a ZjsrWJ1A _R0_WbCE _plOLwBi aiyuST2z aogh5Qyy biqldkeT dyTs2pZR e-6J4Ttn e2DcSxL9 efemllVz f6vpMgCQ fLBpRP5d gAnNVYVv
-gHkh8jfT gslEAYKM gzfXz3vH i-MJIg8g i5-Q9z35 ixqtTcCb j1Bshzsq jWcwHV4y kLQTZBtJ kclMiU0c lPx6EUGm ls3zrMSe mawaCev3 n5caJZvB n9uu3vlN nqFiV7YF
-oQ52DRAe p7odcLdx p8vFwXxb pWdgUL2v qA765sEp rN_n0BZA rkbcaaFT sLNMKebv tb6vo-HW tcakv36k tm4Uby1v vDiCSAR9 vNnsNrX2 vQJ4qGMS vdlREqje wodCO480
-x5_ggTwC xq1UiS9m yEHyXm4a ySs7o-S8 yU3pT0ME zA_Cs9kF zIDyK9Sl zMxcNT5B
+5KPM8zMd 8Yueh5Y4 8bUQLO3D 8kueEk7x 9480DJgJ BTqFUtDR C-WuKVcE CLwgG-La CgiIXs3L CtWS4psy DLrNGdqx DRq-z0oC DlTJNql0 EAz5221V EWUu7i4J Ejr_jC5u
+GFukOtXl GVHAeQs9 Gm8MiwmR GupxHyJX H3Fg_XAJ H8OA0UIh HgTDy1ow JQ4sbRso K3YEYkHM Kes8YtBr KtB-1_UM KudBZPM4 Kw9Y55oL MM4cWeKx MTg5FATS McsRl9ur
+MiR8wZLe N0jzAa9t NuuJBt49 QXhvtQsl QmPzWjud S5EhJtXe SqSuIpyc THtTog3T TxWX6GyN UC7NRCpu UQUS0InM V7IeKhHu Vn7lqHs4 WcJZO-FO X1b6PKV3 XUgwwALN
+XUxaf5HV YbGadrDX Z0fEEQG3 Z2um8L70 Z935HA2a ZjsrWJ1A _R0_WbCE _plOLwBi aiyuST2z aogh5Qyy biqldkeT dyTs2pZR e-6J4Ttn e2DcSxL9 efemllVz f6vpMgCQ
+fLBpRP5d gAnNVYVv gHkh8jfT gslEAYKM gzfXz3vH i-MJIg8g i5-Q9z35 ixqtTcCb j1Bshzsq jWcwHV4y kLQTZBtJ kclMiU0c lPx6EUGm ls3zrMSe mawaCev3 n5caJZvB
+n9uu3vlN nqFiV7YF oQ52DRAe p7odcLdx p8vFwXxb pOQEIj5h pWdgUL2v qA765sEp rN_n0BZA rkbcaaFT sLNMKebv tb6vo-HW tcakv36k tm4Uby1v vDiCSAR9 vNnsNrX2
+vQJ4qGMS vdlREqje wodCO480 x5_ggTwC xq1UiS9m yEHyXm4a ySs7o-S8 yU3pT0ME zA_Cs9kF zIDyK9Sl zMxcNT5B

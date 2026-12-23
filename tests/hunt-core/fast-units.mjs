@@ -22,6 +22,7 @@
 import { setFlagsFromString } from 'node:v8';
 import { makeReport, ROOT, plant, loadCore, spanFixture, member, T0, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 setFlagsFromString('--allow-natives-syntax');
 const fastProps = /** @type {(o: object) => boolean} */ (new Function('o', 'return %HasFastProperties(o)'));
@@ -96,6 +97,7 @@ if (!inMutantBatch()) {
     R.ok(!why, name + ': ' + why);
   }
 }
+casesDone(R);
 const whys = await judgeMutants(mutants, async (mu) => {
   const p = plant(mu.edits);
   try { return cases[mu.case](await loadCore(p.root)); } finally { p.done(); }

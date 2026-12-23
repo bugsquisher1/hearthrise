@@ -481,7 +481,7 @@ async function checks(overrides) {
       const want = (rule, name, re) => { if (!re.test(l[name] || '')) fails.push(rule + ' ' + name + ' reads ' + JSON.stringify(l[name])); };
       want('BW-6', 'enrageTank', /^Lost with the boss enraged at 23% HP\nFood eaten: 6\n.*eat earlier/i);
       want('BW-6', 'enrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 12\n/);
-      want('BW-6', 'addsMage', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 0\n.*Turning Blow, Fireball/);
+      want('BW-6', 'addsMage', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 0\nTip: Use area abilities or set Target to Lowest HP/);
       want('BW-6', 'addsHealer', /^Lost with adds alive, boss at 41% HP\nHeals cast: 2\n/);
       want('BW-6', 'addsTank', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 1\n/);
       want('BW-6', 'chiefAdds', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 3\nTip: Kill his adds first, heal whoever they attack$/);

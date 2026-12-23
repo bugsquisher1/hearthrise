@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, loadCore, plant, makeReport } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -127,6 +128,7 @@ try {
   try { why = await playCase(ROOT); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, 'play: ' + why);
 } finally { P_OFF.done(); }
+casesDone(R);
 for (const mu of MUTANTS) {
   const p = plant(mu.off ? [OFF, ...mu.edits] : mu.edits);
   try {

@@ -146,7 +146,7 @@ const cases = {
       /* (whole numbers: each is within one of its share) */
       if (c.some((n, i) => Math.abs(n - (s[i] * pm) / 1000) > 1) || c.reduce((a, b) => a + b, 0) >= s.reduce((a, b) => a + b, 0)) return id + ' deals ' + c + ' on Careful against ' + s + ' on Steady, not ' + pm / 1000 + ' of it';
     }
-    if (pm !== 500) return 'the Risk tooltip says half (glossary.js tip_risk): change its words with the number';
+    if (pm !== 250) return 'the Risk tooltip says a quarter (glossary.js tip_risk): change its words with the number';
     for (const base of [40, 7, 1]) {
       const at = (risk) => M.foe.attackHit({ world: { risk } }, base);
       if (at('steady') !== base || at('bold') !== base || at(undefined) !== base) return 'an attack is softened off Careful';
@@ -170,8 +170,8 @@ const cases = {
     for (const [kind, id] of [['kobold_tosher', 'hook_swing'], ['rat_king', 'crushing_lash']]) {
       const open = play(kind, id, {}), held = play(kind, id, { held: true }), bare = play(kind, id, { bare: true });
       if (!open.hit || !held.hit) return id + ' never landed';
-      /* the same dice: the braced blow is a quarter of the open one, less Standing Fast's own 25% (a rounding each way) */
-      if (Math.abs(held.hit.amount - open.hit.amount * 0.25 * 0.75) > 2 || open.hit.amount < 20) return 'the braced ' + id + ' took ' + held.hit.amount + ' of ' + open.hit.amount;
+      /* the same dice: the braced blow is a quarter of the open one, less Standing Fast's own share (a rounding each way) */
+      if (Math.abs(held.hit.amount - open.hit.amount * 0.25 * (1 + M.ST.STATUSES.standing_fast.takenPm / 1000)) > 2 || open.hit.amount < 20) return 'the braced ' + id + ' took ' + held.hit.amount + ' of ' + open.hit.amount;
       if (of(open.sc, 'counter').length || of(held.sc, 'counter', (e) => e.ok && e.u === 1 && e.t === 10 && e.spell === id).length !== 1) return 'only the braced ' + id + ' is countered';
       if (bare.hit.amount !== open.hit.amount) return 'a worn shield braced ' + id + ': ' + open.hit.amount + ' of ' + bare.hit.amount;
     }

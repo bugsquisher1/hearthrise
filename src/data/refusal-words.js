@@ -167,6 +167,12 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A trade's tool fitting (1693-tool-fittings.sql hr_work_fit_set, src/session/trade-intents.js setFit). */
+  work_fit_set: Object.freeze({
+    not_open: 'Tool fittings aren\'t available yet',
+    bad_trade: "This trade doesn't use tool fittings",
+    bad_fit: 'Not a tool fitting',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Buy the House first',

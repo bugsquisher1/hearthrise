@@ -42,6 +42,7 @@ import { join } from 'node:path';
 import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, clone, reloadAndPlay } from './_alpha-windows.mjs';
 import { ROOT } from './_client-harness.mjs';
 import { planted } from './_pure-guard.mjs';
+import { DROP_HOURS } from '../src/data/drop-hours.js';
 
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, max_spend_per_day: 2000000,
   max_proceeds_per_day: 2000000, ceiling_mult: 100, ceiling_min: 1000, min_level: 5, min_skill_level: 30 };
@@ -68,7 +69,7 @@ function marketStub(book, s, rules = RULES) {
       const pelt = m.item === 'wolf_pelt';
       return { ok: true, rules: RULES, item: summary(m.item), history: [], recent: [],
         asks: pelt ? [{ each: 50, qty: 2, listings: [{ id: OTHER, qty: 2, mine: false }] }] : [],
-        bids: pelt ? { orders: 2, qty: 5, best_each: 90 } : { orders: 0, qty: 0, best_each: null } };
+        bids: pelt ? { orders: 2, qty: 5, best_each: 90, best_qty: 1 } : { orders: 0, qty: 0, best_each: null } };
     }
     if (body.verb === 'market_mine') return { ok: true, rules, locked: false, listings: [], pieces: [], history: [], today: {}, wanted: book.wanted.slice(), max_wanted: 20 };
     if (!rules.enabled && /^market_(piece_)?wants$/.test(body.verb)) return { ok: false, verb: body.verb, error: 'market_closed' };
@@ -201,9 +202,9 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '.hw-mk-pwant:not([hidden]) .hw-mk-pwopen'), W, 6000);
       await a.click(W + '[data-hs-act="mw-popen"]');
       await a.selectOption('#hw-mk-pwslot', 'shield');
-      /* no ground drops a Very Rare yet (systems audit item 22), so a Wanted for one would hold gold for a piece nobody can bring: not offered */
+      /* the rarities the grounds drop, no others (systems audit item 22: a Wanted for one no ground dropped held gold for a piece nobody could bring) */
       const rar = await a.evaluate(() => { const el = document.querySelector('#hw-mk-pwrar'); return { shown: el.getClientRects().length > 0, picks: Array.from(el.options).map((o) => o.value) }; });
-      if (rar.shown || rar.picks.join() !== 'rare') fails.push('MW-PIECE the form offers a rarity no ground drops: ' + JSON.stringify(rar));
+      if (!rar.shown || rar.picks.slice().sort().join() !== DROP_HOURS.rolls.slice().sort().join()) fails.push('MW-PIECE the form offers other rarities than the grounds drop: ' + JSON.stringify(rar));
       await wait(a, () => !!document.querySelector('[data-hs-act="mw-ptrait"][data-trait="last_file"]'), null, 3000);
       await a.click('[data-hs-act="mw-ptrait"][data-trait="last_file"]');
       await a.click('[data-hs-act="mw-prank"][data-rank="2"]');
@@ -319,7 +320,7 @@ const MUTANTS = [
   ['MW-MINE the browser drops what came back', 'src/session/edge-intents.js', "['cancelled', 'canceled']", "['canceled', 'canceled']"],
   ['MW-MINE My listings drops the Wanted', 'src/shell/windows/market/ledger.js', '    patchWantedMine(root, v);\n', '\n'],
   ['MW-PIECE the piece form drops its Traits', 'src/shell/windows/market/wanted.js', 'traits: p.traits.slice(), rank', 'traits: [], rank'],
-  ['MW-PIECE a Wanted may ask for a Very Rare no ground drops', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare'])", "WANT_PICKS = Object.freeze(['rare', 'very_rare'])"],
+  ['MW-PIECE nobody can ask for a Very Rare the grounds drop', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare', 'very_rare'])", "WANT_PICKS = Object.freeze(['rare'])"],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
   ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],

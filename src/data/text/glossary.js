@@ -12,7 +12,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_depth: 'Depth',
   tip_depth: 'How deep your party is hunting. It climbs by itself while fights go well, and deeper pays more.',
   word_risk: 'Risk',
-  tip_risk: 'How hard your party pushes before it falls back one Depth. On Careful, attacks that have a Counter deal half damage. On Bold, monsters hit 15% harder and heroes can die, but Rares are 25% more likely.',
+  tip_risk: 'How much risk your party takes before it falls back one Depth. On Careful, attacks that have a Counter deal only a quarter of their damage. On Bold, monsters hit 15% harder and heroes can die, but Rares drop 25% more often.',
   word_stamina: 'Stamina',
   tip_stamina: 'Daily hunting time: {free} hours, or {premium} with Premium. When it runs out, your heroes can return to their last job in town.',
   word_hunting_block: 'Hunting block',
@@ -32,7 +32,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_rare: 'Rare',
   tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
   word_trait: 'Trait',
-  tip_trait: 'A bonus on a Rare piece of gear. Each ground drops its own, and the item\'s card says what it does.',
+  tip_trait: 'A bonus on a piece of gear: a Rare has one and a Very Rare has two. Each hunting ground has its own Traits, and the item\'s card says what each one does.',
 
   /* your hero */
   word_level: 'Level',

@@ -474,8 +474,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
    training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
    past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
+/* 1694-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1686 is STAGED before it and this forward file carries it whole. Only the
+   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690. EDGE-ORDER: either. */
 /* 1710-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
-   1686-train-no-limit-hunt-sessions-catalogue.generated.sql is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
+   1694 is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
 export const OUT_NAME = '1710-weapon-abilities-hunt-sessions-catalogue.generated.sql';

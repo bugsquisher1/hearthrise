@@ -14,7 +14,7 @@
 //   import { playCells, tableRate } from './held-four.mjs';
 //   const out = await playCells(ROOT, [{ id, ground, L, styles, risk, start, hours, seeds }], { workers });
 //   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, killsBy, incomeHeadH, storeHeadH, heldSeeds, seats }  (killsBy: monster -> kills an hour)
-// (seats: each seed's heroes, { style, incomePerH, buysPerH, eatsPerH }: the reads a supply band prices, tests/lone-ranged.mjs)
+// (seats: each seed's heroes, { style, incomePerH, buysPerH, eatsPerH }: the reads a supply band prices)
 // PURE ESM; Node only (it forks the simulator's worker).
 // ════════════════════════════════════════════════════════════════════════
 import { fork } from 'node:child_process';
@@ -100,7 +100,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
       deaths: seeds.reduce((a, r) => a + r.heroes.reduce((b, h) => b + h.deaths, 0), 0),
       held: mean(seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; })),
       /* each seed's last held step and its heroes' store uses an hour (cell.mjs buysPerH: id -> uses), the reads a supply band prices
-         (tests/lone-ranged.mjs, supply-basics.js storeUsePrice at the held depth's store step) */
+         (supply-basics.js storeUsePrice at the held depth's store step) */
       heldSeeds: seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; }),
       seats: seeds.map((r) => r.heroes.map((h) => ({ style: h.style, incomePerH: h.incomePerH, buysPerH: h.buysPerH || {}, eatsPerH: h.eatsPerH, items: h.items || {}, rareItems: h.rareItems }))),
     };

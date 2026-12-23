@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { plant, makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 /* Fields a player reads, not the engine. */
 const DISPLAY = Object.freeze({ ability: ['n'], status: ['name'] });
@@ -54,13 +55,21 @@ const amountText = (root) => {
   const body = (i) => src.slice(i, src.indexOf('\n}\n', i) + 2);
   return at < 0 || ca < 0 || bs < 0 ? '' : strip(body(at) + '\n' + body(ca) + '\n' + body(bs) + '\n' + fns.join('\n'));
 };
-/* THE DISCIPLINE LISTS (roadmap p15, lane b-spell-roles): a row's `disciplines` is read by abilities.js disciplineAbilities
-   (the data copy under test), which the engine calls for every hero's bar (src/core/hunt-spawn.js heroSetup). */
-const LISTED = Object.freeze({ ability: ['disciplines'] });
+/* THE DISCIPLINE LISTS (roadmap p15, lane b-spell-roles; each weapon type its own abilities, 2026-12-23): a row's `disciplines`, and the shared
+   move it `takes` over from, are read by abilities.js moveOf and movesNamed (the data copy under test), which the engine calls for every hero's
+   bar (src/core/hunt-spawn.js heroSetup). */
+const LISTED = Object.freeze({ ability: ['disciplines', 'takes'] });
+const fnText = (src, head, end) => { const at = src.indexOf(head); return at < 0 ? '' : strip(src.slice(at, src.indexOf(end, at) + end.length)); };
 const listText = (root) => {
   const src = readFileSync(join(root, 'src/data/abilities.js'), 'utf8');
-  const at = src.indexOf('export const disciplineAbilities = ');
-  return at < 0 ? '' : strip(src.slice(at, src.indexOf('\n', at)));
+  return fnText(src, 'export const movesNamed = ', '\n') + '\n' + fnText(src, 'export function moveOf(', '\n}\n');
+};
+/* THE COUNTERS (owner 2026-12-23): a row's `counter` is read by abilities.js countersOf, which the catalogue's own rule calls (abilityProblems:
+   one Counter a weapon type, two for the Wand). The bosses' attacks name them (src/data/foe-attacks.js, with the boss work). */
+const COUNTED = Object.freeze({ ability: ['counter'] });
+const countText = (root) => {
+  const src = strip(readFileSync(join(root, 'src/data/abilities.js'), 'utf8'));
+  return src.includes('countersOf(d).length') ? fnText(src, 'export const countersOf = ', '\n') : '';
 };
 /* THE AREA SHAPE AND THE BLOW'S SHARE (lane/b-area-engine, Tyler 2026-11-08): a line's `len`, a ring's `r` and the 3x3's
    side (ABILITY_RULES.areaSide) are read by abilities.js areaSpec, a hitPm row's low end (hitLowPm) by blowShare (the data
@@ -125,7 +134,8 @@ const cases = {
     const versioned = versionText(M.root);
     const calls = /\bversionOf\(/.test(engine) && /\babilitySkill\(/.test(engine) && /\bownHitSkill\(/.test(engine);
     const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(/.test(engine);
-    const listed = listText(M.root), lists = /\bdisciplineAbilities\(/.test(engine);
+    const listed = listText(M.root), lists = /\bmoveOf\(discipline\b/.test(strip(readFileSync(join(M.root, 'src/core/hunt-spawn.js'), 'utf8')));
+    const counted = countText(M.root);
     /* (the engine rolls every hit through hitRange, which calls blowShare: the share's reader) */
     const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(/.test(engine);
     const partied = partyText(M.root), parties = /\bpartyOnly\(/.test(engine);
@@ -137,6 +147,7 @@ const cases = {
           : (CATALOGUED[kind] || []).includes(k) ? reads(catalogueText(M.root), k)
           : (VERSIONED[kind] || []).includes(k) ? reads(versioned, k) && calls
             : (LISTED[kind] || []).includes(k) ? reads(listed, k) && lists
+            : (COUNTED[kind] || []).includes(k) ? reads(counted, k)
               : (SHAPED[kind] || []).includes(k) ? reads(shaped, k) && shapes
                 : (PARTIED[kind] || []).includes(k) ? reads(partied, k) && parties
                   : (AMOUNTED[kind] || []).includes(k) ? reads(amounted, k) && amounts : reads(engine, k);
@@ -163,7 +174,9 @@ const cases = {
 
 const mutants = [
   { name: '[spell-roles] heroSetup stops reading the discipline lists', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', '  const allowed = [];']] },
+    edits: [['src/core/hunt-spawn.js', '(id) => moveOf(discipline, id)', '(id) => id']] },
+  { name: '[weapon abilities] no rule counts the Counters', case: 'every-row-field-has-a-reader',
+    edits: [['src/data/abilities.js', '&& countersOf(d).length !==', '&& 0 !==']] },
   { name: 'a row promises a field nothing reads', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', "target: 'mark',\n    bonusPct: 20, durMs: 8000 }),", "target: 'mark',\n    bonusPct: 20, durMs: 8000, slowPct: 30 }),"]] },
   { name: 'the mark bonus is never applied', case: 'every-row-field-has-a-reader',
@@ -202,7 +215,7 @@ const mutants = [
   { name: '[e2] the status reader stops reading dealtPm by its field', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"]] },
   { name: 'a persisted unit field nothing reads', case: 'every-persisted-unit-field-is-read',
-    edits: [['src/core/hunt/abilities.js', "['markUntil', 'int'], ['lastMove', 'json']]),", "['markUntil', 'int'], ['lastMove', 'json'], ['slowUntil', 'int']]),"]] },
+    edits: [['src/core/hunt/abilities.js', "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),", "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int'], ['slowUntil', 'int']]),"]] },
 ];
 
 const R = makeReport('hunt-core/effect-readers');
@@ -212,6 +225,7 @@ for (const [cn, fn] of Object.entries(cases)) {
   try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   const p = plant(mu.edits);
   try {

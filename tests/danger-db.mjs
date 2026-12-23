@@ -22,9 +22,10 @@
 //        1057's §7 f, and 1056's §6 i.)
 //   DZ-6 THE FALLS, BOTH PATHS (R2, 1057-danger-falls.sql): a four with no stance that last held step 760 (far past its edge) opens at 740, played
 //        at Muster's band top 710 (lane/r10: no step past the top), and
-//        falls back. Browser closed in six 90 s windows and hunt viewed in thirteen 45 s windows (each door warms one window first: 630 s), to the same instant (lane/stage3-pipeline: under the amount
+//        falls back. Browser closed in twelve 90 s windows and hunt viewed in twenty-five 45 s windows (each door warms one window first: 1,170 s), to the same instant (lane/stage3-pipeline: under the amount
 //        pipeline the steel four fell 11 times in the old 270 s, so report_falls_max's cap went unexercised; 360 s; lane/nk1-fallback-wounds: a fall
-//        back keeps the pack's wounds, so the four fell 11 times in 450 s, and the doors run 630 s): every seat's session stores the SAME
+//        back keeps the pack's wounds, so the four fell 11 times in 450 s, and the doors ran 630 s; claude/project-thread-b3aj5x 2026-12-23: Stand Fast on the
+//        shield's bar, 9 times in 630 s, so a lighter four (GEAR_FALLS) and doors that run 1,170 s): every seat's session stores the SAME
 //        report `falls` and `deep` on both doors (the engine names each fall's hero by seat and its monster; the server folds them), byte for
 //        byte; there are falls (control), more than report_falls_max of them made and the last report_falls_max kept (control: the first,
 //        from the start, is gone), each a seat of the four and a monster of the ground, the deepest step the start; and the `hunt` section
@@ -62,6 +63,9 @@ const HELD = 20;
    lane/r9's rune kit held after 9 and left report_falls_max's cap unexercised. (lane/r9 moved DZ-6 to rune because steel died in its first
    pull at 740 under the two-sided weight; DZ-6's controls name either drift.) */
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
+/* DZ-6's four, one metal lower in helm and body: with each weapon type's own abilities (Stand Fast on the shield's bar, 2026-12-23) the steel four fell 9
+   times in 630 s and exactly 12 in 990 s, so report_falls_max's cap went unexercised again */
+const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody' });
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 
@@ -196,8 +200,8 @@ async function fallsBothPaths(boot) {
   const DEEP = 760, START = DEEP - DANGER.startMargin;
   /* (lane/r10) a start held past the band's top plays AT the top (src/core/hunt/danger.js stepOn): the deepest step the four stood at */
   const PLAYED = Math.min(START, DANGER_GROUNDS[MUSTER].topStep);
-  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], windows: 6, windowMs: 90000 });
-  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], windows: 13, windowMs: 45000 });
+  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, windows: 12, windowMs: 90000 });
+  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, windows: 25, windowMs: 45000 });
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.refusals) !== 0) problems.push('DZ-6 ' + name + ': ' + r.refusals + ' window(s) refused');
   const a = await fallsOf(closed.db), b = await fallsOf(viewed.db);
   const canon = (rows) => JSON.stringify(rows.map((x) => [x.seat, x.falls, x.deep, x.heal, x.took, x.sup]));

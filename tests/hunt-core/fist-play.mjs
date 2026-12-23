@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -37,7 +38,7 @@ const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'obj
 function play(X, roles, o) {
   const P = X.P, ids = new Set(), events = [];
   const slot = (id, conds) => ({ id: 'd_' + id, action: { type: 'ability', id }, conditions: conds || [], join: 'and' });
-  const fistBar = () => [slot('ice_hands'), slot('power_strike'), slot('mend', [{ metric: 'self_hp_pct', op: 'lt', value: 50 }])];
+  const fistBar = () => [slot('ice_hands'), slot('power_strike')];
   const r = P.run(GLADE, L, roles, { spanMs: o.spanMs || HOUR / 4, secret: o.secret || '-4611686018427387904', windowMs: o.windowMs || 600000,
     equipment: (role, seat) => (seat === o.fistSeat ? { ...FIST_SET } : P.kitFor(L, role)),
     ...(o.start ? { start: o.start } : {}), xpFrac: true,
@@ -67,8 +68,8 @@ const cases = {
     const bad = AD.validate().concat(HR.validate());
     if (bad.length) return 'with the sample live the tables refuse it: ' + bad.join('; ');
     const list = AD.disciplineAbilities('fists');
-    for (const want of ['power_strike', 'fire_hands', 'ice_hands', 'poison_hands', 'fire_palm', 'ice_palm', 'poison_palm', 'mend']) if (!list.includes(want)) return 'the fist list lacks ' + want + ': ' + list;
-    if (list.some((id) => AD.ABILITIES[id].target !== 'enemy' && id !== 'mend')) return 'a fist ability strikes more than one target: ' + list;
+    for (const want of ['power_strike', 'fire_hands', 'ice_hands', 'poison_hands', 'fire_palm', 'ice_palm', 'poison_palm']) if (!list.includes(want)) return 'the fist list lacks ' + want + ': ' + list;
+    if (list.some((id) => AD.ABILITIES[id].target !== 'enemy')) return 'a fist ability strikes more than one target: ' + list;
     for (const id of ['practice_wraps', 'sluicers_knuckles']) {
       const it = ITEMS[id];
       if (!it || HR.wornRoleKey({ weapon: id }, ITEMS) !== 'fists' || HR.roleForWeapon('fists') !== 'melee_dps' || it.twoHanded !== true) return id + ' does not play the fist list as a Melee seat';
@@ -77,7 +78,7 @@ const cases = {
       const r = AD.ABILITIES[id];
       if (AD.abilitySkill(r) !== 'magic' || AD.ownHitSkill(r) !== null || r.weakPm !== 500) return id + ' does not name Magic as its own skill with half a weakness';
     }
-    return AD.ownHitSkill(AD.ABILITIES.power_strike) === undefined && AD.ownHitSkill(AD.ABILITIES.mend) === undefined ? null : 'a row with no own skill reads one';
+    return AD.ownHitSkill(AD.ABILITIES.power_strike) === undefined ? null : 'a row with no own skill reads one';
   },
   'both-paths': (X) => {
     for (const [roles, fistSeat] of [[['melee_dps'], 0], [['tank', 'healer', 'mage', 'melee_dps'], 3]]) {
@@ -136,7 +137,7 @@ const mutants = [
   { name: 'the settle never puts the own heal on the unit', case: 'both-paths',
     edits: [['src/core/combat-sim.js', '  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;\n', '']] },
   { name: 'the snapshot drops the own heal', case: 'both-paths',
-    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };', '...(skillPlus ? { skillPlus } : {}) };']] },
+    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}),', '...(skillPlus ? { skillPlus } : {}),']] },
   { name: 'the own heal rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
     edits: [['src/core/hunt/pull-cycle.js', '? h.selfHealPm * 1000 : 0;', '? Math.floor(h.selfHealPm * 2000 * Math.random()) : 0;']] },
   { name: 'the sample leaks into the shipped catalogue', case: 'hidden',
@@ -164,6 +165,7 @@ try {
     R.ok(!why, cn + ': ' + why);
   }
 } finally { home.done(); }
+casesDone(R);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) {
   /* the `hidden` case reads the shipped tables, so its mutant plants into a copy it reads as the shipped one */

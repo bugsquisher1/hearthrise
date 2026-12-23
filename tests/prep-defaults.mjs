@@ -146,7 +146,8 @@ export async function rules(base) {
           if (!r.universal && !r.disciplines.includes(d)) return at + ': ' + id + ' is another weapon\'s move';
           if (r.unlock && lv < r.unlock) return at + ': ' + id + ' waits for ' + abilitySkill(r) + ' ' + r.unlock;
         }
-        const want = ruled.filter((s) => !ABILITIES[s.action.id].unlock || lv >= ABILITIES[s.action.id].unlock).map((s) => s.action.id).concat(row.heal ? [row.heal] : []);
+        const want = ruled.filter((s) => !ABILITIES[s.action.id].unlock || lv >= ABILITIES[s.action.id].unlock).map((s) => s.action.id);
+        if (row.heal && !want.includes(row.heal)) want.push(row.heal);
         if (moves.join() !== want.join()) return at + ': moves ' + moves.join() + ', want ' + want.join();
         /* the weapon's own recovery, where it has one (a wand and a staff have none: a barrier, and heals of its own) */
         if (moves.filter((id) => ABILITIES[id].type === 'recovery').length !== (['destruction', 'restoration'].includes(d) ? 0 : 1)) return at + ': its recoveries are ' + moves.filter((id) => ABILITIES[id].type === 'recovery').join();
@@ -177,7 +178,7 @@ export async function rules(base) {
     B.actBuilder(ctx, {}, sc, () => {}, 'basic', { type: 'click' }, el);
     const want = BS.basicBar({ discipline: 'sword', skills: { melee: { level: 20 } }, carried: [{ id: 'cooked_shrimp', qty: 12 }, { id: 'turnip_juice', qty: 4 }] });
     if (JSON.stringify(sc.draft.slots) !== JSON.stringify(want) || !sc.basic) return 'the press left the copy at ' + ids(sc.draft.slots) + ', want ' + ids(want);
-    if (!ids(want).startsWith('lunge cross_cut reprisal cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
+    if (!ids(want).startsWith('lunge cross_cut parry reprisal cooked_shrimp salted_shrimp turnip_juice thin_turnip_juice')) return 'a Melee 20 sword\'s basic bar reads ' + ids(want);
     if (h.calls.length) return 'the press sent ' + JSON.stringify(h.calls);
     if (!B.basicPressHtml().includes('Replaces action bar and style')) return 'the press does not say what it replaces';
     B.saveDraft(ctx, sc, () => {}, false);

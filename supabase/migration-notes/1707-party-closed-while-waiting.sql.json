@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-yumn4s, 2026-12-23), for v0.3.40: an invite, an own hero added or a Leave that waited behind a party closing at that instant looks again once it holds the party's row (hr_party_invite_core, hr_party_seat_own, hr_hunt_party_leave spliced, md5 pinned). An invite or an own hero then opens a new party instead of writing into the closed one; a Leave answers no_party. 13-security-list.md S-247. ORDER: after 1706. EDGE: none. CLIENT: either."
+}

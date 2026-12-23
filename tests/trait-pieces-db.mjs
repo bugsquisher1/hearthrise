@@ -11,10 +11,9 @@
 //        proposes no `traits`, and a settled hunt writes no piece, no pity and no Trait journal row; a commit that carries `traits` anyway is
 //        refused traits_dark.
 //   TP-2 THE ROLL AS SHIPPED, BOTH PATHS (lane/traits-live): the chain's OWN switches, untouched (1136-arm-traits.sql lights trait_drops and
-//        trait_pieces, 1158-arm-signatures.sql lights signatures: red if any is off at the chain's end), on an edge whose Rare hours are planted
-//        short and its Very Rare hours shorter still (the server cannot re-prove an hour, so the guard plants the rate and proves the
-//        bounds): every piece is a Rare and no hero's Very Rare pity moves (v0.3.0 rolls Rares only, DROP_HOURS.rolls; a Very Rare would
-//        land more often than a Rare if it rolled); the closed and the viewed hunt from one anchor store the SAME pieces for the
+//        trait_pieces, 1158-arm-signatures.sql lights signatures: red if any is off at the chain's end), on an edge whose Rare and Very Rare
+//        hours are planted short (the server cannot re-prove an hour, so the guard plants the rate and proves the bounds): both rarities
+//        land (12-targets 8.14), a Very Rare with two Traits, and no other; the closed and the viewed hunt from one anchor store the SAME pieces for the
 //        same seats (base, Traits, step, depth, the kill, its instant) and the same pity; every piece is a Muster cell's at rank I (its
 //        entry Level opens rank I only), its base a Muster piece of its slot at item Level 60, its depth the server's reading of its step,
 //        its session the hero's, its base the kind its finder wears in that slot where Muster drops one (the designer's base rule,
@@ -22,7 +21,8 @@
 //        Shield); one `trait` journal row a piece; more than one hero found (personal loot); the read hands each hero the
 //        pity the server holds; the viewer's answers name every piece its kills made (the drop moment); the `pieces` section lists them
 //        with their session (the return card's line). THE DROP IS NEWS (1207-piece-drop-notice.sql): every piece is ONE rare_drop event of
-//        its finder's session at its kill, each event one world notice (a hero's first three of the day posted, the rest capped), a posted
+//        its finder's session at its kill, each event one world notice (a hero's first three of the day posted, the Rares after them capped, a Very Rare always posted:
+//        1656-very-rare-told.sql), a posted
 //        piece's System line the server's words from its row; both doors write the same piece events.
 //   TP-3 THE WORN PIECE, BOTH PATHS: with trait_pieces and signatures lit, the leader wears a First Rank III piece on its steel body and
 //        the second hero two Signature pieces (the Cairn Belt put on first): the read and the plan hand each to its hero alone, only the
@@ -32,19 +32,23 @@
 //   TP-4 THE BOUNDS, THROUGH THE REAL COMMIT: a found piece the edge proposes, tampered (a rank over the ground's, a base off the ground's,
 //        more pieces than kills, a pity past the kills' worth), refuses the whole settle with its code and lands nothing; the untampered proposal
 //        then lands and answers what it found.
+//   TP-5 A MOVED DEPTH STEP (S-207, 1631-piece-depth-hold.sql): the engine's own piece refused by steps the catalogue just moved is held for
+//        30 minutes, never counted, then counts and ends at six as before; once the edge reads the new steps the owed window lands.
 //
-// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1071-trait-pieces.sql supabase/migrations/1631-piece-depth-hold.sql supabase/functions/hr-accrue/hunt-settle.js
 // ci-step: db-replay-17 | Trait pieces - the worn projection and the settle's Trait roll, both paths, the bounds through the real commit (1071)
 // ci-run: node tools/gen-trait-pieces.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-trait-pieces.mjs --selftest
 // ci-run: node tests/trait-pieces-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/trait-pieces-db.mjs --mutate
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
-import { plant } from './hunt-core/fixtures/h1.js';
+import { plant, ROOT } from './hunt-core/fixtures/h1.js';
 import { decodeStored } from '../src/core/hunt/world-state.js';
-import { pityStep } from '../tools/gen-trait-pieces.mjs';
+import { pityStep, OUT_NAME as TRAIT_CATALOGUE } from '../tools/gen-trait-pieces.mjs';
 import * as DR from '../src/core/drop-rate.js';
 import * as DH from '../src/data/drop-hours.js';
 import * as PARTY from '../src/data/party.js';
@@ -63,10 +67,10 @@ const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
-/* THE PLANTED RATE: a Rare every 0.005 hunted hours, a Very Rare every 0.002 (src/data/drop-hours.js says 40 and 400), so four short windows
-   find pieces, and a Very Rare, were it rolled, would outnumber the Rares (lane/traits-live: none is). `more`: a mutant's own edge edits on
+/* THE PLANTED RATE: a Rare and a Very Rare every 0.005 hunted hours each (src/data/drop-hours.js says 8 and 80), so four short windows find
+   both. `more`: a mutant's own edge edits on
    the same plant. */
-const PLANTED = Object.freeze({ rare: 0.005, very_rare: 0.002 });
+const PLANTED = Object.freeze({ rare: 0.005, very_rare: 0.005 });
 /* ...and the server's pity step at the same planted hours (the one pity counts the finds owed, so its bound follows the rate: the guard
    plants it on both sides, as it plants the rate; tools/gen-trait-pieces.mjs pityStep, the catalogue's own formula) */
 const plantedDh = { ...DH, DROP_HOURS: { ...DH.DROP_HOURS, rarity: { ...DH.DROP_HOURS.rarity,
@@ -75,7 +79,7 @@ const PLANTED_STEP = Object.freeze(Object.fromEntries(['rare', 'very_rare'].map(
 function fastEdge(more = []) {
   return plant([
     ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 8, valueHours: 20, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 20, band'],
-    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.002, band'],
+    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 80, valueHours', 'very_rare: Object.freeze({ everyHours: 0.005, valueHours'],
     /* (lane/signatures-drop) the Signatures are lit at the chain's end (1158-arm-signatures.sql): this guard measures the Trait roll, so
        its edge plants the Signature hours past any run (tests/signature-drops-db.mjs measures that roll) */
     ['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 1e12, band'],
@@ -190,14 +194,11 @@ async function roll(boot, o = {}) {
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.inst.refusals) !== 0) problems.push('TP-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await piecesOf(closed.db), b = await piecesOf(viewed.db);
     if (a.length < 3) problems.push('TP-2 CONTROL: the closed hunt found ' + a.length + ' pieces on the planted hours');
-    /* (designer, lane/traits-live) RARES ONLY: a Very Rare planted at more than twice a Rare's odds would be most of the finds if it rolled */
+    /* RARES AND VERY RARES (12-targets 8.14): both land, and nothing else does */
     for (const [name, rows] of [['browser closed', a], ['hunt viewed', b]]) {
-      const vr = rows.filter((p) => p.rarity !== 'rare');
-      if (vr.length) problems.push('TP-2 ' + name + ': ' + vr.length + ' of ' + rows.length + ' pieces are ' + vr[0].rarity + ': v0.3.0 rolls Rares only');
-    }
-    for (const [name, d] of [['browser closed', closed.db], ['hunt viewed', viewed.db]]) {
-      const moved = (await d.query("select count(*)::int as n from public.hero_pity where rarity = 'very_rare' and misses <> 0")).rows[0].n;
-      if (moved) problems.push('TP-2 ' + name + ': ' + moved + ' hero(es) banked Very Rare pity: a rarity that does not roll moved its pity');
+      for (const rar of ['rare', 'very_rare']) if (!rows.some((p) => p.rarity === rar)) problems.push('TP-2 ' + name + ': no ' + rar + ' among ' + rows.length + ' pieces on the planted hours');
+      const other = rows.find((p) => p.rarity !== 'rare' && p.rarity !== 'very_rare');
+      if (other) problems.push('TP-2 ' + name + ': a ' + other.rarity + ' from the Trait roll');
     }
     EVIDENCE.push('TP-2 ' + a.length + ' pieces (' + a.filter((p) => p.rarity === 'very_rare').length + ' Very Rare) on seats ' + [...new Set(a.map((p) => p.seat))].join('/') + ', ' + new Set(a.map((p) => p.base)).size + ' bases, both doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
     if (new Set(a.map((p) => p.seat)).size < 2) problems.push('TP-2 personal loot: only seat(s) ' + [...new Set(a.map((p) => p.seat))].join(',') + ' found anything');
@@ -241,21 +242,23 @@ async function roll(boot, o = {}) {
       if (ev.length !== rows.length || new Set(ev.map((x) => x.piece)).size !== ev.length || wrong.length)
         problems.push('TP-2 ' + name + ': ' + ev.length + ' piece event(s) for ' + rows.length + ' pieces' + (wrong.length ? ', one wrong: ' + JSON.stringify(wrong[0]) : ''));
       said[name] = JSON.stringify(ev.map((x) => [x.seat, x.item, x.rarity, x.at_ms]));
-      const told = (await d.query(`select s.seat, w.status, w.event_id::text as event, m.body, (e.data ? 'piece') as piece, e.data->>'piece' as pid
+      const told = (await d.query(`select s.seat, w.status, w.event_id::text as event, m.body, (e.data ? 'piece') as piece, e.data->>'piece' as pid, e.data->>'rarity' as rarity
         from public.hunt_session_events e join public.hunt_sessions s on s.id = e.session_id
         left join public.hr_world_notices w on w.event_id = e.id left join public.chat_messages m on m.id = w.message_id
         where e.type = 'rare_drop' order by e.id`)).rows;
       const perSeat = new Map();
       for (const x of told) { const k = perSeat.get(x.seat) || []; k.push(x); perSeat.set(x.seat, k); }
       for (const [seat, list] of perSeat) {
-        const want = list.map((x, i) => (i < 3 ? 'posted' : 'capped'));
+        /* (1656-very-rare-told.sql) the day's three hold a Rare back, never a Very Rare; a told one still counts toward them */
+        let n = 0;
+        const want = list.map((x) => { if (n >= 3 && x.rarity !== 'very_rare') return 'capped'; n += 1; return 'posted'; });
         if (JSON.stringify(list.map((x) => x.status)) !== JSON.stringify(want)) { problems.push('TP-2 ' + name + ': seat ' + seat + '\'s notices read ' + JSON.stringify(list.map((x) => x.status)) + ', want ' + JSON.stringify(want)); break; }
       }
       const lines = told.filter((x) => x.piece && x.status === 'posted');
       if (!lines.length) problems.push('TP-2 ' + name + ' CONTROL: no piece was told (' + told.length + ' rare_drop events)');
       for (const x of lines) {
         const p = byPiece.get(x.pid);
-        const want = p && 'found a Rare: [[rare:' + p.base + ']] (' + p.traits.map((tr) => '[[trait:' + tr.id + ':' + tr.rank + ']]').join(' · ') + ').';
+        const want = p && 'found a ' + (p.rarity === 'very_rare' ? 'Very Rare' : 'Rare') + ': [[' + p.rarity + ':' + p.base + ']] (' + p.traits.map((tr) => '[[trait:' + tr.id + ':' + tr.rank + ']]').join(' · ') + ').';
         if (x.body !== want) { problems.push('TP-2 ' + name + ': a piece\'s System line reads ' + JSON.stringify(x.body) + ', want ' + JSON.stringify(want)); break; }
       }
       EVIDENCE.push('TP-2 ' + name + ': ' + ev.length + ' piece events, ' + lines.length + ' piece line(s) posted, ' + told.filter((x) => x.status === 'capped').length + ' capped');
@@ -381,6 +384,67 @@ async function bounds(boot) {
   return problems;
 }
 
+/* TP-5 A MOVED DEPTH STEP NEVER ENDS A HUNT (Security S-207, 1631-piece-depth-hold.sql, 1635): the catalogue moves Muster's steps the way its
+   own file does, minutes before the edge that reads them. The engine's own piece is refused piece_depth, deterministically: inside 30
+   minutes it is held (seven in a row, no count on seat or instance, the hunt open); past them it counts and the sixth ends the hunt. */
+async function moved(boot) {
+  const problems = [];
+  const edge = fastEdge();
+  try {
+    const { db } = await boot();
+    const run = await prepare({ heroes: 4, windows: 12, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot: edge.root,
+      beforeEnter: fixture({ flags: ['trait_drops', 'trait_pieces'] }) });
+    const M = await (await import('./hunt-sessions-settle.mjs')).HARNESS.loadEdge(edge.root);
+    const ex = exec(db);
+    let commit = null;
+    for (let w = 1; w <= 12 && !commit; w++) {
+      const plan = await M.HS.readHuntSettle({ exec: ex, user: run.users[0], slot: 0, atMs: run.fromMs + w * 90000 }, 'tick');
+      if (plan.answer) return ['TP-5 CONTROL: window ' + w + ' skipped (' + plan.answer.reason + ')'];
+      const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+      if (p.commit.members.some((m) => m.traits && m.traits.found.length)) { commit = { ...p.commit, project: null }; break; }
+      const res = await M.HS.commitHuntSettle(ex, p.commit);
+      if (!res || res.ok !== true) return ['TP-5 CONTROL: window ' + w + ' refused ' + JSON.stringify(res).slice(0, 160)];
+    }
+    if (!commit) return ['TP-5 CONTROL: no proposal found a piece in 12 windows'];
+    /* the shipped catalogue file's own mark: it stamps the move when a step really changes, and a second apply of the same rows stamps nothing */
+    const file = readFileSync(join(ROOT, 'supabase/migrations', TRAIT_CATALOGUE), 'utf8');
+    const mark = (/do \$moved\$[\s\S]*?end \$moved\$;/.exec(file) || [])[0];
+    if (!mark) return ['TP-5 HARNESS: ' + TRAIT_CATALOGUE + ' has no move mark'];
+    const at = () => one(db, 'select extract(epoch from now() - moved_at)::float8 from public.piece_depth_move where id');
+    const settle = () => M.HS.commitHuntSettle(ex, commit);
+    const counts = async () => (await db.query(`select i.refusals + (select sum(h.refusals) from public.hunt_sessions h where h.instance_id = i.id) as n,
+        (select count(*) from public.hunt_sessions h where h.instance_id = i.id and h.ended_at is null)::int as open from public.hunt_instances i where i.hunt_id = $1`, [MUSTER])).rows[0];
+    await db.query('update public.piece_depth_move set moved_at = null where id');
+    await db.exec(mark);
+    if (await at() !== null) problems.push('TP-5 the same steps applied again were stamped as a move');
+    await db.query('update public.hr_piece_depths set depth = depth + 100 where hunt_id = $1', [MUSTER]);
+    await db.exec(mark);
+    const age = await at();
+    if (age === null || Math.abs(age) > 60) problems.push('TP-5 the catalogue moved Muster\'s steps and stamped ' + age);
+    for (let i = 1; i <= 7; i++) {
+      const r = await settle();
+      if (!r || r.ok !== false || r.error !== 'piece_depth' || r.counted !== false || r.forfeit) { problems.push('TP-5 refusal ' + i + ' inside the gap answered ' + JSON.stringify(r).slice(0, 160)); break; }
+    }
+    const held = await counts();
+    if (Number(held.n) !== 0 || held.open !== 4) problems.push('TP-5 the gap left ' + held.open + ' open hunts and a count of ' + held.n + ' (want 4 and 0)');
+    await db.query('begin');
+    await db.query("update public.piece_depth_move set moved_at = now() - interval '31 minutes' where id");
+    let last = null;
+    for (let i = 1; i <= 6; i++) {
+      last = await settle();
+      if (!last || last.error !== 'piece_depth' || Number(last.refusals) !== i || !!last.forfeit !== (i === 6)) { problems.push('TP-5 refusal ' + i + ' past the gap answered ' + JSON.stringify(last).slice(0, 160)); break; }
+    }
+    if ((await counts()).open !== 3) problems.push('TP-5 the sixth past the gap left ' + (await counts()).open + ' open hunts (want the finder\'s ended)');
+    await db.query('rollback');
+    /* the deploy lands: the engine that reads the new steps settles the same owed window, nothing lost */
+    await db.query('update public.hr_piece_depths set depth = depth - 100 where hunt_id = $1', [MUSTER]);
+    const done = await settle();
+    if (!done || done.ok !== true) problems.push('TP-5 after the deploy the owed window answered ' + JSON.stringify(done).slice(0, 160));
+    EVIDENCE.push('TP-5 a moved step: 7 refusals held, then past the gap ' + (last && last.refusals) + ' counted; the owed window landed after the deploy');
+  } finally { edge.done(); }
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body (danger-db's harness), or an edge defect planted on the fast edge */
 const MUTANTS = [
   { name: 'the land skips the rank', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
@@ -389,6 +453,10 @@ const MUTANTS = [
     find: 'if v_after > v_before + v_kills * v_pstep or (v_rar = any (v_found) and v_after > v_kills * v_pstep) then', repl: 'if false then', want: /^TP-4/, test: bounds },
   { name: 'the land counts no kills', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: 'if v_n > v_kills or v_n > r.found_max then', repl: 'if false then', want: /^TP-4/, test: bounds },
+  { name: 'a moved step counts at once (hold)', fn: 'public.hr_hunt_settle_refused(uuid,bigint,jsonb,jsonb)',
+    find: "if v_ans->>'error' = 'piece_depth'", repl: "if v_ans->>'error' = 'never'", want: /^TP-5 refusal \d inside/, test: moved },
+  { name: 'a wrong Depth is held for good (hold)', fn: 'public.hr_hunt_settle_refused(uuid,bigint,jsonb,jsonb)',
+    find: 'm.moved_at > now() - c_depth_grace', repl: 'm.moved_at is not null', want: /^TP-5 refusal \d past/, test: moved },
   { name: 'the settle never lands the pieces', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
     find: "      if v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", repl: "      if false and v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'", want: /^TP-2/, test: roll },
   { name: 'the read hands no pity', fn: 'public.hr_trait_drops_of(uuid,integer)',
@@ -412,10 +480,12 @@ const MUTANTS = [
     find: '  if p_session is not null and jsonb_array_length(v_out) > 0 then', repl: '  if false then', want: /^TP-2/, test: roll },
   { name: 'the line tells a piece as a stack rare (notice)', fn: 'public.hr_world_notice_rare()',
     find: "  if new.data ? 'piece' then", repl: "  if false then", want: /^TP-2/, test: roll },
-  /* (lane/traits-live) the switches as shipped, and Rares only: a chain that leaves the roll off, an edge that rolls Very Rares */
+  { name: 'the day\'s cap hides a Very Rare (notice)', fn: 'public.hr_world_notice_rare()',
+    find: " and coalesce(v_p.rarity, 'rare') = 'rare' then 'capped'", repl: " then 'capped'", want: /^TP-2/, test: roll },
+  /* (lane/traits-live; 12-targets 8.14) the switches as shipped, and both rarities: a chain that leaves the roll off, an edge that rolls no Very Rare */
   { name: 'the chain leaves trait_drops off', sql: "update public.hr_flags set enabled = false where key = 'trait_drops'", want: /^TP-2/, test: roll },
   { name: 'the chain leaves trait_pieces off', sql: "update public.hr_flags set enabled = false where key = 'trait_pieces'", want: /^TP-2/, test: roll },
-  { name: 'the edge rolls Very Rares', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['rare']),", "  rolls: Object.freeze(['very_rare', 'rare']),"]], want: /^TP-2/, test: roll },
+  { name: 'the edge rolls no Very Rares', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['very_rare', 'rare']),", "  rolls: Object.freeze(['rare']),"]], want: /^TP-2/, test: roll },
   /* an edge defect: the edge never carries pity back, so the server holds none and the read hands none */
   { name: 'the edge drops the pity', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return found.length || moved || named.length ? { found: [...found, ...named], pity: after } : null;',
     '  return found.length || named.length ? { found: [...found, ...named], pity: {} } : null;']], want: /^TP-2/, test: roll },
@@ -455,10 +525,10 @@ async function main() {
   /* ONE CASE'S REPLAYS AT A TIME (boss-call-db's lesson): an unclosed replay is ~300 MB that is never collected, and seven of them stalled a
      loaded machine; each case closes what it booted */
   const problems = [];
-  for (const c of [dark, roll, worn, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, roll, worn, bounds, moved]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'trait-pieces-db: ' + problems.length + ' FAILED' : 'trait-pieces-db: green (dark, the roll as shipped both paths, Rares only, the worn piece both paths, the bounds through the real commit)');
+  console.log(problems.length ? 'trait-pieces-db: ' + problems.length + ' FAILED' : 'trait-pieces-db: green (dark, the roll as shipped both paths, Rares and Very Rares, the worn piece both paths, the bounds through the real commit)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

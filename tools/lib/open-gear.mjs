@@ -1,8 +1,9 @@
-// tools/lib/open-gear.mjs: THE GEAR A BAND 5+ GROUND MAY BE MEASURED ON BEFORE THE TRAIT CRAFT SHIPS (09-crafting.md 4.13, re-ruled 2026-12-17).
-// The Level 100 to 160 jewelry and the four high cloaks are the Trait craft's bases and nothing drops them. A ground of band 5 or deeper may
-// open before the craft if its companies were measured on gear an open ground drops or the Shop sells (the plain jewelry), so grid-kit.mjs dresses an open one's companies in that gear
+// tools/lib/open-gear.mjs: THE GEAR A BAND 5+ GROUND MAY BE MEASURED ON (09-crafting.md 4.13, re-ruled 2026-12-17; 4.21, 2026-12-23).
+// The Level 100 to 160 jewelry and the four high cloaks land only on a Rare, where a ground is home to their Trait, and none is yet. A ground of
+// band 5 or deeper may open if its companies were measured on gear an open ground drops as a plain row or the Shop sells, so grid-kit.mjs dresses an open one's companies in that gear
 // alone, v1-climb.mjs writes what they wore into the report (`worn`), and tests/hunt-core/danger.mjs traitorder checks every piece has one.
 // A Hearth Chest piece is neither: few companies own one, and a band cut on it would read a typical four short.
+/* the November Trait craft's kinds: never built (4.21), so the rule below stands */
 export const TRAIT_CRAFT_KINDS = Object.freeze(['jewel_ring', 'jewel_earrings', 'jewel_necklace', 'cloak', 'setting']);
 export const TRAIT_CRAFT_BAND = 5;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

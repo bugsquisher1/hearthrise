@@ -41,8 +41,8 @@
 // THE PIECE: one account-owned row (slot, base, tier, Traits and ranks, rarity, find line, escrow state) and its market rules, in
 // docs/design/redesign/12-targets.md section 8 and 13-market.md section 2.3. Temper stays with the hero's slot, never the piece.
 //
-// TRAITS ROLL (v0.3.0, lane/traits-live). The 40 rows are src/data/traits.js (lane/traits-20); the 15 homed on an open ground roll, as Rares
-// (src/core/trait-roll.js, DROP_HOURS.rolls), on the server's switches, and `traitsLive` below is their twin in data. The engine plays a
+// TRAITS ROLL (v0.3.0, lane/traits-live). The 40 rows are src/data/traits.js (lane/traits-20); the 15 homed on an open ground roll, on
+// Rares and Very Rares (src/core/trait-roll.js, DROP_HOURS.rolls), on the server's switches, and `traitsLive` below is their twin in data. The engine plays a
 // worn Trait (src/core/hunt/trait-rules.js) only on a hero the server's read hands one. tests/gear-steps.mjs holds the rows' shape and who
 // may import either file.
 //
@@ -76,10 +76,17 @@ export const GEAR_STEPS = Object.freeze({
     cape: Object.freeze(['cape']), necklace: Object.freeze(['necklace']), ring: Object.freeze(['ring1', 'ring2']), earrings: Object.freeze(['earrings']),
   }),
   /* THE VERY RARE PAIR RULE (12-targets 8.1): the first Trait from the ground's pool for the slot, the second any other Trait of the
-     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'). V7 (12-targets 8.12, lane/traits-live): File Breaker
-     with Ram's Head was the best Very Rare weapon in 42% of the 52 cells read, over dominanceMaxPm. The patch that rolls Very Rares reads
-     the pairs again on every ground a second Trait can come from */
-  veryRareBanned: Object.freeze(['file_breaker+rams_head']),
+     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'; the server refuses them too, hr_piece_rules).
+       no wearer  (12-targets 8.14) the two Traits belong to two different heroes, so no one hero gets even a fifth of both: a healer's body
+                  with a melee hero's Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down
+       runaway    a pair is NOT banned for being the best: the best pairs are the ones to hunt for (owner 2026-12-23). Only one past
+                  veryRareRunaway would be: the best of its slot for cellsPm of the heroes measured, or leadSteps (a whole rank 3 Trait) ahead of
+                  the next pair on average where it wins. None is: the widest lead is 3 steps */
+  veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),
+  veryRareBanned: Object.freeze([
+    'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'behind_the_bar+scorched_grip', 'scorched_grip+slaked_lime',
+    'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch',
+  ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
      CELL: the Traits whose home is the ground and whose slot is the piece's. A new Trait then dilutes only its own cell, never the
@@ -107,8 +114,7 @@ export const GEAR_STEPS = Object.freeze({
   rankFrom: Object.freeze([1, 40, 85]),
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
-  /* how many Traits a piece of each rarity carries (02 package 2: a Very Rare's second Trait waits until one Trait a piece has been
-     played). Two Traits on one piece never share a stacking key */
+  /* how many Traits a piece of each rarity carries (02 package 2). Two Traits on one piece never share a stacking key */
   traitsByRarity: Object.freeze({ rare: 1, very_rare: 2 }),
   /* 04 guard 5: each rarity's roll rises after each miss so the long-run rate is the stated one (the one pity, 12-targets 8.6: src/core/
      personal-loot.js pityChance and PERSONAL_LOOT its curve; src/data/drop-hours.js the hours it holds). One switch a rarity */
@@ -116,8 +122,7 @@ export const GEAR_STEPS = Object.freeze({
   /* TRAITS ROLL IN v0.3.0 (lane/traits-live, 2026-12-05): the data's twin of the server's switches, which 1136-arm-traits.sql lights
      (trait_drops: the settle's roll; trait_pieces: the piece table's readers, worn Traits included). The settle hands the engine a roll, and
      a hero its worn Traits, only from the server's own read (tests/drop-formula.mjs DF-6, tests/hunt-core/trait-rules.mjs `live`, both red
-     if this goes back to false), and content-coherence CC-3 / CC-8 are reds now, not warnings. Rares only: Very Rare is the next patch
-     (src/data/drop-hours.js DROP_HOURS.rolls) */
+     if this goes back to false), and content-coherence CC-3 / CC-8 are reds now, not warnings. Which rarities: DROP_HOURS.rolls */
   traitsLive: true,
 });
 

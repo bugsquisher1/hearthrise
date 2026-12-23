@@ -18,7 +18,9 @@
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
-//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh
+//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
+//                         `cue`: a Very Rare or Signature this hero found is a big moment, with a chime of its own (sounds.js `find`)
+//                         and its words in three lines (`find`: standing and hero, name, Traits; widgets/alerts.js)
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -41,6 +43,11 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
+/* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
+export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
+
+/* the class a piece's row wears for its standing's ink (summary.css) */
+export const standingClass = (p) => 'is-' + standingOf(p);
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
 export function standingWord(p) {
@@ -59,6 +66,9 @@ export function nameWithTraits(p) {
 export function traitRules(p) {
   return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
+/** What a found piece does, in one line: each Trait's rule, or a Signature's own ('' for a plain piece). */
+export const ruleWords = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].tip || ''
+  : traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
@@ -79,7 +89,7 @@ export function pieceLevel(p) {
 }
 export const levelWords = (p) => { const il = pieceLevel(p); return il ? t('item.piece_item_level', { level: whole(il) }) : ''; };
 
-/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at }]. */
+/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at, cue, find }]. */
 export function pieceNewsOf(cs, told, who, nowMs) {
   const sec = piecesOf(cs);
   if (!sec || !cs) return [];
@@ -91,7 +101,8 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
     id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
     text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
+    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs,
+    cue: isBigFind(p) ? 'find' : null, find: isBigFind(p) ? { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } : null }));
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({

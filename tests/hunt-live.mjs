@@ -1964,7 +1964,8 @@ function rules(M) {
        comes back to finish it, so it kills (on the stall it killed nothing in 3 h). Browser closed: the server's 16 s commits see fall backs
        that hold the wounds (a pack_reset naming `until`) and kills, and one long commit kills the same. Viewed: every commit matches the
        prediction, each held window crossing several commits. The closed-path cases and the acceptance lines are tests/hunt-core/fall-back-wounds.mjs. */
-    const SPAN = 12 * 60000;
+    /* (20 min since 2026-12-23, 12 before: the sword and shield's Stand Fast spares it some of its fall backs) */
+    const SPAN = 20 * 60000;
     const HUNT = 'wyvern_roost';
     const lone = () => {
       const mi = memberOf(M, 'a', 0, 'tank', M.DG[HUNT].entryLevel);

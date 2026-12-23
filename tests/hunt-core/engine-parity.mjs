@@ -34,6 +34,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const BASELINE = join(ROOT, 'tests/hunt-core/engine-parity.baseline.json');
@@ -372,6 +373,10 @@ const SEED = '-4611686018427387904';
    Defensive as the tank and Offensive as anyone else (1621), and the Mage's two 70% mana gates are out (1620; src/data/rule-subjects.js).
    Proved on this tree with those two put back: every world, timeline and tally held at all 60 settles. Warrens-4's and glade-4's run totals
    alone still moved there: the fixture's bill now lists its buys by name (play-ground.mjs byName). */
+/* RE-PINNED 2026-12-23 (claude/project-thread-b3aj5x, the owner's ruling that no weapon types share an ability), DATA MEANT TO MOVE THEM: every
+   world, every four's tally, and sewer-2's timeline; every kill count held (281 / 594 / 151 / 114 / 195) and so did the other four timelines.
+   Cause, read by laying the settles beside origin/set/v0.3.40's (6f3508686a): a unit carries its opening (openOn, openPm), and the start bars hold
+   each weapon type's Counter, so the fight's report lists one more action (Stand Fast, Clear Spring). Sewer-2's front hero casts its own moves. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -618,6 +623,7 @@ const mutants = [
     edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '    ...(Object.keys(pos(hs.carry)).length ? { carry: pos(hs.carry) } : {}),\n', '']] },
 ];
 
+casesDone(R);
 const PICK = process.argv.includes('--no-mutants') ? [] : mutants;
 for (const mu of PICK) {
   const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures']);

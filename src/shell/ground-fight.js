@@ -7,7 +7,8 @@
 //   rowsOn(ground), fightersOn(ground)   the rows its loot reads and the rows its fight reads (play-rows.js huntPlayOf, swingRows)
 //   depthAt(cs, hunt)                    the step: the running hunt's, else the hero's best there, else the ground's opening step
 //   fightOf(ground, id, at)              { hp, maxHit, xp, gold } at `at` = { step, level, size, equipment }
-//   dropMods(ground, monster, at)        the roller's own modifiers (drops.js effectiveDropChance): the depth's, and each hero's part of a kill
+//   dropMods(ground, monster, at)        the roller's own modifiers (drops.js effectiveDropChance): the depth's, each hero's part of a kill, and a
+//                                        ground weekend's (`at.findMult`, live-events-view.js findsOn: a Rare row's and a Signature's alone)
 //   damageTypesOn(ground, ids)          what the monsters `ids` hit with there: ['physical', ...elements of their spells]
 //   heroHitOf(ground, type, hero)       { rating, ground, hit }: a plain hit's average, before crits, supplies, Traits and talents
 //   monsterHitOf(ground, id, hero)      { base, rating, ground, hit }: a monster's Max Hit on a hero of that Level and armor
@@ -53,13 +54,13 @@ function readAt(g, at) {
   const row = scaleRow(g), a = at || {};
   const size = Number.isInteger(a.size) && a.size > 0 ? a.size : REF_HEROES;
   return { step: Number.isInteger(a.step) ? a.step : row ? openStepOf(row) : null, size, share: Number.isInteger(a.share) && a.share > 0 ? a.share : size,
-    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null };
+    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null, findMult: a.findMult > 1 ? a.findMult : 1 };
 }
 
 /** The roller's modifiers for a kill of `monster` on `g`: its own drop bonus, the depth's share and the heroes who roll it. */
 export function dropMods(g, monster, at) {
   const a = readAt(g, at), row = scaleRow(g);
-  return { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share: a.share, ...(row ? { depthPm: dangerDial(g, a.step, a.size).dropPm } : {}) };
+  return { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share: a.share, featuredMult: a.findMult, ...(row ? { depthPm: dangerDial(g, a.step, a.size).dropPm } : {}) };
 }
 
 /** The Signatures homed on `monster` on ground `g`, each its chance on one kill for one hero (at `at`, else a whole kill's). */
@@ -67,7 +68,7 @@ export function signaturesOn(g, monster, at) {
   const a = readAt(g, at), p = scaleRow(g) ? killChance(g, monster) : null;
   if (!p) return [];
   const part = at ? wholePullPay(g, a.step, a.size) / a.share : 1;
-  return (homesOn(g.id)[monster] || []).map((h) => ({ id: h.id, name: SIGNATURES[h.id].name, base: h.base, chance: p * part }));
+  return (homesOn(g.id)[monster] || []).map((h) => ({ id: h.id, name: SIGNATURES[h.id].name, base: h.base, chance: p * part * a.findMult }));
 }
 
 /** What the monsters `ids` hit with on ground `g`: a plain blow is physical, a spell is its own element's. In the elements' own order. */

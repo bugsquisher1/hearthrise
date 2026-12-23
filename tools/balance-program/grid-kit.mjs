@@ -19,9 +19,8 @@
 //         store's basic ammo (the Bronze Arrow; no whetstone: the store sells none), skills 8 under the career line from 30, sliding from 0 at 10.
 //   MID   the ladder piece of the Level's tier in every slot; from 110 (past tier 7) the best ground or boss drop (uniques, never a chest
 //         piece). Jewelry and cloak: the plain piece of the highest tier the Level can wear and get; in the STAGED stretch that is with
-//         Artificing's Trait craft open over the bands the staged grounds reach (gear.mjs reachWith traitCraft: since the bench cut the
-//         ring, earrings, necklace and cloak of every step tier are the craft's held bases, and every band 5 to 8 ground ships after it,
-//         09-crafting 4.13's fate table), the plain base a crafted piece is set on. Rung 2 of 5 on both tracks of every open
+//         the cape and the jewels a Rare lands on over the bands the staged grounds reach (gear.mjs reachWith rares: every step tier's are
+//         held rungs until a ground there is home to their Trait, 09-crafting 4.21), the plain base of the piece. Rung 2 of 5 on both tracks of every open
 //         ladder it wears. The Level's ammo (gear.mjs accessories: the best its skill may spend). Skills on the career line.
 //   BIS   the best wearable piece from any source at or under the Level (uniques and the Hearth Chest's). Jewelry: highest tier, then the
 //         highest grade (Hallmarked, Fine, plain) whose plain piece can be got, then the larger perk pair. Rung 5 of 5 on every open ladder.
@@ -191,7 +190,7 @@ export async function loadKits(root, opts = {}) {
     }
     /* the accessories and the ammo, by the state's rule */
     const set = { ...base };
-    const reach = staged.length ? gear.reachWith(staged, { traitCraft: true }) : openGear ? openGearIds(gear.reach) : gear.reach;
+    const reach = staged.length ? gear.reachWith(staged, { rares: true }) : openGear ? openGearIds(gear.reach) : gear.reach;
     for (const [slot, kind] of Object.entries(JEWEL_SLOTS)) {
       if (state === 'low') { set[slot] = null; reasons[slot] = 'none (LOW wears no jewelry or cloak)'; continue; }
       const id = accessory(kind, L, style, state, reach, exclude);

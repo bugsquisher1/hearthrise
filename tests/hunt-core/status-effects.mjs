@@ -25,6 +25,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -209,7 +210,7 @@ const cases = {
     return M.sh.overflowShield(sc, a, c, 100, 300, 500) === 0 ? null : 'a heal with no overflow kept a shield';
   },
   'aura-party-rule': (M) => withRows(M, [
-    ['src/data/abilities.js', "  ab({ id: 'mend', n: 'Mend',", "  ab({ id: 't_fire', n: 'T Fire', disciplines: ['restoration'], lane: 'heal', cdMs: 1000, mana: 0, target: 'aura', aura: 'open_fire', magicXpMult: 0 }),\n  ab({ id: 'mend', n: 'Mend',"],
+    ['src/data/abilities.js', "  ab({ id: 'stand_fast', n: 'Stand Fast',", "  ab({ id: 't_fire', n: 'T Fire', type: 'heal', disciplines: ['restoration'], lane: 'heal', cdMs: 1000, mana: 0, target: 'aura', aura: 'open_fire', magicXpMult: 0 }),\n  ab({ id: 'stand_fast', n: 'Stand Fast',"],
   ], (P) => {
     const bad = P.AD.validate();
     if (bad.length) return 'the planted aura move: ' + bad.join('; ');
@@ -283,6 +284,7 @@ for (const [name, fn] of Object.entries(cases)) {
   try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, name + ': ' + why);
 }
+casesDone(R);
 for (const mu of mutants) {
   if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
   const p = plant(mu.edits);

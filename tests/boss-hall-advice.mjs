@@ -220,14 +220,11 @@ const MUTANTS = [
   { name: 'two heroes from Level 106 (the F22 card)', edits: [[PACK, LINES, "'Two heroes: Level 106 or higher', 'Party: a tank, a healer, a hammer and a mage'] },"]], want: /HA-WIN krells_hold's card says "Two heroes: Level 106 or higher" and tank \+ healer at Level 106/ },
   /* the line the first fix shipped: measured in Krell's own tier 7, which nobody wears before his first win */
   { name: 'two heroes from Level 88', edits: [[PACK, LINES, "'Two heroes: Level 88 or higher', 'Party: a tank, a healer, a hammer and a mage'] },"]], want: /HA-WIN krells_hold's card says "Two heroes: Level 88 or higher" and tank \+ healer at Level 88/ },
-  /* THE FOOD IS THE FLOOR (HA-FLOOR, lane/c-engine-reds): the card before the spell rule, Swordfish, where every party wins on Lobster. This
-     was the "Salted Lobster" mutant that ESCAPED HA-WIN (staging run 44870672285); its twin "the first fix's card (Salted Lobster, two heroes
-     from 88)" is retired with it: on the Lobster card it is the "two heroes from Level 88" mutant above. */
-  { name: 'the card\'s food is Salted Swordfish (one step dearer than every party needs)', edits: [[PACK, "storeFloor: 'salted_lobster',", "storeFloor: 'salted_swordfish',"]], want: /HA-FLOOR krells_hold's card asks for Salted Swordfish, and every party it names also wins on Salted Lobster/ },
-  /* one step under the floor: deaths under his enrage */
-  { name: 'the card\'s food is Salted Trout', edits: [[PACK, "storeFloor: 'salted_lobster',", "storeFloor: 'salted_trout',"]], want: /HA-WIN krells_hold's card says "Party: a tank, a healer, a hammer and a mage"/ },
+  /* THE FOOD IS THE FLOOR (HA-FLOOR, lane/c-engine-reds): the card before each weapon type's own abilities (2026-12-23), Lobster, where every
+     party wins on Trout. One step under the floor is the start bar's Shrimp, below (deaths under his enrage). */
+  { name: 'the card\'s food is Salted Lobster (one step dearer than every party needs)', edits: [[PACK, "storeFloor: 'salted_trout',", "storeFloor: 'salted_lobster',"]], want: /HA-FLOOR krells_hold's card asks for Salted Lobster, and every party it names also wins on Salted Trout/ },
   { name: 'everyone eats at 40%', edits: [[PACK, "bars: ['Everyone: Eat under 75%',", "bars: ['Everyone: Eat under 40%',"]], want: /HA-WIN/ },
-  { name: 'the card\'s food is the start bar\'s Salted Shrimp', edits: [[PACK, "storeFloor: 'salted_lobster',", "storeFloor: 'salted_shrimp',"]], want: /HA-WIN/ },
+  { name: 'the card\'s food is the start bar\'s Salted Shrimp', edits: [[PACK, "storeFloor: 'salted_trout',", "storeFloor: 'salted_shrimp',"]], want: /HA-WIN/ },
   /* HIS HEALTH IS THE HALL KIND'S LEVER since the hall's switch (lane/hall-formula: src/core/hunt/hall-formula.js; his row's hand `hp` is read
      only with the switch off). Twice it: half as much again ESCAPED on set/v0.2.144 (GitHub 45879403066), the card's four winning 39 of 40 on
      the clean tree and 36 of 40 at x1.5; at x2 it wins 8 of 40 (lane/ci-reds-1126b, measured with --table; the margin is the designer's read) */

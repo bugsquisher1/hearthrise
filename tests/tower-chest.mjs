@@ -12,7 +12,7 @@
 //
 // mutant-anchors: src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
 //
-//   TCH-DATA    the table is the formulas' (first landings 40 / 80 / 120 / 140 where the floor's Level reaches the weapons' item Level, odds 16 / 8 / 4 / 2%
+//   TCH-DATA    the table is the formulas' (first landings 40 / 70 / 120 / 130: where the floor's Level reaches the weapons' item Level, Silver's and Platinum's one landing sooner, owner 2026-12-23, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +175% of base a dry key to 50x at 28: lane/tower-pays);
 //               the design's warmth table read back through src/data/chests.js; the server's chance (hr_chest_chance_ppm) and the data's
 //               (chestChancePpm) agree on every key, warmth 0..60 and stoke 0..3; the open table (keyForLanding: the top row open-ended);
@@ -128,11 +128,13 @@ async function dataArm(db, M) {
   /* Tyler's numbers (2026-11-14) */
   const rows = K.map((k) => `${k.id}@${k.from}=${k.weaponPm}`).join(',');
   /* the first landing and the odds are generated (lane/tower-boss-formula): the landing whose floor Level reaches the weapons' item Level, and
-     the chance halved a metal; the oracle re-derives both from the floors' Level row and the gear table */
+     the chance halved a metal; the oracle re-derives both from the floors' Level row and the gear table. Silver and Platinum stand one landing
+     under it (owner 2026-12-23: the parties that wear their weapons could not climb to them) */
+  const EARLY = [0, 1, 0, 1];
   const lvlPm = M.TD.TOWER_RULES.steps.levelPm, every = M.TD.TOWER_RULES.landingEvery;
   const firstAt = (iL) => { let f = every; while (Math.ceil((f * lvlPm) / 1000) < iL) f += every; return f; };
-  const gen = K.map((k, i) => `${k.id}@${firstAt(20 * k.weaponTier)}=${Math.round(160 / 2 ** i)}`).join(',');
-  if (rows !== gen || rows !== 'bronze@40=160,silver@80=80,gold@120=40,platinum@140=20') bad.push('TCH-DATA the key table reads ' + rows + ' (the formulas: ' + gen + ')');
+  const gen = K.map((k, i) => `${k.id}@${firstAt(20 * k.weaponTier) - EARLY[i] * every}=${Math.round(160 / 2 ** i)}`).join(',');
+  if (rows !== gen || rows !== 'bronze@40=160,silver@70=80,gold@120=40,platinum@130=20') bad.push('TCH-DATA the key table reads ' + rows + ' (the formulas: ' + gen + ')');
   if (JSON.stringify(L.stokes) !== JSON.stringify([{ pm: 1700, keys: 3 }, { pm: 2500, keys: 7 }, { pm: 3300, keys: 12 }])) bad.push('TCH-DATA the stokes read ' + JSON.stringify(L.stokes));
   if (L.warmthStepPm !== 1750 || L.warmthCapPm !== 50000 || L.ownPm !== 500) bad.push(`TCH-DATA the warmth is ${L.warmthStepPm} a dry key to ${L.warmthCapPm}, own ${L.ownPm}`);
   /* the key families (Tyler 2026-11-16): every Tower key in one family, the Catacombs' in their own (lane/c-catacombs); six opened a week each;
@@ -168,10 +170,10 @@ async function dataArm(db, M) {
   if (off.length) bad.push(`TCH-DATA the server's chance differs from the data's on ${off.length} cell(s): ${JSON.stringify(off[0])} vs ${cells[sql.indexOf(off[0])][3]}`);
   if ((await one(db, 'select public.hr_chest_chance_ppm(160, 0, 4)')) !== null) bad.push('TCH-DATA a stoke count no row has priced a chance');
   /* the open table */
-  const lands = [40, 70, 80, 110, 120, 130, 140, 200, 1500].map((l) => keyForLanding(l).id).join(',');
-  if (lands !== 'bronze,bronze,silver,silver,gold,gold,platinum,platinum,platinum' || keyForLanding(30) !== null) bad.push('TCH-DATA the landings hand out ' + lands);
+  const lands = [40, 60, 70, 110, 120, 130, 140, 200, 1500].map((l) => keyForLanding(l).id).join(',');
+  if (lands !== 'bronze,bronze,silver,silver,gold,platinum,platinum,platinum,platinum' || keyForLanding(30) !== null) bad.push('TCH-DATA the landings hand out ' + lands);
   const sqlLands = await one(db, `select string_agg((select k.key_id from public.hr_chest_keys k where k.ground = 'the_burning_tower' and k.from_landing <= l order by k.from_landing desc limit 1), ',' order by l)
-    from unnest(array[40, 70, 80, 110, 120, 130, 140, 200, 1500]) l`);
+    from unnest(array[40, 60, 70, 110, 120, 130, 140, 200, 1500]) l`);
   if (sqlLands !== lands) bad.push('TCH-DATA the server\'s open table reads ' + sqlLands);
   /* C4: the Temper kit of the highest gear tier at or under the key's weapons that is a live item (chests.js KEY_SALTS from trades.js KIT_FACES) */
   const tiers = Object.keys(M.TM.KEY_SALTS).map(Number);

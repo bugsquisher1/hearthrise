@@ -37,11 +37,13 @@
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
 //   IT-22 Start Hunt with the ground's pictures still on their way: the town keeps its own screen and Hunts stays as the press left it, then the World, the
 //         strip and the hunt's panels turn in one frame; a ground that never loads hides the panels for 8 s at most (hunting review H105)
+//   IT-23 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
+//         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js
+// mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -50,6 +52,7 @@ import { WIDGETS_TEXT as EN } from '../src/data/text/widgets.js';
 import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
 import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
 import { shortDoing } from '../src/shell/widgets/iron-top.js';
+import { NARROW, WORDS_AT } from './_narrow.mjs';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -674,11 +677,58 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-15')) await handRule(k);
     if (k.runs('IT-16')) await keysRule(k);
     if (k.runs('IT-17')) await friendRule(k);
+    if (k.runs('IT-23')) await narrowRule(k);
     if (k.runs('IT-22')) await turnRule(k);
   });
 }
 
+/* IT-23 A WINDOW WITH LITTLE WIDTH (town review T134) */
+async function narrowRule({ fails, open, shot }) {
+  const polish = async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); };
+  const o = await open({ viewport: NARROW[0], before: polish, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const m = e.party.members; inTown(e);
+    e.name = 'Bartholomew Ashgrove'; e.party = { id: '00000000-0000-4000-8000-0000000000aa', hunt: null, max: 4, open: true, hold_seat: null, invited: [], self: 2, leader: 1, self_seat: 1, leader_seat: 0,
+      members: ['Dinah', 'Bartholomew Ashgrove', 'Alaric', 'Corra'].map((name, seat) => ({ ...m[1], name, seat, unit: seat + 1, level: 10, hunting: false, hero_slot: 0 })) };
+    e.shop = { offers: ['bronze_rimmed_shield', 'banded_leather_gloves', 'banded_warhammer', 'copper_ring', 'leather_gloves'].map((item, i) => ({ offer: 'gear.' + item, item, kind: 'gear', price: 21000 + i * 50 })), bids: {} }; } });
+  const p = o.page;
+  if (!o.up || !(await wait(p, (go) => document.querySelectorAll('.it-heroes .is-ally').length === 3 && !!document.querySelector(go), GO, 8000))) { fails.push('IT-23 no party in the top bar'); await o.ctx.close(); return; }
+  await p.evaluate(() => document.fonts.ready);
+  const bar = () => p.evaluate(() => { const q = (s) => document.querySelector(s), box = (s) => q(s).getBoundingClientRect(), place = box('.char-place'), row = box('.it-heroes'), right = box('.hs-launchers'), go = q('.it-go');
+    return { icons: q('.char-strip').classList.contains('is-icons'), order: row.right <= place.left && place.right <= right.left && right.right <= innerWidth, says: [...document.querySelectorAll('.world-scene:not([hidden])')].map((b) => b.title === b.textContent).join(), go: go.offsetWidth <= 44 && !!go.getAttribute('aria-label') }; });
+  for (const size of NARROW) {
+    const at = ' at ' + size.width;
+    await p.setViewportSize(size);
+    await p.waitForTimeout(600);
+    const b = await bar(), words = await p.evaluate(WORDS_AT, '.char-strip');
+    if (!b.icons || !b.order || !/^true(,true)*$/.test(b.says) || !b.go || words.length) fails.push('IT-23 the top bar' + at + ': ' + JSON.stringify(b) + ' ' + words.join(' | '));
+    for (const [key, id] of [['h', 'hunts'], ['o', 'characters'], ['v', 'shop'], ['j', 'farm']]) {
+      if (!(await openWin(p, key, id))) { fails.push('IT-23 ' + id + ' did not open' + at); continue; }
+      await p.waitForTimeout(900);
+      const bad = await p.evaluate(WORDS_AT, '[data-hs-win="' + id + '"]');
+      if (id === 'shop' && !(await p.evaluate(() => document.querySelectorAll('.sp-ware .sp-bd').length > 5))) bad.push('CONTROL: no wares on the shelves');
+      if (bad.length) fails.push('IT-23 ' + id + at + ': ' + bad.slice(0, 4).join(' | '));
+      await shot(p, 'narrow-' + size.width + '-' + id);
+      await p.keyboard.press(key);
+      await wait(p, (i) => !document.querySelector('[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
+    }
+  }
+  const out = await p.evaluate(async () => { const { BED, fieldPlan } = await import('/src/shell/windows/town-iron/field.js');
+    return [441, 508, 640, 830].map((w) => { const f = fieldPlan(w, 720, 12, 8), n = 12 + f.lots; return [w, f.cols, Array.from({ length: n }, (_, i) => f.at(i)).filter(([x, y]) => x < 0 || x + BED.w > f.w || y + BED.h > f.h).length].join(':'); }).join(); });
+  if (out !== '441:2:0,508:3:0,640:3:0,830:4:0') fails.push('IT-23 a field as wide, its beds a row and how many stand outside it: ' + out);
+  await p.setViewportSize(VIEW.viewport);
+  await p.waitForTimeout(600);
+  const wide = await bar();
+  if (wide.icons || !wide.order || wide.go) fails.push('IT-23 the words do not come back at 1366: ' + JSON.stringify(wide));
+  if (o.errors.length) fails.push('IT-23 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 const MUTANTS = [
+  ['IT-23 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
+  ['IT-23 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
+  ['IT-23 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],
+  ['IT-23 a hero name is cut in Heroes', 'src/styles/heroes.css', '@container heroes (max-width: 940px)', '@container heroes (max-width: 300px)'],
+  ['IT-23 a shelf cuts a long name', 'src/shell/windows/shop-iron/shelves.js', 'while (cols > 2 &&', 'while (cols > 3 &&'],
+  ['IT-23 beds stand past the field', 'src/shell/windows/town-iron/field.js', 'Math.max(1, Math.min(BED.cols, Math.floor((wide - 4) / (BED.w + 4))))', 'BED.cols'],
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-21 Chat lies over the dock', 'src/shell/shell.js', 'bars.concat(dockBars(doc, rel), feed', 'bars.concat(feed'],
   ['IT-21 the Analyzer reads through Chat', 'src/styles/iron-chat.css', '.is-over { background: var(--k-void); }', '.is-over { color: var(--k-value); }'],

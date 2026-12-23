@@ -134,6 +134,12 @@ export const METRICS = Object.freeze([
   /* THE WIND-UP ANSWERS' TEST (docs/design/redesign/23-spell-audit.md section 7, wave 3: Stagger and Parry start on it): the hero's own
      target is winding up a spell or a heavy blow now (monster-spells.js `cast`, persisted with the world), the moment either answers */
   Object.freeze({ id: 'target_winding_up', say: 'my target is winding up', tip: 'Target winding up', value: 'bool', ops: Object.freeze(['eq']) }),
+  /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js, owner 2026-12-23): what an attack looks like while its Counter still works. The
+     three about an enemy also aim the slot at it (conditions.js foeWhere), whoever the hero is fighting */
+  Object.freeze({ id: 'enemy_hiding', say: 'an enemy is hiding', tip: 'Enemy hiding', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'enemy_in_shell', say: 'an enemy has hardened its shell', tip: 'Enemy shell hardened', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'enemy_healing', say: 'an enemy is healing itself', tip: 'Enemy healing itself', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'party_poisoned', say: 'the party is poisoned', tip: 'Party poisoned', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the stacks of one stacking status on the hero's own target: "my target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'my target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),

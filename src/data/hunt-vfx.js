@@ -48,6 +48,7 @@ export const EVENT_FX = Object.freeze({
   ended: null, death: null, slot_dry: null, pack_reset: null, pull: null, respawn: null, wipe: null, boss_phase: null,
   /* a monster's spell: its mark on the ground is drawn from marks.js (the server's tiles), not a sprite row here */
   spell: null, spell_end: null,
+  counter: null,   // what met an attack (src/data/foe-attacks.js): its words over the monster say it
   miss: null,  // GLANCE_FX, below
   target: null, status_on: null, status_off: null,
   shield_break: null,   // a shield spent to nothing (damage.js landHit): the triggers and the report read it; the shield's own glow just ends

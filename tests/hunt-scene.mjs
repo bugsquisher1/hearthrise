@@ -1060,6 +1060,22 @@ async function rules(M) {
     ok('SC-16', v.at(at(S0 + 4100)).marks.length === 0, 'the group strike\'s spell_end clears every hero\'s mark');
   }
 
+  { // SC-16b: AN ATTACK WITH A COUNTER (src/data/foe-attacks.js): the rat hides (drawn faintly from its start to its end, then whole), its
+    // attack is named over it, and what met it says Countered or No Effect.
+    const clock = { t: C0 }, e = envelope(7, S0);
+    e.hunt_events.push({ id: 'k:h1', type: 'spell', atMs: S0 + 200, u: 103, t: 1, spell: 'drain_ambush', shape: 'strike', x: 15, y: 7, dx: 0, dy: 0, r: 0, len: 0, ms: 4000, hide: true },
+      { id: 'k:h2', type: 'counter', atMs: S0 + 1000, u: 1, t: 103, spell: 'drain_ambush', ability: 'stagger', ok: false },
+      { id: 'k:h3', type: 'counter', atMs: S0 + 1800, u: 2, t: 103, spell: 'drain_ambush', ability: 'hunters_mark', ok: true },
+      { id: 'k:h4', type: 'spell_end', atMs: S0 + 1800, u: 103, spell: 'drain_ambush', why: 'countered' });
+    const cs = session(M, clock, [e]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const [before, named, no, hidden, yes] = [100, 300, 1100, 1700, 1900].map((ms) => { const f = v.at(at(S0 + ms)); return { a: (unitOf(f, 103) || {}).alpha, said: f.floats.map((x) => x.text) }; });
+    ok('SC-16', before.a === 1 && named.a > 0 && named.a < 0.5 && hidden.a === named.a && yes.a === 1, 'a hiding monster is drawn faintly while it hides, no longer: ' + JSON.stringify([before.a, named.a, hidden.a, yes.a]));
+    ok('SC-16', named.said.includes('Drain Ambush') && no.said.includes('No Effect') && !no.said.includes('Countered') && yes.said.includes('Countered'),
+      'an attack and what met it are said over its monster: ' + JSON.stringify([named.said, no.said, yes.said]));
+  }
+
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
     // names the engine's hero; a blow taking a quarter of the rat's max HP prints heavy, a light one does not; a landed blow throws chips
     const clock = { t: C0 };
@@ -1341,7 +1357,9 @@ const MUTANTS = [
   ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
   ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
   ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
-  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); break;\n", ''],
+  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); if", "      case 'spell': if"],
+  ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
+  ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
   ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); break;\n", ''],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],

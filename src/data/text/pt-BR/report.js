@@ -52,6 +52,7 @@ export const REPORT = {
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Lugar {n}',
   ledger_sup: 'Suprimentos da loja por hora na Profundidade {depth}: {gold}',
+  ledger_attack: '{attack}: Acertos {landed}, Neutralizados {countered}',
   rules_head: 'O que a barra fez',
   fired: { one: '{what}: 1 uso', other: '{what}: {n} usos' },
   fired_dealt: { one: '{what}: 1 uso, {pct}% do seu dano', other: '{what}: {n} usos, {pct}% do seu dano' },

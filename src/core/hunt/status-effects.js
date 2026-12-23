@@ -86,6 +86,14 @@ export function effectPm(u, field, standing) {
 }
 
 const NO_STACKS = Object.freeze([]);
+
+/** The permille of a blow unit `u` still takes under its hard shells (statuses.js keepPm: the smallest live one), 1000 with none. */
+export function keptPmOf(u) {
+  const list = u && Array.isArray(u.statuses) ? u.statuses : NO_STACKS;
+  let pm = 1000;
+  for (const st of list) { const row = rowOfStack(st); if (row && row.keepPm < pm && st.left > 0) pm = row.keepPm; }
+  return pm;
+}
 /* one standing effect into the keys map (effectPm): its slot as a row of its key, the larger by size kept */
 function foldStanding(keys, e) {
   if (!e || !Number.isInteger(e.v) || e.v === 0 || !own(STATUS_KEYS, e.key)) return keys;

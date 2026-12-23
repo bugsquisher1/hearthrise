@@ -18,7 +18,8 @@
 // never said, or of a unit it saw die, is no news.
 // ════════════════════════════════════════════════════════════════════════
 import { LOG_MAX_LINES } from '../data/combat-text.js';
-import { STATUSES, harmful } from '../data/statuses.js';
+import { STATUSES, hurts } from '../data/statuses.js';
+import { isAttack } from '../data/foe-attacks.js';
 import { sourceName, traitNames } from '../render/source-names.js';
 import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt, namedWaveOf } from '../data/boss-halls.js';
@@ -96,7 +97,7 @@ const shot = (n, u) => typeof n.shoots === 'function' && n.shoots(u);
 function statusWords(ev, who) {
   const row = Object.hasOwn(STATUSES, ev.status) ? STATUSES[ev.status] : null;
   const on = ev.type === 'status_on' ? 'on' : 'off';
-  const kind = hasText('log.status_' + on + '_' + ev.status) ? '_' + ev.status : !row ? '' : row.ground ? '_ground' : harmful(row) ? '' : '_good';
+  const kind = hasText('log.status_' + on + '_' + ev.status) ? '_' + ev.status : !row ? '' : row.ground ? '_ground' : hurts(row) ? '' : '_good';
   return t('log.status_' + on + kind, { who, status: sourceName(ev.status) });
 }
 
@@ -157,7 +158,10 @@ export function lineOf(ev, n) {
       return line('status', a + ' ' + BOSS_CALL_WORDS.log[guarded ? 'guarded' : ev.phase]);
     }
     /* A monster's spell winding up (monster-spells.js): the screen marks it, the log names it (a group spell reaches everyone). */
-    case 'spell': return line('status', t(ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
+    /* An attack with a Counter (src/data/foe-attacks.js) is no spell: it is used. */
+    case 'spell': return line('status', t(isAttack(ev.spell) ? 'log.attack' : ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
+    /* THE COUNTER MET IT, or another answer to a wind-up changed nothing (foe-attacks.js): the hero, its ability and the attack */
+    case 'counter': return line('status', t(ev.ok === true ? 'log.countered' : 'log.no_effect', { who: a, ability: abilityName(ev.ability), spell: abilityName(ev.spell) }));
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));
     case 'death': {
       const who = n.isHero(ev.u) ? a : t('battle.hero');

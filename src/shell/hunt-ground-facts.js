@@ -47,6 +47,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { rowsOn, fightersOn, dropMods, signaturesOn } from './ground-fight.js';
 import { castsOf } from '../data/monster-spells.js';
+import { isAttack } from '../data/foe-attacks.js';
 import { nameOf as spellName } from '../render/source-names.js';
 import { ITEMS } from '../data/items.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
@@ -73,7 +74,7 @@ function shareBand(share) {
 
 /**
  * The ground's creatures, most common first (then lowest Level): [{ id, name, level, boss, points,
- * share, band, casts }]. `casts`: the names of the area spells it casts on this ground (monster-spells.js castsOf over the row the fight plays), so the page warns before the hunt does. [] for a ground the data does not know.
+ * share, band, casts }]. `casts`: the names of the area spells it casts on this ground (monster-spells.js castsOf over the row the fight plays), so the page warns before the hunt does. An attack with a Counter (foe-attacks.js) is left out: the player finds it in the fight. [] for a ground the data does not know.
  */
 export function residentsOf(hunt) {
   const g = groundOf(hunt);
@@ -84,7 +85,7 @@ export function residentsOf(hunt) {
   return Array.from(points, ([id, n]) => {
     const m = MONSTERS[id] || {};
     return { id, name: m.name || id, level: Number.isInteger(m.level) ? m.level : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
-      casts: castsOf(fighters[id] || m).map((s) => spellName(s) || s) };
+      casts: castsOf(fighters[id] || m).filter((s) => !isAttack(s)).map((s) => spellName(s) || s) };
   }).sort((a, b) => b.points - a.points || (a.level || 0) - (b.level || 0) || (a.name < b.name ? -1 : 1));
 }
 

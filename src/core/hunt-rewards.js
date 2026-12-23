@@ -64,6 +64,7 @@ import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
 import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll.js';
 import { coinLevelRatio, dangerOn } from './hunt/danger.js';
+import { winTeaches } from './attack-lore.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
 import { trainingSwing } from './hunt/training.js';
@@ -196,6 +197,9 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   if (sig) rollSignatures(sig, monId, atMs, whole, finds);
   /* (a world boss's poachers count for nothing: the hunt's kills are his falls, the server's points, world-boss.js) */
   if (!(row0.worldBoss && row0.add)) for (const m of present) countKill(m, kind, !pay || pay.bestiary);
+  /* A BOSS BEATEN on the hunt's Risk teaches one of his attacks (src/core/attack-lore.js), for every hero the kill counts for. `fought`: the
+     rows the fight played (combat-sim.js monsOf), where his attacks are */
+  if (dangerOn(world) && (!pay || pay.bestiary) && winTeaches(kind, ctx.fought ? ctx.fought[kind] : null)) for (const m of present) call(m.fx, 'updateQuest', 'boss_win', 1, { target: kind, risk: world.risk });
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */
   if (pay && !pay.bestiary) return;

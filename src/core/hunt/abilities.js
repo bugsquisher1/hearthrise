@@ -46,6 +46,7 @@
 // ============================================================
 
 import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove } from '../../data/abilities.js';
+import { castsCovering } from './marks.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
@@ -60,6 +61,7 @@ import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
+import { counterLands, counterLifts } from './foe-attacks.js';
 import { rowsFor } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
@@ -126,6 +128,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
+      /* (a hiding monster its condition found, enemy_hiding: the Mark finds it, whatever mark it wears) */
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       const own = near.find((m) => m.id === hero.target);
       if (own && !(own.markUntil > sc.atMs)) return own;
       const t = near.slice().sort((a, b) => (int(b.hp) - int(a.hp)) || (a.id - b.id))[0];
@@ -140,6 +144,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
          ally): the cast takes that monster, while it is in reach and fresh, else castNow casts nothing */
       if (cx && cx.guard && fresh.includes(cx.guard)) return cx.guard;
+      /* (the monster its condition found: enemy_in_shell, enemy_healing) */
+      if (cx && cx.foe && fresh.includes(cx.foe)) return cx.foe;
       if (Array.isArray(row.prefers)) {
         const picked = fresh.find((m) => { const r = monsterRoleOf(inst, m); return !!r && row.prefers.some((id) => MONSTER_ROLES[id] === r); });
         if (picked) return picked;
@@ -159,8 +165,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
     }
     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
-       what is left of it (shieldRefund). */
-    case 'self': return pct(hero) < 100 ? hero : null;
+       what is left of it (shieldRefund). A stance beside its heal (`selfStatus`, Stand Fast) is worth its cast at full health too while a
+       monster winds up at the hero: it is the blow's Counter (foe-attacks.js bracedAgainst), and it has to stand before the blow lands. */
+    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
@@ -557,7 +564,9 @@ function effect(inst, u, row, t, sc, v) {
   const answer = (m) => {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
-    if (row.interrupts === true) interrupt(m, sc);
+    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);
+    /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
+    counterLands(inst, sc, u, m, row.id);
     if (winding && !m.cast) ended++;
     if (row.pushMs > 0) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + Math.min(row.pushMs, ABILITY_RULES.pushMaxMs);
   };
@@ -573,6 +582,7 @@ function effect(inst, u, row, t, sc, v) {
       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
       sc.emit(makeEvent('mark', sc.atMs, { u: u.id, t: t.id }));
+      answer(t);
       break;
     /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP, as a status-only shape) */
     case 'enemy':
@@ -635,6 +645,8 @@ function effect(inst, u, row, t, sc, v) {
       break;
     default: break;
   }
+  /* (a Counter that heals: what an attack left on the party goes, foe-attacks.js counterLifts) */
+  if (row.target === 'self' || row.target === 'ally' || row.target === 'party') counterLifts(inst, sc, u, row.id);
   /* THE WIND-UPS THIS CAST ENDED (a reaction's `interrupt`, react-queue.js; lane/signatures-batch-5, Stable Troll's Maul), `n` how many */
   if (ended > 0) queueOn(inst, u, 'interrupt', { t, ability: row.id, n: ended });
 }

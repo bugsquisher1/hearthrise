@@ -65,7 +65,8 @@ import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { startBarAt } from '../store-food.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
-import { castsCovering } from './marks.js';
+import { castsCovering, hiding } from './marks.js';
+import { STATUSES } from '../../data/statuses.js';
 import { elementPermille } from '../elements.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
@@ -578,6 +579,22 @@ function foeTarget(cx) {
   return t && t.alive && sideOf(t) !== sideOf(cx.u) ? t : null;
 }
 
+/* A FOE OF THE FIGHT IN REACH THAT `test` HOLDS FOR (the attacks with a Counter, src/data/foe-attacks.js), the hero's own target first, then
+   the nearest, then the lowest id, or null. The slot's action takes it (`cx.foe`: abilities.js targetFor), so a Counter lands on the
+   monster that needs it and never on the one the hero happens to fight. A hiding monster is one of them. Never one the slot ignores. */
+function foeWhere(cx, test) {
+  const { inst, u, h } = cx;
+  let best = null;
+  for (const m of inst.world.units) {
+    if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;
+    if (!best || ((m.id === u.target) - (best.id === u.target) || dist2(best, u) - dist2(m, u) || best.id - m.id) > 0) best = m;
+  }
+  if (best) cx.foe = best;
+  return best;
+}
+/* Does unit `u` hold a live status whose row `is`? */
+const holdsRow = (u, is) => Array.isArray(u.statuses) && u.statuses.some((st) => st.left > 0 && STATUSES[st.s] && is(STATUSES[st.s]));
+
 const EVAL = Object.freeze({
   self_hp_pct: (cx) => share(cx.u.hp, cx.u.maxHp),
   self_mana_pct: (cx) => share(cx.u.mana, cx.u.maxMana),
@@ -628,6 +645,11 @@ const EVAL = Object.freeze({
   target_marked: (cx) => { const t = foeTarget(cx); return !!t && Number.isInteger(cx.atMs) && int(t.markPm) > 0 && int(t.markUntil) > cx.atMs; },
   /* a wind-up still to land (monster-spells.js `cast`: its time left), a spell or a heavy blow, the moment Stagger and Parry answer */
   target_winding_up: (cx) => { const t = foeTarget(cx); return !!t && isObj(t.cast) && int(t.cast.left) > 0; },
+  /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js): what each leaves to be seen, read off the statuses and casts the world persists */
+  enemy_hiding: (cx) => !!foeWhere(cx, hiding),
+  enemy_in_shell: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.keepPm > 0)),
+  enemy_healing: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.heals === true)),
+  party_poisoned: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => r.damageType === 'poison')),
   target_stacks: (cx, c) => {
     const t = foeTarget(cx);
     const id = c.subject || Object.keys(METRIC.get('target_stacks').subject)[0];

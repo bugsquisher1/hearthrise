@@ -21,6 +21,7 @@ import { ACTION_TYPES as data_condition_metrics_ACTION_TYPES, ATTACK_KINDS as da
 import { TRAITS as data_danger_TRAITS } from '../data/danger.js';
 import { DRINK_DESC as data_drinks_DRINK_DESC, DRINK_ITEMS as data_drinks_DRINK_ITEMS } from '../data/drinks.js';
 import { FIST_ELEMENTS as data_fists_FIST_ELEMENTS, FIST_ITEMS as data_fists_FIST_ITEMS } from '../data/fists.js';
+import { FOE_ATTACKS as data_foe_attacks_FOE_ATTACKS, FOE_ATTACK_SPELLS as data_foe_attacks_FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
 import { FX_ALPHA as data_fx_alpha_FX_ALPHA } from '../data/fx-alpha.js';
 import { CROPS as data_gathering_CROPS, EQUIP_SLOT_META as data_gathering_EQUIP_SLOT_META } from '../data/gathering.js';
 import { CUT_WORDS as data_gear_cuts_CUT_WORDS } from '../data/gear-cuts.js';
@@ -182,6 +183,7 @@ export const WORD_TABLES = [
   data_danger_TRAITS,
   data_drinks_DRINK_DESC, data_drinks_DRINK_ITEMS,
   data_fists_FIST_ELEMENTS, data_fists_FIST_ITEMS,
+  data_foe_attacks_FOE_ATTACKS, data_foe_attacks_FOE_ATTACK_SPELLS,
   data_fx_alpha_FX_ALPHA,
   data_gathering_CROPS, data_gathering_EQUIP_SLOT_META,
   data_gear_cuts_CUT_WORDS,

@@ -25,16 +25,22 @@ export function castShape(u) {
   return { kind: c.kind, ox: c.x, oy: c.y, dx: c.dx, dy: c.dy, n: 0, r: c.r, len: c.len };
 }
 
-/** The living monsters whose live cast covers the tile of any unit in `heroes`, in id order. */
+/** Is unit `u` hiding: winding up an attack it can't be hit during (src/data/foe-attacks.js `hides`, `hide` on its cast)? */
+export const hiding = (u) => !!u && u.alive === true && !!u.cast && u.cast.hide === true;
+
+/** The living monsters whose live cast covers the tile of any unit in `heroes` (a strike: whose target is one), in id order. */
 export function castsCovering(inst, heroes) {
   const out = [];
   for (const m of inst.world.units) {
     if (!isMonster(m)) continue;
     const s = castShape(m);
-    if (s && heroes.some((h) => h && covers(s, h.x, h.y))) out.push(m);
+    if (s ? heroes.some((h) => h && covers(s, h.x, h.y)) : strikesAt(m, heroes)) out.push(m);
   }
   return out;
 }
+
+/* A STRIKE names the hero it lands on as it starts (`t`), or none (`aim: 'back'`: drawn as it lands) */
+const strikesAt = (m, heroes) => !!m.alive && !!m.cast && m.cast.kind === 'strike' && Number.isInteger(m.cast.t) && heroes.some((h) => h && h.id === m.cast.t);
 
 /* A GROUP strike (shapes.js 'group') covers every tile: no ground is safe from it, so it marks no ground a hero could
    step off. It still counts as casting at every hero (castsCovering). */

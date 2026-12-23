@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "8ee9dd27a4ceced7af9902ecc241685042801724b95f8008517adb170f6e4e17",
+ "digest": "7b3e7d004c437405210a32b2be6b1ba8799e948b61006efe1e94538be594a73d",
  "counts": {
   "relations": 469,
-  "functions": 1312,
+  "functions": 1313,
   "policies": 127,
   "indexes": 689,
   "triggers": 171,
@@ -619,6 +619,7 @@
    "hr_boss_prize_left(p_user uuid, p_slot integer, p_hunt text)",
    "hr_boss_prize_take(p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_hunt text, p_delta jsonb)",
    "hr_boss_room(p_hunt text)",
+   "hr_boss_wins()",
    "hr_boss_wins(p_user uuid, p_slot integer, p_boss text)",
    "hr_bounty_combat_level(p_user uuid, p_slot integer)",
    "hr_bounty_count_mult(p_difficulty text)",

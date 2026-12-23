@@ -13,6 +13,10 @@ export const LOG_TEXT = Object.freeze({
   /* A monster's spell winding up: the screen marks it, the log names it. A group spell reaches everyone in the fight. */
   spell: '{who} is casting {spell}.',
   spell_group: '{who} is casting {spell} on the whole party.',
+  /* AN ATTACK WITH A COUNTER (src/data/foe-attacks.js): the monster uses it; {who} meets it with {ability}, its Counter or not. */
+  attack: '{who} uses {spell}.',
+  countered: '{who} counters {spell} with {ability}.',
+  no_effect: '{who}’s {ability} has no effect on {spell}.',
   /* A monster that shoots (monsters.js `range`: Hask's Lookout): its plain blow is a shot, its miss a missed shot, a dodge dodges the shot. */
   shot: '{who} shoots {target} for {n}.',
   shot_miss: '{who} shoots at {target} and misses.',

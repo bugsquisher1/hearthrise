@@ -33,6 +33,29 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-23 Attacks with a Counter: the Rat King and the Sewer (owner, "Yes, start with the Sewer"): BUILT, `1689` to `1691` STAGED, not played
+
+**How it plays.** The Rat King now has three attacks of his own, and each of the Sewer's five regular monsters has one. An attack is named over the monster as it winds up. One weapon type's ability is its Counter: cast in time it says "Countered", any other interrupt says "No Effect", and an attack left alone lands at full strength. Hunts play themselves, so a Counter is an action bar slot with a condition ("an enemy is hiding"), and it works the same with the browser closed. The Bestiary keeps the Counter to itself until it is learned.
+
+**The rule** (`src/data/foe-attacks.js`, `src/core/hunt/foe-attacks.js`).
+
+| Creature | Attack | What it does | Counter | Learned by |
+|---|---|---|---|---|
+| Rat King | Drain Ambush | hides, then bites from behind | Hunter's Mark (Bow) | a win on Careful |
+| Rat King | Sewer Fever | poisons the whole party | Clear Spring (Staff) | a win on Steady |
+| Rat King | Tail Lash | heavy damage to one hero | Stand Fast (Sword and Shield) | a win on Bold |
+| Culvert Bat | Roost | hides, then bites from behind | Hunter's Mark | 1,000 kills |
+| Drain Rat | Feed | restores Health | Rend (Axes) | 1,000 kills |
+| Sump Slime | Thick Skin | reduces damage taken | Crack Plate (Hammer) | 1,000 kills |
+| Sewer Kobold | Hook Swing | heavy damage to one hero | Stand Fast | 1,000 kills |
+| Cistern Spider | Venom | poisons the whole party | Clear Spring | 200 kills |
+
+One regular monster in a fight uses its trick at a time, 12 s apart (eight at once halved XP even with every Counter). Learning is the account's, from the hero with the most; it adds no damage. Careful and Steady keep their no-death rule. No monster Health moved.
+
+**Measured** (about 300 hunts on stand-in abilities, before the fifteen were built; repeated on the real ones before release): with no Counter the Rat King's hunt earns 5 to 11% less XP and the Sewer 7% less; with every Counter 2% less at most; no death on Careful or Steady; server work a settle up 3% at most.
+
+**Next.** The owner plays it; then Rook the Poacher, Chief Coppercap, Captain Hask and Smolder. Final numbers after the Talent rework.
+
 ### 2026-12-11 Gold is worth earning: the goal line walks the bands (game-designer, lane/gold-economy, on 82969ec084): RULED and BUILT (client only, no price moved, no migration)
 
 **How it plays.** The Shop's "For your gold" opens with two rows. **Next buy** is what the purse should buy now. **Saving for** is the next thing it cannot buy yet, with "Need N more". At Level 7 with 21,590 it reads "Next buy: Iron Warhammer (21,000 gp, Level 10)" and "Saving for: House (26,000 gp)". On day two with 341,000 it no longer says a 4,000 gp bag rung or a 13,000 Garden: it names the Root Cellar (80,000), and once the deed, the dummy and the rooms are all in reach it saves for the hero's Weapon glow. By week two, with a full House, it saves for the hero's Ember Glow and the hall's next work. A Key Ring is named the day a key lands in the bag.

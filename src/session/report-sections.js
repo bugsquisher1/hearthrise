@@ -77,7 +77,7 @@ export function reportFrom(raw) {
     gear: g && nat(g.w) !== null && nat(g.a) !== null && nat(g.n) !== null ? { w: g.w, a: g.a, n: g.n } : null,
     dry: counts(raw.dry, 32), dealt: counts(raw.dealt, 64), healed: counts(raw.healed, 64),
     deep: nat(raw.deep), falls: fallsOf(raw.falls),
-    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup),
+    heal: counts(raw.heal, 16), took: tookOf(raw.took, raw.seats), sup: supOf(raw.sup), attacks: counts(raw.attacks, 16), countered: counts(raw.countered, 16),
   };
 }
 

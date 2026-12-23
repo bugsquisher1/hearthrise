@@ -248,12 +248,14 @@ const ARMS = {
     /* Muster Barrows: the bucket 600 reads at its middle (B600, depthAt), the bucket 630 at the step the hunt stands at (632, its own "Held Depth");
        the bucket 650 held 5 minutes is left out, and Cooked Shrimp, a fourth source, out of the line but not of the shares */
     const LEDGER = Object.assign({}, SCALE, { heal: { mend: 410, greater_mend: 300, shelter: 190, cooked_shrimp: 100 }, took: { 0: 640, 1: 360 },
-      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, seats: { 0: 'Bran', 1: 'Ash' } });
+      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, attacks: { roost: 12, tail_lash: 3, feed: 2 }, countered: { roost: 7, feed: 2 }, seats: { 0: 'Bran', 1: 'Ash' } });
     const csOf = (sections, cards) => ({ slot: 0, read: (k) => sections[k], record: { residue: { huntSummaries: cards || [] } } });
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
     const LINES = ['Party healing: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage taken: Bran 64%, Ash 36%', `Supplies bought per hour at Depth ${B600}: 4,000`, `Supplies bought per hour at Depth ${D632}: 4,180`,
+      /* (an attack with a Counter: `attacks` holds all the party met, so 12 with 7 countered landed 5; a word the game has no attack for, tail_lash here, is left out) */
+      'Roost: Landed 5, Countered 7', 'Feed: Landed 0, Countered 2',
       /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
       'Each hero\'s Level XP for a kill depends on their own Level'];
     const got = X.W.ledgerLines(viewed);
@@ -265,7 +267,7 @@ const ARMS = {
     /* the end card's risk block ends on them, the residue keeps them, the return card shows them */
     const f = X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (JSON.stringify(lines.slice(-8)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-8)));
+    if (JSON.stringify(lines.slice(-10)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-10)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(X.W.ledgerLines(card.report.depth)) !== JSON.stringify(LINES)) out.push('the residue changed the ledger: ' + JSON.stringify(card.report.depth));
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: MUSTER } });
@@ -424,6 +426,7 @@ const MUTANTS = [
   ['a depth held a moment is said', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))', 'x[1] > 0)'],
   ['the supplies are an hour of the whole hunt', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.round((g * 3600000) / ms)', 'Math.round(g)'],
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],
+  ['an attack met counts as landed (HR-LEDGER)', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', "Math.max(0, (met[id] || 0) - (beat[id] || 0))", '(met[id] || 0)'],
   ['the return card shows no ledger', 'HR-LEDGER', 'src/shell/windows/away.js', 'const ledger = depthWords ? ledgerLines(depth) : [];', 'const ledger = [];'],
   ['the end card shows no ledger', 'HR-LEDGER', 'src/shell/hunt-report.js', '  if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });', ''],
   /* QA pass 9: the whole hunt's supplies an hour beside the depth line's */

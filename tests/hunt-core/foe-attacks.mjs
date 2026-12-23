@@ -1,0 +1,363 @@
+// tests/hunt-core/foe-attacks.mjs — THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js, src/core/hunt/foe-attacks.js; owner 2026-12-23: "maybe
+// there is a mechanic that ONLY a xbow can interrupt otherwise the party takes big damage"). Run by run-all.mjs. `--only a,b` runs those cases.
+//
+//   rows          every attack is a valid spell row with one Counter, on a creature that stands on a ground; the Sewer's six play them
+//   hide          a hiding monster can't be hit by a blow or a tick, heroes turn to the rest of the pull (alone, they keep it), and it bites a
+//                 hero who is not a tank as it lands; Hunter's Mark, fired by "an enemy is hiding" at a monster that is not the hero's target, ends it
+//   crush         the blow lands whole on a worn shield and at the braced share on a hero holding the Counter's status
+//   only-counter  Stagger does not end an attack's wind-up and a Parry does not turn its blow (No Effect); a plain spell is still ended
+//   shell         a monster in its shell takes 60% of a blow; its Counter breaks it, any other ability and a standing Armor Break do not
+//   feed          it starts only under its health line, puts back its share a second, and a Rend stops it
+//   poison        it ticks on the whole party; its Counter lifts it from every hero at once, one event an attack; a cleanse does not
+//   turns         a pull of eight starts one of these every ATTACKS.gateMs, never eight together
+//   conditions    each condition holds only while its attack stands, in reach
+//   lore          what is learned (src/core/attack-lore.js): a win on each Risk, a kill count, never by a boss on another list
+//   report        the hunt report counts what the party met and what its Counter met, each once, the same however the windows are cut
+//   play          THE ONE ENGINE (CLAUDE.md section 6): a four in the Sewer through the real settle meets every attack, counters some, and the hunt
+//                 is the same settled in one window (closed) and in 1-minute windows (viewed); each fall of the Rat King is a win on its Risk in
+//                 every hero's delta
+//   mutants       each rule planted back, each caught by its own case.
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, loadCore, plant, makeReport, hero, mon, world, instOf, judgeMutants, inMutantBatch } from './fixtures/h1.js';
+import { supplySession } from './fixtures/h4.js';
+import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+
+const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+const V = sourceQuery(ROOT);
+const { SIDE } = await import(pathToFileURL(join(ROOT, 'src/core/hunt/sides.js')).href + V);
+async function load(root) {
+  const M = await loadCore(root);
+  const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
+  M.FA = await imp('src/data/foe-attacks.js');
+  M.MS = await imp('src/data/monster-spells.js');
+  M.AD = await imp('src/data/abilities.js');
+  M.ST = await imp('src/data/statuses.js');
+  M.G = await imp('src/data/hunt-grounds.js');
+  M.foe = await imp('src/core/hunt/foe-attacks.js');
+  M.report = await imp('src/core/hunt/report.js');
+  M.lore = await imp('src/core/attack-lore.js');
+  M.hall = await imp('src/core/hunt/hall-formula.js');
+  M.spells = await imp('src/core/hunt/monster-spells.js');
+  M.status = await imp('src/core/hunt/status.js');
+  M.heals = await imp('src/core/hunt/heal-rules.js');
+  M.mf = await imp('src/core/hunt/monster-formula.js');
+  M.units = await imp('src/core/hunt/unit-index.js');
+  return M;
+}
+
+const recorder = (M, seed) => {
+  const events = [];
+  return { atMs: 0, dtMs: 100, swing: 0, rng: M.rng.createRng(M.rng.hashSeed('foe-attacks', seed || 1)), events, emit: (e) => events.push(e), track: () => {} };
+};
+const of = (sc, type, f) => sc.events.filter((e) => e.type === type && (!f || f(e)));
+const H = (M, id, x, y, role, o) => hero(M, id, x, y, Object.assign({ kind: role, role, dist: 1, chase: true, tmode: 'nearest', stance: 'balanced', acc: 1000, maxHit: 6, def: 0, hp: 5000, maxHp: 5000, maxMana: 500, mana: 500 }, o || {}));
+/* The Sewer's own rows, as the hunt plays them; a creature's first cast waits `wait` ms here, so a case knows when it starts */
+const sewer = (M) => M.mf.formulaTable('millrace_sewer', M.MONSTERS);
+const fight = (M, units, o) => {
+  const w = world(M, units, Object.assign({ phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }, { aggro: false, holder: null }, { aggro: false, holder: null }] }, o || {}));
+  return Object.assign(instOf(M, w), { makeUnit: M.worldstate.makeUnit, monsters: sewer(M), heroes: {} });
+};
+const foe = (M, id, kind, x, y, o) => mon(M, id, 0, x, y, Object.assign({ kind, target: 1, hp: 4000, maxHp: 4000, spellCds: {} }, o || {}));
+/* `steps` sub-steps of the monsters' casts and the statuses, `each(i, sc)` first */
+function run(M, inst, sc, steps, each) {
+  for (let i = 0; i < steps; i++) {
+    sc.atMs = i * 100;
+    if (each) each(i, sc);
+    M.movement.occupancy(inst); M.damage.resolveAttacks(inst, sc); M.spells.castSpells(inst, sc); M.status.tickStatuses(inst, sc); M.spells.dropCasts(inst, sc);
+  }
+}
+/* hero `u`'s bar entry: ability slots with their conditions */
+const bar = (M, u, inst, slots, range) => { inst.heroes[u.id] = { role: u.role, range: range || 1, slots: M.conditions.heroSlots(slots.map(([id, ...conditions], i) => ({ id: 's' + i, action: { type: 'ability', id }, conditions })), null), hs: supplySession(M, { bag: { chalked_earth_rune: { loaded: 50 }, chalked_rupture_rune: { loaded: 50 } } }), actionSet: 'hunt' }; return u; };
+const cond = (metric) => ({ metric, op: 'eq', value: true });
+
+const cases = {
+  rows: (M) => {
+    const { FOE_ATTACKS, FOE_ATTACK_SPELLS } = M.FA;
+    const bad = M.MS.validate(M.MONSTERS).concat(M.FA.validate(M.MONSTERS, M.AD.ABILITIES, M.ST.STATUSES));
+    if (bad.length) return bad.join('; ');
+    const t = sewer(M);
+    for (const [kind, list] of Object.entries(FOE_ATTACKS)) {
+      if (!M.MONSTERS[kind]) return kind + ' is no monster';
+      const row = t[kind], casts = M.MS.castsOf(row);
+      for (const a of list) if (!casts.includes(a.id) || !M.MS.hasCounter(M.MS.spellOn(row, a.id))) return kind + ' does not play ' + a.id + ' in the Sewer: ' + casts;
+      const boss = M.MONSTERS[kind].boss === true;
+      if (boss ? list.map((a) => a.risk).join() !== 'careful,steady,bold' : list.length !== 1 || !(list[0].kills > 0)) return kind + ' teaches ' + JSON.stringify(list);
+    }
+    /* a crushing blow stands in for the role's own wind-up: one monster never winds up two */
+    if (M.MS.castsOf(t.rat_king).includes('tail_lash') || M.MS.castsOf(t.rat_king).length !== 3) return 'the Rat King casts ' + M.MS.castsOf(t.rat_king);
+    /* the bounds an attack has are not a plain spell's */
+    const plain = { n: 'X', shape: 'group', range: 6, windupMs: 2000, cdMs: 20000, hitPm: 10000, element: null };
+    if (!M.MS.validateSpell(plain, 'x').length || M.MS.validateSpell({ ...plain, counter: 'parry' }, 'x').length) return 'only an attack with a Counter may hit for ten blows';
+    if (!M.MS.validateSpell({ ...plain, hitPm: 1000, shape: 'strike' }, 'x').length) return 'a strike with no Counter passed';
+    if (!(Object.keys(FOE_ATTACK_SPELLS).length >= 8)) return 'the Sewer has eight attacks';
+    return null;
+  },
+  hide: (M) => {
+    const tank = H(M, 1, 13, 3, 'tank', { target: 10 }), bow = H(M, 2, 11, 3, 'ranger', { target: 11 });
+    const bat = foe(M, 10, 'culvert_bat', 14, 3), rat = foe(M, 11, 'drain_rat', 13, 4, { spellCds: { feed: 1e9 } });
+    const inst = fight(M, [tank, bow, bat, rat]);
+    const sc = recorder(M, 3);
+    let seen = null, hit = null, tick = null, told = 0;
+    run(M, inst, sc, 60, (i) => {
+      if (i !== 20) return;
+      seen = M.units.engagedFoesOf(inst, SIDE.company).map((m) => m.id).join();
+      const said = () => of(sc, 'miss', (e) => e.hidden === true && e.t === 10).length, before = said();
+      hit = M.damage.landHit(inst, sc, tank, bat, 100, null, { id: 'basic' });
+      tick = M.damage.landHit(inst, sc, tank, bat, 100, null, { id: 'bleed', dot: true });
+      told = said() - before;
+    });
+    const start = of(sc, 'spell', (e) => e.spell === 'roost')[0], end = of(sc, 'spell_end', (e) => e.spell === 'roost')[0];
+    if (!start || start.hide !== true || !end || end.why !== 'landed' || end.atMs - start.atMs !== 4000) return 'the Roost did not run its 4 s: ' + JSON.stringify([start, end]);
+    if (seen !== '11') return 'heroes still turn to a hiding bat: ' + seen;
+    if (hit.dmg !== 0 || tick.dmg !== 0 || of(sc, 'dmg', (e) => e.t === 10 && e.atMs > start.atMs && e.atMs < end.atMs).length) return 'a hiding bat was hit';
+    if (told !== 1) return 'the blow at a hiding bat did not say so once';
+    const bite = of(sc, 'dmg', (e) => e.ability === 'roost');
+    if (bite.length !== 1 || bite[0].t !== 2) return 'the bite did not land on the one hero who is not a tank: ' + JSON.stringify(bite);
+    if (M.units.engagedFoesOf(inst, SIDE.company).length !== 2) return 'the bat never came back into the fight';
+    /* alone, it is the foe there is */
+    const solo = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), foe(M, 10, 'culvert_bat', 14, 3)]);
+    const s2 = recorder(M, 3); run(M, solo, s2, 10);
+    if (M.units.engagedFoesOf(solo, SIDE.company).map((m) => m.id).join() !== '10') return 'a lone hiding monster left the fight';
+    /* THE COUNTER: the bow's Mark, on "an enemy is hiding", at the bat while the hero fights the rat; already Marked or not */
+    const b2 = foe(M, 10, 'culvert_bat', 14, 3, { markPm: 100, markUntil: 1e9 }), i2 = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger', { target: 11 }), b2, foe(M, 11, 'drain_rat', 13, 4, { spellCds: { feed: 1e9 } })]);
+    bar(M, i2.world.units[1], i2, [['hunters_mark', cond('enemy_hiding')]], 6);
+    const s3 = recorder(M, 3);
+    run(M, i2, s3, 60, () => M.abilities.castAbilities(i2, s3));
+    const c = of(s3, 'counter');
+    if (c.length !== 1 || c[0].ok !== true || c[0].u !== 2 || c[0].t !== 10 || c[0].ability !== 'hunters_mark' || c[0].spell !== 'roost') return 'the Mark did not counter the Roost: ' + JSON.stringify(c);
+    if (of(s3, 'spell_end')[0].why !== 'countered' || of(s3, 'dmg', (e) => e.ability === 'roost').length) return 'a countered Roost still bit';
+    return null;
+  },
+  crush: (M) => {
+    const play = (kind, id, o) => {
+      const row = M.FA.FOE_ATTACK_SPELLS[id];
+      const t = H(M, 1, 13, 3, 'tank', { target: 10 });
+      if (!o.bare) t.shieldWorn = true;
+      const k = foe(M, 10, kind, 14, 3), inst = fight(M, [t, k]);
+      inst.monsters = { ...inst.monsters, [kind]: { ...inst.monsters[kind], spells: [id], spellRows: { [id]: row } } };
+      /* THE COUNTER, cast from the bar as "an enemy is winding up at me" holds: it lays Standing Fast, under which the blow lands */
+      if (o.held) bar(M, t, inst, [['stand_fast', { metric: 'enemy_casting', op: 'gte', value: 1, subject: 'self' }]]);
+      const sc = recorder(M, 5); run(M, inst, sc, 25, o.held ? () => M.abilities.castAbilities(inst, sc) : null);
+      return { sc, hit: of(sc, 'dmg', (e) => e.ability === id)[0] };
+    };
+    /* the Kobold's swing at one hero, and the Rat King's lash over the ground in front of him */
+    for (const [kind, id] of [['kobold_tosher', 'hook_swing'], ['rat_king', 'crushing_lash']]) {
+      const open = play(kind, id, {}), held = play(kind, id, { held: true }), bare = play(kind, id, { bare: true });
+      if (!open.hit || !held.hit) return id + ' never landed';
+      /* the same dice: the braced blow is a quarter of the open one, less Standing Fast's own 25% (a rounding each way) */
+      if (Math.abs(held.hit.amount - open.hit.amount * 0.25 * 0.75) > 2 || open.hit.amount < 20) return 'the braced ' + id + ' took ' + held.hit.amount + ' of ' + open.hit.amount;
+      if (of(open.sc, 'counter').length || of(held.sc, 'counter', (e) => e.ok && e.u === 1 && e.t === 10 && e.spell === id).length !== 1) return 'only the braced ' + id + ' is countered';
+      if (bare.hit.amount !== open.hit.amount) return 'a worn shield braced ' + id + ': ' + open.hit.amount + ' of ' + bare.hit.amount;
+    }
+    return null;
+  },
+  'only-counter': (M) => {
+    const t = H(M, 1, 13, 3, 'melee_dps', { target: 10 }), k = foe(M, 10, 'kobold_tosher', 14, 3), inst = fight(M, [t, k]);
+    bar(M, t, inst, [['stagger', cond('target_winding_up')]]);
+    const sc = recorder(M, 7); run(M, inst, sc, 30, () => M.abilities.castAbilities(inst, sc));
+    if (!of(sc, 'cast', (e) => e.ability === 'stagger').length) return 'CONTROL: Stagger never fired';
+    if (of(sc, 'spell_end')[0].why !== 'landed') return 'Stagger ended a Hook Swing';
+    const no = of(sc, 'counter');
+    if (no.length !== 1 || no[0].ok !== false || no[0].ability !== 'stagger') return 'Stagger met the attack without No Effect: ' + JSON.stringify(no);
+    /* a Parry standing on it turns nothing and is kept for the next blow */
+    const p = foe(M, 10, 'kobold_tosher', 14, 3, { statuses: [{ s: 'parried', src: 1, left: 60000, next: 0, scale: 1000 }], swingLeftMs: 60000 }), i2 = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), p]);
+    const s2 = recorder(M, 7); run(M, i2, s2, 21);
+    if (of(s2, 'spell_end')[0].why !== 'landed' || !of(s2, 'dmg', (e) => e.ability === 'hook_swing').length) return 'a Parry turned a Hook Swing';
+    if (of(s2, 'counter', (e) => e.ok === false && e.ability === 'parry' && e.u === 1).length !== 1 || !p.statuses.some((s) => s.s === 'parried')) return 'the Parry was spent, or said nothing';
+    /* a plain wind-up is still Stagger's */
+    const slime = foe(M, 10, 'sump_slime', 14, 3, { spellCds: { thick_skin: 1e9 } }), i3 = fight(M, [H(M, 1, 13, 3, 'melee_dps', { target: 10 }), slime]);
+    bar(M, i3.world.units[0], i3, [['stagger', cond('target_winding_up')]]);
+    const s3 = recorder(M, 7); run(M, i3, s3, 30, () => M.abilities.castAbilities(i3, s3));
+    const e3 = of(s3, 'spell_end')[0];
+    return e3 && e3.why === 'interrupted' && !of(s3, 'counter').length ? null : 'Stagger no longer ends a plain wind-up: ' + JSON.stringify(e3);
+  },
+  shell: (M) => {
+    const t = H(M, 1, 13, 3, 'melee_dps', { target: 10 }), slime = foe(M, 10, 'sump_slime', 14, 3, { spellCds: { mf_brute: 1e9 } }), inst = fight(M, [t, slime]);
+    const sc = recorder(M, 9);
+    const blow = () => { const s = recorder(M, 11); const r = M.damage.landHit(inst, Object.assign(s, { atMs: 0 }), t, slime, 400, null, { id: 'basic' }); return r.dmg; };
+    const open = blow();
+    run(M, inst, sc, 14);
+    if (!slime.statuses || !slime.statuses.some((s) => s.s === 'thick_skin')) return 'the shell never went up';
+    const shelled = blow();
+    if (Math.abs(shelled - open * 0.6) > 1 || open < 20) return 'the shell kept ' + shelled + ' of ' + open + ', not 60%';
+    if (M.foe.counterLands(inst, sc, t, slime, 'rend') || !slime.statuses.length) return 'a Rend broke a shell';
+    M.status.applyStatus(inst, slime, M.ST.STATUSES.armor_break, { u: 1, maxHit: 1, runeTier: 1 }, sc);
+    if (!slime.statuses.some((s) => s.s === 'thick_skin')) return 'Armor Break alone broke the shell';
+    slime.statuses = slime.statuses.filter((s) => s.s !== 'armor_break');
+    if (!M.foe.counterLands(inst, sc, t, slime, 'crack_plate') || slime.statuses.length) return 'the Counter did not break the shell';
+    if (of(sc, 'counter', (e) => e.ok && e.spell === 'thick_skin' && e.ability === 'crack_plate').length !== 1) return 'the broken shell was not said';
+    return blow() === open ? null : 'the monster still kept a share of a blow';
+  },
+  feed: (M) => {
+    const play = (hp, slots) => {
+      const t = H(M, 1, 13, 3, 'melee_dps', { target: 11 }), rat = foe(M, 10, 'drain_rat', 14, 3, { hp }), other = foe(M, 11, 'drain_rat', 13, 4, { spellCds: { feed: 1e9 } }), inst = fight(M, [t, rat, other]);
+      if (slots) bar(M, t, inst, slots);
+      const sc = recorder(M, 13); run(M, inst, sc, 80, slots ? () => M.abilities.castAbilities(inst, sc) : null);
+      return { sc, rat, inst };
+    };
+    if (of(play(2400).sc, 'spell').length) return 'a rat at 60% of its health started to feed';
+    const fed = play(2000);
+    if (fed.rat.hp !== 2000 + 6 * 80) return 'six seconds of feeding put back ' + (fed.rat.hp - 2000) + ', not 2% a second of 4,000';
+    /* its healing is a monster's mend (it names its spell), never a hero's: the settle's tally throws on a healer it does not know */
+    const heals = of(fed.sc, 'heal', (e) => e.t === 10);
+    if (heals.length !== 6 || !heals.every((e) => e.spell === 'feed' && e.ability === undefined)) return 'a feeding rat heals as a hero does: ' + JSON.stringify(heals[0]);
+    M.tally.tallyEvents(fed.sc.events, M.tally.rosterOf(fed.inst.world));
+    /* THE COUNTER: the axes' Rend, on "an enemy is healing itself", at the feeding rat while the hero fights the other */
+    const cut = play(2000, [['rend', cond('enemy_healing')]]);
+    const c = of(cut.sc, 'counter');
+    if (c.length !== 1 || !c[0].ok || c[0].t !== 10 || c[0].spell !== 'feed') return 'the Rend did not stop the feeding rat: ' + JSON.stringify(c);
+    return of(cut.sc, 'heal', (e) => e.t === 10).length <= 1 ? null : 'it kept feeding';
+  },
+  poison: (M) => {
+    const party = [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger'), H(M, 3, 10, 4, 'mage'), H(M, 4, 9, 3, 'healer')];
+    const sp = foe(M, 10, 'cistern_spider', 14, 3, { spellCds: { mf_brute: 1e9 } }), inst = fight(M, [...party, sp]);
+    const sc = recorder(M, 15); let lifted = null;
+    run(M, inst, sc, 60, (i) => {
+      if (i !== 45) return;
+      for (const h of party) if (!h.statuses || !h.statuses.some((s) => s.s === 'venom')) lifted = 'hero ' + h.id + ' is not poisoned';
+      if (!lifted && (M.foe.counterLifts(inst, sc, party[3], 'ward') || party.some((h) => !h.statuses.length))) lifted = 'another ability lifted the poison';
+      if (!lifted && M.ST.harmful(M.ST.STATUSES.venom)) lifted = 'a cleanse takes the poison off';
+      if (!lifted) M.foe.counterLifts(inst, sc, party[3], 'clear_spring');
+    });
+    if (lifted) return lifted;
+    if (party.some((h) => h.statuses.length)) return 'the Counter left a hero poisoned';
+    const c = of(sc, 'counter');
+    if (c.length !== 1 || !c[0].ok || c[0].u !== 4 || c[0].t !== 10 || c[0].spell !== 'venom') return 'one attack is one countered line: ' + JSON.stringify(c);
+    const per = party.map((h) => of(sc, 'dmg', (e) => e.t === h.id && e.ability === 'venom').length);
+    return per.every((n) => n === 3) ? null : 'the venom ticked ' + per + ' times by the 4.5 s mark, not 3 each';
+  },
+  turns: (M) => {
+    const t = H(M, 1, 13, 3, 'tank', { target: 10, hp: 9e6, maxHp: 9e6 });
+    const pull = [[14, 3], [13, 4], [12, 3], [13, 2], [14, 4], [12, 4], [12, 2], [14, 2]].map(([x, y], i) => foe(M, 10 + i, 'sump_slime', x, y, { spellCds: { mf_brute: 1e9 } }));
+    const inst = fight(M, [t, ...pull]);
+    const sc = recorder(M, 17); run(M, inst, sc, 600);
+    const at = of(sc, 'spell', (e) => e.spell === 'thick_skin').map((e) => e.atMs), gate = M.FA.ATTACKS.gateMs;
+    if (at.length < 4) return 'only ' + at.length + ' started in a minute';
+    for (let i = 1; i < at.length; i++) if (at[i] - at[i - 1] < gate - 100) return 'two started ' + (at[i] - at[i - 1]) + ' ms apart';
+    return null;
+  },
+  conditions: (M) => {
+    const t = H(M, 1, 13, 3, 'ranger', { target: 11 }), a = foe(M, 10, 'culvert_bat', 14, 3), b = foe(M, 11, 'drain_rat', 13, 4), inst = fight(M, [t, a, b]);
+    const h = { range: 6, hs: {} };
+    const holds = (m) => { const cx = { inst, u: t, h, slot: { action: { type: 'ability', id: 'hunters_mark' }, conditions: [] }, atMs: 0 }; return M.conditions.holds(cx, cond(m)) ? (cx.foe ? cx.foe.id : true) : false; };
+    const all = ['enemy_hiding', 'enemy_in_shell', 'enemy_healing', 'party_poisoned'];
+    if (all.some(holds)) return 'a condition held with no attack standing';
+    a.cast = { s: 'roost', ms: 4000, left: 2000, kind: 'strike', x: 13, y: 3, dx: 0, dy: 0, r: 0, len: 0, hide: true, counter: 'hunters_mark' };
+    if (holds('enemy_hiding') !== 10) return 'a hiding bat was not found';
+    h.range = 1; a.x = 20;
+    if (holds('enemy_hiding')) return 'a monster out of reach was found';
+    a.cast = null; a.x = 14; h.range = 6;
+    const st = (s, left = 1000) => [{ s, src: 10, left, next: 500, scale: 1000 }];
+    a.statuses = st('thick_skin'); if (holds('enemy_in_shell') !== 10 || holds('enemy_healing')) return 'a shell was not read';
+    a.statuses = st('feed'); if (holds('enemy_healing') !== 10 || holds('enemy_in_shell')) return 'feeding was not read';
+    b.statuses = st('feed'); if (holds('enemy_healing') !== 11) return "the hero's own target does not come first";
+    t.statuses = st('venom'); if (holds('party_poisoned') !== true) return 'poison on the party was not read';
+    t.statuses = st('venom', 0); return holds('party_poisoned') ? 'spent poison was read' : null;
+  },
+};
+
+cases.lore = (M) => {
+  const L = M.lore, said = (l) => l.map((a) => a.id + ':' + a.learned + ':' + a.have + '/' + a.need).join();
+  if (said(L.learnedAttacks('rat_king', 9999, null)) !== 'drain_ambush:false:0/1,sewer_fever:false:0/1,crushing_lash:false:0/1') return 'kills taught a boss attack: ' + said(L.learnedAttacks('rat_king', 9999, null));
+  if (said(L.learnedAttacks('rat_king', 0, { careful: 0, steady: 0, bold: 3 })) !== 'drain_ambush:false:0/1,sewer_fever:false:0/1,crushing_lash:true:1/1') return 'a Bold win teaches its own attack alone, in any order';
+  if (said(L.learnedAttacks('cistern_spider', 199, null)) !== 'venom:false:199/200' || said(L.learnedAttacks('cistern_spider', 200, null)) !== 'venom:true:200/200') return 'a regular monster teaches at its count';
+  if (L.learnedAttacks('forest_wolf', 9999, null).length || L.learnedAttacks(undefined, 1, null).length) return 'a creature with no attack taught one';
+  const t = sewer(M), hall = M.hall.hallTable('krells_hold_hall', M.MONSTERS);
+  if (!L.winTeaches('rat_king', t.rat_king) || L.winTeaches('drain_rat', t.drain_rat) || L.winTeaches('rat_king', M.MONSTERS.rat_king) || L.winTeaches('rat_king', null)) return 'a win teaches only where the boss used his attacks';
+  if (!hall || !hall.rat_king || L.winTeaches('rat_king', hall.rat_king)) return 'a Rat King off his ground, on his catalogue spells, taught one';
+  const c = L.makeWinCounter();
+  c.record('boss_win', 1, { target: 'rat_king', risk: 'bold' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'careful' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'bold' });
+  c.record('kill_monster', 1, { target: 'rat_king', risk: 'bold' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'reckless' }); c.record('boss_win', 1, { target: 'no id', risk: 'bold' });
+  const ops = L.bossWinOps(c);
+  if (JSON.stringify(ops.map((o) => [o.kind, o.key, o.period, o.add])) !== JSON.stringify([['stat', 'ev:boss_win:bold:rat_king', '', 2], ['stat', 'ev:boss_win:careful:rat_king', '', 1]])) return 'the ops are ' + JSON.stringify(ops);
+  return ops.every((o) => o.key.length <= 64) && L.bossWinOps(null).length === 0 ? null : 'a key past 64';
+};
+
+cases.report = (M) => {
+  const party = [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger'), H(M, 3, 9, 3, 'healer')];
+  const sp = foe(M, 10, 'cistern_spider', 14, 3, { spellCds: { mf_brute: 1e9 } }), bat = foe(M, 11, 'culvert_bat', 13, 4, { spellCds: { roost: 9000 } }), inst = fight(M, [...party, sp, bat]);
+  const sc = recorder(M, 19);
+  run(M, inst, sc, 200, (i) => { if (i === 30) M.foe.counterLifts(inst, sc, party[2], 'clear_spring'); });
+  /* the bat dies with its attack half run: neither landed nor countered */
+  bat.alive = false; run(M, inst, sc, 1);
+  const roster = { ...M.tally.rosterOf(inst.world), scale: { step: 5, fromMs: 0, toMs: 20000, seats: { 1: 0, 2: 1, 3: 2 } } };
+  const whole = M.tally.tallyEvents(sc.events, roster).heroes, met = of(sc, 'spell_end').length;
+  for (const id of [1, 2, 3]) if (JSON.stringify([whole[id].report.attacks, whole[id].report.countered]) !== '[{"venom":1,"roost":1},{"venom":1}]') return 'hero ' + id + ' reports ' + JSON.stringify([whole[id].report.attacks, whole[id].report.countered]) + ' of ' + met;
+  const cut = sc.events.findIndex((e) => e.type === 'counter'), part = (list) => M.tally.tallyEvents(list, roster).heroes[2].report;
+  const fold = M.report.addReport(part(sc.events.slice(0, cut)), part(sc.events.slice(cut)));
+  if (JSON.stringify([fold.attacks, fold.countered]) !== '[{"venom":1,"roost":1},{"venom":1}]') return 'cut between the poison and its Counter the report reads ' + JSON.stringify([fold.attacks, fold.countered]);
+  const sent = M.report.reportProposal(fold, null, null);
+  return JSON.stringify([sent.attacks, sent.countered]) === '[{"roost":1,"venom":1},{"venom":1}]' ? null : 'the settle sends ' + JSON.stringify(sent);
+};
+
+/* THE PLAY: a four on Steady in the Sewer, twenty minutes through the real settle */
+const ROLES4 = ['tank', 'ranger', 'mage', 'healer'];
+async function playCase(root) {
+  const P = await loadPlay(root), M = await load(root);
+  const slot = (id, metric) => ({ id: 'c_' + id, action: { type: 'ability', id }, conditions: metric ? [cond(metric)] : [] });
+  const played = (windowMs) => {
+    const spells = {}, counters = {}, wins = {}; let falls = 0;
+    const x = P.run('millrace_sewer', 12, ROLES4, { spanMs: 1200000, windowMs, plan: { risk: 'steady', danger: 5 },
+      bar: (role) => P.refBar('millrace_sewer').concat(role === 'ranger' ? [slot('hunters_mark', 'enemy_hiding')] : []),
+      onWindow: (out) => { for (const e of out.events || []) {
+        if (e.type === 'spell') spells[e.spell] = (spells[e.spell] || 0) + 1;
+        if (e.type === 'counter') counters[e.spell + (e.ok ? '' : ':no')] = (counters[e.spell + (e.ok ? '' : ':no')] || 0) + 1;
+      }
+      falls += (out.members[0].delta.journal.meta.km || {}).rat_king || 0;
+      for (const p of out.members) for (const o of p.delta.progress || []) if (o.key.startsWith('ev:boss_win:')) wins[p.key + ' ' + o.key] = (wins[p.key + ' ' + o.key] || 0) + o.add; } });
+    return { kills: x.kills, totals: JSON.stringify(x.totals), spells, counters, wins, falls };
+  };
+  const closed = played(1200000), viewed = played(60000);
+  if (!(closed.kills > 0)) return 'CONTROL: the four killed nothing in the Sewer';
+  if (closed.totals !== viewed.totals || JSON.stringify(closed.spells) !== JSON.stringify(viewed.spells) || JSON.stringify(closed.counters) !== JSON.stringify(viewed.counters)) return 'a viewed and a closed hunt met other attacks: ' + JSON.stringify([closed.spells, viewed.spells, closed.counters, viewed.counters]);
+  for (const id of Object.keys(M.FA.FOE_ATTACK_SPELLS)) if (!(closed.spells[id] > 0)) return id + ' was never met in twenty minutes: ' + JSON.stringify(closed.spells);
+  if (!(closed.falls > 0)) return 'CONTROL: the Rat King never fell';
+  for (const p of [closed, viewed]) if (Object.keys(p.wins).length !== 4 || !Object.entries(p.wins).every(([k, n]) => k.endsWith(' ev:boss_win:steady:rat_king') && n === p.falls)) return p.falls + ' falls on Steady are the wins ' + JSON.stringify(p.wins);
+  return closed.counters.roost > 0 ? null : 'the bow never countered a Roost: ' + JSON.stringify(closed.counters);
+}
+
+const F = 'src/core/hunt/foe-attacks.js', S = 'src/core/hunt/monster-spells.js', D = 'src/core/hunt/damage.js';
+const mutants = [
+  { name: 'a hiding monster is hit', case: 'hide', edits: [[D, '  if (hiding(target)) {', '  if (false && hiding(target)) {']] },
+  { name: 'heroes stay on a hiding monster', case: 'hide', edits: [['src/core/hunt/unit-index.js', 'const seen = (list) => (list.some(hiding)', 'const seen = (list) => (false && list.some(hiding)']] },
+  { name: 'the bite takes the tank', case: 'hide', edits: [[F, 'isEnemy(u, h) && !(HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank))', 'isEnemy(u, h) && (HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank))']] },
+  { name: "the Mark goes to the hero's own target", case: 'hide', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.foe && cx.foe.alive) return cx.foe;\n', '']] },
+  { name: 'a worn shield braces a crushing blow', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp)', 'const tag = held ? { id, mult: sp.bracePm } : marked(sp)']] },
+  { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'const held = sp.bracePm > 0 && bracedAgainst(h, sp);', 'const held = false;']] },
+  { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },
+  { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || sp.counter === 'parry';", 'const turned = true;']] },
+  { name: 'a shell keeps nothing', case: 'shell', edits: [[D, '  if (kept < 1000) mult = (mult * kept) / 1000;\n', ''], [D, '  if (kept < 1000) n = Math.floor((n * kept) / 1000);\n', '']] },
+  { name: 'any ability breaks a shell', case: 'shell', edits: [[F, 'STATUSES[s.s].counter === ability);', 'STATUSES[s.s].counter);'], [F, 'if (LIFTS.has(ability)) for', 'for']] },
+  { name: 'it feeds at full health', case: 'feed', edits: [[S, ' || (hasCounter(sp) && !ready(u, sp))', '']] },
+  { name: "a monster's own healing reads as a hero's", case: 'feed', edits: [['src/core/hunt/status.js', '...(isHero(unit) ? { ability: st.s } : { spell: st.s })', 'ability: st.s']] },
+  { name: 'the Counter lifts the poison from its caster alone', case: 'poison', edits: [[F, '(h !== u && !isAlly(u, h))', 'h !== u']] },
+  { name: 'a cleanse takes the poison off', case: 'poison', edits: [['src/data/statuses.js', '!row.ground && !row.counter && (', '!row.ground && (']] },
+  { name: 'every monster of a pull does its own at once', case: 'turns', edits: [[S, '      if (sp.turns) takeTurn(inst, u);\n', '']] },
+  { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
+  { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },
+  { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
+  { name: 'kills teach a boss attack', case: 'lore', edits: [['src/core/attack-lore.js', 'a.risk === undefined ? nat(kills) : nat(wins && wins[a.risk])', 'nat(kills) || nat(wins && wins[a.risk])']] },
+  { name: 'a condition reads out of reach', case: 'conditions', edits: [['src/core/hunt/conditions.js', ' || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;', ' || ignores(cx.slot, m)) continue;']] },
+];
+
+const R = makeReport('hunt-core/foe-attacks');
+const M = await load(ROOT);
+const at = process.argv.indexOf('--only');
+const only = at > 0 ? new Set(String(process.argv[at + 1] || '').split(',')) : null;
+const ran = (n) => !only || only.has(n);
+if (!inMutantBatch()) for (const [cn, fn] of Object.entries({ ...cases, play: () => playCase(ROOT) })) {
+  if (!ran(cn)) continue;
+  let why = null;
+  try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+  R.ok(!why, cn + ': ' + why);
+}
+const picked = (process.argv.includes('--no-mutate') ? [] : mutants).filter((mu) => ran(mu.case));
+const whys = await judgeMutants(picked, async (mu) => {
+  const p = plant(mu.edits, PLAY_TREES);
+  try { return cases[mu.case] ? cases[mu.case](await load(p.root)) : await playCase(p.root); } finally { p.done(); }
+});
+picked.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
+if (!R.fails.length) console.log('  ' + Object.keys(cases).filter(ran).length + ' cases + play, ' + picked.length + ' mutants caught');
+R.finish();

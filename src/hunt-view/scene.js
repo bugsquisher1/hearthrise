@@ -49,6 +49,7 @@
 //      a walk, an idle and a guard follow the foe.
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
+import { isAttack } from '../data/foe-attacks.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -292,8 +293,10 @@ export function createHuntScene(o) {
       case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); break;
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
-      case 'spell': marks.open(ev, start, read.huntId); break;
+      /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
+      case 'spell': marks.open(ev, start, read.huntId); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
       case 'spell_end': marks.close(ev.u); break;
+      case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }
     huntCue(ev, { start: land, now, drawnAt, read, isHero, isBoss, kindOf });   // its sound as it shows, only while on screen (sound-cues.js)
@@ -380,6 +383,7 @@ export function createHuntScene(o) {
     let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
+    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;
     if (Number.isFinite(p.fade)) alpha *= p.fade;   // timeline.js T8: a far correction fades out and in, never slides across the ground
     const died = dead.get(u);
     if (died !== undefined) {

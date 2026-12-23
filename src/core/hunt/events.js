@@ -16,7 +16,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-export const EVENT_VERSION = 10;
+export const EVENT_VERSION = 11;
 
 /* type → its required fields. `u` acts, `t` is acted on (unit ids). */
 export const EVENT_TYPES = Object.freeze({
@@ -41,12 +41,16 @@ export const EVENT_TYPES = Object.freeze({
   floor: Object.freeze(['floor', 'by']),
   /* monster-spells.js: a monster's telegraphed area spell. `spell` STARTS its mark: the shape (shapes.js kind, origin x, y,
      aim offset dx, dy, r, len) and the windup `ms` it lands after (marks.js markTiles: the tiles to draw, the server's own).
-     `spell_end` CLOSES it: why 'landed' (hits: the heroes struck), 'killed' or 'reset' (the caster fell or left the fight),
+     `spell_end` CLOSES it: why 'landed' (hits: the heroes struck), 'killed' or 'reset' (the caster fell or left the fight), 'countered',
      'interrupted' (a hero's Stagger ended it) or 'parried' (it landed on a Parried caster: nothing, a `miss` with parried on each).
      A MEND (shape 'mend') names the packmate it lands on as `t`, at its tile, and marks nothing; its landing is a `heal` naming
      the `spell` (hits 0 or 1). */
   spell: Object.freeze(['u', 't', 'spell', 'shape', 'x', 'y', 'ms']),
   spell_end: Object.freeze(['u', 'spell', 'why']),
+  /* foe-attacks.js: hero `u`'s `ability` met monster `t`'s attack `spell` (src/data/foe-attacks.js). ok true: it was the Counter, and the
+     attack is stopped (a wind-up ended: its spell_end says why 'countered'; its status off; or its blow taken at the braced share).
+     ok false: the wrong ability, No Effect */
+  counter: Object.freeze(['u', 't', 'spell', 'ability', 'ok']),
   /* boss-phases.js: a called boss crossed a line (phase: adds | enrage) */
   boss_phase: Object.freeze(['u', 'phase']),
   /* targeting.js */

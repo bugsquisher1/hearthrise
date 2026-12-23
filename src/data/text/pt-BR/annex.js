@@ -269,7 +269,7 @@ export const ANNEX = {
   ld_add: 'Adicionar',
   ld_add_v: 'Comida, bebida ou munição',
   ld_movement: 'Movimento',
-  ld_tiles: 'Quadrados até o Alvo',
+  ld_tiles: 'Casas até o Alvo',
   ld_reserve: 'Reserva',
   ld_reserve_buys: 'Compra de Suprimentos',
   ld_reserve_v: 'Enquanto o ouro passar da reserva',

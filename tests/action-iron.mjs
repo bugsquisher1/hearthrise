@@ -328,7 +328,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   /* a heal used later than the hardest hit here allows, and a test that waits for monsters */
   await supply(page, 2);
   await page.fill(C + '[data-f="value"][data-i="0"]', '1'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
-  await says(C + '[data-tip="risk"]', /^Below the Largest Hit/);
+  await says(C + '[data-tip="risk"]', /^Below Max Hit Taken/);
   await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_aoe'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="0"]', 'gte'); await page.fill(C + '[data-f="value"][data-i="0"]', '3'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="note"]', /\d/);

@@ -69,7 +69,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   /* what the conditions come to */
   hit_taken: 'Max Hit Taken',
   at_use: 'Health at Use',
-  risk: 'Below the Largest Hit',
+  risk: 'Below Max Hit Taken',
   risk_tip: 'A single hit can kill before this is used.',
   never: 'Never Used',
   waits: 'Not Used Below {n} Targets',

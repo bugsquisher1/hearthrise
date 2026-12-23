@@ -31,7 +31,7 @@ export const WANT_RARITIES = Object.freeze(['rare', 'very_rare']);
 export const WANT_PICKS = Object.freeze(['rare']);
 
 /** An item page's bids (market_item `bids`): { orders, qty, bestEach, bestQty }, or null when nobody wants it. `bestQty` is how many are wanted at
-    bestEach itself (1700); null when the server did not say. */
+    bestEach itself (1705); null when the server did not say. */
 export function bidsOf(raw) {
   if (!isObj(raw) || !pos(raw.orders) || !pos(raw.best_each)) return null;
   return { orders: raw.orders, qty: count(raw.qty), bestEach: raw.best_each, bestQty: pos(raw.best_qty) };

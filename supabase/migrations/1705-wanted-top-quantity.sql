@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1700-wanted-top-quantity.sql — HOW MANY ARE WANTED AT THE HIGHEST PRICE
+-- supabase/migrations/1705-wanted-top-quantity.sql — HOW MANY ARE WANTED AT THE HIGHEST PRICE
 --
--- STATUS: supabase/migration-notes/1700-wanted-top-quantity.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1705-wanted-top-quantity.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1550-market-trait-filter.sql.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-241.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-247.
 --
 -- WHY. An item page and the Wanted read answered the highest price and ONE quantity over every price, so six wanted read as six at 29 gp when one was.
 -- WHAT. Both answers gain best_qty: the units wanted at best_each itself, over every order at that price (item page: 0 when nobody wants it).
@@ -17,8 +17,8 @@ do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_market_item(uuid,integer,text)', '94e34de4a0b7b216253901b9136a59a3', '7d3a71922c3c976572d5d2913f537ea2'),
-    ('public.hr_market_wants(uuid,integer,text[])', '35c56fdad3b461cb7741d019e2184a53', '29477b926f7456fd73538951964cbc67')) q(sig, pre, post) loop
+    ('public.hr_market_item(uuid,integer,text)', '94e34de4a0b7b216253901b9136a59a3', '8ef5da03a81e170fe375dcb7d9dfcc4b'),
+    ('public.hr_market_wants(uuid,integer,text[])', '35c56fdad3b461cb7741d019e2184a53', '33f947de4216871118c038fbe4fe5691')) q(sig, pre, post) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
     continue when v_md5 = f.post;   -- a second apply changes nothing
     if v_md5 is distinct from f.pre then raise exception 'WANTED-TOP: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
@@ -27,7 +27,7 @@ begin
        $o$'best_each', max(w.max_each))
     into v_bids$o$,
        $n$'best_each', max(w.max_each),
-         'best_qty', coalesce(sum(w.qty_left) filter (where w.top), 0))   -- WANTED-TOP (1700): how many are wanted at best_each itself
+         'best_qty', coalesce(sum(w.qty_left) filter (where w.top), 0))   -- WANTED-TOP (1705): how many are wanted at best_each itself
     into v_bids$n$),
       ('public.hr_market_item(uuid,integer,text)',
        $o$    from public.market_wanted w
@@ -43,7 +43,7 @@ begin
            where w.kind = 'item' and w.item_id = any (p_items) and w.expires_at > now() and w.user_id <> v_uid
            group by w.item_id) x;$o$,
        $n$    from (select w.item_id, max(w.max_each) as best, sum(w.qty_left) as qty, count(*) as n,
-                 sum(w.qty_left) filter (where w.top) as best_qty   -- WANTED-TOP (1700): how many are wanted at best_each itself
+                 sum(w.qty_left) filter (where w.top) as best_qty   -- WANTED-TOP (1705): how many are wanted at best_each itself
             from (select y.*, y.max_each = max(y.max_each) over (partition by y.item_id) as top from public.market_wanted y
                    where y.kind = 'item' and y.item_id = any (p_items) and y.expires_at > now() and y.user_id <> v_uid) w
            group by w.item_id) x;$n$)) q(sig, was, now) where q.sig = f.sig loop

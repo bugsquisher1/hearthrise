@@ -163,7 +163,7 @@ export async function disbandParty(account, cs) {
   return askVia(cs, 'hunt_party_disband', async () => settled(cs, await account.server.rpc('hr_hunt_party_disband', { p_slot: cs.slot, p_idem: newIdem() }), peers));
 }
 
-/** Take back an invitation of `cs`'s party (1704): the account that sent it, or the one whose hero leads; its last one closes a party of one. */
+/** Take back an invitation of `cs`'s party (1706): the account that sent it, or the one whose hero leads; its last one closes a party of one. */
 export async function cancelInvite(account, cs, invite) {
   if (!usable(account, cs) || !UUID.test(String(invite))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);

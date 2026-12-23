@@ -30,6 +30,7 @@
 //   IT-17 six heroes in the row at 1366, two of them a friend's: the player's own names and Stamina whole, the friend's by name and Level, none over the next (H127)
 //   IT-18 in a hunt at 1366 with Chat open a notice lies on nothing: not on the medallion, the hero's name, Chat, the Analyzer or the Party (H142)
 //   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
+//   IT-20 a tip that needs the loot list's room, a tall Party and Chat open settle at once at 1366, the list whole on the screen (H148)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
@@ -292,6 +293,26 @@ async function noticeRule({ fails, open, shot }) {
     return { list, on: ['.hi-medal', '.hi-medal .hi-name', '[data-hs-win="chat"]', '.hi-analyzer', '.hp-party'].filter((q) => hits(box(q))) }; });
   if (r.on.length) fails.push('IT-18 the notice at ' + r.list + ' lies on ' + r.on.join(', '));
   if (o.errors.length) fails.push('IT-18 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* A tip that needs two lines of the loot list's room, a tall Party and Chat open at 1366: Chat stands on the right, the tip under the Party and the list whole on the
+   screen, and none of them moves again (hunting review 2026-12-23 H148: each gave way to the other, and the list's foot stopped 32 px under the screen). */
+async function settleRule({ fails, open, shot }) {
+  const loot = { reinforced_bronze_helm: 1, bronze_platebody: 3, rat_tail: 12, leather_boots: 1, leather_hood: 2, bronze_helm: 2, cooked_shrimp: 2 };
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { FOUR(e); for (const v of ['hero', 'party']) if (e.hunt_analyzer && e.hunt_analyzer[v]) e.hunt_analyzer[v].loot = loot; } }), p = o.page;
+  if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
+  if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') && !!document.querySelector('.is-hunt-topbar > .hs-pointer') && document.querySelectorAll('.hi-feed-l.is-loot > li').length === 6, null, 8000))) { fails.push('IT-20 no hunt with Chat, a tip and six kinds of loot'); await o.ctx.close(); return; }
+  await p.addStyleTag({ content: '.hi-analyzer { min-height: 470px !important; } [data-hs-widget="party"] { padding-bottom: 80px; }' });
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    await p.waitForTimeout(i ? 250 : 900);
+    const b = await boxes(p, { feed: '.hi-feed', chat: '[data-hs-win="chat"]', tip: '.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer' });
+    seen.push(!b.feed || !b.chat || !b.tip ? 'missing ' + JSON.stringify(b) : (b.chat.l > 683 ? 'Chat right' : 'Chat left') + (b.feed.b > 768 ? ', the list ends at ' + b.feed.b : '') + (over(b.tip, b.feed) ? ', the tip on the list' : ''));
+  }
+  await shot(p, 'settled');
+  if (seen.some((x) => x !== 'Chat right')) fails.push('IT-20 Chat, a tip and the loot list at 1366: ' + seen.join(' | '));
+  if (o.errors.length) fails.push('IT-20 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
 }
 
@@ -559,6 +580,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-9')) await chatRule(k);
     if (k.runs('IT-18')) await noticeRule(k);
     if (k.runs('IT-19')) await slainRule(k);
+    if (k.runs('IT-20')) await settleRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
@@ -571,6 +593,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['IT-20 Chat stands on a list a tip has short', 'src/shell/hud-room.js', "(e.closest('.is-short') ? fullFeed(q) : q)", 'q'],
   ['IT-19 the slain hero\'s whole line falls under its bars', 'src/shell/widgets/party-panel.js', 'card && fellSeat(seen) ? drawnHud().slainWord() : words', 'words'],
   ['IT-1 a resting hero shows no Stamina', 'src/shell/widgets/iron-top.js', "cls(tab, 'is-resting', rests);", "cls(tab, 'is-resting', false);"],
   ['IT-1 Heroes is gone from the top bar', 'src/shell/launcher.js', 'hud.heroesHtml(ctx) + ', ''],

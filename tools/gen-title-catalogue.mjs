@@ -2,7 +2,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/gen-title-catalogue.mjs — GENERATE THE TITLES' SERVER CATALOGUE.
 //
-// src/data/titles.js is the single source of what a title costs and what it takes; Postgres must know it to do what only it may: count
+// src/data/titles.js (gold, Call Out's prizes) and src/data/slayer-titles.js (one a creature, the Bestiary's Slayer rank: no price, marked
+// `slayer`) are the source of what a title costs and what it takes; Postgres must know it to do what only it may: count
 // the hero's kills and re-quote the price under the lock, on its own clock. Emitted as hr_titles, one row per title, a full delete +
 // insert replace. A hero's held titles (player_titles) are not touched: a title dropped from the data reads as nothing worn (hr_title_of joins).
 //
@@ -12,25 +13,33 @@
 //
 // REFUSES (throws, nothing written): an id that is not one; words the client would drop (src/data/titles.js TITLE_WORDS); a filler name
 // (CLAUDE.md §10); two titles with one set of words; a price that is not whole; kills that aren't; no monster, an unknown monster, one
-// monster counted twice in a row; a row with no label or noun.
+// monster counted twice in a row; a row with no name, label or noun (a Slayer title is shown on its creature's own page: its words are all it needs).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { TITLES, TITLE_WORDS } from '../src/data/titles.js';
+import { SLAYER_TITLES } from '../src/data/slayer-titles.js';
 import { MONSTERS } from '../src/data/monsters.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a new row moves OUT_FILE to a forward file, like every generated catalogue. */
 /* 2027-03-25: Tyler 11-09 renamed five titles (Wolfslayer, Warden, Crownbreaker, Sewerlord, Slagbreaker); ids unchanged, so holders keep them. */
 /* 2027-02-28 carries the sample of five. The two prizes of Call out (lane/c-boss-call) land in this forward file, the same full replace, whichever order the two lanes apply in. */
-export const OUT_FILE = '2027-03-25-title-names-catalogue.generated.sql';
+/* 1677 (owner 2026-12-22): the Bestiary's Slayer titles join, and the table learns which they are. */
+export const OUT_FILE = '1677-slayer-titles-catalogue.generated.sql';
+/* the catalogue in force before it: what a rollback re-applies */
+export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 const PRICE_MAX = 1000000000;
 const FILLER = /\b(shadow|void|ancient|eternal|dark|forgotten)\b/i;
 const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+
+/** Every title the server knows, in its order: the ones for sale and the prizes, then the Slayer titles. */
+export const ALL_TITLES = Object.freeze({ ...TITLES, ...SLAYER_TITLES });
+const isSlayer = (id) => Object.hasOwn(SLAYER_TITLES, id);
 
 /** What is wrong with the rows, as sentences. Pure. */
 export function problemsOf(titles, ctx = {}) {
@@ -45,7 +54,7 @@ export function problemsOf(titles, ctx = {}) {
       if (seen.has(t.words)) out.push(`${id}: the words "${t.words}" are on two titles`);
       seen.add(t.words);
     }
-    if (typeof t.name !== 'string' || !t.name.trim()) out.push(`${id}: it has no name`);
+    if (!isSlayer(id) && (typeof t.name !== 'string' || !t.name.trim())) out.push(`${id}: it has no name`);
     for (const said of [t.name, t.words]) if (typeof said === 'string' && FILLER.test(said)) out.push(`${id}: "${said}" is a filler name (CLAUDE.md §10)`);
     /* 0 is legal: a title that is itself a prize, the same row with no charge. */
     if (!whole(t.price, 0, PRICE_MAX)) out.push(`${id}: ${t.price} is not a whole price`);
@@ -54,7 +63,7 @@ export function problemsOf(titles, ctx = {}) {
     if (!counted.length) out.push(`${id}: it counts no monster`);
     if (new Set(counted).size !== counted.length) out.push(`${id}: a monster is counted twice`);
     for (const m of counted) if (!monsters[m]) out.push(`${id}: ${m} is not a monster`);
-    if (typeof t.label !== 'string' || !t.label.trim() || typeof t.noun !== 'string' || !t.noun.trim()) out.push(`${id}: it has no label or noun for its count`);
+    if (!isSlayer(id) && (typeof t.label !== 'string' || !t.label.trim() || typeof t.noun !== 'string' || !t.noun.trim())) out.push(`${id}: it has no label or noun for its count`);
   }
   return out;
 }
@@ -62,17 +71,19 @@ export function problemsOf(titles, ctx = {}) {
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const texts = (a) => `array[${a.map(lit).join(', ')}]::text[]`;
 
-export function build(titles = TITLES) {
+export function build(titles = ALL_TITLES) {
   const problems = problemsOf(titles);
   if (problems.length) throw new Error('gen-title-catalogue: ' + problems.join('; '));
-  const rows = Object.entries(titles).map(([id, t], i) => `  (${lit(id)}, ${lit(t.words)}, ${t.price}, ${t.kills}, ${texts(t.monsters)}, ${i})`);
+  const rows = Object.entries(titles).map(([id, t], i) => `  (${lit(id)}, ${lit(t.words)}, ${t.price}, ${t.kills}, ${texts(t.monsters)}, ${i}, ${isSlayer(id)})`);
   return `-- ════════════════════════════════════════════════════════════════════════
 -- ${OUT_FILE} — WHAT A HERO CAN BE CALLED, AND WHAT IT TAKES.
--- Generated by tools/gen-title-catalogue.mjs from src/data/titles.js.
+-- Generated by tools/gen-title-catalogue.mjs from src/data/titles.js and src/data/slayer-titles.js.
 --   Any hand edit FAILS \`node tools/gen-title-catalogue.mjs --check\`.
 -- A row moves no value: hr_title_buy counts the hero's kills and re-quotes from it under its lock, and answers quote_changed if the price moved.
 -- RLS on, no policy, no client grant: a client reads a title through the \`titles\` section. No begin/commit.
--- REVERSIBLE: drop the table with the verbs that read it (2027-02-28-titles.sql). ON THE EA SECURITY LIST.
+-- REVERSIBLE: re-apply the catalogue file applied before this one (${WAS_FILE}); the column stays, and a held title
+--   that file doesn't have reads as none until this one is applied again. NEVER drop the table or its functions: every envelope, every chat line
+--   and the town look read them. ON THE EA SECURITY LIST.
 -- ════════════════════════════════════════════════════════════════════════
 create table if not exists public.hr_titles (
   title_id text primary key check (title_id ~ '^[a-z0-9_]{1,32}$'),
@@ -80,15 +91,17 @@ create table if not exists public.hr_titles (
   price    bigint not null check (price between 0 and ${PRICE_MAX}),
   kills    bigint not null check (kills >= 1),
   monsters text[] not null check (cardinality(monsters) >= 1),
-  ord      int not null
+  ord      int not null,
+  slayer   boolean not null default false
 );
+alter table public.hr_titles add column if not exists slayer boolean not null default false;
 alter table public.hr_titles enable row level security;
 revoke all on table public.hr_titles from public, anon, authenticated, service_role;
 comment on table public.hr_titles is
-  '${OUT_FILE}: one row per title (src/data/titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes and the monsters they count. Read only by SECURITY DEFINER functions.';
+  '${OUT_FILE}: one row per title (src/data/titles.js, src/data/slayer-titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes, the monsters they count and whether it is a Bestiary Slayer title. Read only by SECURITY DEFINER functions.';
 
 delete from public.hr_titles;
-insert into public.hr_titles (title_id, words, price, kills, monsters, ord) values
+insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slayer) values
 ${rows.join(',\n')};
 
 -- §4 SELF-CHECK: there is a catalogue, every word fits the seam's 40 letters, and no client can read or write the table.
@@ -107,7 +120,7 @@ end $$;
 
 function selftest() {
   let bad = 0;
-  const clean = problemsOf(TITLES);
+  const clean = problemsOf(ALL_TITLES);
   if (clean.length) { console.error('gen-title-catalogue --selftest: the tree is not clean: ' + clean.join('; ')); process.exit(2); }
   const bites = (name, want, titles) => {
     const hit = problemsOf(titles).some((p) => p.includes(want));

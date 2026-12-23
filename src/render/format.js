@@ -135,6 +135,8 @@ export function chance(f) {
 const unbroken = (s) => s.replace(/(\d) (?=[^\d\s])/g, '$1\u00a0');
 /** A length of time as the new HUD writes it: 9h 42m, 42m. */
 export const shortTime = (ms) => unbroken(hoursWords(ms));
+/** ...of hours hunted: 0h before the first minute. */
+export const hoursTime = (ms) => (ms < 60000 ? unbroken(say('{h}h', { h: 0 })) : shortTime(ms));
 /** "8s", "1.5s" from seconds, by the same rule. */
 export const secondsWords = (s) => unbroken(say('{s}s', { s: dec(s) }));
 /** ...a running one's: 48s before its first minute, '' with none. */

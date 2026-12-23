@@ -13,12 +13,11 @@ import { t } from '../../../render/player-text.js';
 import { factionIconHtml } from '../../widgets/bits.js';
 import { pieceName, serverNowOf, sideMotto, sideName, swapReady } from '../../faction-words.js';
 import { pieceOffered } from './faction.js';
-import { draw, span } from './iron-parts.js';
+import { draw, span, time } from './iron-parts.js';
 import { paintScene } from '../town-iron/frame.js';
 import { campParty, drawCamp, partyLook } from '../town-iron/camp.js';
 
 const DAY = 86400000;
-const time = (ms) => (ms < 60000 ? '0h' : span(ms));
 const days = (ms) => t('character.days', { count: Math.max(1, Math.round(ms / DAY)) });
 
 export const factionTabHtml = () => '<div class="ic-road" aria-hidden="true"></div><div class="ic-faction"></div>';

@@ -22,19 +22,22 @@ const bodies = [];
 
 /** `url` at its door's own stamp; `loading` the door's loading line's text row; `also` what else the window needs before it is built (its stylesheet). */
 export function bodyLoader(url, loading, also = () => null) {
-  let asking = false, failed = false, failedAt = 0, told = () => {}, coming = Promise.resolve();
+  let asking = false, failed = false, failedAt = 0, told = null, coming = Promise.resolve();
+  const tell = () => { const then = told; told = null; if (then) then(); };
   const door = {
     body: null,
     words: () => t(failed ? 'controls.load_failed' : loading),
     owed: () => !door.body && !failed,
-    /** `then`: the one told, the last who asked. @param {() => void} [then] @returns {Promise<void>} settled when it came or failed */
+    /** `then`: the one told, the last who asked. Kept only while the file is on its way: it holds its asker's whole screen, and a loader outlives
+        every hero's (perf-budget PB-LEAK). @param {() => void} [then] @returns {Promise<void>} settled when it came or failed */
     load(then) {
+      if (door.body || (failed && Date.now() - failedAt < RETRY_MS)) return coming;
       if (then) told = then;
-      if (asking || door.body || (failed && Date.now() - failedAt < RETRY_MS)) return coming;
+      if (asking) return coming;
       asking = true;
       const before = bodies.length;
       coming = Promise.all([lateImport(url), also()])
-        .then(async ([m]) => { if (uiIron(globalThis.document)) await Promise.all(bodies.slice(before).map((b) => b.load())); door.body = m; told(); }, () => { asking = false; failed = true; failedAt = Date.now(); told(); });
+        .then(async ([m]) => { if (uiIron(globalThis.document)) await Promise.all(bodies.slice(before).map((b) => b.load())); door.body = m; tell(); }, () => { asking = false; failed = true; failedAt = Date.now(); tell(); });
       return coming;
     },
   };

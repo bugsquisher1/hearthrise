@@ -18,7 +18,7 @@
   "state_reads_a_settle": 0,
   "settle_cpu_ms_a_hero_hour": 1
  },
- "calibration_ms": 190.9,
+ "calibration_ms": 220.3,
  "fixtures": {
   "lone_L10_meadowbrook_thicket": {
    "statements_a_settle": 4,
@@ -30,7 +30,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 1,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 5574
+   "settle_cpu_ms_a_hero_hour": 5502
   },
   "party4_L20_millrace_sewer": {
    "statements_a_settle": 4,
@@ -42,7 +42,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 4173
+   "settle_cpu_ms_a_hero_hour": 2867
   },
   "town_hour_bench": {
    "statements_a_settle": 8,
@@ -54,7 +54,7 @@
    "party_reads_a_settle": 0,
    "member_reads_a_settle": 0,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 2357
+   "settle_cpu_ms_a_hero_hour": 2329
   },
   "krell4_L80_deadly_watched": {
    "statements_a_settle": 1,
@@ -66,7 +66,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 6346
+   "settle_cpu_ms_a_hero_hour": 5730
   },
   "krell4_L80_deadly_closed": {
    "statements_a_settle": 4,
@@ -78,7 +78,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2721
+   "settle_cpu_ms_a_hero_hour": 2359
   },
   "tower4_L80_climb": {
    "statements_a_settle": 4,
@@ -90,7 +90,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2856
+   "settle_cpu_ms_a_hero_hour": 2971
   },
   "supply4_L50_hasks_ford_deadly": {
    "statements_a_settle": 4,
@@ -102,7 +102,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2890
+   "settle_cpu_ms_a_hero_hour": 2972
   }
  },
  "history": [
@@ -1822,10 +1822,9 @@
    "at": "2026-12-23",
    "why": "rarity stats and weapon weaknesses (1818-1822): the same 4 statements a settle, so no new statement; the one Tower climb this row plays covers about 2% fewer hero-hours in its settles. tower-curve, 6 seeds, reaches the same floors before and after at Levels 40, 60 and 80",
    "raised": [
-    "party4_L20_millrace_sewer settle_cpu_ms_a_hero_hour: 4173 > 1994.9 (+100% = 3989.8) (calibration x0.68)",
     "tower4_L80_climb round_trips_a_hero_hour: 168.8 > 165.4 (+2% = 168.7)"
    ],
-   "calibration_ms": 190.9,
+   "calibration_ms": 220.3,
    "fixtures": {
     "lone_L10_meadowbrook_thicket": {
      "statements_a_settle": 4,
@@ -1837,7 +1836,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 1,
      "state_reads_a_settle": 0,
-     "settle_cpu_ms_a_hero_hour": 5574
+     "settle_cpu_ms_a_hero_hour": 5502
     },
     "party4_L20_millrace_sewer": {
      "statements_a_settle": 4,
@@ -1849,7 +1848,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
-     "settle_cpu_ms_a_hero_hour": 4173
+     "settle_cpu_ms_a_hero_hour": 2867
     },
     "town_hour_bench": {
      "statements_a_settle": 8,
@@ -1861,7 +1860,7 @@
      "party_reads_a_settle": 0,
      "member_reads_a_settle": 0,
      "state_reads_a_settle": 1,
-     "settle_cpu_ms_a_hero_hour": 2357
+     "settle_cpu_ms_a_hero_hour": 2329
     },
     "krell4_L80_deadly_watched": {
      "statements_a_settle": 1,
@@ -1873,7 +1872,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 1,
-     "settle_cpu_ms_a_hero_hour": 6346
+     "settle_cpu_ms_a_hero_hour": 5730
     },
     "krell4_L80_deadly_closed": {
      "statements_a_settle": 4,
@@ -1885,7 +1884,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
-     "settle_cpu_ms_a_hero_hour": 2721
+     "settle_cpu_ms_a_hero_hour": 2359
     },
     "tower4_L80_climb": {
      "statements_a_settle": 4,
@@ -1897,7 +1896,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
-     "settle_cpu_ms_a_hero_hour": 2856
+     "settle_cpu_ms_a_hero_hour": 2971
     },
     "supply4_L50_hasks_ford_deadly": {
      "statements_a_settle": 4,
@@ -1909,7 +1908,7 @@
      "party_reads_a_settle": 1,
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
-     "settle_cpu_ms_a_hero_hour": 2890
+     "settle_cpu_ms_a_hero_hour": 2972
     }
    }
   }

@@ -340,14 +340,15 @@ export const SIGNATURES = Object.freeze({
     costs: { of: 'spell', pay: 'hp', aboveHpPm: 700 }, reacts: [] }),
   convoy_bell: sig({ id: 'convoy_bell', n: 45, name: 'Convoy Bell', slot: 'necklace',
     home: { kind: 'monster', id: 'wagonmaster' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'With Lead Rein in your party: your heals on its wearer heal 30% more while it is below half health',
-    aura: { healPm: 300, to: 'with', with: 'lead_rein', belowPm: 500 }, reacts: [] }),
+    tip: 'Your heals are 20% stronger on an ally who wears the Lead Rein and is below half health',
+    aura: { healPm: 200, to: 'with', with: 'lead_rein', belowPm: 500 }, reacts: [] }),
   lead_rein: sig({ id: 'lead_rein', n: 46, name: 'Lead Rein', slot: 'belt',
     home: { kind: 'monster', id: 'wagonmaster' }, best: { seat: 'tank', ground: 'muster_barrows' },
     /* (CUT from 15%: the Rein's own half read 19.0 pace steps, over the band; 7.5% read 10.0, the Bell's half at 30% 9.1: each piece of
-       the pair sized as one Signature, 15 "Batch 4, measured") */
-    tip: 'With Convoy Bell in your party: below half health, you take 7.5% less damage',
-    aura: { takenPm: -75, with: 'convoy_bell', belowPm: 500 }, reacts: [] }),
+       the pair sized as one Signature, 15 "Batch 4, measured". CUT again 2026-12-23, 30% to 20% and 7.5% to 5%: on the weapon types' own
+       abilities the pair read +7.7% party XP; two Signatures are worth about 4% together, and this reads +5.7%) */
+    tip: 'When an ally wears the Convoy Bell, you take 5% less damage while you are below half health',
+    aura: { takenPm: -50, with: 'convoy_bell', belowPm: 500 }, reacts: [] }),
 
   /* ── BATCH 5 (lane/signatures-batch-5): Stagger's, Parry's and Gash's (#8, and two new numbers, 47 and 48) ── */
   stable_trolls_maul: sig({ id: 'stable_trolls_maul', n: 8, name: 'Stable Troll\'s Maul', slot: 'weapon', weapon: 'hammer', move: 'stagger',

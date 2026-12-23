@@ -31,12 +31,13 @@
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
 //         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
 //   EI-14 a report opened afresh starts on the newest hunt (H92), whatever older one was read last; it comes back from the Inventory as it was left
+//   EI-15 an upgrade among the Loot Kept (T103): the line names its hero and the press beside it is Equip, one `equip` for the hero who holds it; the rest keep Deposit
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -645,13 +646,45 @@ async function newestRule({ fails, open }) {
   await o.ctx.close();
 }
 
+/* EI-15 AN UPGRADE GOES ON FROM THE REPORT (town review 2026-12-23 T103): "Upgrade for Ada Thorn" stood over a lone Deposit, whose press put the upgrade away */
+async function upgradeRule({ fails, open, shot }) {
+  const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', does = (q) => drawn(o.page, act + ' [data-hs-act="' + q + '"]');
+  base.residue.huntSummaries[0].loot = [['bronze_helm', 1], ['rat_tail', 38]];
+  const o = await open({ ...base, oneHero: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; e.equipment = { weapon: 'bronze_sword' }; e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report keeps no helmet');
+  else {
+    await o.page.click(at('bronze_helm'));
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-upgrade');
+    if (!/Upgrade for Tyler/.test(await text(o.page, act)) || !(await does('rare-don')) || (await does('rare-stow'))) fails.push('EI-15 an upgrade the hero holds offers ' + (await text(o.page, act)));
+    await o.page.click(at('rat_tail'));
+    await o.page.waitForTimeout(300);
+    if ((await does('rare-don')) || !(await does('rare-stow'))) fails.push('EI-15 a rat tail offers ' + (await text(o.page, act)));
+    await o.page.click(at('bronze_helm'));
+    await o.page.waitForTimeout(300);
+    if (await does('rare-don')) await o.page.click(act + ' [data-hs-act="rare-don"]');
+    await until(() => sent(o.s, 'hr-accrue', 'equip').length > 0);
+    const put = sent(o.s, 'hr-accrue', 'equip').map((c) => JSON.stringify(c.body.equip || c.body));
+    if (put.length !== 1 || !/"helmet":"bronze_helm"/.test(put[0])) fails.push('EI-15 Equip sent ' + put.join(' | '));
+    Object.assign(o.s.env, { equipment: { weapon: 'bronze_sword', helmet: 'bronze_helm' }, inventory: { rat_tail: 38 } });
+    await pushEnvelope(o.page, o.s);
+    await wait(o.page, (q) => /Equipped/.test(document.querySelector(q).innerText), act, 4000);
+    if (!/Equipped/.test(await text(o.page, act)) || (await does('rare-don'))) fails.push('EI-15 the helmet put on reads ' + (await text(o.page, act)));
+  }
+  if (o.errors.length) fails.push('EI-15 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
+  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
+  ['EI-15 everything found is offered to put on', 'src/shell/windows/report-wear.js', "if (!j || j.verdict !== 'upgrade' || wearBlock(hero, item, j.slot)) continue;\n    const eq = equipmentOf(hero) || {}, ops = equipOps(j.slot,", "const eq = equipmentOf(hero) || {}, ops = equipOps((j && j.slot) || 'helmet',"],
   ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'leftRoom(cols.clientHeight - over, rowsTall(', 'leftRoom(cols.clientHeight - over, cols.clientHeight - left.clientHeight + rowsTall('],
   ['EI-13 a scrollbar takes the room of the lines (H93)', 'src/styles/report.css', 'overflow-y: auto; scrollbar-gutter: stable;', 'overflow-y: auto;'],
   ['EI-13 the last row\'s margin is left out', 'src/shell/windows/hunt-summary-iron.js', ' + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)', ''],

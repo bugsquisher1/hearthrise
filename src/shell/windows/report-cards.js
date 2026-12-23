@@ -98,7 +98,7 @@ export function findsOf(ctx, cards, { loot, rares, newest }) {
   const own = [...cards].map(([slot, c]) => ({ hero: hero(slot), c })).filter((x) => x.hero).map(({ hero: o, c }) => ({ hero: o, name: nameOf(o) || '', loot: c.loot || [], c }));
   const seen = new Set(rares.map((x) => x.p.id)), more = own.flatMap((x) => idsOf(x.c).flatMap((id) => piecesFoundIn(x.hero, id)).map((p) => ({ p, by: x.hero === cs ? '' : x.name }))).filter((x) => !seen.has(x.p.id));
   const mine = own.find((x) => x.hero === cs);
-  return { loot: !joined ? loot : topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || ''), rares: rares.concat(more) };
+  return { loot: !joined ? loot : topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || '', cs.slot), rares: rares.concat(more) };
 }
 
 /** The deaths a hero's card keeps, each with who struck it down from the account's death log. */

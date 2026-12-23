@@ -777,7 +777,8 @@ const sewerSeats = (f) => (Array.isArray(f.partySeats) ? f.partySeats.filter((s)
 /* The account's other heroes playing and outside this hero's party (the roster's names against the server's seat names), or null while
    either is unknown. A HUNTING HERO IS ONE OF THEM (QA pass 16 B: the recruits gathered on a recruit's tab and left the first hero, out
    hunting, alone): it is invited all the same and joins at the next Start (1051-company-start.sql, the planned seat), and once planned in
-   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more. */
+   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more. A hero in a friend's party (`withFriend`)
+   is not called back: Hunts offers no press for it (town review 2026-12-23 T148). */
 const outsideParty = (f) => {
   const hs = heroesOn(f);
   /* a hero in no party has no seats to read: every other hero is outside it */
@@ -786,7 +787,7 @@ const outsideParty = (f) => {
   /* a full party has no seat to bring anyone to (blind friends 2026-12-22: two players and their recruits, "Press Bring all" over a page with no such press) */
   if (seated.length >= PARTY.maxSize) return [];
   const promised = (h) => Number.isInteger(h.joins) && (h.joins === f.self || seated.includes((hs.find((x) => x.slot === h.joins) || {}).name));
-  return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && !seated.includes(h.name) && !promised(h));
+  return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && h.withFriend !== true && !seated.includes(h.name) && !promised(h));
 };
 /* The running hunt's place on the Danger scale ({ hunt, step, risk } from the `danger` section), or null off the scale. */
 const scaleHunt = (f) => (f.danger && f.danger.playing && f.danger.playing.hunt === f.huntId && DANGER_GROUNDS[f.huntId] ? f.danger.playing : null);

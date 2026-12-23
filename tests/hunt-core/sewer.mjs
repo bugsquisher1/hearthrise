@@ -2959,7 +2959,7 @@ const mutants = [
     edits: [['src/shell/launcher-coach.js', 'slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,', 'slotsOwned: rows ? rows.filter((r) => r.exists).length : null,']] },
   /* QA pass 16 B: a hero planned into the party (its company section's joins) is asked for again */
   { name: 'a hero planned into the party is still outside it', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });', 'joins: null });']] },
+    edits: [['src/shell/launcher-coach.js', 'joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null, withFriend', 'joins: null, withFriend']] },
   { name: 'a hero out hunting is never asked into the party', case: 'tutorial-shell-facts',
     edits: [['src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ']] },
   { name: 'one press of − sends the player to Save before the card\'s goal HP', case: 'coach-ring',

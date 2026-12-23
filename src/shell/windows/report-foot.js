@@ -19,7 +19,7 @@ import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { askStands, askUp } from '../armed-ask.js';
-import { townAsk } from '../back-in-town.js';
+import { townAsk, spareWords } from '../back-in-town.js';
 import { kindOf } from './report-kind.js';
 
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
@@ -50,7 +50,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
-  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step && step.words ? step.words : null);
+  prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
   const room = now && !live ? bagRoomOf(ctx.character) : null, full = !!room && room.used >= room.cap;
   const bag = q('.hsum-actions > [data-hs-act="bag"]');
   cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);

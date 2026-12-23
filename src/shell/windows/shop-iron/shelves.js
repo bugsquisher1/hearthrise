@@ -85,6 +85,12 @@ const dressed = (h) => ({ ...equipmentOf(h), ...upgradeOf(h).ops });
 export const upFor = (heroes, id, worn = heroes.map(dressed)) => heroes.some((h, i) => wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)
   && !(bagOf(h) || []).some((r) => r.id === id && r.qty > 0));
 
+/** The offers the shelves mark with an arrow, for the counter's line on them. Pure. */
+export function markedOf(ctx, offers) {
+  const heroes = heroesOf(ctx), worn = heroes.map(dressed);
+  return offers.filter((o) => o.kind === 'gear' && !lockOf(o, heroes) && upFor(heroes, o.item, worn));
+}
+
 function wareHtml(ctx, o, v) {
   const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item, v.worn), held = v.owned.get(o.item) || 0, name = itemName(o.item);
   const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');

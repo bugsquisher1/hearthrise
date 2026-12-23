@@ -81,6 +81,16 @@ async function townRule({ fails, open, shot, runs }) {
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
     const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
     if (!/^Bartholomew Ashgrove /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
+    /* an own hero this page has not open: Play and its Level, whole, the rest on its hover ("Level 12, hunti…" at 1366) */
+    const shut = await o.page.evaluate(async () => {
+      const { dressStrip } = await import('/src/shell/widgets/iron-top.js'), host = document.querySelector('.char-strip'), li = document.createElement('li');
+      li.className = 'char-tab-row is-unopened'; li.dataset.level = '12'; li.style.width = '142px';
+      li.innerHTML = '<button type="button" class="char-unopened" title="Play Dinah"><span class="char-tab-main"><span class="char-tab-name">Dinah</span><span class="char-unopened-line"><b class="char-unopened-play">Play</b><small class="char-tab-doing">Level 12, hunting in The Sewer</small></span></span></button>';
+      host.querySelector('.char-tabs').append(li); dressStrip(host, [], 3); li.style.width = '142px';
+      const said = [...li.querySelectorAll('.char-unopened-line > *')].filter((e) => e.offsetWidth), out = said.map((e) => e.textContent + (e.scrollWidth > e.clientWidth + 1 ? ' cut' : '')).join(' ') + ' | ' + li.querySelector('.char-tab-main').title.replace('\n', ' / ');
+      li.remove(); return out;
+    });
+    if (shut !== 'Play Level 12 | Play Dinah / Level 12, hunting in The Sewer') fails.push('IT-1 a hero not open here reads ' + shut);
     /* a hunt hides the strip while it is painted; on the first frame back in town the name is whole */
     const back = await o.page.evaluate(async () => { const e = document.querySelector('.char-strip'), n = e.querySelector('.char-tab.is-shown .char-tab-name'); e.style.display = 'none'; e.querySelector('.char-tab-row').style.width = '';
       await new Promise((r) => setTimeout(r, 2500)); e.style.display = ''; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return n.clientWidth + ' of ' + n.scrollWidth + (n.scrollWidth > n.clientWidth ? ' cut' : ''); });
@@ -669,6 +679,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-21 Chat lies over the dock', 'src/shell/shell.js', 'bars.concat(dockBars(doc, rel), feed', 'bars.concat(feed'],
   ['IT-21 the Analyzer reads through Chat', 'src/styles/iron-chat.css', '.is-over { background: var(--k-void); }', '.is-over { color: var(--k-value); }'],
   ['IT-21 the zoom is no floor', 'src/shell/hud-room.js', "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])'))", "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock'))"],

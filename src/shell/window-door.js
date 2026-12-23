@@ -45,6 +45,8 @@ export function windowDoor(id, url, pick, also = undefined) {
   Object.defineProperty(renderDoor, 'events', { get: () => { const w = win(); return (w && w.events) || []; } });
   renderDoor.inner = (ctx, el) => { const w = shown(el); return w && w.inner ? w.inner(ctx, el) : null; };
   renderDoor.title = (ctx) => { const w = win(); return w && w.title ? w.title(ctx) : null; };
+  /* its code before anyone opens it (renderers.js warmWindows); `refresh` paints it if it was opened meanwhile */
+  renderDoor.warm = (refresh) => door.load(() => refresh(id));
   return renderDoor;
 }
 

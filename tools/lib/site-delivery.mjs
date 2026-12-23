@@ -105,6 +105,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/death.js': 'src/shell/renderers.js imports the death window by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/characters.js': 'src/shell/renderers.js imports Characters by URL on the window\'s first open, src/app/party-unit.js on a load that owes a recruit its seat (lane/town-perf-1217)',
   'src/shell/windows/hunt-prep.js': 'src/shell/renderers.js imports Hunt prep by URL on the window\'s first open (lane/town-perf-1217)',
+  'src/shell/windows/monster.js': 'src/shell/renderers.js imports a creature\'s page by URL on the window\'s first open',
   'src/shell/windows/temper-pane.js': 'src/shell/windows/temper-door.js imports the Temper section by URL the first time the Services tab is drawn while the server sends temper_steps (lane/boot-path-cut)',
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',

@@ -15,6 +15,7 @@ export const HERO_LINES = Object.freeze({
   'found {item} in {hunt}.': 'found {item} in {hunt}.',
   'found a {rarity}: {item} ({traits}).': 'found a {rarity}: {item} ({traits}).',
   'found a {rarity}: {item}.': 'found a {rarity}: {item}.',
+  'found a {rarity} Seal.': 'found a {rarity} Seal.',
   'found the {item} in the Hearth Chest ({key})': 'found the {item} in the Hearth Chest ({key})',
   'fed the Great Hearth a {item}.': 'fed the Great Hearth a {item}.',
   'threw {show} on the Great Hearth.': 'threw {show} on the Great Hearth.',

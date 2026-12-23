@@ -67,6 +67,9 @@ renderTalents.patch = function patchTalents(el, ctx) {
   door.body.patchBody(host, ctx);
 };
 
+/* the new interface's, fetched behind the town (../renderers.js warmWindows) */
+renderTalents.warm = () => ironDoor.load();
+renderTalents.owed = ironDoor.owed;
 /* the map's keys and Find talent's typing (talents/find.js), and the new interface's cards over a row (the map answers a pointer itself) */
 renderTalents.events = Object.freeze(['keydown', 'input', 'mouseover', 'mouseout']);
 

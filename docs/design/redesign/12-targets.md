@@ -2190,8 +2190,8 @@ So the first weeks run faster than the pace of record for a company that never o
 | Meadowbrook Thicket | 41100 to 42800 | 1.02 to 1.02 | 1.30 to 1.35 | 1.06 to 1.10 |
 | Millrace Sewer | 7540 to 8450 | 0.95 to 0.98 | 1.05 to 1.10 | 1.00 to 1.04 |
 | Wickstead | 16900 to 13500 | 0.99 to 1.05 | 1.07 to 1.20 | 0.95 to 1.09 |
-| Mosslight Glade | 9310 to 8560 | 0.83 to 1.00 | 0.89 to 1.21 | 0.80 to 0.99 |
-| Coppercap Warrens | 4150 to 3840 | 0.90 to 1.00 | 1.01 to 1.19 | 0.92 to 1.02 |
+| Mosslight Glade | 9310 to 8300 | 0.83 to 0.97 | 0.89 to 1.17 | 0.80 to 0.96 |
+| Coppercap Warrens | 4150 to 3650 | 0.90 to 0.96 | 1.01 to 1.13 | 0.92 to 0.97 |
 | The Slake | 5600 to 5420 | 0.85 to 1.00 | 0.88 to 1.18 | 0.86 to 1.00 |
 | Pyre Field | 3200 to 3100 | 0.98 to 1.00 | 1.11 to 1.15 | 1.02 to 1.05 |
 | The Saltings (staged) | 4400 to 4560 | 0.91 to 0.91 | 1.01 to 1.04 | 0.88 to 0.90 |
@@ -2201,6 +2201,8 @@ So the first weeks run faster than the pace of record for a company that never o
 | The Tanyards | 4830 to 4780 | 1.05 to 1.03 | 1.21 to 1.20 | 1.06 to 1.05 |
 
 **Across the 19 open grounds:** gold an hour +4% for a four with a Mage and +2% for one without. A four with a Mage holds deeper, so it gains more. Level XP, kills and holds are the same to the number (24 of 24 cells replayed), since no fight reads coin.
+
+**The Glade and the Warrens stop short of 1.00 (EL-STAGE).** A four hunts both from Level 16 to 40. At 8560 and 3840 it owned everything open to it by Level 39 and held over a day of pay with nothing to buy, past the band of section 26. At 8300 and 3650 it holds 0.85 of a day. `stages.mjs` also buys the Level 15 rings and earrings now (section 36, 168,000 gp a party), which it never counted. With them off sale the band reads red, so that is the guard's own catch.
 
 **What pays less.** The first, shallow hour of a new party, because those Depths were paid over the rate their own share asked for: up to 10% on Wickstead (13, no Mage) and the Sewer (5), up to 9% in the Thicket (5). The same party makes it back at its hold.
 

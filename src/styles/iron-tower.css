@@ -104,7 +104,7 @@
 :root[data-ui="iron"] .bt-nx.is-tier b { color: var(--k-label); }
 
 /* ── WHO HOLDS THE START BACK ── */
-:root[data-ui="iron"] .bt-need { margin: 0 0 calc(2 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .bt-need { margin: 0 0 calc(2 * var(--m-ap)); text-wrap: pretty; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .bt-lit { font-weight: 700; color: var(--k-ember-3); }
 :root[data-ui="iron"] .bt-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .bt-lim { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 3px 1px 4px; font: 500 var(--t-micro)/1.18 var(--f-ui); color: var(--k-label); text-align: center; }
@@ -181,16 +181,16 @@
 
 /* a short World (1366 x 768, the bar under the window): what is told first stands whole, the next Keeper a head smaller, the rest a scroll away */
 @media (max-height: 820px) {
-  :root[data-ui="iron"] .bt-top { margin-bottom: calc(3 * var(--m-ap)); }
-  :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
-  :root[data-ui="iron"] .bt-foot { margin-top: calc(3 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-top { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-side .ik-sec { margin: var(--m-ap) 0; }
+  :root[data-ui="iron"] .bt-foot { margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-pl { padding: 4px 2px 2px; }
   :root[data-ui="iron"] .bt-keeper { min-height: 0; border-width: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-nk { padding: 0; }
   :root[data-ui="iron"] .bt-prizes { margin-top: var(--m-ap); }
   :root[data-ui="iron"] .bt-nx { margin-top: var(--m-ap); padding-block: 0; }
-  :root[data-ui="iron"] .bt-wings { margin-bottom: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .bt-wing { height: calc(19 * var(--m-ap)); padding-block: 0; }
+  :root[data-ui="iron"] .bt-wings { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .bt-wing { height: calc(18 * var(--m-ap)); padding-block: 0; }
   :root[data-ui="iron"] .bt-wing > span { display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {

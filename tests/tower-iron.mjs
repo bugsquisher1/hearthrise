@@ -51,6 +51,7 @@ const NAMES = ['Brannoc', 'Maela', 'Tamsin'], FITS = ['berserker', 'sorcerer', '
 const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short = [], level = 25, paid, cat = [26, 26, 21, 14] } = {}) => (e) => {
   for (const k of HUNT) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  e.company = { wear_upgrades: true, keep_going: true, heroes: others.length + 1 };
   const seats = others.map((f, i) => ({ seat: i + 1, name: NAMES[i], outfit: FITS[i] }));
   if (others.length) e.party = { id: '0a0a0a0a-0000-4000-8000-0000000a7a17', members: [{ seat: 0, name: 'Tyler' }, ...seats], self_seat: 0, leader_seat: leader, max: 4 };
   e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, pays: PAYS, best_floor: me, record: me, checkpoints: steps(Math.min(me, ...others)),
@@ -161,7 +162,13 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'tower-iron-first-room');
         if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10. The party can then start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
       });
-      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30. The climb can then start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
+      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
+      for (const [w, line] of [[{ me: 24, others: [], cat: [0] }, 'Tyler must clear Room 10 to start at Room 11.'], [{ cat: [26, 26, 14, 12] }, 'Maela and Tamsin must each clear Room 20. The party can then start at Room 21.']]) await play('TI-3', world(w), null, async (page, s, look) => {
+        await tab(page, 'catacomb');
+        await page.waitForTimeout(500);
+        const r = await look();
+        if (r.need !== line || r.under.length || r.seen.length || r.cut.length) fails.push('TI-3 the Catacombs line at 1366: ' + JSON.stringify([r.need, r.under, r.seen, r.cut]));
+      });
       await play('TI-3', world({ me: 182, others: [175, 171, 169] }), null, async (page, s, look) => { await page.waitForTimeout(1200); const r = await look(); await shot(page, 'tower-iron-past-the-picture'); if (r.need !== 'Tamsin must clear Floor 170. The party can then start at Floor 171.' || !/Guards Floor 190/.test(r.keeper) || r.nx) fails.push('TI-3 past the drawn floors reads ' + JSON.stringify([r.need, r.keeper, r.nx])); });
     }
     if (runs('TI-5')) await play('TI-5', world(), null, async (page, s, look) => {

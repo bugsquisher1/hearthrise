@@ -10,7 +10,7 @@
 // ci-run: node tests/party-one-unit-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
 //
-// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/shell/windows/report-cards.js src/data/text/away.js
+// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/shell/windows/report-cards.js src/data/text/away.js src/shell/last-stand.js src/shell/widgets/iron-top.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PU-1  THE TOP BAR'S UNITS: a party's own heroes stand in ONE unit, headed by its size, the leader marked; a hero in no party stands alone;
@@ -65,8 +65,14 @@ async function pure(base) {
     PT: await import(u('src/render/player-text.js')),
     LS: await import(u('src/shell/last-stand.js')),
     RC: await import(u('src/shell/windows/report-cards.js')),
+    IT: await import(u('src/shell/widgets/iron-top.js')),
   };
   const fails = [];
+
+  { // PU-1 the new top bar: a doing line's first word stands without its colon ("Trening:", town review 2026-12-23)
+    const words = [['hunting', 'Trening: Obrona'], ['hunting', 'Hunting in The Mill Cellar'], ['work', 'Working: Smithing']].map(([kind, text]) => M.IT.shortDoing({ kind, text })).join();
+    if (words !== 'Trening,Hunting,Working') fails.push('PU-1 the short words read ' + words);
+  }
 
   { // PU-1 the top bar's units
     const heroes = [0, 1, 2].map((s) => ({ cs: partyHero(s, [0, 1, 2, 3], [2 + 1]), x: { slot: s, name: NAMES[s] } }));
@@ -244,6 +250,10 @@ async function pure(base) {
     if (fell !== 'to 3:null' || !stands || back !== 'to 0:hunt-summary' || after) fails.push('PU-6 the last stand did ' + JSON.stringify([fell, stands, back, after]));
     const own = [world(up, 0, {}, ['chat', 'inventory']).end(), world([make(0, true, T0 - 600000), ...up.slice(1)], 0, {}).end(), world(down, 0, {}).end()].join(' / ');
     if (own !== 'open hunt-summary / open hunt-summary / open hunt-summary') fails.push('PU-6 a window open, an old end, a whole party down did ' + own);
+    /* Leave Hunt (All) on a climb: the first hero home stays on screen, though the rest are still on their way (town review 2026-12-23 T110) */
+    const gone = up.map((h) => h); gone[0] = Object.assign(partyHero(0, all, [], { tower: tower(null), hunt: Object.assign(hunt(0, true), { session: { end_reason: 'left', ended_at: NOW } }) }), { serverNow: up[0].serverNow, record: up[0].record });
+    const leaves = world(gone, 0, {}).end();
+    if (leaves !== 'open hunt-summary') fails.push('PU-6 a hero that left a climb hands the screen on: ' + leaves);
     const left = {}; world(up, 0, left).end();
     const other = world(down, 1, left);
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
@@ -258,6 +268,8 @@ async function pure(base) {
 
 const MUTANTS = [
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
+  ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
+  ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'LEAVES_ALONE.includes(end.reason)', 'false'],
   ['the last stand never goes back to the first hero', 'src/shell/last-stand.js', 'if (watch && ctx.peers()', 'if (false && ctx.peers()'],
   ['the first floors\' gold is not in the party\'s rows', 'src/shell/party-result.js', ' + firstGoldOf(o, card, cur.hunt)', ''],
   ['the party is no unit in the top bar', 'src/app/party-unit.js', "    if (!p) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }", "    if (true) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }"],

@@ -24,8 +24,10 @@ import { switchOn, switchValue } from '../session/player-switch.js';
 import { uiIron } from '../render/ui-skin.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
-import { cueLine, askLine, createBlessedNote } from './sound-lines.js';
+import { cueLine, askLine, createBlessedNote, createLevelNote } from './sound-lines.js';
 import { nameOf } from '../session/item-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
@@ -56,8 +58,20 @@ export function mountSoundWatch(win, account) {
   const onCue = (e) => {
     const d = e && e.detail;
     if (d && d.find) { playSound(d.find); return; }   // a big find (alerts.js raises it): its alert's own line is the chat's already
-    const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true);   // a hunt cue (sound-cues.js raises it, SITE-10)
+    const id = cueSoundOf(d); if (!id || !playSound(id, d.at.start - d.at.now)) return;   // a hunt cue (sound-cues.js raises it, SITE-10)
+    const line = cueLine(id, d, heroes());
+    if (id !== 'levelup' || levels.heard(line) || !uiIron(win.document)) say(line, true);
   };
+  /* ?ui=iron: a Level whose hunt was over before its scene played it */
+  const levels = createLevelNote({ chime: () => playSound('levelup'), say: (line) => say(line, true) }), eyes = new Map();
+  const look = (cs) => { const h = huntOf(cs); if (uiIron(win.document)) levels.read(cs.slot, nameOf(cs), (levelOf(cs) || {}).level, !!h && !h.ended); };
+  const follow = (why, slot) => {
+    const cs = (why === 'opening' || why === 'opened') && !eyes.has(slot) ? account.character(slot) : null;
+    if (cs) { eyes.set(slot, cs.subscribe(look)); look(cs); }
+    if (why === 'closed' && eyes.has(slot)) { eyes.get(slot)(); eyes.delete(slot); levels.forget(slot); }
+  };
+  const offHeroes = account && typeof account.subscribe === 'function' ? account.subscribe(follow) : () => {};
+  if (account && account.character) for (const cs of heroes()) follow('opened', cs.slot);
   win.addEventListener(SOUND_CUE, onCue);
   const doc = win.document;
   let armed = false;   // a press's event is being handled: an ask begun now is that press's
@@ -82,6 +96,6 @@ export function mountSoundWatch(win, account) {
     })
     : () => {};
   return {
-    destroy() { off(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
+    destroy() { off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
   };
 }

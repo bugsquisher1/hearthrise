@@ -60,7 +60,9 @@ function slabs(m) {
 }
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16) || 0);
-const inkOf = (doc) => { const cs = doc.defaultView.getComputedStyle(doc.documentElement); return (n) => cs.getPropertyValue('--k-bt-' + n).trim(); };
+/* the canvas's colors, each a token of the new interface */
+const INKS = Object.freeze({ 'lit-hi': 'btn-sel', lit: 'ember-3', 'lit-lo': 'count-bg', 'wet-hi': 'bt-wet-hi', wet: 'bt-wet', 'wet-lo': 'bt-wet-lo', out: 'groove', 'out-lo': 'mk-iron-0', dust: 'map-bone', dark: 'void', deep: 'void' });
+const inkOf = (doc) => { const cs = doc.defaultView.getComputedStyle(doc.documentElement); return (n) => cs.getPropertyValue('--k-' + INKS[n]).trim(); };
 
 /* What stands still: the dark past the best, the next landing's fire through it, and a notch a floor. */
 function paintDark(doc, c, m) {

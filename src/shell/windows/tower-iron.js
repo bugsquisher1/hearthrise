@@ -50,7 +50,7 @@ export function patchIron(root, ctx, tw, sc) {
   if (tab === 'chest') {
     const host = pane.firstChild;
     if (!CHEST.body) { text(host, CHEST.words()); CHEST.load(() => ctx.refresh('tower')); return; }
-    if (!host.hasAttribute('data-built')) { host.setAttribute('data-built', ''); host.textContent = ''; CHEST.body.buildChest(host, ctx); }
+    if (!host.hasAttribute('data-built')) { host.setAttribute('data-built', ''); host.textContent = ''; const { buildChest: build } = CHEST.body; build(host, ctx); }
     CHEST.body.patchChest(host, ctx, sc);
     return;
   }

@@ -74,6 +74,8 @@ const OWN_ART = Object.freeze({
   'src/shell/windows/tower-chest.js': [2, 'the key picks (a key is never gear) and the reveal sprite rising from the chest'],
   'src/shell/windows/tower.js': [1, 'the picked key'],
   'src/shell/windows/tower-catacombs.js': [3, 'the Catacomb keys'],
+  'src/shell/windows/tower-iron/parts.js': [1, 'the next key and the key tiers (?ui=iron)'],
+  'src/shell/windows/tower-iron/catacombs.js': [2, 'the wings\' next key and the Catacomb keys held (?ui=iron)'],
   'src/shell/tower-end-card.js': [1, 'the keys a climb ended with'],
 });
 

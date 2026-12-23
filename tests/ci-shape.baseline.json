@@ -1143,6 +1143,8 @@
     "node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate": "in-page-22",
     "node tests/talents-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate": "in-page-22",
+    "node tests/tower-iron.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate": "in-page-22",
     "node tests/town-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate": "in-page-22",
     "node tests/tower-window.mjs": "in-page-61",

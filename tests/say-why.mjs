@@ -532,6 +532,10 @@ export const REASONS = Object.freeze({
     { cond: "ws.pending || n + Number(b.getAttribute('data-amount')) > room", words: "fact('daily_left'", where: 'a step past what is left: Remaining Daily Limit and Available Gold stand over it' },
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
+  'src/shell/windows/tower-iron/parts.js': [
+    { cond: 'sc.pending || !p.starts.length', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Start Floor with no start listed: the line over the foot says why Enter is off (tower.off_no_start)' },
+    { cond: 'sc.pending || !!p.block', words: "const lines = on ? [] : [p.block, ...p.seatsShort]", where: 'Enter Tower and Enter Catacombs: the line over the foot says why, each hero under the entrance Level under it' },
+  ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },
     { cond: 'sc.pending || (page && !ok)', words: "markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');", where: 'Expand Storage on the next chest\'s page: the rows over it show each thing short in the loss color, and Gold Needed' },

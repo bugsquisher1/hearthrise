@@ -6576,6 +6576,12 @@ jobs:
         run: |
           node tests/talents-iron.mjs
           node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
+      # tests/tower-iron.mjs
+      - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tower-iron.mjs
+          node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
       # tests/town-iron.mjs
       - name: Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
         if: ${{ !cancelled() }}

@@ -787,7 +787,7 @@ body[data-ui="iron"] {
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 /* THE TALENTS WINDOW (src/styles/iron-talents.css): the states a talent wears on the stone, and the words cut over it (2026-12-22). */
 :root[data-ui="iron"], body[data-ui="iron"] {
-  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
+  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-bt-wet-hi: #c8fff0; --k-bt-wet: #6fd0b4; --k-bt-wet-lo: #2f7a68; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
 }
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
@@ -804,13 +804,6 @@ body[data-ui="iron"] {
   --k-mk-seal-hi: #c4604c; --k-mk-ink-gold: #5f4103; --k-mk-ink-dim: #6d5840; --k-mk-wax-hot: #a03627; --k-mk-wax-lo: #5e1a12;
   --k-mk-row: #efe3c4; --k-mk-take: #20242a; --k-mk-rule: #24282d; --k-mk-tab-hi: #dccb9f;
   --k-mk-rare: #2d4f86; --k-mk-very: #5b3a86; --k-mk-sig: #8a4308;
-}
-
-/* THE BURNING TOWER (src/styles/iron-tower.css, tower-iron/shaft.js): the metals of its keys, the light of a floor climbed, the Flooded Wing's water */
-:root[data-ui="iron"], body[data-ui="iron"] {
-  --k-bt-bronze: #ffc48a; --k-bt-silver: #e6f2fb; --k-bt-gold: #ffe08a; --k-bt-platinum: #c4fff5; --k-bt-next: #a9c4d8; --k-bt-rival: #e8a090;
-  --k-bt-lit-hi: #ffe0a0; --k-bt-lit: #f0a04a; --k-bt-lit-lo: #a8441c; --k-bt-wet-hi: #c8fff0; --k-bt-wet: #6fd0b4; --k-bt-wet-lo: #2f7a68; --k-bt-dust: #d8c8a4;
-  --k-bt-out: #3d434b; --k-bt-out-lo: #22262b; --k-bt-dark: #08060a; --k-bt-deep: #040708;
 }
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */

@@ -90,7 +90,7 @@ function patchUnlock(doc, box, p, heroes) {
 }
 
 /* THE KEY TIERS: each metal, its first landing, a press that shows it on the shaft. */
-const tiersHtml = (p) => (!p.tiers.length ? '' : IK.sec(t('ascent.key_tiers')) + '<div class="bt-tier-row">' + p.tiers.map((k) => '<button type="button" class="bt-tier' + (p.best >= k.from ? ' is-got' : '') + '" data-hs-act="bt-show" data-floor="' + k.from
+const tiersHtml = (p) => (!p.tiers.length ? '' : IK.sec(t('ascent.key_tiers')) + '<div class="bt-tier-row">' + p.tiers.map((k) => '<button type="button" class="bt-tier"' + (p.best >= k.from ? ' data-got' : '') + ' data-hs-act="bt-show" data-floor="' + k.from
   + '" data-metal="' + metalOf(k) + '" data-k="key:' + k.item + '" aria-label="' + esc(metalName(k) + '. ' + p.w.show(k.from)) + '"><img src="' + esc(icon(k)) + '" alt="" width="32" height="32"><b>' + esc(metalName(k)) + '</b><span>' + esc(p.w.at(k.from)) + '</span></button>').join('') + '</div>');
 
 /** The rules every run shares, as rows: what a fall costs, what a kill pays, what it uses, its clocks. */

@@ -46,31 +46,31 @@
 :root[data-ui="iron"] .bt-lb > em { color: var(--k-title); }
 :root[data-ui="iron"] .bt-lb.is-far:not([data-metal]) > b { color: var(--k-tab); }
 :root[data-ui="iron"] .bt-lb[data-metal] > :is(b, em) { font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .04em; }
-:root[data-ui="iron"] .bt-lb[data-metal="bronze"] > em { color: var(--k-bt-bronze); }
-:root[data-ui="iron"] .bt-lb[data-metal="silver"] > em { color: var(--k-bt-silver); }
-:root[data-ui="iron"] .bt-lb[data-metal="gold"] > em { color: var(--k-bt-gold); }
-:root[data-ui="iron"] .bt-lb[data-metal="platinum"] > em { color: var(--k-bt-platinum); }
+:root[data-ui="iron"] .bt-lb[data-metal="bronze"] > em { color: var(--k-say-trade); }
+:root[data-ui="iron"] .bt-lb[data-metal="silver"] > em { color: var(--k-dp-day); }
+:root[data-ui="iron"] .bt-lb[data-metal="gold"] > em { color: var(--k-mk-coin-4); }
+:root[data-ui="iron"] .bt-lb[data-metal="platinum"] > em { color: var(--k-bt-wet-hi); }
 :root[data-ui="iron"] button.bt-lb { cursor: pointer; }
-:root[data-ui="iron"] button.bt-lb:is(:hover, :focus-visible):not(:disabled) { outline: none; box-shadow: inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] button.bt-lb:is(:hover, :focus-visible):not(:disabled) { outline: 1px solid var(--k-bronze); outline-offset: -1px; }
 :root[data-ui="iron"] .bt-lb.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 65%, transparent), color-mix(in srgb, var(--k-ember-2) 14%, transparent) 60%, color-mix(in srgb, var(--k-ember-2) 48%, transparent)); }
 :root[data-ui="iron"] .bt-lb.is-on > :is(b, em) { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .bt-band { position: absolute; left: 24px; z-index: 3; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); pointer-events: none; }
 :root[data-ui="iron"] .bt-band.is-far { color: var(--k-count); }
 /* a Keeper, four frames a second on its own row */
-:root[data-ui="iron"] .bt-kp { display: block; width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.png') 0 calc(var(--bt-r) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
+:root[data-ui="iron"] .bt-kp { display: block; width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.png') 0 calc(var(--bt-r, 0) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
 :root[data-ui="iron"] canvas.bt-kp { width: auto; height: auto; background: none; animation: none; }
-@keyframes bt-keep { from { background-position: 0 calc(var(--bt-r) * -128px); } to { background-position: -512px calc(var(--bt-r) * -128px); } }
+@keyframes bt-keep { from { background-position: 0 calc(var(--bt-r, 0) * -128px); } to { background-position: -512px calc(var(--bt-r, 0) * -128px); } }
 :root[data-ui="iron"] .bt-keep { position: absolute; left: 112px; z-index: 2; display: flex; align-items: flex-end; justify-content: center; width: 128px; height: 128px; clip-path: inset(34px 26px 0); }
 :root[data-ui="iron"] .bt-keep.is-far > .bt-kp { filter: brightness(.62); }
 /* the heroes, each on its floor */
-:root[data-ui="iron"] .bt-face { flex: none; display: block; width: 44px; height: 40px; background: url('../../assets/ui/tower/heads.png') calc(var(--bt-hi) * -44px) 0 / auto 40px no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bt-face { flex: none; display: block; width: 44px; height: 40px; background: url('../../assets/ui/tower/heads.png') calc(var(--bt-hi, 0) * -44px) 0 / auto 40px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-face > canvas { display: block; width: 44px; height: 40px; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-who { position: absolute; left: 228px; z-index: 5; display: flex; align-items: center; gap: 6px; max-width: 126px; padding-right: 6px; transform: translateY(-22px); background: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 72%, transparent), color-mix(in srgb, var(--k-void) 50%, transparent) 70%, transparent); white-space: nowrap; pointer-events: none; }
 :root[data-ui="iron"] .bt-who > span:last-child { min-width: 0; }
 :root[data-ui="iron"] .bt-who :is(b, em) { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .bt-who b { font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .bt-who[data-who="you"] b { color: var(--k-btn-sel); }
-:root[data-ui="iron"] .bt-who[data-who="rival"] b { color: var(--k-bt-rival); }
+:root[data-ui="iron"] .bt-who[data-who="rival"] b { color: var(--k-loss); }
 :root[data-ui="iron"] .bt-who::before { content: ''; position: absolute; left: -5px; top: 21px; width: 6px; height: 2px; background: var(--k-label); }
 :root[data-ui="iron"] .bt-who[data-who="you"]::before { background: var(--k-ember-3); }
 
@@ -78,7 +78,7 @@
 :root[data-ui="iron"] .bt-plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) 0; }
 :root[data-ui="iron"] .bt-pl { --bt-k: var(--k-gold); padding: 5px 2px; background: var(--k-tip-head); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove), inset 0 3px 0 0 var(--bt-k); text-align: center; }
 :root[data-ui="iron"] .bt-pl[data-plate="checkpoint"] { --bt-k: var(--k-ember-3); }
-:root[data-ui="iron"] .bt-pl[data-plate="next"] { --bt-k: var(--k-bt-next); }
+:root[data-ui="iron"] .bt-pl[data-plate="next"] { --bt-k: var(--k-tl-plan); }
 :root[data-ui="iron"] .bt-pl > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .bt-pl > span { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: 0; color: var(--bt-k); }
 :root[data-ui="iron"] .bt-pl > b { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-value); }
@@ -120,7 +120,7 @@
 :root[data-ui="iron"] .bt-tier { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; margin: 0; padding: 4px 0; border: 0; background: none; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); cursor: pointer; }
 :root[data-ui="iron"] .bt-tier > img { image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-tier > b { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--k-value); }
-:root[data-ui="iron"] .bt-tier.is-got > b { color: var(--k-gold); }
+:root[data-ui="iron"] .bt-tier[data-got] > b { color: var(--k-gold); }
 :root[data-ui="iron"] .bt-tier:is(:hover, :focus-visible) { outline: none; background: color-mix(in srgb, var(--k-bronze) 14%, transparent); box-shadow: inset 0 0 0 1px var(--k-bronze-d); }
 :root[data-ui="iron"] .bt-side .ik-row { font-size: var(--t-small); line-height: 1.45; }
 :root[data-ui="iron"] .bt-side .ik-row > b { min-width: 0; overflow-wrap: anywhere; text-align: right; }
@@ -128,7 +128,7 @@
 :root[data-ui="iron"] .bt-side .bt-sup > span { white-space: nowrap; }
 :root[data-ui="iron"] .bt-side .bt-mob-row { align-items: center; }
 :root[data-ui="iron"] .bt-mobs { display: inline-flex; }
-:root[data-ui="iron"] .bt-mobs > .bt-kp { width: 64px; height: 56px; background-size: 256px auto; background-position: 0 calc(var(--bt-r) * -64px - 8px); animation: none; }
+:root[data-ui="iron"] .bt-mobs > .bt-kp { width: 64px; height: 56px; background-size: 256px auto; background-position: 0 calc(var(--bt-r, 0) * -64px - 8px); animation: none; }
 :root[data-ui="iron"] .bt-keys { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .bt-keys > .ik-sock { padding: 0; border: 0; cursor: pointer; }
 :root[data-ui="iron"] .bt-keys > .hh-tool { margin: 0 0 0 auto; }
@@ -180,7 +180,7 @@
 :root[data-ui="iron"] .bt-run button { margin: 0; }
 
 /* a short World (1366 x 768, the bar under the window): what is told first stands whole, the next Keeper a head smaller, the rest a scroll away */
-@media (max-height: 820px) {
+@media (max-height: 899px) {
   :root[data-ui="iron"] .bt-top { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-side .ik-sec { margin: var(--m-ap) 0; }
   :root[data-ui="iron"] .bt-foot { margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }

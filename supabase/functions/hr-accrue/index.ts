@@ -101,7 +101,7 @@ import {
   runMarketWantPlace, runMarketWantPiecePlace, runMarketWantCancel, runMarketWants, runMarketPieceWants,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
-import { withCors } from './cors.js';
+import { withCors, DOORS_HEADER, pageDoors } from './cors.js';
 /* THE WORLD TICK'S OWN ENTRY (WORLD_TICK_DESIGN.md §15c, milestone 1b). It is
    the ONE request path that reaches the engine with no player behind it, so it
    is its own module with its own adversarial review and its own test
@@ -179,10 +179,12 @@ const SUPABASE_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
 const JWKS_URL = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` : '';
 const ISSUER = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1` : '';
 
+/* Which copies of this function a page may ask, on every answer (cors.js, THE PAGE DOORS). Unset: pages ask hr-accrue. */
+const PAGE_DOORS = pageDoors(Deno.env.get('HR_PAGE_DOORS'));
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(PAGE_DOORS ? { [DOORS_HEADER]: PAGE_DOORS } : {}) },
   });
 
 /* ── Idempotency ────────────────────────────────────────────────────────────
@@ -704,7 +706,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
        2026-12-22). The settle's own first statement passes the same rate gate, first, on the same bucket. Only when no hunt is open does
        the ask go on to the read below. What `have` says is never trusted: it picks the shorter road, and both price from the server's rows. */
     if (Number.isSafeInteger(intent.have) || intent.confirm) {
-      const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: rateBucketFor('accrue'), project: true, live: true, have: intent.have,
+      const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: rateBucketFor('accrue'), project: true, live: true, poll: true, have: intent.have,
         confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end', look: HUNT_LOOK });
       if (hv.outcome === 'limited') return await reply({ ok: false, error: 'rate_limited' }, 429);
       if (hv.outcome !== 'none') return await hunterAnswer(hv);

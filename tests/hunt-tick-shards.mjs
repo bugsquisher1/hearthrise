@@ -38,6 +38,8 @@
 //            a fire the three most behind ride and the fourth waits unleased (the 54 x 12 ceiling, 163
 //            fours, is 1077's own self-check); the file's §3 bites are proved by --mutate
 //   SPREAD-CHECK  1573's own self-check passes on a database with hunters whose leases are spent (a second apply on live)
+//   POOLS    (1640-tick-save-pools.sql) hunt bodies are numbered and sent most behind first, and dealt over the copies of the engine
+//            hr_tick_config.save_pools names; the town's body stays on edge_url.
 //   SPREAD   (1573-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
 //            call each at 54 calls, four bodies at 8, two bodies of three fours at 4
 //   BUDGET   a body past its time budget STARTS no settle: every selector is
@@ -448,6 +450,52 @@ const ARMS = {
     try { await db.exec(sql); return []; } catch (e) { return [`1573's §3 refuses on a database with hunters: ${String(e.message).slice(0, 200)}`]; }
   }),
 
+  /* POOLS (1640-tick-save-pools.sql): the host hands every call to a function name to its one live worker, so a fire's saves are dealt over
+     copies of the engine. Seven lone hunts, each its own body, at mixed distances behind, beside one town body: the hunt bodies are numbered,
+     queued and leased most behind first; with the dial off every body goes to edge_url; at 3 the hunts go to -s1, -s2, -s3 in turn and the
+     town's stays; and a body of several parties is numbered by the furthest behind of them. */
+  POOLS: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const behind = [300, 900, 200, 700, 500, 1100, 400];
+    const sids = await aged(db, M, behind.map((s) => s * 1000));
+    await armCron(db);
+    await db.query('update public.hr_tick_config set hunt_body_spread = 1, hunt_body_heroes = 12, hunt_bodies_max = 54 where id');
+    await db.query('create or replace function public.hr_tick_owed(p_channels text[], p_flush_seconds integer) returns table(gather boolean, hunts boolean) language sql as $f$ select true, true $f$');
+    await db.query(`create or replace function public.hr_tick_roster(p_kinds text[], p_shard integer default 0, p_limit integer default 200, p_holder text default null, p_lease_ms integer default 30000,
+        p_after_accrued timestamptz default null, p_after_user uuid default null, p_after_slot integer default null)
+      returns table(user_id uuid, slot integer, shard integer, active_kind text, active_id text, active_since timestamptz, accrued_to timestamptz, shadow_accrued_to timestamptz, version bigint, seed bigint, state jsonb)
+      language sql as $f$ select '${UID0}'::uuid, 0, 0, 'woodcutting', 'x', now(), now(), now(), 1::bigint, 1::bigint, null::jsonb $f$`);
+    const [base] = await q(db, 'select edge_url as u from public.hr_tick_config where id');
+    const order = sids.map((s, i) => [behind[i], s]).sort((x, y) => y[0] - x[0]).map((x) => x[1]);
+    await db.query('savepoint pools');
+    for (const pools of [0, 3]) {
+      await db.query('update public.hr_tick_config set save_pools = $1 where id', [pools]);
+      await fire(db);
+      const sent = (await q(db, `select url, convert_from(body, 'UTF8') as b from net.http_request_queue order by id`)).map((r) => ({ url: r.url, b: JSON.parse(r.b) }));
+      const town = sent.filter((s) => (s.b.roster || []).length), hunts = sent.filter((s) => (s.b.hunts || []).length);
+      if (town.length !== 1 || hunts.length !== 7) problems.push(`CONTROL at ${pools} pools: ${town.length} town and ${hunts.length} hunt bodies, not 1 and 7`);
+      if (town.some((s) => s.url !== base.u)) problems.push(`at ${pools} pools the town's body went to ${town[0].url}`);
+      const got = hunts.flatMap((s) => s.b.hunts.map((h) => h.session_id));
+      if (got.join() !== order.join()) problems.push(`at ${pools} pools the hunts were not sent most behind first (${got.map((s) => behind[sids.indexOf(s)]).join()} s behind)`);
+      hunts.forEach((s, i) => { const want = base.u + (pools ? '-s' + (i % pools + 1) : ''); if (s.url !== want || s.b.hunt_body !== i) problems.push(`at ${pools} pools hunt body ${i} (numbered ${s.b.hunt_body}) went to ${s.url}, not ${want}`); });
+      const held = await q(db, 'select session_id, holder from public.hunt_tick_lease where session_id = any ($1::uuid[])', [sids]);
+      for (const s of hunts) for (const h of s.b.hunts) if ((held.find((l) => l.session_id === h.session_id) || {}).holder !== s.b.holder) problems.push(`at ${pools} pools a hunt is leased to another body's holder`);
+      await db.query('rollback to savepoint pools');
+    }
+    /* three hunts a body: a body's number is its furthest-behind hunt's place */
+    await db.query('update public.hr_tick_config set hunt_body_spread = 3 where id');
+    const lead = (await fire(db)).bodies.map((b) => Math.max(...b.hunts.map((h) => behind[sids.indexOf(h.session_id)])));
+    if (lead.length !== 3 || lead.join() !== [...lead].sort((x, y) => y - x).join()) problems.push(`bodies of three were sent with their furthest behind at ${lead.join()} s`);
+    /* seven due and eight calls a fire: a fire keeps to half of them (two hunts a call), and spreads to a call each once there are seven copies */
+    for (const [pools, want] of [[0, 4], [6, 4], [7, 7]]) {
+      await db.query('rollback to savepoint pools');
+      await db.query('update public.hr_tick_config set hunt_body_spread = 1, hunt_bodies_max = 8, save_pools = $1 where id', [pools]);
+      const n = (await fire(db)).bodies.length;
+      if (n !== want) problems.push(`at 8 calls a fire and ${pools} copies seven hunts rode ${n} calls, not ${want}`);
+    }
+    return problems;
+  }),
+
   /* IDLE (2027-04-08-idle-clock.sql, lane/r-commit-cost): the clock asks first whether anything is owed. With nothing open
      a fire answers `empty` and writes its log row and nothing else (the shard cursor and the retired config cursor are not
      rewritten); a session 60 s behind is not leased and nothing is posted; one owed a flush (91 s behind) is leased to its
@@ -841,6 +889,21 @@ const SPAN_ARMS = {
         grounds: groundsOf(M), budget: M.HS.engineBudget(undefined, fakeClock(600), undefined, w) });
       if (player.outcome !== 'paid') problems.push(`a player's own ask in a full worker answered ${player.outcome}/${player.reason}`);
       await db.query('rollback to savepoint late');
+      /* the page's 16 s poll waits for a worker with room, and is answered its hero's version alone: nothing runs, nothing is written */
+      const poll = (wk) => { const budget = M.HS.engineBudget(undefined, fakeClock(600), undefined, wk);
+        return M.HS.settleHunt({ exec: makeExec(db), user: again[0].hunts[0].user_id, slot: again[0].hunts[0].slot, mode: 'settle', bucket: null, project: true, live: true, poll: true, grounds: groundsOf(M), budget })
+          .then((v) => ({ v, runs: budget.runs })); };
+      const p0 = (await clockOf(db, left))[left[0]];
+      const page = await poll(w);
+      const b = page.v.body || {};
+      const ver = Number((await db.query('select version from public.player_state where user_id = $1 and slot = $2', [again[0].hunts[0].user_id, again[0].hunts[0].slot])).rows[0].version);
+      if (page.v.reason !== 'cpu_worker' || page.v.status !== 200 || page.runs !== 0 || b.ok !== true || b.version !== ver) {
+        problems.push(`a page's poll in a full worker answered ${page.v.outcome}/${page.v.reason} at version ${b.version} (the hero's is ${ver}) after ${page.runs} runs`);
+      }
+      if (b.state || b.hunt) problems.push('a page\'s poll in a full worker was sent the whole character, which the page drops');
+      if ((await clockOf(db, left))[left[0]] !== p0) problems.push('a page\'s poll in a full worker moved its hunt');
+      if ((await poll(worker())).v.outcome !== 'paid') problems.push('CONTROL: the same poll in a fresh worker did not save');
+      await db.query('rollback to savepoint late');
       at.ms = M.HS.WORKER_RELEASE_MS;
       if ((await serve(again[0], w)).settled !== 1) problems.push(`a worker still handed work ${M.HS.WORKER_RELEASE_MS} ms after it was full refuses it`);
       await db.query('rollback to savepoint late');
@@ -1108,6 +1171,12 @@ const MUTANTS = [
     from: '    if (worker) worker.cpuMs += ms + WORKER_RUN_MS;\n', to: '' },
   { arm: 'WORKER', name: '[worker-cpu] a save that read its hunt runs in a worker another call filled', file: join(FN, 'hunt-settle.js'),
     from: "    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };\n", to: '' },
+  { arm: 'WORKER', name: '[worker-cpu] a page\'s poll runs its engine in a full worker (eight of them stopped one at 2,247 ms)', file: join(FN, 'hunt-settle.js'),
+    from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (false) {' },
+  { arm: 'WORKER', name: '[worker-cpu] a page\'s poll in a full worker is sent the whole character', file: join(FN, 'hunt-settle.js'),
+    from: "reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };", to: "reason: 'cpu_worker', ...(await envOf()) } };" },
+  { arm: 'WORKER', name: '[worker-cpu] a verb\'s own settle waits for another worker too', file: join(FN, 'hunt-settle.js'),
+    from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (o.live === true && !degraded && workerFull(budget)) {' },
   { arm: 'WORKER', name: '[worker-cpu] a hunt deferred for the worker keeps its lease', file: join(FN, 'tick.js'),
     from: "      if (v.reason === 'cpu_worker') { noRoom(); continue; }\n", to: "      if (v.reason === 'cpu_worker') { hunts.deferred = (hunts.deferred || 0) + 1; hunts.reasons.cpu_worker = 1; continue; }\n" },
   { arm: 'WORKER', name: '[worker-cpu] a run is not cut at the room left', file: join(FN, 'hunt-settle.js'),
@@ -1160,12 +1229,20 @@ const DB_MUTANTS = [
   { arm: 'RECLAIM', name: '[tick-span] a landed settle waits out its lease (the next slice every third fire)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'or (l.settled_to is not null and h.settled_to > l.settled_to))', replace: 'or false)' },
   { arm: 'RECLAIM', name: '[tick-span] the lease records no clock', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
-    find: "now() + v_lease, p.st from packed p", replace: "now() + v_lease, null::timestamptz from packed p" },
+    find: "now() + v_lease, p.st from numbered p", replace: "now() + v_lease, null::timestamptz from numbered p" },
   { arm: 'RECLAIM', name: '[tick-span] a lease over an unmoved clock is re-claimed', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'and h.settled_to > l.settled_to))', replace: 'and h.settled_to >= l.settled_to))' },
   { arm: 'FUSE', name: '[tick-span] a body runs in md5 order (the deferred tail starves)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: 'order by p.b, p.inst_from, md5(p.inst::text)', replace: 'order by p.b, md5(p.inst::text)' },
 
+  { arm: 'POOLS', name: '[save-pools] the bodies are numbered as packed (the furthest behind anywhere in the fire)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: '(dense_rank() over (order by q.body_from, q.b))::int - 1 as b', replace: 'q.b' },
+  { arm: 'POOLS', name: '[save-pools] a filling fire leaves copies idle', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 'least((select c.save_pools from public.hr_tick_config c where c.id), c_bodies)', replace: '1' },
+  { arm: 'POOLS', name: '[save-pools] every save goes to the engine the pages use', fn: 'public.hr_tick_cron_run()', find: 'using v_urls[k],', replace: 'using v_cfg.edge_url,' },
+  { arm: 'POOLS', name: '[save-pools] the town\'s body takes no url (every later body goes one off)', fn: 'public.hr_tick_cron_run()',
+    find: 'v_urls := v_urls || v_cfg.edge_url;', replace: '' },
+  { arm: 'POOLS', name: '[save-pools] one copy more than were asked for', fn: 'public.hr_tick_cron_run()', find: 'v_hb.body % v_cfg.save_pools + 1', replace: 'v_hb.body % (v_cfg.save_pools + 1) + 1' },
   { arm: 'PACK-LEASE-SETTLE', name: 'every body is leased under one holder', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: "select p.id, v_prefix || ':h' || p.b, now() + v_lease", replace: "select p.id, v_prefix || ':h0', now() + v_lease" },
   { arm: 'PACK-LEASE-SETTLE', name: 'the cron posts the packed hunts in one body', fn: 'public.hr_tick_cron_run()',

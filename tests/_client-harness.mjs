@@ -33,7 +33,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 export const UID = '11111111-2222-3333-4444-555555555555';
 
 /** hr_trade_job_quotes' answer over a fixture's trade_jobs: the rows, the last job and the stock, which the section itself does not carry. */
-export const quotesAnswer = (tj, at, version) => ({ ok: true, at, until: new Date(Math.floor(Date.parse(at) / 864e5) * 864e5 + 864e5).toISOString(), version, recipes: tj.recipes, last: tj.last, stock: tj.stock, ...(tj.use ? { use: tj.use } : {}) });
+export const quotesAnswer = (tj, at, version) => Object.assign({ ok: true, at, until: new Date(Math.floor(Date.parse(at) / 864e5) * 864e5 + 864e5).toISOString(), version, recipes: tj.recipes, last: tj.last, stock: tj.stock },
+  /* the company's real use an hour (1458) and the workstations (1502 hr_work_view), when a case's fixture carries them */
+  tj.use ? { use: tj.use } : {}, tj.work ? { work: tj.work } : {});
 
 /* THE JOBS LIST (09-crafting 4.17: the Work window is the town work), as the server holds it, the section's half and the read's: the company's trade
    Levels (`levels`, a trade -> Level; every other trade at 1) and one job the server quotes open, Cook Shrimp (meal_b0) for 10. */

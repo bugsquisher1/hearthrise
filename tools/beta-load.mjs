@@ -11,6 +11,13 @@
 //   node tools/beta-load.mjs --selftest     the conservation audit, proved to bite on planted double pay and lost time; the band's wiring
 //   node tools/beta-load.mjs --selftest --pure   the database-free proofs only (the bands and the load test's verdicts), for a PC with no
 //                                           PostgreSQL 17
+//   --edge=<url>[,<url>...]                 each hunt body goes to a real edge program as pg_net sends it (its bytes and signed headers), on
+//                                           the chain's own dials, one url a fire in turn: what the bench's own workers can't see, the
+//                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
+//                                           function. The program and how to start it: tools/perf/edge-host.mjs
+//   --fold=<n>            a hunt no page watches is saved every n flushes (hr_tick_config.fold_windows; the chain's own is 1)
+//   --page-edge=<url>[,<url>...]            the open pages' own asks go to a real edge program too, each under its player's signed token;
+//                                           several urls = the copies pages are dealt over (hr-accrue cors.js, THE PAGE DOORS), one a page
 //
 // THE v0.3.0 LOAD TEST (lane/lt-load-test, reliability-engineer, 2026-11-27; docs/design/redesign/20-v030-the-roads.md section 4 Band 6
 // LT, section 5 gate 10). --shape=lt lights the release's drop switches IN THIS SCRATCH DATABASE ONLY (tests/per-player-cost.mjs
@@ -132,7 +139,8 @@ import { writeFileSync, readFileSync, readdirSync, appendFileSync } from 'node:f
 import { cpus } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, webcrypto } from 'node:crypto';
+import { createServer } from 'node:http';
 import { join } from 'node:path';
 import postgres from 'postgres';
 
@@ -146,6 +154,21 @@ const TYPES = {
   int8: { to: 20, from: [20], serialize: (x) => String(x),
     parse: (x) => { const b = BigInt(x); return b < BigInt(Number.MIN_SAFE_INTEGER) || b > BigInt(Number.MAX_SAFE_INTEGER) ? b : Number(b); } },
 };
+/* --page-edge: the players' tokens, as GoTrue signs them (ES256; the real jwt.js verifies them against the key set this bench serves) */
+const PAGE_ISSUER = 'http://127.0.0.1:8790';
+const b64u = (x) => Buffer.from(x).toString('base64url');
+async function signToken(jwk, uid) {
+  const key = await webcrypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); const now = Math.floor(Date.now() / 1000);
+  const body = b64u(JSON.stringify({ alg: 'ES256', typ: 'JWT', kid: jwk.kid })) + '.' + b64u(JSON.stringify({ iss: PAGE_ISSUER + '/auth/v1', sub: uid, aud: 'authenticated', role: 'authenticated', iat: now, exp: now + 7200, session_id: randomUUID() }));
+  return body + '.' + b64u(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(body)));
+}
+async function pageKeys() {
+  const pair = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const jwk = { ...await webcrypto.subtle.exportKey('jwk', pair.privateKey), kid: 'bench', alg: 'ES256' }; const { d, key_ops, ...pub } = jwk;
+  const server = createServer((_, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ keys: [{ ...pub, use: 'sig', key_ops: ['verify'] }] })); });
+  await new Promise((ok) => server.listen(Number(new URL(PAGE_ISSUER).port), '127.0.0.1', ok)); server.unref();
+  return jwk;
+}
 const connect = (database, max) => postgres({ host: '127.0.0.1', port: PORT, user: 'postgres', database, max, prepare: false,
   onnotice: () => {}, types: TYPES, idle_timeout: 0, connection: { application_name: 'hr-beta-load', TimeZone: 'UTC' } });
 
@@ -229,7 +252,19 @@ async function workerMain() {
 
   /* A BROWSER'S HELLO: index.ts's accrue read, statement for statement (tools/settle-cost.mjs restates it; SB-0 pins it),
      the seed read, then the settle. minWindowMs: an early ask, answered below the floor. */
-  const hello = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
+  /* --page-edge: the same ask as the browser sends it (hunt-ask.js askBody), under the player's own signed token, to the real edge program */
+  const pageAsk = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
+    a.token = a.token || await signToken(workerData.pageKey, a.uid);
+    const doors = workerData.pageEdge.split(','); a.door = a.door || doors[parseInt(a.uid.slice(-6), 16) % doors.length];
+    const r = await fetch(a.door, { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slot: a.viewed, ...(Number.isSafeInteger(a.held) ? { have: a.held } : {}), ...(early ? {} : { confirm: true }) }) });
+    const b = await r.json().catch(() => null); s.outcomes = s.outcomes || {}; const k = r.status === 200 ? (b && b.accrued ? 'paid' : 'nothing:' + ((b && b.reason) || '?')) : 'http ' + r.status; s.outcomes[k] = (s.outcomes[k] || 0) + 1;
+    if (r.status !== 200) throw new Error('page ' + r.status);
+    if (b && b.state && Number.isSafeInteger(b.version)) a.held = b.version;
+    if (b && b.accrued && !early && live) setTimeout(() => { if (live) pageAsk(a, true); }, 500);   // the start-point ask a landed save brings (character-session.js)
+    return b;
+  });
+  const hello = (a, early) => workerData.pageEdge ? pageAsk(a, early) : invoke(early ? 'hello_early' : 'hello', async (s) => {
     const marker = `${a.uid.toLowerCase()}:${a.viewed}`;
     const x = execOf(s, marker);
     /* a hunter's own ask (`have` or `confirm`) goes straight to its hunt, on the gate's bucket; only one that names neither reads the town first */
@@ -286,7 +321,7 @@ async function workerMain() {
         every(C.townMoveMs, () => rpc('town_move', a.uid, `select public.hr_town_move(p_slot => $1::int, p_map => $2::text, p_x => 10, p_y => 10, p_gx => 12, p_gy => 12, p_dir => 'e') as r`, [a.viewed, a.map]));
       } else {
         every(C.huntPollMs, () => hello(a, false));
-        every(C.huntPollMs / C.earlyAsksPerPoll, () => hello(a, true));
+        if (!workerData.pageEdge) every(C.huntPollMs / C.earlyAsksPerPoll, () => hello(a, true));
       }
       for (const slot of a.slots) {
         if (slot === a.viewed) continue;
@@ -393,11 +428,13 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   /* --shape=lt runs the world tick on the chain's own dials (1004-tick-pack-heroes.sql's 16 instances / 16 heroes / 32 bodies a fire,
      the flush, the cadence, the lease): only the switch, the frames and the queue's URL are the bench's. The other shapes keep the 11-02
      rig's overrides (its hunt_body_max 4 predates 1004's 16; a four's body is 4 instances either way, so the heavy four's band is unmoved). */
-  if (shape === 'lt') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
+  if (shape === 'lt' || arg('edge', '')) await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
     shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
+  /* --fold=N: a hunt no page watches is saved every N flushes (hr_tick_config.fold_windows; the engine's HUNT_SETTLE_SPAN_MS must cover them) */
+  if (arg('fold', '')) await db.query('update public.hr_tick_config set fold_windows = $1::int, catchup_windows = greatest(catchup_windows, $1::int) where id', [Number(arg('fold', '1'))]);
   const kit = { inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }] };
   const stacks = (await db.query(`select item_id from public.hr_items order by item_id limit 60`)).rows.map((r) => r.item_id);
   const grounds = (await db.query('select hunt_id from public.hr_hunt_grounds')).rows.map((r) => r.hunt_id);
@@ -776,6 +813,7 @@ async function main() {
   const { bootPg } = await import('./pg-replay.mjs');
   log('booting the chain on PG17');
   const { db, name } = await bootPg({ log });
+  log('database ' + name);
   /* The statement window below reads pg_stat_statements, which only a preloaded server counts: say so before the
      minutes of world and warm-up, not at the first reset (a cluster started before pg-replay preloaded it is stopped first). */
   const [{ pre }] = (await db.query(`select current_setting('shared_preload_libraries') pre`)).rows;
@@ -812,9 +850,10 @@ async function main() {
   /* Production's pool: 15 server connections to hr_engine through the pooler (Small's default_pool_size, ASSUMED; the
      role's own limit is 20), PostgREST's own pool on Small (ASSUMED 15). Split across the workers. */
   const engineTotal = Number(arg('engine-pool', 15)); const restTotal = Number(arg('rest-pool', 15));
+  const pageEdge = arg('page-edge', ''); const pageKey = pageEdge ? await pageKeys() : undefined;
   const workers = [];
   for (let i = 0; i < W; i++) {
-    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
+    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, pageEdge, pageKey, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
       unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
       accounts: world.accounts.filter((_, k) => k % W === i) } });
     await new Promise((res, rej) => { w.once('message', res); w.once('error', rej); });
@@ -826,6 +865,14 @@ async function main() {
 
   /* THE TICK: the real fire, the real roster and leases; each hunt body is its own concurrent edge invocation. */
   let rr = 0, bodyId = 0, fires = 0, bodiesPosted = 0, firing = true;
+  const edge = arg('edge', '').split(',').filter(Boolean); const edgeCalls = []; let edgeSeen = 0;
+  /* --edge: the body exactly as pg_net sends it (its bytes and its signed headers), answered by the real edge program */
+  const viaEdge = async (r, url) => {
+    const s = Date.now(); let status = 0, h = null, why = '';
+    try { const a = await fetch(url, { method: 'POST', headers: r.h, body: r.b }); status = a.status; const j = await a.json().catch(() => null); h = j && j.hunts; if (!h) why = String((j && (j.error || j.code || j.msg)) || '').slice(0, 60); }
+    catch (e) { why = String(e.message).slice(0, 60); }
+    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: (h && h.engine_ms) || 0, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
+  };
   const fireWalls = []; const bodiesPerFire = []; const packedPerFire = []; const busy = new Set();
   const fire = async () => {
     if (!firing) return;
@@ -833,12 +880,14 @@ async function main() {
     try {
       await admin.unsafe('delete from net.http_request_queue');
       await admin.unsafe('select public.hr_tick_cron_run()');
-      const q = await admin.unsafe(`select convert_from(body, 'UTF8') as b from net.http_request_queue order by id`);
+      const q = await admin.unsafe(`select convert_from(body, 'UTF8') as b, headers as h from net.http_request_queue order by id`);
       fireWalls.push(nowMs() - a); fires++;
-      const bodies = q.map((r) => JSON.parse(r.b)).filter((b) => (Array.isArray(b.hunts) && b.hunts.length) || (Array.isArray(b.roster) && b.roster.length));
+      const due = q.map((r) => ({ ...r, body: JSON.parse(r.b) })).filter(({ body: b }) => (Array.isArray(b.hunts) && b.hunts.length) || (Array.isArray(b.roster) && b.roster.length));
+      const bodies = due.map((r) => r.body);
       bodiesPerFire.push(bodies.length);
       packedPerFire.push(ltPackedBodies({ posted: bodies.length, heroes: bodies.reduce((n, b) => n + (b.hunts || []).length, 0), per: Number(report.dials.hunt_body_heroes), cap: Number(report.dials.hunt_bodies_max) }));
       bodiesPosted += bodies.length;
+      if (edge.length) { for (const r of due) { const p = viaEdge(r, edge[edgeSeen++ % edge.length]); busy.add(p); p.then(() => busy.delete(p)); } return; }
       for (const b of bodies) {
         const id = ++bodyId; const w = workers[rr++ % W];
         const done = new Promise((res) => { const on = (m) => { if (m.t === 'done' && m.id === id) { w.off('message', on); res(); } }; w.on('message', on); });
@@ -901,7 +950,7 @@ async function main() {
   /* THE MEASURED WINDOW. */
   say({ t: 'reset' });
   await admin.unsafe('select extensions.pg_stat_statements_reset()').catch(() => admin.unsafe('select pg_stat_statements_reset()'));
-  fires = 0; bodiesPosted = 0; fireWalls.length = 0; bodiesPerFire.length = 0; packedPerFire.length = 0; lagSeries.length = 0; lagReadings.length = 0; waits.clear(); waitSamples = 0;
+  fires = 0; bodiesPosted = 0; edgeCalls.length = 0; fireWalls.length = 0; bodiesPerFire.length = 0; packedPerFire.length = 0; lagSeries.length = 0; lagReadings.length = 0; waits.clear(); waitSamples = 0;
   const cpu0 = pmPid ? await cpuOf(pmPid) : NaN;
   const [s0] = await admin.unsafe(statSql); const [w0] = await admin.unsafe(walSql);
   const tables0 = new Map((await admin.unsafe(tableSql)).map((r) => [r.relname, Number(r.b)]));
@@ -1015,6 +1064,23 @@ async function main() {
     tables_grew: tables1.slice(0, 12),
     top_statements: pss.map((r) => ({ role: r.rolname, calls: Number(r.calls), ms: Math.round(r.ms), mean: Math.round(r.mean * 10) / 10, max: Math.round(r.mx), wal_kb: Math.round(Number(r.wal) / 1024), q: r.q.slice(0, 160) })),
   };
+  /* --edge: what the real edge program did with each fire. A body names every member of its party: the first settles the instance (one save),
+     the rest read instance_settled; a deferral is counted a member. */
+  if (edge.length) {
+    const why = {}; const by = {};
+    for (const c of edgeCalls) { by[c.status] = (by[c.status] || 0) + 1; for (const [k, v] of Object.entries(c.reasons)) why[k] = (why[k] || 0) + Number(v); if (c.why) why[c.status + ' ' + c.why] = (why[c.status + ' ' + c.why] || 0) + 1; }
+    const sum = (k) => edgeCalls.reduce((n, c) => n + c[k], 0);
+    const runs = edgeCalls.filter((c) => c.engineMax).map((c) => c.engineMax);
+    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)), save_covers_s: r1((paidHeroHours * 3600) / 4 / Math.max(1, sum('settled'))), engine_ms_a_save: Math.round(sum('engineMs') / Math.max(1, sum('settled'))),
+      longest_run_ms: { p50: pct(runs, 0.5), p90: pct(runs, 0.9), max: pct(runs, 1) },
+      ms_p50: pct(edgeCalls.map((c) => c.ms), 0.5), ms_max: pct(edgeCalls.map((c) => c.ms), 1), reasons: why };
+    log(`EDGE ${accounts} parties, ${edge.length} pool(s): ${report.measured.edge.saves_a_fire} parties saved a fire, ${bodiesPosted} calls in ${fires} fires, by status ${JSON.stringify(by)}, `
+      + `parties saved ${sum('settled')}, ${report.measured.edge.save_covers_s} s of hunting and ${report.measured.edge.engine_ms_a_save} ms of engine a save (a call's longest run ${JSON.stringify(report.measured.edge.longest_run_ms)}), deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
+  }
+  if (pageEdge) {
+    const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;
+    log(`PAGES ${world.accounts.filter((a) => a.online).length} open: ${line('polls', h)}; ${line('early asks', e)}`);
+  }
   if (drillLog.length) report.drill = { log: drillLog, lag: lagSeries.map((r) => ({ s: Math.round((r.t - tMeasure) / 1000), mx: Math.round(r.mx), p95: Math.round(r.p95), stalled: r.stalled })) };
   /* THE BENCH (Linux): the box's busy cores, the postgres processes', each edge worker's event-loop share */
   const ncpu = cpus().length;

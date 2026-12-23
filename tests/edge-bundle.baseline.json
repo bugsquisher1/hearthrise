@@ -1390,12 +1390,27 @@
         "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
       },
       {
-        "bytes": 4222407,
+        "bytes": 4220935,
         "on": "2026-12-23",
-        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and banned pairs, the open-ground check on the second Trait, the rate row in drop-hours, +2.1 KB"
+        "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
       },
       {
-        "bytes": 4224093,
+        "bytes": 4222267,
+        "on": "2026-12-23",
+        "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4223424,
+        "on": "2026-12-23",
+        "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
+      },
+      {
+        "bytes": 4225764,
+        "on": "2026-12-23",
+        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and banned pairs, the open-ground check on the second Trait, the rate row in drop-hours, +2.3 KB"
+      },
+      {
+        "bytes": 4227450,
         "on": "2026-12-23",
         "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
       }

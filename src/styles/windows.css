@@ -28,6 +28,10 @@
 .hw-tab:focus-visible, .hw-cat:focus-visible, .hw-mi:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hw-cap { display: flex; justify-content: space-between; gap: 8px; margin: 0 2px 8px; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-cap:empty { display: none; }
+/* a fact as a label and its value, on one line with the values at the right (Farm's Soil, Havora's shows) */
+.hw-row { display: flex; justify-content: space-between; column-gap: 12px; margin: 0; padding: 2px 0; font-size: var(--t-small); }
+.hw-row > span { color: var(--ink-2); }
+.hw-row > b { color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .hw-ico { width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
 .hw-ico .hh-icon { width: var(--icon-2); height: var(--icon-2); }
 .hw-ico .hh-icon.is-glyph .hs-glyph { width: 32px; height: 32px; }
@@ -1455,7 +1459,8 @@
 .hw-chest-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-estate { align-items: flex-start; padding: 6px 0; }
 .hw-estate-n { flex: none; width: 28px; padding-top: 1px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); color: var(--ink-3); text-align: center; }
-.hw-estate .hw-line-name small { white-space: normal; }
+/* a line's two facts stand on two lines: their text carries the break */
+.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }
 .hw-estate > .hh-tool { display: none; flex: none; align-self: center; }
 .hw-estate > .hh-tool.is-on { display: inline-block; }
 .hw-estate.is-held .hw-line-name b { color: var(--ink-2); }

@@ -288,6 +288,8 @@ async function jobWordRules(base) {
   /* THE PRESSES IT STOPS, before they are made: its own, and a party's by the own hero's name */
   want('a hunt and training for a hero at a job', JW.jobBlock(busy), 'Your job (Catch Shrimp) is still running. Stop the job first.');
   want('a free hero', JW.jobBlock(at(null)), '');
+  /* Hunts speaks for the party's leader whichever hero is on screen, so the leader's job is named there, never "Your job" (played 2026-12-23) */
+  want('a leader\'s job on another hero\'s page', JW.jobBlock(at(job(), { name: 'Marlow' }), at(null)), 'Marlow is at a job (Catch Shrimp). Stop the job first.');
   /* a finished job is collected, never "stopped" (town review: Hunts said "Stop the job first" over a job already done) */
   want('a hunt for a hero whose job is done', JW.jobBlock(at(job({ due: true }))), 'Catch Shrimp is finished. Collect the goods before starting a hunt.');
   const party = (id) => ({ id, max: 4, open: false, leader_seat: 0, self_seat: 0, members: [{ seat: 0, name: 'Marlow' }, { seat: 1, name: 'Wren' }] });
@@ -301,6 +303,13 @@ async function jobWordRules(base) {
   want('a party start with two own heroes at work', JW.partyJobBlock(lead, [lead, mate, other, third]), 'Wren and Tibb are at jobs. Stop their jobs first.');
   want('the heroes the press stops', JW.jobHolders(lead, [lead, mate, other, third], true).map((h) => h.sections.name).join(), 'Wren,Tibb');
   want('the heroes a lone press stops', JW.jobHolders(lead, [lead, mate, third], false).length, 0);
+  /* the Burning Tower's and the Catacombs' door takes every seat or none: a seat at the Training Yard is named, never "Party member still hunting" (played 2026-12-23) */
+  const yardMate = at(null, { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's1', hunt_id: 'training_yard_magic', ended: false } });
+  want('a climb with an own hero in training', JW.partyYardBlock(lead, [lead, yardMate, third]), 'Tibb is training.');
+  want('a climb with nobody in training', JW.partyYardBlock(lead, [lead, third]) + JW.partyYardBlock(at(null), [yardMate]), '');
+  const TW = await imp('src/shell/windows/tower.js'), CT = await imp('src/shell/windows/tower-catacombs.js');
+  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training.');
+  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training.');
   const TI = await imp('src/session/trade-intents.js');
   const ends = [], refuse = {};
   const acct = { server: { rpc: async (name, a) => { ends.push(name + ':' + a.p_slot + ':' + a.p_early); return { ok: true, body: refuse[a.p_slot] ? { ok: false, error: refuse[a.p_slot] } : { ok: true } }; } } };
@@ -322,6 +331,7 @@ async function jobWordRules(base) {
   want('a member\'s Rejoin under the leader\'s job', HW.enterJobOf(member, [member, boss], null, true), '');
   want('a member\'s Enter (the party\'s start) under the leader\'s job', HW.enterJobOf(member, [member, boss], null, false), 'Your party leader Brenna is at a job (Catch Shrimp). Leave the party to go alone.');
   want('a member\'s Rejoin under its own job', HW.enterJobOf(at(job(), { party: seat1({ self_seat: 1 }) }), [boss], null, true), 'Your job (Catch Shrimp) is still running. Stop the job first.');
+  want('Start Hunt on a member\'s page under its own leader\'s job', HW.enterJobOf(boss, [boss, member], null, false, member), 'Brenna is at a job (Catch Shrimp). Stop the job first.');
   want('a member\'s Hunt again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4h left');
@@ -1203,16 +1213,20 @@ const MUTANTS = [
   /* AW-J2 (jobWordRules), judged the same way */
   ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t(job.due ? 'work.block_job_done' : 'work.block_job', { name: job.name }) : '';", "  return '';"],
+  ['jobs: a leader\'s job reads "Your job" on another hero\'s page', 'src/shell/job-words.js', "  if (job && shown !== cs) return memberJobWords(cs, job);\n", ''],
+  ['jobs: the Tower\'s door forgets the hero in training', 'src/shell/windows/tower.js', " || partyYardBlock(cs, peers);", ';'],
+  ['jobs: the Catacombs\' door forgets the hero in training', 'src/shell/windows/tower-catacombs.js', " || partyYardBlock(cs, peers);", ';'],
+  ['jobs: Hunts forgets which hero is on screen', 'src/shell/windows/hunts.js', "pressJobBlock(cs, peers, !back, shown);", "pressJobBlock(cs, peers, !back);"],
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
   ['jobs: a finished job is told to stop', 'src/shell/job-words.js', "t(job.due ? 'work.block_job_done' : 'work.block_job',", "t('work.block_job',"],
   ['jobs: the press stops a finished job early', 'src/session/trade-intents.js', "endTradeJob(account, h, !(job && job.due))", "endTradeJob(account, h, true)"],
   ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "const leads = !mine.isLeader && partyMembershipOf(held[0]).isLeader,", "const leads = false,"],
   /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
-  ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
+  ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back, shown);", "  return now ? '' : pressJobBlock(cs, peers, true, shown);"],
   ['jobs: the press that frees a party stops only the first job', 'src/session/trade-intents.js', "    if (!r.ok && r.error !== 'no_job') return r;", '    return r;'],
   ['jobs: a party held by two jobs names one', 'src/shell/job-words.js', 'held.length > 1) return', 'held.length > 9) return'],
-  ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers) : jobBlock(cs);', '  return partyJobBlock(cs, peers);'],
+  ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers, shown) : jobBlock(cs, shown);', '  return partyJobBlock(cs, peers, shown);'],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
   ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  return job ? targetOf(', '  const job = null;\n  return job ? targetOf('],
   ['jobs: a start is open while hunting', 'src/shell/job-words.js', "  if (h && !h.ended) return busyWords(cs, t('work.block_hunt'));\n", ''],

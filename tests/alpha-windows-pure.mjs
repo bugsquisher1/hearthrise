@@ -544,6 +544,10 @@ async function planRules(base) {
     if (calls.length < 6 || calls.some((k) => typeof HI[k] !== 'function')) bad('hunts.js calls what hunts-iron.js does not hold', calls.filter((k) => typeof HI[k] !== 'function'));
     const alone = HI.stripSeats(at(7), []);
     if (alone.length !== 4 || !alone[0].name || alone.slice(1).some((x) => x.name)) bad('a hero alone fills the strip', alone.map((x) => x.name || null));
+    /* a hero at a job or at the Training Yard says so under the map, where its Stamina stood (played 2026-12-23: "Stamina 12h" over a hero Start Hunt could not send) */
+    const doing = [{}, { trade_jobs: { trades: {}, job: { id: '11111111-1111-4111-8111-111111111111', recipe: 'fish_b0', name: 'Catch Shrimp', face: 'shrimp', trade: 'fishing', band: 0, count: 143, fee: 0, started_at: '2026-10-22T00:00:00Z', ends_at: '2026-10-22T04:00:00Z', due: false } } }, { hunt: { session_id: 's1', hunt_id: 'training_yard_melee', ended: false } }, { hunt: { session_id: 's1', hunt_id: 'the_sewer', ended: false } }]
+      .map((o) => HI.stripSeats(sess({ level: { level: 7, xp: 1000, into: 0, need: 100 }, ...o }), [])[0].busy);
+    if (doing.join('|') !== '|Working|Training|') bad('the strip says a hero is', doing);
     for (const region of ['greenhaven', 'barrow_march', 'morrow_hills']) for (const lv of [1, 7, 45, 150]) {
       const got = HI.regionPick(at(lv), all, region);
       if (regionOf(got) !== region) bad('the ' + region + ' tab at Level ' + lv + ' picks', got);
@@ -1977,6 +1981,7 @@ const MUTANTS = [
   ['plans: AW-27 a heal read from the client copy when the server sent none', 'src/shell/weak-food.js', 'return r && Number.isInteger(r.amount) ? r.amount : null;', "return r && Number.isInteger(r.amount) ? r.amount : ((CONSUMABLES[id] || {}).amount || null);"],
   ['plans: AW-27 every Level is told the first food', 'src/shell/weak-food.js', 'storeFoodAt(level) : null', 'storeFoodAt(1) : null'],
   ['plans: AW-27 a party is never told its food is weak', 'src/shell/slot-waits.js', "c.source !== 'store' || !f.ground) return null;", "c.source !== 'store' || !f.ground || f.party > 1) return null;"],
+  ['plans: AW-27H a hero at a job shows its Stamina', 'src/shell/windows/hunt-strip.js', "  if (openJobOf(cs)) return t('work.jobs_working');\n", ''],
   ['plans: AW-27H the strip shows only the heroes there', 'src/shell/windows/hunt-strip.js', "for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });", ''],
   ['plans: AW-27H a region\'s tab keeps another region\'s ground', 'src/shell/windows/hunts-iron.js', 'const here = inRegion(list, region), rec', 'const here = list, rec'],
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchIronGround, patchTabs, homeWords, backWords } from', 'patchIronGround, homeWords, backWords } from'],

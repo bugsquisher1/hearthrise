@@ -1,20 +1,21 @@
--- 1619-hunt-save-every-3-min.sql (claude/project-thread-m4q94d, 2026-12-22): A HUNT NOBODY IS WATCHING IS SAVED EVERY 3 MINUTES, NOT 90 SECONDS
+-- 1619-hunt-save-every-3-min.sql (claude/project-thread-m4q94d, 2026-12-22): A CLOSED HUNT CAN BE SAVED EVERY 3 MINUTES (THE DIAL STAYS AT 90 s), AND
+--   THE TICK LEAVES A WATCHED HUNT TO ITS PAGE
 --
 -- WHY. A save costs the database about the same whatever window it carries (docs/design/balance-program/48-platform-cost.md section 7, measured
 --   again on PostgreSQL 17 by tools/perf/hunt-profile.mjs --save 180: a closed four's database time an hour falls 38 %, its round trips 44 %).
 --   The engine is cut-invariant, so no outcome moves: tests/hunt-look.mjs SPAN plays each four both ways and compares every row it owns.
--- WHAT. hr_tick_config.fold_windows 1 -> 2 (catchup_windows with it: hr_tick_config_fold_ck). hr_hunt_roster_sharded and hr_hunt_roster already
+-- NOT YET. fold_windows STAYS AT 1. The edge's 2 s of CPU is the worker's, over every call it serves (19 saves stopped on live 2026-12-22, 19:52
+--   to 20:46 UTC, two or three in one worker at once), and a cold 3 minute save is ~840 ms of engine against ~550. The dial goes to 2 only once the
+--   engine's budget counts the whole worker, with HUNT_SETTLE_SPAN_MS back at 3 min.
+-- WHAT THE DIAL WOULD DO. fold_windows 2 (catchup_windows with it: hr_tick_config_fold_ck). hr_hunt_roster_sharded and hr_hunt_roster already
 --   take an unwatched hunt every flush_seconds x fold_windows (2027-01-01-server-perf.sql); one open in a client stays at 90 s. The town's
 --   roster folds armed gather only, a channel no longer armed: town work keeps its 90 s.
 --   hr_ops.alert_watch RESTATED from 1276-tick-alarms-see-hunts.sql: a closed hunt stalls past flush x fold, not past flush.
 --   A WATCHED HUNT IS LEFT TO ITS OWN PAGE. Both were due at 90 s: the page asks every 16 s and lands the save it has already simulated (1618), the
 --   tick fires every 10 s, and in the load test (tools/beta-load.mjs --shape=krell4) the tick took half of them first, simulating the same 90 s again.
 --   The tick now takes a watched hunt one poll later, hr_tick_config.watched_grace_s (16): only one whose page stopped asking. Both rosters, spliced.
--- WHAT A PLAYER SEES. A hunt opened after a while away catches up as before, over at most 3 minutes instead of 1.5. A closed hunt that ends is
---   filed at its true end, up to 3 minutes later instead of 1.5. A watched hunt whose page has gone quiet is saved by 116 s instead of 100.
--- EDGE FIRST: hunt-settle.js HUNT_SETTLE_SPAN_MS (3 min) must be deployed before this. Under the old edge (2 min) a closed hunt is saved in two
---   slices, the second at the next fire: correct, and no cheaper.
--- OFF SWITCH (no deploy): update public.hr_tick_config set fold_windows = 1, watched_grace_s = 0 where id;
+-- WHAT A PLAYER SEES. Nothing new; a watched hunt whose page has gone quiet is saved by 116 s instead of 100.
+-- OFF SWITCH (no deploy): update public.hr_tick_config set watched_grace_s = 0 where id;
 -- MONEY SURFACE: none. No price, bound or paid function is touched.
 
 do $$
@@ -24,9 +25,7 @@ begin
     raise exception '1619 PRECONDITION: hr_hunt_roster_sharded does not read fold_windows'; end if;
 end $$;
 
--- ── §1 THE DIAL ─────────────────────────────────────────────────────────
-update public.hr_tick_config set catchup_windows = greatest(catchup_windows, 2), fold_windows = 2 where id and fold_windows = 1;
-
+-- ── §1 THE GRACE ────────────────────────────────────────────────────────
 alter table public.hr_tick_config add column if not exists watched_grace_s int not null default 16 check (watched_grace_s between 0 and 30);
 comment on column public.hr_tick_config.watched_grace_s is '1619-hunt-save-every-3-min.sql: seconds past the flush before the tick takes a hunt open in a client; its page saves it first (config.js huntPollMs). 0: at the flush.';
 
@@ -208,7 +207,6 @@ end $$;
 do $$
 declare v_src text := (select prosrc from pg_proc where oid = 'hr_ops.alert_watch(numeric)'::regprocedure);
 begin
-  if (select fold_windows from public.hr_tick_config where id) < 2 then raise exception '1619 §3: a closed hunt is still due every flush'; end if;
   if exists (select 1 from unnest(array['public.hr_hunt_roster_sharded(text,integer,integer)', 'public.hr_hunt_roster(text,integer,integer)']) f(sig)
               where position('then v_flush + v_grace else v_flush * v_fold end' in (select prosrc from pg_proc where oid = f.sig::regprocedure)) = 0
                  or has_function_privilege('authenticated', f.sig, 'execute') or has_function_privilege('anon', f.sig, 'execute')) then

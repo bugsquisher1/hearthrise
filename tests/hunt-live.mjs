@@ -236,7 +236,7 @@ async function load(base) {
 }
 
 /* One member's engine input, in the shape hunt-settle.js memberInput builds. */
-function memberOf(M, user, seat, role, level) {
+function memberOf(M, user, seat, role, level, options = {}) {
   const basics = {};
   for (const b of M.SB.BASIC_SUPPLIES) basics[b.id] = { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner };
   const weapon = { tank: 'bronze_sword', melee_dps: 'stone_maul', ranger: 'shortbow' }[role] || 'bronze_sword';
@@ -252,7 +252,7 @@ function memberOf(M, user, seat, role, level) {
     /* THE PARTY'S ONE RULE said All come home (1093-party-rule.sql: the leader's line, read into every hero's leaveTogether); a partner's
        death sends nobody home since lane/bag-full-party (hunt-sessions.js ENDS_ALONE), so LV-E ends its viewer by its own stamina. */
     /* (the SHIELD makes the tank, Tyler 2026-10-23: a tank's key is the shield's, a sword alone plays Melee damage) */
-    hero: M.SPAWN.heroSetup({ weaponType: role === 'ranger' ? 'ranged' : role === 'melee_dps' ? 'hammer' : 'shield', options: {}, bar: [], partyRoles: ['tank', 'melee_dps'], leaveTogether: true }),
+    hero: M.SPAWN.heroSetup({ weaponType: role === 'ranger' ? 'ranged' : role === 'melee_dps' ? 'hammer' : 'shield', options, bar: [], partyRoles: ['tank', 'melee_dps'], leaveTogether: true }),
   };
 }
 
@@ -1356,7 +1356,8 @@ function rules(M) {
     // perf-budget's death scene uses it too). No to-hit floor here: at 60% the tank fell in the first pull (13.9 s), before the
     // ranger fought, and the run-on mutant had nothing to show; at 1/6 alone he falls at 170.5 s, both heroes fighting.
     const HUNT = 'millrace_sewer', SHARE = 6;
-    const mk = () => { const mis = [memberOf(M, 'a', 0, 'tank', 14), memberOf(M, 'b', 1, 'ranger', 14)];
+    /* the tank stands Balanced: on a tank's own default (Defensive, 1621-party-styles-role-defaults.generated.sql) it lives the 10 minutes */
+    const mk = () => { const mis = [memberOf(M, 'a', 0, 'tank', 14, { stance: 'balanced' }), memberOf(M, 'b', 1, 'ranger', 14)];
       for (const m of mis) { m.huntId = HUNT; m.hero = Object.assign({}, m.hero, { density: 8 }); } return mis; };
     /* A TO-HIT FLOOR OF 28% (lane/refhero-recut, 2026-11-27): the Sewer's aims re-derived on the clock's REF_HERO land less on this tank, and with
        none the duo never fell in 10 minutes; at 28% the tank falls at 264 s, the set's fight to the tenth of a second (from 40% it falls in the

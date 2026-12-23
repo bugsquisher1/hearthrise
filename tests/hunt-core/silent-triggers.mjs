@@ -135,8 +135,8 @@ const cases = {
     return said && /in its area/.test(said.text) && !/\bin range\b|\balone\b|\bone monster\b/.test(said.text) ? null : 'two far apart read ' + JSON.stringify(said && said.text);
   },
   'mana-threshold': (M) => {
-    const bar = M.RS.ROLE_RULES.mage;
-    const sl = slotOf('frost_lance', bar[1].conditions);
+    /* (a player's own gate: the Mage's default waits on no mana since 2026-12-22, staged 1620) */
+    const sl = slotOf('frost_lance', [{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);
     const f = fight(M, 'mage', [sl], { mons: [[13, 3]], mana: 200, maxMana: 500 });
     const said = M.W.waitReason(sl, 1, f.test());
     if (!said || !said.rest || said.need || said.text !== 'Waiting until your mana is at least 70%.') return 'Frost Lance under 70% mana reads ' + JSON.stringify(said);

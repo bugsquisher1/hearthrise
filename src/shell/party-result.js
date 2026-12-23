@@ -28,12 +28,20 @@ import { t } from '../render/player-text.js';
 /* a card's gold as its own result block says it: kept (coins less the store supplies paid), else the coins of an older record */
 const goldOf = (c) => { const k = goldKeptOf(c); return k ? k.net : c.gold; };
 
-/* two cards of one party hunt end within this of each other (the party's one settle), or START within it (a party enters together, and a
-   climb's heroes are knocked out floors and minutes apart: qa-mid-1211 e, Corwen and Brask out at Floor 30, Mirela and Tobin at 34) */
+/* A PARTY HUNT'S CARDS ARE THE ONES OF ONE GROUND AT ONE TIME: two hunts that ran together for over half of the shorter one. So a hero who fell in
+   the first minute, joined late or climbed on (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin at 34) is in it, and the hunt before
+   it on the same ground is not (review 2026-12-23 H56: the hero who died was missing, and its lost XP with it). A hunt still on (`live`) runs from
+   its `since`. A card with no length of its own counts when the two ended within a minute. */
 const SAME_END_MS = 60000;
-const near = (a, b) => a !== null && b !== null && Math.abs(a - b) < SAME_END_MS;
-const startOf = (c) => (Number.isFinite(c.at) && Number.isFinite(c.ms) ? c.at - c.ms : null);
-const sameHunt = (c, cur) => c.hunt === cur.hunt && (near(c.at, cur.at) || near(startOf(c), startOf(cur)));
+const fin = Number.isFinite;
+const spanOf = (c) => { const end = c.live ? Infinity : c.at, start = c.live ? c.since : c.at - c.ms; return fin(start) && end > start ? { start, end } : null; };
+export function sameHunt(c, cur) {
+  if (c.hunt !== cur.hunt) return false;
+  const a = spanOf(c), b = spanOf(cur);
+  if (!a || !b) return fin(c.at) && fin(cur.at) && Math.abs(c.at - cur.at) < SAME_END_MS;
+  const both = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+  return both > 0 && both * 2 >= Math.min(a.end - a.start, b.end - b.start);
+}
 
 /* A RUN'S SECTION for a hero on a run ground (the Tower's or the Catacombs'), or null */
 const runSectionOf = (o, hunt) => { const run = runRulesOf(hunt); return !run || !o ? null : run.family === 'catacomb' ? catacombOf(o) : towerOf(o); };

@@ -1954,7 +1954,9 @@ const TALENT_GROUND = 'meadowbrook_thicket';
 const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_empty: 'end' },
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
-const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 } };
+/* (Balanced, the default until 1621-party-styles-role-defaults.generated.sql: a tank's own default is Defensive now, on which this hero
+   lives, and a lever that puts it on Defensive would change nothing) */
+const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 }, options: { ...WEAK.options, stance: 'balanced' } };
 /* THE TOWN JOB A HUNT GOES BACK TO (1079-one-town-work-cut.sql): the gathering nodes and the bench are cut, a trade job keeps its
    hero idle (and out of every hunt door, 1080), so the one run a hero can be ON at Enter is the Great Hearth's fuel run. `hearth(o, n)`:
    the fixture `o` burning Pithwood, a run of `n` with the `n` it burns in the bag, so its resume has its count and its fuel. */
@@ -3162,7 +3164,7 @@ const DB_ARMS = {
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
     const PLATE = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
     const DYING = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200, ...Object.fromEntries(Object.values(PLATE).map((i) => [i, 1])) }, bag: [],
-      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+      options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };   // Balanced: on a tank's default (Defensive, 1621) it lives
     const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
     const cutsOf = (door, a, b) => {
       const o = [];
@@ -3347,7 +3349,7 @@ const DB_ARMS = {
     const exec = makeExec(db);
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
     const HERO = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200 }, bag: [],
-      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+      options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };   // Balanced: on a tank's default (Defensive, 1621) it lives
     const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
     const SPAN = 120000;
     /* the closed door's windows: every 2 s; the viewed door's: a player's irregular asks, each past the 15 s floor */
@@ -4977,7 +4979,7 @@ const DB_ARMS = {
        +720 s sells one, and from 14 g the first window ran out before a Bone dropped (gold_out) */
     const START = 17;
     const h = await hunter(db, M, { minutesAgo: 25, inv: {}, bag: [], gold: START, level: 3,
-      options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
+      options: { stance: 'balanced', supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_shrimp').price;
     await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);
@@ -6663,6 +6665,9 @@ const DB_ARMS = {
     const back = (c) => { const w = JSON.parse(c.settle.world); c.settle.world_swing = c.worldSwingFrom - 1; w.w[1] = c.settle.world_swing; c.settle.world = JSON.stringify(w); };
     const endAt = (why) => (c) => { m0(c).hunt.ended = { reason: why, at: m0(c).hunt.to }; };
     const m0 = (c) => c.members[0];
+    /* the same world at `n` bytes (spaces inside its object read as nothing) */
+    const bound = M.TUN.HUNT_TUNING.worldMaxBytes;
+    const padded = (w, n) => '{' + ' '.repeat(n - Buffer.byteLength(w, 'utf8')) + w.slice(1);
     const cases = [
       ['a window paying a fortune in gold', (c) => { m0(c).delta.gold = 1000000; }, 'value_over'],
       ['a window teaching a fortune in XP', (c) => { m0(c).delta.xp = { ...(m0(c).delta.xp || {}), melee: 1000000 }; }, 'value_over'],
@@ -6670,7 +6675,7 @@ const DB_ARMS = {
       ['a died end with no death', endAt('died'), 'end_not_proven'],
       ['a window dropping an item no spawn drops', (c) => { m0(c).delta.items = { ...(m0(c).delta.items || {}), dragon_scale: 1 }; }, 'value_over'],
       ['a window claiming a thousand kills', (c) => { m0(c).delta.journal.meta.kills = 1000; }, 'kills_over'],
-      ['a world over the byte bound', (c) => { c.settle.world = '{' + 'x'.repeat(20000) + '}'; }, 'world_too_big'],
+      ['a world over the byte bound', (c) => { c.settle.world = padded(c.settle.world, bound + 1); }, 'world_too_big'],
       ['a world of another version', (c) => { const w = JSON.parse(c.settle.world); w.v += 1; c.settle.world = JSON.stringify(w); }, 'bad_world'],
       ['a world swing running backwards', back, 'bad_world_swing'],
       ['a heals_out end with food in the bag', endAt('heals_out'), 'end_not_proven'],
@@ -6694,6 +6699,11 @@ const DB_ARMS = {
     }
     const honest = await settleTo(db, M, from + 120000, { raw: true });
     if (!honest.res || honest.res.ok !== true) problems.push(`an honest settle answered ${JSON.stringify(honest.res).slice(0, 200)}`);
+    /* A WORLD OF THE WHOLE BOUND IS SAVED (1680-world-save-room.sql: the limits row and the table's CHECK agree), and the next window goes on from it. */
+    for (const [label, to, opts] of [['a world of the whole bound', 180000, { tamper: (c) => { c.settle.world = padded(c.settle.world, bound); } }], ['the window after it', 240000, { raw: true }]]) {
+      const x = await settleTo(db, M, from + to, opts).catch((e) => ({ res: { threw: String(e.message) } }));
+      if (!x.res || x.res.ok !== true) { problems.push(`${label} (${bound} bytes) answered ${JSON.stringify(x.res).slice(0, 200)}`); break; }
+    }
     return problems;
   }),
   /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security review 2026-12-04 part C, C-3, part-c-probes/p04-self-ceiling.mjs): THE LEVEL
@@ -6971,7 +6981,7 @@ const MUTANTS = [
     from: '  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers));',
     to: '  const v = await confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers)); Object.assign(v.body, { hunt_track: out.track, hunt_events: out.events }); return v;' },
   { arm: 'SPAN', name: '[tick-span] the settle span is the pre-fix 15 min (a backlog body runs past the edge CPU)', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),
@@ -7212,7 +7222,7 @@ const MUTANTS = [
   { arm: 'QUIVER', name: '[C2 skipFoodDebit] a carried use is not debited', file: 'src/core/action-rules.js',
     from: '  l.left = int(l.left, 0) - 1;', to: '  l.left = int(l.left, 0);' },
   { arm: 'WORLD-BOUND', name: 'the world bound is lifted', file: 'src/data/hunt-tuning.js',
-    from: '  worldMaxBytes: 16384,', to: '  worldMaxBytes: 16384000,' },
+    from: '  worldMaxBytes: 32768,', to: '  worldMaxBytes: 32768000,' },
   { arm: 'FENCE', name: 'the engine prices a hunter on the old path', file: join(FN, 'accrual.js'),
     from: '  if (inp.huntOpen === true) return { accrued: false, reason: SKIP.HUNT_OPEN };', to: '' },
   { arm: 'DEATHXP-RULE', name: 'the old never-de-level floor is put back (a death stops at the Level\'s start)', file: 'src/core/action-rules.js',
@@ -7891,6 +7901,7 @@ const SQL_MUTANTS = [
     replace: "on conflict (key) do nothing;\ngrant update on public.hr_flags to authenticated;\n" },
   { file: '2026-10-23-hunt-analyzer-v2.sql', name: 'a free character reads the analyzer (install)', find: "  if not public.hr_premium_active(v_uid, p_slot, now()) then\n    return public.hr_note_rejection('hunt_analyzer', p_slot, jsonb_build_object('ok', false, 'error', 'premium_required')); end if;",
     replace: '' },
+  { file: '1680-world-save-room.sql', name: 'the table keeps the old world bound', find: '  if not exists (select 1 from pg_constraint c where', replace: '  if false and not exists (select 1 from pg_constraint c where' },
   { file: '2026-10-23-hunt-world-state.sql', name: 'the world column has no byte bound', find: "    || 'world_swing >= 0 and (world is null or (octet_length(world) <= %s and world ~ ''^\\{'')))',",
     replace: "    || 'world_swing >= 0 and (world is null or (octet_length(world) <= %s * 1000 and world ~ ''^\\{'')))'," },
   { file: '2026-10-23-hunt-world-state.sql', name: 'the instance settle is client-executable', find: "revoke execute on function public.hr_hunt_apply_instance(uuid, bigint, jsonb, jsonb, uuid, int) from anon, authenticated, service_role, hr_tick;",

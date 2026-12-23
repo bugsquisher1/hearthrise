@@ -38,7 +38,7 @@ export function whyFacts(cs, r, rowsAll, perHour) {
   const use = JOB_WHYS[jobWhyKey(r)];
   if (use) out.push([t('work.why_use'), use]);
   const q = r.quote;
-  if (q && q.ok && Number.isSafeInteger(q.made) && q.made > 0) out.push([t('work.why_cost'), q.fee > 0 ? gold(Math.round((q.fee / q.made) * 100)) : t('work.why_cost_free')]);
+  if (q && q.ok && !q.work && Number.isSafeInteger(q.made) && q.made > 0) out.push([t('work.why_cost'), q.fee > 0 ? gold(Math.round((q.fee / q.made) * 100)) : t('work.why_cost_free')]);
   /* the store's price a use (hunt_settings.store) and the shop's bid (shop.bids): pricesOf, the HUD's own reader */
   const p = pricesOf(cs), ask = p.store(r.face), bid = p.bid(r.face);
   if (Number.isSafeInteger(ask) && ask > 0) out.push([t('work.why_shop'), gold(ask * 100)]);

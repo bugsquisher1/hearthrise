@@ -1745,7 +1745,7 @@ const MUTANTS = [
   { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
-  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },
+  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route))));', to: ": t('controls.hunt_again')));" },
   { test: 'A8', file: RECORDER, from: 'factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));', to: 'factsOf(cs, huntReportOf(cs), s))));' },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];", to: "return p ? p.seats.map((s) => s.role) : [roleIdOf(cs)];" },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : ", to: 'return ' },

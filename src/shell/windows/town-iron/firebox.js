@@ -30,18 +30,33 @@ function backdrop(w, h, X0, Y0) {
   return c;
 }
 
-/* THE FIRE: the lit side walls glow with it, the burning wood keeps its size, only the flames over the wood grow; at nothing, a bed of coals */
-function flames(x, sheet, tmp, k, i, X, Y) {
-  const g = tmp.getContext('2d'), sx = (i % 8) * 64, tall = Math.round(38 * (k > 0.995 ? 1 : 0.1 + 0.8 * k));
-  g.clearRect(0, 0, 64, 62);
-  g.imageSmoothingEnabled = false;
-  g.globalAlpha = k;
-  g.drawImage(sheet, sx, 0, 5, 62, 0, 0, 5, 62);
-  g.drawImage(sheet, sx + 56, 0, 8, 62, 56, 0, 8, 62);
-  g.globalAlpha = 1;
-  g.drawImage(sheet, sx + 5, 38, 51, 24, 5, 38, 51, 24);
-  g.drawImage(sheet, sx + 5, 0, 51, 38, 5, 38 - tall, 51, tall);
-  x.drawImage(tmp, X, Y);
+/* THE FIRE is two pictures: the glow on the side walls, and the flames, which grow over the wood and the coals as the fire fills. The sheet holds both in
+   one frame, the glow running into the flames' own red edge (town review T58: cut straight down between them, a low fire stood square). So each row is
+   walked in from its wall to the first pixel hotter than red: up to RIM px short of that is wall. A full fire is the sheet as it was drawn. */
+const FW = 64, FH = 62, RIM = 2, REACH = [12, 46];
+const hot = (d, q) => d[q + 3] > 0 && d[q + 1] > 90;
+let parts = null;
+function partsOf(sheet) {
+  if (parts && parts.sheet === sheet) return parts;
+  const W = sheet.width, sheetData = () => sheet.getContext('2d').getImageData(0, 0, W, FH), walls = sheetData(), fire = sheetData();
+  for (let row = 0; row < FH; row++) for (let f = 0; f < W; f += FW) {
+    const at = (x) => (row * W + f + x) * 4;
+    let l = 0, r = FW - 1;
+    while (l < REACH[0] && !hot(fire.data, at(l))) l++;
+    while (r > REACH[1] && !hot(fire.data, at(r))) r--;
+    for (let x = 0; x < FW; x++) (x < l - RIM || x > r + RIM ? fire : walls).data[at(x) + 3] = 0;
+  }
+  const [a, b] = [walls, fire].map((d) => { const c = el('canvas'); c.width = W; c.height = FH; c.getContext('2d').putImageData(d, 0, 0); return c; });
+  parts = { sheet, walls: a, fire: b };
+  return parts;
+}
+function flames(x, sheet, k, i, X, Y) {
+  const { walls, fire } = partsOf(sheet), sx = (i % 8) * FW, wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k)), tall = Math.round(FH * (0.36 + 0.64 * k));
+  x.globalAlpha = k;
+  x.drawImage(walls, sx, 0, FW, FH, X, Y, FW, FH);
+  x.globalAlpha = 1;
+  x.imageSmoothingEnabled = false;
+  x.drawImage(fire, sx, 0, FW, FH, X + (FW - wide) / 2, Y + FH - tall, wide, tall);
 }
 function coals(r, i, X, Y) {
   const n = rn(9);
@@ -62,10 +77,9 @@ function gauge(r, at, k, keep) {
 
 /** The picture into `host`, `w` by `h` art px. It repaints itself from `fire`; `fire.draw` asks for one now. */
 export function drawFirebox(host, w, h, fire) {
-  const X0 = 178 - (w >> 1), Y0 = 372 - h, c = el('canvas'), bg = backdrop(w, h, X0, Y0), tmp = el('canvas'), at = gaugeAt(w, h), quiet = still(host.ownerDocument);
+  const X0 = 178 - (w >> 1), Y0 = 372 - h, c = el('canvas'), bg = backdrop(w, h, X0, Y0), at = gaugeAt(w, h), quiet = still(host.ownerDocument);
   c.width = w; c.height = h;
   c.style.width = w * AP + 'px'; c.style.height = h * AP + 'px';
-  tmp.width = 64; tmp.height = 62;
   const x = c.getContext('2d');
   if (!x) return;
   const r = (X, Y, W, H, col) => { x.fillStyle = col; x.fillRect(X, Y, W, H); };
@@ -74,7 +88,7 @@ export function drawFirebox(host, w, h, fire) {
     shown = quiet || Math.abs(fire.full - shown) < 0.004 ? fire.full : shown + (fire.full - shown) * 0.16;
     x.clearRect(0, 0, w, h);
     x.drawImage(bg, 0, 0);
-    if (shown > 0.01 && IMG.hf_base) flames(x, IMG.hf_base, tmp, shown, i, 146 - X0, 282 - Y0); else coals(r, i, 146 - X0, 282 - Y0);
+    if (shown > 0.01 && IMG.hf_base) flames(x, IMG.hf_base, shown, i, 146 - X0, 282 - Y0); else coals(r, i, 146 - X0, 282 - Y0);
     const g = 0.1 + 0.24 * shown, f = 1 + 0.05 * Math.sin(i * 1.7);
     lit(x, 178 - X0, 322 - Y0, 92 * f, g, '255,170,80'); lit(x, 178 - X0, 322 - Y0, 46 * f, g * 0.8, '255,190,100');
     gauge(r, at, shown, (FLAME.stokeKeeps[fire.keep] || 0) / 1000);

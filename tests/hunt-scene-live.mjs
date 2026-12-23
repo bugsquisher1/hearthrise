@@ -1873,8 +1873,9 @@ async function nodeRules(M) {
   { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12), { huntId: 'millrace_sewer' });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'millrace_sewer' });
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();

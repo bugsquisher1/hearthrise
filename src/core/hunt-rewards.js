@@ -49,6 +49,7 @@
 
 import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { BOSS_CALL_RULES } from '../data/boss-calls.js';
+import { RISKS } from '../data/danger.js';
 import { levelAtTier } from './hunt/dial.js';
 import { rollDropTable, rollPrize, dropEvent } from './drops.js';
 import { prizeFitOf, lootShareOf } from './prize-fit.js';
@@ -62,7 +63,7 @@ import { magicXpFor } from './hunt/xp-share.js';
 import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
 import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll.js';
-import { coinLevelRatio } from './hunt/danger.js';
+import { coinLevelRatio, dangerOn } from './hunt/danger.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
 import { trainingSwing } from './hunt/training.js';
@@ -175,7 +176,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   /* THE SIGNATURE ROLL (src/core/signature-roll.js; only when the server hands the window one, on its signatures switch): who rolls, read
      before the kill pays (the prize clears what it reads), rolled after the Trait roll on each hero's own `n:<unit>` stream */
   /* A GROUND WEEKEND (src/core/live-events.js findMultFor; absent with none on): each hero's own dial at this kill's own time, on its Rares alone */
-  const finds = (id) => findsOf(ctx, id, atMs);
+  const finds = (id) => findsOf(ctx, id, atMs, world);
   const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
   /* A KEYED HALL'S BOSS (ctx.prize, combat-sim.js from the room): his rows are the hall's DAILY PRIZE, each hero's own roll (payPrize),
      never the shared table. Every other kill, his adds' included, rolls as it always did, draw for draw. */
@@ -203,7 +204,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
 }
 
 /* What a ground weekend makes hero `id`'s Rares worth at `atMs` (ctx.findMultOf, the server's windows), 1 with none. */
-const findsOf = (ctx, id, atMs) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1);
+const findsOf = (ctx, id, atMs, world) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1) * riskFinds(world);
+/* WHAT THE RISK MAKES THEM WORTH (danger.js RISKS findPm: Bold's): read off the stance the world plays at the kill, so a death, which settles
+   the hunt a Risk safer (afterDeath), ends it. Off the scale, 1. Like the weekend's, it never enters the pity a miss is owed. */
+const riskFinds = (world) => (dangerOn(world) ? (RISKS[world.risk].findPm || 1000) / 1000 : 1);
 
 /* A world's unit by id (the rewards' lookups of a kill's few heroes). */
 const unitIn = (world) => (id) => world.units.find((u) => u.id === id) || null;
@@ -215,7 +219,7 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
   const rng = ctx.rng;
   /* ON THE DANGER SCALE the swing's dial carries the depth's share of the table (danger.js dangerDial dropPm: loot follows depth); off it none */
   const depthPm = ctx.tier && Number.isFinite(ctx.tier.dropPm) ? ctx.tier.dropPm : undefined;
-  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate'), featuredMult: findsOf(ctx, lead.unitId, atMs) }, rng);
+  const rolled = rollDropTable(row.drops, { depthPm, dropMult: lead.weakness(row).dropMult, dropBuff: lead.bonus('dropRate'), featuredMult: findsOf(ctx, lead.unitId, atMs, world) }, rng);
   const offset = present.length > 1 && rolled.events.length ? rng.int(0, present.length - 1) : 0;
   let k = 0;
   for (const ev of rolled.events) {
@@ -270,7 +274,7 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
     /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers); and its own way (prize-fit.js
        lootShareOf, the server's worn set): a piece of another way draws its die and lands nothing (another weight's plain armor, at its share),
        passed to no other seat (12-targets 33) */
-    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs), share: by.length };
+    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs, world), share: by.length };
     for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
   }
 }

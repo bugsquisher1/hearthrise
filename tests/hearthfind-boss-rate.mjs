@@ -34,6 +34,13 @@
 //   · FED: auto-eat restores to full below half health, so the hour measures
 //     combat throughput and not starvation. Unfed, the same hour is 4–6 deaths
 //     and 1–22 kills, which is a measurement of the food supply, not the fight.
+//   · STYLE BALANCED, set on the hero (the fixture fights as the tank). The pins
+//     were measured on the tank's old default, Balanced; when the tank's default
+//     became Defensive (rule-subjects.js ROLE_DEFAULTS, 2026-12-22) the same hour
+//     fell to 126 / 151 / 103 with no change to the fight itself (Defensive deals
+//     900 permille). A role default is not the measurement, so the style is named.
+//     For the Designer: Offensive reaches 155 / 184 / 127 on this kit, about 9%
+//     shorter hours than ruled, all still inside the band.
 //
 //   ⚠ THE CEILING IS THE SAFE DIRECTION. A slower or worse-geared character
 //     kills less often, so their real expected hours are LONGER than the
@@ -82,6 +89,8 @@ const ok = (cond, msg) => { if (!cond) { failed++; console.error(`  FAIL  ${msg}
    can be reproduced by anyone who disagrees with them. */
 const SEED = 20260908;
 const LEVEL = 90;
+/* The style the pins were measured on (header, STYLE): the hero's own pick, never its role's default. */
+const STANCE = 'balanced';
 const EQUIPMENT = Object.freeze({
   weapon: 'dragonfang_pike',
   body: 'slagheart_platebody',
@@ -138,7 +147,8 @@ function measure(monsterId) {
   /* Lane C2: a fight is a hunt session — a training hunt on the one monster,
      no respawn wait (the fight-to-fight rate the pointer engine measured), a
      deep bag behind the default heal slot. */
-  const out = huntSpan(state, ctx, { seed: SEED, fromMs: 0, food: 'cooked_shark', foodQty: 100000, pull: { size: 1, respawnMs: 0 } });
+  const out = huntSpan(state, ctx, { seed: SEED, fromMs: 0, food: 'cooked_shark', foodQty: 100000, pull: { size: 1, respawnMs: 0 },
+    options: { stance: STANCE } });
   return { kills: out.kills, deaths: out.deaths, tickMs, hp: m.hp, boss: !!m.boss };
 }
 
@@ -241,6 +251,6 @@ if (argv.includes('--selftest')) {
 const lines = runAll(null);
 if (failed) { console.error(`\nhearthfind-boss-rate: ${failed} assertion(s) FAILED.`); process.exit(1); }
 console.log('hearthfind-boss-rate: the pinned rates ARE what the one engine does\n'
-  + `  (simulateSpan, 1 h, seed ${SEED}, level ${LEVEL}, ${Object.values(EQUIPMENT).join(' + ')}, fed)\n`
+  + `  (simulateSpan, 1 h, seed ${SEED}, level ${LEVEL}, ${Object.values(EQUIPMENT).join(' + ')}, ${STANCE}, fed)\n`
   + lines.join('\n'));
 process.exit(0);

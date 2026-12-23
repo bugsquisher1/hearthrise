@@ -7,6 +7,7 @@
 // (`narrow`, tokens.css --hud-fold-below). Display only: gates and spends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../render/ui-skin.js';
+import { attr } from '../render/paint.js';
 import { HUD_WIDGETS } from '../data/hud-widgets.js';
 import { createHud, residueStore } from './hud.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -28,9 +29,8 @@ export const calmOn = (opts) => !!trainingOf((huntOf(opts.character) || {}).hunt
    (iron-hud.css) and the layout, so the two never differ. `low`: too short a screen for four seats over the whole loot list, which keeps three lines. */
 const SLIM_UNDER_PX = 1280, LOW_UNDER_PX = 740;
 function markSlim(host, phone) {
-  const root = host.document.documentElement, slim = !phone && uiIron(host.document) && host.innerWidth < SLIM_UNDER_PX;
-  const says = slim ? (host.innerHeight < LOW_UNDER_PX ? 'low' : 'yes') : null;
-  if (root.getAttribute('data-hud-slim') !== says) { if (says) root.setAttribute('data-hud-slim', says); else root.removeAttribute('data-hud-slim'); }
+  const slim = !phone && uiIron(host.document) && host.innerWidth < SLIM_UNDER_PX;
+  attr(host.document.documentElement, 'data-hud-slim', slim && (host.innerHeight < LOW_UNDER_PX ? 'low' : 'yes'));
   return slim;
 }
 

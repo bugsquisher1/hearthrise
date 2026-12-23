@@ -623,7 +623,7 @@ const MUTANTS = [
   ['the Talents pop-up comes between two windows of one press (TO-16)', 'src/shell/talent-ask.js', 'if (read) { read = false; hold(AFTER_READ_MS); return; }', '', 'TO-16'],
   ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) return true;\n', '', 'TO-17'],
   ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
-  ['a follower is told to press what only the leader has (TO-9)', 'src/data/hunt-tutorial.js', '  if (f.follows === true) return [];\n', '', 'TO-9'],
+  ['a follower is told to press what only the leader has (TO-9)', 'src/data/hunt-tutorial.js', '  if (f.follows) return [];\n', '', 'TO-9'],
   ['the coach never says who leads (TO-9)', 'src/session/tutorial-sections.js', 'follows: !!party && !party.isLeader', 'follows: false', 'TO-9'],
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],
   ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],

@@ -76,7 +76,7 @@ const FLOW_OUT = /sticky|absolute|fixed/;
    rows (2026-12-18: the Shop's gear, tool and seed lists, its Rares and its stacks each went as one row, 130 px of the window and more). */
 const PART = /^(SECTION|ARTICLE|UL|OL|DL)$/;
 
-const slimHud = (w) => w.ownerDocument.documentElement.hasAttribute('data-hud-slim');
+const slimHud = (w) => w.closest('[data-hud-slim]');
 /* A WINDOW MEASURED WITH NO CAP is taller for that moment, and the browser pulls a list scrolled near its end up to fill it: each pass slid the pick out of
    Configure Action's list at 1280 x 593 (2026-12-23). What stood scrolled is put back once the cap is. */
 function keepScrolls(w) {
@@ -84,7 +84,7 @@ function keepScrolls(w) {
   return () => { for (const [e, y] of at) if (y && e.scrollTop !== y) e.scrollTop = y; };
 }
 
-const ironRoot = (w) => w.ownerDocument.documentElement.getAttribute('data-ui') === 'iron';
+const ironRoot = (w) => !!w.closest('[data-ui="iron"]');
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
@@ -110,7 +110,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     else if (w.style.top) w.style.top = '';
     const at = { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
     /* on a narrow screen the dock stands over the bar (shell-hud.js markSlim): a window with more to show than the room over it takes the bar's, and the dock waits */
-    const slim = slimHud(w), overDockCap = slim ? dockCap(at, floor, gap) : null, stand = w.classList.contains('is-size-l') || (overDockCap !== null && needed(w) > overDockCap) ? [] : floor;
+    const slim = slimHud(w), stand = w.classList.contains('is-size-l') || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity)) ? [] : floor;
     const under = bars.concat(stand), cap = under.length ? dockCap(at, under, gap) : null;
     let over = false, back;
     /* under ?ui=iron an L window (a map or a board) and the Hunt Report (size r: the owner's design, a whole stage) rise over the bar in town
@@ -289,8 +289,8 @@ function spillOf(w) {
    H86), and any on a narrow screen, where the dock stands over the bar. `floor` in the layer's px. */
 function overDock(w, floor) {
   const base = w.parentElement.getBoundingClientRect(), b = w.getBoundingClientRect(), left = b.left - base.left, top = b.top - base.top;
-  const lap = (w.hasAttribute('data-hs-over') || w.classList.contains('is-modal') || slimHud(w)) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
-  if (lap) w.setAttribute('data-hs-over-dock', ''); else w.removeAttribute('data-hs-over-dock');
+  const lap = !!(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal') || slimHud(w)) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
+  w.toggleAttribute('data-hs-over-dock', lap);
 }
 
 /** How tall a floating window may be: what the dock last gave it (`was`; null: all it needed), or for one that opens where the player left it the room

@@ -2,7 +2,7 @@
 // src/core/hunt/road-rows.js — WHAT THE TALENTS DO TO A BLOW, A HEAL AND A COST (src/data/roads.js, src/core/roads.js grantsOf)
 //
 // THEIR OWN TOTAL, OUTSIDE THE STEP LEDGER, as a Tavern round is: a plain share of the blow, so no Trait's or meal's cap takes it back, and
-// the scale (amount.js) and the older chain (damage.js: the Tower, Krell's Hall, the Catacombs) land the same share.
+// amount.js and the older damage.js (the Tower, Krell's Hall, the Catacombs) land the same share.
 //
 //   a hero's blow    x (1 + own damage + what holds on this blow) x (1 + the party's)
 //   a blow at a hero x (1 + own cut) x (1 + the party's cut) x (1 + how much weaker monsters are) x (1 + the cuts that hold now)
@@ -11,10 +11,10 @@
 // take less, monsters deal less and allies deal more) count every source: `got`, the share statuses and Signatures already moved this blow,
 // leaves the Talents only the room under the limit. A status past the limit alone stays as it is.
 //
-// WHO GIVES. Every hero of the party standing in the hunt (combat-sim.js inWorld, once a swing), wherever it stands: a hero whose hunt is over
-// gives nothing from the next swing. Never persisted: written on the unit as `roads` at every boundary, absent on a party with no build.
+// WHO GIVES. Every hero of the party standing in the hunt (once a swing), wherever it stands: a hero whose hunt is over
+// gives nothing from the next swing. Never persisted: `roads` on the unit, written at every boundary, absent with no build.
 //
-// CRITICAL CHANCE is damage here: 1% more crits is critMult - 1 of it, the average a basic attack's chance already lands on the scale.
+// CRITICAL CHANCE is damage here: 1% more crits is critMult - 1 of it, the average the scale already gives a basic attack.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
@@ -135,8 +135,7 @@ export function syncRoads(u, r, maxHp) {
   if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
 }
 
-/** THE TALENTS OF THE PARTY AS IT STANDS (partyRoads), written on every hero in the world once each is synced at a boundary (combat-sim.js): what
-    one hero gives the others follows who is in the hunt now. Nothing for a party that was handed none. */
+/** The Talents of the party as it stands, on every hero in the world, once each is synced at a boundary (combat-sim.js). */
 export function syncParty(world, members) {
   if (!members.some((m) => m.hero.roads)) return;
   const at = [];

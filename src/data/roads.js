@@ -20,8 +20,8 @@
 export const ROAD_RULES = Object.freeze({
   /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
   live: true,
-  /* the Levels that give a point, for the guides and the Path (src/data/the-path.js): every one from `opensAt` to `steadyTo`, then fewer.
-     core/roads.js pointsAt counts them; tests/hunt-core/roads.mjs holds the two equal, Level by Level */
+  /* the Levels that give a point, for the guides and the Path (src/data/the-path.js): every one to `steadyTo`, then fewer
+     (core/roads.js pointsAt, held equal by tests/hunt-core/roads.mjs) */
   opensAt: 2,
   steadyTo: 53,
   pointLevels: Object.freeze(Array.from({ length: 999 }, (_, i) => i + 2)

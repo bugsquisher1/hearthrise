@@ -223,7 +223,26 @@ export function publishSet(root = ROOT, rows = PUBLISH) {
     for (const k of rowsHit) hit.add(k);
     files.set(rel, rel === NOTES ? Buffer.byteLength(newestNotes(readFileSync(join(root, rel), 'utf8'))) : statSync(join(root, rel)).size);
   }
+  for (const f of unasked(files, (p) => readFileSync(join(root, p), 'utf8'))) files.delete(f);
   return { files, dead: rows.filter((_, k) => !hit.has(k)), repo };
+}
+
+/** The modules no page reaches: the engine's and the tools' own (src/core, src/data), 320 KB the site sent and no player's browser asks for.
+ *  Followed with SITE-2's and SITE-4's own reader from every page's tags and the worker, so what those rules hold, this keeps. Pure. */
+export function unasked(files, read) {
+  const scripts = Array.from(files.keys()).filter((f) => f.startsWith('src/') && f.endsWith('.js')), kept = new Set(), queue = [];
+  const tops = Array.from(new Set(Array.from(files.keys()).filter((f) => f.includes('/')).map((f) => f.split('/')[0])));
+  const keep = (f) => { if (f && !kept.has(f) && f.endsWith('.js') && files.has(f)) { kept.add(f); queue.push(f); } };
+  for (const page of Array.from(files.keys()).filter((f) => /^[^/]+\.html$/.test(f))) for (const m of read(page).matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/g)) keep(local(m[1], ''));
+  keep('sw.js');
+  while (queue.length) {
+    const f = queue.pop();
+    if (f.startsWith(VENDOR)) continue;
+    const got = scanJs(f, read(f), tops);
+    for (const [, p] of got.imports) keep(p);
+    for (const p of got.named) if (/\.[A-Za-z0-9]{1,5}$/.test(p)) keep(p); else if (p.startsWith('src/') && p.length > 4) for (const x of scripts) if (x.startsWith(p)) keep(x);
+  }
+  return scripts.filter((f) => !kept.has(f));
 }
 
 /** What the data rows say the game draws: the icons and atlases by path, and which item art set is live. */
@@ -243,8 +262,8 @@ export async function artFacts(root = ROOT) {
 }
 
 // ── THE READERS ──────────────────────────────────────────────────────────
-const STATIC_RE = /^[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
-const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+const STATIC_RE = /(?:^|;)[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+const BARE_RE = /(?:^|;)[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const URL_RE = /\bnew URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
 const BLIND_RE = /\bnew URL\(\s*(?!['"])([^,()]+?)\s*,\s*import\.meta\.url\s*\)/g;   // SITE-12: an address no reader here can follow
@@ -345,11 +364,15 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
   }
   problems.push(...stampProblems(site, all));
   for (const p of all) if (isLegalPage(p) && /<!--|-->/.test(site.read(p))) problems.push('SITE-14 ' + p + ' is served with an HTML comment in it: those are the notes to the owner and the lawyer (stripComments takes them out as the file is copied).');
+  if (site.files.has(NOTES) && (site.read(NOTES).match(/^## v/gm) || []).length !== 1) problems.push('SITE-14 ' + NOTES + ' is served with more or less than its newest release (newestNotes cuts it as the file is copied).');
   return { problems, needs, bytes };
 }
 
 /* SITE-14's files: the policy pages, linked as plain Markdown by the front page. */
 const isLegalPage = (rel) => /^legal\/.+\.md$/.test(rel);
+const NOTES = 'CHANGELOG.md';
+/** The changelog as the site serves it: its newest release alone, all the first screens read of it (src/app/iron/notices.js), not 250 KB of older ones. */
+export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
 /** A policy page without its <!-- notes --> and the blank lines they leave. Pure. */
 export const stripComments = (text) => text.replace(/[ \t]*<!--[\s\S]*?-->/g, '').replace(/(\r?\n)(?:[ \t]*\r?\n){2,}/g, '$1$1');
 
@@ -752,7 +775,7 @@ function leftOut(every) {
 async function selftest() {
   /* the site as the build writes it: every module and page stamped at the release (the source may carry stamps or not) */
   const plan = publishSet(), { version } = readBuild(ROOT), raw = reader(ROOT), facts = await artFacts();
-  const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : stampFile(p, raw(p), version));
+  const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : p === NOTES ? newestNotes(raw(p)) : stampFile(p, raw(p), version));
   const clean = audit({ ...plan, read }, facts);
   /* a real file one reader asks for: one that no other reader also asks for when there is such a file, so the named rule stands alone */
   const pick = (rule, via) => {
@@ -775,6 +798,7 @@ async function selftest() {
     ['the real publish set', { ...plan, read }, facts, undefined, null],
     hole('a file a page tag names is missing', 'SITE-1', 'tag'),
     hole('a statically imported module is missing', 'SITE-2', 'import'),
+    ['a module imported second on its line is missing', grown(host, "\nimport { a } from './" + posix.basename(host) + "'; import { b } from './never-built.js';\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     ['a module behind a literal import() is missing', grown(host, "\nimport('./never-built.js');\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     ['a module behind new URL(…, import.meta.url) is missing', grown(host, "\nexport const BODY = new URL('./never-built.js?v=1', import.meta.url).href;\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     hole('a stylesheet url() is missing', 'SITE-3', 'url()'),
@@ -797,6 +821,7 @@ async function selftest() {
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
     ['a policy page served with its notes', served('legal/PRIVACY_POLICY.md', () => raw('legal/PRIVACY_POLICY.md')), facts, undefined, 'SITE-14', 'legal/PRIVACY_POLICY.md'],
+    ['the changelog served with every old release', served(NOTES, () => raw(NOTES)), facts, undefined, 'SITE-14', NOTES],
     ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-hunt.jpg')), facts, undefined, 'SITE-13', 'share-hunt.jpg'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],

@@ -297,6 +297,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_chat_recent: 'the chat history and the channels to listen to, a read (ChatStore.refresh)',
   hr_whisper_send: 'a private line to one player, one line a key; refused across a block (WhisperStore.send; 1122-whisper-key.sql)',
   hr_whispers_recent: 'the recent whispers to and from this account, a read (WhisperStore.load)',
+  hr_whispers_with: 'one private conversation of this account, 50 lines a page, a read (WhisperStore._page)',
   hr_block_set: 'block or unblock a player (BlockStore.set)',
   hr_friend_request: 'ask a player to be friends (FriendStore.request)',
   hr_friend_answer: 'accept or decline a friend ask made to this account (FriendStore.answer)',

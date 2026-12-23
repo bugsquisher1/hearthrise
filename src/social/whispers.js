@@ -4,7 +4,7 @@
 // One WhisperStore per AccountSession (owned by its SocialSession). A
 // conversation is keyed by the other player's user id and becomes a chat tab
 // ('w:<id>', src/data/chat-channels.js WHISPER) while it is open.
-//   conversations()       the open ones, oldest first: [{ tab, id, name, unread }]
+//   conversations()       the open ones, oldest first: [{ tab, id, name, unread, waited }] (`waited`: unread since before this page signed in)
 //   open(id, name)        start or show one (the right-click menu's "Message")
 //   close(tab)            put one away (its lines stay until the page reloads)
 //   lines(tab)            its lines, oldest first
@@ -12,6 +12,7 @@
 //                         server refuses across a block, either way, as
 //                         `unavailable` (it never says who blocked whom)
 //   load()                hr_whispers_recent once, on sign-in: a conversation left unanswered opens with what was not READ yet
+//   older(tab)            the lines before the oldest page read (the log scrolled to its top); a conversation's first page comes as it is opened
 //   recheck()             a hero opened: the read marks it holds may be newer than any held before
 //   heard({ id, at })     another tab of this login read one (the tab bus)
 // A CONVERSATION IS WITH THE PLAYER, whichever hero each has on screen, and its tab keeps ONE name: the hero it was opened on, or whoever
@@ -21,6 +22,8 @@
 // Incoming whispers arrive pushed to this account's private inbox topic
 // (src/social/realtime.js); every (re)join of it re-reads hr_whispers_recent and
 // ADDS what the socket missed, so a blip loses nothing.
+// THIRTY DAYS, A PAGE AT A TIME (1797-private-messages-kept.sql): the sign-in read holds the last day and, further back, only the last lines of the players
+// still waiting for an answer. The rest of a conversation is hr_whispers_with, 50 lines a page, asked for by the conversation on screen alone.
 // A LINE THIS PLAYER SENT is pushed to the other player only, so their own other screens learn it by a read: another
 // tab of this login is told one went out, and a conversation brought on screen re-reads after REREAD_MS without one.
 // ════════════════════════════════════════════════════════════════════════
@@ -30,6 +33,8 @@ import { askVia } from '../session/intent-ledger.js';
 import { t } from '../data/player-text.js';
 
 const REREAD_MS = 60000;
+/* a page that did not come is asked for again no sooner than this (the window asks on every paint) */
+const PAGE_RETRY_MS = 10000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const whisperTab = (id) => WHISPER.prefix + id;
 export const isWhisperTab = (tab) => typeof tab === 'string' && tab.startsWith(WHISPER.prefix);
@@ -112,6 +117,7 @@ export class WhisperStore {
       c.owed = !c.open;
       c.open = true;
       c.unread = Math.max(c.unread, n);
+      c.waited = true;
       any = true;
     }
     if (any) this._trim();
@@ -124,6 +130,7 @@ export class WhisperStore {
       const n = c.unread ? this._waiting(c) : 0;
       if (n >= c.unread) continue;
       c.unread = n;
+      c.waited = c.waited && n > 0;
       if (!n && c.owed) c.open = false;
       any = true;
     }
@@ -163,7 +170,7 @@ export class WhisperStore {
 
   _conv(id, name) {
     let c = this._convs.get(id);
-    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, open: false, last: 0 }; this._convs.set(id, c); }
+    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, waited: false, open: false, last: 0, from: null, more: true, asking: false, askedAt: 0 }; this._convs.set(id, c); }
     return c;
   }
 
@@ -203,19 +210,45 @@ export class WhisperStore {
     return true;
   }
 
-  /* At most CHAT_LIMITS.whisperTabsMax open: the quietest read one closes first. */
-  _trim() {
+  /* One page of a conversation: the newest (`from` null), then the lines before the oldest one a page brought. */
+  async _page(c) {
+    if (c.asking || !c.more || this._now() - c.askedAt < PAGE_RETRY_MS) return false;
+    c.asking = true;
+    c.askedAt = this._now();
+    const ans = await this._account.server.rpc('hr_whispers_with', { p_other: c.id, p_before: c.from }).catch(() => null);
+    c.asking = false;
+    const b = ans && ans.ok ? ans.body : null;
+    if (this._dead || this._convs.get(c.id) !== c || !b || b.ok !== true || !Array.isArray(b.lines)) return false;
+    c.askedAt = 0;
+    if (b.lines.length) c.from = b.lines[0].id;
+    for (const row of b.lines) this._take(row, false);
+    c.more = b.more === true && c.lines.length < CHAT_LIMITS.linesPerTab;
+    this._changed();
+    return true;
+  }
+
+  /** The conversation on screen stands at its oldest line: the page before it. One ask at a time; nothing once the server has no more, or the tab is full. */
+  older(tab) {
+    const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
+    return c && c.from ? this._page(c) : Promise.resolve(false);
+  }
+
+  /* At most CHAT_LIMITS.whisperTabsMax open: the quietest read one closes first. One with an unread line never does: its tab is where the player
+     learns who wrote (more friends than tabs can write in 30 days). */
+  _trim(keep) {
+    const shown = this._screen.open ? this._screen.tab : null;
     const open = Array.from(this._convs.values()).filter((c) => c.open);
     open.sort((a, b) => a.last - b.last);
     while (open.length > CHAT_LIMITS.whisperTabsMax) {
-      const i = open.findIndex((c) => !c.unread);
-      open.splice(i < 0 ? 0 : i, 1)[0].open = false;
+      const i = open.findIndex((c) => !c.unread && c !== keep && whisperTab(c.id) !== shown);
+      if (i < 0) return;
+      open.splice(i, 1)[0].open = false;
     }
   }
 
   conversations() {
     return Array.from(this._convs.values()).filter((c) => c.open).sort((a, b) => a.last - b.last)
-      .map((c) => ({ tab: whisperTab(c.id), id: c.id, name: c.name, unread: c.unread }));
+      .map((c) => ({ tab: whisperTab(c.id), id: c.id, name: c.name, unread: c.unread, waited: c.waited }));
   }
 
   /** Every player a conversation was ever held with this page, open or not: [{ id, name }] (a '/w Name' resolves among these). */
@@ -231,7 +264,7 @@ export class WhisperStore {
     if (name) c.name = name;
     c.open = true;
     c.last = c.last || Date.now();
-    this._trim();
+    this._trim(c);
     this._changed();
     return whisperTab(id);
   }
@@ -241,6 +274,7 @@ export class WhisperStore {
     if (!c || !c.open) return false;
     c.open = false;
     c.unread = 0;
+    c.waited = false;
     this._markRead(c);
     this._changed();
     return true;
@@ -252,8 +286,16 @@ export class WhisperStore {
     this._screen = { tab, open: !!open, at: this._now() };
     const c = open && isWhisperTab(tab) ? this._convs.get(tab.slice(WHISPER.prefix.length)) : null;
     if (c && !(was.open && was.tab === tab) && this._now() - this._readFrom > REREAD_MS) this._catchUp();
-    if (c) this._markRead(c);
-    if (c && c.unread) { c.unread = 0; this._changed(); }
+    if (c && !c.from) this._page(c);
+    if (c) this.read(tab);
+  }
+
+  /** This conversation's lines were on screen (its own tab, or a line of it on the new Chat's All). */
+  read(tab) {
+    const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
+    if (!c) return;
+    this._markRead(c);
+    if (c.unread) { c.unread = 0; c.waited = false; this._changed(); }
   }
 
   async send(tab, text, links) {

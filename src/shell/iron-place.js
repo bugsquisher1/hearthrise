@@ -101,11 +101,15 @@ export function underTarget(top, left, right, h, soft, floor, gap) {
   return y + h + gap <= floor ? y : top;
 }
 
+/** how far a window's title plate stands over its frame (iron.css .hs-win-title: five art pixels), and a little air */
+export const PLATE_RISE = 12;
+
 /** Does a centred window over `box` (`modals`: boxes with their z) stand across the column of its title plate, so the plate, which rises above
- *  the frame, would show over that window's edge (final play-through 2026-12-22 r05: "INVENTORY" over the Hunt Report at 1920)? Pure. */
-export function plateUnder(box, modals) {
+ *  the frame, would show over that window's edge (final play-through 2026-12-22 r05: "INVENTORY" over the Hunt Report at 1920)? `rise`: how far
+ *  the window's own plate stands over its frame, for what it must not cover (review T135: HEROES over "Last hunt"'s Report at 1080). Pure. */
+export function plateUnder(box, modals, rise = 0) {
   const mid = box.left + box.width / 2;
-  return modals.some((m) => m.z > box.z && m.left <= mid && mid <= m.left + m.width && m.top < box.top + box.height && box.top < m.top + m.height);
+  return modals.some((m) => m.z > box.z && m.left <= mid && mid <= m.left + m.width && m.top - rise < box.top + box.height && box.top < m.top + m.height);
 }
 
 /** The same, read off the HUD on screen. */

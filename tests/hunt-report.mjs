@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/window-fit.js
+// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -26,6 +26,7 @@
 //   HR-DETAILS   under ?ui=iron the report's Details are label and value rows for the whole party: each hero's lowest health, no "Safe" or "Never under 25%"
 //                beside a party's Retreats (H48), the supplies and what ran out for whom, and the picked hero's abilities with why one was never used
 //   HR-ROOM      under ?ui=iron the report's left column grows into the World's room to show what it holds, and gives it back
+//   HR-PICK      under ?ui=iron Loot Kept's pick starts over with the next hunt's report, and with the window unless the player made it
 //   HR-LIVE      under ?ui=iron a running hunt's totals and loot are the Hunt Analyzer's (review 2026-12-23 H32: 7 kills beside its 20): the party's
 //                view when every seat is this account's, else each hero's own; an ended hunt keeps its cards; no share of the party while the
 //                heroes' own saves stand over a minute apart (src/shell/windows/report-live.js)
@@ -400,7 +401,13 @@ const ARMS = {
     const ctx = (peers) => ({ character: seen, peers: () => peers }), even2 = new Map([[0, cur], [1, card(7, 300, 590000)]]), both = RL.toldOf(ctx([seen, other]), cur, even2).list.map((x) => x.kills + '/' + x.xp).join(' ');
     if (both !== '22/950 9/350') out.push('with a friend along the two heroes read ' + both + ', want 22/950 9/350');
     for (const l of [cards, cards, even2, new Map([[0, card(24, 990, 690000)], [1, card(348, 9000, 8100000, { saved: 1200000 })]])]) RL.readMates(ctx([seen, other]), cur, l);
-    RL.readMates({ character: lead, peers: () => [lead, mate] }, cur, cards);
+    RL.readMates({ character: lead, peers: () => [lead, Object.assign({}, mate, { load: () => { asked.push('own four'); return Promise.resolve(true); } })] }, cur, cards);
+    /* ...and in the player's own four a hero the server saved with the rest, not told here yet: read once, never before the hero on screen has a save (H156) */
+    const mine = [lead, sat(mate, null)], fours = { character: lead, peers: () => mine }, before = asked.length, blank = card(0, 0, 9000);
+    mine[1].read = mate.read;
+    for (const l of [[card(0, 0, 9000), blank], [cur, card(7, 300, 90000)], [cur, blank], [cur, blank]]) RL.readMates(fours, l[0], new Map([[0, l[0]], [1, l[1]]]));
+    const dashed = asked.splice(before).length;
+    if (dashed !== 1) out.push('an own hero still on a dash was read ' + dashed + ' times, want once after the first save (H156)');
     if (asked.join() !== '1,1') out.push('a hero on an old save was read for ' + (asked.join() || 'nothing') + ', want once for each of two saves');
     if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx, cards\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
     /* ...nor on the finished hunt's report once the friend has left: its seats that took damage name them (play 2026-12-23) */
@@ -470,6 +477,21 @@ const ARMS = {
     left.children[1].offsetHeight = 320;
     growLeft(cols);
     if (cols.style.minHeight !== '620px' || win.style.maxHeight) out.push('a report 92 px too tall for it stays held there: ' + cols.style.minHeight + ' in ' + win.style.maxHeight);
+    return out;
+  },
+  /* HR-PICK (?ui=iron; the owner's notes replayed 2026-12-23): Bones picked on the first hunt's report stayed picked on The Sewer's, two rows out of
+     sight, with a Strongbox leading the shelf */
+  'HR-PICK': async (X) => {
+    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, 'src/shell/windows', p)).href), { stagePick } = await u('report-stage.js'), { lootPick } = await u('report-side.js');
+    const st = { pick: undefined, opened: [], loot: null, lootLed: null }, row = (it) => ({ it }), all = () => true;
+    const paint = (card, items, again = false, held = all) => { stagePick(st, card, [], [], [], again); return lootPick(st, items.map(row), held); };
+    if (paint('a', ['bones', 'hide']) !== 'bones') out.push('a first report picks ' + st.loot + ', want the first find');
+    if (paint('a', ['box', 'bones']) !== 'bones') out.push('the pick moves to ' + st.loot + ' while the report is being read');
+    if (paint('a', ['box', 'bones'], true) !== 'box') out.push('a report opened again keeps ' + st.loot + ', which nobody picked');
+    st.loot = 'bones'; st.lootLed = null;
+    if (paint('a', ['box', 'bones'], true) !== 'bones') out.push('a report opened again forgets the find the player picked');
+    if (paint('b', ['box', 'bones']) !== 'box') out.push('the next hunt\'s report opens on ' + st.loot + ', picked on the last one\'s');
+    if (paint('c', ['box', 'bones'], false, (r) => r.it === 'bones') !== 'bones') out.push('a new report leads with ' + st.loot + ', which no hero has any more');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -562,11 +584,16 @@ const MUTANTS = [
   ['a report held above the action bar never lets go', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "if (room === whole && frame.style.maxHeight) frame.style.maxHeight = '';", ''],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
+  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.opened = []; st.loot = null; }', 'st.opened = []; }'],
+  ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],
+  ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-side.js', '(kept.find(held) || kept[0]', '(kept[0]'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
   ['a hero on an old save is never read (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'o.load().catch', 'Promise.resolve().catch'],
+  ['an own hero on a dash is never read again (H156)', 'HR-LIVE', 'src/shell/windows/report-live.js', ': saved) ||', ': false) ||'],
+  ['four own heroes are read at every save', 'HR-LIVE', 'src/shell/windows/report-live.js', '? !own && top', '? top'],
   ['a hero on an old save is read at every paint', 'HR-LIVE', 'src/shell/windows/report-live.js', ' || READ.get(o) === key', ''],
   ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
   ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],

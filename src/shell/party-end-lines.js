@@ -91,6 +91,15 @@ export function boldPickLine(account, cs, who) {
     text: t(bare ? 'party.bold_pick_bare' : 'party.bold_pick', vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
 }
 
+/** A START DRESSED THE PARTY (awkward moments 2026-12-23 B5: Start Hunt moved 15 pieces out of the leader's bag onto the recruits and nothing said so): one
+    line for every own hero the server put something on, or null. `heroes`: companyWear's answer. The new interface only. Pure. */
+export function dressedLine(account, heroes, iron = uiIron(globalThis.document)) {
+  const on = (Array.isArray(heroes) ? heroes : []).filter((h) => h.wore.length && account.character(h.slot));
+  const count = on.reduce((n, h) => n + h.wore.length, 0);
+  return iron && count ? { id: 'dressed:' + Date.now(), kind: 'party', session: null, transient: true, action: 'bag', button: t('controls.open_bag'),
+    text: t('summary.crew_one', { name: andWords(on.map((h) => nameOf(account.character(h.slot)) || t('away.your_hero'))), words: t('summary.equipped', { count }) }) } : null;
+}
+
 /** The other seats' ends, the newest alone.
     @param {any} p
     @param {string} hero

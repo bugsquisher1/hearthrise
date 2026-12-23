@@ -67,6 +67,10 @@ export function bossKindOf(row) {
   return row.add === true ? 'add' : 'ground';
 }
 
+/** Is monster row `row` a boss, of any kind? What an item means by "boss": a door warden of a run (the Tower's landings, the Catacombs' vault doors)
+    is one, though its row is an ordinary monster's with a `bossKind` laid over it and no `boss` flag. Hand it the instance's row, which carries it. Pure. */
+export const isBossRow = (row) => bossKindOf(row) !== null;
+
 /** The ramp a boss row fights with: { pm, capPm } from its kind, or null (no kind, or a kind with no ramp). Pure. */
 export function rampOf(row) {
   const kind = bossKindOf(row);

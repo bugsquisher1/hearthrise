@@ -250,6 +250,12 @@ export function settingsView(s) {
   };
 }
 
+/** The ability ids on the active preset's action bar, or null before the server has said (what a Signature's Requires row reads). */
+export function barAbilities(cs) {
+  const s = settingsOf(cs);
+  return s ? s.slots.filter((x) => !x.empty && x.action.type === 'ability').map((x) => x.action.id) : null;
+}
+
 /* One store row: { id, kind, partner, amount (HP or mana a use; 0 for ammo), price (gold a use) }. The cap is a bound on a bad answer, well over the catalogue's rows (49 with the rune ladder): a row cut here would lose its price. */
 const STORE_ROWS_MAX = 256;
 function storeRowOf(b) {

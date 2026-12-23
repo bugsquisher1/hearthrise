@@ -46,6 +46,8 @@ import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { ABILITIES } from '../data/abilities.js';
+import { wornRoleKey, disciplineOf } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
@@ -134,6 +136,38 @@ export function kindWords(id, piece) {
 export function signatureRuleOf(id, piece) {
   const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
   return sid ? SIGNATURES[sid].tip || '' : '';
+}
+
+/* the weapons that play an ability, as the Requires row names them: none for a self-heal every weapon has, and a sword with a shield is a Sword */
+function weaponsFor(a) {
+  const d = a.universal ? [] : a.disciplines.filter((x) => x !== 'shield' || !a.disciplines.includes('sword'));
+  return d.length === 1 ? t('item.sig_on_' + d[0]) : '';
+}
+
+/**
+ * WHAT A SIGNATURE'S RULE NEEDS (2026-12-23, counted over 2,600 test hunts: 23 of 52 rules start from an ability, and a hero without it on the
+ * bar wore the piece for nothing): the ability, the weapon that plays it, and "no shield" for a blade whose ability a shield takes away
+ * (Barrow Knight's Blade). { text, short }, or null for a rule that needs none.
+ * `hero`: { equipment, bar } as the server holds them (`bar`: the ability ids on the action bar, null when it has not said): `short` is true when
+ * this hero can't play it, and never claimed without them. A weapon Signature is read as if it were in the hand; the bar is another
+ * weapon's then, so it is not judged.
+ */
+export function signatureNeedOf(id, piece, hero) {
+  const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const s = sid ? SIGNATURES[sid] : null;
+  if (!s || !s.move || !Object.hasOwn(ABILITIES, s.move)) return null;
+  const a = ABILITIES[s.move], any = s.needs === 'any_shield';
+  const can = (x, d) => !!x && (x.disciplines.includes(d) && (any ? x.shieldPm > 0 : x.id === s.move));
+  const noShield = s.slot === 'weapon' && s.weapon === 'sword' && !a.disciplines.includes('shield');
+  const on = s.slot === 'weapon' || s.slot === 'shield' || any ? '' : weaponsFor(a);
+  const needs = any ? t('item.sig_any_shield') : on ? t('item.sig_needs_on', { ability: dec(a.n), weapon: on }) : noShield ? t('item.sig_needs_no_shield', { ability: dec(a.n) }) : dec(a.n);
+  const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
+  if (!eq) return { text: needs, short: false };
+  const base = piece && ITEMS[piece.base] ? piece.base : null, now = disciplineOf(wornRoleKey(eq, ITEMS));
+  const then = s.slot === 'weapon' && base ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
+  if (!Object.values(ABILITIES).some((x) => can(x, then))) return { text: needs, short: true };
+  if (then !== now || !Array.isArray(hero.bar) || hero.bar.some((x) => can(ABILITIES[x], now))) return { text: needs, short: false };
+  return { text: t('item.sig_off_bar', { needs }), short: true };
 }
 
 /** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said

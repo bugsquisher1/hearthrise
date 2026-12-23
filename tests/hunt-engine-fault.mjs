@@ -405,7 +405,7 @@ async function runArms(root, db, only) {
 const HS = join(FN, 'hunt-settle.js');
 const TK = join(FN, 'tick.js');
 const MUTANTS = [
-  { arm: 'CHARGE', name: 'a throwing engine run is not charged to the budget (finding 2)', file: HS, from: '      budget.spentMs += ms;\n', to: '' },
+  { arm: 'CHARGE', name: 'a throwing engine run is not charged to the budget (finding 2)', file: HS, from: '      if (!ahead) charge(budget, ms);\n', to: '' },
   { arm: 'CHARGE', name: 'a faulted party\'s other members run again in the same body', file: TK,
     from: '      if (Array.isArray(v.faultCovers)) for (const c of v.faultCovers) faulted.add(c);\n', to: '' },
   { arm: 'CHARGE', name: 'the tick answer carries no refusals by reason (the alarm reads hunts.refusals)', file: TK, from: "      if (k === 'refused') {", to: '      if (false) {' },

@@ -344,6 +344,7 @@ async function bootDatabase({ liveCalendar = false } = {}) {
 
 // ── THE ENGINE ───────────────────────────────────────────────────────────
 let engineLoaded = null;
+const WORKER_RETIRES_MS = 1000;
 /** The real handler. Deno.serve hands it to us; the closed env map is all it can read. One per process (module state). */
 async function loadEngine(db, env) {
   if (engineLoaded) throw new Error('local-world: one world per process (the engine is module state)');
@@ -361,7 +362,14 @@ async function loadEngine(db, env) {
   engineLoaded = import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/index.ts')).href);
   await engineLoaded;
   if (!handler) throw new Error('local-world: index.ts registered no handler');
-  return handler;
+  /* THE HOST RETIRES A WORKER (hunt-settle.js THE WHOLE WORKER'S CPU): one past about 1 s of CPU is handed no new call. This process is
+     every worker the world ever has, so its meter starts again there; without it a skip's fires were all deferred cpu_worker. */
+  const { countWorkerCpu, workerMeter } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+  const worker = countWorkerCpu();
+  return (req) => {
+    if (worker.cpuMs >= WORKER_RETIRES_MS) Object.assign(worker, workerMeter());
+    return handler(req);
+  };
 }
 
 // ── THE AUTH SHIM (GoTrue's /auth/v1, what supabase-js calls) ────────────

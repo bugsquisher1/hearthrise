@@ -33,6 +33,9 @@ export const IRON_WORDS = Object.freeze({
   'satchel.worn_set': 'bag.iv_worn_set',
   'satchel.no_food_or_drink_effects_right_now': 'bag.iv_effects_none',
   'satchel.worth_is': 'bag.iv_worth',
+  'satchel.saving_dont_pick_it_up': 'bag.iv_rule_saving',
+  /* what a press did, said one way: Deposited…, Sold for…, Given to… */
+  'bag.piece_given_to': 'bag.iv_given_to',
 });
 
 /** Is the new interface drawn? */

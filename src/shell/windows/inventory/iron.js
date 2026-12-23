@@ -223,15 +223,18 @@ function paintBag(root, st, ctx, overWords) {
     smaller hero (iron-inventory.css draws both from data-form). Measured, never a screen size; goes back up only with the room for it. */
 export function fitIronBag(root, repaint) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
-  if (!frame || !body || !view || !frame.offsetHeight) return;
+  if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
   const was = root.getAttribute('data-form') || 'full';
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
-  if (want !== was) repaint();
+  if (want === was) return;
+  FITTING.add(root);   // the repaint fits again: it may never answer with the other form
+  try { repaint(); } finally { FITTING.delete(root); }
 }
+const FITTING = new WeakSet();
 /* the window's own content, without the Item Details window standing beside it */
 const tallOf = (root) => Math.max(root.clientHeight, ...[...root.children].filter((e) => !e.classList.contains('iv-item')).map((e) => e.offsetTop + e.offsetHeight));
 /* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
@@ -239,12 +242,12 @@ function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
   return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
-/* the px two more rows take, read off the sockets drawn (folded beside Storage: the bag's own, a gap of 2 art px on 22) */
+/* the px two more rows take, read off the frame every page stands in (iron-inventory.css .iv-view: its rows of 24 art px, less the last gap), never
+   off the bag's squares or the worn set: Key Ring and Loot Rules hide the squares and Storage folds the worn set away, so it read 0, each form
+   called for the other, and the game froze (town review T79) */
 function extraOf(root) {
-  const one = root.classList.contains('is-folded') && root.querySelector('.iv-cells .hw-pocket');
-  if (one) return (ROWS.full - ROWS.short) * one.offsetHeight * 24 / 22;
-  const s = root.querySelectorAll('.hw-doll > .hw-slot'), a = [...s].map((e) => e.offsetTop), rowsAt = [...new Set(a)].sort((x, y) => x - y);
-  return rowsAt.length > 1 ? (ROWS.full - ROWS.short) * (rowsAt[1] - rowsAt[0]) : 0;
+  const rows = root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full;
+  return (ROWS.full - ROWS.short) * root.querySelector('.iv-view').offsetHeight * 24 / (rows * 24 - 2);
 }
 
 /* MORE folds away on the next press outside it, on the junk sale, whose question shows under the bag, and on Loot Rules, whose page takes its place. One listener a window body. */

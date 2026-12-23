@@ -227,5 +227,6 @@ export const BAG = {
   iv_worn_set: 'Equipamento',
   iv_effects_none: 'Nenhum efeito ativo',
   iv_worth: 'Valor na Loja: {gold}',
+  iv_given_to: 'Entregue a {name}',
   iv_no_kind: '{kind}: nenhum item',
 };

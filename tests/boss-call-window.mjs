@@ -500,7 +500,7 @@ async function checks(overrides) {
       want('BW-6', 'firstNoTank', /^Lost with the boss at 80% HP\nFood eaten: 1\nTip: Bring a tank$/);
       want('BW-6', 'firstAlone', /\nTip: Bring a tank and a healer$/);
       want('BW-6', 'firstHalfRead', /^Lost with the boss at 80% HP\nFood eaten: 1$/);
-      want('BW-6', 'addsWhole', /\nTip: Turning Blow, Fireball or Target on Lowest HP clears adds$/);
+      want('BW-6', 'addsWhole', /\nTip: Area abilities or Target on Lowest HP clear adds$/);
       if (!/\nTip: Bring a healer$/.test(r.early || '')) fails.push('BW-6 the card of a party with no healer reads ' + JSON.stringify(r.early));
       want('BW-6', 'time', /^Time up, boss enraged at 23% HP\n/);
       want('BW-6', 'floor', /at 1% HP\n/);

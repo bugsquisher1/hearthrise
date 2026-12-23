@@ -99,11 +99,11 @@
 //         slime that mends its pull, and two Melee heroes that name a kind first. Browser closed: the server's commits show each (most wasp
 //         blows from range, mends landed, the wasp-first hero on a wasp). Viewed: every commit matches, every mend and wasp blow is the
 //         browser's, and a peer's kind first reaches the browser in its frozen row. Each rule's mutants: tests/hunt-core/monster-kinds.mjs.
-//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword alone with Turning Blow beside a tank, watched by
+//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a hammer with Turning Blow beside a tank, watched by
 //         the TANK, so the caster is the browser's frozen peer. Browser closed: the server's commits cast it and it strikes for a share of
 //         the caster's own blow; a hero under its unlock level never casts it. Viewed: every commit matches the prediction both ways (the
-//         peer's level and its largest blow reach the browser in its frozen row). Every melee weapon without a shield casts it (Tyler
-//         2026-11-16): a club at its unlock in the Thicket's full box casts it on its own rule, each cast on 3 or more, and the tank's sword
+//         peer's level and its largest blow reach the browser in its frozen row). The hammer's alone (owner
+//         2026-12-23): a club at its unlock in the Thicket's full box casts it on its own rule, each cast on 3 or more, and the tank's sword
 //         and shield with the same slot never does, both paths.
 //   LV-TANK THE TANK RUNE SPELLS, BOTH PATHS (Tyler 2026-11-19, lane/b-tank-runes): a sword and shield with Frost Slam and Shelter on the
 //         store's Plain runes in the Thicket's full box, watched by its partner (the tank is the frozen peer). Browser closed: Frost Slam
@@ -2331,7 +2331,7 @@ function rules(M) {
     }
   }
 
-  { // LV-AREA: A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08: "our heros some more aoe spells"; lane/b-area-set). A sword alone
+  { // LV-AREA: A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08: "our heros some more aoe spells"; lane/b-area-set). A hammer
     // with Turning Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
@@ -2339,8 +2339,8 @@ function rules(M) {
     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and' };
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
-      b.equipment = { weapon: 'bronze_sword' };
-      b.hero = M.SPAWN.heroSetup({ weaponType: 'sword', options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
+      b.equipment = { weapon: 'practice_club' };
+      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
     ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Turning Blow is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
@@ -2357,7 +2357,7 @@ function rules(M) {
       else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Turning Blow ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
-    // THE CLUB AND THE TANK (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"): a Practice Club at Melee 10,
+    // THE CLUB AND THE TANK (Turning Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 10,
     // its unlock, with Turning Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
     // slot, in the Thicket's full box (8 a pull), watched by the TANK (the club is the browser's frozen peer). Browser closed: the club casts
     // it and every cast strikes 2 or more; the tank never casts it. Viewed: every commit matches the prediction.
@@ -2502,8 +2502,8 @@ const MUTANTS = [
   ['a pack opens with every cast at once (LV-STAGGER)', 'src/core/hunt/monster-spells.js', '    if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);', '    if (!u.spellCds) u.spellCds = {};', /^LV-STAGGER: browser closed: \d+ casters/],
   ['every caster waits the same, the wait is not drawn (LV-STAGGER)', 'src/core/hunt/monster-spells.js', 'const wait = steps > 0 ? sc.rng.int(0, steps) * sc.dtMs : 0;', 'const wait = steps > 0 ? Math.floor(steps / 2) * sc.dtMs : 0;', /^LV-STAGGER: browser closed: \d+ casters/],
   ['a frozen peer row drops the levels its abilities read (LV-AREA)', 'src/core/member.js', '  for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);\n', '', /^LV-AREA: at its unlock: viewed/],
-  ["Turning Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
-  ["Turning Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
+  ["Turning Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
+  ["Turning Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
   ['an ability casts under its unlock (LV-AREA)', 'src/core/hunt/abilities.js', "    if (row.unlock && h.skills && skillLevel(h, row) < row.unlock) return { why: 'level' };\n", '', /^LV-AREA: under its unlock: browser closed/],
   ['a frozen peer row drops its kind first (LV-KINDS)', 'src/core/member.js', '    shield: m.shield === true, hero: m.hero, session, lv, shots };',
     '    shield: m.shield === true, hero: Object.assign({}, m.hero, { settings: m.hero.settings && Object.assign({}, m.hero.settings, { tkind: undefined }) }), session, lv, shots };', /^LV-KINDS: viewed/],

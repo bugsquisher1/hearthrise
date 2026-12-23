@@ -100,7 +100,8 @@ export async function real() {
     traits: plain(TRAITS), traitsLive: GEAR_STEPS.traitsLive === true, prints, pins: plain(pins),
     /* CC-9: the grounds not open yet (src/data/hunts.js staged) and the band numbers they move on open grounds the day they open */
     staged: Object.keys(HUNT_INDEX).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged === true).sort(), opening: plain(OPENING_MOVES || {}), bandKeys: [...BAND_KEYS],
-    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), art: [...ABILITY_ART],
+    /* `takes`: a node or a Signature may still name the shared move a live row took over from (abilities.js) */
+    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), takes: Object.fromEntries(Object.values(ABILITIES).filter((a) => a.active && a.takes).map((a) => [a.id, a.takes])), art: [...ABILITY_ART],
     families: Object.entries(RUNE_FAMILIES).filter(([, f]) => !f.hidden).map(([id]) => id),
     countries: [...DISCIPLINE_IDS, 'hearth'],
     talents: talents ? { live: !!(talents.TALENT_RULES && talents.TALENT_RULES.live), nodes: plain(Object.values(talents.TALENT_NODES || {})) } : null,
@@ -196,10 +197,12 @@ export function problems(d) {
   /* CC-4 */
   for (const m of d.moves) if (!has(d.art, m)) reds.push('CC-4 move ' + m + ': no icon (src/data/item-art.js ABILITY_ART)');
   /* CC-5 */
+  /* the shared move a live one took over from: its road and its Signature are this move's too (src/data/abilities.js `takes`) */
+  const was = (m) => (d.takes || {})[m];
   const owe = (sys, live, msg) => (live ? reds : warns).push('CC-5 ' + msg + (live ? '' : ' (hidden: ' + sys + ')'));
   if (!d.talents) warns.push('CC-5 the Roads are owed: no src/data/talents.js, so no move has its rank stones or crossroads yet (' + d.moves.length + ' moves)');
   else for (const m of d.moves) {
-    const mine = d.talents.nodes.filter((n) => n.move === m);
+    const mine = d.talents.nodes.filter((n) => n.move === m || (n.move && n.move === was(m)));
     const ranks = mine.filter((n) => n.kind === 'rank').length;
     const xs = mine.filter((n) => n.kind === 'crossroads' && Array.isArray(n.options) && n.options.length >= ROAD.options).length;
     if (ranks < ROAD.rank) owe('talents', d.talents.live, 'move ' + m + ': ' + ranks + ' rank stones of ' + ROAD.rank);
@@ -208,7 +211,7 @@ export function problems(d) {
   if (!d.signatures) warns.push('CC-5 Signatures are owed: no src/data/signatures.js (' + d.moves.length + ' moves, ' + d.families.length + ' rune families)');
   else {
     const rows = Object.values(d.signatures.rows);
-    for (const m of d.moves) if (!rows.some((s) => s.move === m)) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
+    for (const m of d.moves) if (!rows.some((s) => s.move === m || (s.move && s.move === was(m)))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
     for (const f of d.families) if (!rows.some((s) => s.family === f)) owe('signatures', d.signatures.live, 'rune family ' + f + ': no Signature');
   }
   /* CC-6 */
@@ -217,13 +220,13 @@ export function problems(d) {
     const list = h.kind === 'ground' ? d.grounds : h.kind === 'monster' ? d.monsters : h.kind === 'chest' ? d.chests : null;
     if (!list) reds.push(at + 'home kind ' + h.kind + ' is not one of ' + SIGNATURE_HOMES.join(', '));
     else if (!has(list, h.id)) reds.push(at + 'home ' + h.kind + ' ' + h.id + ' does not exist');
-    if (s.move !== undefined && !has(d.moves, s.move)) reds.push(at + 'move ' + s.move + ' is not a live move');
+    if (s.move !== undefined && !has(d.moves, s.move) && !Object.values(d.takes || {}).includes(s.move)) reds.push(at + 'move ' + s.move + ' is not a live move');
     if (s.family !== undefined && !has(d.families, s.family)) reds.push(at + 'rune family ' + s.family + ' is not a family');
   }
   /* CC-7 */
   if (d.talents) for (const n of d.talents.nodes) {
     const at = 'CC-7 node ' + n.id + ': ';
-    if (n.move !== undefined && !has(d.moves, n.move)) reds.push(at + 'move ' + n.move + ' is not a live move');
+    if (n.move !== undefined && !has(d.moves, n.move) && !Object.values(d.takes || {}).includes(n.move)) reds.push(at + 'move ' + n.move + ' is not a live move');
     if (n.kind === 'vow' && n.country !== undefined && !has(d.countries, n.country)) reds.push(at + 'country ' + n.country + ' does not exist');
   }
   return { reds, warns };

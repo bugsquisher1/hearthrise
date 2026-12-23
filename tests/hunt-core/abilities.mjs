@@ -1227,7 +1227,7 @@ const cases = {
     const req = (id) => factsOf({ type: 'ability', id }).requires;
     /* each card names the one weapon type that casts it */
     if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
-    for (const id of ['power_strike', 'flame_strike']) if (!/shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
+    for (const id of ['power_strike', 'flame_strike']) if (!/sword and shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
     return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
   },
@@ -1552,7 +1552,7 @@ const mutants = [
   { name: '[area-client] a new pick keeps the last pick’s rule', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte');", '  const any = false;']] },
+    edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
   { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
     edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
   { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',

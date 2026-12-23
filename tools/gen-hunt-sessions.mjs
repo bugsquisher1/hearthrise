@@ -469,7 +469,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
 /* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
    carries it whole. The vendor's bids gain the five new pieces; no row moves but world_max_bytes, 16384 -> 32768 (1680-world-save-room.sql). EDGE: before the engine. */
-export const OUT_NAME = '1595-journeyman-hunt-sessions-catalogue.generated.sql';
+/* 1689-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"): 1595 is STAGED
+   before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains the fifteen moves that took over from a shared one, each naming it
+   in the new column `takes`; the crossbow holds its own list (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
+export const OUT_NAME = '1689-weapon-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -678,13 +681,14 @@ export function catalogueRows(src = {}) {
   const abilities = Object.keys(S.abilities).sort().map((id) => {
     const a = S.abilities[id];
     if (!ID.test(id) || a.id !== id) throw new Error(`ability ${id} is not a [a-z0-9_] id matching its key`);
+    if (a.takes !== undefined && (!ID.test(a.takes) || a.takes === id)) throw new Error(`ability ${id} takes over from ${a.takes}, which is no other move's id`);
     if (!own(S.abilityLanes, a.lane)) throw new Error(`ability ${id} names lane ${a.lane}, which is no ability lane`);
     if (!(whole(a.cdMs) && a.cdMs > 0)) throw new Error(`ability ${id} cooldown ${a.cdMs}`);
     if (!(whole(a.mana) && a.mana >= 0) || !(whole(a.ammo) && a.ammo >= 0)) throw new Error(`ability ${id} mana / ammo`);
     /* An INACTIVE row may wait on a rune that is not a supply yet (abilities.js header). */
     if (a.active && a.rune !== null && !(own(S.supplies, a.rune))) throw new Error(`ability ${id} names rune ${a.rune}, which is no supply`);
     /* `area`: it strikes a shape (abilities.js AREA_TARGETS) or heals the whole party. No column carries it: the self-check names those rows. */
-    return { id, ord: abilityOrder.indexOf(id), disciplines: [...a.disciplines].sort(), lane: a.lane, cd: a.cdMs, mana: a.mana, rune: a.rune, ammo: a.ammo, active: a.active === true,
+    return { id, ord: abilityOrder.indexOf(id), disciplines: [...a.disciplines].sort(), lane: a.lane, cd: a.cdMs, mana: a.mana, rune: a.rune, ammo: a.ammo, active: a.active === true, takes: a.takes === undefined ? null : a.takes,
       area: AREA_TARGETS.includes(a.target) || a.target === 'party' };
   });
   const lim = {
@@ -1250,7 +1254,7 @@ export function render(src) {
   const targetValues = r.targets.map((x) => `  (${sq(x.m)})`).join(',\n');
   const resumeList = r.resumable.map(sq).join(', ');
   const abilityValues = r.abilities.map((a) => `  (${sq(a.id)}, array[${a.disciplines.map(sq).join(', ')}]::text[], ${sq(a.lane)}, ${a.cd}, `
-    + `${a.mana}, ${a.rune ? sq(a.rune) : 'null'}, ${a.ammo}, ${a.active}, ${a.ord})`).join(',\n');
+    + `${a.mana}, ${a.rune ? sq(a.rune) : 'null'}, ${a.ammo}, ${a.active}, ${a.ord}, ${a.takes ? sq(a.takes) : 'null'})`).join(',\n');
   const groundValues = r.grounds.map((g) => `  (${sq(g.hunt)}, ${sq(g.ground)}, ${g.pockets}, ${g.spawns}, ${g.respawn}, ${g.seats}, '{${g.dmax.join(',')}}'::int[], ${g.ends === null ? 'null' : g.ends})`).join(',\n');
   const weaponValues = r.weapons.map((w) => `  (${sq(w.id)}, ${sq(w.t)})`).join(',\n');
   const weaponRoleValues = r.weaponRoles.map((w) => `  (${sq(w.t)}, array[${w.roles.map(sq).join(', ')}]::text[], ${sq(w.d)}, ${w.arm === null ? 'null' : sq(w.arm)})`).join(',\n');
@@ -1289,7 +1293,13 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
+-- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
+--   1595-journeyman-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
+--   the fifteen moves that took over from one several weapon types shared, and gains \`takes\`, the shared move each took over from (read by
+--   hr_hunt_move_of, 1691-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
+--   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
+--   1690-weapon-abilities-rune-spells (its self-check compares the two) and 1691. EDGE: before the engine that carries the same src.
+-- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
 --   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
@@ -1827,6 +1837,9 @@ create table if not exists public.hr_hunt_abilities (
   ord         int  not null default 0 check (ord >= 0)
 );
 alter table public.hr_hunt_abilities add column if not exists ord int not null default 0;
+-- TAKES (abilities.js, owner 2026-12-23: no weapon types share a move): the shared move this row took over from. A bar saved with that
+-- move's id plays, and is shown, the worn weapon's own row (hr_hunt_move_of); the stored slot is never rewritten.
+alter table public.hr_hunt_abilities add column if not exists takes text check (takes is null or (takes ~ '^[a-z0-9_]{1,64}$' and takes <> ability_id));
 -- A universal row (the self-heal Mend) names every discipline (abilities.js DISCIPLINES, seven since the club and the
 -- sword alone have their own lists): no fixed cap on how many disciplines share a row.
 alter table public.hr_hunt_abilities drop constraint if exists hr_hunt_abilities_disciplines_check;
@@ -2038,7 +2051,7 @@ delete from public.hr_hunt_target_modes;
 insert into public.hr_hunt_target_modes (mode) values
 ${targetValues};
 delete from public.hr_hunt_abilities;
-insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord) values
+insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes) values
 ${abilityValues};
 delete from public.hr_hunt_ground_spawns;
 delete from public.hr_hunt_grounds;
@@ -2212,6 +2225,13 @@ begin
      or public.hr_hunt_limit('spell_windup_min_ms') * public.hr_hunt_limit('block_mult') < public.hr_hunt_limit('swing_interval_ms') then
     raise exception 'the least spell windup (%) x block_mult (%) is under the swing interval (%): a spell''s blows outrun the Defense bound',
       public.hr_hunt_limit('spell_windup_min_ms'), public.hr_hunt_limit('block_mult'), public.hr_hunt_limit('swing_interval_ms'); end if;
+  -- TAKES (2026-12-23): no weapon type shares a move, a row takes over from one its weapon no longer holds, and once a weapon type.
+  select string_agg(ability_id, ', ') into v_t from public.hr_hunt_abilities where cardinality(disciplines) <> 1;
+  if v_t is not null then raise exception 'several weapon types share %', v_t; end if;
+  select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
+   where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
+           and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
+  if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,
   -- Hoarfrost and Spring Tide among them).

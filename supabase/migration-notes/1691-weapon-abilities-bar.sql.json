@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-b3aj5x, 2026-12-23; owner: no weapons share skills): the default action bars name each weapon's own abilities, the last-ability condition knows the new ones, and a bar saved before the change is read with the worn weapon's own ability in the old one's place (hr_hunt_move_of, hr_hunt_place_bar, hr_hunt_slot_check restated). No player row, verb or grant moves. After 1690. EDGE-ORDER: before."
+}

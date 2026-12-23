@@ -20,7 +20,7 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, disciplineAbilities, moveName } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, moveName, moveOf } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -38,9 +38,7 @@ const HOST = new WeakMap();      // CharacterSession -> the host
 
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
 export function moveOffWeapon(discipline, abilityId) {
-  const r = ABILITIES[abilityId];
-  if (!r) return !!discipline && !!RETIRED_MOVES[abilityId];
-  return !!discipline && !r.universal && !r.disciplines.includes(discipline);
+  return !!discipline && moveName(abilityId) !== null && moveOf(discipline, abilityId) === null;
 }
 
 /** This character's bar edit state (created empty on first use). */

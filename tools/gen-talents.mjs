@@ -53,7 +53,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it).
    NO BORROWED MOVES (owner 2026-12-23): 1687-talents-no-borrowing-catalogue, the 28 nodes that lent another weapon's move are gone and no
    suggested step moves. 1688-talents-no-borrowing.sql then hands back the points of any build that held one. */
-export const OUT_NAME = '1687-talents-no-borrowing-catalogue.generated.sql';
+/* EACH WEAPON'S OWN MOVES (claude/project-thread-b3aj5x, 2026-12-23): 1694-weapon-abilities-talents-catalogue: the crossbow is a discipline of its own, so
+   it has its own suggested steps and open road (those of the shared moves its own took over from). Every other row is 1687's. */
+export const OUT_NAME = '1694-weapon-abilities-talents-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -72,7 +74,8 @@ const arr = (a) => (a && a.length ? 'array[' + a.map(q).join(', ') + ']::text[]'
 
 /** The catalogue's rows, refused on a defect. */
 export function rowsOf(d) {
-  const bad = d.TD.validate(d.nodes, { moves: Object.keys(d.ABILITIES) });
+  /* a node written for a shared move works on each weapon's own that took over from it (abilities.js `takes`) */
+  const bad = d.TD.validate(d.nodes, { moves: Object.values(d.ABILITIES).flatMap((a) => (a.takes ? [a.id, a.takes] : [a.id])) });
   if (bad.length) throw new Error('gen-talents: the map is refused: ' + bad.join('; '));
   const nodes = d.nodes.map((n, i) => {
     if (!ID.test(n.id)) throw new Error('gen-talents: node id ' + n.id);

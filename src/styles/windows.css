@@ -752,7 +752,7 @@
   .hw-room-row .hh-seg { padding: 0 6px; }
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
-.hw-hall-bars { margin-top: var(--gap); }
+.hw-hall-bars { margin-top: var(--gap); white-space: pre-line; }
 /* a ground's players and who hunts it share a line at every size, so its creatures stand in view over the foot */
 .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
 .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }

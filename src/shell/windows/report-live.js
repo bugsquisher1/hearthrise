@@ -10,7 +10,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { heroNow, mateNow, partyNow } from '../hud-predict.js';
+import { partsOf } from './report-cards.js';
 
 /* saves this far apart are one moment's: a party's settle is one, its heroes' answers land seconds apart */
 const TOGETHER_MS = 60000;
@@ -18,10 +20,12 @@ const TOGETHER_MS = 60000;
 /* an analyzer view as the figures of a card (../../hunt-view/summary-model.js buildSummary) */
 const asCard = (v, ms) => ({ ms, kills: v.kills, xp: v.levelXp, gold: v.gold, lootValue: v.lootValue, balance: v.balance, xpH: v.perHour.levelXp, balanceH: v.perHour.balance });
 
-/** True with no friend's hero in the party: the server's party view is then the player's own, and the cards are the whole party's. */
-export function allOwn(ctx) {
-  const p = partyMembershipOf(ctx.character);
-  return !p || ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === p.id).length >= p.seats.length;
+/** True with no friend's hero in the party: the server's party view is then the player's own, and the cards are the whole party's. `cards`: nor in the
+ *  hunt they tell, whose seats that took damage it names (a friend who had left since: the player's two read 75% and 98% "of Party Total" of three). */
+export function allOwn(ctx, cards = null) {
+  const p = partyMembershipOf(ctx.character), own = [ctx.character, ...ctx.peers()].map(nameOf);
+  const hit = cards ? [...cards.values()].flatMap(partsOf).flatMap((c) => (c.report && c.report.depth && c.report.depth.took) || []) : [];
+  return (!p || ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === p.id).length >= p.seats.length) && hit.every(([name]) => !name || own.includes(name));
 }
 
 /** { list, loot }: `list` the cards to sum, one for the whole party when every seat is this account's; `loot` [{ item, count }] of the same, or null to

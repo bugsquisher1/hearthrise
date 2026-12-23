@@ -532,6 +532,18 @@ async function heldRule({ fails, open, shot }) {
         await until(() => sent(o.s, 'hr_cache_open').length === 2);
         const who = sent(o.s, 'hr_cache_open').map((c) => c.body.p_slot).join();
         if (who !== '0,1') fails.push('EI-10 the caches opened are heroes ' + who + ', want 0 then 1');
+        /* the four were on the hunt (their own cards say so, whatever party they are in now), so the report's find is gone once all four are open */
+        for (let n = 3; n <= 4 && await shows('.cb-offer', 3); n++) {
+          await o.page.click(W + '.cb-offer >> nth=1');
+          await o.page.click(W + '[data-hs-act="cb-keep"]');
+          if (!(await shows('[data-hs-act="cb-next"]', 1))) break;
+          await o.page.click(W + '[data-hs-act="cb-next"]');
+          await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-open"]'); return !!b && !b.disabled && /2,060/.test(b.textContent); }, W, 6000);
+          for (let i = 0; i < 2; i++) { await o.page.click(W + '[data-hs-act="cb-open"]'); await o.page.waitForTimeout(150); }
+          await until(() => sent(o.s, 'hr_cache_open').length === n);
+        }
+        /* the last one's reward chosen too: a cache paid for whose pick still waits keeps its Open */
+        if (await shows('.cb-offer', 3)) { await o.page.click(W + '.cb-offer >> nth=1'); await o.page.click(W + '[data-hs-act="cb-keep"]'); await until(() => sent(o.s, 'hr_cache_pick').length === 4); }
       }
     }
     await o.page.click(W + '[data-hs-close]');

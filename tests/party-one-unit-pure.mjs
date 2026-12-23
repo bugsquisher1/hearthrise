@@ -26,6 +26,7 @@
 //   PU-7  THE SAME PARTY HUNT: a hero who fell early or joined late has its card in it, the hunt before or after on the same ground has not.
 //   PU-8  A HERO WHO FELL AND WENT BACK IN is one hero on the report: both its cards summed, its Level from the first to the last, its death and what it
 //         found there kept, whoever is on screen and whether the hunt is over or still on; a mate who fell before it came back is in it too
+//   PU-9  THE PARTY OF THAT HUNT, not today's: a hero in no party now is on the older hunt's report; one sent to the same ground alone is not.
 //   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
 //         hero's summary open; never with a window open, for an old end, or after a press on another hero's tab
 //   PU-5  THE YARD IN A PARTY says what to do ("Leave the party to train"), never "Training is solo"
@@ -193,6 +194,20 @@ async function pure(base) {
     if (!on.live || on.since !== live.since || on.id !== live.id || on.xp !== 50 || M.RC.idsOf(on).join() !== [sid(1, 2), sid(1, 3)].join()) fails.push('PU-8 a hunt still on joins to ' + JSON.stringify([on.live, on.since, on.id, on.xp, M.RC.idsOf(on)]));
   }
 
+  { // PU-9 the party of THAT hunt (town review 2026-12-23: with Jory out for training, an older hunt's report lost that hero and a third of its damage)
+    const M1 = 60000, T0 = Date.parse(NOW), c = (id, from, to, more) => Object.assign({ id, hunt: 'meadowbrook_thicket', at: T0 + to * M1, ms: (to - from) * M1, kills: 7, xp: 90, loot: [['bones', 1]], supplies: [], deaths: [] }, more);
+    /* today: 0 and 1 in one party, 2 out for training, 3 alone. Then: 2 hunted beside them, fell and went back in; 3 was sent there alone half a minute after */
+    const cards = { 0: [c('a', 0, 20)], 1: [c('b', 0, 20)], 2: [c('t', 40, 50, { hunt: 'training_yard', train: true }), c('d', 8, 20), c('e', 0, 5)], 3: [c('f', 0.5, 19)] };
+    const heroes = [0, 1, 2, 3].map((s) => Object.assign(s < 2 ? partyHero(s, [0, 1], []) : hero(s, { now: NOW, name: NAMES[s] }), { record: { residue: { huntSummaries: cards[s] } } })), of = (o) => cards[o.slot];
+    const told = (cs, cur, then) => M.PR.mateCardsOf(cs, cur, heroes, of, then).map((m) => m.name + ':' + m.card.id).join(' ');
+    const said = [told(heroes[0], cards[0][0], false), told(heroes[0], cards[0][0], true), told(heroes[2], cards[2][1], true), told(heroes[2], cards[2][0], true)].join(' | '), names = [NAMES[0] + ':a', NAMES[1] + ':b', NAMES[2] + ':d'];
+    if (said !== [names[1], names[1] + ' ' + names[2], names[0] + ' ' + names[1], ''].join(' | ')) fails.push('PU-9 the heroes of an older hunt read ' + said);
+    for (const [slot, n] of [[0, 0], [2, 1]]) {
+      const cur = cards[slot][n], got = M.RC.cardsOf({ character: heroes[slot], peers: () => heroes }, cur, M.PR.mateCardsOf(heroes[slot], cur, heroes, of, true)), ids = [...got].sort((a, b) => a[0] - b[0]).map(([k, x]) => k + M.RC.idsOf(x).sort().join('')).join(' ');
+      if (ids !== '0a 1b 2de') fails.push('PU-9 the report of card ' + cur.id + ' tells ' + ids + ', want 0a 1b 2de (the one who fell and went back in whole, the one alone there not)');
+    }
+  }
+
   { // PU-4 a climb (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin climbed on, and the card listed only the first two)
     const T0 = Date.parse(NOW), MIN = 60000, TOWER = 'the_burning_tower', sid = (n) => '5555555' + n + '-0000-4000-8000-000000000000';
     const rules = { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 };
@@ -272,6 +287,9 @@ const MUTANTS = [
   ['only the last card is told (H56)', 'src/shell/windows/report-cards.js', '  if (list.length < 2) return main;', '  if (list.length < 9) return main;'],
   ['a mate who fell before the hero came back is left out (H56)', 'src/shell/windows/report-cards.js', 'grew = next.length > 0;', 'grew = false;'],
   ['a hero who lost a Level reads its Level now (H56)', 'src/shell/windows/report-cards.js', 'lvFrom: began ? began.lvFrom : null', 'lvFrom: main.lvFrom'],
+  ['an older hunt reads today\'s party', 'src/shell/party-result.js', 'if (!then || !cs', 'if (true || !cs'],
+  ['a hero alone on the same ground is in the hunt', 'src/shell/party-result.js', 'sameHunt(c, cur) && atOnce(c, cur)', 'sameHunt(c, cur)'],
+  ['a hero out of the party tells only its last card of the hunt', 'src/shell/windows/report-cards.js', 'new Set([cs, ...own, ...beside])', 'new Set([cs, ...own])'],
   ['a hero still climbing is left out (qa-mid-1211 e)', 'src/shell/party-result.js', '    if (o && !card && !on) continue;', '    if (o && !card) continue;'],
   ['every hero reads the floor of the hero on screen (qa-mid-1211 e)', 'src/shell/party-result.js', "spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });", "spot: on ? 'on' : o ? spotOf(cs, cur, cur.hunt) : null });"],
   ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train.',", "  train_party: 'Training is solo.',"],

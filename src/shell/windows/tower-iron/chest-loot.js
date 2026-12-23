@@ -75,13 +75,13 @@ export function lootFootHtml(one, sc) {
     + (one.k.heldAll && one.left !== 0 ? IK.btn(one.boost.cost ? t('hearthchest.again_cost', { n: whole(one.boost.cost) }) : t('hearthchest.again'), { act: 'ic-again', off: !!sc.pending || !!w }) : '');
 }
 
-/** What a chest says as it opens: { small, big, under, cold } (`cold`: nothing found, the Warmth it left). */
-export function saysOf(p, k, kind) {
+/** What a chest says as it opens: { small, big, under, cold } (`cold`: nothing found, the Warmth it left). `then` is the chest opened after it, or null. */
+export function saysOf(p, k, kind, then) {
   const f = p.finds[0];
   if (!f) {
-    /* the next chest with no Cinders added, the page's own number: the boost just used may not be affordable again (review T94) */
-    const b = k && boostRow(k, 0);
-    return { cold: true, small: t('hearthchest.none_' + kind), big: t('hearthchest.warm_to', { x: mult(warmthPm(p.to)) }), under: k ? t('hearthchest.next_chance', { pct: pct(chancePpm(k, p.to, b)) }) : '' };
+    /* the next chest of this opening has its own chance; after the last, one with no Cinders added: the boost may not be affordable again (review T94) */
+    const next = then ? then.ppm : k && chancePpm(k, p.to, boostRow(k, 0));
+    return { cold: true, small: t('hearthchest.none_' + kind), big: t('hearthchest.warm_to', { x: mult(warmthPm(p.to)) }), under: k ? t('hearthchest.next_chance', { pct: pct(next) }) : '' };
   }
   const more = p.finds.length > 1 ? t('hearthchest.also', { name: p.finds[1].name }) : '';
   return { cold: false, small: f.kind && !f.rare ? t('hearthchest.is_found', { kind: f.kind }) : f.kind || t('hearthchest.rare_find'), big: f.name, under: f.rare ? more || t('hearthchest.rare_find') : [f.does, f.need > 1 ? t('hearthchest.required', { n: f.need }) : ''].filter(Boolean).join('. ') };

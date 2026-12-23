@@ -28,7 +28,7 @@ import { rows, text, cls, prop, element } from '../render/paint.js';
 import { whole, gold, listWords } from '../render/format.js';
 import { t, hasText } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
-import { refusalWords, refusalText, runIntent } from './intent-words.js';
+import { refusalWords, refusalText, runIntent, sayOff } from './intent-words.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, goldFloorOf } from '../session/hunt-sections.js';
 import { carryOnPlan, carryOn } from '../session/carry-on-intents.js';
@@ -282,6 +282,11 @@ export function againAllWords(n, risk = null) {
 export const againRiskOf = (ctx, cs, hunt) => (onScale(hunt) && ctx.account ? (leadPlays(ctx.account, cs.slot, hunt) || {}).risk || null : null);
 
 /** The end card's press for an own party: the server's plan for its heroes; a Blessing bill is said once, the next press goes. */
+/* Why the heroes a refused press named stay: one reason for all as it is, more than one by hero; null when the plan names none. */
+function stayWordsOf(plan) {
+  const stay = plan ? plan.heroes.filter((h) => h.state === 'no') : [], one = new Set(stay.map((h) => h.why)).size === 1 && stay[0].why !== 'party_leader';
+  return one ? refusalWords(stay[0].why || 'refused') : carryLinesOf({ heroes: stay }).map((l) => l.text).join(' ') || null;
+}
 export async function againAll(ctx, cs, sc, repaint, slots) {
   if (sc.pending) return;
   const read = await carryOnPlan(ctx.account, cs, slots);
@@ -297,7 +302,11 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   }
   dropAsk(sc);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
-  await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),
+  /** @type {{ ok: boolean, error?: string, plan?: any }} */
+  const r = await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),
     (r) => (r.plan.went > 0 ? t('away.carry_went', { count: sentOf(r.plan) }) : t('away.carry_went_none'))
       + carryLinesOf({ heroes: r.plan.heroes.filter((h) => h.state === 'no') }).map((l) => ' ' + l.text).join(''), cs);
+  /* no hero went: each one's own reason from the plan the refusal carries, never "Every hero is busy" over four in town (played 2026-12-23: a world
+     boss's room takes no Hunt again) */
+  if (!r.ok && r.error === 'nothing_to_carry_on') sayOff(sc, repaint, stayWordsOf(r.plan));
 }

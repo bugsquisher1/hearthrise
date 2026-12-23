@@ -26,6 +26,7 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { depthAt } from '../ground-fight.js';
+import { findsOn } from '../live-events-view.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -114,9 +115,9 @@ renderMonster.patch = function patchMonster(body, ctx) {
     sc.id = want; sc.from = from; sc.facts = null;
   }
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
-  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null;
-  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size });
-  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] });
+  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs), finds]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
   const f = sc.id ? sc.facts : null;

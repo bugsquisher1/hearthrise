@@ -7,6 +7,7 @@
 //                             weekend ONE quiet line naming what comes next and in how many days (D-7: the banner always says what is next)
 //   rowLines(cs, hunt)        a Hunts line: an XP event or a ground weekend only where it names the ground
 //   groundLines(cs, hunt)     the ground's page: every XP event and ground weekend on now that reaches this ground
+//   findsOn(cs)               what a ground weekend on now makes a Rare worth on its ground, for the chances the pages print
 //   sheetXpLine(cs)           the Character sheet's experience bonus line: every XP event on now, its name and what it adds
 //   fireLines(cs)             the Great Hearth's fire (D-7 section 1.5): its marks, when it lights and at what size, the fuel to the next mark
 //
@@ -137,6 +138,14 @@ export function groundLines(cs, hunt) {
     out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false,
       tail: ending(x) ? t('events.ends_in', { mins: minsLeft(x.e, x.now) }) : t('events.ends_at', { at: localWhen(x.e.endsMs, x.ref, true) }) });
   }
+  return out;
+}
+
+/** What the ground weekends on now make a Rare worth, { [hunt]: 1.25 }, for the chances a ground's and a creature's pages print (ground-fight.js
+    `at.findMult`); the larger holds were two ever on one ground, as the settle reads it. Played 2026-12-23: +25% stood over the chances of any day. */
+export function findsOn(cs) {
+  const out = {};
+  for (const x of eventsNow(cs)) if (ON.has(x.state) && x.e.dial === 'findPm') for (const h of x.e.scope) out[h] = Math.max(out[h] || 1, x.e.pm / 1000);
   return out;
 }
 

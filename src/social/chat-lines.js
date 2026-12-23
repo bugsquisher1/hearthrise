@@ -31,6 +31,7 @@ import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -132,6 +133,11 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
+const TIMED = / UTC$/;
+/** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
+export const partsAt = (l, now) => (l.reads && Number.isFinite(now) ? l.reads(now) : l.parts || []);
+
 /**
  * One server row as a display line, or null.
  * @param {any} row
@@ -156,9 +162,10 @@ export function lineOf(row, o = {}) {
   /* A System row is the server's notice: one sentence, the hero's name first, no level or role tag. A town notice (a powder on the Hearth)
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
+    const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null,
-      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]
-        : partsOf(noticeLine(TOWN_LINES, name + ' ' + body), true), toId: null, toName: null, system: true };
+      slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
+      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {

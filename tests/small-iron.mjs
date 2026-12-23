@@ -8,7 +8,8 @@
 //   ... --shots DIR                               the windows at each size, for the visual gate
 //   ... --only SM-1,SM-3                          those rules alone, while one of them is being fixed (never the record run)
 //
-//   SM-1  each window at 1366×768 and 1920×1080, in town and in a hunt, each page of it: whole on the screen with its foot in view, nothing cut, no scroll but the Credits' own page
+//   SM-1  each window at 1366×768 and 1920×1080, in town and in a hunt, each page of it: whole on the screen with its foot in view, nothing cut, no scroll but the Credits' own page;
+//         and in Portuguese and Polish at 1366×768 in town
 //   SM-2  Account: Download sends once and says what came; Delete opens its own page, where the word and the password light the press; Cancel empties both; one request a
 //         press, and a refusal says nothing was deleted
 //   SM-3  an account set to be deleted signs in to the coals: the server's date, Keep sends once and signs back in; once the deletion has begun Keep is gone
@@ -44,11 +45,12 @@ const town = (e) => {
 };
 
 /* the answers these windows read, and every intent as it came */
-function server(rpc = {}, iron = true) {
+function server(rpc = {}, iron = true, lang = '') {
   const got = [], answers = { hr_inspect: S.profile, hr_friend_heroes: S.heroes, hr_chat_recent: { ok: true, party: null, clan: null, lines: [LINE] },
     hr_report_player: { ok: true }, hr_block_set: { ok: true }, hr_account_export: { ok: true, heroes: [] }, hr_account_delete_request: { ok: false, error: 'stale_signin' }, ...rpc };
   const before = async (page) => {
     if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+    if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
     /* an account set to be deleted: the server answers nothing but keeping it (1322-account-privacy.sql) */
     await page.route(/\/rest\/v1\//, (r) => (srv.leaving ? r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_account_leaving', message: 'This account is set to be deleted.', details: PURGE, hint: null }) }) : r.fallback()));
     for (const [name, answer] of Object.entries(answers)) {
@@ -68,15 +70,16 @@ function server(rpc = {}, iron = true) {
 /* open by its door's own name, as its row in Settings, the Talents' menu and the credits line do */
 const openById = (page, id) => page.evaluate((i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); }, id);
 /* Report Player as a player opens it: the menu on a name in Chat, Report */
-async function openReport(page) {
+async function openReport(page, word = 'Report') {
   if (!(await page.$('.hc-name'))) { await openById(page, 'chat'); await wait(page, () => document.querySelector('.hc-name'), null, 6000); }
   await page.click('.hc-name', { button: 'right', timeout: 6000 });
   await page.waitForTimeout(250);
-  await page.evaluate(() => { const b = [...document.querySelectorAll('[role="menuitem"]')].find((x) => x.textContent.trim() === 'Report'); if (b) b.click(); });
+  await page.evaluate((say) => { const b = [...document.querySelectorAll('[role="menuitem"]')].find((x) => x.textContent.trim() === say); if (b) b.click(); }, word);
 }
+const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
-  const srv = server(o.rpc, o.iron !== false), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts }), page = r.page;
-  if (r.up) { if (id === 'report-player') await openReport(page).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
+  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts }), page = r.page;
+  if (r.up) { if (id === 'report-player') await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
   const words = (q = '.sm') => page.$eval(w(id) + q, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
@@ -103,14 +106,15 @@ const VIEWS = [
   ['credits', {}, []],
 ];
 async function looks(open, shot, fails) {
-  const jobs = SIZES.flatMap((viewport) => [false, true].flatMap((hunt) => VIEWS.map((view) => ({ viewport, hunt, view }))));
-  const one = async ({ viewport, hunt, view: [id, o, pages] }) => {
-    const r = await up(open, fails, 'SM-1', id, { ...o, viewport, env: hunt ? S.inHunt(town) : town, fonts: true });
+  const jobs = SIZES.flatMap((viewport) => [false, true].flatMap((hunt) => VIEWS.map((view) => ({ viewport, hunt, view }))))
+    .concat(['pt-BR', 'pl-PL'].flatMap((lang) => VIEWS.map((view) => ({ viewport: SIZES[0], hunt: false, lang, view }))));
+  const one = async ({ viewport, hunt, lang, view: [id, o, pages] }) => {
+    const r = await up(open, fails, 'SM-1', id, { ...o, viewport, env: hunt ? S.inHunt(town) : town, fonts: true, lang });
     for (const [name, go] of r.ok ? [['', null], ...pages] : []) {
       if (go) await go(r);
       await r.page.mouse.move(5, 300);
       await r.page.waitForTimeout(450);
-      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (hunt ? '-hunt' : '') + '-' + viewport.width;
+      const l = await r.page.evaluate(LOOK, id), at = id + (name ? '-' + name : '') + (hunt ? '-hunt' : '') + (lang ? '-' + lang : '') + '-' + viewport.width;
       await shot(r.page, 'small-' + at);
       if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1 || !l.foot) fails.push('SM-1 ' + at + ' reads ' + JSON.stringify(l));
     }
@@ -129,7 +133,7 @@ async function accountRules(open, shot, fails) {
     /* opened from Settings the band also holds that window's name: the plate shows one title (hunting review 2026-12-23, H80: two lay on each other) */
     const plate = await page.$eval(ACC.trim() + ' .hs-win-title', (e) => { const c = e.querySelector('.hs-win-crumb'), was = [c.textContent, c.hidden]; c.textContent = 'Settings › '; c.hidden = false; const s = e.innerText.replace(/\s+/g, ' ').trim(); [c.textContent, c.hidden] = was; return s; });
     if (!/^account$/i.test(plate)) fails.push('SM-2 the title plate reads ' + JSON.stringify(plate));
-    if (!/Account Data Download My Data .*Daily Limit ?3 .*Delete Account This Account and All Heroes Deleted after 7 days/i.test(await r.words())) fails.push('SM-2 Account reads ' + JSON.stringify(await r.words()));
+    if (!/Account Data Download Data .*Daily Limit ?3 .*Delete Account This Account and All Heroes Deleted after 7 days/i.test(await r.words())) fails.push('SM-2 Account reads ' + JSON.stringify(await r.words()));
     const file = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
     await r.act('export');
     if (!(await file) || (await said('data')) !== 'Downloaded') fails.push('SM-2 Download saved no file or says ' + JSON.stringify(await said('data')));
@@ -137,7 +141,7 @@ async function accountRules(open, shot, fails) {
     if (srv.sent(/export/).length !== 2 || !/Daily limit reached/.test(await said('data'))) fails.push('SM-2 a second download reads ' + JSON.stringify(await said('data')) + ' after ' + srv.sent(/export/).length + ' requests');
     await r.act('del-open');
     const form = await r.words('.sm-ac-form');
-    for (const re of ['Heroes All, with levels and gear', 'Storage and Gold All', 'Crowns All', 'Account Suspended', 'Market Listings Returned to Storage', 'Trades With Players Record only', 'Recoverable For 7 days', 'After 7 days Permanent', 'Type DELETE'])
+    for (const re of ['Heroes All, with Levels and gear', 'Storage and Gold All', 'Crowns All', 'Account Suspended', 'Market Listings Returned to Storage', 'Trades With Players Record only', 'Recoverable For 7 days', 'After 7 days Permanent', 'Type DELETE'])
       if (!new RegExp(re, 'i').test(form)) fails.push('SM-2 "' + re + '" is not in ' + JSON.stringify(form));
     if (!(await off())) fails.push('SM-2 Delete is on with nothing typed');
     await fill(page, 'account', '[name="ac-word"]', 'DELETE');
@@ -328,6 +332,7 @@ async function checks(overrides, shots, opts) {
   });
 }
 const MUTANTS = [
+  ['SM-1 a plan\'s long setting names take the room of its values', 'src/styles/iron-small.css', 'grid-template-columns: fit-content(42%) minmax', 'grid-template-columns: auto minmax'],
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],

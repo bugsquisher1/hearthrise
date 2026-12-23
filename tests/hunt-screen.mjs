@@ -121,7 +121,7 @@
 //         XP per hour only when the server sent it (premium), its row named for the party and solo bonus it leaves out,
 //         in the analyzer's own words
 //   HS-30 A TRAINING SESSION'S HUNT BAR says what is happening (lane/a-training-display): "Training Melee at the Training Yard",
-//         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
+//         the time left (the server's start plus its longest run), the hour's fee and Stop Training; the hero's tab says the same
 //   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, Hunting since or Hunting now, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
@@ -1237,8 +1237,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const ok = await wait(page, () => /^Training Melee/.test(document.querySelector('.ht-bar .ht-ground').textContent), null, 4000);
         const r = await read();
         if (!ok || r.ground !== 'Training Melee at the Training Yard' || !/^0?1:(39:\d\d|40:00) left$/.test(r.clock) || r.fee !== '170 gp/h'
-          || r.leave !== 'Stop training' || r.tab !== 'Training Melee at the Training Yard') {
-          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop training): ' + JSON.stringify(r));
+          || r.leave !== 'Stop Training' || r.tab !== 'Training Melee at the Training Yard') {
+          fails.push('HS-30 a training session\'s hunt bar does not say what is happening (want "Training Melee at the Training Yard", the two paid hours less 20 minutes, 170 gp/h, Stop Training): ' + JSON.stringify(r));
         }
         if (!r.train || !/Melee Level 20/.test(r.train) || !/Melee XP\/h 30,000/.test(r.train) || !/Fee 170 gp\/h/.test(r.train)
           || !/Total Paid 340 gp/.test(r.train) || !r.huntRows || r.huntRows.length) {

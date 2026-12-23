@@ -14,9 +14,9 @@
 //   LE-PMAT    pmAt: a window holds [from, to): its start in, its end out; a malformed window is no window; no hook when nobody has one
 //   LE-KILL    a kill pays the dial of ITS OWN time, to the hero whose account holds the window only: inside, Level XP x1.25 with the
 //              added part as `ev`; at the end instant and before the start, the row as written and no `ev`
-//   LE-FIND    A GROUND WEEKEND'S ROLL (MM-42): at +25% each Rare, Very Rare, Signature and Rare band row hits at exactly 1.25 times its
-//              chance and no more; a Trophy, a cache, a key and a plain row at exactly their own; a miss leaves the pity a miss leaves
-//              with no event (the server refuses pity that grows faster), and a weekend adds 14% to 26% more Rares over long play
+//   LE-FIND    A GROUND WEEKEND'S ROLL (MM-42): at +25% each Signature and Rare band row hits at exactly 1.25 times its chance, a Rare and a Very Rare
+//              at pityLift(1.25) times (1.425: what brings 1.25 times the finds past their pity, personal-loot.js), and no more; a Trophy, a cache, a key and a plain row at exactly their own; a miss leaves the pity a miss leaves
+//              with no event (the server refuses pity that grows faster), and a weekend adds 20% to 30% more Rares over long play
 //   LE-FINDS   A FOUR ON THE GLADE, the real settle (Level 20, Steady, a dial of x10 so an hour shows it, from minute 10): more finds, every
 //              added one inside the window and to the heroes whose account holds it; Level XP, coin, kills, falls and store gold to the unit;
 //              16 s settles (viewed) and ten-minute ones (browser closed) find the same pieces
@@ -146,7 +146,7 @@ function leFind(M) {
         return { got: !!got, pity: tr.pity.a[rarity] };
       };
       const plain = chanceBy((d) => one(1, d).got), on = chanceBy((d) => one(1.25, d).got);
-      if (!(plain > 0) || !near(on, plain * 1.25)) bad.push('a ' + rarity + ' with ' + owed + ' owed hits at ' + on + ' in a weekend, ' + plain + ' without (want x1.25)');
+      if (!(plain > 0) || !near(on, plain * 1.425)) bad.push('a ' + rarity + ' with ' + owed + ' owed hits at ' + on + ' in a weekend, ' + plain + ' without (want x1.425)');
       if (one(1.25, 0.999999).pity !== one(1, 0.999999).pity || !(one(1, 0.999999).pity > owed)) bad.push('a missed ' + rarity + ' in a weekend leaves ' + one(1.25, 0.999999).pity + ' owed, ' + one(1, 0.999999).pity + ' without');
     }
   }
@@ -182,8 +182,8 @@ function leFind(M) {
     return tr.found.length;
   };
   const off = long(1), on = long(1.25);
-  if (!(off > 1600) || !(on / off > 1.10) || !(on / off < 1.30)) bad.push('over 8,000,000 kills a hero found ' + on + ' Rares with the weekend on and ' + off + ' without');
-  console.log('  LE-FIND 8,000,000 kills of one hero on the Glade: ' + off + ' Rares, ' + on + ' with +25% on every roll (x' + (on / off).toFixed(3) + ', the pity the same)');
+  if (!(off > 1600) || !(on / off > 1.18) || !(on / off < 1.32)) bad.push('over 8,000,000 kills a hero found ' + on + ' Rares with the weekend on and ' + off + ' without');
+  console.log('  LE-FIND 8,000,000 kills of one hero on the Glade: ' + off + ' Rares, ' + on + ' with a +25% weekend (x' + (on / off).toFixed(3) + ', the pity the same)');
   return bad;
 }
 
@@ -651,7 +651,8 @@ const DB_MUTANTS = [
 ];
 const JS_MUTANTS = [
   { arm: 'LE-FIND', name: 'a weekend\'s dial is counted in the pity a miss leaves', file: 'src/core/trait-roll.js', from: 'pityAfter(owed, p, hit)', to: 'pityAfter(owed, p * event, hit)' },
-  { arm: 'LE-FIND', name: 'a Rare roll never reads the weekend', file: 'src/core/trait-roll.js', from: ': Math.min(1, p)) * event;', to: ': Math.min(1, p));' },
+  { arm: 'LE-FIND', name: 'a Rare roll never reads the weekend', file: 'src/core/trait-roll.js', from: 'pityChance(p, owed) * pityLift(event)', to: 'pityChance(p, owed)' },
+  { arm: 'LE-FIND', name: 'pity swallows half the weekend again', file: 'src/core/trait-roll.js', from: 'pityChance(p, owed) * pityLift(event)', to: 'pityChance(p, owed) * event' },
   { arm: 'LE-FIND', name: 'every row of the ground comes likelier, not the Rare band alone', file: 'src/core/drops.js', from: "m.featuredMult == null || row.band !== 'rare' ? 1", to: 'm.featuredMult == null ? 1' },
   { arm: 'LE-FIND', name: 'a Signature never reads the weekend', file: 'src/core/signature-roll.js', from: 'chance = eventOf ? p * eventOf(id) : p;', to: 'chance = p;' },
   { arm: 'LE-FINDS', name: 'a kill reads the weekend with no time', file: 'src/core/hunt-rewards.js', from: 'ctx.findMultOf({ id }, atMs) : 1);', to: 'ctx.findMultOf({ id }, Infinity) : 1);' },

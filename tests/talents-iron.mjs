@@ -291,7 +291,7 @@ async function checks(overrides, shots, opts) {
       let refuse = true;
       const answer = (change) => () => { change(); s.env.talents = { ...s.env.talents, builds: list.length }; return Object.assign(s.next(), { ok: true, builds: structuredClone(list) }); };
       s.answer = { hr_talent_builds: () => (refuse ? { ok: false, error: 'rate_limited' } : { ok: true, builds: structuredClone(list) }),
-        hr_talent_build_save: (b) => answer(() => (b.p_id ? Object.assign(list.find((x) => x.id === b.p_id), { name: b.p_name }) : list.push(kept({ id: 3, used: false, build: b.p_build, hearth: b.p_hearth }))))(),
+        hr_talent_build_save: (b) => answer(() => (b.p_id ? Object.assign(list.find((x) => x.id === b.p_id), { name: b.p_name }) : list.push(kept({ id: 3, used: !b.p_build, build: b.p_build || stored(MID), hearth: b.p_hearth || MID.hearth }))))(),
         hr_talent_build_use: (b) => answer(() => list.forEach((x) => { x.active = x.id === b.p_id; }))(), hr_talent_build_delete: (b) => answer(() => list.splice(list.findIndex((x) => x.id === b.p_id), 1))() };
       if (!up || !(await opened(page))) fails.push('TI-5 CONTROL: the window did not open');
       else {
@@ -326,6 +326,10 @@ async function checks(overrides, shots, opts) {
         await press(page, act('tl-delete'), 900);
         const gone = bodies('hr_talent_build_delete').map((b) => b.p_id);
         if (JSON.stringify(gone) !== '[3]' || /Two Vows/.test(await said(page, '.itl-pop'))) fails.push('TI-5 Delete Build sent ' + JSON.stringify(gone));
+        /* what is learned is saved as learned: sent with a build it would be a planned one, never used, and dear to come back to */
+        await press(page, act('tl-save'), 900);
+        const own = bodies('hr_talent_build_save').at(-1);
+        if (own.p_id !== null || own.p_weapon !== 'sword' || own.p_build !== null || own.p_hearth !== null) fails.push('TI-5 Save Current Build sent ' + JSON.stringify(own).slice(0, 300));
       }
       await ctx.close();
       /* a list the server won't give says why, never that there is none */
@@ -408,6 +412,7 @@ const MUTANTS = [
   ['TI-4 the reset sends a price of its own', DIR + 'presses.js', 'resetTalents(who, cs, q.price)', 'resetTalents(who, cs, 0)'],
   ['TI-4 a reset can be pressed in a hunt', DIR + 'pops.js', "off: short || v.hunting || v.busy })], parts: [", "off: short || v.busy })], parts: ["],
   ['TI-5 the planner learns as it plans', DIR + 'presses.js', 'onward(sc, p); repaint(); return; }', 'onward(sc, p); repaint(); }'],
+  ['TI-5 the learned build is saved as a planned one', DIR + 'presses.js', 'saveBuild(who, cs, { weapon: v.weapon })', 'saveBuild(who, cs, { weapon: v.weapon, build: v.own })'],
   ['TI-5 a build past the hero\'s Level can be used', DIR + 'pops.js', "needs > v.now ? 'level' : ", ''],
   ['TI-5 a list that can\'t be read says nothing', DIR + 'pops.js', "sc.buildsWhy || t('roads.saved_loading')", "t('roads.saved_loading')"],
   ['TI-6 the arrows do nothing', DIR + 'iron.js', 'const to = toward(sc, v, ...ARROWS[ev.key]);', 'const to = null;'],

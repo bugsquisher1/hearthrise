@@ -246,6 +246,35 @@ async function presses(db) {
     await yes('a new build under Level 40', () => DO.use(9, 0), 0, 'level');
     await yes('a reset under Level 40', () => DO.reset(0), 0, 'level');
     if (await spent() !== before) bad.push('TR-PRESS a free press under Level 40 used up the free reset after it');
+    /* ANOTHER PICK IS ANOTHER SAVED BUILD, and so is another name: nothing saved is written over by another choice, in a save, in a switch to
+       another build or in a pick switched in town */
+    await db.query('delete from public.hero_talent_builds where user_id = $1 and id > 9', [U]);
+    const four = walked(r1, 4), mine = four.picks[c1], theirPick = r1.c1.find((x) => x.id !== mine).id, fourOther = { ...four, picks: { ...four.picks, [c1]: theirPick } }, h4 = { [r1.hearth[1]]: 2 };
+    const list = (r) => Object.fromEntries((r.builds || []).filter((b) => b.name).map((b) => [b.name, (b.build.picks || {})[c1]])), activeOf = (r) => (r.talents || {}).active;
+    const want = (name, r, w) => { const got = list(r); for (const [k, x] of Object.entries(w)) if (got[k] !== x) say(`${name}: ${k} should hold ${x}`, r.builds); };
+    await yes('four steps', () => DO.learn(hand, four, h4, FAVORED[0].id), 0);
+    const tank = (await yes('saved as Tank', () => DO.save(hand, null, null, 'Tank'), 0)).id;
+    await yes('a reset', () => DO.reset(0), 0, 'level');
+    await yes('the same four steps with the other pick', () => DO.learn(hand, fourOther, h4, FAVORED[0].id), 0);
+    const healer = await yes('saved as Healer', () => DO.save(hand, null, null, 'Healer'), 0);
+    want('the same points with another pick saved', healer, { Tank: mine, Healer: theirPick });
+    const back = await yes('the pick switched back in town', () => DO.learn(hand, four, h4, FAVORED[0].id), 0);
+    if (activeOf(back) !== tank) say('the hero should wear Tank again, the saved build with that pick', { active: activeOf(back) });
+    await yes('a step more on Tank', () => DO.learn(hand, walked(r1, 5), h4, FAVORED[0].id), 0);
+    const off5 = await yes('the other pick at five steps', () => DO.learn(hand, { ...walked(r1, 5), picks: { ...walked(r1, 5).picks, [c1]: theirPick } }, h4, FAVORED[0].id), 0);
+    if (activeOf(off5) !== healer.id) say('with the other pick the hero should wear Healer, which it grew out of', { active: activeOf(off5) });
+    const left5 = await yes('to another build', () => DO.use(1, 0), 0, 'used');
+    want('two builds left behind', left5, { Tank: mine, Healer: theirPick });
+    for (const name of ['Tank', 'Healer']) { const b = (left5.builds || []).find((x) => x.name === name); if (!b || b.build.steps[r1.id] !== 5) say(`${name} should keep the fifth step learned on it`, b); }
+    await yes('Healer deleted', () => DO.drop(healer.id), 0);
+    await yes('a reset again', () => DO.reset(0), 0, 'level');
+    await yes('six steps with the other pick, never saved', () => DO.learn(hand, { ...walked(r1, 6), picks: { ...walked(r1, 6).picks, [c1]: theirPick } }, h4, FAVORED[0].id), 0);
+    const unsaid = await yes('to another build with nothing saved', () => DO.use(1, 0), 0, 'used');
+    want('a switch after a reset', unsaid, { Tank: mine });
+    if (!(unsaid.builds || []).some((b) => !b.name && b.build.steps[r1.id] === 6 && b.build.picks[c1] === theirPick)) say('what the hero wore should be kept as a build of its own', unsaid.builds);
+    await yes('Tank worn', () => DO.use(tank, 0), 0, 'used');
+    const twin = await yes('Tank saved under a second name', () => DO.save(hand, null, null, 'Second'), 0);
+    want('another name', twin, { Tank: mine, Second: mine });
     /* another account */
     await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [V]);
     const theirs = await press('select public.hr_talent_builds(0)', []);
@@ -312,6 +341,10 @@ const MUTANTS = [
   { name: 'a paid build is no paid reset of the day', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "'talent_reset:paid:' || p_price || ':build:' || p_id", put: "'talent_use_paid:' || p_price || ':build:' || p_id" },
   { name: 'a reset under Level 40 uses up the free one', want: 'TR-PRESS', fn: 'hr_talent_charge(uuid,integer,uuid,text,jsonb,text)', find: "if p_q->>'free' is distinct from 'level' then", put: 'if true then' },
   { name: 'a build left behind is lost', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "set build = v_mine, hearth", put: "set build = '{}'::jsonb, hearth" },
+  { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both')", put: 'true' },
+  { name: 'another name writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: '(p_name is null or b.name is null or b.name = p_name)', put: 'true' },
+  { name: 'a pick switched in town moves the saved build worn', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_other and coalesce(v_worn, p_weapon) = p_weapon then', put: 'if false then' },
+  { name: 'the build worn loses its last steps when a pick is switched', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_worn = p_weapon then', put: 'if false then' },
   { name: 'the switch off refuses nothing', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if not coalesce(c.live, false) then', put: 'if false then' },
   { name: 'no end to saved builds', want: 'TR-PRESS', fn: 'hr_talent_build_save(integer,integer,text,text,jsonb,jsonb,uuid)', find: 'and b.slot = p_slot) >= v_max then', put: 'and b.slot = p_slot) >= 9999 then' },
 ];

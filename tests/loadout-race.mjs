@@ -108,7 +108,7 @@ async function seed(w) {
   await ownHeroSlots((sql, p) => db.query(sql, p), UID, 1);
   await db.exec('commit');
   need('the second hero', { ok: true, ...(await press(w.A, UID, 'select public.hr_create_character(1)', [])) });
-  await db.query("update public.player_state set active_kind = 'idle', active_id = null, talent_auto = 'party' where user_id = any($1::uuid[])", [[UID, FRIEND]]);
+  await db.query("update public.player_state set active_kind = 'idle', active_id = null, talent_auto = true where user_id = any($1::uuid[])", [[UID, FRIEND]]);
   await db.query('update public.player_state p set level_xp = q.level_xp from public.player_state q where p.user_id = $1 and p.slot = 1 and q.user_id = $1 and q.slot = 0', [UID]);
   await db.query(`insert into public.player_skills as s (user_id, slot, skill_id, xp) select user_id, 1, skill_id, xp from public.player_skills where user_id = $1 and slot = 0
                   on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [UID]);

@@ -117,7 +117,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
       if (b && name && name !== b.name) run(() => saveBuild(who, cs, { id: b.id, name }), (r) => { keep(r); return ''; });
       return true;
     }
-    case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.own }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
+    case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
     /* ── the planner ── */
     case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null }; Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
     case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;

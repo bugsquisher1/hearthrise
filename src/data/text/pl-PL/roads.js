@@ -179,7 +179,7 @@ export const ROADS = {
   bonus_ranks: 'Dodatkowe rangi',
   bonus_value: 'Wartość dodatkowych rang',
   bonus_worth: 'Rangi: {n} / {max}',
-  bonus_tip: 'Każda dodatkowa ranga Drogi lub atrybutu daje mniej niż poprzednia. Łącznie dają najwyżej tyle, co {max} pełnych rang.',
+  bonus_tip: 'Każda dodatkowa ranga Drogi lub atrybutu daje mniej niż poprzednia. Łącznie dają najwyżej tyle co {max} pełnych rang.',
   crit_damage: 'Obrażenia krytyczne',
   applies_to: 'Dotyczy',
   ranks_used: 'Wykorzystane rangi',

@@ -66,7 +66,7 @@ import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
-import { roadGrants, partyRoads, syncRoads } from './hunt/road-rows.js';
+import { syncParty } from './hunt/road-rows.js';
 import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
@@ -200,16 +200,6 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;
   /* THE SEAT (the server's hunt_sessions.seat), the same: what a fall back on the Danger scale names its hero by (danger.js noteHurt) */
   if (Number.isSafeInteger(m.seat) && m.seat >= 0) u.seat = m.seat; else if (u.seat !== undefined) delete u.seat;
-}
-
-/* THE TALENTS OF THE PARTY AS IT STANDS (road-rows.js partyRoads), written on every hero in the world once each is synced at this boundary: what
-   one hero gives the others follows who is in the hunt now. Nothing for a party that was handed none. */
-function syncParty(world, members) {
-  if (!members.some((m) => m.hero.roads)) return;
-  const at = [];
-  for (const m of inWorld(members)) { const u = world.units.find((x) => x.id === m.unitId); if (u) at.push([m, u]); }
-  const rows = partyRoads(at.map(([m, u]) => roadGrants(m.hero, u.heroLv)));
-  at.forEach(([m, u], i) => syncRoads(u, rows ? rows[i] : null, m.state.playerMaxHp));
 }
 
 /* A DEATH (Tyler 2026-10-19): priced on the member at once (Level and every

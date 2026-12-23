@@ -1958,8 +1958,8 @@ const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
 /* (Balanced, the default until 1621-party-styles-role-defaults.generated.sql: a tank's own default is Defensive now, on which this hero
-   lives, and a lever that puts it on Defensive would change nothing) */
-const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 }, options: { ...WEAK.options, stance: 'balanced' } };
+   lives, and a lever that puts it on Defensive would change nothing; no Talents learned, for the same reason: 1810-talent-roads.sql) */
+const DOOMED = { ...WEAK, deadly: true, level: 5, talentAsks: true, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 }, options: { ...WEAK.options, stance: 'balanced' } };
 /* THE TOWN JOB A HUNT GOES BACK TO (1079-one-town-work-cut.sql): the gathering nodes and the bench are cut, a trade job keeps its
    hero idle (and out of every hunt door, 1080), so the one run a hero can be ON at Enter is the Great Hearth's fuel run. `hearth(o, n)`:
    the fixture `o` burning Pithwood, a run of `n` with the `n` it burns in the bag, so its resume has its count and its fuel. */
@@ -6159,10 +6159,11 @@ const DB_ARMS = {
      Before the fix the sixth refusal forfeited BOTH hunts. */
   'PARTY-GRIEF': async (db, M) => inTx(db, async () => {
     const problems = [];
-    const GRIEFER = { minutesAgo: 25, inv: {}, bag: [], gold: 40, level: 3,   // a thin purse at the store's 3 g meal (lane/b-econ2)
+    /* neither hero has learned a Talent (1810-talent-roads.sql): with theirs they eat too little to sell a bone */
+    const GRIEFER = { minutesAgo: 25, inv: {}, bag: [], gold: 40, level: 3, talentAsks: true,   // a thin purse at the store's 3 g meal (lane/b-econ2)
       options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_trout' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } };
-    const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });
+    const h = await hunter(db, M, { party: [{ ...STRONG, talentAsks: true }, GRIEFER] });
     const [A, B] = UIDS; const [sA, sB] = h.sids;
     await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [A]);
     /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1160) Keep full would burn the Bones B lives on in the

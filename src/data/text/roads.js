@@ -56,7 +56,7 @@ export const ROADS_TEXT = Object.freeze({
   st_high: 'Damage at High Health',
   st_mid: 'Damage when Wounded',
   st_exec: 'Damage vs. Low Health',
-  st_fresh: 'Damage vs. High Health',
+  st_fresh: 'Damage vs. Healthy',
   st_armored: 'Damage vs. Armored',
   st_bleeding: 'Damage vs. Bleeding',
   st_crowd: 'Damage, 4+ Enemies',
@@ -67,7 +67,7 @@ export const ROADS_TEXT = Object.freeze({
   st_ally_heal_in: 'Ally Healing Received',
   st_ally_hp: 'Ally Maximum Health',
   st_ally_low_taken: 'Damage to Wounded Allies',
-  st_ally_exec: 'Ally Damage vs. Wounded',
+  st_ally_exec: 'Ally Damage vs. Low Health',
   st_ally_fresh: 'Ally Damage vs. Healthy',
   /* WHAT IT DOES, one sentence, do_<kind>_up or do_<kind>_down by the way it moves; {p} the share. {move}: the hero's ability of that type */
   do_dealt_up: 'Deals {p} more damage.',

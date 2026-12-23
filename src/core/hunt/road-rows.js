@@ -126,13 +126,23 @@ export function roadHeal(u, c) {
 /** A mana cost, a food's or a drink's restore, a Recovery ability's leech and the hero's maximum Health: their multipliers. */
 export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
 
-/** WRITE HERO UNIT `u`'S TALENTS at a boundary (combat-sim.js syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health
+/** WRITE HERO UNIT `u`'S TALENTS at a boundary (syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health
     without them (raise-only in a hunt, as a Level's is). */
 export function syncRoads(u, r, maxHp) {
   if (r) u.roads = r; else if (u.roads) delete u.roads;
   const mods = counterMods(r);
   if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
   if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
+}
+
+/** THE TALENTS OF THE PARTY AS IT STANDS (partyRoads), written on every hero in the world once each is synced at a boundary (combat-sim.js): what
+    one hero gives the others follows who is in the hunt now. Nothing for a party that was handed none. */
+export function syncParty(world, members) {
+  if (!members.some((m) => m.hero.roads)) return;
+  const at = [];
+  for (const m of members) { const u = !m.left && m.unitId !== null ? world.units.find((x) => x.id === m.unitId) : null; if (u) at.push([m, u]); }
+  const rows = partyRoads(at.map(([m, u]) => roadGrants(m.hero, u.heroLv)));
+  at.forEach(([m, u], i) => syncRoads(u, rows ? rows[i] : null, m.state.playerMaxHp));
 }
 
 const COUNTERS = new Map();

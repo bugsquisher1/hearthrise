@@ -49,7 +49,7 @@ export const ROAD_SAYS = {
   'Primary damage, armored targets': 'Dano primário, alvos blindados',
   Nerve: 'Sangue-frio',
   Stores: 'Provisões',
-  'Lower mana costs, stronger party food': 'Custos de mana menores, comida do grupo mais forte',
+  'Lower mana costs, stronger party food': 'Custos de mana menores, comida mais forte para o grupo',
   'Healing Focus': 'Foco em Cura',
   Care: 'Cuidado',
   'Staff damage': 'Dano com cajado',

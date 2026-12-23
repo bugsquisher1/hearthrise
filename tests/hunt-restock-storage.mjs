@@ -160,7 +160,7 @@ export async function settleReading(db, M) {
     await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SETTLE_SEED]);
     const clock = pinNow(db);
     await clock(T0);
-    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
+    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000, talentAsks: true });
     const windows = [];
     for (const t of H.ticksOf(stepMs, SETTLE_MIN * MIN)(h.from)) {
       /* a job lands Storage goods between two saves: at minute 4, before the settle that ends there */
@@ -211,7 +211,7 @@ export async function leaveReading(db, M) {
   const play = (stepMs) => H.inTx(db, async () => {
     const clock = pinNow(db);
     await clock(T0);
-    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
+    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000, talentAsks: true });
     let press = null, atPress = null;
     for (const t of H.ticksOf(stepMs, 10 * MIN)(h.from)) {
       const r = await H.settleTo(db, M, t, { clock });

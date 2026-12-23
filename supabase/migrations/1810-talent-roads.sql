@@ -444,12 +444,17 @@ returns integer language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_mine jsonb := p_s->'weapons'->p_weapon; v_id int;
 begin
   -- TALENT-ROADS (1810): the learned build of one weapon type, with the Hearth, kept as a saved build the hero has used: the one it wears, else the
-  -- used one it grew out of (never p_except), else a new one (0 with p_write false: it would need one). Null when no Road Point is spent on it.
+  -- used one with the same Roads and picks it grew out of (never p_except), else a new one (0 with p_write false: it would need one). ANOTHER PICK
+  -- IS ANOTHER BUILD, and so is another name: a saved build is only written over by more of itself. Null when no Road Point is spent on the type.
   if coalesce(public.hr_talent_spent(v_mine), 0) = 0 then return null; end if;
+  v_mine := '{"steps": {}, "picks": {}, "both": [], "bonus": {}}'::jsonb || v_mine;
   select b.id into v_id from public.hero_talent_builds b
    where b.user_id = p_user and b.slot = p_slot and b.weapon = p_weapon and b.id is distinct from p_except
+     and v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)
      and (b.id = (p_s->>'active')::int
-          or (b.used and public.hr_talent_grown(b.build->'steps', v_mine->'steps') and public.hr_talent_grown(b.build->'bonus', v_mine->'bonus') and public.hr_talent_grown(b.hearth, p_s->'hearth')))
+          or (b.used and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')
+              and not exists (select 1 from jsonb_object_keys(v_mine->'steps') k where not (b.build->'steps' ? k))
+              and public.hr_talent_grown(b.build->'steps', v_mine->'steps') and public.hr_talent_grown(b.build->'bonus', v_mine->'bonus') and public.hr_talent_grown(b.hearth, p_s->'hearth')))
    order by (b.id = (p_s->>'active')::int) desc nulls last, public.hr_talent_spent(b.build) desc, b.id limit 1;
   if not p_write then return coalesce(v_id, 0); end if;
   if v_id is null then
@@ -514,7 +519,7 @@ end $fn$;
 create or replace function public.hr_talent_learn(p_slot integer, p_weapon text, p_build jsonb, p_hearth jsonb, p_favored text, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
-  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; s jsonb; v_to jsonb; v_h jsonb; v_was jsonb; v_hw jsonb; v_why text; v_n int; v_lv int; c public.hr_talent_config%rowtype;
+  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; s jsonb; v_to jsonb; v_h jsonb; v_was jsonb; v_hw jsonb; v_why text; v_n int; v_lv int; v_other boolean; v_worn text; c public.hr_talent_config%rowtype;
 begin
   -- TALENT-ROADS (1810-talent-roads.sql): the hero's Talents on one weapon type, the Hearth and the Favored Enemy, as they should stand. New points
   -- are free, any time. A switched pick or another Favored Enemy is free in town. Nothing learned is given back here.
@@ -545,7 +550,8 @@ begin
     return public.hr_note_rejection('talent_learn', p_slot, jsonb_build_object('ok', false, 'error', 'needs_reset')); end if;
   if p_favored is not null and p_favored is distinct from s->>'favored' and v_lv < c.favored_level then
     return public.hr_note_rejection('talent_learn', p_slot, jsonb_build_object('ok', false, 'error', 'favored_level')); end if;
-  if not (v_to->'picks' @> (v_was->'picks')) or not (v_to->'both' @> (v_was->'both')) or p_favored is distinct from s->>'favored' then
+  v_other := not (v_to->'picks' @> (v_was->'picks')) or not (v_to->'both' @> (v_was->'both'));
+  if v_other or p_favored is distinct from s->>'favored' then
     v_r := public.hr_hunt_open_refusal('talent_learn', v_uid, p_slot);
     if v_r is not null then return v_r; end if;
   end if;
@@ -554,8 +560,15 @@ begin
   v_n := public.hr_talent_spent(v_to) - public.hr_talent_spent(v_was) + public.hr_talent_hearth_spent(v_h) - public.hr_talent_hearth_spent(v_hw);
   -- in a hunt the engine plays it from the first window past the seeds shown (1366-talents-in-hunt.sql)
   perform public.hr_hunt_talents_hold(v_uid, p_slot);
-  perform public.hr_talent_put(v_uid, p_slot, s || jsonb_build_object('hearth', v_h, 'favored', p_favored,
-    'weapons', (s->'weapons') || jsonb_build_object(p_weapon, coalesce(s->'weapons'->p_weapon, '{}'::jsonb) || v_to)));
+  -- another pick is another build: the saved one worn until now is written back as it stood, and the hero wears it no more (or the one it is now)
+  if v_other then
+    select b.weapon into v_worn from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot and b.id = (s->>'active')::int;
+    if v_worn = p_weapon then perform public.hr_talent_keep(v_uid, p_slot, s, p_weapon, null, null, true); end if;
+  end if;
+  s := s || jsonb_build_object('hearth', v_h, 'favored', p_favored, 'weapons', (s->'weapons') || jsonb_build_object(p_weapon, coalesce(s->'weapons'->p_weapon, '{}'::jsonb) || v_to));
+  if v_other and coalesce(v_worn, p_weapon) = p_weapon then
+    s := s || jsonb_build_object('active', nullif(public.hr_talent_keep(v_uid, p_slot, s || '{"active": null}'::jsonb, p_weapon, null, null, false), 0)); end if;
+  perform public.hr_talent_put(v_uid, p_slot, s);
   -- a hero that learns by hand before it chose has chosen
   update public.player_state set talent_auto = false where user_id = v_uid and slot = p_slot and talent_auto is null;
   insert into public.hero_talent_log (user_id, slot, verb, node, n, level, meta)
@@ -706,9 +719,9 @@ begin
     if coalesce(v_id, 0) = 0 and (select count(*) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot) >= v_max then
       return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'too_many_builds')); end if;
     if v_b is null then
-      -- the build it wore until now, of another weapon type, is written back before the hero wears this one
+      -- the build it wore until now (another weapon type, or another name) is written back before the hero wears this one
       perform public.hr_talent_keep(v_uid, p_slot, s, b.weapon, null, null, true) from public.hero_talent_builds b
-        where b.user_id = v_uid and b.slot = p_slot and b.id = (s->>'active')::int and b.weapon <> p_weapon;
+        where b.user_id = v_uid and b.slot = p_slot and b.id = (s->>'active')::int;
       v_id := public.hr_talent_keep(v_uid, p_slot, s, p_weapon, v_name, null, true);
       insert into public.hero_talents as t (user_id, slot, active) values (v_uid, p_slot, v_id) on conflict (user_id, slot) do update set active = excluded.active;
     elsif v_id is null then
@@ -974,7 +987,7 @@ update public.hr_state_sections
 --     (1366); a reset and a saved build in a hunt answer hunt_open.
 -- (d) AUTO-SPEND: Level 40 to 60 places every point but the Vow's; the Vow by hand is kept.
 -- (e) SAVED BUILDS: three new ones free, the fourth the first free reset, the fifth the price quoted, a wrong price quote_changed, one used before free
---     again; the one left is kept with what was learned since; a name, a delete, the count.
+--     again; the one left is kept with what was learned since; a name, a delete, the count; another pick is another saved build.
 -- (f) RESET: under 40 free and counted as none; after it the first free, then the price, and the gold is what moved.
 do $chk$
 declare
@@ -1134,6 +1147,17 @@ begin
   v := public.hr_talent_build_delete(0, 6, (k || '0076')::uuid);
   if coalesce(v->>'ok', '') <> 'true' or v->'talents'->>'active' is not null or (v->'talents'->>'builds')::int <> 5 or (v->'talents'->'weapons'->v_hand->'steps'->>r1.id)::int <> 5 then
     raise exception 'VERIFY(e): a delete of the build worn answered %', v - 'envelope'; end if;
+  -- the same points and another pick are ANOTHER saved build: the first keeps its name and its pick, a switch in town or a new name alike
+  delete from public.hr_rate_counters where user_id = c_u;
+  v := public.hr_talent_build_save(0, null, 'Tank', v_hand, null, null, (k || '0077')::uuid);
+  v_ids := array[(v->>'id')::int];
+  v := public.hr_talent_learn(0, v_hand, jsonb_set(b, array['picks', r1.id || '.c1'], to_jsonb(r1.c1[2])), jsonb_build_object(r1.hearth[1], 6), null, (k || '0078')::uuid);
+  if coalesce(v->>'ok', '') <> 'true' or v->'talents'->>'active' is not null then raise exception 'VERIFY(e): another pick on a saved build answered %', v - 'envelope'; end if;
+  v := public.hr_talent_build_save(0, null, 'Healer', v_hand, null, null, (k || '0079')::uuid);
+  if coalesce(v->>'ok', '') <> 'true' or (v->>'id')::int = v_ids[1] or (v->'talents'->>'active')::int <> (v->>'id')::int or not (v->'builds' @> jsonb_build_array(
+       jsonb_build_object('id', v_ids[1], 'name', 'Tank', 'build', jsonb_build_object('picks', jsonb_build_object(r1.id || '.c1', r1.c1[1]))),
+       jsonb_build_object('name', 'Healer', 'build', jsonb_build_object('picks', jsonb_build_object(r1.id || '.c1', r1.c1[2]))))) then
+    raise exception 'VERIFY(e): a build saved with another pick answered %', v - 'envelope'; end if;
 
   -- (f), past the free Levels: the free one is used, the day's paid one counted
   delete from public.hr_rate_counters where user_id = c_u;

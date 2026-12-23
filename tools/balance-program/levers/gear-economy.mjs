@@ -453,7 +453,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.positioning', 'party', 'archetype', 'Where heroes stand and how they move', {
     at: [at('src/data/rule-subjects.js', 'export const HERO_DISTANCE = '), at('src/data/hunt-roles.js', 'export const KITE = ')],
-    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count')]),
+    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count'), home('src/core/hunt/roles.js#keepDistance', 'count')]),
     def: 'a back hero keeps 3 (ranger), 5 (healer) or 6 (mage) tiles behind, 1..8 allowed; a kiter looks 5 tiles for a spot; the tank holds a room\'s box; repaths every 0.5 to 1.5 s',
     range: 'tiles and ms; HERO_DISTANCE 1..8',
     touches: 'who a pack and a shooter reach, so who takes damage', out: SURVIVE, f: ['C-TARGET', 'E12'],
@@ -818,9 +818,10 @@ export const GEAR_ECONOMY = [
     at: [at('src/data/training.js', 'xpPerHour: 36000,'), at('src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });'),
       /* each skill's share of the rate (the designer, lane/d-skill-dials 2026-12-10): Defense 15%, so a yard night of Defense is worth about
          a night of the weapon skill at the same hours and gold (tests/combat-training.mjs CT-WORTH) */
-      at('src/data/training.js', 'export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });')],
+      at('src/data/training.js', 'export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });'),
+      at('src/data/training.js', 'stopHoursMax: 168,')],
     rows: rows('the yard\'s grounds and hunts', [home('src/data/hunt-grounds.js#TRAINING_SPOTS', 'count'), home('src/data/hunt-grounds.js#TRAINING_GROUNDS', 'count'), home('src/data/hunts.js#TRAINING_HUNTS', 'count'), home('src/data/hunts.js#TRAINING_TRAVEL_S', 'count'), home('src/data/hunts.js#TRAINING_RESPAWN_MS', 'count'), home('src/data/hunts.js#trainingHunt', 'count')]),
-    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
+    def: '36,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (5,400; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, no longest session (a time limit a player sets is at most 168 h, stopHoursMax); the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
     range: 'whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee',
     touches: 'skills of idle heroes; a gold sink', out: [], f: ['P09', 'E42'],
     tests: [['tests/combat-training.mjs', 'the yard']], testReads: ['TRAINING_RULES'],

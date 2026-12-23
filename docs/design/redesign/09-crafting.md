@@ -1401,7 +1401,7 @@ So past Krell's Hold no open ground has a better cape or jewel until one of thos
 
 **Measured.** Gold spent over gold made, the reference company at day 180, floor 85%: no tool 86.6, crafted tools 87.6, Shop tools 88.1, Quick on every trade all day 86.1. So Quick needs no gold price of its own. Trade Level 41, 61 and 99 are reached at 50.6, 150 and 918 worked hours, and at 42.1, 125 and 765 with Keen on every one of them. ASSUMED, not measured: how players will split their choices. Nobody has played it live.
 
-**Built, dark (2026-12-23), for the Work release after v0.3.39.** `WORK_FITS` in `src/data/trades.js`; `1690` (the items), `1691` (their recipes, and a job's pace bounded at 1320), `1692` (`hr_work_fits`, generated), `1693` (the choice, the pool, a job's own terms and `hr_work_fit_set`, S-231) and `1694` (vendor values), all under 4.19's switch. Proven by `tests/work-benches.mjs` WB-FIT and WB-FIT-DO and `tests/alpha-windows-work.mjs` AW-FIT.
+**Built, dark (2026-12-23), for the Work release after v0.3.39.** `WORK_FITS` in `src/data/trades.js`; `1690` (the items), `1691` (their recipes, and a job's pace bounded at 1320), `1692` (`hr_work_fits`, generated), `1693` (the choice, the pool, a job's own terms and `hr_work_fit_set`, S-231) and `1793` (vendor values), all under 4.19's switch. Proven by `tests/work-benches.mjs` WB-FIT and WB-FIT-DO and `tests/alpha-windows-work.mjs` AW-FIT.
 
 ## 5. The supply and demand lifecycle
 

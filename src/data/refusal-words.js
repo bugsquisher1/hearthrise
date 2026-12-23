@@ -334,6 +334,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_owned: 'Skill locked on the home dummy',
     dummy_busy: 'Dummy in use',
     bad_skill: 'Melee, Ranged, Magic or Defense only',
+    bad_stop: 'Training did not start. Try again.', /* hr_training_start refused a limit (p_stop); those with numbers: training-words.js */
   }),
   /* The training items (2027-04-23-training-gear.sql). The ones with the server's numbers are src/shell/training-words.js's. */
   training_gear_buy: Object.freeze({
@@ -803,6 +804,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_count: 'Keys per open: 1 to 20',
   bad_stokes: 'Stokes: 0 to 3',
   week_limit: 'Weekly limit reached',
+  short_cinders: 'Not enough Cinders for this boost. No key was used.',
   /* The training items (2027-04-23-training-gear.sql); the verbs' own lines are above, these read anywhere. */
   buy_limit: 'Daily limit reached',
   still_open: 'Training item already active',
@@ -938,6 +940,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_player: 'No player by that name',
   self: 'Same player',
   unavailable: 'Player unavailable',
+  /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
+  whispers_closed: 'This player is not accepting your whispers.',
+  invites_closed: 'This player is not accepting your invitations.',
   already_friends: 'Already friends',
   too_many: 'List full',
   no_request: 'Request gone',

@@ -143,9 +143,11 @@ revoke all on function public.hr_store_prices(integer) from public, anon, authen
 do $pin$
 declare v_md5 text := (select md5(prosrc) from pg_proc where oid = 'public.hr_hunt_member_read(public.hunt_sessions)'::regprocedure);
 begin
+  -- 1709-training-limits.sql adds one line to this file's image (stop_level): a retry finds that body and leaves it alone
+  if v_md5 = '4f23c90b606941823cab12cfba6eab7f' then return; end if;
   if v_md5 not in ('deabd8403b522284568459538b4fc566', 'e8ef960f7e3c622cf979522a7955004b') then
     raise exception '1628 PIN: hr_hunt_member_read is neither the image this was written over nor this file''s own: md5 % - another file moved it; re-derive', v_md5; end if;
-end $pin$;
+  execute $body$
 CREATE OR REPLACE FUNCTION public.hr_hunt_member_read(p_s hunt_sessions)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -219,7 +221,9 @@ begin
 
   ) as hr_q(v) limit 1);
 end
-$function$;
+$function$
+  $body$;
+end $pin$;
 
 -- The settings view: the image this file was written over, or this file's own (a second apply leaves it alone).
 do $mig$

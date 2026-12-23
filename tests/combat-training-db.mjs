@@ -6,7 +6,7 @@
 //   node tests/combat-training-db.mjs            the guard
 //   node tests/combat-training-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2027-04-16-combat-training.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/2027-05-20-yard-stop.sql
+// mutant-anchors: supabase/migrations/2027-04-16-combat-training.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/2027-05-20-yard-stop.sql supabase/migrations/1687-job-then-train.sql
 //
 //   TD-VERB    the view quotes the catalogue's price; a forged price is quote_changed and charges nothing; the first hour is charged on the
 //              server's number, one shop row on the caller's key, and a replay charges once; a hero in a party trains on its own instance; no other door
@@ -307,11 +307,12 @@ const ARMS = {
 };
 
 const FN = { hour: 'public.hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)', window: 'public.hr_training_window(uuid,integer,text,timestamp with time zone,timestamp with time zone,jsonb)',
-  start: 'public.hr_training_start(integer,text,text,bigint,uuid)', member: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+  start: 'public.hr_training_start(integer,text,text,bigint,uuid,jsonb)', member: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+  enter: 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
   admit: 'public.hr_hunt_admit(uuid,integer,text)', quote: 'public.hr_training_quote(uuid,integer,text,text)',
   section: 'public.hr_training_section(uuid,integer)', enterFor: 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', closeAt: 'public.hr_hunt_close_at(uuid)', leave: 'public.hr_hunt_leave_pending(uuid,integer)' };
 const MUTANTS = [
-  { name: 'the next hour is never bought', fn: FN.hour, find: 'if v_s.hours_limit >= v_max or p_to is distinct from', repl: 'if true or p_to is distinct from', arm: 'doors', want: /TD-DOORS/ },
+  { name: 'the next hour is never bought', fn: FN.hour, find: 'if (v_max is not null and v_s.hours_limit >= v_max) or p_to is distinct from', repl: 'if true or p_to is distinct from', arm: 'doors', want: /TD-DOORS/ },
   { name: 'a short purse trains on', fn: FN.hour, find: "    perform public.hr_hunt_close(p_session, 'gold_out', p_to, true);\n", repl: '', arm: 'doors', want: /TD-DOORS/ },
   { name: 'the hour is charged to nobody', fn: FN.hour, find: 'v_g := public.hr_purse_move(p_user, -v_fee, 0);', repl: 'v_g := public.hr_purse_of(p_user);', arm: 'doors', want: /TD-DOORS/ },
   /* (the line reads `elsif` since 2027-04-24-boss-call-series.sql put a called room's arm ahead of it: the same guard, the same mutant) */

@@ -333,7 +333,8 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (12 h reached)', 'the 12-hour end');
+    /* no longest session (TRAINING_RULES.maxHours null, Tyler 2026-12-21): an `hours` end names no number of its own, and never a stale 12 */
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'the hours end, no longest session');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -1633,7 +1634,7 @@ async function runTests(M) {
      this hero's Rares from its session, and on the newest card the crew's from theirs on the same ground, with what each Trait does; the away card too. */
   await t('R1 RARES: the summary names every Rare the hunt found and what its Traits do', async () => {
     const CC = M.CC;
-    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href);
+    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href), SG = await import(pathToFileURL(join(M.ROOT, 'src/data/signatures.js')).href);
     const PID = '00000000-0000-4000-8000-00000000b004';
     const piece = (n, slot, session) => ({ id: '00000000-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), base: 'scholar_slippers', slot: 'boots', rarity: 'rare',
       traits: [{ id: 'carters_flight', rank: 1 }], session, found_by: slot, at_ms: 1000 + n, ground: 'hasks_ford', depth: 9 });
@@ -1647,16 +1648,18 @@ async function runTests(M) {
     eq(told.map((x) => [x.p.id.slice(-2), x.by]), [['01', ''], ['02', 'Wren']], 'this hero\'s Rare and Wren\'s on the same ground (never an older one, never another ground\'s)');
     eq(CC.raresOf([b, w, tm], b, card, false).map((x) => x.p.id.slice(-2)), ['01'], 'an older card names only this hero\'s');
     ok(PW.traitRules(told[0].p).map((r) => r.text).join('').length > 10, 'Carter\'s Flight I has no rule text: ' + JSON.stringify(PW.traitRules(told[0].p)));
+    ok(PW.ruleWords(told[0].p) === PW.traitRules(told[0].p)[0].text, 'the line of a Rare is not its Trait\'s rule: ' + PW.ruleWords(told[0].p));
+    ok(PW.ruleWords({ signature: 'cairn_belt' }) === SG.SIGNATURES.cairn_belt.tip, 'a Signature\'s line is not its own effect: ' + PW.ruleWords({ signature: 'cairn_belt' }));
     /* (the rows themselves live in hunt-summary-lines.js since Top loot says who a find is for, 2026-12-13) */
     const win = ['src/shell/windows/hunt-summary.js', 'src/shell/windows/hunt-summary-lines.js'].map((f) => readFileSync(join(M.ROOT, f), 'utf8')).join('\n'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
     ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
-      && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
+      && win.includes("text(el.querySelector('.hsum-rule'), ruleWords(x.p));") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
     /* a big find (a Very Rare, a Signature) leads the card, over the result; a Rare stays under Top loot, and no find is drawn twice */
     ok(win.indexOf('hsum-finds hsum-list') > win.indexOf('hsum-when"></p></header>') && win.indexOf('hsum-finds hsum-list') < win.indexOf('+ partyResultHtml()')
       && win.includes("rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));") && win.includes('rares = all.filter((x) => !isBigFind(x.p));'),
     'a Very Rare does not lead the summary');
-    ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
+    ok(away.includes("text(el.querySelector('.hsum-rule'), ruleWords(p));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
   /* EC-20 THE END CARD'S READS (playtest 2026-12-20): a party's Top loot names every own hero's finds and whose each is; Sell spare gear says what it
@@ -1680,6 +1683,38 @@ async function runTests(M) {
     const plural = Object.entries(ID).filter(([id]) => /_(reinforced|fitted|true|heavy)$/.test(id)).map(([, d]) => d).filter((d) => /^An? \S+ \S*s (reinforced|fitted|balanced|weighted) /.test(d));
     eq(plural, [], 'a cut of a piece named in the plural reads "A ... boots"');
     ok(IT.iron_boots && /^Iron boots reinforced .+\. They sit /.test(ID.iron_boots_reinforced || '') && /^An iron helm .+\. It /.test(ID.iron_helm_reinforced || ''), 'the reinforced Iron boots read ' + ID.iron_boots_reinforced);
+  });
+
+  /* WB-1 THE WORLD BOSS'S HUNT (played 2026-12-23: his Hunt Report named no Event Points, and a hunt his leaving ended read "Left the hunt"): the
+     points are the server's (1796, the section's `last`), live and stored; an end the event made says so on every surface; a Leave stays a Leave */
+  await t('WB-1 a world boss hunt keeps its Event Points and says the event ended it', async () => {
+    const u = (f) => pathToFileURL(join(M.ROOT, f)).href;
+    const W = await import(u('src/shell/windows/hunt-summary.js')), PE = await import(u('src/shell/party-end-lines.js')), AH = await import(u('src/shell/after-hunt.js'));
+    const SID = '00000000-0000-4000-a000-00000000b055', HOME = '2026-10-18T10:00:30Z';
+    let v = 6, last = null;
+    const env = (ended, l) => { const e = endedEnv(++v); last = l === undefined ? last : l; if (last) e.world_boss = { live: true, marks: [], points: 0, last };
+      Object.assign(e.hunt.session, { id: SID, hunt: 'mill_pond', end_reason: ended ? 'left' : null }); if (!ended) { delete e.hunt.session.ended_at; e.hunt.session.phase = 'hunting'; }
+      return Object.assign(e, { hunt: Object.assign(e.hunt, { session_id: SID, hunt_id: 'mill_pond', ended }) }); };
+    const play = async (l) => { let next = null; const cs = sessionOn([], () => next); await cs._take(env(false, { session: SID, points: 300, home: null }), 'load');
+      const live = M.REC.liveSummaryOf(cs); next = env(true, l); await cs.load(); return { cs, live, card: () => M.REC.summariesOf(cs)[0], again: async (l2) => { next = env(true, l2); await cs.load(); } }; };
+    const gone = await play({ session: SID, points: 420, home: HOME });
+    eq([gone.live.points, gone.card().points, gone.card().reason], [300, 420, 'event_over'], 'the live report, the stored one, and what ended it');
+    const h = M.HS.huntOf(gone.cs);
+    eq([M.MD.endWords(gone.card().reason), PE.whyEnded(h), AH.endedAlone(h.endReason)], ['Event ended', 'Event ended', true], 'the summary, the alert, and an end nobody pressed');
+    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, null, 'no tip to pick a When the hunt ends choice, which the event\'s end does not start');
+    eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
+    /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
+    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    /* a Leave pressed while he stands is a Leave */
+    const own = await play({ session: SID, points: 420, home: null });
+    eq([own.card().reason, own.card().points], ['left', 420], 'a pressed Leave');
+    /* the end read before his section caught up (an answer that carried the older one) is put right by the next */
+    const late = await play({ session: SID, points: 300, home: null });
+    await late.again({ session: SID, points: 420, home: HOME });
+    eq([late.card().points, late.card().reason], [420, 'event_over'], 'a late section');
+    /* another hunt has none, whatever his section still says of the last one */
+    const other = await play({ session: '00000000-0000-4000-a000-00000000ffff', points: 420, home: HOME });
+    eq([other.card().points, other.card().reason, W.resultOf(other.card()).figs.length], [null, 'left', 3], 'a hunt elsewhere');
   });
 
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
@@ -1708,6 +1743,17 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* WB-1: the event's end read as a Leave, a Leave read as the event's, the points off the live card, the stored one or the figures, a late section ignored */
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ? EVENT_OVER : why', to: 'why' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: 'b && b.sentHome ?', to: 'b ?' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: ' || l.session !== session', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: 'report: report || null, points: s.points,', to: 'report: report || null,' },
+  { test: 'WB-1', file: 'src/session/hunt-summaries.js', from: 'points: int(v.points) !== null && v.points >= 0 ? v.points : null,', to: 'points: null,' },
+  { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
+  { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
+  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
@@ -1731,8 +1777,9 @@ const MUTANTS = [
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },
-  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
-  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
+  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(x.p));", to: "text(el.querySelector('.hsum-rule'), '');" },
+  { test: 'R1', file: 'src/shell/piece-words.js', from: "SIGNATURES[p.signature].tip || ''", to: "''" },
+  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(p));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
   { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },
@@ -1777,7 +1824,7 @@ const MUTANTS = [
   { test: 'S4', file: SUMMARIES, from: 'balanceH: num(v.balanceH), rawXpH: num(v.rawXpH),', to: 'balanceH: num(v.balanceH),' },
   { test: 'S4', file: MODEL, from: 'isObj(tl.xp) ? num(tl.xp.level) : num(tl.xp)', to: 'num(tl.xp)' },
   { test: 'S5', file: MODEL, from: "hunt: summary.hunt, preset: summary.preset, hours: summary.hoursLimit,", to: "hunt: summary.hunt, preset: 0, hours: summary.hoursLimit," },
-  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason]", to: "return END_WORDS[reason]" },
+  { test: 'S6', file: MODEL, from: "return (forfeit === true && FORFEIT_WORDS[reason]) || endLabel(reason)", to: "return endLabel(reason)" },
   { test: 'S6', file: MODEL, from: "    forfeit: s.forfeit === true,\n", to: '' },
   { test: 'S6', file: SUMMARIES, from: "reason, forfeit: v.forfeit === true,", to: "reason," },
   { test: 'S8', file: MODEL, from: "  if (train && reason && !forfeit) return trainingEndWords({ reason, skill: train.skill });\n", to: '' },

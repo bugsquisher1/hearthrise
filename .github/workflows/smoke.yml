@@ -6606,6 +6606,12 @@ jobs:
         run: |
           node tests/iron-steady.mjs
           node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
+      # tests/iron-top.mjs
+      - name: The top bar and the see-through Analyzer under the new interface
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-top.mjs
+          node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}

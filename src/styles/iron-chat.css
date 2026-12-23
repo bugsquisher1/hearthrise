@@ -24,8 +24,15 @@
 :root[data-ui="iron"] .hk-head .hc-tab { flex: none; }
 :root[data-ui="iron"] .hk-head .ha-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; height: 28px; margin: 0; padding: 0 6px; border: 0; border-image: none; background: none; box-shadow: none;
   font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--k-tab-n); cursor: pointer; }
-:root[data-ui="iron"] .hk-head .ha-tab:is(:hover, .is-unread) { color: var(--k-tab-on); }
-:root[data-ui="iron"] .hk-head .ha-tab[aria-selected="true"] { color: var(--k-count-ink); box-shadow: inset 0 -2px 0 var(--k-ember-2); }
+/* a room's tab wears its room's colour, as its speakers do */
+:root[data-ui="iron"] .hk-head .ha-tab[data-tab="global"] { color: var(--k-say-global); }
+:root[data-ui="iron"] .hk-head .ha-tab[data-tab="trade"] { color: var(--k-say-trade); }
+:root[data-ui="iron"] .hk-head .ha-tab[data-tab="party"] { color: var(--k-say-party); }
+:root[data-ui="iron"] .hk-head .ha-tab[data-tab="clan"] { color: var(--k-say-clan); }
+:root[data-ui="iron"] .hk-head .ha-tab[data-tab="system"] { color: var(--k-say-system); }
+:root[data-ui="iron"] .hk-head .is-whisper > .ha-tab { color: var(--k-say-whisper); }
+:root[data-ui="iron"] .hk-head .hc-tab > .ha-tab:is(:hover, .is-unread) { color: var(--k-tab-on); }
+:root[data-ui="iron"] .hk-head .hc-tab > .ha-tab[aria-selected="true"] { color: var(--k-count-ink); box-shadow: inset 0 -2px 0 var(--k-ember-2); }
 :root[data-ui="iron"] .hk-head .ha-tab:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
 :root[data-ui="iron"] .hk-head .ha-tab.is-unread > .hc-dot { position: static; flex: none; width: 6px; height: 6px; border-radius: 0; background: var(--k-ember-2); font-size: 0; }
 :root[data-ui="iron"] .hk-chat.is-wide .hk-head .ha-tab.is-unread > .hc-dot { box-sizing: border-box; width: auto; min-width: 17px; height: 16px; padding: 0 4px; background: var(--k-count-bg); color: var(--k-count-ink); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; text-align: center; }
@@ -89,7 +96,7 @@
 :root[data-ui="iron"] .hk-times > i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 8px; height: 8px; background: var(--k-count); }
 :root[data-ui="iron"] .hk-times[aria-checked="true"] > i::after { left: 17px; background: var(--k-ember-3); }
 
-/* every edge and corner resizes, and lights before it is dragged; the corner marks say the box can be */
+/* every edge and corner resizes, and lights before it is dragged; the grip in the corner says the box can be */
 :root[data-ui="iron"] .hk-edge { position: absolute; z-index: 2; touch-action: none; }
 :root[data-ui="iron"] .hk-edge:is(.is-n, .is-s) { left: 10px; right: 10px; height: 9px; cursor: ns-resize; }
 :root[data-ui="iron"] .hk-edge:is(.is-e, .is-w) { top: 10px; bottom: 10px; width: 9px; cursor: ew-resize; }
@@ -104,9 +111,7 @@
 :root[data-ui="iron"] .hk-edge:is(.is-n, .is-s):hover::after { inset: 4px -10px auto; height: 2px; }
 :root[data-ui="iron"] .hk-edge:is(.is-e, .is-w):hover::after { inset: -10px auto -10px 3px; width: 2px; }
 :root[data-ui="iron"] .hk-edge:is(.is-ne, .is-nw, .is-se, .is-sw):hover::after { inset: 3px; }
-:root[data-ui="iron"] .hk-edge:is(.is-ne, .is-se)::before { content: ''; position: absolute; right: 8px; width: 6px; height: 6px; border: solid var(--k-count); border-width: 0 1px 1px 0; opacity: .8; }
-:root[data-ui="iron"] .hk-edge.is-ne::before { top: 8px; border-width: 1px 1px 0 0; display: none; }
-:root[data-ui="iron"] .hk-edge.is-se::before { bottom: 8px; }
+:root[data-ui="iron"] .hk-edge.is-se::before { content: ''; position: absolute; right: 8px; bottom: 8px; width: 14px; height: 14px; background: repeating-linear-gradient(135deg, transparent 0 2px, var(--k-count) 2px 3px); clip-path: polygon(100% 0, 100% 100%, 0 100%); pointer-events: none; }
 
 /* Chat's press: a tab beside Loot and Combat, in town a plate of its own */
 :root[data-ui="iron"] .hi-feed-log { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -149,13 +154,22 @@
 :root[data-ui="iron"] .hk-ico { display: grid; place-items: center; width: 32px; height: 32px; }
 :root[data-ui="iron"] .hk-ico > * { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .hk-what { display: grid; gap: 1px; min-width: 0; }
-:root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hk-what > small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .hk-end { font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .hk-end:empty { display: none; }
 :root[data-ui="iron"] .hk-group.is-paid .hk-end, :root[data-ui="iron"] .hk-task.is-done .hk-what > small { color: var(--k-gain); }
-:root[data-ui="iron"] .hk-task > .hh-tool { min-width: 70px; min-height: 28px; height: 28px; margin: 0; padding: 0 8px 4px; white-space: nowrap; }
-:root[data-ui="iron"] .hk-task > .hh-tool[hidden] { display: none; }
+/* paid since the list was last open */
+:root[data-ui="iron"] .hk-task.is-fresh { background: linear-gradient(90deg, color-mix(in srgb, var(--k-bronze) 36%, transparent), color-mix(in srgb, var(--k-bronze) 12%, transparent)); box-shadow: inset 3px 0 0 var(--k-xp-0); }
+:root[data-ui="iron"] .hk-task.is-fresh .hk-what > b { color: var(--k-new); }
+:root[data-ui="iron"] .hk-task.is-fresh .hk-what > small { color: var(--k-gold); }
+/* a suggested action's press: flat, as light as the list it stands in */
+:root[data-ui="iron"] .hk-do { box-sizing: border-box; min-width: 58px; height: 28px; margin: 0; padding: 0 8px; border: 0; background: color-mix(in srgb, var(--k-bronze-d) 30%, transparent); box-shadow: inset 0 0 0 1px var(--k-bronze-d); font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-title); white-space: nowrap; cursor: pointer; }
+:root[data-ui="iron"] .hk-do:not(:disabled):hover { background: color-mix(in srgb, var(--k-bronze) 50%, transparent); color: var(--k-count-ink); }
+:root[data-ui="iron"] .hk-do:not(:disabled):active { transform: translateY(1px); }
+:root[data-ui="iron"] .hk-do:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 1px; }
+:root[data-ui="iron"] .hk-do:disabled { opacity: .5; cursor: default; }
+:root[data-ui="iron"] .hk-do[hidden] { display: none; }
 :root[data-ui="iron"] .hk-task > .hk-strip { grid-column: 2 / 4; margin: 4px 1px 2px; }
 :root[data-ui="iron"] .hk-task.is-off { opacity: .62; }
 :root[data-ui="iron"] .hk-none { margin: 0; padding: 7px 10px; }
@@ -170,8 +184,11 @@
 :root[data-ui="iron"] .hk-tasks > footer { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 8px; padding: 5px 8px 5px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .hk-cache[hidden] { display: none; }
 
-/* in a hunt the list stands under the Hunt Analyzer, as wide, which draws its folded form meanwhile (iron-hud.css .is-folded) */
+/* in a hunt the list stands under the Hunt Analyzer, as wide; on a short window the Analyzer draws its folded form meanwhile (iron-hud.css .is-folded) */
 :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks):has(> .is-analyzer) .hk-tasks { width: 372px; }
-:root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks) > .is-analyzer .hi-analyzer :is(.ha-tabs, .ha-scroll, .hi-an-fold, .hi-an-more, .ha-more, .hs-wfold) { display: none; }
 /* the World's zoom presses step aside of it */
 :root[data-ui="iron"] #panel-world:has(.hs-widget.is-tally:not(.is-quiet, .is-moved) > .hk-tasks):not(:has(.hs-widget.is-analyzer)) .world-zoom { margin-right: 302px; }
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks):has(> .is-analyzer) .hk-tasks { width: 272px; }
+  :root[data-ui="iron"] .hs-hud:has(.hs-widget.is-tally:not(.is-quiet) > .hk-tasks) > .is-analyzer .hi-analyzer :is(.ha-tabs, .ha-scroll, .hi-an-fold, .hi-an-more, .ha-more, .hs-wfold) { display: none; }
+}

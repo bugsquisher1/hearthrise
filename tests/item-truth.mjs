@@ -69,6 +69,10 @@ const kit = (M, seat, level, over) => ({
   bag: (role, s) => (s === seat && over.ammo ? { [over.ammo]: { loaded: 500000 } } : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {}),
 });
 
+/* A HERO THAT CASTS NOTHING (2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Crack Plate raise its
+   plain blows too). A bar with no ability plays the weapon's own, so seat 1 holds `own`, waiting for 1% health */
+const plainBar = (M, hunt, own) => (role, s) => M.P.refBar(hunt).concat(s === 1 ? [{ id: 't_never', action: { type: 'ability', id: own }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' }] : []);
+
 const RULES = {
   /* a weapon's damage number moves no blow on an open ground (its item Level does), so its row names the old arenas where it counts */
   'IT-6': (M) => {
@@ -96,7 +100,7 @@ const RULES = {
   },
   'IT-2': (M) => {
     const line = M.BM.statLines('bramble_blade').find((s) => s.key === 'bane.plant');
-    const at = (weapon) => hits(M, 'mosslight_glade', 25, 1, kit(M, 1, 25, { weapon }));
+    const at = (weapon) => hits(M, 'mosslight_glade', 25, 1, { ...kit(M, 1, 25, { weapon }), bar: plainBar(M, 'mosslight_glade', 'reprisal'), spanMs: 10800000 });
     const plain = at('iron_sword'), bane = at('bramble_blade'), plant = (k) => M.MONSTERS[k].class === 'plant' || M.MONSTERS[k].family === 'plant' || /vine/.test(k);
     const on = more(plain, bane, plant), off = more(plain, bane, (k) => !plant(k));
     if (!line || on === null || off === null) return 'CONTROL: no bane line, or too few hits on plants (' + pct(on) + ') and on others (' + pct(off) + ')';
@@ -104,10 +108,8 @@ const RULES = {
     return Math.abs(on - off - line.value) > NEAR ? 'the Bramble Blade\'s card says ' + line.text + ' and it lands ' + pct(on - off) + ' more on a plant' : null;
   },
   'IT-3': (M) => {
-    /* (the hero casts nothing, 2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Crack Plate raise its
-       plain blows too. A bar with no ability plays the weapon's own, so it holds one that waits for 1% health) */
-    const hunt = 'mosslight_glade', never = (id) => ({ id: 't_never', action: { type: 'ability', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' });
-    const at = (weapon, own) => hits(M, hunt, 25, 1, { ...kit(M, 1, 25, { weapon }), bar: (role, s) => M.P.refBar(hunt).concat(s === 1 ? [never(own)] : []), spanMs: 10800000 });
+    const hunt = 'mosslight_glade';
+    const at = (weapon, own) => hits(M, hunt, 25, 1, { ...kit(M, 1, 25, { weapon }), bar: plainBar(M, hunt, own), spanMs: 10800000 });
     const sword = at('iron_sword', 'reprisal'), hammer = at('iron_warhammer', 'dig_in'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
     const bad = [];
     let read = 0;

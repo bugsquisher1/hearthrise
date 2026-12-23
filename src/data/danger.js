@@ -439,11 +439,13 @@ export const DANGER_GROUNDS = Object.freeze({
   cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged.
      coinPm 2300 -> 2000, floorStep 20 -> 15, topStep 145 -> 150 (tools/new-ground.mjs, 2026-12-22): on the default bar and styles a four fights
-     here at 50 to 66, where the old defaults held 12 to 42, and its hour pays 1.015 of the wage at 2000 */
-  charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 125, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
+     here at 50 to 66, where the old defaults held 12 to 42, and its hour pays 1.015 of the wage at 2000. refKillsHead 125 -> 137 (12-targets
+     section 42, 2026-12-23): ranged heroes keep out of the ring, C7's hammer four holds 88 where it held 38, 1.26 and 1.29 -> 1.15 and 1.18 */
+  charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 137, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
-  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 133, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+  /* refKillsHead 133 -> 138 (12-targets section 42, 2026-12-23): C7 0.97 and 1.22 -> 0.94 and 1.17 */
+  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 138, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
   /* GALLOWGATE (the designer, 2026-12-15): the second wolfram ground, 157-168, between the Flooded Wing and the Bone Wing. Wolfram (item
      Level 160) as the wings. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
   gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 105, coinPm: 2870, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),

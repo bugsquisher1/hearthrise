@@ -7,6 +7,8 @@
 // the window stands open the plate is gone. The window is the Chat row's `peek` (src/data/shell-windows.js): its start pick defaults to shut,
 // so the player's own open is what keeps it open across reloads (src/shell/start-open.js). Lines are the account's chat store's, the
 // server's rows (src/social/chat-store.js): read only, never marked read (the window's view does that). Display only.
+// WHO WROTE comes first: a private message not read yet is said on the plate ("Whisper from Yara") for as long as it waits, since its alert
+// goes after half a minute, and the press opens Chat on it (1797-private-messages-kept.sql: read for 30 days).
 // ════════════════════════════════════════════════════════════════════════
 import { text, rows, element, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
@@ -25,11 +27,15 @@ export function peekLine(l) {
   return { id: l.id, who: l.system ? '' : l.name || '', body };
 }
 
-/** The plate's lines for the account's social side: the newest PEEK_LINES of the window's tab, oldest first; [] with no store. Pure. */
+/* The private conversations with a line not read yet, the newest PEEK_LINES of them. */
+const waitingOf = (social) => (social && social.whispers ? social.whispers.conversations().filter((c) => c.unread).slice(-PEEK_LINES) : []);
+
+/** The plate's lines for the account's social side: who wrote and is not read yet, then the newest of the window's tab, oldest first; PEEK_LINES in all, [] with no store. Pure. */
 export function peekLines(social) {
   const chat = social && social.chat;
   if (!chat || typeof chat.lines !== 'function') return [];
-  return chat.lines(tabOf(chat, social)).slice(-PEEK_LINES).map(peekLine);
+  const waits = waitingOf(social).map((c) => ({ id: c.tab, who: '', body: t('shell.whisper_from', { name: c.name }), waits: true })), room = PEEK_LINES - waits.length;
+  return (room ? chat.lines(tabOf(chat, social)).slice(-room).map(peekLine) : []).concat(waits);
 }
 
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */
@@ -48,13 +54,15 @@ renderChatPeek.patch = function patchChatPeek(el, ctx) {
   rows(b.querySelector('.hs-peek-lines'), lines, {
     key: (l) => String(l.id),
     build: () => element(ctx.doc, '<li class="hs-peek-line"><b></b><span></span></li>'),
-    patch: (li, l) => { text(li.querySelector('b'), l.who ? l.who + ':' : ''); text(li.querySelector('span'), l.body); },
+    patch: (li, l) => { cls(li, 'is-waiting', !!l.waits); text(li.querySelector('b'), l.who ? l.who + ':' : ''); text(li.querySelector('span'), l.body); },
   });
 };
 
-/* A press opens the window: the player's own open, which keeps it open (start-open.js keepStart) and gives its field the caret. */
+/* A press opens the window, on the newest private message not read yet: the player's own open, which keeps it open (start-open.js keepStart) and gives its field the caret. */
 renderChatPeek.act = function actChatPeek(ctx, el, action, ev) {
   if (action !== 'peek-open' || ev.type !== 'click') return false;
+  const waits = waitingOf(ctx.account && ctx.account.social).at(-1);
+  if (waits) ctx.account.social.wanted = waits.tab;
   ctx.wm.open('chat');
   return true;
 };

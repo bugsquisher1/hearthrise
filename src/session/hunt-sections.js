@@ -19,12 +19,12 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { roleForWeapon } from '../data/hunt-roles.js';
-import { moveOf } from '../data/abilities.js';
-import { NAMES_MOVE } from '../data/condition-metrics.js';
+import { playedSlot } from './played-slot.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
+import { endReasonOf } from './world-boss-sections.js';
 import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
 import { t } from '../data/player-text.js';
@@ -109,7 +109,8 @@ export function huntOf(cs) {
     sessionId: h.session_id,
     huntId: str(h.hunt_id),
     ended: bool(h.ended),
-    endReason: isObj(h.session) ? str(h.session.end_reason) : null,
+    /* the server's reason, or `event_over` where the world boss's event sent it home (world-boss-sections.js) */
+    endReason: isObj(h.session) ? endReasonOf(cs, h.session_id, str(h.session.end_reason)) : null,
     /* When it ended (the away line's "ended 5 h 46 min ago"), or null */
     endedAtMs: isObj(h.session) && str(h.session.ended_at) ? Date.parse(h.session.ended_at) || null : null,
     /* LEAVE TOGETHER: who sent this hero home (the member whose own end did, hr_hunt_view `end_by`), or null. */
@@ -159,15 +160,6 @@ function conditionOf(c) {
 function actionOf(a) {
   return Object.assign({ type: a.type, id: a.id }, str(a.store) ? { store: a.store } : {},
     Array.isArray(a.own) ? { own: a.own.filter((id) => str(id)).slice(0, 8) } : {}, RUNE_ON_EMPTY.includes(a.onEmpty) ? { onEmpty: a.onEmpty } : {});
-}
-
-/* A MOVE'S NAME ON THE BAR, AS THE WORN WEAPON PLAYS IT (abilities.js moveOf; the engine's half is conditions.js placeBar): a bar saved with an
-   old name is read here, once, for every screen, and never rewritten. A name this weapon has nothing for stays as it is saved. */
-const playedBy = (d, id) => (d && moveOf(d, id)) || id;
-function playedSlot(s, d) {
-  if (!s.empty && s.action.type === 'ability') { s.action.id = playedBy(d, s.action.id); s.item = s.action.id; }
-  for (const c of s.conditions || []) if (NAMES_MOVE.has(c.metric)) c.value = playedBy(d, c.value);
-  return s;
 }
 
 /* One bar slot: the server's action + conditions (the wire shape the editor sends back,

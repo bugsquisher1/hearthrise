@@ -42,8 +42,11 @@
 //   TCH-OPEN    the open on a real hero: a key's chance is the base x its warmth x its stoke, the warmth grows by a dry key and caps at 50x (a sure weapon;
 //               the server's cap read on a key under 2%, where it binds before the 100% clamp),
 //               a weapon cools it to nothing; a stoke multiplies the chance and burns its Cinders from the bag, then Storage, net of what
-//               the press paid; a press short of Cinders stokes what they cover; the saved default stokes a key sent with none; the
-//               haul is the key's row; every move journalled
+//               the press paid; the saved default stokes a key sent with none; the haul is the key's row; every move journalled
+//   TCH-SHORT   (1668-chest-short-cinders.sql) one boost for the whole press: at every key, boost and count the server asks for n costs less the
+//               n - 1 payouts that come back in time; one Cinder short, in the bag and Storage together, is refused short_cinders with the need
+//               and the have, and no key, Cinder, roll, warmth, ledger row or intent moves; the same press with that Cinder opens every key on
+//               the boost, and its replay nothing more; the saved boost is held to it; no boost never needs a Cinder; the section says it refuses
 //   TCH-FORGED  a forged chest, key, count or stoke, a key with no weapons built, a count over the keys held, a used key, a replayed key,
 //               a key reused for another press, a hero in a hunt, a full bag (before any roll) and the family's week (six opens since Monday
 //               00:00 UTC; last week's and another family's opens never count) are each refused and move nothing; the client can call the two verbs and none of the helpers, and no verb takes a chance, warmth or family
@@ -654,13 +657,6 @@ async function openArm(db, M) {
       out.stoke.push({ s, res, before, after: [await bag(db, 'tower_cinders'), await store(db, 'tower_cinders')],
         took: await q(db, `select item_id, qty, meta->'took' as took from public.player_ledger where user_id = $1 and intent = $2 and qty < 0 order by item_id`, [UID, 'chest_open:great_hearth:bronze:1:' + s]) });
     }
-    /* (5) SHORT OF CINDERS: none anywhere, three Bronze Keys asked to stoke once: each goes in with what the press has paid by its turn */
-    await db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'tower_cinders'", [UID]);
-    await db.query("delete from public.account_bank where user_id = $1 and item_id = 'tower_cinders'", [UID]);
-    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'tower_cinders', 100)", [UID]);
-    await db.query("insert into public.chest_warmth (user_id, slot, key_family, dry) values ($1, 0, 'tower', 0) on conflict (user_id, slot, key_family) do update set dry = excluded.dry", [UID]);
-    out.short = await open(db, 'bronze', 3, 1);
-    out.shortCinders = await bag(db, 'tower_cinders');
     /* (6) THE DEFAULT: Silver saved at two stokes, sent with none */
     await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'tower_cinders', 5000) on conflict (user_id, item_id) do update set qty = 5000", [UID]);
     out.def = await call(db, 'select public.hr_chest_stoke_default(0, $1, $2, $3::uuid)', ['silver', 2, idem()]);
@@ -725,12 +721,6 @@ async function openArm(db, M) {
   if (r.stoke.length === 3 && !(r.stoke[0].res.opens[0].chance_ppm < r.stoke[1].res.opens[0].chance_ppm && r.stoke[1].res.opens[0].chance_ppm < r.stoke[2].res.opens[0].chance_ppm)) {
     bad.push('TCH-OPEN more stokes did not mean more chance');
   }
-  /* (5) short: 100 Cinders, one stoke asked on three keys (150 each): the first goes in cold (100 < 150), the second stoked (100 + 50 paid),
-     the third cold again (0 + 50) */
-  const sh = r.short && r.short.opens;
-  if (!sh || sh.map((x) => x.stokes).join(',') !== '0,1,0' || r.shortCinders !== 100 + 3 * B.cinders - 150) {
-    bad.push(`TCH-OPEN short of Cinders the stokes went ${sh && sh.map((x) => x.stokes)} and left ${r.shortCinders} (want 0,1,0 and ${100 + 3 * B.cinders - 150})`);
-  }
   /* (6) the saved default */
   if (!r.def || r.def.ok !== true || !r.defOpen || r.defOpen.ok !== true || r.defOpen.opens[0].stokes !== 2) bad.push(`TCH-OPEN the default answered ${JSON.stringify(r.def).slice(0, 120)}, then ${JSON.stringify(r.defOpen).slice(0, 200)}`);
   /* (7) the haul is the key's row, the key is gone, and every move is journalled */
@@ -747,6 +737,64 @@ async function openArm(db, M) {
     bad.push('TCH-OPEN the Silver Key\'s ledger reads ' + JSON.stringify(hl).slice(0, 400));
   }
   if (!r.luck || Number(r.luck.opens) !== r.total) bad.push(`TCH-OPEN the hero's key count reads ${r.luck && r.luck.opens}, chest_opens ${r.total}`);
+  return bad;
+}
+
+/* ── TCH-SHORT ────────────────────────────────────────────────────────────── */
+async function shortArm(db, M) {
+  const bad = [];
+  const cinders = async (inBag, stored) => {
+    await db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'tower_cinders'", [UID]);
+    await db.query("delete from public.account_bank where user_id = $1 and item_id = 'tower_cinders'", [UID]);
+    if (inBag > 0) await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'tower_cinders', $2)", [UID, inBag]);
+    if (stored > 0) await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'tower_cinders', $2)", [UID, stored]);
+  };
+  /* everything a press may move, as one text: the bag, Storage, the ring, the opens, the luck, the warmth, the ledger and the answered keys */
+  const world = async () => JSON.stringify(await one(db, `select jsonb_build_array(
+    (select jsonb_object_agg(item_id, qty) from public.player_inventory where user_id = $1), (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = $1),
+    (select jsonb_object_agg(item_id, qty) from public.player_key_ring where user_id = $1), (select count(*) from public.chest_opens where user_id = $1),
+    (select jsonb_agg(opens) from public.chest_luck where user_id = $1), (select jsonb_agg(dry) from public.chest_warmth where user_id = $1),
+    (select count(*) from public.player_ledger where user_id = $1), (select count(*) from public.player_intents where user_id = $1),
+    (select version from public.player_state where user_id = $1 and slot = 0))`, [UID]));
+  await H.inTx(db, async () => {
+    await hero(db, M, { tower_key_bronze: 40, tower_key_silver: 40, tower_key_gold: 40, tower_key_platinum: 40 });
+    const sec = await one(db, 'select public.hr_chest_section($1::uuid, 0)', [UID]);
+    if (!sec || sec.refusesShortCinders !== true) bad.push('TCH-SHORT the section does not say it refuses: ' + JSON.stringify(sec && sec.refusesShortCinders));
+    /* the chest's rows first (the first press makes them), so a refusal's snapshot is of a hero that has opened one */
+    await open(db, 'bronze', 1, 0);
+    /* (1) THE NEED at every key, boost and count, with no Cinder anywhere */
+    await cinders(0, 0);
+    for (const k of M.CH.CHEST_KEYS.filter((x) => ['bronze', 'silver', 'gold', 'platinum'].includes(x.id))) for (const st of [1, 2, 3]) for (const n of [1, 2, 6, 20]) {
+      const want = n * M.CH.stokeCost(k, st) - (n - 1) * k.cinders, v = await open(db, k.id, n, st);
+      if (!v || v.error !== 'short_cinders' || Number(v.need) !== want || Number(v.have) !== 0) bad.push(`TCH-SHORT ${n} ${k.id} at boost ${st} with none held answered ${JSON.stringify(v).slice(0, 200)}, not a need of ${want}`);
+    }
+    /* (2) ONE SHORT MOVES NOTHING, THE SAME PRESS WITH THAT ONE OPENS THEM ALL: the bag holds some, Storage the rest */
+    for (const [key, st, n] of [['bronze', 1, 3], ['platinum', 3, 5], ['silver', 2, 1]]) {
+      const k = M.CH.CHEST_KEYS.find((x) => x.id === key), cost = M.CH.stokeCost(k, st), need = n * cost - (n - 1) * k.cinders, id = idem(), tag = `TCH-SHORT ${n} ${key} at boost ${st}`;
+      await cinders(40, need - 41);
+      const before = await world(), no = await open(db, key, n, st, id), mid = await world();
+      if (!no || no.ok !== false || no.error !== 'short_cinders' || Number(no.need) !== need || Number(no.have) !== need - 1) bad.push(`${tag} one Cinder short answered ${JSON.stringify(no).slice(0, 200)} (need ${need})`);
+      if (mid !== before) bad.push(`${tag} the refusal moved something: ${before} -> ${mid}`);
+      await cinders(40, need - 40);
+      const yes = await open(db, key, n, st, id);
+      if (!yes || yes.ok !== true || yes.opens.length !== n || yes.opens.some((o) => o.stokes !== st) || Number(yes.cinders_spent) !== n * cost) bad.push(`${tag} with exactly the need answered ${JSON.stringify(yes).slice(0, 260)}`);
+      const left = await bag(db, 'tower_cinders') + await store(db, 'tower_cinders');
+      if (left !== need - n * cost + n * k.cinders) bad.push(`${tag} left ${left} Cinders, not ${need - n * cost + n * k.cinders}`);
+      const after = await world(), again = await open(db, key, n, st, id);
+      if (JSON.stringify(again && again.opens) !== JSON.stringify(yes && yes.opens) || await world() !== after) bad.push(`${tag} the replay answered ${JSON.stringify(again).slice(0, 160)} or moved something`);
+    }
+    /* (3) THE SAVED BOOST is held to it, and asking for none opens the chest with no Cinder held */
+    await cinders(0, 0);
+    await call(db, 'select public.hr_chest_stoke_default(0, $1, $2, $3::uuid)', ['silver', 2, idem()]);
+    const saved = await open(db, 'silver', 2, null), none = await open(db, 'silver', 2, 0);
+    if (!saved || saved.error !== 'short_cinders') bad.push('TCH-SHORT the saved boost with no Cinders answered ' + JSON.stringify(saved).slice(0, 200));
+    if (!none || none.ok !== true || Number(none.cinders_spent) !== 0 || none.opens.some((o) => o.stokes !== 0)) bad.push('TCH-SHORT no boost with no Cinders answered ' + JSON.stringify(none).slice(0, 200));
+    /* (4) the refusals that read first still do: a key not held, the family's week */
+    const keyless = await open(db, 'bronze', 20, 3), most = await bag(db, 'tower_key_bronze');
+    await db.query("update public.player_inventory set qty = 1 where user_id = $1 and item_id = 'tower_key_bronze'", [UID]);
+    const fewer = await open(db, 'bronze', 2, 3);
+    if (keyless.error !== 'short_cinders' || most < 20 || fewer.error !== 'no_key') bad.push(`TCH-SHORT two keys with one held answered ${fewer.error} (twenty with ${most} held: ${keyless.error})`);
+  });
   return bad;
 }
 
@@ -1034,7 +1082,7 @@ async function selfcheckAt(db, M) {
   });
 }
 
-const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, first: firstArm, held: heldArm, ring: ringArm, open: openArm, forged: forgedArm, outfit: outfitArm,
+const ARMS = { data: dataArm, odds: oddsArm, mint: mintArm, first: firstArm, held: heldArm, ring: ringArm, open: openArm, short: shortArm, forged: forgedArm, outfit: outfitArm,
   selfcheck: selfcheckArm };
 const CHEST_SQL = 'supabase/migrations/2027-04-27-tower-chest.sql';
 const MUTANTS = [
@@ -1094,8 +1142,21 @@ const MUTANTS = [
     find: '+ coalesce((select sum(r.qty) from public.player_key_ring r', replace: '+ 0 * coalesce((select sum(r.qty) from public.player_key_ring r' },
   { name: 'the count is not clamped', arm: 'forged', want: /^TCH-FORGED 21 keys/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '  if p_count is null or p_count < 1 or p_count > v_lk.per_call then', replace: '  if p_count is null or p_count < 1 then' },
-  { name: 'the stokes are free', arm: 'open', want: /^TCH-OPEN (\d stoke|short)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+  { name: 'the stokes are free', arm: 'open', want: /^TCH-OPEN \d stoke/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '      v_spent := v_spent + v_cost;', replace: '      v_spent := v_spent;' },
+  /* TCH-SHORT (1668-chest-short-cinders.sql) */
+  { name: 'a press short of Cinders opens on them anyway', arm: 'short', want: /^TCH-SHORT .*(answered|moved)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: '  if v_cost > 0 and v_cin_have < v_cin_need then', replace: '  if false then' },
+  { name: 'the need forgets what the chests pay back', arm: 'short', want: /^TCH-SHORT \d+ \w+ at boost/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: 'p_count * v_cost - (p_count - 1) * v_k.cinders)', replace: 'p_count * v_cost)' },
+  { name: 'the need is the first key alone', arm: 'short', want: /^TCH-SHORT \d+ \w+ at boost/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: 'greatest(v_cost, p_count * v_cost - (p_count - 1) * v_k.cinders)', replace: 'v_cost' },
+  { name: 'the have forgets Storage', arm: 'short', want: /^TCH-SHORT .*(short answered|exactly the need)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: "v_cin_have := (v_cin->>'bag')::bigint + (v_cin->>'storage')::bigint;", replace: "v_cin_have := (v_cin->>'bag')::bigint;" },
+  { name: 'no boost asks for Cinders', arm: 'short', want: /^TCH-SHORT no boost/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: '  v_cost := case when v_st <= 0 then 0 else', replace: '  v_cost := case when v_st < 0 then 0 when v_st = 0 then 1 else' },
+  { name: 'the saved boost is not read', arm: 'short', want: /^TCH-SHORT the saved boost/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: 'v_st := least(coalesce(p_stokes, (v_l.stokes ->> v_k.key_id)::int, 0)', replace: 'v_st := least(coalesce(p_stokes, 0)' },
   { name: 'a weapon leaves the Hearth warm', arm: 'open', want: /^TCH-OPEN (a weapon left|key \d+ opened)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '      v_dry := case when v_weapon is null and v_armor is null then v_dry + 1 else 0 end;', replace: '      v_dry := v_dry + 1;' },
   { name: 'a hero in a hunt opens the chest', arm: 'forged', want: /^TCH-FORGED a hero on a climb/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
@@ -1196,5 +1257,8 @@ async function main() {
   console.log(bad.length ? `tower-chest: ${bad.length} FAILED` : 'tower-chest: green (the table, the odds, the mint on both doors with no earn cap, the held limit, the Key Ring, the open, six a family a week, every forged value refused, the Key Warden found, used and worn)');
   process.exit(bad.length ? 1 : 0);
 }
+
+/* tests/training-chest-race.mjs plays the same hero on real backends */
+export const HARNESS = Object.freeze({ UID, load, hero });
 
 if (isMain(import.meta.url)) main().catch((e) => { console.error(e && e.stack ? e.stack : e); process.exit(2); });

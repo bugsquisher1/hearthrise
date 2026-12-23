@@ -79,7 +79,8 @@ const cases = {
     for (const row of rows) {
       const avg = [];
       for (const maxHit of [20, 80]) {
-        const got = play(M, row.id, maxHit);
+        /* (a party-only row never casts alone: Frost Slam) */
+        const got = play(M, row.id, maxHit, row.party === true ? { ally: true } : null);
         if (!got.casts.length || !got.dmg.length) return row.id + ' at max hit ' + maxHit + ': no cast landed (' + JSON.stringify(got.casts.slice(0, 1)) + ')';
         const step = row.rune ? STEP[4] : 1000;
         if (got.casts.some((c) => (row.rune ? c.version !== 5 || c.power !== step : false))) return row.id + ': cast ' + JSON.stringify(got.casts[0]) + ', want version V at ' + step;

@@ -159,7 +159,7 @@ export const STATUSES = Object.freeze({
      talents.mjs bar-can-test) ── */
   /* POISON (15 #7 Floodwater Hatchets: "Rend also applies Poison, 20% of Rend's damage over 6 s"): a poison tick beside Bleed, a share of
      the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Green Sickness's mark) reads
-     this one too (`countsAs`, src/core/hunt/trait-rules.js: Spore Dust, Lime Pit, Sour Vault). */
+     this one too (`countsAs`, src/core/hunt/trait-rules.js). */
   poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 20, tierPermille: TIERS, damageType: 'poison' }),
   /* ARMOR BREAK (22 Coal Hands, Coal Palm: "-25% armor for 6 s"): the monster keeps a quarter less of its defence. One a monster. */

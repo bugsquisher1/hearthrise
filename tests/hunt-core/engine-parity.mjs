@@ -373,8 +373,12 @@ const SEED = '-4611686018427387904';
    Defensive as the tank and Offensive as anyone else (1621), and the Mage's two 70% mana gates are out (1620; src/data/rule-subjects.js).
    Proved on this tree with those two put back: every world, timeline and tally held at all 60 settles. Warrens-4's and glade-4's run totals
    alone still moved there: the fixture's bill now lists its buys by name (play-ground.mjs byName). */
+/* RE-PINNED 2026-12-23 (where a ranged hero stands), A RULE MEANT TO MOVE THEM: warrens-4 from settle 1 (kills 281 as pinned), glade-4 from 1
+   (594 -> 592), sewer-2 from 5 (114 -> 116), muster-steps-4 from 1 (195 as pinned); glade-1-kite held at every settle. Cause: a healer picks a
+   spot it can heal the leader from, and no ranged hero walks through the ring to its spot (src/core/hunt/roles.js leaderInReach, rangedPos).
+   Proved: the set without the two (998bdc649e) holds every pin. */
 /* RE-PINNED 2026-12-23 (claude/project-thread-b3aj5x, the owner's ruling that no weapon types share an ability), DATA MEANT TO MOVE THEM: every
-   world, every four's tally, and sewer-2's timeline; every kill count held (281 / 594 / 151 / 114 / 195) and so did the other four timelines.
+   world, every four's tally, and sewer-2's timeline; every kill count held (281 / 592 / 151 / 116 / 195).
    Cause, read by laying the settles beside origin/set/v0.3.40's (6f3508686a): a unit carries its opening (openOn, openPm), and the start bars hold
    each weapon type's Counter, so the fight's report lists one more action (Stand Fast, Clear Spring). Sewer-2's front hero casts its own moves. */
 const SCENARIOS = Object.freeze({

@@ -21,7 +21,7 @@
 //   waits and the next one is tried; it never ends the hunt by itself.
 // Firing spends the mana, the rune and the shots, sets the cooldown and the
 // lane (AB-07), and applies the effect (AB-08): taunt, mark, hit (with a status
-// per hit, H3), area (or a shape that lands only its status), shield, ally
+// per hit, H3), area, shield, ally
 // heal, party heal, party shield. Every number a cast lands is a share of its caster's
 // own blow (THE SPELL RULE, src/data/abilities.js castAmount), Mend's of its max HP. A shell records who cast it (`shieldBy`), so a
 // recast refunds only the caster's own (shieldRefund).
@@ -585,7 +585,7 @@ function effect(inst, u, row, t, sc, v) {
       sc.emit(makeEvent('mark', sc.atMs, { u: u.id, t: t.id }));
       answer(t);
       break;
-    /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP, as a status-only shape) */
+    /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP) */
     case 'enemy':
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
@@ -598,13 +598,10 @@ function effect(inst, u, row, t, sc, v) {
     case 'area': case 'line': case 'ring': {
       const s = place(areaSpec(row), u, t);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
-      /* A shape that lands only its status (Frost Slam: landsBlow false) strikes no blow: no dmg event, no kill, no weapon XP. */
-      const blows = landsBlow(row);
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
       for (const m of reached) {
-        if (!blows) { afflict(m); continue; }
         strike(m);
         afflict(m);
       }

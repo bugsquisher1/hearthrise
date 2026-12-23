@@ -132,7 +132,7 @@ async function bothPaths(boot, o = {}) {
     const t = r.seats[0];
     if (!(t.bought.plain_ice_rune > 0)) problems.push('TR-1 ' + name + ': the tank bought no Plain Ice Rune (Frost Slam never cast in a party): ' + short(t.bought));
     if (!(t.bought.plain_earth_rune > 0)) problems.push('TR-1 ' + name + ': the tank bought no Plain Earth Rune (Shelter never cast in a party): ' + short(t.bought));
-    if (by(t, 'frost_slam')) problems.push('TR-1 ' + name + ': Frost Slam dealt ' + by(t, 'frost_slam') + ' damage (it lands no blow)');
+    if (!(by(t, 'frost_slam') > 0)) problems.push('TR-1 ' + name + ': Frost Slam dealt no damage (30% of the tank\'s blow on each monster it reaches)');
   }
   if (got.viewed) {
     const ev = eventsOf(got.viewed.answers);
@@ -144,7 +144,7 @@ async function bothPaths(boot, o = {}) {
     console.log('  TR-1 hunt viewed: ' + slam.length + ' Frost Slams, ' + chilled + ' chills landed; ' + shell.length + ' Shelters, shells on ' + shells.size + ' hero(es)');
     if (!slam.length || !chilled) problems.push('TR-1 hunt viewed: ' + slam.length + ' Frost Slam cast(s) and ' + chilled + ' chill(s) on the viewer\'s answers');
     if (!shell.length || shells.size < 2) problems.push('TR-1 hunt viewed: ' + shell.length + ' Shelter cast(s), shells from the tank on ' + shells.size + ' hero(es), want both');
-    if (ev.some((e) => e.type === 'dmg' && e.ability === 'frost_slam')) problems.push('TR-1 hunt viewed: a Frost Slam struck a blow');
+    if (!ev.some((e) => e.type === 'dmg' && e.ability === 'frost_slam')) problems.push('TR-1 hunt viewed: no Frost Slam struck a blow');
   }
   if (got.fire && got.viewed) {
     if (got.fire.world !== got.viewed.world) problems.push('TR-1 the two doors stored different worlds');

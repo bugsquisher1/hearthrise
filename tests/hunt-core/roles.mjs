@@ -66,6 +66,89 @@ function boxFight(M, gid, p, at, o = {}) {
     roomFrom: room(from[0], from[1]), roomTo: room(k.x, k.y), reset };
 }
 
+/*
+ * DOES A GROUND HIDE THE TANK FROM THE HEALER (the outside combat review 2026-12-23, section 3.4)? One pull of pocket `p` at `density` on the
+ * real ground, a four of `roles` in seat order that never kills against a pack that never dies: from 6 s to 30 s after the pull, how many of the
+ * swings end with the tank out of the healer's reach (its range, in sight: abilities.js inReach). { n, hidden, at: [healer, tank] tiles }.
+ */
+function hiddenTank(M, gid, p, roles, density) {
+  const { ground, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt);
+  const w = M.hs.newHuntWorld(ground, grid, roles.map((role) => ({ role, maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' })), { density });
+  for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
+  w.units = w.units.filter((u) => u.side !== 'mon' || u.pocket === p);
+  w.packs.forEach((pk, q) => { if (q !== p) Object.assign(pk, { alive: false, respawnAtMs: 1e15 }); });
+  w.routeIdx = ground.route.indexOf(p);
+  const hs = w.units.filter((u) => u.side === 'hero');
+  const heroes = Object.fromEntries(hs.map((k) => [k.id, { hs: M.AR.newHuntSession({ id: 'hidden-tank', huntFromMs: 0, purse: 1e9 }),
+    slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: M.roleData.HUNT_ROLES[k.role].range, ammo: null }]));
+  const heal = hs.find((u) => u.role === 'healer'); const tank = hs.find((u) => u.role === 'tank');
+  const out = { n: 0, hidden: 0, at: null };
+  for (let s = 0, pulled = -1; s < 200 && (pulled < 0 || s - pulled < 15); s++) {
+    const r = M.worldstep.stepSwing(w, { ground, grid, heroes, swingMs: 2000, atMs: s * 2000, rng: M.rng.createRng(M.rng.hashSeed('hidden-tank', gid, p, s)) });
+    if (pulled < 0 && r.events.some((e) => e.type === 'pull')) pulled = s;
+    if (pulled < 0 || s - pulled < 3 || w.phase !== 'fight') continue;
+    out.n++;
+    if (!M.abilities.inReach({ grid }, heal, M.roleData.HUNT_ROLES.healer.range, tank)) { out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]]; }
+  }
+  return out;
+}
+
+/* A room with a wall two tiles wide south of the tank's box: from HEALER_SPOT the healer sees the monster at (7,3), 4.1 tiles off, and the
+   wall stands between it and the tank at (5,3). */
+const WALLED = Object.freeze([
+  '##############', // 0
+  '#............#', // 1
+  '#............#', // 2
+  '#....T.M.....#', // 3
+  '#....##......#', // 4
+  '#............#', // 5
+  '#............#', // 6
+  '#.......h....#', // 7
+  '#............#', // 8
+  '##############', // 9
+]);
+/* The same room, the tank shut in a cell nobody outside can see into. */
+const CELLED = Object.freeze(WALLED.map((r, y) => (y >= 2 && y <= 4 ? r.slice(0, 4) + (y === 3 ? '#T#' : '###') + r.slice(7) : r)));
+const HEALER_SPOT = Object.freeze([8, 7]);
+
+/* THE RING IN A DOORWAY: a hero ('h') that no monster is on, beside two of the ring round the tank, the ring open north and south of him. The
+   straight way from the alcove to the room behind leads through his own tile. */
+const RING_ROOM = Object.freeze([
+  '##############', // 0
+  '#............#', // 1
+  '#............#', // 2
+  '#.M.M........#', // 3
+  '#.MTM........#', // 4
+  '#.M.M........#', // 5
+  '###h##########', // 6
+  '##############', // 7
+]);
+/* the alcove one tile deeper; open to the east; the room behind too small to stand in; a way out whose first tile a seventh monster is beside */
+const RING_DEEP = Object.freeze(RING_ROOM.map((r, y) => (y === 7 ? '###.##########' : r)));
+const RING_OPEN = Object.freeze(RING_ROOM.map((r, y) => (y === 6 ? '###h.........#' : r)));
+const RING_TIGHT = Object.freeze(RING_DEEP.map((r, y) => (y < 3 ? '##############' : r.slice(0, 5) + '#########')));
+const RING_PAST = Object.freeze([...RING_ROOM.slice(0, 7), '###..#########', '##M..#########', '##############']);
+
+/* THE HEALER IN THE CORRIDOR (Bellstone Cut, 2026-12-23): 'h' seven tiles from its target, the tank beside it just out of reach, and a monster
+   in the corridor between. One tile, off its band and clear of that monster, reaches both: the nook at (6,9), seen from over the water ('~',
+   no floor, no wall). Without the nook the only way to a tile that reaches the tank runs past the monster; with him in a cell across the room there is none. */
+const CORRIDOR = Object.freeze([
+  '##############', // 0
+  '#............#', // 1
+  '#............#', // 2
+  '#..TM........#', // 3
+  '#............#', // 4
+  '#............#', // 5
+  '###...########', // 6
+  '###...########', // 7
+  '###.M.~#######', // 8
+  '###....#######', // 9
+  '###.h..#######', // 10
+  '##############', // 11
+]);
+const CORRIDOR_SHUT = Object.freeze(CORRIDOR.map((r, y) => (y === 9 ? '###...########' : r)));
+const CORRIDOR_CELL = Object.freeze(CORRIDOR_SHUT.map((r, y) => (y >= 1 && y <= 3 ? r.slice(0, 10) + (y === 2 ? '#T##' : '####') : r)));
+
 /* The open-ground cases (Tyler + Andy 2026-10-25), all at density 8 on the real maps. `was`: the box today's
    engine gave before the fix (the "plants wherever the pull leaves him" mutant below plays it), for the print. */
 const OPEN_CASES = Object.freeze([
@@ -251,6 +334,133 @@ const cases = {
     place(M, inst2b);
     if (!r2.goal || !r2.spot) return 'a monster beside the ranger and it stood: goal ' + JSON.stringify(r2.goal);
     return gapOf(inst2b, r2.spot[0], r2.spot[1]) >= 2 ? null : 'it stepped off to a tile beside a monster: ' + JSON.stringify(r2.spot);
+  },
+  /* KEEPS THE LEADER IN REACH (roles.js leaderInReach): a healer that could shoot from its tile with a wall between it and the tank walks to
+     a tile it can do both from, whether it chases or kites; one that sees him, one with no such tile, a Mage on the same tile and a healer
+     that leads all stand and shoot. */
+  'healer-keeps-the-leader-in-reach': (M) => {
+    const stage = (rows, role, o, tankRole = 'tank') => {
+      const grid = M.grid.makeGrid(14, 10, (x, y) => rows[y][x] !== '#', (x, y) => rows[y][x] === '#');
+      const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, 12, 8], spawns: [{ monster: 'rat', x: 7, y: 3 }] }] });
+      const h = H(M, 2, HEALER_SPOT[0], HEALER_SPOT[1], role, Object.assign({ dist: 5 }, o));
+      const k = H(M, 1, 5, 3, tankRole);
+      const inst = { world: world(M, [k, h, E(M, 3, 0, 7, 3, 1, { hp: 5000, maxHp: 5000 })], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      const sees = (x, y, t) => M.abilities.inReach(inst, { x, y }, 7, t);
+      return { inst, h, k, m: inst.world.units[2], sees };
+    };
+    for (const [what, o] of [['chasing', {}], ['kiting', { chase: false }]]) {
+      const a = stage(WALLED, 'healer', o);
+      if (!a.sees(a.h.x, a.h.y, a.m) || a.sees(a.h.x, a.h.y, a.k)) return 'fixture: from ' + HEALER_SPOT + ' the healer should see the monster and not the tank';
+      place(M, a.inst);
+      if (!a.h.goal || !a.h.path.length) return 'a ' + what + ' healer with a wall between it and the tank stood and shot: goal ' + JSON.stringify(a.h.goal);
+      const [gx, gy] = a.h.goal;
+      if (!a.sees(gx, gy, a.k) || !a.sees(gx, gy, a.m)) return 'a ' + what + ' healer walks to ' + a.h.goal + ', which does not reach both the tank and its target';
+      if (JSON.stringify(a.h.spot) !== JSON.stringify(a.h.goal)) return 'a ' + what + ' healer did not claim the tile it walks to: spot ' + JSON.stringify(a.h.spot);
+    }
+    const stands = (u) => !u.goal && !u.path.length && JSON.stringify(u.spot) === JSON.stringify(HEALER_SPOT.slice());
+    for (const o of [{}, { chase: false }]) {
+      const c = stage(CELLED, 'healer', o);
+      if (!c.sees(c.h.x, c.h.y, c.m)) return 'fixture: the healer should see the monster past the cell';
+      place(M, c.inst);
+      if (!stands(c.h)) return 'no tile reaches the tank in his cell and the healer left the one it shoots from: goal ' + JSON.stringify(c.h.goal);
+    }
+    const mage = stage(WALLED, 'mage', {});
+    place(M, mage.inst);
+    if (!stands(mage.h)) return 'a Mage heals nobody and walked off the tile it shoots from: goal ' + JSON.stringify(mage.h.goal);
+    const lead = stage(WALLED, 'healer', {}, 'mage');
+    lead.inst.world.leader = 2;
+    place(M, lead.inst);
+    return stands(lead.h) ? null : 'a healer that leads walked off the tile it shoots from: goal ' + JSON.stringify(lead.h.goal);
+  },
+  /* ...AND NO GROUND HIDES HIM (the outside combat review 2026-12-23, 3.4: at Mosslight Glade the same four earned a quarter less Level XP with
+     the healer walking between the other two, the tank behind a wall from it for a third of the fight). Every ground's every pocket, the healer
+     first, second and last behind the tank (last with a Mage too: the Sewer's corridor), pulls of 3, 5 and 8: he is in its reach from 6 s after the pull. Before the fix one of these
+     hid him on 26 pockets of 20 grounds. */
+  'no-ground-hides-the-leader-from-the-healer': (M) => {
+    const SEATS = [['tank', 'healer', 'melee_dps', 'ranger'], ['tank', 'melee_dps', 'healer', 'ranger'], ['tank', 'melee_dps', 'ranger', 'healer'], ['tank', 'mage', 'ranger', 'healer']];
+    let pulls = 0;
+    /* (the Glade first: the case it was found on, and the first a mutant fails) */
+    for (const gid of ['mosslight_glade', ...Object.keys(M.grounds.HUNT_GROUNDS).filter((g) => g !== 'mosslight_glade')]) {
+      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) {
+        const r = hiddenTank(M, gid, p, roles, density);
+        const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/');
+        if (r.n < 8) return where + ': the fight was read ' + r.n + ' times';
+        if (r.hidden) return where + ': the tank was out of the healer\'s reach ' + r.hidden + ' swings of ' + r.n + ' (healer ' + r.at[0] + ', tank ' + r.at[1] + ')';
+        pulls++;
+      }
+    }
+    console.log('    the tank in the healer\'s reach on every ground: ' + pulls + ' pulls');
+    return null;
+  },
+  /* A RANGED HERO KEEPS OUT OF THE RING (2026-12-23, the Sewer's seat orders): no monster on it, it never walks past one it isn't beside
+     already to reach a better tile. It walks round them; with no way round it steps back to any tile it can attack from, or stands. Only a
+     target it can't attack from anywhere clear takes it straight in. */
+  'ranged-keeps-out-of-the-ring': (M) => {
+    const stage = (rows, role, o = {}, far = null, cast = null) => {
+      const grid = M.grid.makeGrid(14, rows.length, (x, y) => rows[y][x] !== '#', (x, y) => rows[y][x] === '#');
+      const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, 12, 8], spawns: [{ monster: 'rat', x: 2, y: 4 }] }] });
+      const at = (ch) => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [[x, y]] : [])));
+      const h = H(M, 2, 3, 6, role, Object.assign({ dist: 5 }, o));
+      const mons = at('M').concat(far ? [far] : []).map(([x, y], i) => E(M, 3 + i, 0, x, y, 1, { hp: 5000, maxHp: 5000, ...(cast && i === 0 ? { cast } : {}) }));
+      const inst = { world: world(M, [H(M, 1, 3, 4, 'tank'), h, ...mons], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      /* (its target: the ring's monster west of the tank, in sight from the alcove, or the one across the room) */
+      h.target = (far ? mons[mons.length - 1] : mons.find((m) => m.x === 2 && m.y === 4)).id;
+      M.movement.occupancy(inst);
+      M.roles.positionHeroes(inst, sc2(M, 1));
+      return { h, mons };
+    };
+    /* the first tile of its way beside a monster that wasn't beside it (its first step aside) */
+    const into = ({ h, mons }) => {
+      const near = (m, x, y) => Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 1;
+      return h.path.slice(1).find(([x, y]) => mons.some((m) => near(m, x, y) && !near(m, h.x, h.y))) || null;
+    };
+    for (const role of ['ranger', 'mage', 'healer']) {
+      const round = stage(RING_OPEN, role);
+      if (!round.h.path.length || into(round)) return 'a ' + role + ' with a clear way out: path ' + JSON.stringify(round.h.path) + ', beside the ring at ' + into(round);
+      if (JSON.stringify(round.h.spot) !== JSON.stringify(round.h.goal) || String(round.h.path[round.h.path.length - 1]) !== String(round.h.goal)) return 'a ' + role + ' walking round claims ' + round.h.spot + ' and walks to ' + round.h.goal;
+      const shut = stage(RING_ROOM, role);
+      if (shut.h.path.length || shut.h.goal) return 'a ' + role + ' shut in behind the ring, its target in range, walked: path ' + JSON.stringify(shut.h.path);
+      const deep = stage(RING_DEEP, role);
+      if (String(deep.h.goal) !== '3,7') return 'a ' + role + ' with one clear tile behind it walked to ' + deep.h.goal + ' (path ' + JSON.stringify(deep.h.path) + ')';
+      /* (that tile marked, the one beside it clear: it goes on to the clear one) */
+      const mark = stage(RING_DEEP.map((r, y) => (y === 7 ? '###..#########' : r)), role, {}, null, { s: 'x', ms: 1600, left: 1600, kind: 'blast', x: 3, y: 7, dx: 0, dy: 0, r: 0, len: 0 });
+      if (String(mark.h.goal) !== '4,7') return 'a ' + role + ' behind a marked tile walked to ' + mark.h.goal + ', want the clear one past it';
+      const past = stage(RING_PAST, role);
+      if (!past.h.goal || past.h.goal[0] !== 4) return 'a ' + role + ' with one tile beside a monster on its way out stayed in the ring: goal ' + past.h.goal;
+      /* no tile at its distance anywhere, still on an old way through the ring */
+      const old = stage(RING_TIGHT, role, { goal: [3, 3], path: [[3, 5], [3, 4], [3, 3]] });
+      if (String(old.h.goal) !== '3,7') return 'a ' + role + ' on an old way through the ring kept to it: goal ' + old.h.goal + ', path ' + JSON.stringify(old.h.path);
+    }
+    const far = stage(RING_ROOM, 'ranger', {}, [12, 2]);
+    return far.h.path.length ? null : 'its target out of range and no way round, it never went in: goal ' + JSON.stringify(far.h.goal);
+  },
+  /* ...BUT NEVER LEAVES THE TANK OUT OF A HEALER'S REACH FOR IT (Bellstone Cut): in range of its target alone, it takes the nearest clear tile
+     that reaches both, its band or not; with none it goes in past the monster; with no tile anywhere that reaches him it stands and shoots. */
+  'healer-leaves-its-band-to-reach-the-tank': (M) => {
+    const stage = (rows, role = 'healer', tank = [3, 3]) => {
+      const grid = M.grid.makeGrid(14, rows.length, (x, y) => rows[y][x] !== '#' && rows[y][x] !== '~', (x, y) => rows[y][x] === '#');
+      const ground = groundRow({ start: [[1, 1], [2, 1]], route: [0], pockets: [{ room: [1, 1, 12, 10], spawns: [{ monster: 'rat', x: 4, y: 3 }] }] });
+      const k = H(M, 1, tank[0], tank[1], 'tank'), h = H(M, 2, 4, 10, role, { dist: 5 });
+      const mons = [[4, 3], [4, 8]].map(([x, y], i) => E(M, 3 + i, 0, x, y, 1, { hp: 5000, maxHp: 5000 }));
+      const inst = { world: world(M, [k, h, ...mons], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      h.target = 3;
+      M.movement.occupancy(inst);
+      const sees = (x, y, u) => M.abilities.inReach(inst, { x, y }, 7, u);
+      if (!sees(4, 10, mons[0]) || sees(4, 10, k)) return { bad: 'fixture: from (4,10) a healer should reach its target and not the tank' };
+      M.roles.positionHeroes(inst, sc2(M, 1));
+      return { h, k, sees };
+    };
+    const nook = stage(CORRIDOR);
+    if (nook.bad) return nook.bad;
+    if (String(nook.h.goal) !== '6,9' || String(nook.h.spot) !== '6,9') return 'a healer with one clear tile that reaches both walked to ' + nook.h.goal + ' and claimed ' + nook.h.spot;
+    const shut = stage(CORRIDOR_SHUT);
+    if (shut.bad) return shut.bad;
+    if (!shut.h.goal || !shut.h.path.length || !shut.sees(shut.h.goal[0], shut.h.goal[1], shut.k)) return 'no clear tile reaches the tank and the healer did not go in to him: goal ' + shut.h.goal;
+    for (const [what, u] of [['a healer no tile of whose reaches the tank', stage(CORRIDOR_CELL, 'healer', [11, 2])], ['a Mage', stage(CORRIDOR_SHUT, 'mage')]]) {
+      if (u.bad) return u.bad;
+      if (u.h.goal || u.h.path.length) return what + ' left the tile it attacks from: goal ' + u.h.goal;
+    }
+    return null;
   },
   /* STOP TO SHOOT, A KITER (QA #1, #3): its target in range and no monster in melee, it stands, though a monster is inside its distance;
      one beside it, it steps off, away from the pack, and claims the tile it walks to. */
@@ -455,7 +665,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut') return 'a sword alone (its own Lunge and Cross Cut, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut,parry') return 'a sword alone (its own Lunge, Cross Cut and Parry, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,
@@ -502,9 +712,26 @@ const mutants = [
   { name: 'the Melee DPS ignores the tank\'s target', case: 'melee-dps-slot',
     edits: [[R, "closeIn(inst, h, unitById(inst, h.target));", 'closeIn(inst, h, nearestTo(mons, h));']] },
   { name: 'ranged distance measured from the leader', case: 'ranged-distance-from-own-target',
-    /* roles.js no longer imports leaderOf, so the mutant brings it (without, it threw a ReferenceError and was "caught" by that) */
-    edits: [[R, "  const tgt = unitById(inst, h.target);\n  if (!tgt) return;\n  const want = h.dist;", "  const tgt = Object.assign({}, leaderOf(inst), { pocket: unitById(inst, h.target).pocket });\n  if (!tgt) return;\n  const want = h.dist;"],
-      [R, 'import { atRest, unitById, setGoal,', 'import { atRest, unitById, leaderOf, setGoal,']] },
+    edits: [[R, "  const tgt = unitById(inst, h.target);\n  if (!tgt) return;\n  const want = h.dist;", "  const tgt = Object.assign({}, leaderOf(inst), { pocket: unitById(inst, h.target).pocket });\n  if (!tgt) return;\n  const want = h.dist;"]] },
+  { name: 'a ranged hero walks through the ring to its tile', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!h.path.some(([x, y]) => off(x, y))) return;', '  return;']] },
+  { name: 'its way round passes beside the ring', case: 'ranged-keeps-out-of-the-ring', edits: [[R, 'reachWithin(inst, h, h.path.length + SPOT.wayRound, off)', 'reachWithin(inst, h, h.path.length + SPOT.wayRound)']] },
+  { name: 'one tile it can\'t avoid keeps it in the ring', case: 'ranged-keeps-out-of-the-ring', edits: [[R, ' && !(on.length && cheb(h, { x, y }) <= 1);', ';']] },
+  { name: 'it never steps back to a tile off its distance', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!to && (!holds || on.length)) to = find(attacks);', '  if (!to && !holds) to = find(attacks);']] },
+  { name: 'shut in behind the ring it goes through all the same', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!to && holds && !(lost && near)) { h.spot = null; clearGoal(h); return; }\n', '']] },
+  { name: 'it steps back onto a mark', case: 'ranged-keeps-out-of-the-ring', edits: [[R, 'standable(inst, h, tgt.pocket, x, y) && !(marked && marked(x, y));', 'standable(inst, h, tgt.pocket, x, y);']] },
+  { name: 'out of range with no way round it stands', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to) {']] },
+  { name: 'only a tile it just chose is checked, never the way it is on', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!h.path.some(([x, y]) => off(x, y))) return;', '  if (!spot || !h.path.some(([x, y]) => off(x, y))) return;']] },
+  { name: 'a healer in range of its target alone looks no farther than its band', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', '']] },
+  { name: 'with no clear tile a healer leaves the tank out of its reach', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to && holds) {']] },
+  { name: 'a healer goes in for a tile that never reaches the tank', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '!(lost && near)', '!lost']] },
+  { name: 'a healer in range of its target alone looks no farther (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', ''], [R, '!(lost && near)', 'true']] },
+  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'the healer row does not tend', case: 'no-ground-hides-the-leader-from-the-healer', edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
+  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends ? leaderOf(inst) : null;', '  const k = leaderOf(inst);']] },
+  { name: 'reach is range alone, walls or not', case: 'healer-keeps-the-leader-in-reach', edits: [[R, ' <= row.range * row.range && los(inst.grid, { x, y }, k);', ' <= row.range * row.range;']] },
+  { name: 'the kiting healer never looks for the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '    if (reaches && !reaches(h.x, h.y)) {', '    if (false) {']] },
+  { name: 'a healer with no tile that reaches the tank gives up its own', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  if (!near && shoots) { stand(); return; }\n', '']] },
   { name: 'the spot band ignores the setting', case: 'ranged-distance-from-own-target', edits: [[R, '  const want = h.dist;\n  const living', '  const want = 6;\n  const living']] },
   { name: 'kiting needs only chase off', case: 'kite-predicate', edits: [[R, 'export const kites = (u) => !u.chase && u.dist > 1;', 'export const kites = (u) => !u.chase;']] },
   { name: 'the kiter never closes in', case: 'kiter-closes-in-when-out-of-range', edits: [[R, '  if (!best) return;\n  h.spot = best;\n', '  return;\n']] },
@@ -512,7 +739,7 @@ const mutants = [
     edits: [[R, '  for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {', '  for (const [x, y] of [[4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8]]) {']] },
   { name: 'the retreat may go toward the pack', case: 'kite-retreats-away-from-pack', edits: [[R, '    const out = fromMean(x, y) - here > KITE.awayMin;', '    const out = true;']] },
   { name: 'a ranged hero in range walks to its band (no stop to shoot)', case: 'ranged-stops-to-shoot',
-    edits: [[R, ' && !heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }\n  const nearMon', ' && false) { h.spot = [h.x, h.y]; clearGoal(h); return; }\n  const nearMon']] },
+    edits: [[R, ' && !heroHolds(inst, h, h.x, h.y);\n  const stand', ' && false;\n  const stand']] },
   { name: 'a kiter keeps its whole distance (it walks off a monster inside dist)', case: 'kiter-stands-until-pressed',
     edits: [[R, '  if (here < minGap) {\n', '  if (here < want) {\n']] },
   { name: 'a kiter in range of nothing stands (no step off)', case: 'kiter-stands-until-pressed',

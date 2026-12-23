@@ -185,9 +185,7 @@ function targetLine(r) {
   if (r.target === 'ally' && shells(r)) return t('bar.target_ward');
   if (r.target === 'party' && shells(r)) return t('bar.target_party_shield');
   const spec = areaSpec(r);
-  /* a ring round the hero that lands only its status (Frost Slam): what the status does, by its own row (bar.target_status_ring_<status>) */
-  if (spec && spec.shape === 'ring' && spec.r === 1 && !landsBlow(r) && r.status) return t('bar.target_status_ring_' + r.status);
-  /* one target that lands only its status (Parry): the same, by its own row (bar.target_status_enemy_<status>) */
+  /* one target that lands only its status (Parry): what the status does, by its own row (bar.target_status_enemy_<status>) */
   if (r.target === 'enemy' && !landsBlow(r) && r.status) return t('bar.target_status_enemy_' + r.status);
   if (spec && spec.shape === 'line') return t('bar.target_line', { len: spec.len });
   /* a strike that picks its mark (`prefers`): the roles it takes first, by their own names (monster-roles.js) */

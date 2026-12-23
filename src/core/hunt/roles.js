@@ -10,6 +10,7 @@
 //              while a full box walks in); else steps toward the nearest (RO-01)
 //   Melee DPS  a free slot by the tank's target; never pulls or holds (RO-03)
 //   ranged     a claimed spot at its distance from its OWN target (RO-04..08)
+//   healer     as any ranged hero, on a tile it can also reach the pull leader from (KEEPS THE LEADER IN REACH, below)
 //   kiters     chase off AND distance > 1 (RO-09): step off a monster in melee, away
 //              from the pack, close in when nothing is in range (RO-10..13)
 //   STOP TO SHOOT (Coordinator 2026-12-06, the combat-movement QA: Tyler, "some of the movements of the characters in combat don't
@@ -34,7 +35,7 @@ import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
-import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
+import { atRest, unitById, leaderOf, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
@@ -354,6 +355,23 @@ function inBand(d2, want) {
 /* HELD IN MELEE: a monster beside hero `h` has it as its target (`by`: only a monster it accepts). It is in contact, as a Melee hero is. */
 const heldInMelee = (h, mons, by) => mons.some((m) => m.target === h.id && cheb(m, h) <= 1 && (!by || by(m)));
 
+/*
+ * KEEPS THE LEADER IN REACH (2026-12-23, the outside combat review section 3.4). A healer chose its tile by the monster it attacks alone, so
+ * it could stop to shoot with a wall between it and the tank and cast no heal on him for the whole pull. Which tile it first shot from
+ * came from its place on the leader's trail (movement.js followTrail, unit id order), so the same four heroes earned a quarter less Level XP
+ * at Mosslight Glade in the eight seat orders that walk the healer between the other two: the tank was out of its sight 32% of the fight,
+ * Greater Mend landed half as often and the party held 70 steps shallower.
+ * A role that `tends` (hunt-roles.js) stands where it can shoot its target AND reach the pull leader (its range, in sight: abilities.js
+ * inReach, the rule its heals land by). With no such tile it stands and shoots, as before. Answers a test of a tile, or null: no such
+ * role, the leader itself, a leader down.
+ */
+function leaderInReach(inst, h) {
+  const row = roleOf(h);
+  const k = row.tends ? leaderOf(inst) : null;
+  if (!k || k === h || !k.alive) return null;
+  return (x, y) => dist2({ x, y }, k) <= row.range * row.range && los(inst.grid, { x, y }, k);
+}
+
 /* Ranged (RO-04..08): a spot at `dist` from its OWN target, claimed once, held with hysteresis.
    THE CLOSE (12-targets 8.9.1): held in melee by a role that pins (monster-roles.js pinsOf: a brute, a swarm, a warder, on the scale), it
    fights where it was caught, as under a mark (stepOff): it gives up its spot and walks to no other. A stalker it walks clear of, as before.
@@ -370,12 +388,17 @@ function rangedPos(inst, h, mons, marked) {
   /* STOP TO SHOOT: not walking to a spot, its target in range and no farther than its band's far edge, no monster beside it, no
      mark under it and the tile its own, it stands there and claims the tile. A target come nearer moves it no more (only a monster
      beside it does): its band is where it walks to, never a reason to walk (QA 2026-12-06 #5: a follower backed off at every pull and
-     walked back as the pack ran to the tank). */
+     walked back as the pack ran to the tank). One that tends the leader and can't reach him from there looks, once a re-aim, for a tile
+     it can. */
   const far = want * 10 + SPOT.bandAboveTenths;
-  if (!walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
-    && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
-  const nearMon = mons.some((m) => cheb(m, h) <= 1);
-  if (h.aiMs > 0 && !nearMon) return;
+  const reaches = leaderInReach(inst, h);
+  const shoots = !walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
+    && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y);
+  const stand = () => { h.spot = [h.x, h.y]; clearGoal(h); };
+  if (shoots && (h.aiMs > 0 || !reaches || reaches(h.x, h.y))) { stand(); return; }
+  const on = mons.filter((m) => cheb(m, h) <= 1);
+  /* (a monster beside it: it looks at once, unless it found no way off a moment ago) */
+  if (h.aiMs > 0 && (!on.length || (!h.spot && !h.path.length))) return;
   h.aiMs = AI_REPATH_MS.ranged;
   const beside = besideNear(living, tgt, SPOT.searchRadius);
   const valid = (x, y) => inBand(dist2({ x, y }, tgt), want) && los(inst.grid, { x, y }, tgt) && !beside(x, y)
@@ -388,6 +411,8 @@ function rangedPos(inst, h, mons, marked) {
     return s;
   };
   let best = null; let bestScore = Infinity;
+  /* (the best of the tiles it also reaches the leader from: taken before any other) */
+  let near = null; let nearScore = Infinity;
   /* `valid`'s first and cheapest term, asked of the square before candidateTiles' standable test (a tile off the band is never
      valid, so the candidates that reach `valid` are the same tiles in the same order): the square is (2 x searchRadius + 1)^2
      tiles and the band a ring of a few dozen, re-searched every sub-step a monster stands beside the hero (lane/r-engine-profile). */
@@ -396,9 +421,35 @@ function rangedPos(inst, h, mons, marked) {
     if (!valid(x, y)) continue;
     const s = score(x, y);
     if (s < bestScore) { bestScore = s; best = [x, y]; }
+    if (reaches && s < nearScore && reaches(x, y)) { nearScore = s; near = [x, y]; }
   }
+  if (!near && shoots) { stand(); return; }
   const curScore = h.spot ? score(h.spot[0], h.spot[1]) : Infinity;
-  chooseSpot(inst, h, { pocket: tgt.pocket, best, bestScore, curScore, hysteresis: SPOT.hysteresis, valid });
+  const good = near && reaches ? (x, y) => valid(x, y) && reaches(x, y) : valid;
+  const spot = chooseSpot(inst, h, { pocket: tgt.pocket, best: near || best, bestScore: near ? nearScore : bestScore, curScore, hysteresis: SPOT.hysteresis, valid: good });
+  /* ITS WAY KEEPS OUT OF MELEE (2026-12-23, the Sewer's seat orders): it passes beside no monster but, on its way out, the ones beside it
+     already and any its first step can't avoid. It walked the straight way, through the tank and the ring round him, and stood boxed in
+     there under every splash on him. */
+  const others = besideNear(living.filter((m) => !on.includes(m)), tgt, SPOT.searchRadius);
+  const off = (x, y) => others(x, y) && !(on.length && cheb(h, { x, y }) <= 1);
+  const free = (x, y) => standable(inst, h, tgt.pocket, x, y) && !(marked && marked(x, y));
+  const range2 = roleOf(h).range * roleOf(h).range;
+  const attacks = (x, y) => dist2({ x, y }, tgt) <= range2 && !beside(x, y) && free(x, y) && los(inst.grid, { x, y }, tgt);
+  if (!h.path.some(([x, y]) => off(x, y))) return;
+  const way = reachWithin(inst, h, h.path.length + SPOT.wayRound, off);
+  const find = (ok) => way.tiles.find(([x, y]) => ok(x, y)) || null;
+  /* the tile it chose, else the nearest good one; a healer that can't reach the leader from here, the nearest it does both from (Bellstone
+     Cut's corridors: it stood in range of its target alone and the tank went unhealed). Else it stands where it attacks from; out of range
+     or beside a monster, the nearest tile it can attack from at all. With none it goes straight in, out of range or out of the leader's reach */
+  const holds = inRange(inst, h, tgt); const lost = !!reaches && !reaches(h.x, h.y);
+  let to = (spot && find((x, y) => x === spot[0] && y === spot[1])) || find((x, y) => good(x, y) && free(x, y));
+  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));
+  if (!to && (!holds || on.length)) to = find(attacks);
+  if (!to && holds && !(lost && near)) { h.spot = null; clearGoal(h); return; }
+  if (!to) return;
+  h.spot = [to[0], to[1]];
+  h.goal = [to[0], to[1]];
+  h.path = way.pathTo(to[0], to[1]);
 }
 
 /* WALKING TO ITS SPOT: a ranged hero part way through a move it chose (STOP TO SHOOT, the header): it walks the move to its end. */
@@ -423,6 +474,7 @@ function keepDistance(inst, h, mons, marked) {
   const minGap = Math.min(want, KITE.minGap);
   const inMelee = (x, y) => gap(x, y) < minGap;
   const tgt = unitById(inst, h.target);
+  const reaches = leaderInReach(inst, h);
   const shooting = !!tgt && inRange(inst, h, tgt);
   const here = gap(h.x, h.y);
   /* A TILE ITS WAY KEEPS CLEAR ON: out of every monster's melee; or, its first step out of a melee it is in, beside the monster on it
@@ -447,11 +499,19 @@ function keepDistance(inst, h, mons, marked) {
   if (shooting) {
     /* (on a mark it leaves the walk off it to stepOff) */
     if (marked && marked(h.x, h.y)) return;
-    h.aiMs = 0;
+    const shootsFrom = (x, y) => standable(inst, h, pocket, x, y) && !inMelee(x, y) && !(marked && marked(x, y))
+      && dist2({ x, y }, tgt) <= row.range * row.range && los(inst.grid, { x, y }, tgt);
+    /* it can't reach the leader it tends from here (leaderInReach): the nearest tile it shoots from and can, looked for once a re-aim */
+    if (reaches && !reaches(h.x, h.y)) {
+      if (!(h.aiMs > 0)) {
+        h.aiMs = AI_REPATH_MS.kite;
+        const to = goToNearest(inst, h, (x, y) => reaches(x, y) && shootsFrom(x, y), (x, y) => inMelee(x, y) || !inArea(inst, pocket, x, y));
+        if (to && h.goal) { h.spot = [to[0], to[1]]; return; }
+      }
+    } else h.aiMs = 0;
     if (!heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
     /* another hero holds its tile: the nearest tile of its own it shoots from */
-    const at = goToNearest(inst, h, (x, y) => standable(inst, h, pocket, x, y) && !inMelee(x, y) && !(marked && marked(x, y))
-      && dist2({ x, y }, tgt) <= row.range * row.range && los(inst.grid, { x, y }, tgt), (x, y) => inMelee(x, y));
+    const at = goToNearest(inst, h, shootsFrom, (x, y) => inMelee(x, y));
     h.spot = at && h.goal ? [at[0], at[1]] : null;
     return;
   }
@@ -462,7 +522,7 @@ function keepDistance(inst, h, mons, marked) {
   for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {
     const p = { x, y };
     if ((marked && marked(x, y)) || gap(x, y) < minGap || dist2(p, n) > row.range * row.range || !los(inst.grid, p, n)) continue;
-    const d = dist2(p, h) + (gap(x, y) >= want ? 0 : 1000);
+    const d = dist2(p, h) + (gap(x, y) >= want ? 0 : 1000) + (reaches && !reaches(x, y) ? 2000 : 0);
     if (d < bd) { bd = d; best = [x, y]; }
   }
   if (!best) return;

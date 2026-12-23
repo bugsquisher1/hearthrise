@@ -68,9 +68,8 @@ export const BAR_TEXT = Object.freeze({
   target_ally: 'Lowest-health ally',
   target_party: 'Hero and nearby allies',
   target_ward: 'Shields the lowest-health ally',
-  /* a party shield (Shelter), and a ring that lands only its status (Frost Slam: the status's own words, one row a status) */
+  /* a party shield (Shelter) */
   target_party_shield: 'Shields every hero near you',
-  target_status_ring_chill: 'Chills monsters next to you',
   /* one target that lands only its status (Parry: the status's own words, one row a status) */
   target_status_enemy_parried: 'Parries the target',
 

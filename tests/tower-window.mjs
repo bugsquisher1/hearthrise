@@ -381,14 +381,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!folded) fails.push('TW-2 the Story stays drawn after a tab press');
       }
       /* THE FIRST KEY STANDS FOUR LANDINGS UP (QA pass 10): with the game's own rows a best of 16 says Next key at the Bronze landing, never at Floor 20 */
-      s.tower = section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 80 } });
+      s.tower = section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 70 } });
       await replay(page); await openTower(page);
       {
         const w = await climbView(page), at = (f) => (w && w.labels.find((l) => l.floor === f)) || {};
         if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next key' || at(20).tag !== '' || at(20).words !== '20')
           fails.push('TW-2 a best of 16 under a first key at Floor 40 reads ' + JSON.stringify(w && [w.next, w.pips, at(20), at(40)]));
         /* a landing another hero of the account cleared pays nothing here (1591): the server's `first_paid`, never this hero's best */
-        s.tower = Object.assign(section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 80 } }), { first_paid: 30 });
+        s.tower = Object.assign(section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 70 } }), { first_paid: 30 });
         await replay(page); await openTower(page);
         const p = await climbView(page);
         if (!w || w.first !== 'Floor 20: 7,000 gp' || !p || p.first !== 'Floor 40: 15,000 gp') fails.push('TW-2 the first-climb gold of an account paid to Floor 30 reads ' + JSON.stringify([w && w.first, p && p.first]));

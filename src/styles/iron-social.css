@@ -212,7 +212,7 @@
 :root[data-ui="iron"] .so-lan-w > span { overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/16px var(--f-ui); color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .so-lan-b > em { position: absolute; right: 10px; top: 4px; font: 700 var(--t-micro)/14px var(--f-label); letter-spacing: .06em; color: var(--k-head); white-space: nowrap; }
 :root[data-ui="iron"] .so-lan-a { display: flex; gap: 4px; margin-left: 8px; }
-:root[data-ui="iron"] .so-lan-a :is(.hh-tool, .hw-primary) { min-height: 0; padding: 0 6px 1px; font-size: var(--t-micro); line-height: 14px; }
+:root[data-ui="iron"] .so-lan-a :is(.hh-tool, .hw-primary) { min-height: 0; padding: 0 6px 1px; font-size: var(--t-micro); line-height: 14px; letter-spacing: 0; }
 :root[data-ui="iron"] .so-star { flex: none; width: 18px; height: 18px; margin: 0 8px 0 2px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/star-off.png') 0 0 / 100% 100%; cursor: pointer; }
 :root[data-ui="iron"] .so-star.is-on { background-image: url('../../assets/ui/iron/social/star-on.png'); }
 :root[data-ui="iron"] .so-star:hover { filter: brightness(1.4); }
@@ -279,7 +279,7 @@
 :root[data-ui="iron"] .so-mem.is-up > b { color: var(--k-value); }
 :root[data-ui="iron"] .so-mem small { margin-left: 6px; font: 500 var(--t-micro) var(--f-ui); color: var(--k-head); }
 :root[data-ui="iron"] .so-mem-a { display: flex; justify-content: flex-end; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] :is(.so-mem-a, .so-asks) .hh-tool { min-height: 0; padding: 0 5px 1px; font-size: var(--t-micro); line-height: 14px; }
+:root[data-ui="iron"] :is(.so-mem-a, .so-asks) .hh-tool { min-height: 0; padding: 0 5px 1px; font-size: var(--t-micro); line-height: 14px; letter-spacing: 0; }
 :root[data-ui="iron"] .so-asks { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 8px 0 10px; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .so-asks > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .so-asks > span { flex: 1; margin-left: 4px; }

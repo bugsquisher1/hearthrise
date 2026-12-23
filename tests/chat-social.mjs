@@ -127,6 +127,9 @@
 //   RJ-3  A HERO'S OWN TOPIC AFTER A LONG TIME OFFLINE (2026-12-23), on the same real client: one join goes out on the way back, carrying the
 //         renewed token, and the hero is read once. Each try offline used to queue a leave and a join of its own with the token it had then: all
 //         went out at once, all were refused, and the hero's party, gold and hunt had no live updates for up to a minute more
+//   RJ-4  A TAB BACK FROM SLEEP HEARS CHAT AGAIN (Tyler, 2026-12-23: lines sent on one account never showed on a second one left in the background),
+//         on the same real client as the page makes it: the socket died while the page was frozen, so the library replaced it with no close ever
+//         told, took every topic for joined on the new one, and joined none. Each is joined once, chat catches up, and the next line is heard once
 //   RC-1  A RECONNECT CATCHES UP: every (re)join re-reads the history once per burst and ADDS what the socket
 //         missed (chat and whispers), keeping what is shown, never re-subscribing
 //   BL-2  a pushed PUBLIC line from a blocked player is not shown (the server filters reads and inbox pushes)
@@ -197,11 +200,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js', 'src/net/supabase-bootstrap.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore, net };
 }
 
 /* ── PURE ── */
@@ -230,9 +233,9 @@ function fakeRealtime() {
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
 
 /* supabase-js as the page loads it, over a socket in this process: the server half of a Phoenix channel, no port and no network. */
-async function realClient() {
+async function realClient(page) {   // page: { M, window, document }, the client as the game makes it (createSupabaseClient) on a page that can hide
   const box = { exports: {} };
-  new Function('module', 'exports', (await readFile(join(ROOT, 'src/vendor/supabase-js-2.103.0.umd.js'), 'utf8')) + '\nif (!module.exports.createClient) module.exports = supabase;')(box, box.exports);
+  new Function('module', 'exports', 'window', 'document', (await readFile(join(ROOT, 'src/vendor/supabase-js-2.103.0.umd.js'), 'utf8')) + '\nif (!module.exports.createClient) module.exports = supabase;')(box, box.exports, page && page.window, page && page.document);
   const net = { joins: [], sent: [], topics: new Map(), sock: null, down: false, dead: null };   // down: nothing answers; dead: a token the server refuses
   class Sock {
     constructor() { this.readyState = 0; net.sock = this; net.topics.clear(); setTimeout(() => { if (net.down) this.close(1006); else if (this.readyState === 0) { this.readyState = 1; this.onopen({}); } }, 0); }
@@ -253,8 +256,13 @@ async function realClient() {
   }
   net.shut = (topic) => { const ref = net.topics.get(topic); net.topics.delete(topic); net.sock.say(ref, null, topic, 'phx_close', {}); };
   net.push = (topic, event, payload) => { if (net.topics.has(topic)) net.sock.say(net.topics.get(topic), null, topic, 'broadcast', { type: 'broadcast', event, payload }); };
-  const client = box.exports.createClient('http://127.0.0.1:9', 'k', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    realtime: { transport: Sock, reconnectAfterMs: () => 5 } });
+  /* the server gave the socket up while the page was frozen: closed, and the page is told nothing */
+  net.lost = () => { net.sock.readyState = 3; net.topics.clear(); };
+  const realtime = { transport: Sock, reconnectAfterMs: () => 5 };
+  const client = page
+    ? page.M.net.createSupabaseClient({ createClient: (url, key, o) => box.exports.createClient('http://127.0.0.1:9', key, { ...o, auth: { ...o.auth, autoRefreshToken: false, detectSessionInUrl: false }, realtime }) },
+      { get: () => null, set() {}, remove() {} }, 'k', (name, ms, fn) => fn())
+    : box.exports.createClient('http://127.0.0.1:9', 'k', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime });
   return { client, net };
 }
 
@@ -348,6 +356,32 @@ async function rejoins(M, fail) {
     if (!(await until(() => net.topics.has(mine)))) fail('RJ-3 a hero\'s topic the server closed is never joined again');
     cs.close(); await wait(20);
     if (net.topics.size) fail('RJ-3 a closed hero still holds ' + Array.from(net.topics.keys()).join());
+    client.realtime.disconnect();
+  }
+  // RJ-4
+  {
+    const window = new EventTarget(), document = { visibilityState: 'visible' };
+    const { client, net } = await realClient({ M, window, document });
+    const show = (v) => { document.visibilityState = v; window.dispatchEvent(new Event('visibilitychange')); };
+    const until = async (ok) => { for (let i = 0; i < 400 && !ok(); i++) await new Promise((go) => setTimeout(go, 5)); return ok(); };
+    const settle = () => new Promise((go) => setTimeout(go, 60));
+    const r = M.rt.createSocialRealtime(client, () => 'jwt', { fresh: async () => 'jwt', delay: () => 5 });
+    const mine = 'hr:' + UID + ':0', all = ['chat:global', 'chat:system', 'chat:inbox:' + UID, mine].map((x) => 'realtime:' + x);
+    const got = [], said = [];
+    let joins = 0;
+    const offs = [r.chat(UID, ['global', 'system'], (x) => got.push(x && x.id), () => joins++), r.whispers(UID, () => {}, () => joins++),
+      M.topic.channelFor(client, { token: () => 'jwt' })(mine, () => {}, (st) => said.push(st))];
+    const every = () => all.every((x) => net.topics.has(x));
+    if (!(await until(() => every() && joins === 3 && said.length))) fail('RJ-4 HARNESS the page never joined its topics: ' + net.joins.join());
+    if (net.joins.length !== 4) fail('RJ-4 a page\'s first joins went out ' + net.joins.length + ' times (want 4)');
+    show('hidden'); net.lost(); net.joins.length = 0; said.length = 0;
+    show('visible');
+    if (!(await until(() => every() && joins === 6))) fail('RJ-4 back from sleep on a new socket, the topics joined are ' + (Array.from(net.topics.keys()).join() || 'none') + ', ' + (joins - 3) + ' catch-ups (want 4 topics, 3): chat is silent until a reload');
+    net.push(all[0], 'lines', { lines: [{ id: 'd' }] }); await until(() => got.length); await settle();
+    if (got.join() !== 'd' || net.joins.length !== 4) fail('RJ-4 back from sleep a line is heard ' + got.length + ' times over ' + net.joins.length + ' joins (want 1 over 4)');
+    if (said.join() !== 'OFFLINE,SUBSCRIBED') fail('RJ-4 back from sleep the hero\'s topic said ' + (said.join() || 'nothing') + ' (want OFFLINE,SUBSCRIBED)');
+    for (const off of offs) off();
+    await settle();
     client.realtime.disconnect();
   }
 }
@@ -2484,6 +2518,8 @@ const PURE_MUTANTS = [
   ['a rejoin tells nobody', 'src/social/realtime.js', 'upAt = now(); onJoin(); }', 'upAt = now(); }'],
   ['[RJ-3] every try offline queues a join of its own', 'src/app/channel-for.js', "!client.realtime.isConnected() ? 'OFFLINE' : status", 'false ? 0 : status'],
   ['[RJ-3] offline the hero\'s topic is left for good', 'src/session/character-session.js', "if (st !== 'OFFLINE') this._dropChannel();", 'this._dropChannel();'],
+  ['[RJ-4] a new socket after sleep joins nothing', 'src/net/supabase-bootstrap.js', '  rejoinOnNewSocket(client);   //', '  //'],
+  ['[RJ-4] a topic still joining is joined twice', 'src/net/supabase-bootstrap.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
   ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],
   ['[RJ-1] a topic that errored is joined twice', 'src/social/realtime.js', "else if (status === 'CLOSED') again();", 'else again();'],
   ['[RJ-1] a leave rejoins by its own CLOSED', 'src/social/realtime.js', 'if (ch !== mine) return;', ''],

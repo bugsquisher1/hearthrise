@@ -95,7 +95,7 @@ const VIEW = (w) => {
   const inside = (e, box) => { const b = e.getBoundingClientRect(); return b.height > 6 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1 && b.left >= box.left - 1 && b.right <= box.right + 1; };
   const first = root.querySelector('.si-page button, .si-page select, .si-page input, .si-page .si-key');
   const cut = Array.from(root.querySelectorAll('.si-page button, .si-foot button, .si-cats > button, .si-label')).filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('si-spot')).map((e) => e.textContent.trim().slice(0, 30));
-  return { first: !!first && inside(first, page), foot: Array.from(root.querySelectorAll('.si-foot button')).every((e) => inside(e, win)), cats: Array.from(root.querySelectorAll('.si-cats > button')).every((e) => inside(e, win)),
+  return { first: !!first && inside(first, page), foot: Array.from(root.querySelectorAll('.si-foot button')).every((e) => inside(e, win)), cats: Array.from(root.querySelectorAll('.si-cats > button')).every((e) => inside(e, root.querySelector('.si-cats').getBoundingClientRect())),
     over: !!bar && bar.getBoundingClientRect().height > 0 && win.bottom > bar.getBoundingClientRect().top + 1, cut, small: Array.from(root.querySelectorAll('*')).some((e) => e.children.length === 0 && e.textContent.trim() && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12) };
 };
 

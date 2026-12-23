@@ -517,4 +517,4 @@
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) { width: var(--coach-cw, 260px); }
 
 /* ── Settings, Show FPS and Ping (src/shell/play-stats.js) ── */
-:root[data-ui="iron"] .si-stats { position: fixed; z-index: 5; left: 16px; top: 66px; display: flex; gap: 10px; pointer-events: none; font: 700 var(--t-micro)/16px var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
+:root[data-ui="iron"] .si-stats { position: fixed; z-index: 5; left: 288px; top: 66px; display: flex; gap: 10px; pointer-events: none; font: 700 var(--t-micro)/16px var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }

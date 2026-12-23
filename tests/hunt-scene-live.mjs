@@ -1910,30 +1910,34 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+  { // LV-62 NO GHOST PACK: a Level 16 four in the Glade sent in at step 60, which falls back three times: a pack stood up on the way is re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
-    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
-    /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 78000, LIVE_H.T0 + 96000] }]]) {
+    /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw. The Glade
+       since v0.3.39: the Sewer is a Level 5 to 9 ground, and its Level 12 four at 50 never falls back. The tab is away as a pack is re-formed, which CONTROL holds) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'millrace_sewer' });
-      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 16, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
+      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 60 } : {}) } });
     });
     const steps = new Set(), since = new Map();
-    let frames = 0, longest = 0, who = null, most = 0;
+    let frames = 0, longest = 0, who = null, most = 0, was = null, wasAt = 0, swapped = 0;
     await playLive(M, LM, book, mis, 150000, ({ s, f, cs, T0, srv }) => {
       const w = srv.inst.world ? LM.WS.decodeStored(JSON.parse(srv.inst.world)) : null;
       if (s < T0 || !w) return;
       frames++; steps.add(w.danger);
       /* the server's world at its last commit: a monster drawn standing that is older than its newest unit and not in it has left the world */
       const held = new Set(w.units.map((u) => u.id)), top = Math.max(...held);
+      /* the most monsters one step of the world took at once: a pack re-formed, on the paused tab counted over its pause alone */
+      if (was && (!opt.pause || s - wasAt > 10000)) swapped = Math.max(swapped, [...was].filter((u) => !held.has(u)).length);
+      was = held; wasAt = s;
       const ghosts = f.units.filter((d) => !d.under && !/^outfit_/.test(d.id) && d.unit < top && !held.has(d.unit)).map((d) => d.unit);
       most = Math.max(most, ghosts.length);
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
-    }, { hunt: 'millrace_sewer', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    }, { hunt: 'mosslight_glade', fps: 10, ...opt });
+    ok('LV-62', frames > 500 && steps.size > 1 && swapped > 3, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${swapped} monsters replaced at once (want the step to move and a pack re-formed)`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
-    console.log(`  LV-62 Sewer four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
+    console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, ${swapped} monsters replaced at once, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
     }
   }
 

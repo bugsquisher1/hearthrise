@@ -64,7 +64,7 @@ do $mig$
 declare v_r record; v_def text; v_ours boolean := false;
 begin
   for v_r in select * from (values
-    (1, 'public.hr_training_start(integer,text,text,bigint,uuid,jsonb)', 'PIN-1709-START', true,
+    (1, 'public.hr_training_start(integer,text,text,bigint,uuid,jsonb)', '59d9a9899c083880171ac3799f369cac', true,
       $a$    if v_has then
       update public.hunt_sessions h$a$,
       $b$    -- GOLD-RESERVE (1790-training-gold-reserve.sql): a yard start that names no reserve keeps the default, read at the purse before
@@ -76,7 +76,7 @@ begin
     end if;
     if v_has then
       update public.hunt_sessions h$b$),
-    (2, 'public.hr_training_section(uuid,integer)', 'PIN-1709-SECTION', false,
+    (2, 'public.hr_training_section(uuid,integer)', 'a92b8e66bd18fa2697263ebc25667a29', false,
       $a$'fee_h', public.hr_training_fee(q.lv), 'xp_h', q.xp_h,$a$,
       $b$'fee_h', public.hr_training_fee(q.lv), 'xp_h', q.xp_h,
                      -- GOLD-RESERVE (1790-training-gold-reserve.sql): the reserve a start now would keep with no reserve named
@@ -112,7 +112,7 @@ do $$
 declare v text;
 begin
   if public.hr_training_reserve_default(500000, 2300) <> 250000 or public.hr_training_reserve_default(20000, 2300) <> 0
-     or public.hr_training_reserve_default(40000, 1500) <> 22000 or public.hr_training_reserve_default(0, 2300) <> 0
+     or public.hr_training_reserve_default(40000, 1500) <> 20000 or public.hr_training_reserve_default(20000, 1500) <> 2000 or public.hr_training_reserve_default(0, 2300) <> 0
      or public.hr_training_reserve_default(null, null) <> 0 then
     raise exception '1790 §4 d1: the default reads % / % / %', public.hr_training_reserve_default(500000, 2300),
       public.hr_training_reserve_default(20000, 2300), public.hr_training_reserve_default(40000, 1500); end if;

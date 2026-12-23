@@ -300,7 +300,7 @@ async function run(base) {
     if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
-    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? t(\'work.block_hunt\') : \'\') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
+    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? busyWords(cs, t(\'work.block_hunt\')) : \'\') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
@@ -356,7 +356,7 @@ async function run(base) {
     const p = lead([{ seat: 1, name: 'Tobin', level: 5 }]), mine = asks({ party: p, own: 2 }), shared = asks({ party: p, own: 1 });
     ok('W2', !!mine && mine.tell === false && mine.key === two1.key && !/Tobin|notified/.test(mine.words) && /again/i.test(mine.words), 'a party of this account\'s own heroes, under a page that already warns, is asked ' + JSON.stringify(mine));
     ok('W2', !!shared && shared.tell === true && shared.key === two1.key && !/Tobin/.test(shared.words) && /Party notified\./.test(shared.words), 'a party with another player\'s hero in it is asked ' + JSON.stringify(shared));
-    ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? goingOwn('), 'the page and its press do not both say how many of this account\'s heroes go');
+    ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
   }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
      card's Hunt again (goAskOf) reads the server's the same way */
@@ -505,8 +505,8 @@ async function run(base) {
     ok('W6', bagLines(four[0], p) === 'Bag: 79 of 100 spaces | !Hollis’s bag: 90 of 100 spaces | !Wren’s bag: 97 of 100 spaces | !Tamsyn’s bag: 80 of 100 spaces'
       && bagLines(four[2]) === '!Bag: 97 of 100 spaces', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('const going = goingOwn(ctx.peers(), cs, party, ') && read('src/shell/windows/hunts.js').includes('other: other ? other.name : null, going });'), 'the Hunts page does not hand Before you go the heroes Enter sends');
-    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
-    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes: goingOwn(ctx.peers(), cs, party, rejoining)'), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');
   }
   return red;
 }

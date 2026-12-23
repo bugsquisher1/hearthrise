@@ -149,7 +149,7 @@ export const SUMMARY = {
   end_stamina: 'O Vigor acabou',
   end_hours: 'Caçou o tempo todo',
   end_gold_reserve: 'Reserva de Ouro atingida',
-  end_target_level: 'Nível desejado alcançado',
+  end_target_level: 'Nível Desejado atingido',
   end_boss_time: 'O tempo acabou',
   end_floor_time: 'O tempo do andar acabou',
   end_changed: 'Foi para outra caçada',

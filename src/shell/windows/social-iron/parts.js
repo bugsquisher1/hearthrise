@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/crew.js';
 import { IK } from '../../../render/iron-kit.js';
-import { attr } from '../../../render/paint.js';
+import { attr, text } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -40,7 +40,7 @@ export function agoWords(min) {
 
 /** A window's skeleton: the tabs, a name field with its press, the body's hosts, the foot. `field`: { act, label, press, max } or null. */
 export const frameHtml = (cls, field, body) => '<div class="is-iron so ' + cls + '"><div class="so-top"><div class="so-tabs"></div>'
-  + (field ? '<div class="so-field">' + IK.search({ placeholder: field.label, label: field.label, name: field.act, attrs: { maxlength: field.max || 24, 'data-hs-act': field.act + '-key' } }) + '<span class="so-field-do"></span></div>' : '')
+  + (field ? '<div class="so-field"><span class="so-field-says" role="status"></span>' + IK.search({ placeholder: field.label, label: field.label, name: field.act, attrs: { maxlength: field.max || 24, 'data-hs-act': field.act + '-key' } }) + '<span class="so-field-do"></span></div>' : '')
   + '</div>' + body + '<div class="so-foot" role="status" aria-live="polite"></div></div>';
 
 /** The tab row: [[id, label, count]], a count shown only when there is one. */
@@ -97,10 +97,11 @@ export function heroesHtml(heroes, on, card, o = /** @type {{ dots?: Set<number>
     + '" aria-label="' + esc(h.name) + '">' + faceHtml(h.look || lookOf(h)) + (o.dots && o.dots.has(h.slot) ? '<i></i>' : '') + '</button>').join('') + '</div>';
 }
 
-/** The name field's press, redrawn beside the field so a caret in it stays. */
-export function patchField(root, press) {
-  const host = root.querySelector('.so-field-do');
+/** The name field's press, redrawn beside the field so a caret in it stays; `note`: what a name sent now will do, shown while one is being typed. */
+export function patchField(root, press, note = '') {
+  const host = root.querySelector('.so-field-do'), says = root.querySelector('.so-field-says');
   if (host) draw(host, press);
+  if (says) text(says, note);
 }
 /** The name typed, trimmed; and the field emptied. */
 export const typed = (root) => { const i = root.querySelector('.so-field input'); return i ? i.value.replace(/\s+/g, ' ').trim() : ''; };

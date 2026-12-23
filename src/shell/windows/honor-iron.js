@@ -55,7 +55,7 @@ function mineHtml(b, roll, card) {
   const me = roll ? bestOf(roll) : null, head = t(b.accounts ? 'crew.lb_account' : 'crew.your_heroes');
   if (!roll) return '';
   const others = !b.accounts && roll.mine.length > 1 ? attrsHtml(card('mine', { name: t('crew.your_heroes'), sub: labelOf(b), rows: roll.mine.slice().sort((x, y) => x.rank - y.rank).map((m) => [m.name, ordinal(m.place)]) })) : '';
-  if (!me) return IK.sec(head) + IK.row(t('crew.lb_rank'), t('crew.lb_unranked')) + byHtml(b);
+  if (!me) return IK.sec(head) + '<div' + attrsHtml(card('unranked', { name: labelOf(b), lines: [b.join] })) + '>' + IK.row(t('crew.lb_rank'), t('crew.lb_unranked')) + '</div>' + byHtml(b);
   const up = me.near.filter((r) => r.place < me.place).sort((x, y) => y.rank - x.rank)[0];
   const near = me.near.length ? attrsHtml(card('near', { name: t('crew.lb_near'), sub: labelOf(b), rows: me.near.map((r) => [ordinal(r.place) + ' ' + r.name, valueOf(b, r)]) })) : '';
   return '<div' + others + '>' + IK.sec(head) + rowHtml(b, me, t('crew.you')) + '</div>' + (up ? '<div' + near + '>' + IK.row(t('crew.lb_reach', { place: ordinal(up.place) }), gapOf(b, Math.max(1, b.reads === 'total' ? up.level - me.level : up.score - me.score))) + '</div>' : '') + byHtml(b);

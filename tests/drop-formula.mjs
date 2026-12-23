@@ -477,8 +477,8 @@ const MUTANTS = [
   /* the plain shield ladder taking every shield of a tier (the Kingsgrate is tier 1's second shield) */
   { name: 'a named shield on the plain ladder', case: 'DF-7', edits: [['src/data/base-drops.js',
     '...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER].filter(Boolean)', "...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER, 'kingsgrate'].filter(Boolean)"]] },
-  { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.018,"]] },
-  { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.08, ch: 0.016,", "{ id: 'mithril_sword', ch: 0.016,"]] },
+  { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
+  { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
   { name: 'a typed chance on a base scale ground', case: 'DF-1', edits: [['src/data/monsters.js', "{ id: 'bones', everyHours: 0.07685, ch: 0.347,", "{ id: 'rat_tail', ch: 0.42,"]] },
   { name: 'kills shares off the reference pull', case: 'DF-1', edits: [['src/core/drop-rate.js', 'const size = dangerDial(ground, row.refStep).pull[0];', 'const size = 3;']] },

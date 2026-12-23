@@ -3,8 +3,8 @@
 //   bold-likelier   the same Bold fight, with findPm and without it (a planted copy at 1000): more Rares, and not one point of XP, coin, kills
 //                   or supplies moved. Viewed (16 s settles) and closed (10 min settles) find the same pieces.
 //   steady-same     Steady with the row and without it finds the same pieces.
-//   bold-blows      Bold's monsters hit RISKS.bold.blowPm of a Steady step's blow, on the same health, coin and drops; Steady's are the step's own.
-//   words           the Risk pick's lines, its tooltip and the coach's card name RISKS.bold.findPm, and the last two blowPm.
+//   bold-blows      Bold's monsters hit RISKS.bold.foeBlowPm of a Steady step's blow, on the same health, coin and drops; Steady's are the step's own.
+//   words           the Risk pick's lines, its tooltip and the coach's card name RISKS.bold.findPm, and the last two foeBlowPm.
 //   styles          an unset style: the tank Defensive, every other seat Offensive; a style the player set stays.
 //   mage-gates      no default Mage move waits for mana, and one that is held by its monsters still is.
 // Node only, run by run-all.mjs. Proof: the mutants below, planted in a temp copy.
@@ -19,7 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const V = sourceQuery(ROOT);
 const MIN = 60000;
 const FOUR = ['tank', 'healer', 'ranger', 'mage'];
-const FLAT = [['src/data/danger.js', ', findPm: 1250, blowPm: 1150 }', ', findPm: 1000, blowPm: 1150 }']];
+const FLAT = [['src/data/danger.js', ', findPm: 1250, foeBlowPm: 1150 }', ', findPm: 1000, foeBlowPm: 1150 }']];
 
 function plant(edits) {
   const root = mkdtempSync(join(tmpdir(), 'hunt-bold-'));
@@ -60,7 +60,7 @@ const CASES = {
   },
   'steady-same': (M) => (play(M, 'steady', 10 * MIN).found === play(flat, 'steady', 10 * MIN).found ? null : 'Steady finds what Bold should'),
   'bold-blows': (M) => {
-    const want = M.danger.RISKS.bold.blowPm / 1000;
+    const want = M.danger.RISKS.bold.foeBlowPm / 1000;
     for (const id of ['mosslight_glade', 'muster_barrows']) {
       const at = (risk) => M.dial.dangerDial(M.grounds.HUNT_GROUNDS[id], M.danger.DANGER_GROUNDS[id].refStep, 4, risk), s = at('steady'), b = at('bold');
       if (!(want > 1) || Math.abs(b.dmgPm / s.dmgPm - want) > 1e-9) return id + ': Bold hits ' + b.dmgPm / s.dmgPm + ' of Steady, not ' + want;
@@ -75,7 +75,7 @@ const CASES = {
   words: (M) => {
     const pct = (M.danger.RISKS.bold.findPm - 1000) / 10 + '%', H = M.hunts.default || M.hunts.HUNTS_TEXT, C = M.coach.default || M.coach.COACH_TEXT;
     for (const [k, line] of [['stance_line_bold', H.stance_line_bold], ['stance_top_bold', H.stance_top_bold], ['risk_pick_in', C.risk_pick_in]]) if (!String(line).includes(pct)) return k + ' does not say ' + pct + ': ' + line;
-    const hit = (M.danger.RISKS.bold.blowPm - 1000) / 10 + '%', tip = (M.glossary.default || M.glossary.GLOSSARY_TEXT).tip_risk;
+    const hit = (M.danger.RISKS.bold.foeBlowPm - 1000) / 10 + '%', tip = (M.glossary.default || M.glossary.GLOSSARY_TEXT).tip_risk;
     if (!tip.includes(pct)) return 'tip_risk does not say ' + pct + ': ' + tip;
     for (const [k, line] of [['tip_risk', tip], ['risk_pick_in', C.risk_pick_in]]) if (!line.includes(hit)) return k + ' does not say ' + hit + ': ' + line;
     return null;
@@ -100,7 +100,7 @@ const MUTANTS = [
   { name: 'every Risk pays Bold\'s Rares', case: 'steady-same', edits: [['src/core/hunt-rewards.js', '(RISKS[world.risk].findPm || 1000)', '(RISKS.bold.findPm || 1000)']] },
   { name: 'the lines name another bonus', case: 'words', edits: [['src/data/danger.js', ', findPm: 1250, ', ', findPm: 1400, ']] },
   { name: 'the next pull forgets the stance', case: 'bold-blows', edits: [['src/core/combat-sim.js', 'heroCount(world), world.risk)', 'heroCount(world))'], ['src/core/hunt/danger.js', 'heroCount(inst.world), inst.world.risk)', 'heroCount(inst.world))']] },
-  { name: 'every Risk hits as Bold does', case: 'bold-blows', edits: [['src/core/hunt/danger.js', 'own(RISKS, risk) ? RISKS[risk].blowPm : 0', 'RISKS.bold.blowPm']] },
+  { name: 'every Risk hits as Bold does', case: 'bold-blows', edits: [['src/core/hunt/danger.js', 'own(RISKS, risk) ? RISKS[risk].foeBlowPm : 0', 'RISKS.bold.foeBlowPm']] },
   { name: 'the tank fights Balanced again', case: 'styles', edits: [['src/data/rule-subjects.js', "tmode: 'nearest', stance: 'defensive'", "tmode: 'nearest', stance: 'balanced'"]] },
   { name: 'Frost Lance waits for mana again', case: 'mage-gates', edits: [['src/data/rule-subjects.js', "slot('frost_lance')", "slot('frost_lance', [{ metric: 'self_mana_pct', op: 'gte', value: 70 }])"]] },
 ];
@@ -108,7 +108,7 @@ const MUTANTS = [
 let failed = 0;
 const fp = plant(FLAT);
 flat = await load(fp.root);
-const ep = plant([['src/data/danger.js', ', blowPm: 1150 }', ' }']]);
+const ep = plant([['src/data/danger.js', ', foeBlowPm: 1150 }', ' }']]);
 even = await load(ep.root);
 const M = await load(ROOT);
 for (const [name, fn] of Object.entries(CASES)) { let bad; try { bad = fn(M); } catch (e) { bad = 'threw ' + (e.stack || e); } if (bad) { failed++; console.log('FAIL  ' + name + ': ' + bad); } }

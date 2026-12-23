@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "8a0e179bc2132f15",
+ "authored": "ae51ab10ba462423",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 923,
-  "typed": 40027,
+  "bindings": 924,
+  "typed": 40029,
   "files": 369,
   "lever": 343,
-  "notLever": 580,
+  "notLever": 581,
   "unclaimed": 0
  },
  "problems": [],
@@ -3270,7 +3270,7 @@
      "tests/fight-explains.mjs",
      "tests/glossary.mjs"
     ],
-    "mentionCount": 37,
+    "mentionCount": 38,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3946,7 +3946,7 @@
      "tests/glossary.mjs",
      "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5011,7 +5011,7 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6860,7 +6860,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7436,7 +7436,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7491,7 +7491,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7965,7 +7965,7 @@
     {
      "file": "src/data/danger.js",
      "line": 550,
-     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, blowPm: 1150 }),",
+     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
      "binding": "RISKS"
     }
    ],
@@ -8151,7 +8151,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8220,7 +8220,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8282,7 +8282,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8524,7 +8524,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8693,7 +8693,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8836,7 +8836,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9970,7 +9970,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10039,7 +10039,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10107,7 +10107,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10350,7 +10350,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10414,7 +10414,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10481,7 +10481,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11273,7 +11273,7 @@
       "trophy"
      ],
      "rows": 461,
-     "distinct": 135,
+     "distinct": 136,
      "low": 0.0005,
      "high": 0.05
     }
@@ -12358,7 +12358,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12456,7 +12456,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13236,7 +13236,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13311,7 +13311,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13393,7 +13393,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15381,7 +15381,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15578,7 +15578,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -21664,10 +21664,10 @@
   "src/data/danger.js#RISKS": {
    "pin": "count",
    "keys": [
-    "blowPm",
     "cleanPm",
     "fallPm",
     "findPm",
+    "foeBlowPm",
     "lastPm"
    ],
    "typed": 9,

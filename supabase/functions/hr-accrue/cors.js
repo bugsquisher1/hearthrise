@@ -123,6 +123,18 @@ export function allowedHeadersFor(requested) {
   return [...new Set([...BASE_ALLOWED_HEADERS, ...asked])].join(', ');
 }
 
+/** THE PAGE DOORS (2026-12-23). The host gives a function name one live worker at a time and hands it every call, so pages that all ask
+    `hr-accrue` wait in one queue (140 open hunts: half the answers past 3.6 s, on the host's own program). Copies of this function are
+    queues of their own (hr-accrue-s1 up, tools/deploy-edge.local.mjs --copies), and secret HR_PAGE_DOORS names the ones pages may ask:
+    `9-12`. Every answer carries it in this header, and a page asks one of them from then on (src/session/server.js). It is a hint about
+    where to queue: every copy is the same program, and what it may do is decided by the token and the database. */
+export const DOORS_HEADER = 'x-hr-doors';
+/** The secret's text as a header value: a range of copies inside 1..64, or null (unset or malformed: every page asks hr-accrue). */
+export function pageDoors(text) {
+  const m = /^([1-9]\d?)-([1-9]\d?)$/.exec(String(text ?? '').trim());
+  return m && +m[1] <= +m[2] && +m[2] <= 64 ? `${m[1]}-${m[2]}` : null;
+}
+
 /**
  * The CORS headers for one request.
  *
@@ -139,6 +151,7 @@ export function corsHeaders(origin, requestedHeaders) {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': allowedHeadersFor(requestedHeaders),
     'Access-Control-Max-Age': '3600',
+    'Access-Control-Expose-Headers': DOORS_HEADER,
     'Vary': 'Origin, Access-Control-Request-Headers',
   };
   if (isAllowedOrigin(origin)) h['Access-Control-Allow-Origin'] = origin;

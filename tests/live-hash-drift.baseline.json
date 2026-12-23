@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 13916,
+  "replay_ms": 38881,
   "counts": {
     "tracked_names": 1513,
     "entries": 1310
@@ -14574,12 +14574,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a426a6f90e6e73999f063056d4b9b27d",
-        "norm_len": 6575,
+        "md5": "0e1e8e33d8d944f930803e9b9c85895f",
+        "norm_len": 7118,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1004-tick-pack-heroes.sql, 1573-tick-spread.sql, 1619-hunt-save-every-3-min.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1619-hunt-save-every-3-min.sql."
+      "why": "STAGED for the v0.3.39 release by 1004-tick-pack-heroes.sql, 1573-tick-spread.sql, 1619-hunt-save-every-3-min.sql and 1640-tick-save-pools.sql (1640 splices it, md5-pinned: bodies numbered by their furthest-behind party). Production frozen on the live version; staged server changes apply together at the release. Live is the current body, replay is the staged body from 1640-tick-save-pools.sql."
     },
     {
       "sig": "hr_hunt_rune_spells()",
@@ -26142,11 +26142,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9185f97c63d3324abe8e26f21e6ac487",
-        "norm_len": 18466,
+        "md5": "dd3f5d02de23e7dccfd390ea9e30115d",
+        "norm_len": 18715,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1640-tick-save-pools.sql, which splices it (md5-pinned; the chain's touched_by misses a splice): one url a body, edge_url while hr_tick_config.save_pools is 0, a copy of the function by body number above it. Live is the current body, replay is the staged body from 1640-tick-save-pools.sql."
     },
     {
       "sig": "hr_tick_crypto_schema()",

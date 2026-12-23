@@ -53,7 +53,7 @@ import { fileURLToPath } from 'node:url';
 import { pack } from '../tools/pack-edge.mjs';
 import { isMain } from './_is-main.mjs';
 import {
-  withCors, corsHeaders, isAllowedOrigin, ALLOWED_ORIGINS,
+  withCors, corsHeaders, isAllowedOrigin, ALLOWED_ORIGINS, DOORS_HEADER, pageDoors,
 } from '../supabase/functions/hr-accrue/cors.js';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
@@ -198,6 +198,13 @@ async function behaviourChecks() {
   }
   if (plain.headers.get('access-control-allow-origin') !== null) {
     problems.push('C1: an origin-less request was answered with an Allow-Origin header');
+  }
+
+  /* THE PAGE DOORS (cors.js): the header a page reads its doors from has to be exposed, or the browser hides it and every page stays in one queue */
+  const named = await withCors(async () => new Response('{}', { headers: { [DOORS_HEADER]: '9-12' } }))(new Request(FN_URL, { method: 'POST', headers: { origin: GAME_ORIGIN } }));
+  if (named.headers.get(DOORS_HEADER) !== '9-12' || !listOf(named.headers.get('access-control-expose-headers')).includes(DOORS_HEADER)) problems.push('C1: a page cannot read which copies of the engine it may ask');
+  for (const [text, want] of [['9-12', '9-12'], [' 1-1 ', '1-1'], [undefined, null], ['', null], ['0-3', null], ['12-9', null], ['1-65', null], ['9', null], ['9-12\r\nset-cookie: x', null]]) {
+    if (pageDoors(text) !== want) problems.push(`C1: HR_PAGE_DOORS ${JSON.stringify(text)} reads as ${pageDoors(text)}, not ${want}`);
   }
 
   /* corsHeaders is a PURE function of its inputs — it reads no state, so a

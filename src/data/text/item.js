@@ -81,8 +81,8 @@ export const ITEM_TEXT = Object.freeze({
 
   /* A tool, and who won't buy it. */
   tool_effect: '{skill} {speed} faster, {xp} more XP, {extra} extra yield',
-  own_use: 'Own use only, can\'t be sold',
-  kit_unlisted: 'Sells to the Shop only, not at the Weighhouse',
+  own_use: 'Cannot Be Sold',
+  kit_unlisted: 'Shop Only',
   qty_item: '{qty} {item}',
   sells_rares: 'Sells rare finds: {items}',
 

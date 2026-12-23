@@ -193,7 +193,7 @@ export const BAG = {
   iv_magic_str: 'Siła magiczna',
   iv_armor: '{w} pancerz',
   iv_resist: 'Otrzymywane obrażenia: {element}',
-  iv_taken: 'Otrzymane obrażenia',
+  iv_taken: 'Otrzymywane obrażenia',
   iv_rule_ignore: 'Ignoruj',
   iv_rule_gear: 'Otwórz, weź sprzęt',
   iv_rule_parts: 'Otwórz, weź części',

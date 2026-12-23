@@ -202,6 +202,7 @@ export const REASONS = Object.freeze({
   ],
   /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
   'src/shell/widgets/iron-fallen.js': [
+    { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
     { cond: 'shown', words: "cls(li, 'is-self', shown)", where: 'the portrait of the hero already shown: the card wears the shown hero\'s frame and there is nobody else to show' },
     { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
   ],

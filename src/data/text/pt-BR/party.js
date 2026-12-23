@@ -25,7 +25,7 @@ export const PARTY = {
   lead_given: 'Liderança passada adiante',
   lead_unpinned: 'O herói da frente volta a liderar',
   joins_later: '{name} entra quando você começar a próxima caçada. Um de vocês está caçando agora.',
-  invitee_partied: '{name} já está em um grupo. Mude para esse herói e pressione Sair do grupo.',
+  invitee_partied: '{name} já está em um grupo. Mude para esse herói e pressione Sair do Grupo.',
   join_hunting: '{name} ainda está caçando. Tente Entrar de novo daqui a pouco.',
   join_coming_home: 'Voltando para casa para entrar…',
   invite_from_hunt: 'Você saiu da caçada e o convite foi para {name}.',

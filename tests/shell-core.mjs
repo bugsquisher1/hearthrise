@@ -1385,7 +1385,8 @@ async function runTests(mods) {
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
     /* the away line: what it did, and why it ended, in training's words */
-    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended \(12 h reached\)$/], ['left', /Training stopped$/]]) {
+    /* 'hours' names no limit since training has none (owner 2026-12-21, src/data/training.js maxHours null): it ends plainly */
+    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
       ok(line && /^Away 2 h 0 min · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
         'a yard session ended ' + reason + ': ' + JSON.stringify(line && line.text));
@@ -1394,7 +1395,7 @@ async function runTests(mods) {
     ok(still && /Wren trained Magic on the home dummy · Still training$/.test(still.text) && !HUNTISH.test(still.text), 'a session still running: ' + JSON.stringify(still && still.text));
     /* the alert of a hero not on screen: the label, and Training's own door (never the hunt's restart) */
     const centreOf = (e) => AL.createAlertCenter({ viewed: 1, character: () => hero(e, false), characters: () => [hero(e, false)], subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
-    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (12 h reached)']]) {
+    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended']]) {
       const c = centreOf(env('training_yard_ranged', true, reason));
       const lines = c.list();
       ok(lines.length === 1 && lines[0].kind === 'trained' && lines[0].text === want && lines[0].action === 'training', 'a yard session ended ' + reason + ' alerts ' + JSON.stringify(lines));
@@ -1453,6 +1454,8 @@ async function runTests(mods) {
     /* an outgrown Cellar (Level 5, the recruits' Level): the tip agrees with the end card's gold press, Recruit your party (re-read 2026-12-10) */
     ok(nextOf('outgrown').includes('Recruit your party, then take it to the Sewer') && !nextOf('outgrown').includes('Recommended'), 'an outgrown ground points at the party: ' + nextOf('outgrown'));
     ok(nextOf('died').includes(PT.t('away.next_died').replace(/\.$/, '')) && !nextOf('died').includes(PT.t('away.next_gather').replace(/\.$/, '')), 'a death points at a safer Risk (QA pass 6): ' + nextOf('died'));
+    /* a full bag (played 2026-12-23): When the hunt ends never runs after one, so the way on is room in the bag */
+    ok(nextOf('bag_full').includes(PT.t('away.next_bag').replace(/\.$/, '')) && !nextOf('bag_full').includes(PT.t('away.when_ends')), 'a full bag points at room in the bag: ' + nextOf('bag_full'));
     /* never a guess: the player's own end, a pointer moved since the end, a job started later, a state that has not said */
     ok(!/Waited in town|Back to /.test(nextOf('left')), 'leaving is the player\'s own choice and resumes nothing: ' + nextOf('left'));
     ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
@@ -1685,7 +1688,7 @@ async function runTests(mods) {
       /* the yard ended too: the server's link has moved on to it, and its start past the stamp still says it took over */
       const over = heroOf(yard({ ended: true, from: T0 + 12 * H }), STAMP, T0 + 30 * H);
       const overC = centreOf(over), later = awayLine(overC);
-      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(12 h reached\)/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
+      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(6 h 0 min ago\)$/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
       overC.destroy();
       /* never another session: a yard started before the stamp, with no link to it, is no part of the absence */
       const before = heroOf(Object.assign(yard({ ended: true, from: T0 - H }), {}), STAMP, T0 + 30 * H);

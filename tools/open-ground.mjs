@@ -140,6 +140,9 @@ edit('src/data/catalogue-coherence.js', (s) => {
 node('tools/gen-gear.mjs');
 for (const [i, [gen, file]] of FILES.entries()) whole('tools/gen-' + gen + '.mjs', (from + ids.length + i) + slug + file + '.generated.sql', file.replace(/-/g, ' '));
 
+/* the store's price Level and the trade band of a ground stand in their files while it is closed: with no row a hunt there has no store depth */
+for (const gen of ['store-prices', 'trades']) node('tools/gen-' + gen + '.mjs', '--check');
+
 /* 4  what derives from an open ground */
 for (const a of [['tests/lang-pack.mjs', '--write'], ['tests/module-preload.mjs', '--write'], ['tests/restore-census.mjs', '--write'], ['tools/balance-program/levers.mjs', '--write']]) node(...a);
 

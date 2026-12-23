@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../../_mutant-verdict.mjs';
-import { judgeMutants, inMutantBatch } from '../../_mutant-batch.mjs';
+import { judgeMutants, inMutantBatch, casesDone } from '../../_mutant-batch.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const V = sourceQuery(ROOT);
@@ -52,7 +52,7 @@ export async function loadCore(root) {
 /* ONE MODULE GRAPH A BATCH (lane/nightly-red-1128, tests/_mutant-batch.mjs): the h1, h2, h4 and h35 suites and the largest
    hand-written loops judge their mutants through judgeMutants, a batch a child process, since a planted copy of src is a module graph
    that never unloads. The smaller loops still load every copy in one process; run-all.mjs's heap budget is what turns one red. */
-export { judgeMutants, inMutantBatch };
+export { judgeMutants, inMutantBatch, casesDone };
 
 /**
  * Copy src/core and src/data to a temp root and apply each [file, from, to]
@@ -226,6 +226,7 @@ export async function suite(name, cases, mutants) {
       R.ok(!why, cn + ': ' + why);
     }
   }
+  casesDone(R);
   for (const mu of mutants || []) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = (mutants || []).filter((mu) => cases[mu.case]);
   const whys = await judgeMutants(named, async (mu) => {

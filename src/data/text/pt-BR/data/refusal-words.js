@@ -577,4 +577,7 @@ export const REFUSAL_WORDS = {
   'This workstation is at its top tier': 'Esta bancada já está no nível máximo',
   'Workstation tiers are bought in order': 'Os níveis de bancada são comprados em ordem',
   'Trade Level too low for this tier': 'Nível de ofício baixo demais para este nível de bancada',
+  "Tool fittings aren't available yet": 'Os acessórios de ferramenta ainda não estão disponíveis',
+  "This trade doesn't use tool fittings": 'Este ofício não usa acessório',
+  'Not a tool fitting': 'Não é um acessório de ferramenta',
 };

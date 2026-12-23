@@ -333,7 +333,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (12 h reached)', 'the 12-hour end');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an end by hours names no limit (training has none, owner 2026-12-21)');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -1633,7 +1633,7 @@ async function runTests(M) {
      this hero's Rares from its session, and on the newest card the crew's from theirs on the same ground, with what each Trait does; the away card too. */
   await t('R1 RARES: the summary names every Rare the hunt found and what its Traits do', async () => {
     const CC = M.CC;
-    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href);
+    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href), SG = await import(pathToFileURL(join(M.ROOT, 'src/data/signatures.js')).href);
     const PID = '00000000-0000-4000-8000-00000000b004';
     const piece = (n, slot, session) => ({ id: '00000000-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), base: 'scholar_slippers', slot: 'boots', rarity: 'rare',
       traits: [{ id: 'carters_flight', rank: 1 }], session, found_by: slot, at_ms: 1000 + n, ground: 'hasks_ford', depth: 9 });
@@ -1647,16 +1647,18 @@ async function runTests(M) {
     eq(told.map((x) => [x.p.id.slice(-2), x.by]), [['01', ''], ['02', 'Wren']], 'this hero\'s Rare and Wren\'s on the same ground (never an older one, never another ground\'s)');
     eq(CC.raresOf([b, w, tm], b, card, false).map((x) => x.p.id.slice(-2)), ['01'], 'an older card names only this hero\'s');
     ok(PW.traitRules(told[0].p).map((r) => r.text).join('').length > 10, 'Carter\'s Flight I has no rule text: ' + JSON.stringify(PW.traitRules(told[0].p)));
+    ok(PW.ruleWords(told[0].p) === PW.traitRules(told[0].p)[0].text, 'the line of a Rare is not its Trait\'s rule: ' + PW.ruleWords(told[0].p));
+    ok(PW.ruleWords({ signature: 'cairn_belt' }) === SG.SIGNATURES.cairn_belt.tip, 'a Signature\'s line is not its own effect: ' + PW.ruleWords({ signature: 'cairn_belt' }));
     /* (the rows themselves live in hunt-summary-lines.js since Top loot says who a find is for, 2026-12-13) */
     const win = ['src/shell/windows/hunt-summary.js', 'src/shell/windows/hunt-summary-lines.js'].map((f) => readFileSync(join(M.ROOT, f), 'utf8')).join('\n'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
     ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
-      && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
+      && win.includes("text(el.querySelector('.hsum-rule'), ruleWords(x.p));") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
     /* a big find (a Very Rare, a Signature) leads the card, over the result; a Rare stays under Top loot, and no find is drawn twice */
     ok(win.indexOf('hsum-finds hsum-list') > win.indexOf('hsum-when"></p></header>') && win.indexOf('hsum-finds hsum-list') < win.indexOf('+ partyResultHtml()')
       && win.includes("rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));") && win.includes('rares = all.filter((x) => !isBigFind(x.p));'),
     'a Very Rare does not lead the summary');
-    ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
+    ok(away.includes("text(el.querySelector('.hsum-rule'), ruleWords(p));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
   /* EC-20 THE END CARD'S READS (playtest 2026-12-20): a party's Top loot names every own hero's finds and whose each is; Sell spare gear says what it
@@ -1731,8 +1733,9 @@ const MUTANTS = [
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },
-  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
-  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
+  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(x.p));", to: "text(el.querySelector('.hsum-rule'), '');" },
+  { test: 'R1', file: 'src/shell/piece-words.js', from: "SIGNATURES[p.signature].tip || ''", to: "''" },
+  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(p));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
   { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },

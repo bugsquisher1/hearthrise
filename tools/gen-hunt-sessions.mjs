@@ -474,7 +474,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    train"): 1641 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null: no longest
    training session. No ground, spawn, bid or end reason moves, and world_max_bytes stays 32768 (1680). Then 1687-job-then-train.sql (hunt_sessions.hours_limit
    past 24 for the yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-export const OUT_NAME = '1686-train-no-limit-hunt-sessions-catalogue.generated.sql';
+/* 1694-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1686 is STAGED before it and this forward file carries it whole. Only the
+   vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690. EDGE-ORDER: either. */
+export const OUT_NAME = '1694-tool-fittings-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

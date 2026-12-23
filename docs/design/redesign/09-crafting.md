@@ -1378,6 +1378,29 @@ Seven more wait with their grounds (Hobb's Fell, Carter's Rest, the Ox Road, Wyv
 
 So past Krell's Hold no open ground has a better cape or jewel until one of those grounds opens or a deep ground is given a Trait of one of these slots.
 
+### 4.22 Tool fittings: the choice a tool makes (2026-12-23, game designer; the owner: "Build all of it, in order")
+
+**How it plays.** Every trade's tool has room for one fitting. The player picks which, trade by trade, and changes it any time for free. A company getting its first Steel recipes to land puts a Copper Gauge on its hammer; one stocking up on food puts a Buckled Grip on its knife; one leveling Woodcutting puts a Marking Brush on its axe.
+
+| Fitting | Does | Best at | Made by | From |
+|---|---|---|---|---|
+| Buckled Grip (Quick) | +10% speed | Recipes the trade no longer fails: more goods a day | Smithing 11 | 4 Iron Bars, 15 Deserter's Buckles (Bellstone Cut) |
+| Copper Gauge (Precise) | up to +10 points of success | The newest recipe, which still fails | Artificing 21 | 4 Steel Bars, 15 Glowing Copper Flecks (Coppercap Warrens) |
+| Marking Brush (Keen) | +20% trade XP | Leveling the trade | Woodcrafting 11 | 4 Oak Planks, 30 Granary Rat Whiskers (Wickstead) |
+
+- **A fitting, not nine more tools.** The first draft had three special tools for each of nine trades: 27 items, and a player with a Quick Hoe and no Quick Knife. One fitting fits every tool, so three items carry the whole choice.
+- **One pool of work time a kind, for the whole company.** A fitting is 15 work-hours, whichever trades and heroes use it. Changing the choice wastes nothing: what is left stays for later.
+- **A choice never blocks work.** With none left a job takes fresh ones from Storage. With none in Storage it runs without one, and the window says so before Start.
+- **A fitting that would do nothing is not used up.** Precise on a recipe that never fails stays off it and loses no time.
+- **A job keeps the terms it started on.** Its planned time leaves the pool at the start, so four heroes at once each pay for theirs. Stopping gives back only the time not worked.
+- **Not sold by the Shop.** A company makes them or buys them on the Market, so they give hunters of three grounds and three making trades a buyer. No tiers and no quality: the workstations are the ladder already.
+- **"Sturdy" (twice the life) was cut.** A crafted tool costs about 0.017 hours of wage a work-hour, so doubling its life is worth about 1% and nobody would pick it over 10% more goods.
+- **No hunted part here is one a workstation or an imbuement takes**, so no fitting waits behind another system. Each part count is about one to one and a quarter hours of hunting for a party of four.
+
+**Measured.** Gold spent over gold made, the reference company at day 180, floor 85%: no tool 86.6, crafted tools 87.6, Shop tools 88.1, Quick on every trade all day 86.1. So Quick needs no gold price of its own. Trade Level 41, 61 and 99 are reached at 50.6, 150 and 918 worked hours, and at 42.1, 125 and 765 with Keen on every one of them. ASSUMED, not measured: how players will split their choices. Nobody has played it live.
+
+**Built, dark (2026-12-23), for the Work release after v0.3.39.** `WORK_FITS` in `src/data/trades.js`; `1690` (the items), `1691` (their recipes, and a job's pace bounded at 1320), `1692` (`hr_work_fits`, generated), `1693` (the choice, the pool, a job's own terms and `hr_work_fit_set`, S-231) and `1694` (vendor values), all under 4.19's switch. Proven by `tests/work-benches.mjs` WB-FIT and WB-FIT-DO and `tests/alpha-windows-work.mjs` AW-FIT.
+
 ## 5. The supply and demand lifecycle
 
 **What this model is.** Arithmetic on stated inputs. Nothing in this section was run on the engine. The inputs that only the engine or live play can give are named in section 5.8.

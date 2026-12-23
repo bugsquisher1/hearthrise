@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b9c994750bb5f621",
+ "authored": "533868bb9f34b507",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 266,
+  "levers": 267,
   "byCategory": {
    "base-damage": 15,
    "skill-scaling": 10,
@@ -82,12 +82,12 @@
    "rare-drops": 9,
    "equipment": 29,
    "imbuements": 2,
-   "economy": 57,
+   "economy": 58,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 148,
+   "global": 149,
    "archetype": 30,
    "content": 59,
    "exception-intentional": 20,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 82,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 43,
+   "not-playable:outside-hunt": 44,
    "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 64,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 159,
+   "asserted": 160,
    "mentioned only": 87,
    "none": 20
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 929,
-  "typed": 40525,
+  "bindings": 931,
+  "typed": 40534,
   "files": 379,
-  "lever": 341,
+  "lever": 343,
   "notLever": 588,
   "unclaimed": 0
  },
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -1714,10 +1714,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
-     "tests/lone-ranged.mjs",
-     "tests/tally-first-task-fits.mjs"
+     "tests/tally-first-task-fits.mjs",
+     "tests/wiki-window.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9069,13 +9069,6 @@
    "tests": {
     "asserts": [
      {
-      "file": "tests/lone-ranged.mjs",
-      "what": "LR-1, LR-2",
-      "reads": [
-       "CLOSE"
-      ]
-     },
-     {
       "file": "tests/hunt-core/monster-roles.mjs",
       "what": "close, play",
       "reads": [
@@ -9099,7 +9092,7 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "note": "played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance",
+    "note": "played by supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance",
     "existingPatches": []
    },
    "flags": [],
@@ -11619,7 +11612,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 92,
+    "mentionCount": 93,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12169,7 +12162,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 75,
+    "mentionCount": 74,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12238,7 +12231,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 64,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12371,7 +12364,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 141,
+    "mentionCount": 140,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12386,7 +12379,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 15,
       "distinct": 4,
       "low": 1,
@@ -12394,7 +12387,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12469,7 +12462,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 141,
+    "mentionCount": 140,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12487,7 +12480,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 1147,
       "distinct": 36,
       "low": 1,
@@ -12495,7 +12488,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -14852,7 +14845,7 @@
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15297,7 +15290,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 141,
+    "mentionCount": 140,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15315,7 +15308,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15323,7 +15316,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1535,
+      "rows": 1538,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15714,7 +15707,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 92,
+    "mentionCount": 93,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16188,7 +16181,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16243,7 +16236,7 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17255,6 +17248,67 @@
    "evidence": "MEASURED (tools/balance-program/redesign/sinks/town-benches.mjs; 09-crafting.md section 4.19)"
   },
   {
+   "id": "econ.work-fits",
+   "category": "economy",
+   "name": "The three tool fittings: speed, success and trade XP (dark)",
+   "sites": [
+    {
+     "file": "src/data/trades.js",
+     "line": 115,
+     "text": "export const WORK_FITS = Object.freeze({",
+     "binding": "WORK_FITS"
+    },
+    {
+     "file": "src/data/trades.js",
+     "line": 148,
+     "text": "const fitting = (trade, of, finds) => freeze({ trade, stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share(of, 1)], finds: Object.freeze(finds), ships: 'tools' });",
+     "binding": "fitting"
+    }
+   ],
+   "definition": "a trade's tool holds one fitting the player picks: Quick works 10% faster, Precise fails up to 10 fewer batches in 100, Keen earns 20% more trade XP. One lasts 15 work-hours, whichever trades use it. Each costs half a tool's work in bars or planks and 15 to 30 of one ground's common part",
+   "range": "the game designer 2026-12-23 (09 4.22). Quick 1.05 to 1.15: at 1.10 on every trade all day the reference company spends 86.1% of its gold, and the floor is 85%. SQL: hr_work_fits (1692, generated by tools/gen-work-benches.mjs); a job's pace is bounded at 1,320 (paceMax)",
+   "touches": "goods a worked hour (Quick, Precise) and how fast a trade levels (Keen: trade Level 61 at 125 worked hours, not 150); a use for three hunted parts",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/work-benches.mjs",
+      "what": "WB-FIT: chosen, spent once, frozen on the job, unworked time returned; WB-FIT-DO: each gives what it says and nothing else",
+      "reads": [
+       "WORK_FITS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/alpha-windows-hunts.mjs",
+     "tests/alpha-windows-pure.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/carry-over-db.mjs",
+     "tests/client-intent-surface.mjs",
+     "tests/hunt-summary.mjs",
+     "tests/kit-recipes.mjs",
+     "tests/lost-answers.mjs"
+    ],
+    "mentionCount": 13,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a choice of town work",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED on the reference company's ledger and the trade XP table (09-crafting.md section 4.22); how players split the choice is ASSUMED"
+  },
+  {
    "id": "econ.per-input",
    "category": "economy",
    "name": "The most goods one input makes",
@@ -17490,7 +17544,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 191,
+     "line": 205,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -20537,7 +20591,10 @@
   "src/data/trades.js#BASE_KINDS": {
    "pin": "keys",
    "keys": [
+    "deserters_buckle",
     "effect",
+    "glowing_copper_fleck",
+    "granary_whisker",
     "hunted",
     "opens",
     "share",
@@ -22849,6 +22906,23 @@
     "yew_plank"
    ],
    "typed": 39,
+   "bindings": 1
+  },
+  "src/data/trades.js#WORK_FITS": {
+   "pin": "count",
+   "keys": [
+    "pacePm",
+    "xpPm"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/trades.js#fitting": {
+   "pin": "count",
+   "keys": [
+    "share"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {

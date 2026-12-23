@@ -14,6 +14,10 @@
 -- EDGE: none. CLIENT: either. REVERSIBLE: the two passages out.
 -- ════════════════════════════════════════════════════════════════════════
 
+-- splices: public.hr_party_seat_own(uuid,integer,integer)
+-- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)
+-- splices: public.hr_hunt_party_leave(integer,uuid)
+
 -- ── §1 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
 do $mig$
 declare f record; r record; v_def text; v_md5 text;
@@ -66,12 +70,12 @@ $n$)) q(sig, was, now) where q.sig = f.sig loop
 end $mig$;
 
 -- ── §2 SELF-CHECK (CLAUDE.md §4), EXECUTED, every fixture rolled back ──
--- One session can't wait on itself, so the closing party is put where the caller reads it: hr_hunt_party_of is made to answer the closed party once, as a
--- caller that read before the close would have it. The race on two connections is tests/party-close-race.mjs.
+-- One session can't wait on itself, so what runs here is each function's plain path, on both sides of the new lines: an invite with no party and with one, an
+-- own seat, a Leave, a Leave from no party. The closing party itself is raced on two connections by tests/party-close-race.mjs, on the bodies pinned above.
 do $chk$
 declare
   v_a constant uuid := '000000c0-0000-4000-a000-000000170701'; v_b constant uuid := '000000c0-0000-4000-a000-000000170702';
-  v jsonb; v_u uuid; v_old uuid; v_new uuid; v_of text;
+  v jsonb; v_u uuid; v_old uuid;
 begin
   begin
     foreach v_u in array array[v_a, v_b] loop
@@ -82,26 +86,24 @@ begin
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'party-closed: hr_create_character refused: %', v - 'envelope'; end if;
     end loop;
     perform set_config('request.jwt.claim.sub', v_a::text, true);
-    v_old := public.hr_party_open(v_a, 0);
-    perform public.hr_party_drop(v_old, v_a, 0);
-    v_of := pg_get_functiondef('public.hr_hunt_party_of(uuid,integer)'::regprocedure);
-    execute format($f$create or replace function public.hr_hunt_party_of(p_user uuid, p_slot integer) returns uuid language plpgsql volatile
-      set search_path to 'public', 'pg_catalog' as $b$ begin
-        if current_setting('hr.probe_stale', true) = '1' then perform set_config('hr.probe_stale', '0', true); return %L::uuid; end if;
-        return (select m.party_id from public.hunt_party_members m join public.hunt_parties p on p.id = m.party_id
-                 where m.user_id = p_user and m.slot = p_slot and p.closed_at is null limit 1); end $b$ $f$, v_old);
-    perform set_config('hr.probe_stale', '1', true);
     v := public.hr_party_invite_core(v_a, 0, v_b, 0, 'hunt_party_invite', gen_random_uuid());
-    v_new := public.hr_hunt_party_of(v_a, 0);
-    if v->>'ok' is distinct from 'true' or v_new is null or v_new = v_old
-       or (select count(*) from public.hunt_party_invites i where i.to_user = v_b and i.party_id = v_new) <> 1
-       or exists (select 1 from public.hunt_party_invites i where i.party_id = v_old) then
-      raise exception 'party-closed: an invite behind a closing party answered % (party %, was %)', v, v_new, v_old; end if;
-    perform public.hr_party_drop(v_new, v_a, 0);
-    perform set_config('hr.probe_stale', '1', true);
-    v := public.hr_hunt_party_leave(0, gen_random_uuid());
-    if v->>'error' is distinct from 'no_party' then raise exception 'party-closed: a Leave behind a closing party answered %', v; end if;
-    execute v_of;
+    v_old := public.hr_hunt_party_of(v_a, 0);
+    if v->>'ok' is distinct from 'true' or v_old is null
+       or (select count(*) from public.hunt_party_invites i where i.to_user = v_b and i.party_id = v_old) <> 1 then
+      raise exception 'party-closed: a first invite answered % (party %)', v, v_old; end if;
+    v := public.hr_party_invite_core(v_a, 0, v_b, 0, 'hunt_party_invite', gen_random_uuid());
+    if v->>'ok' is distinct from 'true' or public.hr_hunt_party_of(v_a, 0) is distinct from v_old then
+      raise exception 'party-closed: an invite from an open party left it: %', v; end if;
+    v := public.hr_create_character(1);
+    if coalesce(v->>'ok', '') <> 'true' then raise exception 'party-closed: hr_create_character(1) refused: %', v - 'envelope'; end if;
+    v := public.hr_party_seat_own(v_a, 0, 1);
+    if v->>'ok' is distinct from 'true' or public.hr_hunt_party_of(v_a, 1) is distinct from v_old then
+      raise exception 'party-closed: an own hero was not seated in the open party: %', v; end if;
+    v := public.hr_hunt_party_leave(1, gen_random_uuid());
+    if v->>'ok' is distinct from 'true' or public.hr_hunt_party_of(v_a, 1) is not null or public.hr_hunt_party_of(v_a, 0) is distinct from v_old then
+      raise exception 'party-closed: a Leave answered %', v; end if;
+    v := public.hr_hunt_party_leave(1, gen_random_uuid());
+    if v->>'error' is distinct from 'no_party' then raise exception 'party-closed: a Leave from no party answered %', v; end if;
     raise exception 'PARTY-CLOSED-PROBE-ROLLBACK';
   exception when raise_exception then
     if sqlerrm <> 'PARTY-CLOSED-PROBE-ROLLBACK' then raise; end if;

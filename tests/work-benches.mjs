@@ -43,6 +43,13 @@
 //               takes it from there for no gold, once, also with two heroes on one quote, and says so in the start's answer; it lasts WORK_TOOL.madeHours;
 //               two due and one in stock take it and buy one; one in a bag is not taken; one gone from Storage before the start, or while it
 //               waited, is quote_changed and moves nothing
+//   WB-FIT      (1693-tool-fittings.sql) dark, the choice is not_open. Lit, every fitting reads as src/data/trades.js has it; one chosen and not owned changes
+//               nothing; the first start takes one from Storage, never the bag, journals it once and sets its planned time aside, and another hero's
+//               start shares the time left; work past its life is owed by the next one; one that left Storage while the start waited is quote_changed.
+//               Page open or browser closed, a job keeps the terms it started with, whatever is chosen after, and a stop hands back the time not worked
+//   WB-FIT-DO   Quick is core/trades.js's job at its pace, Precise its job at its added success and never past the last failure, Keen 1.2 times the XP,
+//               landed on the way or not; Precise is not spent on a job that never fails. An unknown fitting, a trade with no tool, another account and
+//               anon move nothing
 //   WB-CLOSED   a bench tier or a trade's tool the catalogue lost shuts its recipes past Level 20, never opens them
 //   WA-DARK     (1645-work-amounts.sql) dark, both amount verbs are not_open and no row has an `order`
 //   WA-EXACT    for every recipe that ships: the lot is the fewest goods whose inputs are whole; an amount takes its goods' exact share of the inputs, and
@@ -69,7 +76,7 @@ import { HARNESS as H } from './hunt-sessions-settle.mjs';
 
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const T = await mod('src/core/trades.js');
-const { WORK_BENCHES, WORK_TOOL } = await mod('src/data/trades.js');
+const { WORK_BENCHES, WORK_TOOL, WORK_FITS, fitItemOf } = await mod('src/data/trades.js');
 const { WORK_BENCH_GOODS } = await mod('src/data/bench-goods.js');
 const { askJobQuotes, jobListOf } = await mod('src/session/job-quotes.js');
 const { wageListPrice, wage } = await mod('src/data/wage.js');
@@ -80,6 +87,8 @@ const LIFE = WORK_TOOL.hours * HOUR;
 const CAT = T.tradeCatalogue();
 const RECIPES = T.jobRecipes(CAT);
 const TOP = Object.fromEntries(Object.keys(WORK_BENCHES.trades).map((t) => [t, Math.max(...RECIPES.filter((r) => r.trade === t).map((r) => T.benchTierOf(r.R)))]));
+/* the fastest any job goes: the top workstation's pace and the fastest fitting's */
+const PACE_TOP = Math.floor((T.benchPacePm(WORK_BENCHES.hours.length) * Math.max(...Object.values(WORK_FITS).map((f) => f.pacePm))) / 1000);
 const priceOf = (tier) => wageListPrice(WORK_BENCHES.hours[tier - 1] * 1000, 40 * (tier - 1));
 const opensAt = (tier) => 1 + (tier - 1) * WORK_BENCHES.levelSpan;
 /* a Cooking recipe on tier 2, and one on tier 1 with a fee */
@@ -128,6 +137,10 @@ function timeOf(r, level, pace, n) {
   const ms = Number((work + per - 1n) / per);
   return { ms, xp: Math.floor((ms * T.xpPm(level, r.R)) / 1000000) };
 }
+const fit = (db, u, trade, id, slot = 0, role) => as(db, u, 'select public.hr_work_fit_set($1, $2, $3)', [slot, trade, id], role);
+const left = async (db, u, id) => Number((await one(db, 'select left_ms::text from public.account_work_fits where user_id = $1 and fit = $2', [u, id])) || 0);
+const setLeft = (db, u, id, ms) => db.query('insert into public.account_work_fits (user_id, fit, left_ms) values ($1, $2, $3) on conflict (user_id, fit) do update set left_ms = excluded.left_ms', [u, id, ms]);
+const setBank = async (db, u, item, n) => { await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [u, item]); if (n > 0) await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3)', [u, item, n]); };
 const end = (db, u, early, slot = 0) => as(db, u, 'select public.hr_trade_job_end($1, $2, $3::uuid)', [slot, early, idem()]);
 const read = (db, u, slot = 0) => as(db, u, 'select public.hr_trade_job_quotes($1)', [slot]);
 const quote = (db, u, recipe, count, slot = 0) => one(db, 'select public.hr_trade_job_quote($1, $2, $3, $4)', [u, slot, recipe, count]);
@@ -203,7 +216,7 @@ const ARMS = {
 
   'WB-TWIN': async (db) => {
     const p = [];
-    const paces = [1000, ...WORK_BENCHES.hours.map((_, i) => T.benchPacePm(i + 1)), 1201, 5000];
+    const paces = [1000, ...WORK_BENCHES.hours.map((_, i) => T.benchPacePm(i + 1)), PACE_TOP, PACE_TOP + 1, 5000];
     for (const r of [R1, R2, RECIPES.find((x) => x.trade === 'mining'), RECIPES.filter((x) => x.trade === 'smithing').at(-1)]) for (const pace of paces) for (const ms of [0, 17 * MIN + 3, 8 * HOUR]) {
       const k = CAT.kinds[r.kind], L = Math.min(99, r.R + 6), o = { toolPm: pace, count: 5000, elapsedMs: ms };
       const b = await one(db, 'select public.hr_trade_job_bound($1, $2, $3, false, 0, $4, 5000, $5::bigint)', [r.kind, r.rung, L, pace, ms]);
@@ -213,8 +226,8 @@ const ARMS = {
       if (!b || b.attempts !== jb.attempts || b.spent_ms !== jb.spentMs || b.xp !== jb.xp || !s || s.plain !== jr.plain || s.returned !== jr.returned) { p.push(`${r.id} at pace ${pace} for ${ms} ms: SQL ${js(b)} ${js(s)}, JS ${js(jb)} ${js(jr)}`); break; }
     }
     const n = async (pace) => (await one(db, 'select public.hr_trade_job_bound($1, $2, 99, false, 0, $3, 100000, $4::bigint)', [R2.kind, R2.rung, pace, 80 * HOUR])).attempts;
-    const base = await n(1000), top = await n(1200), past = await n(5000);
-    if (!(top > base) || past !== top) p.push(`80 h at paces 1000, 1200 and 5000 tries ${base}, ${top} and ${past}`);
+    const base = await n(1000), top = await n(PACE_TOP), past = await n(5000);
+    if (!(top > base) || past !== top) p.push(`80 h at paces 1000, ${PACE_TOP} and 5000 tries ${base}, ${top} and ${past}`);
     return p;
   },
 
@@ -637,6 +650,132 @@ const ARMS = {
     return p;
   },
 
+  'WB-FIT': async (db) => {
+    const p = [], QUICK = fitItemOf('quick'), MADE = WORK_TOOL.madeHours * HOUR;
+    const u = await company(db, { heroes: 2 });
+    const no = await fit(db, u, 'cooking', 'quick');
+    if (!no || no.error !== 'not_open') p.push('dark, the choice answered ' + js(no));
+    await lit(db);
+    const want = Object.entries(WORK_FITS).map(([id, f]) => ({ id, item: fitItemOf(id), life_ms: MADE, pace_pm: f.pacePm, yield_pm: f.yieldPm, xp_pm: f.xpPm, left_ms: 0, stock: 0 })), key = (l) => JSON.stringify(l.map((f) => want.length && Object.keys(want[0]).map((k) => f[k])));
+    const list = (await read(db, u)).work;
+    if (!list || !Array.isArray(list.fits) || key(list.fits) !== key(want)) p.push('the fittings read ' + js(list && list.fits) + ', want ' + js(want));
+    /* chosen, none owned but in a bag: nothing changes */
+    const plain = await quote(db, u, R1.id, 6), set = await fit(db, u, 'cooking', 'quick'), own = () => read(db, u).then((r) => r.work.trades.cooking);
+    if (!okd(set) || !set.work || !set.work.trades.cooking.fit || set.work.trades.cooking.fit.on !== false || !Array.isArray(set.skills) === !set.state) p.push('the choice answered ' + js(set && { ok: set.ok, work: set.work && set.work.trades.cooking }));
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 5)', [u, QUICK]);
+    const none = await quote(db, u, R1.id, 6);
+    if (none.spent_ms !== plain.spent_ms || none.work.fit.on || none.work.fit.take !== 0) p.push('one chosen and not in Storage quotes ' + js(none));
+    /* one in Storage: quoted at its pace in the list and by the start, taken once, its planned time off the pool */
+    await setBank(db, u, QUICK, 1);
+    const q1 = await quote(db, u, R1.id, 6), kind = CAT.kinds[R1.kind], b1 = T.jobBound(kind, R1.rung, 21, { count: 6, elapsedMs: 1e12, toolPm: WORK_FITS.quick.pacePm });
+    if (q1.spent_ms !== b1.spentMs || !q1.work.fit.on || q1.work.fit.take !== 1 || q1.work.gold !== 0) p.push(`Quick quotes ${js(q1)}, want ${b1.spentMs} ms and one taken`);
+    const s1 = await start(db, u, R1.id, 6, 0), j1 = (await lastJob(db, u)) || {};
+    if (!okd(s1) || j1.fit !== 'quick' || await bank(db, u, QUICK) !== 0 || await left(db, u, 'quick') !== MADE - b1.spentMs) p.push(`the start answered ${err(s1)}, its job has ${j1 && j1.fit}, Storage ${await bank(db, u, QUICK)} and the fitting ${await left(db, u, 'quick')} ms, want ${MADE - b1.spentMs}`);
+    const led = await q(db, "select qty::text as n, gold::text as g, item_id from public.player_ledger where user_id = $1 and meta->>'reason' = 'work_fit'", [u]);
+    if (led.length !== 1 || led[0].n !== '-1' || led[0].item_id !== QUICK || Number(led[0].g) !== 0) p.push('the fitting is journalled as ' + js(led));
+    /* the other hero shares the time left; stopped half way, both hand back what they did not work */
+    const s2 = await start(db, u, R1.id, 5, 0, idem(), 1), j2 = (await lastJob(db, u, 1)) || {};
+    if (!okd(s2) || j2.fit !== 'quick' || Number(j2.fit_ms) < 1 || await left(db, u, 'quick') !== MADE - b1.spentMs - Number(j2.fit_ms)) p.push(`the second hero's start answered ${err(s2)} and left ${await left(db, u, 'quick')} ms`);
+    await fit(db, u, 'cooking', 'keen');
+    await pin(db, Date.parse(at('10:00')) + 9 * MIN);
+    await end(db, u, true); await end(db, u, true, 1);
+    if (await left(db, u, 'quick') !== MADE - 18 * MIN) p.push(`two jobs stopped after 9 minutes took ${(MADE - await left(db, u, 'quick')) / MIN} minutes off it, want 18`);
+    if ((await lastJob(db, u)).result.fit !== 'quick' || await left(db, u, 'keen') !== 0) p.push('a job settled with the fitting chosen after it started: ' + js((await lastJob(db, u)).result));
+    /* finished with the page open, and with the browser closed: the same time leaves it, and what it ran over is owed by the next */
+    await fit(db, u, 'cooking', 'quick');
+    for (const closed of [false, true]) {
+      await freshDay(db, u);
+      await setLeft(db, u, 'quick', 5 * MIN);
+      const t0 = Date.parse(at(closed ? '13:00' : '11:00')); await pin(db, t0);
+      const g = await quote(db, u, R1.id, 3), s = await start(db, u, R1.id, 3, 0);
+      await fit(db, u, 'cooking', null);
+      await pin(db, t0 + g.spent_ms + (closed ? 40 * MIN : 0));
+      if (closed) await sweep(db); else await end(db, u, false);
+      const r = await lastJob(db, u);
+      if (!okd(s) || r.end_reason !== 'done' || await left(db, u, 'quick') !== 5 * MIN - g.spent_ms) p.push(`${closed ? 'browser closed' : 'viewed'}: a whole job answered ${err(s)}, ended ${r.end_reason} and left ${await left(db, u, 'quick')} ms, want ${5 * MIN - g.spent_ms}`);
+      await fit(db, u, 'cooking', 'quick');
+      const owed = (await own()).fit;
+      if (owed.left_ms !== 0 || owed.on) p.push('a fitting worked past its life reads ' + js(owed));
+      await setBank(db, u, QUICK, 1); await freshDay(db, u);
+      const n = await quote(db, u, R1.id, 1);
+      if (!okd(await start(db, u, R1.id, 1, 0)) || await left(db, u, 'quick') !== MADE + 5 * MIN - g.spent_ms - n.spent_ms) p.push(`the next one has ${await left(db, u, 'quick')} ms, want ${MADE + 5 * MIN - g.spent_ms - n.spent_ms}`);
+      await end(db, u, true);
+    }
+    /* gone from Storage between the read under the key and the take, and before it: nothing moves */
+    await setLeft(db, u, 'quick', 0); await setBank(db, u, QUICK, 1);
+    const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [START])).replace(/\r/g, '');
+    for (const [what, line] of [['the take', "    if (v_q #>> '{work,fit,on}')::boolean then\n"], ['the lock', "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n"]]) {
+      if (def.split(line).length !== 2) throw new Error('HARNESS: the start has no single ' + what);
+      await db.exec(def.replace(line, () => '  delete from public.account_bank where user_id = v_uid and item_id = \'' + QUICK + '\';\n' + line));
+      const m0 = await moved(db, u), s = await start(db, u, R1.id, 1, 0);
+      await db.exec(def);
+      const had = what === 'the lock' ? await moved(db, u).then((m) => m === m0 || JSON.parse(m)[0].jobs === JSON.parse(m0)[0].jobs) : await moved(db, u) === m0;
+      if (!s || s.error !== 'quote_changed' || !had) p.push(`a start whose fitting left before ${what} answered ${err(s)} or moved something`);
+      await setBank(db, u, QUICK, 1);
+    }
+    /* another hero's start took the last of its time while this one waited: it does not run on with a fitting that is not there */
+    await setLeft(db, u, 'quick', 5 * MIN); await setBank(db, u, QUICK, 0);
+    const lock = "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));\n";
+    await db.exec(def.replace(lock, () => "  update public.account_work_fits set left_ms = -1 where user_id = v_uid and fit = 'quick';\n" + lock));
+    const late = await start(db, u, R1.id, 1, 0);
+    await db.exec(def);
+    if (!late || late.error !== 'quote_changed') p.push('a start whose fitting ran out while it waited answered ' + err(late));
+    return p;
+  },
+
+  'WB-FIT-DO': async (db) => {
+    const p = [], kind = CAT.kinds[R2.kind], add = WORK_FITS.precise.yieldPm;
+    /* the roll and the list's count at the added success are core/trades.js's */
+    for (const L of [21, 25, 33, 36, 60]) {
+      const y = await one(db, "select public.hr_work_fit_yield(jsonb_build_object('yield', $1::int), $2, $3)", [add, L, R2.R]), base = T.yieldPm(L, R2.R);
+      if (y !== Math.min(add, Math.max(0, 1000 - base))) p.push(`at Level ${L} Precise adds ${y} to a success of ${base}`);
+      for (const seed of [7, 4242]) {
+        const s = await one(db, 'select public.hr_trade_order_roll($1, $2, $3, 1000, 400, 0, $4, 1000000000000, $5::bigint, $6)', [R2.kind, R2.rung, L, R2.out, seed, y]), w = T.settleJob(kind, R2.rung, L, { benchPm: y, count: 400, elapsedMs: 1e12, seed });
+        if (!s || s.plain !== w.plain || s.returned !== 0) p.push(`400 batches at Level ${L} with Precise make ${js(s)}, core/trades.js ${w.plain}`);
+      }
+    }
+    const u = await company(db, { level: 21 });
+    await lit(db); await setTier(db, u, 'cooking', 2);
+    for (const id of Object.keys(WORK_FITS)) await setBank(db, u, fitItemOf(id), 50);
+    const row = async () => (await read(db, u)).recipes.find((x) => x.id === R2.id).quote;
+    /* a seed whose five batches fail once more without Precise, so a settle that leaves it out shows */
+    let seed = 1; const made5 = (benchPm) => T.settleJob(kind, R2.rung, 21, { benchPm, count: 5, elapsedMs: 1e12, seed }).plain;
+    while (made5(add) === made5(0)) seed++;
+    let hour = 10 * 60;   // each run at its own time: the last job is the newest started
+    const run1 = async (id, land) => {
+      await freshDay(db, u); await fit(db, u, 'cooking', id);
+      const t0 = Date.parse(at('00:00')) + (hour += 30) * MIN; await pin(db, t0);
+      const x0 = await tradeXp(db, u), r0 = await row(), g = await quote(db, u, R2.id, 5), s = await start(db, u, R2.id, 5, 0);
+      await db.query('update public.trade_jobs set seed = $2 where user_id = $1 and settled_at is null', [u, seed]);
+      if (land) { await pin(db, t0 + Math.floor(g.spent_ms / 2)); await as(db, u, 'select public.hr_trade_job_land(0)', []); }
+      await pin(db, t0 + g.spent_ms); await end(db, u, false);
+      const j = await lastJob(db, u), xp = await tradeXp(db, u) - x0;
+      await setTrade(db, u, 'cooking', 21);
+      return { ok: okd(s), made: r0.made / r0.count / R2.out, ms: g.spent_ms, xp, plain: j.result.plain, terms: [j.fit, j.pace, j.yield_pm, j.xp_pm] };
+    };
+    for (const land of [false, true]) for (const [id, f] of [[null, { pacePm: 1000, yieldPm: 0, xpPm: 1000 }], ...Object.entries(WORK_FITS)]) {
+      const pace = 1050 * f.pacePm / 1000 | 0, w = T.settleJob(kind, R2.rung, 21, { benchPm: f.yieldPm, toolPm: pace, count: 5, elapsedMs: 1e12, seed }), b = T.jobBound(kind, R2.rung, 21, { toolPm: pace, count: 5, elapsedMs: 1e12 });
+      const got = await run1(id, land), wl = { ms: b.spentMs, xp: Math.floor(b.xp * f.xpPm / 1000), plain: w.plain * R2.out, terms: [id, pace, f.yieldPm, f.xpPm] };
+      const same = got.ok && got.ms === wl.ms && got.xp === wl.xp && got.plain === wl.plain && js(got.terms) === js(wl.terms) && Math.abs(got.made - (T.yieldPm(21, R2.R) + f.yieldPm) / 1000) < 0.02;
+      if (!same) p.push(`${id || 'no fitting'}${land ? ', landed half way' : ''}: ${js(got)}, want ${js(wl)}`);
+    }
+    /* a job that never fails: Precise stays off it, whole */
+    await fit(db, u, 'cooking', 'precise'); await freshDay(db, u); await pin(db, at('20:00'));
+    const pool = await left(db, u, 'precise'), n = await bank(db, u, fitItemOf('precise')), sure = (await read(db, u)).recipes.find((x) => x.id === R1.id).quote;
+    const s = await start(db, u, R1.id, 2, 0);
+    if (!okd(s) || sure.work.fit.on || sure.work.fit.idle !== true || (await lastJob(db, u)).fit !== null || await left(db, u, 'precise') !== pool || await bank(db, u, fitItemOf('precise')) !== n) p.push(`Precise on a job that never fails reads ${js(sure.work.fit)}, its start ${err(s)}, and the fitting moved ${pool - await left(db, u, 'precise')} ms`);
+    await end(db, u, true);
+    /* forged */
+    const other = await company(db), m = await moved(db, u), chosen = async (x) => js(await q(db, 'select trade, fit from public.account_work_tools where user_id = $1 order by 1', [x])), c0 = await chosen(u);
+    for (const [what, v, code] of [['an unknown fitting', await fit(db, u, 'cooking', 'sturdy'), 'bad_fit'], ['a trade with no tool', await fit(db, u, 'alchemy', 'quick'), 'bad_trade'], ['no trade', await fit(db, u, null, 'quick'), 'bad_trade'],
+      ['a slot past the last', await fit(db, u, 'cooking', 'quick', 9), 'bad_slot'], ['an empty slot', await fit(db, u, 'cooking', 'quick', 4), 'no_character']]) if (!v || v.error !== code) p.push(`${what} answered ${js(v)}`);
+    const anon = await fit(db, u, 'cooking', 'quick', 0, 'anon');
+    if (!anon || !anon.thrown) p.push('anon answered ' + js(anon));
+    await fit(db, other, 'cooking', 'quick');
+    if (await moved(db, u) !== m || await chosen(u) !== c0) p.push('a forged or another account\'s choice moved something');
+    return p;
+  },
+
   'WB-CLOSED': async (db) => {
     const p = [];
     const u = await company(db);
@@ -676,9 +815,9 @@ const ARMS = {
         const w = timeOf(r, 99, d.pace, n);
         const needs = Object.fromEntries(Object.entries(r.inputs).map(([k, per]) => [k, per * n / r.out]));
         if (!okd(d) || d.spent_ms !== w.ms || Object.entries(needs).some(([k, v]) => d.needs[k] !== v) || Object.keys(d.needs).length !== Object.keys(needs).length) p.push(`${n} of ${r.id} takes ${js([d.spent_ms, d.needs, d.error])}, want ${js([w.ms, needs])}`);
-        const b = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, 1000000000000)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out]);
+        const b = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, 1000000000000, 0)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out]);
         if (b.xp !== w.xp || b.attempts !== Math.ceil(n / r.out)) p.push(`${n} of ${r.id} is worth ${js(b)}, want ${w.xp} XP`);
-        const early = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, $7::bigint)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out, w.ms - 1]);
+        const early = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, $7::bigint, 0)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out, w.ms - 1]);
         if (early.attempts !== b.attempts - 1) p.push(`${n} of ${r.id} is done a millisecond early`);
       }
     }
@@ -856,6 +995,7 @@ async function run(db, only) {
 const GIFT = 'public.hr_bench_gift()', BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)';
 const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_trade_job_quote(uuid,integer,text,integer)', TOWN = 'public.hr_work_town_of(uuid)';
 const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
+const FITSET = 'public.hr_work_fit_set(integer,text,text)';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
 const EACH = 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)';
 const HOURS = 'public.hr_trade_hour_use(uuid)';
@@ -874,7 +1014,7 @@ const MUTANTS = [
   { arm: 'WB-SAYS', name: 'the envelope never says the switch is on', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when false then jsonb_build_object('benches', true)" },
   { arm: 'WB-DARK', name: 'the switch is not read', fn: TOWN, find: "  if not public.hr_flag_on('work_benches') then return null; end if;\n", repl: '' },
   { arm: 'WB-DARK', name: 'wear is written while dark', fn: CLOSE, find: "  if v_ms > 0 and public.hr_flag_on('work_benches') then", repl: '  if v_ms > 0 then' },
-  { arm: 'WB-TWIN', name: 'the bound holds a pace at 1000', fn: 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', find: 'least(1200, greatest(1', repl: 'least(1000, greatest(1' },
+  { arm: 'WB-TWIN', name: 'the bound holds a pace at 1000', fn: 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', find: 'least(1320, greatest(1', repl: 'least(1000, greatest(1' },
   { arm: 'WB-GATE', name: 'no bench gate', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier then", repl: 'false then' },
   { arm: 'WB-GATE', name: 'the gate asks for the first tier that fits, not the highest', fn: OPEN, find: 'order by t.tier desc limit 1', repl: 'order by t.tier limit 1' },
   { arm: 'WB-BUY', name: 'the purse is never debited', fn: BUY, find: 'public.hr_purse_move(v_uid, -n.price, 0)', repl: 'public.hr_purse_move(v_uid, 0, 0)' },
@@ -884,8 +1024,8 @@ const MUTANTS = [
   { arm: 'WB-FORGE', name: 'the trade Level is not asked for', fn: BUY, find: 'when v_level < n.opens then', repl: 'when false then' },
   { arm: 'WB-FORGE', name: 'a short purse keeps the key claimed', fn: BUY, find: '    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;\n', repl: '' },
   { arm: 'WB-REPLAY', name: 'the key is not read again under the locks', fn: BUY, find: "answers the first one's decision (2027-04-19-key-under-lock.sql).\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);", repl: 'cut\n  v_r := null;' },
-  { arm: 'WB-BOTH', name: "the start drops the bench's pace", fn: START, find: "coalesce((v_q->>'pace')::int, 1000), v_tail, now(),", repl: '1000, v_tail, now(),' },
-  { arm: 'WB-BOTH', name: 'the settle rolls at the base pace', fn: CLOSE, find: 'j.pace, j.count, j.tail, j.out, v_ms, j.seed)', repl: '1000, j.count, j.tail, j.out, v_ms, j.seed)' },
+  { arm: 'WB-BOTH', name: "the start drops the bench's pace", fn: START, find: "coalesce((v_q->>'pace')::int, 1000), v_tail,\n", repl: '1000, v_tail,\n' },
+  { arm: 'WB-BOTH', name: 'the settle rolls at the base pace', fn: CLOSE, find: 'j.pace, j.count, j.tail, j.out, v_ms, j.seed, j.yield_pm)', repl: '1000, j.count, j.tail, j.out, v_ms, j.seed, j.yield_pm)' },
   { arm: 'WB-BOTH', name: 'the fee is still charged', fn: QUOTE, find: 'else 0 end;', repl: 'else 1 end;' },
   { arm: 'WB-WEAR', name: 'the wear is a flat amount', fn: CLOSE, find: 'values (p_user, j.trade, v_ms)', repl: 'values (p_user, j.trade, 60000)' },
   { arm: 'WB-TOOL', name: 'the tools due are not read again under the depot key', fn: START, find: "  if v_q ? 'work' and (", repl: "  if false and v_q ? 'work' and (" },
@@ -899,15 +1039,32 @@ const MUTANTS = [
   { arm: 'WB-MADE', name: "the start's answer hides the tool it took", fn: START, find: "case when v_q ? 'work' then jsonb_build_object('work', v_q->'work') else", repl: 'case when false then null else' },
   { arm: 'WB-MADE', name: 'made tools are quoted and never used', fn: DUE, find: 'greatest(0, p_stock) >= v_all', repl: 'false' },
   { arm: 'WB-MADE', name: 'a made tool gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the made tools left Storage'; end if;", repl: 'null;' },
+  { arm: 'WB-FIT', name: 'the choice opens while dark', fn: FITSET, find: "if not public.hr_flag_on('work_benches') then", repl: 'if false then' },
+  { arm: 'WB-FIT', name: 'one chosen and not owned works all the same', fn: TOWN, find: 'f.fit is not null and n.stock >= n.take as on_', repl: 'f.fit is not null as on_' },
+  { arm: 'WB-FIT', name: 'the fitting taken stays in Storage', fn: START, find: '      if v_fresh > 0 then\n', repl: '      if false then\n' },
+  { arm: 'WB-FIT', name: 'one gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the fittings left Storage'; end if;", repl: 'null;' },
+  { arm: 'WB-FIT', name: 'a fitting never runs out', fn: START, find: "v_fresh * v_f.life_ms - (v_q->>'spent_ms')::bigint)", repl: 'v_fresh * v_f.life_ms)' },
+  { arm: 'WB-FIT', name: 'the fitting is not read again under the depot key', fn: START, find: "t.w #> '{fit,left_ms}', t.w #> '{fit,stock}') from", repl: "v_q #> '{work,fit,left_ms}', v_q #> '{work,fit,stock}') from" },
+  { arm: 'WB-FIT', name: 'a stop keeps the time it did not work', fn: CLOSE, find: 'if j.fit_ms > v_ms then', repl: 'if false then' },
+  { arm: 'WB-FIT', name: 'what a fitting ran over is forgiven', fn: TOWN, find: 'else -coalesce(l.left_ms, 0) / f.life_ms + 1 end', repl: 'else 0 end' },
+  { arm: 'WB-FIT', name: 'the read hides the fittings', fn: 'public.hr_work_view(uuid)', find: "'life_ms', f.life_ms, 'pace_pm'", repl: "'life_ms', 0, 'pace_pm'" },
+  { arm: 'WB-FIT-DO', name: 'the settle leaves the success out', fn: CLOSE, find: 'v_ms, j.seed, j.yield_pm)', repl: 'v_ms, j.seed, 0)' },
+  { arm: 'WB-FIT-DO', name: 'a landing pays its own XP', fn: 'public.hr_trade_job_land(integer)', find: "(v_roll->>'xp')::bigint * j.xp_pm / 1000", repl: "(v_roll->>'xp')::bigint * 5" },
+  { arm: 'WB-FIT-DO', name: 'Keen pays plain XP', fn: CLOSE, find: '* j.xp_pm / 1000)', repl: ')' },
+  { arm: 'WB-FIT-DO', name: 'the success goes past the last failure', fn: 'public.hr_work_fit_yield(jsonb,integer,integer)', find: 'least(coalesce(', repl: 'greatest(coalesce(' },
+  { arm: 'WB-FIT-DO', name: 'the list does not count the success', fn: ROWS, find: 'public.hr_work_fit_yield(v_w->r.trade, g.lv, r.r_level), pc.n', repl: '0, pc.n' },
+  { arm: 'WB-FIT-DO', name: 'Precise is spent on a job that never fails', fn: 'public.hr_work_fit_for(jsonb,integer,integer)', find: 'p_level, p_r_level) = 0', repl: 'p_level, p_r_level) < 0' },
+  { arm: 'WB-FIT-DO', name: 'any fitting is taken', fn: FITSET, find: 'if p_fit is not null and not exists', repl: 'if false and not exists' },
+  { arm: 'WB-FIT-DO', name: 'any trade is taken', fn: FITSET, find: 'if p_trade is null or not exists', repl: 'if false and not exists' },
   { arm: 'WB-CLOSED', name: 'a lost tier opens the recipe', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier", repl: "(v_w->r.trade->>'tier')::int < bn.tier" },
   { arm: 'WB-ORDER', name: 'orders for a tool are taken while dark', fn: ORDER, find: "  if not public.hr_flag_on('work_benches')\n", repl: '  if false\n' },
   { arm: 'WA-DARK', name: 'an amount starts while dark', fn: 'public.hr_trade_order_start(integer,text,bigint,bigint,uuid)', find: "if not public.hr_flag_on('work_benches') then", repl: 'if false then' },
-  { arm: 'WA-EXACT', name: 'a short batch takes a whole batch of time', fn: 'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint)', find: '(p_count - 1) * p_out + p_tail', repl: 'p_count * p_out' },
+  { arm: 'WA-EXACT', name: 'a short batch takes a whole batch of time', fn: 'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint,integer)', find: '(p_count - 1) * p_out + p_tail', repl: 'p_count * p_out' },
   { arm: 'WA-EXACT', name: 'inputs are counted by the whole batch', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'e.value::bigint * p_amount / v_out', repl: 'e.value::bigint * v_n' },
   { arm: 'WA-BOTH', name: 'a short batch lands whole', fn: CLOSE, find: 'then v_out - j.tail else 0 end;', repl: 'then 0 else 0 end;' },
   { arm: 'WA-BOTH', name: 'a landing lands the short batch whole', fn: 'public.hr_trade_job_land(integer)', find: 'j.count - case when j.tail > 0 then 1 else 0 end, v_ms, j.seed)', repl: 'j.count, 1000000000000, j.seed)' },
   { arm: 'WA-STOP', name: 'a stop hands back a whole batch for the short one', fn: CLOSE, find: 'l.per * v_cut * case when v_unused > 0 then 1 else', repl: 'l.per * v_cut * case when v_unused > 0 then 0 else' },
-  { arm: 'WA-STOP', name: 'the short batch never fails', fn: 'public.hr_trade_order_roll(text,integer,integer,integer,integer,integer,integer,bigint,bigint)', find: "(r->>k)::bigint - (w->>k)::bigint)", repl: "case k when 'plain' then 1 else 0 end)" },
+  { arm: 'WA-STOP', name: 'the short batch never fails', fn: 'public.hr_trade_order_roll(text,integer,integer,integer,integer,integer,integer,bigint,bigint,integer)', find: "(r->>k)::bigint - (w->>k)::bigint)", repl: "case k when 'plain' then 1 else 0 end)" },
   { arm: 'WA-MAX', name: 'the most goods stop at whole batches', fn: 'public.hr_trade_order_row(uuid,integer,text,integer,jsonb,bigint,bigint,bigint,timestamp with time zone,jsonb,bigint)', find: 'v_max := v_max - v_max % v_lot;', repl: 'v_max := v_max - v_max % v_out;' },
   { arm: 'WA-MAX', name: 'an amount past the work day starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'if p_amount > v_cap then', repl: 'if false then' },
   { arm: 'WA-FORGE', name: 'part of a lot starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'or p_amount % v_lot <> 0 then', repl: 'then' },

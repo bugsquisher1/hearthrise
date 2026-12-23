@@ -76,6 +76,7 @@ import {
   SHIM_CRYPTO, SHIM_CRYPTO_NAMED, SHIM_VAULT, SHIM_NET,
   PROBE, K_SECRET, K_BODY, K_BUCKET, K_SHA, K_MAC, lit,
 } from './world-tick-token-shims.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import {
   tickGate, tickBodyAuthOk, parseTickToken, tickWindowOk, tickBucketOf,
   tickTokenMac, tickBodySha256, tickSecretUsable,
@@ -114,18 +115,18 @@ async function boot(crypto = SHIM_CRYPTO) {
 }
 
 /* Plant the probe character the driver needs to roster anything at all. */
-async function plantProbe(db) {
+async function plantProbe(db, kind = 'gather') {
   const [{ activity_id }] = (await db.query(
-    "select activity_id from public.hr_activities where kind = 'gather' limit 1")).rows;
+    "select activity_id from public.hr_activities where kind = $1 and ($1 <> 'artisan' or activity_id like 'fuel\\_%') order by activity_id limit 1", [kind])).rows;
   await db.exec(`
     insert into auth.users (id) values (${lit(PROBE)}) on conflict do nothing;
     insert into public.player_state (user_id, slot, hp, version,
                                      accrued_to, active_kind, active_id, active_since)
-    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', 'gather',
+    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', ${lit(kind)},
             ${lit(activity_id)}, now() - interval '1 hour')
     on conflict (user_id, slot) do nothing;
     insert into public.hr_tick_ownership (user_id, slot, channel, owned)
-    values (${lit(PROBE)}, 0, 'gather', true) on conflict do nothing;
+    values (${lit(PROBE)}, 0, ${lit(kind)}, true) on conflict do nothing;
     update public.hr_tick_config set enabled = true,
       edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/'
             || 'hr-accrue-token-leak-probe-does-not-exist' where id;`);
@@ -371,7 +372,30 @@ async function main(selftest) {
       applyErr !== null && applyErr.includes('HR_TICK_NO_PGCRYPTO'), applyErr);
   }
 
-  if (!selftest) return;
+  // ── X-9  THE LIVE DRIVER, AT THE CHAIN END, FAILS CLOSED ─────────────────
+  // From tests/world-tick-token-failclosed.mjs (F-1, F-3, F-4), retired 2026-12-23: it rebuilt the whole chain four times for
+  // these answers. The three states are built here on one restored chain, after the apply: the driver reads each at every fire.
+  // Its F-2 (the apply refuses with Vault and no pgcrypto) is X-8d.
+  console.log('\nX-9  the live driver: no crypto, then no Vault, then both');
+  const { db: live } = await bootReplay();
+  for (const [id, pass, detail] of await liveDriver(live)) ok(id, pass, detail);
+
+  if (!selftest) { await live.close(); return; }
+
+  // ── X-9's own defects, planted in the driver the chain ends with ──
+  const def = (await live.query("select pg_get_functiondef('public.hr_tick_cron_run()'::regprocedure) d")).rows[0].d;
+  for (const [name, from, to] of [
+    ['MX8 no pgcrypto is not refused: the fire goes on with no mac', "'outcome', 'no_hmac'", "'outcome', 'posted'"],
+    ['MX9 the no_hmac fire is not journalled', "perform public.hr_tick_cron_note('no_hmac',", "perform public.hr_tick_cron_note('empty',"],
+    ['MX10 a fire with no tick secret posts', 'if not v_have_tok or v_gate is null then', 'if false then'],
+  ]) {
+    if (def.split(from).length !== 2) { ok(`${name}: HARNESS, its text stands ${def.split(from).length - 1} time(s)`, false); continue; }
+    await live.exec(def.replace(from, () => to));
+    let red;
+    try { red = (await liveDriver(live)).filter(([, pass]) => !pass).map(([id]) => id.split(' ')[0]); } catch (e) { red = [`X-9 raised: ${String(e.message).split('\n')[0]}`]; }
+    ok(`${name} (${red.join(', ') || 'NOT CAUGHT'})`, red.length > 0);
+  }
+  await live.close();
 
   // ── MUTATIONS. Every arm above must be reachable by a defect. ────────────
   console.log('\n--selftest  five defects planted in the file under review; each must be refused');
@@ -426,6 +450,19 @@ async function main(selftest) {
       '§0b, at apply time — the algorithm is present and is not found',
       SHIM_CRYPTO_NAMED],
   ];
+  /* X-8d's own: §0b and its backstop d10 both downgraded to a notice is T-1 itself. The file must then apply green, which is what X-8d
+     goes red on (from tests/world-tick-token-failclosed.mjs MF3). */
+  {
+    const gate = "  if to_regclass('vault.decrypted_secrets') is not null\n     and public.hr_tick_crypto_schema() is null then\n    raise ";
+    const d10 = " 'd10: pgcrypto is unreachable on a database that has Vault, and the '";
+    let refused = null;
+    try {
+      const b = await bootReplay({ seedBefore: new Map([[TOKEN_FILE, SHIM_VAULT + SHIM_NET]]), upTo: TOKEN_FILE,
+        patches: new Map([[TOKEN_FILE, [[gate + 'exception', gate + 'notice'], ['raise exception' + d10, 'raise notice' + d10]]]]) });
+      await b.db.close();
+    } catch (e) { refused = String((e && e.message) || e).split('\n').slice(0, 2).join(' '); }
+    ok('MX11 both of the apply\'s gates downgraded to a notice (T-1): it applies green, so X-8d goes red', refused === null, refused);
+  }
   let caught = 0;
   for (const [name, file, patch, by, shim] of mutations) {
     let red = null;
@@ -442,6 +479,30 @@ async function main(selftest) {
     else { failed += 1; console.log(`  ✗ ${name} — PLANTED AND NOT CAUGHT (expected ${by})`); }
   }
   console.log(`\n  ${caught}/${mutations.length} planted defects caught`);
+}
+
+/* X-9: the three states in turn on one chain; what each fire answered, journalled and posted. The two stubs leave first, so a second
+   call (a mutant's) starts where the first did. */
+async function liveDriver(db) {
+  await db.exec('drop schema if exists extensions cascade; drop schema if exists vault cascade; drop schema if exists net cascade; delete from public.hr_tick_cron_log;');
+  await plantFuelRuns(db);
+  await plantProbe(db, 'artisan');
+  const fireNow = async () => (await db.query('select public.hr_tick_cron_run() r')).rows[0].r;
+  const log = async (o) => (await db.query('select count(*)::int n, max(detail->>\'hint\') h from public.hr_tick_cron_log where outcome = $1', [o])).rows[0];
+  const posted = async () => (await db.query('select count(*)::int n from net.http_request_queue')).rows[0].n;
+  const out = [];
+  await db.exec(SHIM_NET);
+  const sch = (await db.query('select public.hr_tick_crypto_schema() s')).rows[0].s;
+  const none = await fireNow(), noted = await log('no_hmac');
+  out.push(['X-9a no pgcrypto: `no_hmac`, nothing posted', sch === null && none && none.ok === false && none.outcome === 'no_hmac' && await posted() === 0, JSON.stringify({ sch, none })]);
+  out.push(['X-9b ...journalled once, with the operator\'s fix in its hint', noted.n === 1 && /create extension if not exists pgcrypto/.test(noted.h || ''), JSON.stringify(noted)]);
+  await db.exec(SHIM_CRYPTO);
+  const bare = await fireNow();
+  out.push(['X-9c pgcrypto and no Vault: `no_secret`, its own outcome, nothing posted', bare && bare.ok === false && bare.outcome === 'no_secret' && await posted() === 0, JSON.stringify(bare)]);
+  await db.exec(SHIM_VAULT);
+  const both = await fireNow();
+  out.push(['X-9d both: the fire posts, signed', both && both.outcome === 'posted' && both.auth === 'v1' && await posted() > 0, JSON.stringify(both)]);
+  return out;
 }
 
 /* The mutation probe: re-run the arms that can see a defect, and return the

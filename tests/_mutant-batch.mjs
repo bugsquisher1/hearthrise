@@ -17,6 +17,24 @@ import { writeSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 export const MUTANT_BATCH = 20;
+
+/* THE CASES ALONE BY DAY (Tyler, 2026-12-23): tests/hunt-core/run-all.mjs sets HR_CASES_ONLY on every run, and its `--mutate` (the
+   nightly, and a push that edits a hunt-core test) does not. A file says so on its first ask, and run-all is red for one that never does. */
+export const CASES_ONLY_SAID = 'cases only: the mutants wait for the night';
+let said = false;
+/** Do this file's mutants wait? */
+export function casesOnly(env = process.env) {
+  if (env.HR_CASES_ONLY !== '1') return false;
+  if (!said) { said = true; console.log(CASES_ONLY_SAID); }
+  return true;
+}
+/** The cases are over: with the mutants waiting, the report's verdict (`finish()` prints it and exits 1 on a red) is the file's. */
+export function casesDone(report) {
+  if (!casesOnly()) return;
+  report.finish();
+  process.exit(0);
+}
+
 const BATCH_ARG = '--mutant-batch=';
 const ANSWER = 'MUTANT-ANSWER ';
 export const inMutantBatch = (argv = process.argv) => argv.some((a) => a.startsWith(BATCH_ARG));

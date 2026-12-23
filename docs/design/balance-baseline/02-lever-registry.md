@@ -39,15 +39,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 57 | 43 | 2 | 12 | 0 | 0 | 51 | 44 |
-| **All** | **266** | 148 | 30 | 59 | 29 | 25 | 154 | 159 |
+| Economy sources and sinks | 58 | 44 | 2 | 12 | 0 | 0 | 52 | 45 |
+| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 160 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 929 (in 379 files, 40525 typed numbers) |
-| Claimed by a lever | 341 |
+| Top-level bindings in the rule code that hold a typed number | 931 (in 379 files, 40534 typed numbers) |
+| Claimed by a lever | 343 |
 | Claimed by a not-a-lever reason | 588 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
@@ -316,7 +316,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `mon.run-rooms` Tower and Catacomb rooms | Monster HP, damage, armor, resistances and behavior | tools/balance-sim/tower-curve.mjs plays climbs apart from the matrix |
 | not-in-runs | `party.under-floor` Under-floor Level share | Party bonuses and interactions | every matrix cell seats one Level (mixed-Level cells are owed: 13-build-plan MM-19, OC1 to OC3) |
 | not-in-runs | `reward.tower-first-gold` The Burning Tower's first-climb gold | Monster XP and loot values | the matrix plays no climb |
-| not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
+| not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
 | not-in-runs | `roles.table` Monster roles (reach, range, splash, held, blow) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe with --styles (lineups) against the roles-off candidate. No matrix run plans a stance |
 | not-in-runs | `sustain.mana-seconds` The reference healer's mana in seconds of casting | Regeneration | a definition checked against the heal row and the pool, not a dial the engine reads yet |
 | not-in-runs | `sustain.shares` Sustain shares at the reference (regeneration, heal spells, food) | Regeneration | a reading the V1 probe makes (tools/balance-program/redesign/foundations/run.mjs). The engine reads the heal rows and rates, not these yet |
@@ -357,6 +357,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.work-benches` The four workbenches: tier prices and speed (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `econ.work-block` Bought town-work block price | Economy sources and sinks | a block is bought in town, never by a cell |
 | outside-hunt | `econ.work-day` A hero's daily town work | Economy sources and sinks | town work is not a hunt cell. 09 section 5.8 names the labor model the Lab must add |
+| outside-hunt | `econ.work-fits` The three tool fittings: speed, success and trade XP (dark) | Economy sources and sinks | a choice of town work |
 | outside-hunt | `econ.work-premium` Premium's extra town work | Economy sources and sinks | town work is not a hunt cell |
 | outside-hunt | `econ.work-tool` The company tool's life and price (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `rare.chest-keys` Chest keys and opens | Rare-drop probabilities | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

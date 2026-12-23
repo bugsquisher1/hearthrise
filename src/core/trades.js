@@ -36,7 +36,7 @@
 //
 // PURE ESM, dual-runtime. No clock, no Math.random: the dice are src/core/rng.js from the job's seed.
 // ════════════════════════════════════════════════════════════════════════
-import { TRADE_LEVERS, WORK_BENCHES, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
+import { TRADE_LEVERS, WORK_BENCHES, WORK_FITS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
 import { CONSUMABLES } from '../data/consumables.js';
@@ -61,8 +61,8 @@ export const TRADE_PM = Object.freeze({
   storeLag: TRADE_LEVERS.store.lagSteps, floorShare: pm(TRADE_LEVERS.store.floorShare), storeBudget: pm(TRADE_LEVERS.store.budgetHours),
   toolMs: Math.round(TRADE_LEVERS.tool.hours * HOUR_MS), toolLifeRung: pm(TRADE_LEVERS.tool.lifeRung),
   tierSteps: GEAR_STEPS.tierSteps,
-  /* the fastest pace a job may work at: the top bench tier with a tool at its band */
-  paceMax: 1000 + pm(WORK_BENCHES.speedStep) * (WORK_BENCHES.hours.length - 1),
+  /* the fastest pace a job may work at: the top bench tier with a tool at its band and the fastest fitting */
+  paceMax: Math.floor((1000 + pm(WORK_BENCHES.speedStep) * (WORK_BENCHES.hours.length - 1)) * Math.max(...Object.values(WORK_FITS).map((f) => f.pacePm)) / 1000),
 });
 
 /** The trade Level rung `rung` (1-based) opens at. */
@@ -221,6 +221,7 @@ export function jobRecipes(cat = null) {
       const u = h.stream === 'meat' ? setGoods(n.kind, n.face) : huntedUnits(h.stream, h.pm, c);
       if (!h.face || !u) ok = false; else hunted[h.face] = (hunted[h.face] || 0) + u;
     }
+    Object.assign(hunted, KINDS[n.kind].finds);
     if (ok) row(n.id, n.kind, n.band, n.name, n.rung, n.face, town, hunted, null);
   }
   const imb = c.kinds.imbuement;

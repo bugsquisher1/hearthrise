@@ -1445,14 +1445,14 @@
         "why": "Soft Scale and Ram's Head fix (it94d5 8011da0f12, S-225 follow-up): weapon-type weakness rule and the caster/archer Ram's Head rows in trait-rules/trait-roll/traits"
       },
       {
-        "bytes": 4231936,
+        "bytes": 4197600,
         "on": "2026-12-23",
-        "why": "Quickthorn Maze and Greenfire Smelter join the staged packs (maps, grids, ten Traits); Hobb's Fell and The Saltings stand on their own maps"
+        "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
       },
       {
-        "bytes": 4232236,
+        "bytes": 4234977,
         "on": "2026-12-23",
-        "why": "Wyvern Roost's own map in place of the borrowed one (its walk, road and burnt crag are more grid rows), and Carter's Rest's armor hours"
+        "why": "the two second choices (closed): the Quickthorn Maze and the Greenfire Smelter with their gear, Traits and monsters; and the Fell, the Saltings, Carter's Rest, the Ox Road and the Roost on their own maps"
       }
     ]
   }

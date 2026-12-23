@@ -43,7 +43,7 @@ Szczęka Szczęki Szczęk;Szczypce Szczypce Szczypiec;Szkło Szkła Szkieł;Sznu
 Wąs Wąsy Wąsów;Welon Welony Welonów;Wełnianka Wełnianki Wełnianek;Wędzidło Wędzidła Wędzideł;Węgiel Węgle Węgli;Węgle Węgle Węgli;Węzeł Węzły Węzłów;Wiązka Wiązki Wiązek
 Wieniec Wieńce Wieńców;Wodery Wodery Woderów;Worek Worki Worków;Zapadnia Zapadnie Zapadni;Zaprawa Zaprawy Zapraw;Zatyczka Zatyczki Zatyczek;Zawias Zawiasy Zawiasów;Ząb Zęby Zębów
 Ziarno Ziarna Ziaren;Ziele Zioła Ziół;Ziemniak Ziemniaki Ziemniaków;Złocenie Złocenia Złoceń;Złotokorzeń Złotokorzenie Złotokorzeni;Złotoskrzelik Złotoskrzeliki Złotoskrzelików
-Znacznik Znaczniki Znaczników;Znak Znaki Znaków;Zwornik Zworniki Zworników;Żar Żar Żaru;Żarowoc Żarowoce Żarowoców;Żądło Żądła Żądeł;Żel Żele Żeli;Żeton Żetony Żetonów`
+Znacznik Znaczniki Znaczników;Znak Znaki Znaków;Zwornik Zworniki Zworników;Żar Żar Żaru;Żarowoc Żarowoce Żarowoców;Żądło Żądła Żądeł;Żel Żele Żeli;Żeton Żetony Żetonów;Chwyt Chwyty Chwytów;Wzornik Wzorniki Wzorników;Pędzel Pędzle Pędzli`
   .trim().split(/[;\n]/).map((row) => { const [w, few, many] = row.split(' '); return [w, [few, many]]; }));
 
 /* Adjectives that stand after their noun and follow it. */

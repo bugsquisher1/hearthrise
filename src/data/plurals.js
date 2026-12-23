@@ -15,7 +15,7 @@ import { manyIn } from './lang.js';
 const MASS = new Set(['Chitin', 'Choirbone', 'Cider', 'Coal', 'Cordial', 'Dust', 'Emberfruit', 'Essence', 'Fleece', 'Food', 'Frostfin', 'Fur', 'Gel', 'Gilding',
   'Goldenroot', 'Goldgill', 'Ichor', 'Jelly', 'Juice', 'Lobster', 'Meat', 'Moonbloom', 'Moonfish', 'Mortar', 'Ore', 'Pikeperch', 'Pithwood', 'Shark', 'Shrimp',
   'Steel', 'Swordfish', 'Tallow', 'Tea', 'Thread', 'Trout', 'Weed', 'Wheat', 'Wire']);
-const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves', Wolf: 'Wolves' });
+const ODD = Object.freeze({ Knife: 'Knives', Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves', Wolf: 'Wolves' });
 
 /** The name of more than one; `n` the count beside it, where there is one (Polish counts three ways). Pure.
     @param {string} name

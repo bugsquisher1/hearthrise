@@ -57,7 +57,7 @@ export function floorsOf({ w, h, left }) {
 
 const VERSION = new URL(import.meta.url).search, PICTURES = new Map();
 /* a ground's picture at one size: here (an img), on its way or missing (null). `then` is called once, when it arrives */
-function pictureOf(doc, name, then) {
+export function pictureOf(doc, name, then) {
   let at = PICTURES.get(name);
   if (!at) {
     const img = doc.createElement('img');
@@ -81,10 +81,10 @@ function rimmed(doc, sprite, ink) {
   return o;
 }
 
-/** A creature's idle frame at one bitmap px an art px, or null before its art is here (creature-sprite.js drawCreature). */
-export function spriteOf(doc, art, id) {
+/** A creature's idle frame facing `dir` at one bitmap px an art px, or null before its art is here (creature-sprite.js drawCreature). */
+export function spriteOf(doc, art, id, dir = 'e') {
   const c = doc.createElement('canvas');
-  if (!art || !drawCreature(c, art, id, { dir: 'e' })) return null;
+  if (!art || !drawCreature(c, art, id, { dir })) return null;
   const k = Math.max(1, Math.floor((doc.defaultView.devicePixelRatio || 1) + 1e-9));
   if (k === 1) return c;
   const o = doc.createElement('canvas');

@@ -22,7 +22,6 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { TARGET_MODES, HUNT_STANCES } from '../../data/rule-subjects.js';
-import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
@@ -35,6 +34,7 @@ import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
 import { vitalsNow, stockNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
+import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
@@ -262,7 +262,7 @@ function tipOfMedal(el) {
     + at('ironhud.food_used', 'hud.hp', l.food) + at('ironhud.drink_used', 'hud.mana', l.drink) + at('ironhud.falls_back', 'hud.hp', l.fall);
   const foot = (v.xpPct === null || v.xpPct === undefined ? '' : IK.row(t('ironhud.xp_label'), Math.floor(v.xpPct * 100) + '%'))
     + (a && a.nextLevelMs !== null ? IK.row(t('ironhud.next_level'), shortTime(a.nextLevelMs)) : '');
-  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (HUNT_ROLES[n.role] ? ' ' + HUNT_ROLES[n.role].label : '') }, body, foot);
+  return IK.tip({ name: nameOf(cs) || t('hud.level'), sub: (v.level === null ? '' : t('hud.level') + ' ' + v.level) + (roleName(n.role) ? ' ' + roleName(n.role) : '') }, body, foot);
 }
 
 /* A food, drink or ammunition in the open window: a rule's row, one on offer, or one that fits the Equipment slot. */

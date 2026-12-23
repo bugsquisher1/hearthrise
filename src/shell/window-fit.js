@@ -23,6 +23,7 @@
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 import { underTarget } from './iron-place.js';
+import { topEdge } from './iron-sizes.js';
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
@@ -73,7 +74,7 @@ export function dockedHeight(w) {
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
  *  the bar, and a docked window whose column crosses a top bar (`hunt.tops`, the rows marked keepClear) starts one gap below it.
  *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not; an L window covers it (iron-hud.css). */
-export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
+export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';
@@ -89,18 +90,50 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = []) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);
       if (w.style.maxHeight) w.style.maxHeight = '';
-      over = overBar(cap, w.offsetHeight, rise);
+      /* a few px short is no reason to cover the bar: the page gives them up (the 2560 Hunts window needs 6) */
+      over = overBar(cap + (ironRoot(w) ? gap : 0), w.offsetHeight, rise);
     }
     const least = over && stand.length ? dockCap(at, stand, gap) : null;
     const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
+    dockedCap.set(w, v ? parseFloat(v) : null);
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
+    if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
     trimEnds(w);
   }
-  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor);
-  for (const w of layer.querySelectorAll('.hs-win.is-modal')) trimEnds(w);
+  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars);
+  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) liftModal(w, bars, gap); trimEnds(w); }
 }
 
+
+/* HOW FAR DOWN A CENTRED WINDOW STANDS (?ui=iron, iron-sizes.js centreDocked): midway in the room it has (`cap`, else down to the World's foot).
+   While it opens it follows its content; once pressed in it stays where it stands, so no tab moves it under the hand, and steps up only by what it
+   needs to end above the bar. One short enough also ends above the bar's hearth (`crest`), which rises over the bar's middle. A `translate`, which no layout box counts (offsetTop is still its docked top): dropOf reads it. */
+const pressed = new WeakSet(), drops = new WeakMap();
+export const dropOf = (w) => (w.classList.contains('is-centred') && drops.get(w)) || 0;
+function midway(w, cap, room, crest) {
+  if (!drops.has(w)) for (const type of HOLD) w.addEventListener(type, () => pressed.add(w), { passive: true, capture: true });
+  const foot = cap === null ? room : cap, h = w.offsetHeight;
+  const drop = dropTo((crest === null ? foot : Math.min(crest, foot)) - h, pressed.has(w) ? drops.get(w) : null), v = drop ? '0 ' + drop + 'px' : '';
+  drops.set(w, drop);
+  if (w.style.translate !== v) w.style.translate = v;
+}
+
+/* A MODAL POPUP under ?ui=iron stands midway between the top bar and the action bar where it fits there, not midway in the World with its foot on the
+   bar (1911 x 936, the owner's screen); one the player dragged stays put. The Hunt Report too tall for it says so, and the bar waits (iron-hud.css).
+   A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it. */
+function liftModal(w, bars, gap) {
+  const h = w.offsetHeight, foot = Math.min(...bars.map((q) => q.top), Infinity), moved = w.classList.contains('is-moved');
+  const over = liftOf(h, moved ? 0 : w.offsetTop, foot, gap), v = over ? '0 -' + over + 'px' : '';
+  if (w.style.translate !== v) w.style.translate = v;
+  if (over === null && w.classList.contains('is-size-r')) w.setAttribute('data-hs-over', String(foot)); else w.removeAttribute('data-hs-over');
+}
+
+/** How far a window `h` tall whose middle is at `mid` rises to stand midway above a bar at `foot`: null when it fits only over the bar. Pure. */
+export const liftOf = (h, mid, foot, gap) => (!Number.isFinite(foot) ? 0 : h > foot - 2 * gap ? null : Math.max(0, Math.round(mid - foot / 2)));
+
+/** Half the room to `spare`, or where it stood (`was`) while that still fits. Pure. */
+export const dropTo = (spare, was) => Math.max(0, was === null || was === undefined ? Math.round(spare / 2) : Math.min(was, Math.round(spare)));
 
 /* A docked window in a hunt: its own top (its CSS), or one gap under the lowest top bar whose column it crosses. */
 function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
@@ -128,20 +161,31 @@ export function needed(w) {
 
 /* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
    also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
-   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory). Each pass measures from the place it was put, not
-   from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's column was pushed to
-   the top of the screen and stayed there (hunting review 2026-12-22, H28). */
-const heldAt = new WeakMap();
-function holdInside(w, layer, gap, floor = []) {
-  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), was = ironRoot(w) ? heldAt.get(w) : null;
-  const at = heldTop(was && was.top === w.style.top ? was.put : w.offsetTop, w.offsetHeight, room);
-  if (at.top !== at.put || (was && was.top === w.style.top)) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
+   under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory), and it stays as tall as the dock let it be: a drag
+   by the title never grows it (town review 2026-12-23), and it is never taller than the room over the menu. Each pass measures from the place
+   it was put, not from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's
+   column was pushed to the top of the screen and stayed there (hunting review 2026-12-22, H28). */
+const dockedCap = new WeakMap(), heldAt = new WeakMap();
+function holdInside(w, layer, gap, floor = [], bars = []) {
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), iron = ironRoot(w);
+  if (iron && !w.classList.contains('is-sized')) {
+    const v = floatCap(dockedCap.get(w), room - topEdge(true), Math.min(...bars.map((q) => q.top), Infinity) - 2 * gap) + 'px';
+    if (w.style.maxHeight !== v) w.style.maxHeight = v;
+    if (!w.classList.contains('is-size-l')) w.removeAttribute('data-hs-over');   // dragged clear of the bar, it no longer stands over it
+  }
+  const was = iron ? heldAt.get(w) : null, same = !!was && was.top === w.style.top;
+  const at = heldTop(same ? was.put : w.offsetTop, w.offsetHeight, room, topEdge(iron));
+  if (at.top !== at.put || same) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
   if (at.top !== at.put) heldAt.set(w, { put: at.put, top: w.style.top }); else heldAt.delete(w);
   trimEnds(w);
 }
 
-/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first. Pure. */
-export const heldTop = (put, height, room) => ({ put, top: put + height > room ? Math.max(0, room - height) : put });
+/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
+export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
+
+/** How tall a floating window may be: what the dock last gave it (`was`; null: all it needed), or for one that opens where the player left it the room
+ *  over the action bar (`over`), and never more than `room`. Pure. */
+export const floatCap = (was, room, over) => Math.min(room, was === undefined ? over : was === null ? Infinity : was);
 
 /** How far down a floating window `width` px wide at `left` may reach: the World's foot, or one gap above the highest `floor` box its column
  *  crosses. Pure. */

@@ -122,4 +122,18 @@ export const EARLY = {
   wb_leave_ask: 'Opuścić polowanie i wrócić do miasta?',
   wb_leaving: 'Opuszczanie polowania…',
   wb_town: 'Wróć do miasta',
+  hunt_supplies: 'Zapasy na polowanie',
+
+  nx_first: 'Pierwsze polowanie ukończone',
+  nx_go: 'Wyrusz: {ground}',
+  nx_party: 'Zalecana drużyna',
+  nx_party_n: 'Bohaterowie: {n} / {of}',
+  nx_awaits: 'Drużyna czeka',
+  nx_awaits_line: 'Osiągnięto poziom {level}. Można zwerbować jeszcze {count} [bohatera|bohaterów|bohaterów].',
+  nx_level: 'Poziom bohatera',
+  nx_skill: 'Umiejętność: {skill}',
+  nx_ready: 'Dostępni bohaterowie',
+  nx_task: 'Zadanie łowieckie',
+  nx_today: 'Nagrody odebrane dzisiaj',
+  nx_stats: 'Statystyki',
 };

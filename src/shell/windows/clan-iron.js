@@ -142,7 +142,7 @@ function sideOf(root, tag, name, facts) {
 }
 
 function patchMine(root, ctx, st, r, admin) {
-  const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(ctx.doc);
+  const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(root, ctx);
   const tabs = [['members', t('clan.roster_head')]];
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';

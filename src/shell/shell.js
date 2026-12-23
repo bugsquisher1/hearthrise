@@ -52,7 +52,7 @@ import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, sque
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
-import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
+import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
@@ -73,7 +73,7 @@ import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
-import { startShut, createHomeAside } from './start-open.js';
+import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 import { settledObserver } from './settled-observer.js';
 
@@ -130,7 +130,7 @@ export function mountShell(root, o) {
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
-    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id),
+    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
     stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
@@ -153,7 +153,7 @@ export function mountShell(root, o) {
   /* ── Windows, reconciled by id ── */
   function frame(row) {
     const el = doc.createElement('section');
-    el.className = 'hs-win is-' + row.object + (row.rise ? ' is-rise' : '') + (row.size ? ' is-size-' + row.size : '');   // is-rise: over the bar in town when it needs the room; is-size-*: the size class under ?ui=iron (window-fit.js)
+    el.className = 'hs-win is-' + row.object + (row.rise || (row.ironRise && uiIron(doc)) ? ' is-rise' : '') + (row.size ? ' is-size-' + row.size : '');   // is-rise: over the bar in town when it needs the room; is-size-*: the size class under ?ui=iron (window-fit.js)
     el.setAttribute('data-hs-win', row.id);
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', row.label);
@@ -190,7 +190,8 @@ export function mountShell(root, o) {
       el.classList.toggle('is-entering', p.entering);
       el.classList.toggle('is-leaving', p.leaving);
       el.classList.toggle('is-floating', !p.docked && !p.modal);
-      el.classList.toggle('is-modal', !!p.modal);
+      el.classList.toggle('is-modal', !!p.modal); el.classList.toggle('is-centred', !!p.centred);   // ?ui=iron (iron-sizes.js centreDocked); window-fit.js sets how far down
+      if (!p.centred && !p.modal && el.style.translate) el.style.translate = '';
       el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
       if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
@@ -258,8 +259,7 @@ export function mountShell(root, o) {
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       const el = box.querySelector('[data-hs-widget="' + row.id + '"]');
-      if (!el) continue;
-      if (el.querySelector('.it-go')) { el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css)
+      if (!el || el.querySelector('.it-go')) { if (el) el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css)
       const at = placeWidget(hud.layoutOf(row.id), { width: box.clientWidth, height: box.clientHeight }, { width: el.offsetWidth, height: el.offsetHeight }, hud.isMoved(row.id));
       el.style.left = at.left + 'px';
       el.style.top = at.top + 'px';
@@ -340,7 +340,7 @@ export function mountShell(root, o) {
      player's own and never move a widget; a window sliding out is already gone. */
   function dockRects() {
     return Array.from(layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal):not(.is-leaving)'))
-      .map((w) => ({ left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: dockedHeight(w) }))
+      .map((w) => ({ left: w.offsetLeft, top: w.offsetTop + dropOf(w), width: w.offsetWidth, height: dockedHeight(w) }))
       .filter((q) => q.width > 0 && q.height > 0);
   }
   /* Desktop: a docked window whose column crosses the bottom bar's home ends above it (hud.js dockCap), so a window
@@ -367,7 +367,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */

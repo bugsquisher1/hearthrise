@@ -30,7 +30,8 @@
 //   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
-//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer
+//   HU-9  a ground in the list, a Risk and a hero's supplies each open their tooltip under the pointer; Bold's says what it gives, the engine's own
+//         numbers, before what it costs (H90)
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
@@ -45,7 +46,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
-import { DANGER_GROUNDS, DEPTHS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
 import { depthAt } from '../src/core/bands.js';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -407,7 +408,8 @@ async function checks(overrides, shots, opts) {
           return page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.trim() : ''; });
         };
         if (runs('HU-9')) {
-          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')];
+          const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')], bold = await tip('[data-risk="bold"]'), up = (pm) => '+' + (pm - 1000) / 10 + '%';
+          if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm) + '\\s+Enemy Damage\\s+\\' + up(RISKS.bold.foeBlowPm)).test(bold) || /Enemy Damage/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
           tips.push(await tip('.hp-cell'));
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
@@ -535,6 +537,7 @@ const MUTANTS = [
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
   ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky;', '.hc-do { position: static;'],
+  ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['HU-11 a food says nothing of what it restores', 'src/shell/windows/hunt-iron-prep.js', "n > 0 && UNIT[kind] ?", 'false ?'],
   ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],

@@ -80,8 +80,7 @@
 //                   asked for by hand is a full one): a proof runs when its test is PROTECTED and was itself edited since the job's
 //                   base, or the last sweep went red on it or never finished it (its step, not its job). It also holds back the plain runs of NIGHT_RUNS.
 //                   An unreadable diff runs every protected proof. STEPS MOVED starts no full sweep here; `lost` is still red.
-//                   --nightly-gate is red when no sweep that judged nine jobs in ten has finished on main for 72 h; it no longer has to
-//                   have seen the release's base, so a release can leave the day it is built.
+//                   --nightly-gate is nightly-only's, and the sweep it reads must have judged nine jobs in ten.
 // The two older values leave STEPS MOVED above as it is: its full sweep and its re-proved steps are the same under both.
 // Plain runs always run either way. A dispatch with rehearse_range=full is the full sweep and needs no nightly.
 // A LANE proves the same and no more (Tyler 2026-11-21): tools/guards-for.local.mjs --run runs the proofs releaseScope keeps of
@@ -108,8 +107,8 @@
 //   node tools/mutant-gate.mjs --explain [--base REF | --range A..B | --files a,b] [--nightly-only] [--all]
 //                                     which registered proofs a diff would run (as a push measured from its start: the
 //                                     steps it moved re-proved, or the full sweep and why)
-//   node tools/mutant-gate.mjs --nightly-gate   protected-only: red when no sweep has finished for 72 h; nightly-only: red when the
-//                                     last sweep does not cover this push's base; any value: red when a push loses a step
+//   node tools/mutant-gate.mjs --nightly-gate   protected-only, nightly-only: red when the last sweep does not cover this push's base;
+//                                     any value: red when a push loses a step
 //   node tools/mutant-gate.mjs --selftest   the selection, the modes and the CLI,
 //                                     each proved by a planted mutant
 //   node tools/mutant-gate.mjs --rules-from <run log> tests/<guard>.mjs   refresh that guard's tests/<guard>.mutant-rules.json, and
@@ -135,7 +134,7 @@ import { scopeMutants, splitMutants, parseMutants, classifyRuleEdit } from './li
 import { fixtureSide, readHarness, harnessPicks, isFixture } from './lib/harness-deps.mjs';
 import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
-import { editedGuards, nightDecide, redRuns, sweepFresh, sweepJudged } from './lib/night-proofs.mjs';
+import { editedGuards, nightDecide, redRuns, sweepJudged, sweepLeft } from './lib/night-proofs.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
@@ -617,10 +616,6 @@ export function nightlyGate(env, o = {}) {
     if (h.nightlyError) throw new Error(h.nightlyError);
     n = h.nightly;
   } catch (e) { return { ok: false, why: `the last nightly sweep could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
-  if (night) {
-    const f = sweepFresh(n, o.now ?? Date.now());
-    return f.ok ? f : { ok: false, why: `${f.why} — ${fix}` };
-  }
   if (!n || !n.sha) return { ok: false, why: `no nightly sweep on record with its commit — ${fix}` };
   let base;
   try { base = (o.base || ((e) => releaseBase(e, io, get)))(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
@@ -638,7 +633,7 @@ export function nightlyGate(env, o = {}) {
   let lost;
   try { lost = lostSteps(...(o.texts || (() => [workflowAt(io, base), workflowAt(io, 'HEAD')]))().map(workflowShape)); } catch (e) { return { ok: false, why: `smoke.yml could not be read step by step, so nothing says this release still runs every step (${String(e.message).split('\n')[0]})` }; }
   if (lost.length) return { ok: false, why: `since this release's base ${base.slice(0, 9)}: ${lostLine(lost)}` };
-  return { ok: true, why: `the last nightly sweep (run ${n.id}, commit ${n.sha.slice(0, 9)}) covers base ${base.slice(0, 9)}${red.length ? `; the jobs it left red re-prove in full in their own jobs: ${red.join(', ')}` : ''}` };
+  return { ok: true, why: `the last nightly sweep (run ${n.id}, commit ${n.sha.slice(0, 9)}) covers base ${base.slice(0, 9)}${night ? sweepLeft(n) : red.length ? `; the jobs it left red re-prove in full in their own jobs: ${red.join(', ')}` : ''}` };
 }
 
 /** The "Nightly gate" step's exit code: the gate above, and (whatever HR_RELEASE_PROOFS says) red when this push loses a step. */

@@ -183,10 +183,9 @@ export function nothingByDay(cmds, smoke, { but = PROOF_IS_THE_TEST } = {}) {
   return [...proved].filter((g) => !day.has(g) && !Object.hasOwn(but, g));
 }
 
-/* THE NIGHTLY GATE under this rule. A release no longer proves what the sweep left out, so a sweep has to have happened: one that
-   judged nearly every job, on main, inside three days. It need not have seen the release's own base, which is what forced a second
-   full sweep on main after every ship; what a sweep finds is fixed forward, and what it went red on or never finished is asked again (redRuns). */
-export const SWEEP_MAX_MS = 72 * 3600 * 1000;
+/* THE NIGHTLY GATE under this rule is the one it was: a release needs a sweep on main that saw its base (tools/mutant-gate.mjs
+   nightlyGate, ci-history.mjs sweepCovers). A release proves less by day now, so that sweep must also have judged nearly every job; one
+   cut down to a few does not count, and what it went red on or never finished is asked again (redRuns). */
 export const SWEEP_JUDGED = 0.9;
 const VERDICT = new Set(['success', 'failure', 'timed_out']);
 /** Did this sweep judge enough of its jobs to count: { jobs: { name: conclusion } }? A skipped job is no part of it. Pure. */
@@ -194,12 +193,10 @@ export function sweepJudged(jobs) {
   const all = Object.values(jobs || {}).filter((c) => c !== 'skipped');
   return all.length > 0 && all.filter((c) => VERDICT.has(c)).length >= all.length * SWEEP_JUDGED;
 }
-/** { ok, why } for the "Nightly gate" step, from the newest sweep that counts (ci-history.mjs readNightly) or null. Pure. */
-export function sweepFresh(n, now) {
-  if (!n) return { ok: false, why: 'no finished nightly sweep on record' };
-  const age = now - Date.parse(n.at);
-  if (!(age <= SWEEP_MAX_MS)) return { ok: false, why: `the last nightly sweep that finished (run ${n.id}, ${n.at}) is over ${SWEEP_MAX_MS / 3600000} hours old` };
+/** What the sweep `n` left for the release to prove, in words for the "Nightly gate" step. Pure. */
+export function sweepLeft(n) {
   const red = (n.failed || []).map((f) => f.step);
   const cut = (n.unfinished || []).filter((u) => (n.jobs || {})[u.job] !== 'failure').map((u) => u.job);
-  return { ok: true, why: `the last nightly sweep (run ${n.id}, ${n.at}) finished${cut.length ? `, but for ${cut.length} job(s) cut off, whose unfinished protected proofs run here: ${cut.join(', ')}` : ''}${red.length ? `; it went red on ${red.length} step(s), whose protected proofs run here: ${red.slice(0, 5).join(' | ')}${red.length > 5 ? ' | …' : ''}` : cut.length ? '' : ' green'}` };
+  const few = (list, by) => `${list.slice(0, 5).join(by)}${list.length > 5 ? `${by}…` : ''}`;
+  return `${cut.length ? `; ${cut.length} job(s) were cut off, whose unfinished protected proofs run here: ${few(cut, ', ')}` : ''}${red.length ? `; it went red on ${red.length} step(s), whose protected proofs run here: ${few(red, ' | ')}` : ''}`;
 }

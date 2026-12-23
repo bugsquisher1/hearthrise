@@ -115,7 +115,7 @@ function arms({ N, M, HI }) {
     const again = [...proofs(inJob(CUT).slice(at)), ...proofs(inJob(BARE))];
     const rest = proofs(FLAT.filter((s) => s.job !== CUT && s.job !== BARE)).concat(proofs(inJob(CUT).slice(0, at)));
     return at > 0 && read.id === 4 && proofs(inJob(BARE)).length > 0 && again.every((c) => M.decide(c, p).inFull === true && /cut off/.test(M.decide(c, p).why))
-      && rest.filter((c) => !again.includes(c)).every((c) => !runs(c, p)) && new RegExp(`2 job.*${CUT}`).test(N.sweepFresh(read, NOW).why.replace(BARE, CUT));
+      && rest.filter((c) => !again.includes(c)).every((c) => !runs(c, p)) && new RegExp(`2 job.*${CUT}`).test(N.sweepLeft(read).replace(BARE, CUT));
   });
   arm('NP-TOOL', 'a tool\'s selftest runs when a file it loads was edited; a test that loads the same file waits', () => runs(`${G}node ${GT} --selftest`, files('tools/lib/ci-history.mjs'))
     && [...N.editedGuards(['tools/lib/x.mjs'], [], new Map([['tools/a.mjs', "import './lib/x.mjs';\n"], ['tests/b.mjs', "import '../tools/lib/x.mjs';\n"]])).keys()].join() === 'tools/a.mjs');
@@ -141,14 +141,18 @@ function arms({ N, M, HI }) {
       io: { git: (a) => (a[0] === 'show' ? (a[1].startsWith(A) ? twoJobs(cmd, false) : head) : 'false'), ok: () => true, reader: () => () => ({}), diff: () => ({ files: [] }) } });
     return at(twoJobs(cmd, true)).lost.join() === cmd && !at(twoJobs(cmd, false)).lost.length && /RED/.test(M.lostLine(at(twoJobs(cmd, true)).lost));
   });
-  arm('NP-SWEEP', 'the nightly gate: a finished sweep inside three days opens it, red steps named; an old one, none, or a mostly cancelled one does not', () => {
-    const gate = (nightlySweep, env = PUSH) => M.nightlyGate(env, { history: { nightly: nightlySweep }, now: NOW });
+  arm('NP-SWEEP', 'the nightly gate: a sweep on main that saw the release\'s base opens it, red steps named; one that did not, none, one nobody can read, or a mostly cancelled one does not', () => {
+    /* main is A, then B, then C; the release is built on B */
+    const main = [A, B, 'c'.repeat(40)]; const git = { isAncestor: (a, b) => main.indexOf(a) <= main.indexOf(b), filesBetween: () => ['src/a.js'] };
+    const gate = (nightlySweep, env = PUSH, over = {}) => M.nightlyGate(env, { history: { nightly: nightlySweep, ...over }, base: () => ({ sha: B }), git, texts: () => [YML, YML] });
+    const swept = (sha, ...rest) => ({ ...nightly({ x: 'success' }, ...rest), sha });
+    const redOne = { ...swept(B, [{ job: 'x', step: 'Step S' }]), jobs: { x: 'failure' } };
     const run = (id, hoursAgo, conclusions) => ({ id, event: 'schedule', conclusion: 'cancelled', status: 'completed', head_sha: A, updated_at: new Date(NOW - hoursAgo * HOUR).toISOString(), conclusions });
     const list = [run(3, 2, ['success', 'cancelled', 'cancelled']), run(2, 30, [...Array(19).fill('success'), 'cancelled']), run(1, 50, Array(20).fill('success'))];
     const get = (path) => { const m = /runs\/(\d+)\/jobs/.exec(path); return m ? { jobs: list.find((r) => String(r.id) === m[1]).conclusions.map((c, i) => ({ name: `j${i}`, conclusion: c, steps: i === 0 ? [{ name: 'S', conclusion: 'failure' }] : [] })) } : { workflow_runs: list }; };
     const read = HI.readNightly(get, N.sweepJudged);
-    return gate(nightly({ x: 'success' })).ok && gate(nightly({ x: 'failure' }, [{ job: 'x', step: 'Step S' }])).ok && /Step S/.test(gate(nightly({ x: 'failure' }, [{ job: 'x', step: 'Step S' }])).why)
-      && !gate(nightly({ x: 'success' }, [], NOW - 73 * HOUR)).ok && gate(nightly({ x: 'success' }, [], NOW - 71 * HOUR)).ok && !gate(null).ok
+    return gate(swept(B)).ok && gate(swept(main[2])).ok && gate(redOne).ok && /Step S/.test(gate(redOne).why)
+      && !gate(swept(A)).ok && !gate(swept(A, [], NOW)).ok && /never saw this push's base/.test(gate(swept(A)).why) && !gate(null).ok && !gate(null, PUSH, { nightlyError: 'HTTP 502' }).ok
       && gate(null, { ...GH, GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF_NAME: '3/merge' }).ok && gate(null, { ...PUSH, GITHUB_REF_NAME: 'main' }).ok
       && read.id === 2 && read.failed.length === 1 && read.failed[0].step === 'S' && !N.sweepJudged({}) && N.sweepJudged({ a: 'success', b: 'skipped' });
   });
@@ -220,7 +224,9 @@ const MUTANTS = [
   ['NP-DAY', 'a test run-smoke imports and never calls counts as played', NP, 'if (names.some((n) => new RegExp(`\\\\b${n}\\\\(`).test(code)))', 'if (names.length)'],
   ['NP-DAY', 'run-smoke counts where it does not run', NP, 'if (day.has(SMOKE)) for', 'for'],
   ['NP-LOST', 'a command a push lost is not said', GT, 'if (was !== now) plan.lost = ', 'if (was !== now) '],
-  ['NP-SWEEP', 'a sweep of any age opens the gate', NP, 'if (!(age <= SWEEP_MAX_MS)) return', 'if (false) return'],
+  ['NP-SWEEP', 'a sweep that never saw the base opens the gate', GT, 'if (!covered) return', 'if (!covered && !night) return'],
+  ['NP-SWEEP', 'no sweep on record opens the gate', GT, 'if (!n || !n.sha) return {', 'if ((!n || !n.sha) && night) return { ok: true, why: "" }; if (!n || !n.sha) return {'],
+  ['NP-SWEEP', 'a sweep nobody can read opens the gate', GT, 'catch (e) { return { ok: false, why: `the last nightly sweep could not be read', 'catch (e) { return { ok: night, why: `the last nightly sweep could not be read'],
   ['NP-SWEEP', 'a sweep that was mostly cancelled counts', NP, 'length >= all.length * SWEEP_JUDGED', 'length >= 0'],
   ['NP-SWEEP', 'the gate stops a pull request', GT, ' || mode.rehearsal || !shipsFrom(env)) {', ' || mode.rehearsal) {'],
 ];

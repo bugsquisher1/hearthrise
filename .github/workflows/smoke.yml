@@ -69,7 +69,7 @@ env:
   # WHAT A RUN PROVES (CLAUDE.md §3.6; Tyler 2026-12-23, "Yes, the whole list"). protected-only: every run but the full sweep runs
   # every plain guard, and a mutation proof only when its own test was edited, or the last nightly did not prove it, and that test
   # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and
-  # "Nightly gate" (client-guards) is red on a release when no sweep has finished for three days. The values before it, nightly-only
+  # "Nightly gate" (client-guards) is red on a release whose base no sweep on main has seen. The values before it, nightly-only
   # and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
   HR_RELEASE_PROOFS: protected-only
 

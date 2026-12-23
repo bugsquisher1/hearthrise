@@ -214,6 +214,7 @@ export const COACH_TEXT = Object.freeze({
   offer_works_open: 'Open House',
   /* the same offers under ?ui=iron, in the words of Services and the House (town review T75: the block is Extra Hunting Time there) */
   io_time: '+{hours} for {price}',
+  io_time_party: '+{hours} per Hero, {price} Total',
   io_time_each: '+{hours} per Purchase',
   io_goal: 'The {name} costs {price}. Gold also buys extra hunting time each day.',
   io_goal_work: 'The next House project costs {price}. Gold also buys extra hunting time each day.',

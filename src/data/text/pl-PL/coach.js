@@ -182,6 +182,7 @@ export const COACH = {
   offer_open: 'Otwórz Usługi',
   offer_works_open: 'Otwórz Dom',
   io_time: '+{hours} za {price}',
+  io_time_party: '+{hours} na bohatera, łącznie {price}',
   io_time_each: '+{hours} na zakup',
   io_goal: '{name} kosztuje {price}. Za złoto można też codziennie kupić dodatkowy czas polowania.',
   io_goal_work: 'Następna budowla przy Domu kosztuje {price}. Za złoto można też codziennie kupić dodatkowy czas polowania.',

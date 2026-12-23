@@ -314,23 +314,35 @@ async function longNames(open, shot, fails) {
 }
 
 /* four of your own, and a friend asked in: who makes room stands on the seats, the foot says it beside its presses (the town review's T60) */
+const GUEST = 'Bartholomew Ashgrove';   // twenty letters, so the foot's line needs its second row
+async function foot(r, fails, at) {
+  const l = await r.page.evaluate(LOOK, w('hunt-party')), s = await r.page.evaluate((q) => { const e = document.querySelector(q + '.so-say'); return { say: e ? e.textContent : '', cut: !e || e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 }; }, w('hunt-party'));
+  if (!s.say.includes(GUEST) || s.cut || l.cut.length || l.out.length) fails.push('SO-9 the foot' + at + ' reads ' + JSON.stringify({ ...s, press: l.cut, out: l.out }));
+}
 async function fullParty(open, shot, fails) {
-  const env = (e) => { S.party({ invited: ['Pia Vale'] })(e); e.party_people = e.party.members.map((m) => ({ seat: m.seat, user: UID, slot: m.seat, name: m.name })); };
+  const env = (e) => { S.party({ invited: [GUEST] })(e); e.party_people = e.party.members.map((m) => ({ seat: m.seat, user: UID, slot: m.seat, name: m.name })); };
   for (const viewport of [SMALL, SIZES[1]]) {
     const r = await up(open, fails, 'SO-9', 'hunt-party', env, { viewport, fonts: true }), at = ' at ' + viewport.width;
     if (r.ok) {
-      await r.page.fill(w('hunt-party') + '.so-field input', 'Pia Vale');
+      await r.page.fill(w('hunt-party') + '.so-field input', GUEST);
       await r.act('so-name');
       await r.page.waitForTimeout(400);
       await shot(r.page, 'social-iron-full-' + viewport.width);
-      const l = await r.page.evaluate(LOOK, w('hunt-party')), s = await r.page.evaluate((q) => {
-        const say = document.querySelector(q + '.so-say'), goes = [...document.querySelectorAll(q + '.so-goes')];
+      await foot(r, fails, at);
+      const s = await r.page.evaluate((q) => {
+        const goes = [...document.querySelectorAll(q + '.so-goes')];
         const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
-        return { say: say ? say.textContent : '', cut: !say || say.scrollWidth > say.clientWidth + 1 || say.scrollHeight > say.clientHeight + 2, goes: goes.length,
-          over: goes.filter((e) => { const b = box(e), seat = e.closest('.so-seat').getBoundingClientRect(), st = e.closest('.so-seat').querySelector('.so-seat-b').getBoundingClientRect(); return b.right > seat.right || b.left < seat.left || b.bottom > seat.bottom + 1 || b.top < st.bottom - 2; }).length };
+        return { goes: goes.length,
+          over: goes.filter((e) => { const b = box(e), seat = e.closest('.so-seat').getBoundingClientRect(), st = [...e.closest('.so-seat').querySelectorAll('.so-seat-r, .so-seat-b .ik-bar')].filter((x) => x.textContent.trim()).pop().getBoundingClientRect(); return b.right > seat.right || b.left < seat.left || b.bottom > seat.bottom + 1 || b.top < st.bottom - 2; }).length };
       }, w('hunt-party'));
       if (s.goes !== 2 || s.over) fails.push('SO-9 who makes room' + at + ' reads ' + JSON.stringify(s));
-      if (!/Pia Vale/.test(s.say) || s.cut || l.cut.length || l.out.length) fails.push('SO-9 the foot' + at + ' reads ' + JSON.stringify({ ...s, press: l.cut, out: l.out }));
+/* the longest answer the foot has: that hero sits in another party */
+      await r.page.route(/\/hr_hunt_party_invite(\?|$)/, (q) => q.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":false,"error":"already_in_party"}' }));
+      await r.page.fill(w('hunt-party') + '.so-field input', GUEST);
+      await r.act('so-name');
+      await r.page.waitForTimeout(400);
+      await shot(r.page, 'social-iron-refused-' + viewport.width);
+      await foot(r, fails, at);
     }
     await r.done();
   }
@@ -365,7 +377,7 @@ const MUTANTS = [
   ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
   ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
   ['SO-9 the foot\'s presses give way to its line', 'src/styles/iron-social.css', '.so-foot > :is(.hh-tool, .hw-primary) { flex: none; }', '.so-foot > :is(.hh-tool, .hw-primary) { flex: 0 1 auto; }'],
-  ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal;', 'line-height: 18px; white-space: nowrap;'],
+  ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal; text-wrap: balance;', 'line-height: 18px; white-space: nowrap;'],
   ['SO-9 who leaves runs over the next seat', 'src/styles/iron-social.css', 'color: var(--k-gold); text-wrap: balance; }', 'color: var(--k-gold); white-space: nowrap; font-size: 22px; }'],
   ['SO-8 a plate keeps the Level beside a long name', 'src/shell/windows/party-iron.js', 'under = c.seats.some(', 'under = [].some('],
   ['SO-8 the party\'s word stands on the name', 'src/shell/windows/friends-iron.js', "(low ? ' is-low' : '')", "''"],

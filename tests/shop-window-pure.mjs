@@ -274,13 +274,16 @@ async function pure(base) {
 
   /* SH-11 the town's tip on Extra Hunting Time says it in the words of Services: +2h for its price, and what the House costs, never a "block" */
   const { offerCardHtml } = await imp('src/shell/time-offer-card.js'), had = globalThis.document, skin = (ui) => ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? ui : null) } });
-  const offered = (kind) => ({ read: (k) => ({ state: { gold: 900000, gold_v: 1 }, time_blocks: { offer: { kind, choices: [1, 2], threshold: 1000 }, hunt: { available: true, price: 218000, block_ms: 7200000, bought: 0, per_day: 2 } },
+  const four = { party: true, heroes: [0, 1, 2, 3].map((slot) => ({ slot, name: 'Hero ' + slot, level: 30, price: 54500, n: 0 })) };
+  const offered = (kind, more) => ({ read: (k) => ({ state: { gold: 900000, gold_v: 1 }, time_blocks: { offer: { kind, choices: [1, 2], threshold: 1000 }, hunt: { available: true, price: 218000, block_ms: 7200000, bought: 0, per_day: 2, ...more } },
     home: { tier: 0, rooms: [], tiers: [{ offer: 'home.house', name: 'House', tier: 1, need: 0, gold: 26000, items: {}, owned: false }] } })[k] });
   const words = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   try {
     globalThis.document = skin('iron');
     const tip = words(offerCardHtml(offered('hunt')));
     if (tip !== 'Extra Hunting Time +2h for 218,000 gp The House costs 26,000 gp. Gold also buys extra hunting time each day. Open Services Not Now') fails.push('SH-11 the tip reads "' + tip + '"');
+    const party = words(offerCardHtml(offered('hunt', four)));
+    if (!party.startsWith('Extra Hunting Time +2h per Hero, 218,000 gp Total The House')) fails.push('SH-11 a party\'s tip reads "' + party + '"');
     globalThis.document = skin(null);
     const live = words(offerCardHtml(offered('hunt')));
     if (!/Hunting block: \+2h for 218,000 gp Enough gold for the House\./.test(live)) fails.push('SH-11 with the switch off the tip reads "' + live + '"');
@@ -291,7 +294,7 @@ async function pure(base) {
 
 const MUTANTS = [
   /* SH-11 */
-  ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(priced ? 'coach.io_time' : 'coach.io_time_each', said)", "(false ? t(priced ? 'coach.io_time' : 'coach.io_time_each', said)"],
+  ['the tip says "Hunting block" under the new interface', 'src/shell/time-offer-card.js', "(iron ? t(!priced", "(false ? t(!priced"],
   ['the tip never says what the House costs', 'src/shell/time-offer-card.js', "inIron() ? t('coach.io_goal', { name: deed.name, price: gold(deed.gold) })", "false ? ''"],
   /* SH-10 */
   ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],

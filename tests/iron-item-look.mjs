@@ -15,6 +15,7 @@
 //   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
 //   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
 //   IL-9  a name of 20 letters stands whole in every press of Item Details, and breaks no word of Compare All Stats' first column (T40)
+//   IL-11 beside Storage at 1366 x 768 the bag keeps its four rows on every page of its own: Key Ring and Loot Rules froze the game (T79)
 //   IL-10 an alert never lies over Item Details at 1366 x 768: it waits, and is back once the item closes (T63)
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -167,6 +168,25 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-11')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town });
+      const FORM = (b) => { const r = document.querySelector(b + '.iv'), w = r && r.closest('.hs-win'), k = r && r.querySelector('.hw-pane.is-on'); return r ? [r.classList.contains('is-folded'), r.getAttribute('data-form'), w.offsetHeight, k && k.getAttribute('data-pane')].join() : ''; };
+      const soon = (ask) => Promise.race([ask, new Promise((r) => { setTimeout(() => r('no answer'), 8000); })]);   // a frozen page answers nothing
+      if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (b) => !!document.querySelector(b + '.iv.is-folded .hw-pocket[data-item="iron_helm"]'), B))) fails.push('IL-11 CONTROL: no bag beside Storage');
+      else {
+        await page.waitForTimeout(500);
+        const bagForm = await soon(page.evaluate(FORM, B));
+        if (!/^true,short,\d+,bag$/.test(bagForm)) fails.push('IL-11 CONTROL: the bag beside Storage reads ' + bagForm);
+        for (const tab of ['ring', 'hunt', 'bag']) {
+          /* pressed in a task of its own, so a page that never comes back can't hold the test */
+          await soon(page.evaluate(([b, k]) => { setTimeout(() => document.querySelector(b + '[data-hs-act="tab"][data-tab="' + k + '"]').click(), 0); }, [B, tab]));
+          await new Promise((r) => { setTimeout(r, 500); });
+          const now = await soon(page.evaluate(FORM, B));
+          if (now !== bagForm.replace(/bag$/, tab)) { fails.push('IL-11 beside Storage the page "' + tab + '" reads ' + now + ', the bag ' + bagForm); break; }
+        }
+      }
+      await soon(ctx.close());
+    }
     if (runs('IL-8', 'IL-9')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.name = 'Bartholomew Ironwood'; } });
       const OPEN = (b) => ({ bag: !!document.querySelector(b.trim() + ':not(.is-leaving)'), list: !!document.querySelector(b + '.iv-slot .hw-slotline.is-on') });
@@ -216,6 +236,7 @@ async function checks(overrides, shots, opts) {
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
   ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, null); tellHud(pane, ctx); return;', 'versus(root, null); return;'],
   ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],

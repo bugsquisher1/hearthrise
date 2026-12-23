@@ -171,6 +171,7 @@ export const COACH = {
   offer_open: 'Abrir Serviços',
   offer_works_open: 'Abrir Casa',
   io_time: '+{hours} por {price}',
+  io_time_party: '+{hours} por Herói, {price} no Total',
   io_time_each: '+{hours} por compra',
   io_goal: '{name}: {price}. Também é possível comprar tempo de caça extra todos os dias.',
   io_goal_work: 'A próxima obra do salão custa {price}. Também é possível comprar tempo de caça extra todos os dias.',

@@ -73,7 +73,7 @@ export function offerCardHtml(cs) {
   const q = works ? null : huntBlockOf(cs);
   const wp = works ? nextWorkPrice(cs) : null;
   const priced = !!q && q.available && !!q.price, said = q ? { hours: hoursWords(q.blockMs), price: gold(q.price) } : null;
-  const block = said ? (iron ? t(priced ? 'coach.io_time' : 'coach.io_time_each', said) : t(priced ? 'coach.offer_block_price' : 'coach.offer_block', said))
+  const block = said ? (iron ? t(!priced ? 'coach.io_time_each' : q.party ? 'coach.io_time_party' : 'coach.io_time', said) : t(priced ? 'coach.offer_block_price' : 'coach.offer_block', said))
     : wp ? t(iron ? 'coach.io_works_price' : 'coach.offer_works_price', { price: gold(wp) }) : '';
   const title = t(works ? 'coach.offer_works_title' : 'coach.offer_title');
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'

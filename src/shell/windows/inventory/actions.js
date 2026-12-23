@@ -340,7 +340,7 @@ function openMenu(ctx, body, st, id, at, repaint) {
   sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
-    onAct: (action, e, b) => actInventory(ctx, body, action, e, b, repaint),
+    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint)) || actInventory(ctx, body, action, e, b, repaint),
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };

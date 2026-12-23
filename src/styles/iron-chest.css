@@ -157,22 +157,15 @@
 /* ── A SHORT PAGE (1366 x 768 and 1440 x 900, the window over the bar): the standing words step back, and on the shortest page the scene, so the choices, the cost and the press all stand in view ── */
 :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
 @container ic-tab (max-height: 610px) {
-  :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
-:root[data-ui="iron"] .ic-chest .ic-note.is-offer, :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
+:root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
 :root[data-ui="iron"] .ic-chest .ik-sec, :root[data-ui="iron"] .ic-chest .ic-head { margin: calc(1.5 * var(--m-ap)) 0 calc(.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-chest .ic-head > .ik-sec { margin: 0; }
-:root[data-ui="iron"] .ic-chest .ik-sec.is-count, :root[data-ui="iron"] .ic-chest .ic-note.is-long, :root[data-ui="iron"] .ic-chest .ic-note.is-again { display: none; }
-:root[data-ui="iron"] .ic-chest .ic-note.is-brief { display: block; }
-:root[data-ui="iron"] .ic-chance + .ic-note, :root[data-ui="iron"] .ic-chest .ic-note.is-brief { margin-top: var(--m-ap); line-height: 1.15; }
+:root[data-ui="iron"] .ic-chest .ik-sec.is-count { display: none; }
 :root[data-ui="iron"] .ic-right { display: flex; flex-direction: column; }
 :root[data-ui="iron"] .ic-right > * { flex: none; }
 :root[data-ui="iron"] .ic-right > .ik-tabs { margin-bottom: var(--m-ap); }
 :root[data-ui="iron"] .ic-right > .ik-tabs > .ik-tab { padding-top: 0; padding-bottom: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-keys > .ic-key { padding-top: var(--m-ap); padding-bottom: var(--m-ap); }
-:root[data-ui="iron"] .ic-num > b { font-size: clamp(var(--t-h1), calc(20 * var(--m-ap)), var(--t-front)); line-height: 1; }
 :root[data-ui="iron"] .ic-right > .ic-advice { min-height: calc(15 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-chance > .ic-num { padding: 0 0 var(--m-ap); }
-:root[data-ui="iron"] .ic-sum > .ik-row { line-height: 1.2; }
 :root[data-ui="iron"] .ic-boosts, :root[data-ui="iron"] .ic-advice, :root[data-ui="iron"] .ic-several { margin-top: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-right > .ic-several { order: 1; }
 :root[data-ui="iron"] .ic-right > .ic-count { order: 2; position: sticky; bottom: 0; margin-top: auto; padding-top: var(--m-ap); background: var(--k-body); }
@@ -180,8 +173,16 @@
 :root[data-ui="iron"] .ic-stage > .ic-say { left: 64%; right: calc(4 * var(--m-ap)); top: calc(16 * var(--m-ap)); text-align: left; }
 :root[data-ui="iron"] .ic-stage > .ic-say > b { font-size: var(--t-h2); }
 }
-/* the shortest pages have no room for the picture: from 500 px of page (1911 x 936) up, it stays over the compact rows */
+/* the shortest pages have no room for the picture: from 500 px of page (1911 x 936) up, it stays, and so do the words about Cinders */
 @container ic-tab (max-height: 500px) {
 :root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
+:root[data-ui="iron"] .ic-chest .ic-note:is(.is-offer, .is-long, .is-again) { display: none; }
+:root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
+:root[data-ui="iron"] .ic-chest .ic-note.is-brief { display: block; }
+:root[data-ui="iron"] .ic-chance + .ic-note, :root[data-ui="iron"] .ic-chest .ic-note.is-brief { margin-top: var(--m-ap); line-height: 1.15; }
+:root[data-ui="iron"] .ic-keys > .ic-key { padding-top: var(--m-ap); padding-bottom: var(--m-ap); }
+:root[data-ui="iron"] .ic-num > b { font-size: clamp(var(--t-h1), calc(20 * var(--m-ap)), var(--t-front)); line-height: 1; }
+:root[data-ui="iron"] .ic-chance > .ic-num { padding: 0 0 var(--m-ap); }
+:root[data-ui="iron"] .ic-sum > .ik-row { line-height: 1.2; }
 }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ic-scene > i { animation: none; } }

@@ -10,7 +10,7 @@
 
 /* ── THE FRAME ── */
 :root[data-ui="iron"] .hs-win[data-hs-win="tower"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .bt { flex: 0 1 auto; display: flex; flex-direction: column; height: 740px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .bt { container: bt / size; flex: 0 1 auto; display: flex; flex-direction: column; height: 740px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .bt [hidden] { display: none; }
 :root[data-ui="iron"] .bt :is(p, h3, ul) { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .bt :is(em, i) { font-style: normal; }
@@ -195,6 +195,19 @@
   :root[data-ui="iron"] .bt-wings { margin-bottom: var(--m-ap); }
   :root[data-ui="iron"] .bt-wing { height: calc(18 * var(--m-ap)); padding-block: 0; }
   :root[data-ui="iron"] .bt-wing > span { display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+}
+/* a page under its full height: the key tiers lie icon beside words and the Keeper gives up its air, so the last row stands whole (1911 x 936) */
+@container bt (max-height: 660px) {
+  :root[data-ui="iron"] .bt-side .ik-sec, :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(1.5 * var(--m-ap)) 0 var(--m-ap); }
+  :root[data-ui="iron"] .bt-keeper { min-height: 0; border-width: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-nx { margin-top: var(--m-ap); padding-block: 0; }
+  :root[data-ui="iron"] .bt-need { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .bt-wings { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .bt-wing { height: calc(20 * var(--m-ap)); padding-block: 0; }
+  :root[data-ui="iron"] .bt-wing > span { display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+  :root[data-ui="iron"] .bt-tier-row { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0; }
+  :root[data-ui="iron"] .bt-tier { display: grid; grid-template-columns: auto auto; column-gap: calc(2 * var(--m-ap)); align-items: center; padding: 1px 0; text-align: left; }
+  :root[data-ui="iron"] .bt-tier > img { grid-row: 1 / 3; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] .bt-kp, :root[data-ui="iron"] .bt-in::before { animation: none; }

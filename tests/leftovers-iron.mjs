@@ -29,7 +29,7 @@
 // ci-step: in-page-73 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
+// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css src/shell/windows/wardrobe.js src/shell/widgets/iron-party.js src/render/ui-skin.js src/shell/shell.js src/shell/windows/tally.js src/data/shell-windows.js
 // mutant-anchors: src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css src/shell/windows/tally.js src/data/shell-windows.js src/render/ui-skin.js src/shell/shell.js src/shell/widgets/iron-party.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';

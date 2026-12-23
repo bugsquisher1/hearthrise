@@ -13,7 +13,9 @@
 // Floats never print over each other either (stackFloats): the newest keeps its spot and an older one it would touch is pushed
 // up clear of it, so a burst reads as a column with the newest at the foot. Nor over a name: the laid plates stand first, and a
 // float that would touch one rises to stand on it (qa-late-1211 a: a blow over a monster beside Hollis printed on the H of
-// "Hollis"). And no more stand at once than the budget (budgetFloats, ART_DIRECTION 11): a four-hero fight keeps its latest
+// "Hollis"). A plate may carry a TAIL, the Bleed mark after a name (`o.tail`, px): the name stays centred and the plate's box takes the mark in,
+// so no other name lies on it. A boss's name also keeps off the bars of the heroes beside it (`o.bars`; owner 2026-12-23: "Rat King" and
+// his mark lay over two heroes' health) while a line within BAR_STEPS is clear of them. And no more stand at once than the budget (budgetFloats, ART_DIRECTION 11): a four-hero fight keeps its latest
 // numbers, never a tower of them over one monster.
 // PURE: the canvas backend measures the text and draws what this returns (render/canvas-backend.js overlay).
 // ════════════════════════════════════════════════════════════════════════
@@ -22,13 +24,15 @@
 export const PLATE_GAP = 2;
 export const PLATE_STEPS = 6;
 export const YIELD_STEPS = 1;
+export const BAR_STEPS = 3;
 
 /**
- * @param {{text:string, title?:string|null, kind?:string, yields?:boolean, x:number, y:number}[]} plates  in draw order (those
+ * @param {{text:string, title?:string|null, kind?:string, yields?:boolean, unit?:any, x:number, y:number}[]} plates  in draw order (those
  *   that yield last); x, y the anchor in screen px (y the foot of the block)
- * @param {{measure:(s:string, px:number, plate:object)=>number, px:(kind?:string, plate?:object)=>number, width:number, edge:number}} o
+ * @param {{measure:(s:string, px:number, plate:object)=>number, px:(kind?:string, plate?:object)=>number, width:number, edge:number, tail?:(plate:object)=>number, bars?:{l:number,r:number,t:number,b:number,unit:any}[]}} o
  *   the text's width at a size, a kind's line height, the canvas width, and how far off the canvas an owner may stand and still
- *   slide its plate in; each is told the plate (the World's type or a web face draws it: render/world-type.js)
+ *   slide its plate in; each is told the plate (the World's type or a web face draws it: render/world-type.js); `tail(plate)` the px its mark takes
+ *   after the name, 0 for none; `bars` the health bars on screen as { l, r, t, b, unit }
  * @returns {{plate:object, x:number, px:number, lines:{text:string, y:number}[], box:{l:number, r:number, t:number, b:number}}[]}
  */
 export function layPlates(plates, o) {
@@ -36,14 +40,17 @@ export function layPlates(plates, o) {
   for (const p of plates) {
     const px = o.px(p.kind, p);
     const lines = p.title ? [p.text, p.title] : [p.text];
-    const half = Math.max(...lines.map((s) => o.measure(s, px, p))) / 2 + px / 3;
+    const half = Math.max(...lines.map((s) => o.measure(s, px, p))) / 2 + px / 3, tail = o.tail ? o.tail(p) : 0;
+    const reach = tail ? Math.max(half, o.measure(p.text, px, p) / 2 + tail) : half;   // how far right of its middle it reaches, its mark with it
     const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;
-    const x = p.x >= -o.edge && p.x <= o.width + o.edge ? Math.max(half, Math.min(o.width - half, p.x)) : p.x;
-    const touches = (y) => placed.some((q) => x - half < q.r && x + half > q.l && y - tall < q.b && y > q.t);
+    const x = p.x >= -o.edge && p.x <= o.width + o.edge ? Math.max(half, Math.min(o.width - reach, p.x)) : p.x;
+    const touches = (y) => placed.some((q) => x - half < q.r && x + reach > q.l && y - tall < q.b && y > q.t);
+    const barred = (y) => (o.bars || []).some((q) => q.unit !== p.unit && x - half < q.r && x + reach > q.l && y - tall < q.b && y > q.t);
     let y = p.y;
     for (let k = 0; k < (p.yields ? YIELD_STEPS : PLATE_STEPS) && touches(y); k++) y -= px + PLATE_GAP;
+    if (p.kind === 'foe' && o.bars) for (let k = 0, up = p.y; k <= BAR_STEPS; k++, up -= px + PLATE_GAP) if (!touches(up) && !barred(up)) { y = up; break; }
     if (p.yields && touches(y)) continue;
-    const box = { l: x - half, r: x + half, t: y - tall, b: y };
+    const box = { l: x - half, r: x + reach, t: y - tall, b: y };
     placed.push(box);
     out.push({ plate: p, x, px, lines: lines.map((text, i) => ({ text, y: y - (lines.length - 1 - i) * (px + PLATE_GAP) })), box });
   }

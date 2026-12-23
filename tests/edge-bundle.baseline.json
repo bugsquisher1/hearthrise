@@ -1388,6 +1388,11 @@
         "bytes": 4220299,
         "on": "2026-12-23",
         "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4220935,
+        "on": "2026-12-23",
+        "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
       }
     ]
   }

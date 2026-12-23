@@ -2564,6 +2564,11 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/deploy-edge.local.mjs
+      - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/deploy-edge.local.mjs --selftest
       # tools/launch-wipe.local.mjs
       - name: Launch wipe tool - every refusal it makes before the wipe
         if: ${{ !cancelled() }}

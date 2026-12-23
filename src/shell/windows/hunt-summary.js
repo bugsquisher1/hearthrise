@@ -69,7 +69,7 @@ import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIron
 export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
-const blessAsked = (sc) => !!sc.asked && /^(bless|spare):/.test(sc.asked.key);
+const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
    page (src/data/boss-halls.js), and an old hunt that kept no settings. */
@@ -286,8 +286,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(toClimb, 'hidden', (!(climb && tw) && !descent) || (!!cur.live && ironOn(ctx)));   // no Climb Again beside a climb still on (H108)
     text(toClimb, t(descent ? 'catacomb.descend_again' : 'tower.climb_again'));
     /* A Call out series: how many fights the server counted, how many were won, what it charged (hunt-view/boss-loss.js seriesLine). */
-    text(root.querySelector('.hsum-series'), cur.series || '');
-    prop(root.querySelector('.hsum-series'), 'hidden', !cur.series);
+    text(root.querySelector('.hsum-series'), cur.live ? '' : cur.series || '');   // a fight still on is not lost yet
+    prop(root.querySelector('.hsum-series'), 'hidden', !!cur.live || !cur.series);
     /* A lost called fight: where it was lost and what answers it (hunt-view/boss-loss.js). */
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
@@ -307,7 +307,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
     const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
-    const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '');
+    const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
@@ -351,7 +351,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
-    if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
+    if (blessAsked(sc) && sc.asked.key !== 'leave' && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off */
     patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares, mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
@@ -502,7 +502,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
-  if (actIronReport(ctx, body, action, el, repaint, ev)) return true;
+  if (actIronReport(ctx, body, action, el, repaint, ev, sc)) return true;
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
   if (action === 'town') {
     const list = sanitizeSummaries(summariesOf(cs));

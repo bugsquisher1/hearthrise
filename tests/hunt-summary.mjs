@@ -1752,7 +1752,7 @@ const MUTANTS = [
   { test: 'S1', file: MODEL, from: "    : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)\n", to: '' },
   { test: 'L3', file: MODEL, from: '    if (ID.test(side) && from !== null && Number.isSafeInteger(ms) && ms > from) out.push([side, ms - from]);', to: '    if (ID.test(side) && Number.isSafeInteger(ms) && ms > 0) out.push([side, ms]);' },
   { test: 'L3', file: RECORDER, from: "cs.setResidue('huntStart', f ? { s: s.id, lv: lv.level, sk, fx: Object.assign({}, f.standing) } : { s: s.id, lv: lv.level, sk });", to: "cs.setResidue('huntStart', { s: s.id, lv: lv.level, sk });" },
-  { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;", to: 'return null;' },
+  { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs, saved: an ? an.settledMs : null }) : null;", to: 'return null;' },
   { test: 'A6', file: RECORDER, from: "  if (!s || s.ended) return null;\n  const an = analyzerOf(cs);", to: "  if (!s) return null;\n  const an = analyzerOf(cs);" },
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
   { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },

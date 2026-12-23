@@ -51,7 +51,7 @@ export function readHunt(cs, peers) {
   const live = livesOf(cs);
   const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
   const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
-  /* Show Text From (src/data/play-switches.js TEXT_FROM): with Only My Hero, a number shows when it is on the viewed hero or by it */
+  /* Show Text From (src/data/play-switches.js TEXT_FROM): with Viewed Hero Only, a number shows when it is on the viewed hero or by it */
   const mine = (u, by) => ((cs && cs.record && cs.record.residue) || {}).textFrom !== 'me' || u === viewed || by === viewed;
   return {
     units: h ? h.units : new Map(),

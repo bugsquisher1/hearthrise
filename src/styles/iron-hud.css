@@ -305,7 +305,7 @@
 :root[data-ui="iron"] .hp-m .hp-lv { position: absolute; right: -4px; bottom: -3px; margin: 0; padding: 0 3px; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 15px; color: var(--k-value); background: var(--k-void); }
 :root[data-ui="iron"] .hp-m .hp-main { display: grid; gap: 3px; min-width: 0; }
 :root[data-ui="iron"] .hp-m .hp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; height: calc(var(--t-small) * 1.1 + 2px); overflow: hidden; padding: 0; line-height: 1.1; }
-:root[data-ui="iron"] .hp-m .hp-name { max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .hp-m .hp-name { min-width: 0; max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .hp-m .hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }   /* twenty letters stand whole at 1366 (H60) */
 :root[data-ui="iron"] .hp-m .hp-lead { align-self: center; color: var(--k-bronze); }
 :root[data-ui="iron"] .hp-m .hp-lead .hs-glyph { width: 12px; height: 12px; }
@@ -360,6 +360,9 @@
 :root[data-ui="iron"] .hi-slat::before, :root[data-ui="iron"] .hi-slat::after { content: ''; position: absolute; top: -18px; width: 4px; height: 14px; background: linear-gradient(90deg, var(--k-bronze) 50%, var(--k-bronze-dd) 50%); box-shadow: 0 0 0 1px var(--k-void); }
 :root[data-ui="iron"] .hi-slat::before { left: 18px; }
 :root[data-ui="iron"] .hi-slat::after { right: 18px; }
+/* the connection's line (app.css) stands under the creature's frame, never on Report and Leave Hunt, which take a press through it */
+:root[data-ui="iron"] body:has(.ht-bar.is-iron) > .conn-line { top: 164px; }
+:root[data-ui="iron"] body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { top: 208px; }
 /* a low screen in a hunt: while a window is open, the ground's name folds away and the hunt's facts and Leave Hunt move up, so the window
    gets the 38 px (review 2026-12-23 H22: Hunts 446 px tall at 1366 x 768, its map a strip); the media query is tokens.css's own */
 @media (min-width: 1280px) and (max-height: 800px) {
@@ -368,6 +371,7 @@
   :root[data-ui="iron"]:has(.hs-win:not(.is-home, .is-leaving, [data-hs-win="chat"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) > .ht-ground + .hi-slat { margin-top: 0; }
   :root[data-ui="iron"]:has(.hs-win:not(.is-home, .is-leaving, [data-hs-win="chat"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) > .hi-slat::before,
   :root[data-ui="iron"]:has(.hs-win:not(.is-home, .is-leaving, [data-hs-win="chat"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) > .hi-slat::after { display: none; }
+  :root[data-ui="iron"]:has(.hs-win:not(.is-home, .is-leaving, [data-hs-win="chat"]), .hi-supwin.is-open) body:has(.ht-bar.is-iron:not(.is-last, .is-tight)) > .conn-line { top: 56px; }
 }
 :root[data-ui="iron"] .ht-facts { display: flex; align-items: center; white-space: nowrap; font: 500 var(--t-micro)/1.2 var(--f-ui); }
 :root[data-ui="iron"] .ht-facts > :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { padding: 0 12px; }

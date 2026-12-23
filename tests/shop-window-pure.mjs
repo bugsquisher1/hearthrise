@@ -269,6 +269,12 @@ async function pure(base) {
   /* a worn piece is owned (it read "Owned 0" beside the hero wearing it) */
   const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
   if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
+  /* the shelves' arrow and Party Upgrades keep one limit: a ring for a bare finger is an upgrade at Level 10 and not worth a mark at 64 */
+  const { upFor } = await imp('src/shell/windows/shop-iron/shelves.js'), at = (level) => ({ ...me, read: (k) => (k === 'level' ? { xp: 1, level, into: 0, need: 100 } : me.read(k)) });
+  if (!upFor([at(10)], 'copper_ring') || upFor([at(64)], 'copper_ring')) fails.push('SH-10 the arrow on a Copper Ring: ' + JSON.stringify([10, 64].map((n) => upFor([at(n)], 'copper_ring'))));
+  /* the counter says what a piece is in Item Details' words, its Item Level too */
+  const K = await imp('src/shell/windows/shop-iron/kinds.js'), kinds = ['iron_warhammer', 'banded_platebody', 'bronze_rimmed_shield', 'copper_ring'].map((id) => K.typeWords(id) + ' ' + K.levelOfItem(id));
+  if (kinds.join() !== 'Two-Handed Hammer 20,Heavy Body Armor 30,Shield 1,Ring 1' || K.levelOfItem('bronze_arrow') !== null) fails.push('SH-10 the counter names pieces ' + JSON.stringify(kinds));
   const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
   if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Max Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
 
@@ -299,6 +305,9 @@ const MUTANTS = [
   /* SH-10 */
   ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],
   ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
+  ['the arrow marks a piece far behind the hero', 'src/shell/windows/shop-iron/shelves.js', 'wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)', 'wantsIt(h, id)'],
+  ['a starter piece shows no Item Level', 'src/shell/windows/shop-iron/kinds.js', '? shownLevel(itemLevelOf(ITEMS[id])) : null', '? itemLevelOf(ITEMS[id]) || null : null'],
+  ['the counter says where a piece is worn, not what it is', 'src/shell/windows/shop-iron/kinds.js', 'if (it.slot) return gearWords(id);', 'if (it.slot) return it.slot;'],
   ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
   ['a gain at every number reads as a trade', 'src/shell/windows/shop-iron/compare.js', 'if (diffs.every((d) => d.up)) return', 'if (false) return'],
   /* SH-9 */

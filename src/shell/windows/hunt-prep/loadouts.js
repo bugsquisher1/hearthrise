@@ -27,7 +27,7 @@ import { gold, whole, MINUS } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { barKind } from '../../bar-assign.js';
-import { carryRows } from '../../carry-in.js';
+import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
 import { refusalWords } from '../../intent-words.js';
 import { nameKey } from '../../inline-name.js';
@@ -84,7 +84,7 @@ function standsHtml(s) {
     const x = s.list[i], next = i === s.list.length && !s.full;
     h += x ? '<button type="button" class="ld-stand" data-hs-act="pick" data-preset="' + x.preset + '">' + figureHtml(lookFor(s, x), { cls: 'ld-hero' })
         + (x.inUse ? '<em' + (x.row && x.row.wearing === false ? ' data-tip="bar-only">' + esc(t('annex.ld_bar_only')) : '>' + esc(t('annex.ld_in_use'))) + '</em>' : '') + '<span>' + esc(x.name) + '</span></button>'
-      : next ? '<button type="button" class="ld-stand is-new" data-hs-act="new" data-tip="new"' + (s.form ? '' : ' data-coach-hook="setup-save"') + '><span>' + esc(t('annex.ld_new')) + '</span></button>'
+      : next ? '<button type="button" class="ld-stand is-new" data-hs-act="new" data-tip="new"' + (s.form ? '' : ' data-coach-hook="setup-save"') + ' aria-label="' + esc(t('annex.ld_new')) + '"><span>' + esc(t('annex.ld_new_s')) + '</span></button>'
         : '<span class="ld-stand is-none"><span>' + esc(t('annex.ld_empty')) + '</span></span>';
   }
   return h;
@@ -143,15 +143,16 @@ function headHtml(sc, s) {
 /* ── THE COMBAT RULES: built once, patched, so a field under the caret is never redrawn ── */
 const group = (cl, title, inner, tip) => '<div class="' + cl + '"><h4' + (tip ? ' data-hs-act="ld-tip" data-tip="' + tip + '"' : '') + '>' + esc(title) + '</h4><div class="ld-line">' + inner + '</div></div>';
 function rulesHtml() {
-  const step = (by, sign, label) => IK.btn(sign, { act: 'd-dist', cls: 'ld-step', attrs: { 'data-val': by, 'aria-label': t(label) } });
+  const step = (by, sign, label) => IK.btn(sign, { act: 'd-dist', cls: 'ld-step', attrs: { 'data-val': by, 'data-tip': 'distance', 'aria-label': t(label) } });
   return group('ld-target', t('prep.target'), '<select class="hh-select" data-hs-act="d-target" aria-label="' + esc(t('prep.target')) + '">' + targetOptionsHtml() + '</select>')
     + group('ld-style', t('prep.stance'), Object.entries(HUNT_STANCES).map(([id, x]) => IK.btn(x.label, { act: 'd-stance', attrs: { 'data-val': id, 'data-tip': 'style.' + id, 'aria-pressed': 'false' } })).join(''))
-    + group('ld-move', t('annex.ld_movement'), IK.btn(t('prep.chase'), { act: 'd-chase', attrs: { 'aria-pressed': 'false' } }) + step(-1, MINUS, 'prep.closer') + '<output class="ld-dist" data-hs-act="ld-tip" data-tip="distance"></output>' + step(1, '+', 'prep.farther'))
-    + group('ld-gold', t('annex.ld_reserve'), '<label class="ld-well"><input type="text" inputmode="numeric" autocomplete="off" data-hs-act="d-gold" aria-label="' + esc(t('annex.ld_reserve')) + '"><small>' + esc(t('prep.gold_word')) + '</small></label>', 'reserve');
+    + group('ld-move', t('annex.ld_movement'), IK.btn(t('prep.chase'), { act: 'd-chase', attrs: { 'data-tip': 'chase', 'aria-pressed': 'false' } }))
+    + group('ld-far', t('prep.distance'), step(-1, MINUS, 'prep.closer') + '<output class="ld-dist" data-hs-act="ld-tip" data-tip="distance"></output>' + step(1, '+', 'prep.farther'), 'distance')
+    + group('ld-gold', t('annex.ld_reserve'), '<label class="ld-well"><input type="text" inputmode="numeric" autocomplete="off" data-hs-act="d-gold" data-tip="reserve" aria-label="' + esc(t('annex.ld_reserve')) + '"><small>' + esc(t('prep.gold_word')) + '</small></label>', 'reserve');
 }
 function patchRules(host, ctx, sc, s) {
   if (!host.firstChild) markup(host, rulesHtml());
-  const d = sc.draft, off = sc.pending, blank = (v) => !d || v === null;
+  const d = sc.draft, off = sc.pending || s.form, blank = (v) => !d || v === null;   // under New Loadout they are what it will save, not a thing to change
   patchDraftTarget(host.querySelector('select'), d, off, s.cs);
   for (const b of host.querySelectorAll('[data-hs-act="d-stance"]')) { attr(b, 'aria-pressed', String(!!d && d.stance === b.getAttribute('data-val'))); prop(b, 'disabled', off || blank(d && d.stance)); }
   const chase = host.querySelector('[data-hs-act="d-chase"]');
@@ -186,14 +187,14 @@ function footHtml(sc, s) {
       : s.dirty ? P(t('annex.ld_save_equip'), { act: 'save-use', primary: !sc.stale, off: sc.stale }) : P(t('annex.ld_equip'), { act: 'apply', primary: !s.reading, off: !!s.reading, attrs: { 'data-preset': x.preset } }));
 }
 
-/* ── HUNT SUPPLIES: the bag's, each with what the hunt holds of it (../../carry-in.js) ── */
+/* ── HUNT SUPPLIES: what the bag and the hunt hold, side by side; Carry brings the bag's (../../carry-in.js) ── */
 function suppliesHtml(ctx, sc) {
-  const list = carryRows(ctx.character) || [];
+  const list = huntSupplyRows(ctx.character);
   if (!list.length) return IK.sec(t('annex.ld_supplies')) + '<p class="ld-quiet">' + esc(t('annex.ld_no_supplies')) + '</p>';
   return IK.sec(t('annex.ld_supplies')) + '<div class="ld-sup-head"><span></span><span></span><span>' + esc(t('annex.ld_in_bag')) + '</span><span>' + esc(t('annex.ld_in_hunt')) + '</span></div><ul>' + list.map((r) => {
     const k = barKind(r.id), idle = !r.named && (k === 'food' || k === 'drink'), at = { 'data-item': r.id };
     return '<li class="ld-sup-row"><span class="ik-sock" data-hs-act="ld-tip" data-tip="item.' + esc(r.id) + '">' + itemIconHtml(ctx.glyphs, r.id) + '</span><span><b>' + esc(itemName(r.id)) + '</b>' + (r.wait || idle ? '<small>' + esc(r.wait || t('annex.ld_not_on_bar')) + '</small>' : '')
-      + '</span><span>' + whole(r.have) + '</span><span>' + whole(r.inHunt) + '</span><span class="ld-sup-do">' + (idle ? IK.btn(t('annex.ld_to_bar'), { act: 'carry-bar', off: sc.pending, attrs: at }) : '') + IK.btn(t('annex.ld_carry'), { act: 'carry', off: sc.pending, attrs: at }) + '</span></li>';
+      + '</span><span>' + whole(r.have) + '</span><span>' + whole(r.inHunt) + '</span><span class="ld-sup-do">' + (idle ? IK.btn(t('annex.ld_to_bar'), { act: 'carry-bar', off: sc.pending, attrs: at }) : '') + (r.max ? IK.btn(t('annex.ld_carry'), { act: 'carry', off: sc.pending, attrs: at }) : '') + '</span></li>';
   }).join('') + '</ul>';
 }
 
@@ -216,7 +217,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
   agesMsg(sc);
   cls(root, 'is-form', s.form);
   cls(root, 'is-pending', sc.pending);
-  /* under New Loadout the bar and the rules are what it will save, not a thing to change */
+  /* under New Loadout the bar and the rules are what it will save (patchRules), not a thing to change */
   for (const c of ['.ld-bar', '.ld-rules']) attr(q(c), 'inert', s.form ? '' : null);
   cls(root, 'is-supplies', sup);
   prop(q('.ld-sup'), 'hidden', !sup);
@@ -233,7 +234,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
     cls(q('.ld-barwrap'), 'is-named-long', bar.groups[bar.groups.length - 1].id === 'group_support_attack');
     const bp = basicPress(s.view, sc.draft, gearOf(s.cs, sc)), off = sc.pending || !sc.draft;
     markup(q('.ld-edits'), s.form ? '' : IK.btn(t('annex.ld_basic'), { act: 'basic', link: true, off: off || bp.off, cls: bp.lead ? 'is-lead' : '', attrs: { 'data-tip': 'basic', 'data-off-why': bp.off && sc.draft ? t('prep.basic_none') : null } })
-      + IK.btn(t('controls.sort'), { act: 'sort', link: true, off }) + IK.btn(t('controls.clear'), { act: 'clear', link: true, off }));
+      + IK.btn(t('controls.sort'), { act: 'sort', link: true, off, attrs: { 'data-tip': 'sort' } }) + IK.btn(t('controls.clear'), { act: 'clear', link: true, off, attrs: { 'data-tip': 'clear' } }));
     patchRules(q('.ld-rules'), ctx, sc, s);
   }
   markup(q('.ld-foot'), footHtml(sc, s));
@@ -261,7 +262,7 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'gear') return gearTip(ctx, el, s.gear, id);
   if (kind === 'slot') return () => slotTip(ctx, readBar(s.cs, sc.draft, s.view), Number(id));
   if (kind === 'free') return () => freeTip(readBar(s.cs, sc.draft, s.view), id);
-  if (kind === 'item') return () => tip(itemName(id), '', (carryRows(s.cs) || []).filter((r) => r.id === id).flatMap((r) => [[t('annex.ld_in_bag'), whole(r.have)], [t('annex.ld_in_hunt'), whole(r.inHunt)]]));
+  if (kind === 'item') return () => tip(itemName(id), '', huntSupplyRows(s.cs).filter((r) => r.id === id).flatMap((r) => [[t('annex.ld_in_bag'), whole(r.have)], [t('annex.ld_in_hunt'), whole(r.inHunt)]]));
   if (kind === 'ready') {
     const cs = ctx.peers().find((c) => String(c.slot) === id), r = cs && readinessOf(cs), lv = cs && levelOf(cs);
     return r ? () => IK.tip({ name: r.name, sub: lv ? t('annex.ld_level', { n: lv.level }) : '' }, r.checks.map(checkRow).join('')) : null;
@@ -270,10 +271,13 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'role') return () => tip(t('annex.ld_role'), t('annex.ld_role_sub'), WAYS.map(([r, w]) => [roleName(r), w()]));
   if (kind === 'new') return () => tip(t('annex.ld_new'), '', [saves, [t('annex.ld_cost'), t('annex.ld_free')], [t('annex.ld_limit'), whole(s.count)]].concat(only));
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));
-  if (kind === 'sold') return () => tip(t('annex.ld_sold'), s.on ? s.on.name : '', [[t('annex.ld_overwrite'), t('annex.ld_sold_v')]]);
+  if (kind === 'sold') return () => tip(s.on ? s.on.name : t('annex.ld_sold'), '', [[t('annex.ld_sold'), t('annex.ld_sold_v')]]);
   if (kind === 'bar-only') return () => tip(t('annex.ld_bar_only'), s.on ? s.on.name : '', [[t('annex.ld_in_use'), t('annex.ld_bar_only_v')]]);
   if (kind === 'basic') return () => tip(t('annex.ld_basic'), s.on ? basicPress(s.view, sc.draft, gearOf(s.cs, sc)).weapon : '', [[t('annex.ld_replaces'), t('annex.ld_replaces_v')]]);
-  if (kind === 'distance') return () => tip(t('prep.distance'), '', [[t('annex.ld_tiles'), sc.draft ? whole(sc.draft.distance) : '']]);
+  if (kind === 'sort') return () => tip(t('controls.sort'), '', [[t('annex.ld_sort'), t('annex.ld_sort_v')]]);
+  if (kind === 'clear') return () => tip(t('controls.clear'), '', [[t('annex.ld_clears'), t('annex.ld_clears_v')]]);
+  if (kind === 'chase') return () => tip(t('prep.chase'), '', [[t('roads.on'), t('prep.chase_on')]].concat(sc.draft && sc.draft.distance !== null ? [[t('roads.off'), t('prep.chase_off', { count: sc.draft.distance })]] : []));
+  if (kind === 'distance') return () => tip(t('prep.distance'), '', [[t('annex.ld_tiles'), sc.draft && sc.draft.distance !== null ? whole(sc.draft.distance) : ''], [t('annex.ld_most'), whole(HERO_DISTANCE.max)]]);
   if (kind === 'reserve') return () => tip(t('annex.ld_reserve'), '', [[t('annex.ld_reserve_buys'), t('annex.ld_reserve_v')], [t('annex.ld_most'), gold(GOLD_FLOOR.max)]]);
   return null;
 }

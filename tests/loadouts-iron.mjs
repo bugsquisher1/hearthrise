@@ -14,19 +14,22 @@
 //   LD-3  an edit of the rules or the bar sends nothing; Save sends the whole loadout once, and Save and Equip then puts it on
 //   LD-4  changes not saved are asked about before another loadout, a new one or the window's end: Cancel keeps them, Discard drops them, Save saves and goes on
 //   LD-5  in a hunt a loadout of another weapon type can't be swapped to and says what it requires, one of the same swaps the Action Bar; New, Overwrite and Delete
-//         wait for town; Hunt Supplies carries in with one intent
+//         wait for town; Hunt Supplies lists the bag's and the hunt's, and carries in with one intent
 //   LD-6  a hero stands for each loadout, painted; the one in use says so; a gold corner marks each piece Equip would change, and the head counts them
 //   LD-7  a tile dragged inside its group moves; dropped on another group it stays
 //   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
 //   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
-//   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before
+//   LD-11 a hero's name of twenty letters stands whole in Party Readiness beside the longest reason, in three languages
+//   LD-12 every press of the bar and the rules says what it does: Chase, the two steps and their number, Gold Reserve, Sort and Clear
+//   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
+//         an empty tile opens it on what its group holds, whatever was used last
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
-// mutant-anchors: src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js
+// mutant-anchors: src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
@@ -125,6 +128,8 @@ async function presses(open, fails) {
   await act(page, 'keep'); await is('Delete canceled', []);
   await act(page, 'delete'); await page.click(W + '.ld-foot [data-hs-act="delete"]'); await is('Delete confirmed', ['delete:2']);
   await act(page, 'new'); await page.fill(W + '.hw-preset-name', 'Night Watch'); await is('the form', []);
+  const live = await page.evaluate((w) => [...document.querySelectorAll(w + '.ld-rules :is(button, input, select)')].filter((b) => !b.disabled).map((b) => b.getAttribute('aria-label') || b.textContent), W);
+  if (live.length) fails.push('LD-2 under New Loadout these look live and do nothing: ' + live.join());
   await act(page, 'save-new'); await is('Save Loadout', ['save:2:Night Watch']);
   await act(page, 'new'); await act(page, 'save-new'); await is('a loadout with no name', ['save:3:Loadout 4']);
   if (await page.locator(W + '.ld-stand[data-preset]').count() !== 4) fails.push('LD-2 the new loadout does not stand with the others');
@@ -205,7 +210,9 @@ async function inTheHunt(open, fails) {
   s.calls.length = 0;
   await act(page, 'ld-supplies');
   const rows = await page.locator(W + '.ld-sup-row').count();
-  if (rows < 3) fails.push('LD-5 Hunt Supplies lists ' + rows + ' of the bag');
+  const shrimp = await page.evaluate((w) => { const b = document.querySelector(w + '.ld-sup-row [data-tip="item.cooked_shrimp"]'), li = b && b.closest('li'); return li ? li.querySelectorAll(':scope > span')[2].textContent + '/' + li.querySelectorAll(':scope > span')[3].textContent + (li.querySelector('[data-hs-act="carry"]') ? ' and Carry' : '') : 'not listed'; }, W);
+  if (shrimp !== '0/143') fails.push('LD-5 what the hunt carries with none in the bag: ' + shrimp);
+  if (rows < 4) fails.push('LD-5 Hunt Supplies lists ' + rows + ' of the bag');
   else {
     await act(page, 'carry', '[data-item="cooked_trout"]'); await page.waitForTimeout(250);
     if (wrote(s).length) fails.push('LD-5 Carry sent before its amount: ' + JSON.stringify(wrote(s)));
@@ -262,13 +269,26 @@ async function switchOff(open, fails) {
   await close(r, fails, 'LD-8');
 }
 
-async function names(open, fails) {
+async function names(open, shot, fails) {
   const r = await window1(open, L.kits());
   if (!r.ok) { fails.push('LD-9 Loadouts did not open'); await r.ctx.close(); return; }
   const { page } = r, head = await page.evaluate((w) => (document.querySelector(w + '.hs-win-title') || document.querySelector(w + 'h2') || {}).textContent, W);
   if (!/^Loadouts$/.test((head || '').trim())) fails.push('LD-9 the window is named ' + JSON.stringify(head));
   const door = await page.evaluate(() => { const b = document.querySelector('.hb-prep'); return b ? b.getAttribute('aria-label') : null; });
   if (!/^Loadouts/.test(door || '')) fails.push('LD-9 the Action Bar\'s press is named ' + JSON.stringify(door));
+  const x = await page.evaluate((w) => document.querySelector(w + '.hs-close').getAttribute('aria-label'), W);
+  if (x !== 'Close Loadouts') fails.push('LD-9 the X is named ' + JSON.stringify(x));
+  /* the Action Bar's Loadout panel says the window's name; a press that opens a window closes its panel */
+  const pop = (id) => page.evaluate((k) => { const e = document.querySelector('.hi-pop.is-' + k); return { open: e.classList.contains('is-open'), says: [...e.querySelectorAll('.hb-prep, .hb-effects')].map((b) => b.innerText.trim()).join() }; }, id);
+  await page.evaluate(() => { const e = document.activeElement; if (e && e.blur) e.blur(); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.locator('.hi-key', { hasText: 'Combat Rules' }).click(); await page.waitForTimeout(250);
+  await page.click('.hi-pop.is-preset > .hi-pop-go');
+  if ((await pop('preset')).says.toLowerCase() !== 'loadouts') fails.push('LD-9 the Loadout panel\'s press says ' + JSON.stringify(await pop('preset')));
+  await shot(page, 'loadouts-action-bar-panel');
+  await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
+  if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250);
   await openWin(page, 'h', 'hunts');
   const go = W.replace('hunt-prep', 'hunts') + '[data-hs-act="go-prep"]';
   await wait(page, (q) => !!document.querySelector(q), go);
@@ -301,7 +321,41 @@ async function configure(open, shot, fails) {
   const back = await there();
   if (back.page || !back.ld || !/Unsaved/.test(await says(page) || '')) fails.push('LD-10 Back does not return to the loadout as it was left: ' + JSON.stringify([back, await says(page)]));
   if (wrote(s).length) fails.push('LD-10 a look at a slot sent ' + JSON.stringify(wrote(s)));
+  const tab = async (grp) => {
+    await page.click(W + '.ld-cell.is-plus[data-grp="' + grp + '"]'); await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page .ca-tab[aria-selected="true"], ' + w.trim() + ' > .is-page .ca-tab.is-on'), W);
+    const on = await page.evaluate((w) => { const e = document.querySelector(w.trim() + ' > .is-page').querySelector('.ca-tab[aria-selected="true"], .ca-tab.is-on'); return e ? e.getAttribute('data-tab') : null; }, W);
+    await page.click(W.trim() + ' > .hs-win-head .hs-back'); await page.waitForTimeout(200);
+    return on;
+  };
+  const tabs = [await tab('supplies'), await tab(await page.evaluate((w) => document.querySelector(w + '.ld-cell.is-plus:not([data-grp="supplies"])').getAttribute('data-grp'), W)), await tab('supplies')].join();
+  if (tabs !== 'food,spells,food') fails.push('LD-10 an empty tile under Supplies, then one under an ability group, then Supplies again, open on ' + tabs);
   await close(r, fails, 'LD-10');
+}
+
+async function readiness(open, shot, fails) {
+  for (const [size, lang] of [[SIZES[0], null], [SIZES[1], null], [SIZES[0], 'pt-BR'], [SIZES[0], 'pl-PL']]) {
+    const r = await window1(open, L.kits({ long: 'bare' }), size, { lang }), at = size.join('x') + ' ' + (lang || 'en');
+    const v = await r.page.evaluate((w) => { const li = document.querySelector(w + '.ld-ready > .ik-row'), n = li && li.querySelector('span'), b = li && li.querySelector('b'); if (!li) return null;
+      const box = li.closest('.ld-ready').getBoundingClientRect(), a = n.getBoundingClientRect(), c = b.getBoundingClientRect();
+      return { name: n.textContent, cut: n.scrollWidth > n.clientWidth + 1, why: b.textContent, loss: b.classList.contains('is-loss') || li.className.includes('loss') || /loss/.test(b.className), out: c.right > box.right - 4 || a.right > c.left - 3 || c.height > 26 }; }, W);
+    if (!v || v.name !== 'Wolframbartholomewed' || v.cut || v.out || !v.why || /^(Ready|Pronto|Gotowy)$/.test(v.why)) fails.push('LD-11 ' + at + ': ' + JSON.stringify(v));
+    await shot(r.page, 'loadouts-readiness-' + at.replace(/[^\w]+/g, '-'));
+    await close(r, fails, 'LD-11');
+  }
+}
+
+async function tips(open, fails) {
+  const r = await window1(open, L.kits());
+  if (!r.ok) { fails.push('LD-12 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page } = r;
+  for (const [q, want] of [['[data-hs-act="d-chase"]', /^Chase.*Moves to Target.*Holds at 1 Tile/s], ['.ld-step[data-val="1"]', /^Distance.*Tiles From Target.*1/s], ['.ld-dist', /^Distance.*Tiles From Target/s], ['.ld-gold input', /^Gold Reserve/], ['[data-hs-act="sort"]', /^Sort.*conditions/s],
+    ['[data-hs-act="clear"]', /^Clear/], ['[data-hs-act="d-stance"][data-val="balanced"]', /^Balanced/]]) {
+    await page.mouse.move(5, 5); await page.waitForTimeout(150);
+    await page.hover(W + q); await page.waitForTimeout(450);
+    const says = await page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
+    if (!want.test(says)) fails.push('LD-12 ' + q + ' says ' + JSON.stringify(says));
+  }
+  await close(r, fails, 'LD-12');
 }
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
@@ -315,8 +369,10 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-6')) await stands(open, fails);
     if (runs('LD-7')) await drags(open, fails);
     if (runs('LD-8')) await switchOff(open, fails);
-    if (runs('LD-9')) await names(open, fails);
+    if (runs('LD-9')) await names(open, shot, fails);
     if (runs('LD-10')) await configure(open, shot, fails);
+    if (runs('LD-11')) await readiness(open, shot, fails);
+    if (runs('LD-12')) await tips(open, fails);
   });
 }
 const MUTANTS = [
@@ -339,6 +395,14 @@ const MUTANTS = [
   ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
   ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],
   ['LD-9 Hunts has no door', 'src/shell/windows/hunt-iron-page.js', "act: 'go-prep'", "act: 'go-nowhere'"],
+  ['LD-2 the rules look live under New Loadout', DIR + 'loadouts.js', 'off = sc.pending || s.form, blank', 'off = sc.pending, blank'],
+  ['LD-5 what the hunt carries is not listed once the bag has none', 'src/shell/carry-in.js', '  return rows.concat(only).sort(', '  return rows.sort('],
+  ['LD-9 the X keeps the old name', 'src/shell/window-head.js', '{ title: own || row.label }));', '{ title: row.label }));'],
+  ['LD-9 the Loadout panel\'s press has no word', 'src/shell/widgets/action-bar.js', "(iron ? esc(t('windows.loadouts')) : glyphSvg(g, PREP.glyph))", 'glyphSvg(g, PREP.glyph)'],
+  ['LD-9 More stays open behind Settings', 'src/shell/widgets/action-bar.js', "if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el);", "if (action === 'effects' && ev.type === 'click') {"],
+  ['LD-10 an empty tile opens the tab last used', 'src/shell/bar-draft.js', '  s.tab = !cur && kind ? kind : null;', '  s.tab = null;'],
+  ['LD-11 the boards take the names\' room', 'src/styles/iron-loadouts.css', 'left: 452px; right: 0;', 'left: 552px; right: 0;'],
+  ['LD-12 Chase says nothing', DIR + 'loadouts.js', "attrs: { 'data-tip': 'chase', 'aria-pressed': 'false' }", "attrs: { 'aria-pressed': 'false' }"],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {

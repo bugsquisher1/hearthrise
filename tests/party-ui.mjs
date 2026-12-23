@@ -1197,7 +1197,7 @@ async function pureRules(M, base) {
       return marks.join() + '|' + said.join();
     };
     const got = [await press({ ok: false, error: 'invite_expired' }, true), await press({ ok: false, error: 'party_full' }, false), await press({ ok: true, joined: ['Wren'] }, true)];
-    const want = ['Invitation expired|Mira invites Wren to their party. Invitation expired', 'Party full|', '|Wren joined the party'];
+    const want = ['Invitation expired|Mira invites Wren to their party. Invitation expired', 'Party full|', '|Wren joined the party.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the toast\'s Join reads ' + JSON.stringify(got);
   });
 
@@ -1361,7 +1361,7 @@ async function pureRules(M, base) {
     if (!sent[0].startsWith('hr_hunt_leave_join:') || args.p_slot !== 0 || args.p_invite !== INV || JSON.stringify(args.p_bring) !== '[3,1,2]'
         || JSON.stringify(args.p_leave) !== '[3]' || typeof args.p_idem !== 'string' || Object.keys(args).length !== 5) return 'the Join from a hunt sent ' + sent[0] + ' (want the invite, the bring list healer first, and the mate that comes home)';
     if (!r.ok || r.cameHome !== true || r.joined.join() !== 'H0,H3' || r.pending) return 'the Join from a hunt read ' + JSON.stringify(r);
-    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
+    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party.') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
     if (!['load:1', 'load:2'].every((x) => log.slice(log.indexOf('sweep')).includes(x))) return 'the company left hunting was not read when the plan finished: ' + JSON.stringify(log);
     /* still walking home when the page stops reading: pending (the server joins when they are home), nothing more sent */
     log.length = 0; plan = null; reads = 0;

@@ -65,7 +65,7 @@ export const CHARACTER = {
   tip_mana_2: 'É gasta ao usar habilidades.',
   tip_stamina: 'Tempo de caça que resta hoje.',
   tip_stamina_2: 'A caçada deste herói termina quando o Vigor acaba.',
-  tip_item_level: 'O Nível de Item médio do equipamento em uso.',
+  tip_item_level: 'O Nível de Item médio de todos os espaços de equipamento. A arma e a armadura do corpo pesam mais. Um espaço vazio conta como 0.',
   tip_item_level_2: 'Um Nível de Item maior aumenta o dano causado e reduz o dano sofrido.',
   tip_damage: 'A faixa de dano de um ataque básico contra um alvo sem armadura. Depende do Nível, da habilidade de combate e da arma.',
   tip_damage_2: 'A maioria das habilidades causa uma parte deste dano.',

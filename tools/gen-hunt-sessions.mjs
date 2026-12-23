@@ -469,11 +469,16 @@ export const WORLD_FIELDS_READ = Object.freeze({
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
 /* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
    carries it whole. The vendor's bids gain the five new pieces; no row moves but world_max_bytes, 16384 -> 32768 (1680-world-save-room.sql). EDGE: before the engine. */
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1595-journeyman-hunt-sessions-catalogue.generated.sql is history; the hunt sessions catalogue whole: ten Thicket and Wickstead monsters' coin and XP bounds rise with their Levels. */
 /* 1653-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21, brought onto v0.3.39 2026-12-22; Tyler: "I don't want there to be a limit on how long a
    person can train"): 1595 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null:
    no longest training session. No ground, spawn, bid or end reason moves. Then 1654-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
    yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-export const OUT_NAME = '1653-train-no-limit-hunt-sessions-catalogue.generated.sql';
+/* 1666-training-limits-hunt-sessions-catalogue (iron-fs-server, 2026-12-23; the player's own training limits): 1641 and 1653 are STAGED before it and this forward file
+   carries both whole, 1641's Levels and max_hours null with them. END_ORDER's gold_reserve (after gold_out) and target_level (before hours) join hr_hunt_end_reasons and
+   hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). 1653 was cut before 1595 gained world_max_bytes 32768 and
+   the Cauldron's 325 h, and before 1641, so this file is also what puts all three back before 1680 reads the first. ORDER: right before 1667-training-limits.sql. EDGE: either. */
+export const OUT_NAME = '1666-training-limits-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -713,6 +718,8 @@ export function catalogueRows(src = {}) {
     no_fight_min: NO_FIGHT_END_MIN,
     /* The no-kill end's span (1096-no-kills.sql: hr_hunt_settle_session proves a no_kills end against it). */
     no_kill_min: NO_KILL_END_MIN,
+    /* The longest time limit a training start may ask for while a session has no last hour (training.js stopHoursMax; hr_training_start). */
+    training_stop_hours_max: S.training.rules.stopHoursMax,
     max_concurrent: S.maxConcurrent,
     /* The hero's regen rates the hunt section shows (abilities.js / hunt-tuning.js, one source). */
     mana_regen_pct_min: S.manaRegenPct,
@@ -1176,6 +1183,7 @@ function trainingRows(S, groundRowsOut) {
   /* NO LONGEST SESSION (Tyler 2026-12-21): null, or a whole number of hours inside a session's hours limit */
   if (!(R.maxHours === null || (whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max))) throw new Error(`training: maxHours ${R.maxHours} is neither null nor 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
   if (R.hourMs !== 3600000) throw new Error('training: an hour is 3600000 ms');
+  if (!(whole(R.stopHoursMax) && R.stopHoursMax >= 1 && R.stopHoursMax <= 720)) throw new Error(`training: stopHoursMax ${R.stopHoursMax} is not 1..720`);
   const home = T.homes.findIndex((h) => h.id === R.houseTier);
   if (home < 1) throw new Error(`training: houseTier ${R.houseTier} is no property tier past the first`);
   const places = Object.keys(T.places).sort();
@@ -1294,7 +1302,12 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
+-- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1641-early-levels-hunt-sessions-catalogue and
+--   1653-train-no-limit-hunt-sessions-catalogue (both STAGED) whole, 1653's max_hours null (no longest session) with them. END_ORDER's gold_reserve, right after gold_out, and target_level, right before hours, join
+--   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins hr_hunt_limits (src/data/training.js stopHoursMax).
+--   These read as 1641 has them, not as 1653 (cut before both): the early grounds' Levels and their bounds, world_max_bytes 32768, which
+--   1680-world-save-room.sql asks for, and the called Chief Coppercap's Cauldron. No other row moves. ORDER: the sequence in its name, right before 1667-training-limits.sql, which writes the two ends. EDGE: either.
+-- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
 --   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
@@ -2494,6 +2507,7 @@ function selftest() {
     'a skill with no rate': () => ({ training: { ...S_TRAINING, ratePm: { melee: 1000, ranged: 1000, magic: 1000 } } }),
     'a free yard': () => ({ training: { ...S_TRAINING, places: { ...S_TRAINING.places, yard: { fee: false } } } }),
     'a session longer than an hours limit': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, maxHours: 25 } } }),
+    'a time limit with no cap': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, stopHoursMax: null } } }),
   };
   /* The fixture ground itself must pass (the arm proves the ground path is live). It stands beside the grounds the catalogue's rooms hang off: each call's
      press ground and each OPEN keyed hall's own ground. (Since the Barrow March opened Krell's Hold, a fixture without the hall's ground threw here, before one

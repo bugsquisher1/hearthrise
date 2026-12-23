@@ -18,9 +18,9 @@
 :root[data-ui="iron"] .so :is(p, h3, h4, hr) { margin: 0; }
 :root[data-ui="iron"] .so-top { flex: none; display: flex; align-items: flex-end; gap: 10px; height: 38px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .so-top .ik-tabs { border: 0; margin: 0; }
-:root[data-ui="iron"] .so-field { display: flex; align-items: center; gap: 8px; margin: 0 0 4px auto; }
+:root[data-ui="iron"] .so-field { display: flex; align-items: center; gap: 8px; height: 34px; margin: 0 0 4px auto; }
 :root[data-ui="iron"] .so-field .ik-search { flex: none; width: 172px; }
-:root[data-ui="iron"]:not(:lang(en)) .so-field .ik-search { width: 206px; }
+:root[data-ui="iron"]:not(:lang(en)) .so:not(.so-party) .so-field .ik-search { width: 206px; }
 :root[data-ui="iron"] .so-field-says { visibility: hidden; max-width: 300px; font: 500 var(--t-micro)/.97 var(--f-ui); color: var(--k-warn); text-align: right; }
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }
@@ -123,7 +123,9 @@
 :root[data-ui="iron"] .so-crown { flex: none; width: 18px; height: 14px; margin-top: -2px; background: url('../../assets/ui/iron/social/crown.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .so-seat-l { flex: none; margin-left: auto; font: 700 var(--t-small) var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .so-seat-l > i { margin-right: 4px; font-style: normal; font-weight: 500; color: var(--k-tab-n); }
-:root[data-ui="iron"] .so-seat-r { display: flex; justify-content: space-between; margin-bottom: 4px; font: 500 var(--t-micro)/1.24 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-seat-r { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 4px; font: 500 var(--t-micro)/1.24 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }   /* the state comes first: a role with no room beside it drops out whole */
+:root[data-ui="iron"] .so-seat-i > span { display: inline-block; white-space: nowrap; }
 :root[data-ui="iron"] .so-seat-r > b { font-weight: 500; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .so-seat-r > b.is-live { font-weight: 700; color: var(--k-ember-2); }
 :root[data-ui="iron"] .so-seat-r > b.is-warn { font-weight: 700; color: var(--k-loss); }
@@ -146,10 +148,10 @@
 :root[data-ui="iron"] .so-row > i { font-style: normal; color: var(--k-meta); }
 :root[data-ui="iron"] .so-seg { display: flex; gap: 4px; align-items: center; }
 :root[data-ui="iron"] .so-warn { color: var(--k-loss); }
-:root[data-ui="iron"] .so-gd { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 10px; align-items: center; height: 50px; }
+:root[data-ui="iron"] .so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 50px; }
 :root[data-ui="iron"] .so-gd-t { display: grid; }
 :root[data-ui="iron"] .so-gd-t > b { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .so-gd-t > small { font: 500 var(--t-micro)/1.17 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-gd-t > small { font: 500 var(--t-micro)/1.08 var(--f-ui); color: var(--k-tab-n); }   /* a long bonus takes a second line: in Polish it pushed the price out of its press */
 :root[data-ui="iron"] .so-gd-t em { font-style: normal; color: var(--k-gain); }
 :root[data-ui="iron"] .so-gd-done { color: var(--k-gold); }
 :root[data-ui="iron"] .so-pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }

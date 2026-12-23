@@ -10,7 +10,7 @@
 //                      the server's quote. A hero's colors are one set, across every outfit.
 // TRYING ON IS FREE AND TELLS THE TRUTH: the preview is the World's own recolour, the
 // picker offers only the parts this outfit's art can show, by their names ("Plume",
-// "Waist cloth"), and the druid's picker says why it has none. Everything here is display
+// "Waist Cloth"), and the druid's picker says why it has none. Everything here is display
 // scratch until the re-read envelope says what is worn and what the colors are. A price the purse can't pay leaves Save colors off with
 // the line under it saying how much more (the house style; v0.2.97 gate: 1,550 gp live on a 400 gp purse, refused only after the press).
 // FACTION LOOKS (the designer 2026-11-18, ./outfit-looks.js): one card an outfit, its add-on picked under the preview ("Add-on: None,

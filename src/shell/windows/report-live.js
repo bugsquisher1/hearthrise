@@ -6,10 +6,11 @@
 // envelope on screen, with what plays between saves (../hud-predict.js). DISPLAY ONLY: no press reads them, and the ended hunt's cards replace them.
 //
 //   toldOf(ctx, cur, cards)  the cards the header and Net Profit sum, and the loot rows to count by   ·   evenOf(cards)  whether they were saved together
+//   counted(card)  whether the server has counted that hero yet   ·   allOwn(ctx)  whether every seat of the party is this account's   ·   readMates(ctx, cur, cards)  the player's other heroes read again after a save
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { heroNow, partyNow } from '../hud-predict.js';
+import { heroNow, mateNow, partyNow } from '../hud-predict.js';
 
 /* saves this far apart are one moment's: a party's settle is one, its heroes' answers land seconds apart */
 const TOGETHER_MS = 60000;
@@ -17,19 +18,48 @@ const TOGETHER_MS = 60000;
 /* an analyzer view as the figures of a card (../../hunt-view/summary-model.js buildSummary) */
 const asCard = (v, ms) => ({ ms, kills: v.kills, xp: v.levelXp, gold: v.gold, lootValue: v.lootValue, balance: v.balance, xpH: v.perHour.levelXp, balanceH: v.perHour.balance });
 
+/** True with no friend's hero in the party: the server's party view is then the player's own, and the cards are the whole party's. */
+export function allOwn(ctx) {
+  const p = partyMembershipOf(ctx.character);
+  return !p || ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === p.id).length >= p.seats.length;
+}
+
 /** { list, loot }: `list` the cards to sum, one for the whole party when every seat is this account's; `loot` [{ item, count }] of the same, or null to
  *  count the cards' own. An ended hunt, or one the server sent no analyzer for: the cards as they are. */
 export function toldOf(ctx, cur, cards) {
   const cs = ctx.character, a = cur && cur.live ? analyzerOf(cs) : null;
   if (!a) return { list: cur ? [...cards.values()] : [], loot: null };
   const p = partyMembershipOf(cs), ms = sessionClockMs(a, serverNowOf(cs));
-  const whole = !!p && !!a.party && p.seats.length > 1 && ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === p.id).length >= p.seats.length;
+  const whole = !!p && !!a.party && p.seats.length > 1 && allOwn(ctx);
   const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero), one = asCard(view, ms);
-  return { list: whole ? [one] : [...cards].map(([slot, c]) => (slot === cs.slot ? one : c)), loot: whole || cards.size === 1 ? view.loot : null };
+  /* with a friend along, each own hero is its own save and what the kills since it paid (hunting review 2026-12-23 H128: only the hero on screen counted) */
+  const even = !whole && evenOf(cards), mate = (slot, c) => { const o = c.live && even ? ctx.peers().find((x) => x.slot === slot) : null, v = o ? analyzerOf(o) : null; return v ? asCard(mateNow(cs, v.hero), ms) : c; };
+  return { list: whole ? [one] : [...cards].map(([slot, c]) => (slot === cs.slot ? one : mate(slot, c))), loot: whole || cards.size === 1 ? view.loot : null };
 }
+
+/** False for a hero of a running hunt before its first save, about 90 s in: its zeros are no results (town review 2026-12-23 T108: "Healing Done 0"). Pure. */
+export const counted = (c) => !c.live || ['kills', 'xp', 'dealt', 'taken', 'healed'].some((k) => c[k] > 0);
+
+/* hero -> the save of the hero on screen it was last read for */
+const READ = new WeakMap();
+
+/** A hunting hero off the screen is pushed nothing at a save (character-session.js _armHuntPoll), so with a friend along its card stood on an old one.
+    While the running report is open it is read once after each save of the hero on screen. A plain read: nothing is settled by it. */
+export function readMates(ctx, cur, cards) {
+  if (!cur || !cur.live || evenOf(cards) || allOwn(ctx)) return;
+  const top = Math.max(...savesOf(cards)), key = cur.id + ':' + top;
+  for (const o of ctx.peers()) {
+    const c = o === ctx.character ? null : cards.get(o.slot);
+    if (!c || !c.live || !(top - c.saved > TOGETHER_MS) || READ.get(o) === key) continue;
+    READ.set(o, key); o.load().catch(() => {});
+  }
+}
+
+/* when each hunting hero's card was saved, never how long it has been in: one who went back in is hours behind the others there (H138) */
+const savesOf = (cards) => [...cards.values()].filter((c) => c.live && Number.isFinite(c.saved)).map((c) => c.saved);
 
 /** False while the heroes' own saves of a running hunt stand apart: a part of the party's total would be of different moments. Pure. */
 export function evenOf(cards) {
-  const ms = [...cards.values()].filter((c) => c.live && Number.isFinite(c.ms)).map((c) => c.ms);
+  const ms = savesOf(cards);
   return ms.length < 2 || Math.max(...ms) - Math.min(...ms) <= TOGETHER_MS;
 }

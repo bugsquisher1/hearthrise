@@ -336,7 +336,7 @@ export function mountCharacterStrip(host, o) {
       for (const b of tabs) text(line(b), b.title);
       if (!cut()) break;
       /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done), or the word the hero's own line brings (Idle) */
-      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^[^\s:,]+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }

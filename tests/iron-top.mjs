@@ -43,6 +43,7 @@ import { MONSTERS, monsterLevelOf } from '../src/data/monsters.js';
 import { WIDGETS_TEXT as EN } from '../src/data/text/widgets.js';
 import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
 import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
+import { shortDoing } from '../src/shell/widgets/iron-top.js';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -66,6 +67,9 @@ async function townRule({ fails, open, shot, runs }) {
   await o.page.waitForTimeout(700);
   await shot(o.page, 'top-town');
   if (runs('IT-1')) {
+    /* Polish writes training with a colon ("Trening: Walka wręcz"): the short word leaves it out */
+    const words = ['Trening: Walka wręcz', 'Treinando Corpo a Corpo', 'Hunting in the Millrace Sewer'].map((w) => shortDoing({ kind: 'hunting', text: w })).join();
+    if (words !== 'Trening,Treinando,Hunting') fails.push('IT-1 a hero is doing ' + words);
     const hero = await o.page.$eval('.it-heroes .char-tab.is-shown', (e) => ({ level: e.querySelector('.it-face > b').textContent, stam: e.querySelector('.it-stam').offsetWidth ? e.querySelector('.it-stam > b').textContent : '',
       name: e.querySelector('.char-tab-name').textContent, face: [...e.querySelector('canvas').getContext('2d').getImageData(0, 0, e.querySelector('canvas').width, e.querySelector('canvas').height).data].some((v) => v) }));
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
@@ -133,6 +137,8 @@ async function huntRule({ fails, open, shot, runs }) {
       if (q.feed && long.length) fails.push('IT-3 the loot at ' + size.width + ' cuts ' + long.slice(0, 3).join());
       const cut = await o.page.$$eval('.hp-name', (l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
       if (cut.length) fails.push('IT-3 the Party cuts ' + cut.join() + ' at ' + size.width);
+      const crown = await o.page.$eval('.hp-m .hp-lead:not([hidden])', (e) => { const n = e.parentElement.querySelector('.hp-name'), r = document.createRange(); r.selectNodeContents(n); return n.textContent + ' ' + Math.round(e.getBoundingClientRect().left - r.getBoundingClientRect().right); });
+      if (!/^\S{1,5} [0-9]$/.test(crown)) fails.push('IT-3 the crown after a short name at ' + size.width + ', px from its last letter: ' + crown);
     }
     /* the tip: under the Party with its details shut, elsewhere or waiting with them open, whole wherever it stands (H68) */
     await o.page.setViewportSize({ width: 1366, height: 768 });
@@ -538,6 +544,7 @@ const MUTANTS = [
   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
   ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
   ['IT-1 a long name keeps the wide face', 'src/shell/widgets/iron-top.js', 'LONG_NAME = 12;', 'LONG_NAME = 99;'],
+  ['IT-3 the crown stands off a short name', 'src/styles/iron-hud.css', '.hp-name { min-width: 0; ', '.hp-name { '],
   ['IT-17 the row never narrows', 'src/shell/widgets/iron-top.js', 'if (sum(full) <= room) return', 'if (sum(full) >= 0) return'],
   ['IT-17 a friend\'s line stays long', 'src/shell/widgets/iron-top.js', "cls(host, 'is-close', close);", "cls(host, 'is-close', false);"],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],

@@ -53,7 +53,7 @@ export function setKeys(ctx, map) {
 /* The key pressed for window `id`: kept, swapped with the window that holds it, or refused. Answers the note. */
 function take(ctx, id, k) {
   const list = keyList(ctx), me = list.find((x) => x.id === id), other = list.find((x) => x.key === k && x.id !== id);
-  if (!mayTake(k)) return t('setwin.keys_no', { key: k === ' ' ? t('setwin.key_space') : keyLabel(k) });
+  if (!mayTake(k)) return t(/^([wasd]|arrow)/.test(k) ? 'setwin.keys_no_walk' : 'setwin.keys_no', { key: k === ' ' ? t('setwin.key_space') : keyLabel(k) });
   setKeys(ctx, Object.assign(keysNow(ctx), { [id]: k }, other ? { [other.id]: me.key } : null));
   return other ? t('setwin.keys_swap', { name: me.name, key: keyLabel(k), other: other.name, own: me.label }) : t('setwin.keys_set', { name: me.name, key: keyLabel(k) });
 }

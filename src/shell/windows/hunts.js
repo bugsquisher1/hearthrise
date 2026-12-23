@@ -250,6 +250,9 @@ renderHunts.patch = function patchHunts(body, shown) {
      hero is hunting after an Enter pressed here, the window closes and the hunt is in view. Opening it again while
      hunting keeps it open (it says where the hero is). */
   /* ...AND THE WINDOW WHOSE LINK OPENED IT (QA audit 2026-11-18 N12: the Tally stayed over the hunt after Enter from its link): its work is done once the hunt runs. */
+  /* ?ui=iron: it stays, as the press left it, until the answer is in and the World shows the ground (../../world/scene-turn.js): the town never stands bare in between */
+  if (iron && now && !sc.nowShown && !sc.opened && (sc.pending || ctx.doc.querySelector('#panel-world[data-coming]'))) return;
+  sc.nowShown = !!now;   // the page has said this hunt is on: its presses in it paint at once
   if (sc.closeOnHunt && now) {
     sc.closeOnHunt = false;
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;

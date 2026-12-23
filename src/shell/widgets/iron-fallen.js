@@ -31,7 +31,9 @@ import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { fullBagsOf, leadPlays } from '../go-ask.js';
 import { dieWords } from '../hunt-list.js';
 import { refusalWords, runIntent } from '../intent-words.js';
-import { FACE, ownHeroOf, paintBust } from './iron-party.js';
+import { FACE, ownHeroOf, paintBust, sizeName } from './iron-party.js';
+
+const BESIDE = 11;   // letters of a name that leave room for the word beside it, in all three languages
 
 /** What a slain hero's card says, its own hero's here and a party seat's (party-panel.js). */
 export const slainWord = () => t('ironhud.slain');
@@ -63,7 +65,9 @@ export function patchFallenCards(ul, list, v) {
     const lv = levelOf(x.cs), face = li.querySelector('.hp-portrait'), shown = x.cs === v.ctx.character;
     paintBust(v.ctx.doc, face.firstElementChild, heroSprite(x.cs), heroDye(x.cs));
     text(li.querySelector('.hp-lv'), lv ? String(lv.level) : '');
-    text(li.querySelector('.hp-name'), x.name);
+    const name = li.querySelector('.hp-name');
+    text(name, x.name); sizeName(name, x.name);
+    cls(li, 'is-two', x.name.length > BESIDE);   // the word stands on the place's line, the name has its own (iron-hud.css; review A8: "Aldric Va…", and no Slain at all)
     /* one that went off to hunt or train by itself is there now, no longer the slain one */
     const h = huntOf(x.cs);
     text(li.querySelector('.hp-state'), h && !h.ended ? '' : slainWord());

@@ -31,8 +31,8 @@ const bare = (s) => String(s).replace(/\.$/, '');
 /* how weapon `id` is held against the worn one: another grip first, since it frees or fills the other hand */
 const gripWord = (id, worn) => (!!ITEMS[id].twoHanded !== !!ITEMS[worn].twoHanded ? t(ITEMS[id].twoHanded ? 'stall.why_two' : 'stall.why_one') : t('stall.why_kind'));
 
-/** Would Equip Upgrades put `id` on `cs` now? */
-export const wantsIt = (cs, id) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id) : null; return !!j && j.verdict === 'upgrade'; };
+/** Would Equip Upgrades put `id` on `cs` now, or on it wearing `equipment`? */
+export const wantsIt = (cs, id, equipment) => { const j = ITEMS[id] && ITEMS[id].slot ? judgeFor(cs, id, equipment) : null; return !!j && j.verdict === 'upgrade'; };
 
 /* how much an upgrade adds to what the hero hits with and holds against: only ever compared with another hero's */
 const gainSize = (j) => ['acc', 'dmg', 'def'].reduce((n, k) => n + Math.max(0, (j.after[k] || 0) - (j.before[k] || 0)), 0);

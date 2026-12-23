@@ -18,6 +18,7 @@ import { gold, whole } from '../../../render/format.js';
 import { markup, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { rowNeed } from '../../gear-gate.js';
 import { fitsLevel } from '../../next-buy.js';
 import { t } from '../../../render/player-text.js';
@@ -75,12 +76,17 @@ function lockOf(o, heroes) {
   return heroes.every((h) => rowNeed(h, o.item)) ? t('stall.level', { level: levelNeeded(o.item) }) : '';
 }
 
-/** Is `id` an upgrade worth buying for any of `heroes`: Equip Upgrades would put it on, and it is no more than a tier behind the hero, as Party
-    Upgrades at the counter asks (the shelves' arrow stood on a Copper Ring at Level 64 beside "Upgrades for Sale: None"). Pure. */
-export const upFor = (heroes, id) => heroes.some((h) => wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level));
+/* a hero wearing what Equip Upgrades would put on from its bag: a ring in the bag answers for the Shop's first */
+const dressed = (h) => ({ ...equipmentOf(h), ...upgradeOf(h).ops });
+
+/** Is `id` an upgrade worth buying for any of `heroes`: Equip Upgrades would put it on after the bag's own pieces, the bag holds none, and it is
+    no more than a tier behind the hero, as Party Upgrades at the counter asks (the shelves' arrow stood on a Copper Ring at Level 64 beside
+    "Upgrades for Sale: None"). `worn`: each hero dressed, once for a whole case. Pure. */
+export const upFor = (heroes, id, worn = heroes.map(dressed)) => heroes.some((h, i) => wantsIt(h, id, worn[i]) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level)
+  && !(bagOf(h) || []).some((r) => r.id === id && r.qty > 0));
 
 function wareHtml(ctx, o, v) {
-  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item), held = v.owned.get(o.item) || 0, name = itemName(o.item);
+  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item, v.worn), held = v.owned.get(o.item) || 0, name = itemName(o.item);
   const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');
   return '<button type="button" class="sp-ware' + (lock ? ' is-lock' : '') + '" data-hs-act="ware" data-offer="' + esc(o.offer) + '" data-item="' + esc(o.item) + '" data-hs-find="' + esc(o.item) + '" aria-label="' + esc(label) + '">'
     + '<span class="sp-ic">' + itemIconHtml(ctx.glyphs, o.item) + '</span><span class="sp-bd">' + esc(name) + '</span>'
@@ -112,7 +118,7 @@ export function patchShelves(host, ctx, st, view) {
   const n = new Map(CATS.map(([k]) => [k, k === 'mount' ? mounts.length : k === 'all' ? offers.length + mounts.length : offers.filter((o) => catOf(o) === k).length]));
   if (!n.get(view.cat)) view.cat = 'all';
   markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
-  const box = host.querySelector('.sp-case'), v = { heroes, owned: ownedOf(ctx), gold: st.gold };
+  const box = host.querySelector('.sp-case'), v = { heroes, worn: heroes.map(dressed), owned: ownedOf(ctx), gold: st.gold };
   fitShelves(box, view.cat + '|' + offers.length + '|' + mounts.length, (cols) => {
     const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelfHtml(cols, s, s.offers.map((o) => wareHtml(ctx, o, v))));
     /* the town's mounts stand last, on a shelf of their own */

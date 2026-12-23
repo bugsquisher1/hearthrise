@@ -22,6 +22,10 @@
 :root[data-ui="iron"] .wk-cw-w { display: flex; flex-direction: column; min-width: 0; }
 :root[data-ui="iron"] .wk-cw-ln { display: flex; justify-content: space-between; align-items: baseline; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-cw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-cw-name.is-long { font: 700 var(--t-micro)/1.35 var(--f-ui); letter-spacing: 0; }   /* twenty letters stand whole at 1366; the job's time then stands beside the job, so the card keeps its height */
+:root[data-ui="iron"] .wk-cw-w:has(.is-long) { position: relative; }
+:root[data-ui="iron"] .wk-cw-ln:has(.is-long) > .wk-cw-left { position: absolute; right: 0; top: calc(var(--t-micro) * 1.35); }
+:root[data-ui="iron"] .wk-cw-ln:has(.is-long):has(.wk-cw-left:not(:empty)) + .wk-cw-job { padding-right: 52px; }
 :root[data-ui="iron"] .wk-cw.is-sel .wk-cw-name { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-cw-left { white-space: nowrap; font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-cw-job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-count); }
@@ -158,7 +162,7 @@
 :root[data-ui="iron"] .wk .wk-go > button { margin: 0; }
 :root[data-ui="iron"] .wk-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: calc(.5 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-facts .ik-row { font-size: var(--t-small); }
-:root[data-ui="iron"] .wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .wk-facts .ik-row > b { white-space: normal; text-align: right; }   /* two lines before a cut figure: "847 Gotowanie Z Poziomu 1 na 2" (town review T146) */
 :root[data-ui="iron"] .wk-last { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
 /* Start stays at the board's foot when the board scrolls: in a hunt at 1366x768 the window ends over the action bar and Start, with its reason, lay under the fold */
 :root[data-ui="iron"] .wk-do { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: calc(6 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); background: var(--k-body); }
@@ -191,6 +195,7 @@
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
 :root[data-ui="iron"] .wk-gap { flex: 1; }
+:root[data-ui="iron"] .wk-goes { min-width: 0; white-space: normal; text-align: right; }   /* the one part that may take two lines, so Buy Job Time stands whole in Polish at 1366 (T146) */
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
 :root[data-ui="iron"] .wk-blocks { grid-row: 3; grid-column: 1; align-self: end; position: relative; z-index: 2; max-height: 100%; overflow: hidden auto; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap));
   background: var(--k-body); box-shadow: 0 -1px 0 var(--k-groove), 0 -6px 12px color-mix(in srgb, var(--k-void) 70%, transparent); }   /* over the board's foot, just above Buy Job Time, so its question and buttons stay in the window (town review T43) */

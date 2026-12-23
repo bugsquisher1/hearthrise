@@ -99,6 +99,14 @@ const crewHtml = (doc, h) => element(doc, '<button type="button" class="wk-cw ik
 const shutCrewHtml = (doc) => element(doc, '<button type="button" class="wk-cw ik-panel is-shut" data-app="open-hero">'
   + '<span class="ik-sock wk-cw-face"></span><span class="wk-cw-w"><span class="wk-cw-ln"><b class="wk-cw-name"></b></span><span class="wk-cw-job"></span></span></button>');
 
+/* A NAME STANDS WHOLE: past NAME_FITS letters it takes the narrower type, a job's time under it ("Bartholomew A…" at 1366) */
+const NAME_FITS = 12;
+function crewName(b, name) {
+  const el = b.querySelector('.wk-cw-name');
+  text(el, name);
+  cls(el, 'is-long', name.length > NAME_FITS);
+}
+
 function patchCrew(root, ctx, view, picked) {
   const open = heroesOf(ctx), shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
   const clocks = open.map(serverNowOf).filter(Number.isFinite), now = clocks.length ? Math.max(...clocks) : Date.now();
@@ -106,12 +114,12 @@ function patchCrew(root, ctx, view, picked) {
   rows(root.querySelector('.wk-crew'), all, { key: (x) => x.key, build: (x) => (x.h ? crewHtml(ctx.doc, x.h) : shutCrewHtml(ctx.doc)), patch: (b, x) => {
     if (x.s) {
       attr(b, 'data-slot', String(x.s.slot));
-      text(b.querySelector('.wk-cw-name'), x.s.name || t('heroes.strip_no_name', { number: x.s.slot + 1 }));
+      crewName(b, x.s.name || t('heroes.strip_no_name', { number: x.s.slot + 1 }));
       text(b.querySelector('.wk-cw-job'), t('bench.crew_open'));
       return;
     }
     const h = x.h, job = openJobOf(h), hunt = huntOf(h), left = job && !job.due ? Math.max(0, job.endsAt - now) : null;
-    text(b.querySelector('.wk-cw-name'), nameOf(h) || '');
+    crewName(b, nameOf(h) || '');
     text(b.querySelector('.wk-cw-left'), left !== null ? span(Math.ceil(left / 60000) * 60000) : '');   // rounded up: the last minute reads 1m
     const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t(trainingOf(hunt.huntId) ? 'bench.crew_training' : 'bench.crew_hunting') : t('bench.crew_free');
     const jw = b.querySelector('.wk-cw-job');

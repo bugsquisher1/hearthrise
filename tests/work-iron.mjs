@@ -331,7 +331,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: account });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
       const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
         await page.waitForTimeout(300);
@@ -340,6 +340,17 @@ async function checks(overrides, shots, opts) {
         if (/Cooking/.test(at.trade)) say('the window is still in English');
         if (at.station !== 'kitchen-1.png') say('the workstation\'s picture is ' + at.station);
         if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
+        /* Buy Job Time stands whole beside the longest hero's name, and the foot keeps one line's height (town review T146) */
+        const foot = await page.evaluate((w) => { const f = document.querySelector(w + '.wk-foot'), b = f.querySelector('.wk-buytime').getBoundingClientRect(), r = f.getBoundingClientRect(); return { past: Math.round(b.right - r.right), tall: Math.round(r.height), press: Math.round(b.height), over: f.scrollWidth - f.clientWidth }; }, W);
+        const crew = await page.evaluate((w) => { const c = document.querySelector(w + '.wk-cw'), n = c.querySelector('.wk-cw-name'), l = c.querySelector('.wk-cw-left'), one = n.offsetHeight, tall = c.offsetHeight; l.textContent = '9h 57m';
+          const r = { name: n.textContent, one, grew: c.offsetHeight - tall, cut: Math.max(n.scrollWidth - n.clientWidth, l.getBoundingClientRect().right - c.getBoundingClientRect().right) }; l.textContent = ''; return r; }, W);
+        if (crew.name !== 'Bartholomew Ashgrove' || crew.one > 22 || crew.grew || crew.cut > 1) say('the crew card names ' + JSON.stringify(crew));
+        /* a job that brings a Level says from which to which, whole */
+        const rise = await page.evaluate((w) => { const f = [...document.querySelectorAll(w + '.wk-facts')].find((e) => e.offsetParent), b = [...f.querySelectorAll('.ik-row')].filter((e) => e.offsetParent).slice(0, 2).map((e) => e.lastElementChild), was = b.map((e) => e.innerHTML);
+          b[0].textContent = 'N\u00f3\u017c Kuchenny, 11 h 57 min pracy do zu\u017cycia'; b[1].textContent = '847 Gotowanie Z Poziomu 1 na 2';
+          const cut = Math.max(...b.map((e) => Math.round(Math.max(e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - f.getBoundingClientRect().right)))); b.forEach((e, k) => { e.innerHTML = was[k]; }); return cut; }, W);
+        if (rise > 1) say('a Level gain is cut by ' + rise + ' px');
+        if (foot.past > 0 || foot.over > 0 || foot.tall > foot.press + 14) say('the foot stands ' + JSON.stringify(foot));
         await shot(page, 'work-iron-' + code);
         await click(page, '[data-hs-act="wtiers"]', 500);
         const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
@@ -364,6 +375,9 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+  ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
+  ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { min-width: 0; white-space: normal; text-align: right; }', '.wk-goes { text-align: right; }'],
+  ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
     ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],

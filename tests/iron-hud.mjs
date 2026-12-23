@@ -53,7 +53,7 @@ import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/gr
 import { isRareItem } from '../src/core/rare-items.js';
 import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
-import { lootOrder, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
+import { lootOrder, withGold, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
 import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
 import { taskKills } from '../src/shell/hud-predict.js';
@@ -140,7 +140,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { tipTop, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -174,6 +174,9 @@ export function check(M) {
   M.lootOrder(was, L({ a: 1, b: 1, c: 1 }));
   ok('IH-3', M.lootOrder(was, L({ a: 2, b: 1, c: 1 })).join() === 'b,c,a', 'a stack found again is not at the foot: ' + [...was.keys()]);
   ok('IH-3', M.lootOrder(was, L({ c: 1 })).join() === 'c', 'the last hunt\'s items stayed: ' + [...was.keys()]);
+  /* a first kill pays gold and no item: the list says the gold, never "No Loot Yet" (hunting review H73) */
+  const said3 = (n, gp) => M.withGold(Array.from({ length: n }, (_, i) => ({ item: 'i' + i, count: 1, value: 1 })), gp).map((l) => l.item || l.value + ' gp').join();
+  ok('IH-3', [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | ') === ' | 57 gp | 57 gp,i0,i1 | 57 gp,i4,i5,i6,i7,i8 | i3,i4,i5,i6,i7,i8', 'the gold\'s line: ' + [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | '));
   /* IH-4 */
   const row = (id) => ({ row: { id } }), plan = [row('unheard'), row('hunts'), { group: 'town' }, row('inventory'), row('skills-trade'), { group: 'menu' }];
   const d = M.dockPlan(plan, { id: 'talents' });
@@ -340,6 +343,7 @@ const MUTANTS = [
   ['IH-2', 'Show Loot says only what it is', { groundTip: () => en.ground_tip }],
   ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
+  ['IH-3', 'a first kill\'s gold is no loot', { withGold: (items) => items.slice(-6) }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
   ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],

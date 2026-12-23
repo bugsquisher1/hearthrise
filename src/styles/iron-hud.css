@@ -520,6 +520,7 @@
 :root[data-ui="iron"] .hi-feed:not([data-show="combat"]) > .hi-feed-log { display: none; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; height: 24px; padding: 0 6px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-feed-coin { background: url('../../assets/ui/iron/hud/top-coin.png') center / 24px 24px no-repeat; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > span { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > small { font: inherit; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 56px; text-align: right; font-weight: 700; color: var(--k-gold); }
@@ -566,9 +567,8 @@
 
 /* the icons stand in the dock at the bottom right, so a card at the top right points at none: its arrow stood under Tasks whatever it named */
 :root[data-ui="iron"] .hs-launchers > .hs-pointer::before { display: none; }
-/* no place holds it whole: it waits, and so does the ring on what its words name (hud-room.js dockTownCoach, ../shell/iron-tip.js) */
+/* no place holds it whole: it waits, and a card that waits rings nothing (hud-room.js dockTownCoach, ../shell/iron-tip.js, launcher-coach.js coachOnScreen) */
 :root[data-ui="iron"] :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }
-:root[data-ui="iron"]:has(.is-coach-waiting) [data-coach-ring] { outline: none; }
 /* a hunt's tip is as wide as the column it stands in (../shell/iron-tip.js); only its title leaves room for the fold */
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }

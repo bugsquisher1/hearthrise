@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.41 — 2026-12-23 (Two New Hunting Grounds)
+
+**Quickthorn Maze, Levels 18 to 27.** A new hunting ground beside Mosslight Glade. Sister Marl fed this hedge maze the ashes of the dead. Now the hedges walk, and the visitors never left. Iron armor of all three weights drops here, with iron hatchets and oak wands. Two named finds drop only here: Sir Yew's Sword, which deals 40% more damage to Humans, and the Rose Wreath, a cloth helmet with a healing Trait. Rares from the maze can carry five new Traits: First Bloom, Evergreen, Deadheading, High Hedge and Hard Frost.
+
+**Greenfire Smelter, Levels 36 to 46.** A new hunting ground beside Coppercap Warrens. The goblins melt their copper here, and some of the slag got up and walked. Steel armor of all three weights drops here, with willow wands, staves and longbows. Two named finds drop only here: the Greenfire Wand, which deals 40% more damage to Undead, and the Smelter's Ring, a ring that always carries a Trait. Rares from the smelter can carry five new Traits: Quench, Slag Skin, Strike Hot, Rising Heat and Long Burn.
+
+**Pay.** Quickthorn Maze pays about the same as Mosslight Glade. Greenfire Smelter pays less than Coppercap Warrens at Level 36 and about the same from Level 42.
+
+**Food in Storage can be put on the action bar.** With the new interface on a computer, choosing food for a slot now also lists food that is only in Storage, with how much is there.
+
+**Selected items no longer cover the Inventory.** With the new interface on a computer, Sell Selected, Deposit, Lock and Clear now stand on the window's bottom line, so every row of items stays in view.
+
 ## v0.3.40 — 2026-12-23 (Gold by Depth)
 
 **Tamsin's daily tasks.** Tamsin has nine new tasks, for Wickstead, Mosslight Glade, Bellstone Cut and the Coppercap Warrens. Her board changes every day at 00:00 UTC. Some tasks also pay a cache from their hunting ground, up to one a day for each hero. Opening it costs gold, and you choose one of the three items inside. You can now take a task during a hunt. Kills made before you take it do not count.

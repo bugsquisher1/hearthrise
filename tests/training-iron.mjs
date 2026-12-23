@@ -289,7 +289,7 @@ const MUTANTS = [
   ['TI-3 Start sends no limits', 'src/shell/windows/training.js', "iron ? IRON.body.stopToSend(cs, tr, sc) : null", 'null'],
   ['TI-3 the figures ignore what is picked', 'src/shell/windows/training-iron/plan.js', 'const whole = from(p.stop)', 'const whole = from(NONE)'],
   ['TI-4 the Analyzer keeps a fight\'s tabs', 'src/styles/iron-hud.css', '.hi-analyzer.is-training .ha-tabs { display: none; }', '.hi-analyzer.is-training .ha-tabs { opacity: 1; }'],
-  ['TI-3 Escape in a list closes the window', 'src/shell/windows/training-iron.js', "if (e.key !== 'Escape' || !view.open ||", "if (e.key !== 'Escape' || view.open ||"],
+  ['TI-3 Escape in a list closes the window', 'src/shell/windows/training-iron.js', "const shut = e.key === 'Escape' && view.open", "const shut = e.key === 'Escape' && !view.open"],
   ['TI-4 the loot list stays while a hero trains', 'src/shell/widgets/iron-feed.js', '!h.ended && !trainingOf(h.huntId)', '!h.ended'],
   ['TI-4 a running session is counted as if it began now', 'src/shell/windows/training-iron/plan.js', 'base.goneMs = Math.max(0, saved - run.since);', 'base.goneMs = 0;'],
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],

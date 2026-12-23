@@ -1,0 +1,41 @@
+# balance-bands: tools/new-ground.mjs off the PC, one job a ground. A MEASUREMENT, never a gate; lives on its lab branch only.
+# Run it:   git push origin HEAD:refs/heads/balance-bands/<lane>
+name: balance-bands
+on:
+  push:
+    branches: ['balance-bands/**']
+permissions:
+  contents: read
+concurrency:
+  group: balance-bands-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ground: hobbs_fell, entry: 62, top: 70 }
+          - { ground: ash_gardens, entry: 90, top: 99 }
+          - { ground: the_tanyards, entry: 95, top: 104 }
+          - { ground: ox_road, entry: 112, top: 130 }
+          - { ground: charwood, entry: 136, top: 150 }
+          - { ground: cobalt_delvings, entry: 136, top: 150 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Measure ${{ matrix.ground }}
+        run: node tools/new-ground.mjs ${{ matrix.ground }} --entry ${{ matrix.entry }} --top ${{ matrix.top }} --workers 4 2>&1 | tee tools/balance-program/redesign/grounds/${{ matrix.ground }}-verdict.log
+      - name: Upload
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: band-${{ matrix.ground }}
+          path: tools/balance-program/redesign/grounds/${{ matrix.ground }}-*
+          retention-days: 14

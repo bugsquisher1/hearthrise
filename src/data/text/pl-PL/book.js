@@ -153,6 +153,7 @@ export const BOOK = Object.freeze({
   use_cache: 'Skrzynka',
   use_crafting: 'Materiał rzemieślniczy',
   use_trade: 'Materiał, {trade}',
+  use_bench: 'Materiał do warsztatu',
   use_house: 'Materiał do Domu',
   use_temper: 'Materiał do hartowania',
   use_carry: 'Materiał do przenoszenia Cech',

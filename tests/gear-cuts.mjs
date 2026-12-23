@@ -16,7 +16,7 @@
 //   GC-5  THE CARD: Sell spare gear is its own Back in town row (the loot-for.js sale), never naming a stack the Sell row already sells; the
 //         company folds it into ONE row with each hero's count; the bag's sidegrades are a row of their own (opens the bag, never the gold
 //         press, a locked stack is no row); a find's words say whose it is: "Upgrade for X", "Trade-off for X: +n ...",
-//         "X grows into it"
+//         "Future upgrade for X"
 //   GC-8  THE LEVERS STAY IN THEIR BANDS (the approved drops redesign, 2026-12-20): Fine 1 in 8 to 1 in 3 at +2 to +4 item Levels, a cut 200 to
 //         400 permille, another weight's armor 150 to 500 permille of its pace
 //   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace, in the same
@@ -155,7 +155,7 @@ export function check(o) {
   if (!crew || crew.count !== 2 || !/^Mirela: /.test(crew.words)) out.push('GC-5 another hero\'s tied slots are not on the company card: ' + JSON.stringify(crew && [crew.count, crew.words]));
   const words = [o.words({ verdict: 'upgrade', name: 'Mirela' }), o.words({ verdict: 'later', name: 'Hollis' }),
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
-  const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Trade-off for Wren: +2 Heavy Armor, −2 Melee Accuracy'];
+  const wantWords = ['Upgrade for Mirela', 'Future upgrade for Hollis', 'Trade-off for Wren: +2 Heavy Armor, −2 Melee Accuracy'];
   if (words.join('|') !== wantWords.join('|')) out.push('GC-5 the find words read ' + JSON.stringify(words) + ', want ' + JSON.stringify(wantWords));
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };

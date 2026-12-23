@@ -105,12 +105,12 @@ export const HOUSE_TEXT = Object.freeze({
   /* THE HALL'S WORKS (src/shell/windows/house-works.js, 12-targets 9.5): shown once the account holds the House deed (12-targets 9.5b). {name} a work
      (src/data/hall-works.js), {price} the server's quote, {n} the server's daily limit. */
   works_head: 'Hall Works',
-  works_lead: 'They stand in the yard of your home and add no stats.',
+  works_lead: 'Yard decorations. No stat bonuses.',
   works_count: '{owned} of {count}',
   works_next: 'Next: {name} for {price}',
   works_all: 'Every work built',
   works_day_cap: 'Daily build limit reached ({n}). Resets in {left}.',
-  works_short: 'It costs {price} and you have {purse}.',
+  works_short: 'Cost: {price}. Available Gold: {purse}.',
   /* the works rule's switch (1103-works-rule-switch.sql): the server's rule, shown once the works card was answered */
   works_rule: 'Save for the next work',
   works_rule_on: 'On',

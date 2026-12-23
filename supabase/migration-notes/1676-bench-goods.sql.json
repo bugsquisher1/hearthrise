@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-yumn4s, 2026-12-23): a workstation tier takes goods as well as gold (the owner: \"Build all of it, in order\"). hr_work_view and hr_bench_buy restated from 1502, md5 pinned. Dark until work_benches. MONEY: 13-security-list.md S-227. After 1675. EDGE-ORDER: either; the client that shows the goods ships with it."
+  "note": "APPLIED 2026-12-23 by the Coordinator (v0.3.39 ship 2026-12-23 15:09-15:11 UTC via tools/ship-release.local.mjs --go (apply-migration exit 0, in-file self-checks passed); engine 189906f903d4 verified live; release/v0.3.39 51eebb883). Was: STAGED, NOT APPLIED (claude/project-thread-yumn4s, 2026-12-23): a workstation tier takes goods as well as gold (the owner: \"Build all of it, in order\"). hr_work_view and hr_bench_buy restated from 1502, md5 pinned. Dark until work_benches. MONEY: 13-security-list.md S-227. After 1675. EDGE-ORDER: either; the client that shows the goods ships with it."
 }

@@ -133,7 +133,7 @@ const ARMS = {
     const mend = kept && kept.rules.find((r) => r[0] === 'e0001bb02');
     if (!mend || mend[4] !== 'gold_short') out.push('a slot that waited on the gold reserve and for a target reads ' + JSON.stringify(mend));
     const said = X.W.rulesLines(kept, null).map((l) => l.text);
-    if (!said.includes('Mend never used (down to the gold you wanted to keep)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
+    if (!said.includes('Mend never used (Gold Reserve reached)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
     /* QA pass 10 F14: a move above the hero's skill read "not enough mana" (the engine asks its mana first), a Party only move alone "condition never
        met" (the engine never asks it): the move's own rule against the server's skills and party is the reason. Skill enough, in a party, or a counted
        wait: the counters'. (The move alone only, Undertow, is cut: a lone hunt's Frost Slam is the party rule's case.) */
@@ -518,7 +518,7 @@ const MUTANTS = [
   ['a party move alone reads "condition never met" (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  return o.party === false && partyOnly(r, o.role) ? 'party_only' : '';\n", "  return '';\n"],
   ['a wait the engine counted is thrown away (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  if (isObj(w)) return '';\n", ''],
   ['a blocking wait loses to a more frequent wait for a target', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '  if (blocked) return blocked;\n', ''],
-  ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'down to the gold you wanted to keep',", "why_gold_short: 'not enough gold',"],
+  ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'Gold Reserve reached',", "why_gold_short: 'not enough gold',"],
   ['the party ledger reads as one hero healing', 'HR-LEDGER', 'src/shell/hunt-report.js', "d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal'", "'report.ledger_heal'"],
   ['a death reads as a fall back', 'HR-CAUSE', 'src/data/text/report.js', "fell_one_died: '{name} was killed by {monster}',", "fell_one_died: 'Retreated once, when {name} was killed by {monster}',"],
   ['the healing share is read off the damage', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(healed)))];", "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(dealt)))];"],

@@ -146,9 +146,9 @@ ARMS['NY-GOLD'] = async (X) => {
   const rowOf = (p) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === 'cannot_start') || null;
   const keep = (floor) => ({ hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: floor }) });
   const kept = rowOf(hero(0, 'Brannick', 'gold_out', keep(100000)));
-  if (!kept || kept.text !== 'Brannick won\'t spend the 100,000 gp you wanted to keep.' || kept.go !== 'prep' || kept.label !== 'Change Gold to keep') out.push('a gold_out end reads ' + JSON.stringify(kept));
+  if (!kept || kept.text !== 'Brannick reached the Gold Reserve of 100,000 gp.' || kept.go !== 'prep' || kept.label !== 'Change Gold Reserve') out.push('a gold_out end reads ' + JSON.stringify(kept));
   const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
-  if (!plain || plain.text !== 'Brannick is down to the gold you wanted to keep.') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  if (!plain || plain.text !== 'Brannick reached the Gold Reserve.') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
   /* the yard bills no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words and door */
   const yard = hero(0, 'Brannick', 'gold_out', keep(300)), read = yard.read;
   yard.read = (k) => (k === 'hunt' ? Object.assign({}, read('hunt'), { hunt_id: 'training_yard_melee' }) : read(k));
@@ -168,7 +168,7 @@ ARMS['NY-QA7'] = async (X) => {
   const withRes = (p, residue) => Object.assign({}, p, { record: { residue } });
   const now300 = hero(0, 'Brannick', 'gold_out', { hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: 300 }) });
   const ended = rowOf(withRes(now300, { huntSummaries: [{ id: sid, floor: 99999 }] }), 'cannot_start');
-  if (!ended || ended.text !== 'Brannick won\'t spend the 99,999 gp you wanted to keep.') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
+  if (!ended || ended.text !== 'Brannick reached the Gold Reserve of 99,999 gp.') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
   if (rowOf(withRes(now300, { alerts: { seen: ['endread:' + sid] } }), 'cannot_start')) out.push('a ran-out row read on the away card came back');
   const tiers = [1, 2, 3].map((tier) => ({ tier, permille: 250, price: 100, held: false }));
   const spat = hero(1, 'Wren', 'died', { blessings: { tiers, permille: 0 },
@@ -294,7 +294,7 @@ ARMS['NY-BLESS'] = async (X) => {
     ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP and is now used up.', 'A Blessing saved 135,905 Level XP and is now used up.', 'Saved by Blessings: 135,905 Level XP'],
     ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing saved 135,905 Level XP + skill XP and is now used up.', 'A Blessing saved 135,905 Level XP and 40 Melee XP and is now used up.', 'Saved by Blessings: 135,905 Level XP + skill XP'],
     ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died and lost 135,906 Level XP. A Blessing was used up.', 'A Blessing was used up.', ''],
-    ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active.', 'You had no Blessing to cut the loss.', 'No Blessing was active.'],
+    ['none', row({ saved: null }), 'Ulla died and lost 135,906 Level XP. No Blessing was active.', 'No Blessing was active.', 'No Blessing was active.'],
     ['not said', row({}), 'Ulla died and lost 135,906 Level XP.', '', ''],
   ];
   for (const [name, r, needs, popup, report] of CASES) {

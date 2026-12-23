@@ -795,6 +795,14 @@
 :root[data-ui="iron"] .hw-alert-x { position: absolute; top: 0; right: 0; }
 :root[data-ui="iron"] .hw-alert-text { padding: var(--m-ap) calc(12 * var(--m-ap)) var(--m-ap) 0; }
 
+/* A PLAIN CHECK BOX, wherever a window still holds the browser's own: the small windows' mark (iron-small.css .sm-mark), and its words beside it */
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]) { appearance: none; flex: none; width: 14px; height: 14px; margin: 0; vertical-align: -2px; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-bronze-dd); cursor: pointer; }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):checked { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 2px; }
+:root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):disabled { opacity: .5; cursor: default; }
+/* Report a Problem: its foot lies on the window's own stone */
+:root[data-ui="iron"] .rp-foot { background: none; }
+
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */

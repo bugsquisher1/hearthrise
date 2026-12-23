@@ -12,8 +12,8 @@
 //   DF-3  THE LADDER: Rare, Very Rare and Signature each inside its band, rarer up the ladder from Rare; Plain is the Scarce band; depth
 //         multiplies the Rare odds x1 at depth 1 to x3 at depth 20, 1 at the reference's own depth; the edge's depthOf is the browser's
 //   DF-4  THE ROLLER (seeded, many kills): every piece's slot is a rollable cell of its ground (dropped and homed) and its first Trait from
-//         that cell; a Very Rare's second Trait shares its slot, never its key, never a banned pair, and no first Trait is left without a
-//         partner (the hit would be lost); its base is the kind of a seat that can use both (fitTraitOf); no rank over the ground's maxRank,
+//         that cell; a Very Rare's second Trait shares its slot, never its key, never a banned pair, its home a ground a player can enter, and no first
+//         Trait is left without a partner (the hit would be lost); its base is the kind of a seat that can use both (fitTraitOf); no rank over the ground's maxRank,
 //         only rank 1 under depth 8, and at depth 20 of a rank-3 ground the top rank about topRankPm, more with luck, never past
 //         topRankMaxPm; personal loot: a hero of four finds as often an hour as a hero alone; the flame's luck multiplies the odds; pity
 //         keeps the long-run rate (the mean kills to a hit 1 / p) and the tail short (p90 under 2x the mean, against ~2.3 without);
@@ -162,6 +162,7 @@ const CASES = {
       for (const [s, ids] of Object.entries(M.TR.rollableCells(M.grounds.HUNT_GROUNDS[gid]))) {
         const pairs = M.TR.veryRarePairs(T, G.veryRareBanned, gid, s);
         for (const id of ids) if (!pairs.some((p) => p.includes(id))) return gid + ' ' + s + ': ' + id + ' has no partner, so a Very Rare that draws it is lost';
+        if (M.grounds.OPEN_GROUNDS[gid]) for (const id of pairs.flat()) if (!M.grounds.OPEN_GROUNDS[T[id].source]) return gid + ' ' + s + ': ' + id + ' can come with a Very Rare, and its ground ' + T[id].source + ' is closed, so nothing can break it down (S-225 C-1)';
         for (const p of pairs) for (const order of [p, [p[1], p[0]]]) {
           const seat = T[M.TR.fitTraitOf(order)].best.seat;
           if (!order.every((id) => users(T[id]).includes(seat))) return gid + ' ' + s + ': ' + order.join('+') + ' lands on a ' + seat + '\'s piece, who cannot use both';
@@ -558,6 +559,7 @@ const MUTANTS = [
   { name: 'Very Rares stop dropping', case: 'DF-6', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['very_rare', 'rare']),", "  rolls: Object.freeze(['rare']),"]] },
   { name: 'Very Rares wait for a later ground', case: 'DF-6', edits: [['src/core/trait-roll.js', '    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;', "    if (!(tr.slots[rarity] && tr.slots[rarity].length) || (rarity === 'very_rare' && DANGER_GROUNDS[tr.ground.id].entryLevel < 40)) continue;"]] },
   { name: 'a Very Rare is worth its full hours at the store', case: 'DF-3', edits: [['src/data/drop-hours.js', 'everyHours: 80, valueHours: 40,', 'everyHours: 80, valueHours: 80,']] },
+  { name: 'a second Trait from a ground nobody can enter', case: 'DF-4', edits: [['src/core/trait-roll.js', '(traits[id].source === source || open(traits[id].source))', 'true']] },
   { name: 'a first Trait with every partner banned', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag)) seen.add(tag);', "if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag) && !tag.includes('file_breaker')) seen.add(tag);"]] },
   { name: 'a Very Rare fitted to its first Trait alone', case: 'DF-4', edits: [['src/core/trait-roll.js', '  return ids.find((id) => usesAll(ids, traits[id].best.seat, traits)) || ids[0];', '  return ids[0];']] },
   { name: 'a pair no seat can use', case: 'DF-4', edits: [['src/data/gear-steps.js', "'damped_down+long_draw', ", '']] },

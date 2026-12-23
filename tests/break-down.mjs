@@ -14,6 +14,8 @@
 //        nothing; a new key finds no piece.
 //   BD-4 REFUSED AND KEPT: a Signature, a worn piece, a listed one, another account's, a hero out hunting, the switch off.
 //   BD-5 THE ROW (doll.js breakWords): the first words are Break down, asked it names the parts, off in a hunt with why, and a Signature has no press.
+//   BD-6 WHAT DROPS BREAKS DOWN (S-225 C-1): for every Trait and every pair of Traits an open ground can roll, each part its homes pay is an item
+//        the server knows. A purple with a closed ground's Trait answered unknown_item for good.
 //
 // mutant-anchors: supabase/migrations/1408-break-down.sql src/core/break-down.js src/shell/windows/inventory/doll.js
 // ci-step: in-page-6 | Break down - a free Rare becomes its home ground's parts, once, never worth more than its sale (1408)
@@ -28,6 +30,9 @@ import { breakParts } from '../src/core/break-down.js';
 import { carryPartsOfGround } from '../src/data/carry-parts.js';
 import { TRAITS } from '../src/data/traits.js';
 import { pieceStoreBid } from '../src/core/piece-value.js';
+import { GEAR_STEPS } from '../src/data/gear-steps.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
+import { rollableCells, veryRarePairs } from '../src/core/trait-roll.js';
 
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
@@ -88,6 +93,18 @@ async function guard({ mutate, words } = {}) {
       if (!(worth < sale)) low[id] = worth + ' of ' + sale;
     }
   }
+  /* BD-6 */
+  const known = new Set((await db.query('select item_id from public.hr_items')).rows.map((r) => r.item_id)), lost = new Map();
+  let rolled = 0;
+  for (const [gid, ground] of Object.entries(OPEN_GROUNDS)) {
+    for (const [slot, cell] of Object.entries(rollableCells(ground))) {
+      const pairs = words.pairsOf(gid, slot);
+      rolled += pairs.length;
+      for (const id of [...cell, ...pairs.flat()]) for (const part of carryPartsOfGround(TRAITS[id].source)) if (!known.has(part)) lost.set(id, gid + ' ' + slot + ': ' + part);
+    }
+  }
+  if (lost.size) out.push('BD-6 a piece that drops cannot be broken down: ' + [...lost].map(([id, at]) => id + ' (' + at + ')').join(', ').slice(0, 400));
+  if (rolled < 100) out.push('BD-6 CONTROL: only ' + rolled + ' pairs read');
   const pair = ids.slice(0, 2);
   await check(pair.map((id, i) => ({ id, rank: i + 1 })));
   for (const [home, got] of seen) {
@@ -157,18 +174,19 @@ const MUTANTS = [
   ['BD-4', 'a worn piece breaks', { sql: { fn: BREAK, find: 'v_r := public.hr_carry_piece_refusal(v_p);', repl: 'v_r := null;' } }],
   ['BD-4', 'another account\'s piece breaks', { sql: { fn: BREAK, find: 'where id = p_piece and user_id = v_uid for update', repl: 'where id = p_piece for update' } }],
   ['BD-4', 'a hunting hero breaks pieces into its bag', { sql: { fn: BREAK, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
+  ['BD-6', 'a second Trait from a closed ground', { words: (w) => ({ ...w, pairsOf: (gid, slot) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, gid, slot, () => true) }) }],
   ['BD-5', 'the ask never names the parts', { words: (w) => ({ ...w, breakWords: (p, asking, away, name) => w.breakWords(p, false, away, name) }) }],
 ];
 
 if (isMain(import.meta.url)) {
   const { breakWords } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/inventory/doll.js')).href);
-  const words = { breakParts, breakWords };
+  const words = { breakParts, breakWords, pairsOf: (gid, slot) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, gid, slot) };
   let bad = 0;
   if (!process.argv.includes('--mutate')) {
     const out = await guard({ words });
     for (const x of out) console.error('  ✗ ' + x);
     bad = out.length;
-    if (!bad) console.log('break-down: ' + Object.keys(TRAITS).length * 3 + ' breaks say what the server gives, under the sale, once, and every refusal keeps the piece');
+    if (!bad) console.log('break-down: ' + Object.keys(TRAITS).length * 3 + ' breaks say what the server gives, under the sale, once, and every refusal keeps the piece; every pair an open ground rolls breaks down');
   } else {
     for (const [code, what, m] of MUTANTS) {
       const v = await judge(() => guard({ words: m.words ? m.words(words) : words, mutate: m.sql }));

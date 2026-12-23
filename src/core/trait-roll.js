@@ -25,8 +25,7 @@
 //   1. the SLOT, uniformly over the ground's rollable cells: a Trait slot the ground drops a piece of (drop-rate.js traitSlotsDropped,
 //      slotFirst) that holds a Trait whose home is the ground; a Very Rare only over cells with an allowed pair
 //   2. the first Trait, uniformly from that cell (at most GEAR_STEPS.traitRoll.cellMax a cell: content-coherence / gear-steps hold it)
-//   3. a Very Rare's second: uniformly over the slot's allowed partners (veryRarePairs: any other Trait of the slot from any ground, never
-//      one key, never a banned pair)
+//   3. a Very Rare's second: uniformly over the slot's allowed partners (veryRarePairs)
 //   4. each Trait's rank: the top rank open at the depth (rankDepths, held to the ground's maxRank), landing at topRankPm x (1 + luck), at
 //      most topRankMaxPm, else one under (21 D-4: depth sets the ceiling, luck how often it is reached)
 //   5. the BASE (lane/t1-traits-drop; ruled by the designer, lane/designer-pity, 2026-11-26, 12-targets 8.6): one draw over the pieces the
@@ -34,7 +33,7 @@
 //      kindOf: armor class, weapon type, off-hand), or over every one of them when none is (nothing worn there, or the ground drops no
 //      piece of that kind). GEAR_STEPS.traitRoll.baseFit 'seat' (lane loot-choices 2026-12-12): the kind of the hero at the kill who plays
 //      the seat the Trait is sized for (fitWornFor), else the finder's; 'worn' always the finder's; 'uniform' draws over every one always.
-//      A Very Rare is fitted to a seat that can use both its Traits (fitTraitOf): Low Beam with First Blast is a mage's hood, not plate.
+//      A Very Rare is fitted to a seat that can use both its Traits (fitTraitOf): two spell Traits are a hood, never plate.
 //      Drawn LAST so no draw above moves
 // The piece: { key, unit, rarity, slot, base, traits: [{ id, rank }], ground, step, depth, iL, kill, atMs } (iL the ground's gearLevel: the
 // ground fixes the base; step the swing's, the one the server derives the depth from; kill the monster's unit, so the kill that made it is
@@ -45,6 +44,7 @@
 
 import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
+import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
 import { killsHeadHour, depthOf, depthRarePm, traitBasesOf, kindOf, rollableCells as cellsOf } from './drop-rate.js';
 import { pityChance, pityAfter } from './personal-loot.js';
@@ -54,9 +54,10 @@ import { WEAPON_ROLES, wornRoleKey } from '../data/hunt-roles.js';
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 /** THE VERY RARE PAIR RULE (12-targets 8.1): the pairs a Very Rare of `slot` found on `source` may carry, [[a, b]] sorted. The first
-    Trait from that ground's pool for the slot, the second any other Trait of the slot, never two of one key, never a banned pair. */
-export function veryRarePairs(traits, banned, source, slot) {
-  const ofSlot = Object.keys(traits).filter((id) => traits[id].slot === slot);
+    Trait from that ground's pool for the slot, the second any other of the slot from an open ground, never two of one key, never a banned
+    pair. A closed ground's parts are not on the server, so its Trait could not be broken down or carried over (S-225 C-1). */
+export function veryRarePairs(traits, banned, source, slot, open = (id) => own(OPEN_GROUNDS, id)) {
+  const ofSlot = Object.keys(traits).filter((id) => traits[id].slot === slot && (traits[id].source === source || open(traits[id].source)));
   const seen = new Set();
   for (const a of ofSlot.filter((id) => traits[id].source === source)) {
     for (const b of ofSlot) {

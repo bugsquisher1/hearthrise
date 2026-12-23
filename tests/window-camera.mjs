@@ -188,7 +188,8 @@ const settle = (page) => page.waitForTimeout(350);
 /* the windows' rects once they have stopped growing: a window's faces load with its first opening, and on a busy runner they landed after `settle` */
 async function atRest(page) {
   let was = '', same = 0;
-  for (let i = 0; i < 32 && same < 3; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && Array.from(document.querySelectorAll('[data-hs-win]')).every((w) => w.querySelector('.hs-win-body *') && Array.from(w.querySelectorAll('img')).every((i) => i.complete)), null, { timeout: 8000 }).catch(() => null);
+  for (let i = 0; i < 40 && same < 6; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
   return JSON.parse(was);
 }
 
@@ -817,7 +818,10 @@ async function townZoom(browser, base) {
     await page.waitForTimeout(150);
     const mark = await page.evaluate(() => window.__world.stats().walk.mark);
     if (!mark || mark.x !== at[0] || mark.y !== at[1]) fails.push('WC-8 [' + tag + '] a press on tile ' + at + ' walked to ' + JSON.stringify(mark));
-    const q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT);
+    /* the view follows the hero to that tile: the peer is pressed once it stands still, since a busy runner's press lands where the peer was */
+    await page.waitForFunction(() => !window.__world.stats().walk.mark, null, { timeout: 8000 }).catch(() => {});
+    let q = null;
+    for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); }
     await page.mouse.click(q.x, q.y, { button: 'right' });
     await page.waitForFunction(() => !!document.querySelector('.hw-menu.is-on'), null, { timeout: 3000 }).catch(() => {});
     const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? m.querySelector('.hw-menu-title').textContent : null; });

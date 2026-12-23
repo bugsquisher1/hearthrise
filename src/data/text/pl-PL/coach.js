@@ -183,7 +183,7 @@ export const COACH = {
   offer_works_open: 'Otwórz Dom',
   io_time: '+{hours} za {price}',
   io_time_party: '+{hours} na bohatera, łącznie {price}',
-  io_time_each: '+{hours} na zakup',
+  io_time_each: '+{hours} za każdy zakup',
   io_goal: '{name} kosztuje {price}. Za złoto można też codziennie kupić dodatkowy czas polowania.',
   io_goal_work: 'Następna budowla przy Domu kosztuje {price}. Za złoto można też codziennie kupić dodatkowy czas polowania.',
   io_works: 'Złota wystarczy na następną budowlę przy Domu.',
@@ -230,4 +230,7 @@ export const COACH = {
   iron_start_in: 'Wybierz łowisko {ground} i kliknij Rozpocznij polowanie.',
   iron_start_party: 'Otwórz Polowania, wybierz łowisko {ground} i kliknij Rozpocznij polowanie. Potwory są tam silniejsze, w sam raz dla czteroosobowej drużyny.',
   iron_start_party_in: 'Kliknij Rozpocznij polowanie. Potwory są tu silniejsze, w sam raz dla czteroosobowej drużyny.',
+  iron_loadout_head: 'Zapisz zestaw',
+  iron_loadout: 'Otwórz Zestawy (P), potem kliknij Nowy zestaw i Zapisz zestaw.',
+  iron_loadout_in: 'Kliknij Nowy zestaw, wpisz nazwę i kliknij Zapisz zestaw.',
 };

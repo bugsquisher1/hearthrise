@@ -53,16 +53,16 @@ const drawn = (r, own) => Object.freeze({ ...r, own: Object.freeze(own) });
 const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.keys(parts).length ? null : 'Drawn colors', null, null, shop, swing);
 
 const ROWS = Object.freeze({
-  knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist cloth' }),
+  knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist Cloth' }),
   berserker: row('Fur Wraps', false, { head: 'Helmet', body: 'Tunic', feet: 'Boots' }),
-  ranger: drawn(row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt panel', feet: 'Boots' }), { feet: 4 }),
+  ranger: drawn(row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt Panel', feet: 'Boots' }), { feet: 4 }),
   sorcerer: row('Scholar’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Boots' }),
   druid: drawn(row('Grove Robe', false, { head: 'Hood', body: 'Robe', feet: 'Boots' }), { head: 9, body: 11, feet: 4 }),
   brute: row('Quarry Brute', true, { head: 'Cap', body: 'Shirt' }),
   witch: row('Hedge Witch', true, { head: 'Hat', body: 'Robe', feet: 'Trim' }),
   dawnward: row('Dawnward', true, { body: 'Cape' }),
   /* round 6 (Tyler's hooded keeper): the hood and its cape, the robe, the apron with the boots; the key, the singed edges and the rope stay as drawn, so no legs */
-  sweeps_coat: row('Key Warden', false, { head: 'Hood', body: 'Robe', feet: 'Apron and boots' }, null, 'sweeps_coat_bundle'),
+  sweeps_coat: row('Key Warden', false, { head: 'Hood', body: 'Robe', feet: 'Apron and Boots' }, null, 'sweeps_coat_bundle'),
   /* the faction outfits (the designer 2026-11-18, ./outfits.js STAGED_OUTFITS below for their add-ons): owned while the hero holds the outfit's own
      piece (hr_faction_claims), listed once owned or, locked, while the factions are on. The dye keys the cloth only: the Flamebearer's antique gold
      tabard and trim, the Emberkeeper's crimson cloth (the steel, the charcoal plate, the neck cloth, the flame and the lit eyes stay as drawn) */
@@ -85,7 +85,7 @@ const ROWS = Object.freeze({
   slake_corsair: look('Slake Corsair', 'show', 'sword'),
   hearth_flamewarden: look('Hearth Flamewarden', 'show', 'staff', { body: 'Robe', legs: 'Stripes' }),
   /* the five all-weapon looks (2026-12-15): a version for every role, so the swing named is the sword-and-shield version's */
-  barrow_king: look('Barrow King', 'show', 'sword', { head: 'Gold trim', body: 'Armor and cape' }),
+  barrow_king: look('Barrow King', 'show', 'sword', { head: 'Gold Trim', body: 'Armor and Cape' }),
   bellfounder: look('Bellfounder', 'show', 'sword', { body: 'Bronze', legs: 'Cloth' }),
   pyre_sworn: look('Pyre-Sworn', 'show', 'sword', { head: 'Plume', body: 'Armor', legs: 'Cloak' }),
   mosslight_stalker: look('Mosslight Stalker', 'show', 'sword', { body: 'Leathers', legs: 'Moss' }),

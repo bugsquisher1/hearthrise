@@ -459,7 +459,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
       /* QA pass 15 B: no greyed gold Hunt again on a descent: its own door, the Catacombs tab, is the card's press */
-      if (card.again !== 'hidden' || !/^on\*?:Descend again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
+      if (card.again !== 'hidden' || !/^on\*?:Descend Again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
       else {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');
@@ -623,6 +623,15 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const got = C.nextKeyDoor(cat, Object.assign({}, w0, { best }));
       if (!(first > 20) || got !== want) fails.push('CT-1 from Room ' + best + ' the next key is at door ' + got + ', want ' + want);
     }
+    /* a wing's name comes from the server in English and is read in the player's language, by the words the tables hold for it */
+    const L = await import(new URL('../src/data/lang.js', import.meta.url).href);
+    for (const [code, words] of [['pt-BR', 'Ala dos Ossos || Ala Inundada'], ['pl-PL', 'Skrzydło Kości || Zalane Skrzydło']]) {
+      const table = Object.values(await import(new URL('../src/data/text/' + code + '/data/more-words.js', import.meta.url).href)).find((t) => t && t['Bone Wing']);
+      L.setLang(code, { rows: {}, src: table });
+      const got = C.catacombOf(cs(catSection())).wings.map((w) => w.name).join(' || ');
+      L.setLang('en');
+      if (got !== words) fails.push('CT-1 the wings in ' + code + ' read ' + got + ', want ' + words);
+    }
   }
   return fails;
 }
@@ -631,7 +640,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
 const MUTANTS = [
   ['CT-1 the tab shows with the switch off', 'src/shell/windows/tower.js', "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', !cat);", "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', false);"],
   ['CT-1 a forged tab press shows the tab with no section', 'src/shell/windows/tower.js', "const offered = (cs, id) => TABS.includes(id) && (id !== 'catacomb' || !!catacombOf(cs));", 'const offered = (cs, id) => TABS.includes(id);'],
-  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, cs, w.wing, door)', 'startDescent(ctx.account, cs, w.wing, 0)'],
+  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, by, w.wing, door)', 'startDescent(ctx.account, by, w.wing, 0)'],
   ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + after + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
   ['CT-2 the start the last descent used is forgotten', 'src/shell/windows/tower-catacombs.js', '  if (w.lastStart !== null && w.checkpoints.includes(w.lastStart)) return w.lastStart;', '  if (false) return 0;'],
   ['CT-2 a door past the record is a press', 'src/shell/windows/tower-catacombs.js', "      prop(b, 'disabled', pending || !listed);", "      prop(b, 'disabled', pending);"],

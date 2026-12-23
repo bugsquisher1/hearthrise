@@ -43,7 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from
 import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
-import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
+import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
@@ -129,7 +129,7 @@ export function mountShell(root, o) {
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
-    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), mayShut: (id) => shutAsk(ctx, id),
+    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
     ...pathKeys(doc, () => ctx),
     stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
@@ -351,7 +351,7 @@ export function mountShell(root, o) {
     const iron = uiIron(doc), wins = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'));
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
-    for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
   }
   function capDock() {
     platesUnder(); slideBar(doc, worldHud, DOCK_GAP);

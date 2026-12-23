@@ -38,12 +38,15 @@
 :root[data-ui="iron"] .it-heroes .char-tab.is-shown { box-shadow: inset 0 -2px 0 var(--k-ember-2); }
 :root[data-ui="iron"] .it-heroes .char-tab-main { flex: 1 1 auto; gap: 2px; }
 :root[data-ui="iron"] .it-heroes .char-tab-name { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
+:root[data-ui="iron"] .it-heroes .char-tab-name.is-long { font-family: var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .it-heroes .char-tab:hover .char-tab-name { color: var(--k-count-ink); }
 :root[data-ui="iron"] .it-heroes .char-tab.is-shown .char-tab-name { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .it-heroes .char-tab-doing { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .it-heroes .char-lead { width: 12px; height: 12px; color: var(--k-gold); }
 :root[data-ui="iron"] .it-heroes .char-lead .hs-glyph { width: 12px; height: 12px; }
 :root[data-ui="iron"] .it-heroes .char-tab.is-resting .char-tab-doing, :root[data-ui="iron"] .it-heroes .char-tab:not(.is-resting) .it-stam { display: none; }
+/* another player's hero where the row is short of room: its Level alone (iron-top.js rowWidths) */
+:root[data-ui="iron"] .char-strip.is-close .is-ally .char-tab-doing:not(.it-level), :root[data-ui="iron"] .char-strip:not(.is-close) .it-level { display: none; }
 :root[data-ui="iron"] .it-stam { display: flex; align-items: center; gap: 4px; font: 700 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .it-stam > i { flex: none; width: 14px; height: 14px; background: url('../../assets/ui/iron/hud/pip-stam.png') center / 14px 14px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-face, :root[data-ui="iron"] .it-seat { position: relative; flex: none; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 44px 44px no-repeat; image-rendering: pixelated; }

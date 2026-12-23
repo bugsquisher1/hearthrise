@@ -22,11 +22,13 @@
 //   TI-7  off is said: not the leader, a seat under the Level by name; under the Level alone the page is what the door asks, with no press
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
 //   TI-9  the switch off: the live window as it was, and the new sheet, code and drawings never asked for
+//   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
+//         training session's, each under its own name, with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css
+// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -83,6 +85,40 @@ const LOOK = (w) => {
     seen: ['.bt-go', '.bt-start select', '.bt-door .hw-after-pick'].filter((q) => !whole(q)), under: ['.bt-plates', '.bt-keeper', '.bt-need'].filter((q) => !top(q)),
     over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1, small: lines.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 30)),
     cut: lines.filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && e.tagName !== 'OPTION').map((e) => e.textContent.slice(0, 40)), picks: Array.from(pane.querySelectorAll('button.bt-lb')).map((b) => b.getAttribute('data-landing') + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) };
+};
+
+/* TI-10: a climb knocked out on Floor 33 past an old best of 27, and 45 minutes at the yard that raised Melee from 13 to 14 */
+const ended = (e, hunt, reason, ms) => { const at = Date.now(), end = new Date(at).toISOString(), from = new Date(at - ms).toISOString(); e.hunt = { session_id: SID, hunt_id: hunt, ended: true, session: { id: SID, hunt, phase: 'ended', preset: 0, entered_at: from, ended_at: end, end_reason: reason } }; };
+const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 'the_burning_tower', 'died', 780000);
+  e.tower.last = { session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 0, first_gold: 5000, best_before: 27, board: { rank: 12, passed: 0, name: null } }; };
+/* ...and the same Tower while the party still climbs (hunting review H108: "Climb again" and "Continue Hunting" beside a climb still on) */
+const climbing = world({ run: 22, others: [] });
+const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
+  e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: null, last_stop: { session: SID, reason: 'left', skill: 'melee', at: new Date().toISOString(), xp: 27240, paid: 1700, level: 14, from: 13 } }); };
+const MELEE_14 = Object.freeze({ xp: 205641, gained: 27240 });   // Level 14, and 13 before what the session gained (src/core/xp.js)
+/* ...and the yard while Melee still trains (hunting review H132: "Hunting Now" and a Net Profit of 0 gp beside a panel that said 1,700 gp paid) */
+const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); const from = new Date(Date.now() - 2700000).toISOString();
+  e.hunt = { session_id: SID, hunt_id: 'training_yard_melee', ended: false, session: { id: SID, hunt: 'training_yard_melee', phase: 'hunting', preset: 0, entered_at: from, tally: { xp: { melee: MELEE_14.gained } } } };
+  e.skills = Object.assign({}, e.skills, { melee: { xp: MELEE_14.xp, level: 14 } });
+  e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
+  e.hunt_analyzer = Object.assign({}, was, { hunt_ms: 2700000 }); };
+/* ...and a called boss fight lost at 91% (awkward moments A4: its cost and what it came to stood as loose lines) */
+const lost = (e) => { world({ others: [] })(e); ended(e, 'millrace_sewer_called', 'died', 120000); const s = e.hunt.session;
+  s.tally = { fight: { boss_pm: 905, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
+const ENDS = [
+  ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
+    presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
+  ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
+    presses: ['Train Again*', 'Close'] }],
+  ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
+  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with the boss at 91% HP: ', 'Food eaten: 3'] }, '.rp-kick'],
+  ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],
+];
+const REPORT = (w) => {
+  const win = document.querySelector(w), seen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', all = (q) => Array.from(win.querySelectorAll(q)).filter(seen), said = (q) => all(q).map((e) => e.textContent.trim()).join(' '), body = win.querySelector('.hs-win-body');
+  return { title: win.querySelector('.hs-win-name').textContent, kick: said('.rp-kick'), head: said('.re-top .rn-kick') + ' / ' + said('.re-top h3'), figs: all('.rp-figs > div').map((d) => d.children[0].textContent + ' ' + d.children[1].textContent),
+    rows: all('.re-rows .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), boss: all('.rp-boss .ik-row').map((r) => r.firstElementChild.textContent + ': ' + r.lastElementChild.textContent), keys: all('.re-keys li').map((l) => l.querySelector('b').textContent + ', ' + l.querySelector('small').textContent),
+    presses: all('.hsum-actions > button').map((b) => b.textContent.trim() + (b.classList.contains('is-primary') ? '*' : '')), old: all('.hres, .hsum-climb, .hsum-party, .hsum-series, .hsum-loss').map((e) => e.className), bottom: Math.round(win.getBoundingClientRect().bottom), over: body.scrollHeight - body.clientHeight };
 };
 
 /* TI-1: the server's own two functions, their text read out of the files that last made them, on three tables and a party finder of their shape */
@@ -148,15 +184,15 @@ async function checks(overrides, shots, opts) {
         if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
         const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
         if (r.need !== line || r.low.join() !== 'Tamsin') fails.push('TI-3 the unlock line' + at + JSON.stringify([r.need, r.low]));
-        if (id === 'climb' ? !/^Goblin ScavengerGuards Floor 40\. Defeat within 10m\.Bronze KeyEvery Clear15,000 gpFirst Clear$/.test(r.keeper) || !/^Next Key Tier: Silver, Floor 80Keeper: Charred Pikeman43 Floors to Go$/.test(r.nx)
-          : !/^Keeper DunnGuards Room 30\. Defeat within 10m\.Start at Room 31/.test(r.keeper) || !/^Next Key: Bronze, Room 40Keeper: Keeper Dunn14 Rooms to Go$/.test(r.nx)) fails.push('TI-4 the next Keeper and key' + at + JSON.stringify([r.keeper, r.nx]));
+        if (id === 'climb' ? !/^Goblin ScavengerGuards Floor 40\. Defeat within 10m\.Bronze KeyEvery Clear15,000 gpFirst Clear$/.test(r.keeper) || !/^Next Key Tier: Silver, Floor 80Guarded By: Charred Pikeman43 Floors to Go$/.test(r.nx)
+          : !/^Keeper DunnGuards Room 30\. Defeat within 10m\.Start at Room 31/.test(r.keeper) || !/^Next Key: Bronze, Room 40Guarded By: Keeper Dunn14 Rooms to Go$/.test(r.nx)) fails.push('TI-4 the next Keeper and key' + at + JSON.stringify([r.keeper, r.nx]));
       }
     });
     if (runs('TI-3', 'TI-4')) {
       await play('TI-3', world({ me: 13, others: [17, 14, 12], paid: 20, cat: [0, 0, 0, 0] }), null, async (page, s, look) => {
         const r = await look();
         if (r.need !== 'All heroes must clear Floor 20 to start at Floor 21.') fails.push('TI-3 all of them reads ' + r.need);
-        if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Keeper: Goblin Scavenger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
+        if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Guarded By: Goblin Scavenger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
         await tab(page, 'catacomb');
         const c = await look();
         await shot(page, 'tower-iron-first-room');
@@ -222,6 +258,21 @@ async function checks(overrides, shots, opts) {
       await page.waitForTimeout(200);
       if (await page.evaluate((w) => document.querySelector(w + '.bt-pane:not([hidden])').getAttribute('data-pane'), W) !== 'chest') fails.push('TI-8 closing the Story left the tab it was read over');
     });
+    if (runs('TI-10')) for (const [kind, env, want, shows = '.re-top', size = SIZES[0]] of ENDS) {
+      const { ctx, page, errors, up } = await open({ viewport: size, before: iron, mutateEnv: env, shippedFonts: true });
+      const card = '[data-hs-win="hunt-summary"]';
+      if (up && !(await wait(page, (w) => !!document.querySelector(w), card, 3000))) await page.keyboard.press('l');
+      if (!up || !(await wait(page, (w) => { const e = document.querySelector(w); return !!e && e.getClientRects().length > 0; }, card + ' ' + shows, 9000))) fails.push('TI-10 CONTROL: no ' + kind + ' report');
+      else {
+        await page.waitForTimeout(700);
+        await shot(page, 'report-' + kind);
+        const got = await page.evaluate(REPORT, card);
+        for (const [k, v] of Object.entries(want)) if (JSON.stringify(got[k]) !== JSON.stringify(v)) fails.push('TI-10 a ' + kind + ' report\'s ' + k + ' reads ' + JSON.stringify(got[k]) + ', want ' + JSON.stringify(v));
+        if (got.old.length || got.bottom > size.height || got.over > 1) fails.push('TI-10 a ' + kind + ' report keeps today\'s blocks or leaves the screen: ' + JSON.stringify([got.old, got.bottom, got.over]));
+      }
+      if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('TI-9')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: world() });
       if (up) await pressBar(page, 'tower');
@@ -242,6 +293,13 @@ const MUTANTS = [
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
   ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
+  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
+  ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
+  ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
+  ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
+  ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
+  ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
+  ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];
 

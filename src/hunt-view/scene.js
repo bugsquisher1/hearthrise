@@ -493,7 +493,7 @@ export function createHuntScene(o) {
   function frame(now) {
     read = fresh();
     levelMoment(now);
-    const watched = drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs; lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins); lootFall.found(read.huntFromMs, read.seals, watched);
+    const watched = drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs; lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins, read.pays); lootFall.found(read.huntFromMs, read.seals, watched);
     let hero = null;
     const units = [];
     const ids = tl.units();

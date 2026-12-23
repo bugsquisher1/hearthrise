@@ -502,7 +502,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     }
     return true;
   }
-  if (action === 'group-own') return pressSplit(ctx.account, cs, sc, repaint);
+  if (action === 'group-own') return pressSplit(ctx.account, cs, sc, repaint, uiIron(ctx.doc));
   if (action === 'bring') {
     const slot = Number(el.getAttribute('data-slot'));
     const who = freeHeroes(cs, ctx.peers()).find((x) => x.slot === slot);

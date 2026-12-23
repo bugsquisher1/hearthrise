@@ -358,6 +358,16 @@ async function rules(M) {
     cs.timeline.advance(560000);
     const said = log.lines().map((l) => l.text);
     ok('LOG-10', JSON.stringify(said) === JSON.stringify([kill, death]), 'a fall in ' + hunt + ' reads ' + JSON.stringify(said));
+    if (hunt !== 'mill_cellar') continue;
+    /* the new UI's one word for a death, its card's (hunting review H100) */
+    const was = globalThis.document;
+    /** @type {any} */ (globalThis).document = { documentElement: { getAttribute: () => 'iron' } };
+    const { cs: again } = session(M, { hr_load: () => ({ ok: true, body: clone(body) }) }, { t: 500000 }), log2 = M.L.logFor(again);
+    await again.load();
+    again.timeline.advance(560000);
+    const iron = log2.lines().map((l) => l.text).pop();
+    if (was === undefined) delete /** @type {any} */ (globalThis).document; else globalThis.document = was;
+    ok('LOG-10', iron === 'Tyler was slain by Giant Rat.', 'under the new UI a death reads ' + iron);
   }
 
   { // LOG-2: the party's rare roll (Tyler L8) reads in plain words: each roll, a tie's re-roll, the winner.
@@ -532,6 +542,9 @@ async function rules(M) {
     const fc = four(40.5), on2 = four(70.5, { lx: 30, crew: { lx: 100, coin: {}, used: {}, bought: {} } }).lx, room = four(0).lx;
     ok('HUD-4', fc.lx === 50 && fc.coin.slime === 6.4 && fc.used.cooked_shrimp === 3, 'the party\'s record reads ' + JSON.stringify(fc) + ', want 50 Level XP, a kill\'s whole 6.4 coin and 3 shrimp');
     ok('HUD-4', on2 === 150 && room === 0, 'the party\'s XP goes from 100 to ' + on2 + ' (want 150), and a place that pays none reads ' + room);
+    /* ...and nothing where the hunt's mode pays no coin (town review 2026-12-23 T98: 194 gp in the Catacombs, taken back at the save) */
+    const pm = (sessionMode) => M.HL.viewerCoinPm({ sessionMode, sides: [], world: null, where: {} }), dry = st(pm('catacomb'));
+    ok('HUD-4', pm('catacomb') === 0 && pm('tower') === 0 && pm('hunt') === undefined && pm(undefined) === undefined && dry.gold === 0 && dry.kills === 1, 'a kill in the Catacombs is counted at ' + pm('catacomb') + ' coin, in a hunt at ' + pm('hunt'));
     ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
     /* ...and the multiple is the viewer's own, by its Level (27 F-1b, hunt-rewards.js payKill): a Level 75 beside a Level 60 on the Barrows */
     const at = (lv, risk = 'steady') => M.HL.viewerCoinPm({ sides: [{ mi: {}, member: { unitId: 1 } }, { mi: { self: true }, member: { unitId: 2 } }], where: { ground: M.G.HUNT_GROUNDS.muster_barrows },
@@ -577,6 +590,7 @@ const MUTANTS = [
   ['HP reads over its max after a death (HUD-5)', 'src/session/hunt-sections.js', '(max !== null && v > max ? max : v);', 'v;'],
   ['a store line says its own sum over what was paid (SEC-5)', 'src/session/hunt-sections.js', 'gold: exact ? b.at :', 'gold: b.at !== null ? b.at :'],
   ['the away stamp reads the eased playback clock (TL-9)', 'src/hunt-view/timeline.js', '    lastM = m;\n', ''],
+  ['the log keeps the old word for a death under the new UI (LOG-10)', 'src/hunt-view/combat-log.js', "ironPage() ? t('summary.rp_slain'", "false ? t('summary.rp_slain'"],
   ['the log kills a hero in the Tower (LOG-10)', 'src/hunt-view/combat-log.js', "    fall: h ? runFallWords(h.huntId) : null,\n", ''],
   ['the log names no spell (LOG-6)', 'src/hunt-view/combat-log.js', "    case 'spell': return line(", "    case 'spell_x': return line("],
   ['a shooter\'s blow reads as a hit (LOG-9)', 'src/hunt-view/combat-log.js', "      if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot',", "      if (false) return line('taken', t('log.shot',"],
@@ -618,6 +632,7 @@ const MUTANTS = [
   ['the party\'s XP is one hero\'s share (HUD-4)', 'src/hunt-view/hud-ledger.js', 'else mates += ev.amount;', 'else mates += 0;'],
   ['the party\'s XP forgets the kills before (HUD-4)', 'src/hunt-view/hud-ledger.js', 'const mates = last.crew ? last.crew.lx - last.lx : 0;', 'const mates = 0;'],
   ['a place that pays no XP pays the party (HUD-4)', 'src/hunt-view/hud-ledger.js', 'return own > 0 && !(mine > 0) ? 0 : mates;', 'return mates;'],
+  ['a climb\'s kills pay gold until the save (HUD-4)', 'src/hunt-view/hud-ledger.js', 'if (s.sessionMode && !sessionPayOf(s.sessionMode).coin) return 0;', ''],
   ['the gold line reads no Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 'dangerDial(ground, step, heroCount(s.world)).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null)', 'dangerDial(ground, step, heroCount(s.world)).coinPm'],
   ['the gold line reads a mate\'s Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 's.sides.find((x) => x.mi && x.mi.self === true), id = me', 's.sides.find((x) => x.mi), id = me'],
   ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],

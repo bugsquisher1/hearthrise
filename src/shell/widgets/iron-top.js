@@ -21,7 +21,11 @@ import { hudSheet } from './iron-hud-sheet.js';
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
 const HEAD_ART_PX = 20;
 /* a hero's width while there is room (iron-top.css .char-tab-row): one for all, wider for a name that needs it, up to twenty letters */
-const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61;   // FACE_PX: what stands round the name, the portrait and the gaps
+const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61, LONG_NAME = 12;   // FACE_PX: what stands round the name, the portrait and the gaps; LONG_NAME: letters before a name takes the narrow face, so twenty stand whole beside the crown and Invite All
+/* another player's hero in the party has no portrait: its paddings, and the least it stands in while the row is short of room */
+const BARE_PX = 18, ALLY_MIN = 76;
+/* the row's own frame, and what the place and the two gaps keep beside it (iron-top.css .char-strip's first column) */
+const FRAME_PX = 12, PLACE_PX = 380;
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';
@@ -31,7 +35,7 @@ export const restsNow = (x) => x.doing.kind === 'idle' && Number.isFinite(x.vita
 
 /** A doing line's head, whole at the width every hero has: its own short word (Idle), a fight's first word (Hunting, Training), else up to its colon or comma (Working,
     Job Done). The hover keeps the line. The live strip's own short word (character-strip.js fitDoing). Pure. */
-export const shortDoing = (doing) => doing.short || (doing.kind === 'hunting' ? /^\S+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
+export const shortDoing = (doing) => doing.short || (doing.kind === 'hunting' ? /^[^\s:]+/ : /^[^:,]*/).exec(doing.text || '')?.[0] || '';
 
 /** A hero's hover: its Level, what it is doing, then Stamina, Health and Mana, one a line. Pure. */
 export function heroTip(x, level) {
@@ -43,13 +47,29 @@ export function heroTip(x, level) {
 
 const FITTED = ['is-tight', 'is-names', 'is-headless', 'is-glyphs'];
 
-/* A hero's name as wide as it is written, the leader's crown with it, cut or not: a Range reads the text's own box. */
-function titleWidth(doc, li) {
-  const name = li.querySelector('.char-tab-name'), lead = li.querySelector('.char-lead:not([hidden])');
-  if (!name || !name.firstChild) return 0;
+/* A text as wide as it is written, cut or not: a Range reads the text's own box. A hidden one is 0. */
+function wide(doc, el) {
+  if (!el || !el.firstChild) return 0;
   const r = doc.createRange();
-  r.selectNodeContents(name);
-  return Math.ceil(r.getBoundingClientRect().width) + (lead ? 15 : 0);
+  r.selectNodeContents(el);
+  return Math.ceil(r.getBoundingClientRect().width);
+}
+
+/** Each hero's width in a row of `room` px. rows: [{ ally, pad, name, line }], `pad` what stands round its text, `name` and `line` its two texts' widths.
+    With room, one width for all, wider for a name that needs it. Short of it (hunting review 12-23 H127: six heroes at 1366 cut "Dinah" and ran each
+    Stamina into the next hero), the player's own heroes stand as narrow as their two lines let them, whole, and a friend's share what is left, the
+    shorter name first: `close`, their second line is the Level alone. Pure. */
+export function rowWidths(rows, room) {
+  const sum = (l) => l.reduce((n, x) => n + x, 0);
+  const full = rows.map((r) => Math.min(HERO_MAX, Math.max(HERO_PX, r.pad + r.name)));
+  if (sum(full) <= room) return { px: full, close: false };
+  const px = rows.map((r) => (r.ally ? ALLY_MIN : Math.min(HERO_MAX, r.pad + Math.max(r.name, r.line)))), every = rows.map((_, i) => i);
+  let left = room - sum(px);
+  const short = (l, want) => l.map((i) => [i, want(i) - px[i]]).filter((x) => x[1] > 0).sort((a, b) => a[1] - b[1]);
+  const share = (l) => l.forEach(([i, n], k) => { const more = Math.max(0, Math.min(n, Math.floor(left / (l.length - k)))); px[i] += more; left -= more; });
+  share(short(every.filter((i) => rows[i].ally), (i) => rows[i].pad + rows[i].name));
+  share(short(every, (i) => full[i]));
+  return { px, close: true };
 }
 
 /* THE WIDTH THE ROW ASKS FOR: the place stands in the middle of the screen until the heroes reach it (iron-top.css). A hunt hides the strip, and a
@@ -59,16 +79,21 @@ const FITS = new WeakMap();   // the strip -> its ResizeObserver
 function fitStrip(host, box) {
   if (!host.offsetWidth) return;
   const doc = host.ownerDocument, rb = box.querySelector('.char-tool.is-recruit'), invite = box.querySelector('.char-invite');
-  let heroPx = 0;
-  for (const li of box.querySelectorAll('.char-tab-row')) {
-    const need = Math.min(HERO_MAX, Math.max(HERO_PX, FACE_PX + titleWidth(doc, li)));
-    heroPx += need;
-    if (li.style.width !== need + 'px') li.style.width = need + 'px';
-  }
   const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
-  put('--it-w', heroPx + 12 + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
   const right = doc.querySelector('.hs-launchers');
   if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
+  const air = getComputedStyle(host), rest = FRAME_PX + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12);
+  const room = host.clientWidth - parseFloat(air.paddingLeft) - parseFloat(air.paddingRight) - (parseFloat(host.style.getPropertyValue('--it-r')) || 290) - PLACE_PX - rest;
+  const lis = [...box.querySelectorAll('.char-tab-row')];
+  const { px, close } = rowWidths(lis.map((li) => {
+    const stam = wide(doc, li.querySelector('.it-stam > b'));
+    return { ally: li.classList.contains('is-ally'), pad: li.querySelector('.it-face') ? FACE_PX : BARE_PX,
+      name: wide(doc, li.querySelector('.char-tab-name')) + (li.querySelector('.char-lead:not([hidden])') ? 15 : 0),
+      line: Math.max(stam && stam + 18, wide(doc, li.querySelector('.char-unopened-line') || li.querySelector('.char-tab-doing'))) };
+  }), room);
+  lis.forEach((li, i) => { if (li.style.width !== px[i] + 'px') li.style.width = px[i] + 'px'; });
+  cls(host, 'is-close', close);
+  put('--it-w', px.reduce((n, x) => n + x, 0) + rest);
 }
 
 /** The strip's box dressed: `heroes` [{ cs, x: summaryOf }] the open heroes, `recruits` how many wait to be recruited. */
@@ -91,7 +116,8 @@ export function dressStrip(host, heroes, recruits) {
       tab.prepend(element(doc, FACE_HTML));
       tab.querySelector('.char-tab-main').append(element(doc, STAM_HTML));
     }
-    const lv = (levelOf(cs) || {}).level || null;
+    const lv = (levelOf(cs) || {}).level || null, name = tab.querySelector('.char-tab-name');
+    cls(name, 'is-long', name.textContent.length > LONG_NAME);
     if (cs.record) paintHead(doc, tab.querySelector('.it-face > canvas'), cs, HEAD_ART_PX);
     text(tab.querySelector('.it-face > b'), lv ? String(lv) : '');
     const rests = restsNow(x);
@@ -100,6 +126,14 @@ export function dressStrip(host, heroes, recruits) {
     text(tab.querySelector('.char-tab-doing'), shortDoing(x.doing));
     /* on the two halves, not the press: the strip writes the press's own title at every patch */
     for (const half of tab.querySelectorAll('.it-face, .char-tab-main')) attr(half, 'title', heroTip(x, lv));
+  }
+  /* another player's hero: its Level alone where the row is short of room, what it is doing on its hover (rowWidths) */
+  for (const li of box.querySelectorAll('.is-ally')) {
+    const main = li.querySelector('.char-tab-main'), name = main.querySelector('.char-tab-name'), level = li.dataset.level, doing = main.querySelector('.char-tab-doing').textContent;
+    cls(name, 'is-long', name.textContent.length > LONG_NAME);
+    if (!main.querySelector('.it-level')) main.append(element(doc, '<small class="char-tab-doing it-level"></small>'));
+    text(main.querySelector('.it-level'), level ? t('heroes.strip_level', { level }) : doing);
+    attr(main, 'title', li.querySelector('.char-ally').title + '\n' + doing);
   }
   /* one open seat a recruit: the whole row of them is the press */
   const rb = box.querySelector('.char-tool.is-recruit');
@@ -117,8 +151,9 @@ export function undressStrip(host) {
   if (!box) return;
   if (FITS.has(host)) FITS.get(host).disconnect();
   FITS.delete(host);
-  for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat')) e.remove();
-  for (const e of box.querySelectorAll('.char-tab')) { cls(e, 'is-resting', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
+  for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat, .it-level')) e.remove();
+  cls(host, 'is-close', false);
+  for (const e of box.querySelectorAll('.char-tab, .char-ally')) { cls(e, 'is-resting', false); cls(e.querySelector('.char-tab-name'), 'is-long', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
   const rb = box.querySelector('.char-tool.is-recruit');
   rb.removeAttribute('title'); rb.removeAttribute('aria-label');
   tools.prepend(box.querySelector('.char-invite'), rb);

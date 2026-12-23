@@ -55,7 +55,7 @@ export function keysHtml(row, touch) {
 
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
 /* under ?ui=iron every frame also carries the kit's corner fire (src/render/iron-kit.js; iron.css IRON · kit); the switch off draws today's band only */
-export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) + (uiIron(ctx.doc) ? IK.fire() : '');
+export const headFor = (ctx, row) => (uiIron(ctx.doc) ? headHtml(row.ironHelp ? { ...row, help: row.ironHelp } : row, ctx.glyphs, keylessOn(ctx)) + IK.fire() : headHtml(row, ctx.glyphs, keylessOn(ctx)));
 
 /** Every open window's band with the keys as they are now (the player changed one: play-prefs.js). */
 export function patchHeadKeys(ctx) {
@@ -135,13 +135,14 @@ export function paintHead(frame, ctx, renderers) {
   const target = to && wm.row(to);
   attr(back, 'title', target ? t('windows.back_to', { window: target.title || target.label }) : null);
   const page = pageId ? wm.row(pageId) : null;
+  /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
+  const own = render && typeof render.title === 'function' ? render.title(ctx) : null;
+  attr(frame.querySelector(':scope > .hs-win-head .hs-close'), 'aria-label', t('coach.close_card', { title: own || row.label }));
   const crumb = frame.querySelector(':scope > .hs-win-head .hs-win-crumb');
   attr(crumb, 'hidden', !page);
   /* the arrow is text, so a reader gets "Hunts › Mill Cellar", not "HuntsMill Cellar" */
-  text(crumb, page ? (row.title || row.label) + ' › ' : '');
-  /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
-  const named = !page && render && typeof render.title === 'function' ? render.title(ctx) : null;
-  const says = page ? (page.title || page.label) : (named || row.title || row.label);
+  text(crumb, page ? (own || row.title || row.label) + ' › ' : '');
+  const says = page ? (page.title || page.label) : (own || row.title || row.label);
   text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), says);
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }

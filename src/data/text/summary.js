@@ -47,8 +47,8 @@ export const SUMMARY_TEXT = Object.freeze({
   from_bag: 'from the bag',
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
-  for_side: 'Sidegrade for {name}',
-  for_side_trade: 'Sidegrade for {name}: {trade}',
+  for_side: 'Trade-off for {name}',
+  for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: '{name} grows into it',
   for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',
@@ -219,6 +219,9 @@ export const SUMMARY_TEXT = Object.freeze({
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
   end_hours: 'Hunted the full time',
+  /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
+  end_gold_reserve: 'Gold Reserve reached',
+  end_target_level: 'Target Level reached',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',

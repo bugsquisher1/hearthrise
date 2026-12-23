@@ -306,7 +306,7 @@ async function checks(overrides, shots) {
         if ('Hearthrise' in await lines(page)) fails.push('CW-2c the event line stays after the server dropped the event');
         /* CW-4: try on an owned outfit, save: ONE intent. */
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
-        await page.waitForTimeout(300);
+        await wait(page, () => !!document.querySelector('[data-hs-act="of-save"]') && !!document.querySelector('[data-hs-act="of-pick"][data-outfit="witch"]'), null, 8000);
         if (shots) await shot(page, 'character-1440x900-outfit');
         const saveOff0 = await page.evaluate(() => document.querySelector('[data-hs-act="of-save"]').disabled);
         if (!saveOff0) fails.push('CW-4 Save is on with nothing changed');

@@ -93,14 +93,28 @@ export function edgeBox(b, edge, dx, dy, min, wd) {
   return { x: l, y: t0, w: r - l, h: d - t0 };
 }
 
+const BAR_GAP = 6;
+/** Box `to` {x, y, w, h}, grown from `from` by an edge, held off the action bar `bar` {x, y, w, h}, whose presses it would take (hunting review
+    2026-12-23, H111: a wide Chat lay over Supplies): beside the bar it stops at its side, over the bar at its top. A window the player had put over it
+    grows as they like. Pure. */
+export function offBar(from, to, bar, min) {
+  const meets = (b) => b.x < bar.x + bar.w && bar.x < b.x + b.w && b.y < bar.y + bar.h && bar.y < b.y + b.h;
+  if (!bar || meets(from) || !meets(to)) return to;
+  if (from.y + from.h <= bar.y) return { ...to, h: Math.max(min.h, bar.y - BAR_GAP - to.y) };
+  if (from.x + from.w <= bar.x) return { ...to, w: Math.max(min.w, bar.x - BAR_GAP - to.x) };
+  const r = to.x + to.w, x = Math.min(r - min.w, bar.x + bar.w + BAR_GAP);
+  return { ...to, x, w: r - x };
+}
+
 /* A press on an edge or a corner (?ui=iron: Chat): the box follows the pointer, kept once on release, as the corner grip's size is. */
 function pressEdge(e, o, id, edge) {
   const win = e.target.closest('.hs-win'), wb = o.shell.getBoundingClientRect(), q = win.getBoundingClientRect();
   const from = { x: q.left - wb.left, y: q.top - wb.top, w: q.width, h: q.height }, min = o.wm.minOf(id);
+  const hb = win.ownerDocument.querySelector('.hi-bar'), b = hb && hb.offsetHeight ? hb.getBoundingClientRect() : null, bar = b && { x: b.left - wb.left, y: b.top - wb.top, w: b.width, h: b.height };
   e.preventDefault();
   let took = null;
   win.classList.add('is-sizing');
-  const move = (m) => { took = o.wm.setBox(id, edgeBox(from, edge, m.clientX - e.clientX, m.clientY - e.clientY, min, wb)) || took; };
+  const move = (m) => { took = o.wm.setBox(id, offBar(from, edgeBox(from, edge, m.clientX - e.clientX, m.clientY - e.clientY, min, wb), bar, min)) || took; };
   const up = () => {
     for (const [on, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) o.host.removeEventListener(on, fn);
     win.classList.remove('is-sizing');

@@ -122,6 +122,7 @@ export const HUNTS_TEXT = Object.freeze({
   head_rares: 'Rare Drops',
   head_best: 'Personal Best',
   head_go_as: 'Loadout',
+  edit_loadouts: 'Edit Loadouts',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as Next Hunt',
   /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
@@ -236,7 +237,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   /* the recommendation with both its numbers, over the list */
   bringing: 'Bringing {name}…',
-  joined: '{name} joined the party',
+  joined: '{name} joined the party.',
   telling: 'Notifying party…',
   party_warned: 'Party notified. Press again to enter.',
   /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */

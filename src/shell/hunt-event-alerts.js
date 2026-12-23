@@ -12,6 +12,7 @@ import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { huntName } from '../session/party-sections.js';
 import { itemName } from './widgets/bits.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** The hero's name, or "Character N" for one the server has not named. */
 export const who = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
@@ -45,7 +46,7 @@ export function runOutOf(cs, ev) {
   const h = huntOf(cs);
   if (!h || !h.hero || !Number.isInteger(ev.u) || ev.u !== h.hero.unit) return null;
   const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)
-    ? t('shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
+    ? t(typeof document !== 'undefined' && uiIron(document) ? 'shell.next_used' : 'shell.slot_takes_over', { slot: ev.slot, item: itemName(ev.next) })
     : t('shell.and_no_slot_takes_over_hunts_on', { name: who(cs) });
   return { id: 'out:' + h.sessionId + ':' + ev.key.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 60), kind: 'low', session: h.sessionId, item: ev.item,
     text: t('shell.s_ran_out', { name: who(cs), item: itemName(ev.item), next: then }) };

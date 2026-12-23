@@ -40,6 +40,8 @@ export const IRONHUD = {
   used_with: 'Usado com',
   abilities: 'Habilidades',
   combat_rules: 'Regras de Combate',
+  loadout: 'Predefinição',
+  loadout_name: 'Nome da Predefinição',
   hide_controls: 'Ocultar Regras de Combate',
   met: 'Todas as condições foram atendidas.',
   in_use: 'Em uso agora.',

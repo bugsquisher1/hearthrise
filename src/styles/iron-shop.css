@@ -96,6 +96,8 @@
 :root[data-ui="iron"] .sp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-acts > button { min-width: 0; margin: 0; padding-inline: calc(2 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .sp-acts > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }   /* each press by its own words: "Comprar 2 por 42.000 gp" ran out of an even half */
+:root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="equip-picked"]) > button { letter-spacing: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="wd-keep"]) { grid-template-columns: 2fr 3fr; }
 :root[data-ui="iron"] .sp-qty { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .sp .sp-qty > .hh-seg { flex: 1; min-width: 0; min-height: calc(14 * var(--m-ap)); margin: 0; padding: 0 var(--m-ap); }
@@ -107,14 +109,15 @@
 :root[data-ui="iron"] .sp-stats:has(.ik-row:nth-child(5)) { order: 1; margin-top: calc(3 * var(--m-ap)); }
 
 /* the comparison: a hero a row, pressed whole to pick whose Inventory the purchase goes to */
-:root[data-ui="iron"] .sp-fit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; box-sizing: border-box; width: 100%; margin: 0; padding: 2px calc(3 * var(--m-ap)) 3px; border: 0; background: none; text-align: left; color: var(--k-label); font: 500 var(--t-micro)/1.25 var(--f-ui); }
+:root[data-ui="iron"] .sp-fit { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 2px calc(3 * var(--m-ap)) 3px; border: 0; background: none; text-align: left; color: var(--k-label); font: 500 var(--t-micro)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .sp-fit[aria-pressed] { cursor: pointer; }
 :root[data-ui="iron"] .sp-fit[aria-pressed]:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
 :root[data-ui="iron"] .sp-fit[aria-pressed="true"] { background: color-mix(in srgb, var(--k-ember-1) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-ember-2); }
 :root[data-ui="iron"] .sp-fit:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
-:root[data-ui="iron"] .sp-fit-n { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
-:root[data-ui="iron"] .sp-fit-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-count); }
-:root[data-ui="iron"] :is(.sp-fit-d, .sp-fit-s) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: calc(6 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .sp-fit-n { margin-right: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .sp-fit-w { display: inline-block; max-width: 100%; color: var(--k-count); }   /* beside a long name it takes the line under it, whole */
+:root[data-ui="iron"] .sp-fit > .sp-v { float: right; margin-left: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.sp-fit-d, .sp-fit-s) { clear: both; display: flex; flex-wrap: wrap; column-gap: calc(6 * var(--m-ap)); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .sp-fit-d > .is-gain { color: var(--k-gain); }
 :root[data-ui="iron"] .sp-fit-d > .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .sp-fit-s { color: var(--k-gold); }
@@ -241,6 +244,14 @@
 /* the wall goes on under the last whole shelf (window-fit.js ends the list on one) */
 :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-left { position: relative; isolation: isolate; }
 :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-left::before { content: ''; position: absolute; z-index: -1; inset: 48px var(--m-ap) var(--m-ap); background: url('../../assets/ui/iron/shop/back.png') 0 0 / calc(128 * var(--m-ap)) calc(64 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+
+/* a party of three or four at the counter: the stall is cropped to Bess and her till on a large screen too, and who the piece helps reads before its
+   numbers (at 1920×1080 one hero of four stood in view) */
+:root[data-ui="iron"] .sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall.png') 0 0 / calc(186 * var(--m-ap)) calc(80 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(13 * var(--m-ap)); background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(13 * var(--m-ap)); box-shadow: 0 calc(-1 * var(--m-ap)) 0 var(--k-void); }
+:root[data-ui="iron"] .sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-obj { bottom: 28px; }
+:root[data-ui="iron"] .sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-say { top: 6px; }
+:root[data-ui="iron"] .sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stats { order: 1; margin-top: calc(3 * var(--m-ap)); }
 
 /* ── SHORT SCREENS (1366×768): the lower stall; TALL ONES: the taller rooms ── */
 @media (max-height: 899px) {

@@ -40,7 +40,7 @@ import { runIntent, refusalWords, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js'; import { say } from '../../data/lang.js';
 import { tradeUnlockLine, tradeLevelLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
-import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js'; import { orderHtml, patchIronRow } from './work-iron.js';
+import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
@@ -227,7 +227,7 @@ function rowHtml(g, r, open = false, doc = null) {
     + aboutHtml(r.trade)
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small>'
     + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
-    + spansHtml(r.id) + orderHtml(doc)   // the order block: ?ui=iron only (work-iron.js), the quote Start sends as rows beside the Amount
+    + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
@@ -408,7 +408,6 @@ function patchRow(cs, li, r, sc, v) {
   const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
   text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
   cls(lv, 'is-short', lvShort);
-  patchIronRow(cs, li, s, { job: v.job, holdWords: v.job ? '' : jobHoldWords(cs), pending: sc.pending }, v.use, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);
   patchBench(li, cs, s, sc, !!v.job);
 }
 

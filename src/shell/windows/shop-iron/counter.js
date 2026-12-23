@@ -26,7 +26,7 @@ import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
 import { askHtml, heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
-import { typeWords, levelOfItem } from './kinds.js';
+import { typeLine, levelOfItem } from './kinds.js';
 import { ownedOf } from './shelves.js';
 import { mountPicked, mountPickedHtml } from './mounts.js';
 import { paintMounts } from '../../mount-picture.js';
@@ -113,7 +113,7 @@ function pickedHtml(ctx, st, sc, view, o) {
   const it = ITEMS[o.item] || {}, seed = o.kind === 'seed', gear = o.kind === 'gear';
   const fits = gear ? fitsOf(heroesOf(ctx), o.item) : null, b = buyingOf(ctx, st, view, o, fits), needs = o.needs || {};
   const lv = levelOfItem(o.item), held = ownedOf(ctx).get(o.item) || 0;
-  let pan = headHtml(itemName(o.item), gear && lv ? typeWords(o.item) + ' · ' + t('stall.item_level') + ' ' + lv : typeWords(o.item), t('stall.sec_party'));
+  let pan = headHtml(itemName(o.item), typeLine(o.item, gear && lv), t('stall.sec_party'));
   if (gear) pan += '<div class="sp-stats">' + statsHtml(o.item) + (it.reqLv > 1 ? IK.row(t('stall.required_level'), whole(it.reqLv), { tone: fits.every((f) => f.verdict === 'no') ? 'loss' : '' }) : '') + '</div>';
   if (o.kind === 'tool' && toolEffect(o.item)) pan += '<p class="sp-desc">' + esc(toolEffect(o.item)) + '</p>';
   if (seed && CROPS[it.seed]) pan += IK.row(t('stall.grows_in'), span(CROPS[it.seed].hours * 3600000)) + IK.row(t('stall.farming_level'), whole(CROPS[it.seed].req), { tone: needs.farming ? 'loss' : '' });

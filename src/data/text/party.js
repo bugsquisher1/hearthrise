@@ -31,7 +31,7 @@ export const PARTY_TEXT = Object.freeze({
   kick_ask: 'Remove {name} from the party?',
   /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
   leave_ask: 'Leave the party?',
-  kicked: '{name} was removed from the party',
+  kicked: '{name} was removed from the party.',
   lead_pin: 'Lead',
   lead_unpin: 'Reset Leader',
   lead_pinned: 'The party has a new leader',
@@ -94,6 +94,8 @@ export const PARTY_TEXT = Object.freeze({
   split_going: 'They are walking home to meet up. Then they go back out together.',
   split_done: '{names} are now hunting {ground} as one party.',
   split_home: 'They are together in town now. Open Hunts and choose "Enter with party" to send them out.',
+  split_formed: 'Party formed.',
+  open_hunts: 'Open Hunts',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */

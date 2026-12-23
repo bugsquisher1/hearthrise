@@ -49,7 +49,7 @@ import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
-import { createHudRoom, feedFloor, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
+import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
@@ -375,10 +375,10 @@ export function mountShell(root, o) {
     const tops = homes.length ? Array.from(worldHud.querySelectorAll('[data-hs-widget]'))   // + a panel the player moved; never the coach card, which yields to Chat (hud-room.js, D-1 1.3 rule 5)
       .filter((e) => { const id = e.getAttribute('data-hs-widget'); return !id || hud.isMoved(id) || hud.layoutOf(id).anchor[0] !== 'b'; })
       .map((e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; }) : [];
-    const feed = homes.length ? screenHud.querySelector('.hi-feed:not([hidden])') : null, under = feed ? bars.concat(feedFloor(feed, rel(feed))) : bars;   // ?ui=iron: a hunt's loot feed keeps the corner, Chat stands over it
+    const feed = homes.length ? screenHud.querySelector('.hi-feed:not([hidden])') : null, under = homes.length ? bars.concat(dockBars(doc, rel), feed ? feedFloor(feed, rel(feed)) : []) : bars;   // ?ui=iron: a hunt's loot feed keeps the corner, Chat stands over it, and over the dock at the right (review H153)
     for (const w of homes) {
       const minH = wm.minOf(w.getAttribute('data-hs-win')).h;
-      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, under, tops, DOCK_EDGE, wm.homeBottom(), { width: b.width, height: b.height }, minH, !hunting); if (hunting && aside.steps(w.getAttribute('data-hs-win'), w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < minH))) continue;   // never over the fight by itself; nor, cramped (slid past four seats, QA pass 15), one opened before the hunt
+      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, under, tops, DOCK_EDGE, wm.homeBottom(), { width: b.width, height: b.height }, minH, !hunting); if (hunting && aside.steps(w.getAttribute('data-hs-win'), w.contains(doc.activeElement), (at.left !== DOCK_EDGE && !uiIron(doc)) || (at.max !== null && at.max < minH))) continue;   // never over the fight by itself; nor, cramped (slid past four seats, QA pass 15), one opened before the hunt
       if (w.style.left !== at.left + 'px') w.style.left = at.left + 'px';
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */

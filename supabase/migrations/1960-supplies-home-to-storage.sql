@@ -53,7 +53,7 @@ language plpgsql
 set search_path = public, pg_catalog
 as $fn$
 -- SHARED-SUPPLIES (1960-supplies-home-to-storage.sql): the food and drink session p_session's end put in its hero's bag IN THIS
--- TRANSACTION (the close's and the carry's hunt_return rows), moved on to the account's Storage by hr_bank_move_stack (one bank_deposit row a
+-- TRANSACTION (the close's and the carry's hunt_return rows, stamped now() by the journal's default), moved on to the account's Storage by hr_bank_move_stack (one bank_deposit row a
 -- kind). Never more than the bag still holds. Left in the bag: ammo and runes, a locked kind, a
 -- new kind Storage has no room for, a Storage row held right now, and everything when the Storage key is busy (TRIED,
 -- never waited for). Answers the kinds moved.
@@ -68,7 +68,7 @@ begin
   if not found then return 0; end if;
   for v_r in select l.item_id, -sum(l.qty)::bigint as qty
                from public.player_ledger l join public.hr_hunt_supplies q on q.item_id = l.item_id and q.kind in ('heal', 'mana')
-              where l.session_id = p_session and l.at = now() and l.intent = 'hunt_return' and l.qty < 0
+              where l.session_id = p_session and l.at >= now() and l.intent = 'hunt_return' and l.qty < 0
               group by l.item_id order by l.item_id loop
     continue when public.hr_item_locked(v_s.user_id, v_s.slot, v_r.item_id);
     if not v_key then

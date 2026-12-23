@@ -119,6 +119,7 @@ for (const g of ids) {
         + ' (src/data/danger.js OPENING_MOVES, written by the design that built the ground). The band stands as measured. Before it: ' + pins.grounds[og].hand });
       return JSON.stringify(pins, null, 1) + (s.endsWith('\n') ? '\n' : '');
     });
+    node('tools/gen-drop-hours.mjs', '--write');   // a moved kill rate moves every chance written from hours on that ground (DF-1)
   }
   /* the last move made leaves the list empty, and the lever registry names no list that holds no number */
   if (/OPENING_MOVES = Object\.freeze\(\{\s*\}\)/.test(readFileSync(join(ROOT, 'src/data/danger.js'), 'utf8'))) edit('tools/balance-program/levers/world.mjs', (s) => s.replace(', home(DZ + \'#OPENING_MOVES\', \'keys\')', ''));

@@ -246,10 +246,11 @@ async function wardrobeRules(open, shot, fails) {
     if (!/Weapon Staff heroes only/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-equip"]:disabled'))) fails.push('LO-8 a staff look on a sword hero reads ' + JSON.stringify(await read()));
     await pick(PLACE);
     if (sets().length) fails.push('LO-8 picking sent ' + JSON.stringify(sets()));
-    const front = () => page.$eval(S + '.sp-back', (c) => c.toDataURL()), before = await front();
+    /* the figure breathes, so one picture after a press differs from one before it by itself: every breath of the back is seen first, and none comes back */
+    const breaths = async () => { const seen = new Set(); for (let i = 0; i < 12; i++) { seen.add(await page.$eval(S + '.sp-back', (c) => c.toDataURL())); await page.waitForTimeout(110); } return seen; }, before = await breaths();
     await page.click(S + '[data-hs-act="wd-turn"]');
     await page.waitForTimeout(150);
-    if ((await front()) === before) fails.push('LO-8 Turn did not turn the figure in the mirror');
+    if ([...(await breaths())].some((x) => before.has(x))) fails.push('LO-8 Turn did not turn the figure in the mirror');
     await page.click(S + '[data-hs-act="wd-equip"]');
     await page.waitForTimeout(900);
     if (sets().length !== 1 || sets()[0].p_outfit !== PLACE) fails.push('LO-8 Equip sent ' + JSON.stringify(sets()));

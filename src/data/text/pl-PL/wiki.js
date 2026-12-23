@@ -41,7 +41,7 @@ export const WIKI = {
   hit_name: 'Szansa trafienia',
   hit_words: 'Twój atak to {base} + Poziom umiejętności broni + celność sprzętu.\nJeśli twój atak jest równy unikowi potwora lub większy, twoja szansa na trafienie to 100% − unik ÷ (2 × atak).\nJeśli jest mniejszy, szansa to atak ÷ (2 × unik).\nTrafienie w słaby punkt dodaje {weak}%.\nSzansa nigdy nie spada poniżej {min}% ani nie przekracza {max}%.',
   hit_example: 'Z Walką wręcz {level} i bez sprzętu trafiasz w {result}% ciosów. Przeciwnik: {monster}, unik {evasion}.',
-  max_words: 'Twój Maksymalny Cios to {lvl} × Poziom umiejętności broni + {str} × siła sprzętu + {flat}.\nOd wyniku odejmuje się {cut} × obronę potwora.\nTrafienie w słabość dodaje {weak}%.\nTrafienie w odporność odejmuje {resist}%.\nKażdy cios zadaje od 1 do twojego Maksymalnego Ciosu.',
+  max_words: 'Twój Maksymalny Cios to {lvl} × Poziom umiejętności broni + {str} × siła sprzętu + {flat}.\nOd wyniku odejmuje się {cut} × obronę potwora.\nTrafienie w słabość dodaje {weak}%.\nTrafienie w odporność odejmuje {resist}%.\nKażdy cios zadaje obrażenia od 1 do wartości twojego Maksymalnego Ciosu.',
   max_example: 'Z Walką wręcz {level} i bez sprzętu twój Maksymalny Cios to {result}. Przeciwnik: {monster}.',
   mon_hit_name: 'Szansa trafienia potwora',
   mon_hit_words: 'Twoja obrona to {base} + Poziom Obrony + garda sprzętu.\nJeśli celowanie potwora jest równe twojej obronie lub większe, jego szansa na trafienie to 100% − obrona ÷ (2 × celowanie).\nJeśli jest mniejsze, szansa to celowanie ÷ (2 × obrona).\nSzansa nigdy nie spada poniżej {min}% ani nie przekracza {max}%.',

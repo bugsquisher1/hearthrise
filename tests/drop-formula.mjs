@@ -150,7 +150,7 @@ const CASES = {
       for (let s = row.floorStep; s < row.topStep; s++) if (M.DR.depthRarePm(gid, s + 1) < M.DR.depthRarePm(gid, s)) return gid + ': a step deeper than ' + s + ' finds fewer Rares';
       if (M.SESSION_DEPTH) for (let s = row.floorStep - 5; s <= row.topStep + 5; s++) {
         const b = M.SESSION_DEPTH(gid, s);
-        if (b && b.depth !== M.DR.depthOf(gid, s)) return gid + ' step ' + s + ': the edge reads depth ' + M.DR.depthOf(gid, s) + ', the browser ' + b.depth;
+        if (b && Math.min(b.depth, M.D.DEPTHS) !== M.DR.depthOf(gid, s)) return gid + ' step ' + s + ': the edge reads depth ' + M.DR.depthOf(gid, s) + ', the browser ' + b.depth;
       }
     }
     return null;

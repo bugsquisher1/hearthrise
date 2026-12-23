@@ -11,7 +11,7 @@
 //   Save route   one saved plan (hr_talent_build_save), then the way (hr_talent_auto_set): nothing is spent before it
 // THE DRAFT (sc.tlDraft) is a form not sent yet, in memory, as a bar edit is: the server checks every node of it and every point it spends.
 // IN A HUNT a hero's first answer counts at once (the section's `asks`); every later change waits for the hunt's end, and the tab says so.
-// The full map (Vows, borrowed skills, one point at a time) is the Talents window, behind Advanced.
+// The full map (Vows, one point at a time) is the Talents window, behind Advanced.
 // ════════════════════════════════════════════════════════════════════════
 import { talentsOf, totalsOf, PLAN_KEY } from '../../../session/talent-sections.js';
 import { effectRows, tipWords } from '../../talent-tips.js';
@@ -226,7 +226,6 @@ function moveWords(o) {
   if (o.maxHits) out.push(t('talents.total_hits', { value: signed(o.maxHits) }));
   if (o.statusMs) out.push(t('talents.total_status', { value: secOf(o.statusMs) }));
   if (o.holdMs) out.push(t('talents.total_hold', { value: secOf(o.holdMs) }));
-  if (o.penaltyPm) out.push(t('talents.total_borrowed', { value: pctOf(-o.penaltyPm) }));
   return out.join(', ');
 }
 /* a condition's label: "In a party", "After Turning Blow (4 s)" */

@@ -6,6 +6,7 @@
 // never starts for a player who asked for less motion. `light` is a fire's warm edge on the side that faces it.
 // The look is the server's: an outfit it named, else the hero's role's own (hunt-outfits.js outfitSprite). Nothing here is a number.
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../../render/motion.js';
 import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../../render/outfit-sprite.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
@@ -83,7 +84,7 @@ function tick() {
   if (!live.size) { clearInterval(timer); timer = 0; }
 }
 
-const calm = (doc) => { const v = doc.defaultView; return !!(v && v.matchMedia && v.matchMedia('(prefers-reduced-motion: reduce)').matches); };
+const calm = (doc) => { const v = doc.defaultView; return motionReduced(v); };
 
 /** Draw every hero and face under `root` that is not drawn yet. */
 export function paintFigures(root, doc) {

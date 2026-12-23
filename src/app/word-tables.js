@@ -1,7 +1,6 @@
 // src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).
 // Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
-import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talents.js';
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
@@ -109,7 +108,8 @@ import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_W
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
-import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, TOWN_LINES as data_server_words_TOWN_LINES, WHEN_WORDS as data_server_words_WHEN_WORDS } from '../data/server-words.js';
+import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
+import { ROWS as data_settings_iron_ROWS } from '../data/settings-iron.js';
 import { SETTINGS as data_settings_SETTINGS, SETTING_CATEGORIES as data_settings_SETTING_CATEGORIES } from '../data/settings.js';
 import { LAUNCHER_GROUPS as data_shell_windows_LAUNCHER_GROUPS, SHELL_WINDOWS as data_shell_windows_SHELL_WINDOWS } from '../data/shell-windows.js';
 import { SHIELD_DESC as data_shields_SHIELD_DESC, SHIELD_ITEMS as data_shields_SHIELD_ITEMS } from '../data/shields.js';
@@ -164,7 +164,6 @@ import { IDLE_MOTION as data_world_motion_IDLE_MOTION } from '../data/world/moti
 
 export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
-  core_talents_CROSSING_OPTIONS,
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
@@ -272,7 +271,8 @@ export const WORD_TABLES = [
   data_report_reasons_REPORT_REASONS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
-  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_TOWN_LINES, data_server_words_WHEN_WORDS,
+  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,
+  data_settings_iron_ROWS,
   data_settings_SETTINGS, data_settings_SETTING_CATEGORIES,
   data_shell_windows_LAUNCHER_GROUPS, data_shell_windows_SHELL_WINDOWS,
   data_shields_SHIELD_DESC, data_shields_SHIELD_ITEMS,

@@ -317,6 +317,7 @@ export const MARKET = {
   mi_fee_note_rare: '* Bez zwrotu. Niesprzedany rzadki przedmiot wraca do Rzadkich.',
   mi_net: 'Zysk netto',
   mi_list_for: 'Wystaw {n} za {gold}',
+  mi_sell_for: 'Sprzedaj {n} za {gold}',
   mi_list_one: 'Wystaw za {gold}',
   mi_market: 'Targ',
   mi_lowest_like: 'Najniższa cena: {kind}',

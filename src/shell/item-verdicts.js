@@ -13,6 +13,8 @@
 //   slotFor(item, hero)               the slot it goes in: an empty one of a pair first, then the one with the lower Item Level
 //   changesOf(item, hero, slot)       [{ key, delta, main }], the role's own numbers first
 //   verdictFor(item, hero)            one row          verdictsFor(item, heroes)   every row, `best` picked
+//   rowsFor(x, heroes, worn)          the same over the account's own sessions     bestHero(x, heroes, viewed)   the one it is Recommended for, or null
+// ONE ANSWER EVERYWHERE (review 2026-12-23 H76): Item Details, the Hunt Report, Storage's Equip Rare and the Market all read these rows.
 // `item`: { id, il, traits: [{ id, rank }], signature, piece (a Rare's own id, or null), worn: { hero slot, equip slot } | null }: itemOf makes one.
 // Display only: no press reads a verdict to decide what the server accepts (gear-gate.js does that).
 // ════════════════════════════════════════════════════════════════════════
@@ -156,4 +158,15 @@ export function verdictsFor(item, heroes) {
   const best = out.filter((r) => r.verdict === 'upgrade').sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
+}
+
+/** Every open hero of the account over one item, in slot order. `x`: a catalogue id or a Rare; `heroes`: its CharacterSessions; `worn`: itemOf's. */
+export function rowsFor(x, heroes, worn = null) {
+  return verdictsFor(itemOf(x, worn), (heroes || []).filter((c) => c && c.status !== 'closed').sort((a, b) => a.slot - b.slot).map(heroFacts));
+}
+
+/** The hero `x` is Recommended for, in piece-suits.js's shape ({ cs, name, mine: it is the `viewed` one }) with the `slot` it goes in, or null when it is an Upgrade for nobody. */
+export function bestHero(x, heroes, viewed) {
+  const row = rowsFor(x, heroes).find((r) => r.verdict === 'best');
+  return row ? { cs: row.hero.cs, name: row.hero.name, mine: row.hero.cs === viewed, slot: row.slot } : null;
 }

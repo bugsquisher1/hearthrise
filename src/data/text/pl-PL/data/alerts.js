@@ -40,6 +40,7 @@ export const ALERTS = {
   'Add to bar': 'Dodaj do paska',
   'Talent points': 'Punkty talentów',
   'Job done': 'Praca ukończona',
+  'Items not equipped': 'Niezałożone przedmioty',
   'Crops ready': 'Uprawy gotowe',
   'Open Farm': 'Otwórz Farmę',
   'Titles earned': 'Zdobyte tytuły',

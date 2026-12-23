@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/replay-pref.js — WHETHER THIS PLAYER'S SCREEN MAY BE RECORDED.
 //
-// The Settings switch "Share session recordings to help fix bugs" is a display
+// The Settings switch "Share Session Recordings" (off until pressed) is a display
 // preference in the residue (field `shareReplay`, { on, at }), never a gate on
 // anything the game does. It is a player switch (src/session/player-switch.js):
 // a press goes to EVERY open hero and what counts is the newest pick any open

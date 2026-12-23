@@ -17,7 +17,8 @@ const name = (v) => (typeof v === 'string' && v.trim() && v.length <= 60 ? v.tri
 const CALL = /^[a-z0-9_]{1,64}$/;
 
 const section = (cs) => { const s = cs && typeof cs.read === 'function' ? cs.read('entry_gates') : null; return isObj(s) ? s : null; };
-/* the other seats that fall short, each with its name and the server's number under `field` (a row without both is not the server's) */
+/** The other seats that fall short, each with its name and the server's number under `field` (a row without both is not the server's).
+ * @returns {ReadonlyArray<any>} */
 function shortOf(v, field) {
   return Object.freeze((Array.isArray(v) ? v : []).slice(0, 7)
     .filter((x) => isObj(x) && name(x.name) && nat(x[field]) !== null)

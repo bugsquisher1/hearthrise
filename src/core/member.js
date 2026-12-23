@@ -432,12 +432,8 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
-        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the moves of another weapon the bar may hold and the build the settle
-           grants at every boundary (combat-sim.js syncUnit). Without them here a borrowed move never read its native blow and no build
-           reached the engine: both only on a hero that has them */
-        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),
-        /* a borrow handed whole with its price (heroSetup `lentPm`, the Lab's seam): only on a hero handed one */
-        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),
+        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js
+           syncUnit), only on a hero that has one */
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
         /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
         ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),

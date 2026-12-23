@@ -46,6 +46,7 @@ import { pathToFileURL } from 'node:url';
 import { loadCore, makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const V = sourceQuery(ROOT);
 const SEWER = ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'kobold_tosher', 'rat_king'];
@@ -102,7 +103,7 @@ function maskOf(M, mapId) {
   if (!row) return null;
   const sprites = {};
   for (const set of M.sets.ATLAS_SETS) {
-    Object.assign(sprites, JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+    Object.assign(sprites, openManifest(JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
   }
   const map = M.mapc.compileMap(row, { materials: M.terrain.MATERIALS, sprites, openClasses: M.terrain.OPEN_CLASSES, lights: {} });
   return { row, map, open: (x, y) => x >= 0 && y >= 0 && x < map.w && y < map.h && map.mask[y * map.w + x] === 0 };
@@ -537,7 +538,7 @@ const cases = {
        straight into the world atlases (the cellar's Hive Wasp, the 10-18 grounds) needs its own 8-facing walk there */
     const units = JSON.parse(readFileSync(join(M.root, 'prototypes/hunt-sim-assets/manifest.json'), 'utf8')).units;
     const atlas = {};
-    for (const set of M.sets.ATLAS_SETS) Object.assign(atlas, JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+    for (const set of M.sets.ATLAS_SETS) Object.assign(atlas, openManifest(JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
     const walks = (id) => !!(atlas[id] && atlas[id].anims.walk && ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'].every((d) => (atlas[id].anims.walk.dirs[d] || []).length));
     /* the OPEN grounds: a staged one has no art yet by definition (forest-cave.mjs staged-until-art holds it hidden) */
     for (const g of Object.values(M.grounds.OPEN_GROUNDS)) {

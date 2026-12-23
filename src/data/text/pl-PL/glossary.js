@@ -49,7 +49,7 @@ export const GLOSSARY = {
   word_town_work: 'Prace',
   tip_town_work: 'Prace, które bohaterowie robią w mieście, gdy nie polują, przez określoną liczbę godzin dziennie. Praca daje towary i trenuje swoją umiejętność.',
   word_tally: 'Zlecenia',
-  tip_tally: 'Tablica Tamsin ze zleceniami na potwory. Zabij, ile trzeba, i odbierz złoto.',
+  tip_tally: 'Tablica zleceń Tamsin. Zapłata za ukończone zlecenie czeka na powrót bohatera do miasta.',
   word_trait: 'Cecha',
   tip_trait: 'Premia na Rzadkim sprzęcie. Każde łowisko daje własne Cechy, a karta przedmiotu mówi, co robią.',
   word_slot_order: 'Kolejność miejsc',

@@ -53,15 +53,24 @@ export function viewerCoinPm(s) {
 }
 
 /* THE PARTY'S PART of a record (the Hunt Analyzer's Party press stood on the last save, 0 kills for 80 s, while the hero's rose; hunting review 2026-12-23
-   H32): every hero's Level XP and supplies summed, and the whole coin of each kill (at the viewer's own multiple: the heroes of a party hunt at like Levels). */
-function crewOf(s, coin) {
-  const out = { lx: 0, coin, used: {}, bought: {} };
+   H32): `lx`, every hero's Level XP (paidMates), their supplies summed, and the whole coin of each kill (at the viewer's own multiple: the heroes of a
+   party hunt at like Levels). */
+function crewOf(s, coin, lx) {
+  const out = { lx, coin, used: {}, bought: {} };
   for (const x of s.sides) {
-    if (typeof x.levelGained === 'function') out.lx += Math.floor(x.levelGained());
     const tally = (x.member && x.member.hs && x.member.hs.tally) || {};
     for (const [to, from] of [[out.used, tally.supplies], [out.bought, tally.bought]]) for (const [id, n] of Object.entries(from || {})) to[id] = (to[id] || 0) + Number(n);
   }
   return out;
+}
+
+/* THE LEVEL XP A SWING PAID THE OTHER HEROES: its `xp` events, one a hero a kill. A mate stands in the browser as a frozen row that counts none of its own
+   (core/member.js frozenSide), so the party read one hero's share, a quarter of a four's, until the save (hunting review 2026-12-23 H85). `mine`: what the viewer
+   was credited; its own events uncredited, the place pays no Level XP to anyone. */
+function paidMates(events, unit, mine) {
+  let own = 0, mates = 0;
+  for (const ev of events) if (ev.type === 'xp' && ev.amount > 0) { if (ev.u === unit) own += ev.amount; else mates += ev.amount; }
+  return own > 0 && !(mine > 0) ? 0 : mates;
 }
 
 /** After one swing of the prediction `s` (the engine's state, its `gains` ledger) whose simulation answered `sim`: append its record.
@@ -85,8 +94,10 @@ export function noteGains(s, sim, monsters, coinPm) {
     }
   }
   const tally = (me && me.member && me.member.hs && me.member.hs.tally) || {};
-  s.gains.push({ at: s.next, lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx, kills, share, coin,
-    heroes: heroesAt(s.world), moves: movesOf(sim.events, unit), used: { ...tally.supplies }, bought: { ...tally.bought }, crew: crewOf(s, whole) });
+  const now = { at: s.next, lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx, kills, share, coin,
+    heroes: heroesAt(s.world), moves: movesOf(sim.events, unit), used: { ...tally.supplies }, bought: { ...tally.bought } };
+  const mates = last.crew ? last.crew.lx - last.lx : 0;
+  s.gains.push({ ...now, crew: crewOf(s, whole, now.lx + mates + paidMates(sim.events, unit, now.lx - last.lx)) });
   if (s.gains.length > KEEP_GAINS) s.gains.shift();
 }
 

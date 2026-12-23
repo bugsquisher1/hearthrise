@@ -11,7 +11,8 @@ import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { bandedArmorFrom } from '../../../data/banded-armor.js';
 import { weightOf } from '../../../core/upgrade-pick.js';
-import { bagOf, bankOf } from '../../../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf } from '../../../session/item-sections.js';
+import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { markup, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -53,10 +54,14 @@ export function shelvesOf(offers) {
   return out.filter((s) => s.offers.length);
 }
 
-/** How many of each item the account holds: every open hero's Inventory and Storage. */
+/** How many of each item the account holds: what every open hero wears and carries, and Storage. */
 export function ownedOf(ctx) {
   const n = new Map(), add = (list) => { for (const r of list || []) n.set(r.id, (n.get(r.id) || 0) + r.qty); };
-  for (const h of heroesOf(ctx)) add(bagOf(h));
+  for (const h of heroesOf(ctx)) {
+    const worn = equipmentOf(h) || {}, rares = wornPiecesOf(h);
+    add(bagOf(h));
+    add(Object.keys(worn).filter((k) => worn[k] && !rares[k] && ITEMS[worn[k]] && k !== 'ammo').map((k) => ({ id: worn[k], qty: 1 })));   // a Rare is a piece of its own
+  }
   add(bankOf(ctx.character));
   return n;
 }

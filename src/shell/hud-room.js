@@ -270,7 +270,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
     const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
-    return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);
+    return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving), .hs-win:not(.is-leaving) .iv-item.is-on'))).map(rel);   // Item Details stands beside the Inventory it is part of (?ui=iron)
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and

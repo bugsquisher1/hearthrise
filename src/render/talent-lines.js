@@ -12,7 +12,7 @@
 // A row this file has no sentence for throws (tests/talents-iron.mjs reads every talent at five Levels). Pure; the words are data/text/roads.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/roads.js';
-import { NODE_INDEX, PICK_KINDS, TALENT_NODES } from '../data/talents.js';
+import { NODE_INDEX, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, DISCIPLINE_IDS, areaSpec, heals, landsBlow, shells } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { DANGER } from '../data/danger.js';
@@ -34,16 +34,15 @@ const name = (m) => ABILITIES[m].n;
 /* the ability as an owner ("Shelter's"); a language that writes "of Shelter" puts its own word before the bare name */
 const whose = (m) => (LANG() !== 'en' ? name(m) : name(m) + (/s$/.test(name(m)) ? "'" : "'s"));
 
-/* the node alone as a build the engine counts: beside a talent it touches and, for one shared by two weapons, a choice in each */
+/* the node alone as a build the engine counts: beside a talent it touches */
 const held = (n) => (PICK_KINDS.includes(n.kind) ? suggestedPick(n, 'party') : n.kind === 'open' ? 1 : true);
 function loneBuild(n, pick) {
   const near = NODE_INDEX[n.after[0]], out = near && near.kind !== 'start' ? { [near.id]: held(near) } : {};
-  for (const c of (n.needs && n.needs.crossroadsIn) || []) { const x = TALENT_NODES.find((m) => m.kind === 'crossroads' && m.country === c); if (x) out[x.id] = held(x); }
   return { ...out, [n.id]: pick ? pick.id : held(n) };
 }
 /* the weapon whose hero feels effect `e` of the node: the move's own where the node's weapon cannot cast it */
 function discFor(n, e) {
-  const a = own(ABILITIES, e.move) ? ABILITIES[e.move] : null, mine = [n.country, ...(n.countries || []), ...((n.needs && n.needs.crossroadsIn) || [])].filter((d) => DISCIPLINE_IDS.includes(d));
+  const a = own(ABILITIES, e.move) ? ABILITIES[e.move] : null, mine = [n.country].filter((d) => DISCIPLINE_IDS.includes(d));
   if (e.move === '*heal' && mine.includes('restoration')) return 'restoration';
   return (a && (mine.find((d) => a.disciplines.includes(d)) || a.disciplines[0])) || mine[0] || DISCIPLINE_IDS[0];
 }
@@ -196,7 +195,7 @@ const STEP = Object.freeze({
 export function talentLines(n, pick, level) {
   const L = Math.max(1, Math.floor(Number(level) || 1)), all = (pick || n).effects || [], gain = [], cost = [], nth = {};
   for (const e of all) {
-    const at = nth[e.kind] = (nth[e.kind] || 0) + 1, g = e.kind === 'mod' || e.kind === 'borrow' ? null : grants(n, pick, e, L);
+    const at = nth[e.kind] = (nth[e.kind] || 0) + 1, g = e.kind === 'mod' ? null : grants(n, pick, e, L);
     if (e.kind === 'step') {
       const up = e.steps > 0, p = pct(e.steps * ramp(L) * DANGER.powerStep * 1000), key = STEP[e.raises][up ? 'up' : 'down'];
       (up ? gain : cost).push(e.when ? t(key[1], { p, when: whenWords(e.when) }) : t(key[0], { p }));
@@ -210,8 +209,7 @@ export function talentLines(n, pick, level) {
     } else if (e.kind === 'react') {
       const r = g.reacts[at - 1];
       gain.push(e.do === 'echo' ? { echo: true, move: e.of, s: seconds(e.ms), p: pct(r.pm) } : reactLine(e, r, all));
-    } else if (e.kind === 'borrow') gain.push(t('roads.borrowed', { move: name(e.move) }));
-    else if (e.kind === 'mod') modLines(e, n, pick, L, gain, cost);
+    } else if (e.kind === 'mod') modLines(e, n, pick, L, gain, cost);
     else throw new Error('talent-lines: no words for effect ' + e.kind);
   }
   return { gain: joined(gain), cost: joined(cost) };

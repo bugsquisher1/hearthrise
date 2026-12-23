@@ -57,7 +57,7 @@ export const ESTATE_TEXT = Object.freeze({
   sec_soil: 'Soil',
   soil_grade: 'Soil Grade',
   of: '{n}/{total}',
-  next_crops: 'Next Crop Unlocks',
+  next_crops: 'Next Crops',
   crops_unlocked: 'Crops Unlocked',
   crops_all: 'All',
   needs_farming: 'Farming {level}',
@@ -93,7 +93,7 @@ export const ESTATE_TEXT = Object.freeze({
   back_field: 'Back to Field',
   /* the farm: an empty plot */
   choose_seed: 'Choose a Seed',
-  all_empty: 'All {n} Empty Plots',
+  all_empty: 'All Empty Plots ({n})',
   seed_vine: 'Grows in {hours}h, yields {range}, {n} harvests',
   seeds_have: 'Seeds Owned: {n}',
 
@@ -111,6 +111,7 @@ export const ESTATE_TEXT = Object.freeze({
   about_garden: 'Adds Farm plots',
   about_works: 'Cosmetic only',
   about_trophies: 'Creatures at Nemesis Rank',
+  hero: 'Hero',
   kills: 'Kills',
   property_now: 'Current Property',
   property_n: 'Property {n} of {total}',

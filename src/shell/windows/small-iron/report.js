@@ -55,7 +55,8 @@ function seenOf(ctx, social, r, f, again) {
   return f.seen;
 }
 function whoHtml(ctx, social, r, f, again) {
-  const line = lineIn(social, r), seen = seenOf(ctx, social, r, f, again), level = seen ? seen.level : line ? line.level : null;
+  /* the line stays quoted once the form has shown it: a Block takes that player's lines out of the chat it was read from */
+  const line = f.line = lineIn(social, r) || f.line || null, seen = seenOf(ctx, social, r, f, again), level = seen ? seen.level : line ? line.level : null;
   return '<div class="sm-rp-head' + (seen && seen.look ? '' : ' is-bare') + '">' + (seen && seen.look ? '<i class="sm-face">' + faceHtml(lookOf({ outfit: seen.look.outfit, role: seen.role, dye: seen.look.dye })) + '</i>' : '')
     + '<div><b>' + esc(r.name) + '</b>' + (level === null ? '' : '<span>' + esc(t('heroes.strip_level', { level })) + '</span>') + '</div><em>' + esc(fromWords(r, line)) + '</em></div>'
     + (line ? well('<p>' + esc(t('annex.quote', { words: line.words })) + '</p>', 'is-quote') : '');

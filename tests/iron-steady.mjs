@@ -31,7 +31,7 @@
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js
+// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -172,6 +172,9 @@ async function checks(overrides, shots, opts) {
         await go(page, R + '.rp-loot [data-it="' + C + '"]');
         const read = () => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), on = (e) => !!e && e.getClientRects().length > 0; const nm = q('.rp-act b'); return { cut: nm.scrollWidth > nm.clientWidth + 1, open: on(q('.rp-open')) && !q('.rp-open').disabled, stow: on(q('[data-hs-act="rare-stow"]')), box: on(q('.rp-cache')) ? q('.rp-cache').textContent : '' }; }, R);
         const a = await read();
+        /* H82: a browser that draws its scrollbars takes 10 px from the squares' row, twice where the column scrolls too */
+        const shelf = await page.evaluate((w) => { const e = document.querySelector(w + '.rp-loot .rp-shelf'), full = e.clientWidth; e.style.width = full - 20 + 'px'; const r = { over: e.scrollWidth - e.clientWidth, full }; e.style.width = ''; return r; }, R);
+        if (shelf.over > 0) fails.push('IY-2 with scrollbars drawn the loot squares are ' + shelf.over + ' px wider than their row of ' + (shelf.full - 20));
         if (a.cut) fails.push('IY-2 the cache\'s name is cut short beside its presses');
         if (!a.open || !a.stow) fails.push('IY-2 a cache in the report offers ' + JSON.stringify(a) + ', want Open and Deposit');
         else {
@@ -295,7 +298,8 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-6')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
+      const { ctx, page, errors, up, s } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
+      s.answer = { 'hr-accrue': (b) => ({ accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }) };
       const menu = () => page.evaluate(MENU);
       if (!up || !(ui === 'iron' ? await openBag(page) : await openWin(page, 'b', 'inventory'))) fails.push('IY-6 CONTROL: the Inventory did not open (' + ui + ')');
       else {
@@ -320,6 +324,13 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(200);
         const own = (await menu()).rows.map((r) => r.act).filter((a) => /^party-(leave|remove)$/.test(a)).join();
         if (own !== (ui === 'iron' ? 'party-leave' : 'party-leave,party-remove')) fails.push('IY-6 your own hero\'s menu offers ' + JSON.stringify(own) + ' (' + ui + ')');
+        await page.keyboard.press('Escape');
+        /* what a sale did, in the words of the deposit and the gift beside it */
+        for (const id of ['rat_tail', 'slime_gel']) await page.click(B + '.hw-pocket[data-item="' + id + '"]', { modifiers: ['Control'], timeout: 3000 }).catch(() => {});
+        for (const act of ['sell-sel', 'confirm-yes']) await page.click(B + '[data-hs-act="' + act + '"]', { timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(500);
+        const told = await page.evaluate((b) => (document.querySelector(b).innerText.match(/Sold for[^\n]*|The shop paid[^\n]*|Sold\./) || [''])[0], B.trim());
+        if (told !== (ui === 'iron' ? 'Sold for 246 gp' : 'The shop paid 246 gp.')) fails.push('IY-6 a sale says ' + JSON.stringify(told) + ' (' + ui + ')');
         if (ui === 'iron') {
           if (!/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule' || m.rules.join() !== 'Keep,Deposit,Sell,Ignore' || m.lines !== 1) fails.push('IY-6 a stack\'s menu: ' + JSON.stringify(m));
           if (!was.rows.some((r) => r.says === 'Add Friend')) fails.push('IY-6 a player\'s menu reads ' + was.rows.map((r) => r.says).join());
@@ -427,10 +438,12 @@ const MUTANTS = [
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
   ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],
   ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
+  ['IY-6 a sale keeps today\'s words', 'src/shell/windows/inventory/actions.js', 'ironOn() ? t(', 'false ? t('],
   ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
   ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
-  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', true);"],
-  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],
+  ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', true);"],
+  ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
+  ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],
   ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],

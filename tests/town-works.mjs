@@ -43,6 +43,7 @@ import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { TOWN_WORKS as TOWN_WORKS_DATA } from '../src/data/town-works.js';
+import { openManifest } from '../src/data/world/art-budget.js';
 /* THE WEIGHHOUSE'S DAY, read from the row (78,000 since lane/a29-sinks): every cap the DB arms walk is this, never a typed number */
 const CAP = TOWN_WORKS_DATA.weighhouse.perDay;
 
@@ -1063,7 +1064,7 @@ async function loadReaders(root) {
   const u = (p) => pathToFileURL(join(root, p)).href + sourceQuery(root);
   const [bookm, sets, terrain, path] = await Promise.all(['src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/world/core/path.js'].map((p) => import(u(p))));
   const manifests = {};
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return {
     TWD: await import(u('src/data/town-works.js')),
     ST: await import(u('src/data/world/sink-taps.js')),

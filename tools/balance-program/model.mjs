@@ -257,6 +257,11 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
      x0.677, kills, coin and store x1.000. Not re-measured on K1's own cell */
   Object.freeze({ why: 'one kind of hunt: the class table and its solo boost retired (Tyler 2026-12-12)',
     mult: Object.freeze({ levelXp: 0.677, kills: 1, income: 1, store: 1 }) }),
+  /* the weapon type answers on every hit (2026-12-23): MEASURED on the two recorded Deadly fours' replay (tests/balance-calibration.mjs
+     DECLARED_SHIFTS (12), 504f298671 against claude/project-thread-djrvqr): Level XP, kills and coin x0.999, inside the dice, store x1.07 (the
+     two hunts' geometric mean). Not re-measured on K1's own cell */
+  Object.freeze({ why: 'the weapon type answers on every hit (owner 2026-12-23)',
+    mult: Object.freeze({ levelXp: 1, kills: 1, income: 1, store: 1.07 }) }),
 ]);
 
 /* WHERE THE HARNESS IS KNOWN TO DISAGREE WITH REAL PLAYERS (10-real-players.md section 1). A dive quotes these beside any number they touch. */

@@ -260,7 +260,7 @@ async function mutate() {
   want('the viewed hunt never drinks its own juice', drinkRed({ ...d, viewed: { uses: {}, buys: d.viewed.buys } }), 'SF-DRINK');
   want('Before you go offers no Withdraw for the drink', await sqlRed(db, (a, b, w) => prepRed(a, b, w, (cs) => beforeLines(cs).map((l) => (l.id === 'drink' ? { ...l, take: [] } : l)))), 'SF-PREP');
   want('Before you go reads a bar with no own drink', await sqlRed(db, (a, b, w) => prepRed(a, b, w, (cs) => beforeLines({ read: (k) => (k === 'hunt_settings'
-    ? { ...cs.read(k), slots: cs.read(k).slots.filter((x) => !x || x.id !== 'd_drink_own') } : cs.read(k)) }))), 'SF-PREP');
+    ? { ...cs.read(k), slots: cs.read(k).slots.filter((x) => !x || x.id !== 'd_drink_own').map((x) => (x && x.own ? { ...x, own: null } : x)) } : cs.read(k)) }))), 'SF-PREP');   // nor the store drink's own version (1670)
   want('the words keep the old floors (only the Barrows and the Hold speak)', saidRed((g, L) => (['muster_barrows', 'krells_hold'].includes(g) ? groundFloor(g, L) : null), basicBar), 'SF-SAID');
   want('the words speak under a band', saidRed((g, L) => (Number.isInteger(L) ? storeFoodAt(L) : null), basicBar), 'SF-SAID');
   want('the Basic setup buys the first food', saidRed(groundFloor, (o) => basicBar({ ...o, level: undefined })), 'SF-SAID');

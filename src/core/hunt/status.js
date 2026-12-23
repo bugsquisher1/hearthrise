@@ -43,6 +43,7 @@ import { healIn } from './heal-cut.js';
 import { isHero, isEnemy } from './sides.js';
 import { cheb } from './grid.js';
 import { SIGNATURES } from '../../data/signatures.js';
+import { isMove } from '../../data/abilities.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -131,7 +132,7 @@ export function spendOnce(unit, sc, side = 'dealtPm') {
 export function spendCastPm(unit, move, sc) {
   const list = stacksOf(unit);
   let st = null;
-  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && r.castOf.includes(move) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
+  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && r.castOf.some((m) => isMove(move, m)) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
   if (!st) return 0;
   const spent = st;
   unit.statuses = list.filter((s) => s !== spent);

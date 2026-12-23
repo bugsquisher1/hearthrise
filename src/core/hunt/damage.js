@@ -43,6 +43,7 @@ import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, i
 import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
+import { HERO_CUT_CAP_PM } from '../../data/statuses.js';
 import { swingRow, crossLines, guardPmOf, rampTick } from './boss-phases.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
@@ -85,7 +86,11 @@ export const PERSISTED = Object.freeze({
 /* WHAT A UNIT'S STATUSES DO TO A BLOW AND A CLOCK (status-effects.js effectPm, by stacking key): takenPm (Sickness +, a hero's guard -),
    dealtPm (Weakened -, a hero's boon +), armorPm (Armor Break: a monster's defence), slowPm (Chill, at the rune tier it landed with). */
 /* (lane/signatures-batch-4) on a hero, beside its stacks, the party's worn Signature auras (signature-auras.js: Gatekeeper's Plate, Lead Rein), in Guarded's key */
-const takenPmOf = (u, inst) => effectPm(u, 'takenPm', isHero(u) ? auraEffects(inst, u, 'takenPm') : null);
+/* (a hero's cuts together never pass HERO_CUT_CAP_PM: Stand Fast, Guarded and Braced each have a key of their own) */
+const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))) : effectPm(u, 'takenPm', null));
+/* A MONSTER A HERO OPENED UP (abilities.js `opens`, Lunge): everything that hero lands on it is that much more, until the move lands on
+   another monster. Answers the permille more, 0 for any other target or dealer. */
+const openPmOn = (source, target) => (source && source.openPm > 0 && source.openOn === target.id && isMonster(target) ? source.openPm : 0);
 const slowPmOf = (u) => effectPm(u, 'slowPm');
 
 /** A clock of `ms` that unit `u` starts NOW, slowed by its live slowing statuses (a wiki formula, Chill's slowPm 300 = 30%):
@@ -249,6 +254,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
      zero, so a hero with no medium armour draws nothing. A status tick is not a blow (`dot`). */
   const piped = stepsOn(inst);
+  const open = openPmOn(source, target);
+  if (open) ability = Object.assign({}, ability, { mult: Math.floor(((ability && Number.isInteger(ability.mult) ? ability.mult : 1000) * (1000 + open)) / 1000) });
   const dodgePm = !piped && isHero(target) && !(ability && ability.dot) ? armourVs(inst, target, source).dodgePm : 0;
   if (dodgePm > 0 && sc.rng.chance(dodgePm / 1000)) {
     sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, dodge: true }));

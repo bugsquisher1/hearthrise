@@ -165,7 +165,8 @@ export const SIGNATURES = Object.freeze({
     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'Turning Blow hits: gain a shield for 6% of max health',
-    reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }] }),
+    /* (a sword and shield casts no area strike of its own since 2026-12-23: its Power Strike counts there, and only its own, never Lunge) */
+    reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
     home: { kind: 'monster', id: 'lurcher' }, best: { seat: 'ranger', ground: 'muster_barrows' },
     tip: 'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every 2 s)',
@@ -236,7 +237,8 @@ export const SIGNATURES = Object.freeze({
   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
-    reacts: [{ on: 'heal', of: 'mend', belowPm: 450, do: 'status', status: 'blunted', r: 1 }] }),
+    /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
+    reacts: [{ on: 'cast', of: 'mend', belowPm: 450, do: 'status', status: 'blunted', r: 1 }] }),
 
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
   bannermans_pavise: sig({ id: 'bannermans_pavise', n: 1, name: 'Bannerman\'s Pavise', slot: 'shield', move: 'challenge',

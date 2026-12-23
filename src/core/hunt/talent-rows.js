@@ -90,9 +90,10 @@ export function moddedRow(row, mod) {
   if (mod.overShieldPm) o.overShieldPm = Math.max(0, (row.overShieldPm || 0) + mod.overShieldPm);
   if (mod.solo && row.party === true) delete o.party;
   /* THE PIECES (MOD_FX): carried on the row as `fx`, read where the cast lands (abilities.js, heal-rules.js) */
+  /* (over the pieces the row is born with, abilities.js `fx`: Dig In's heal over time, Clear Spring's cleanse) */
   let fx = null;
   for (const k of MOD_FX) if (mod[k] !== undefined) (fx || (fx = {}))[k] = mod[k];
-  if (fx) Object.assign(o, { fx: Object.freeze(fx) });
+  if (fx) Object.assign(o, { fx: Object.freeze({ ...(row.fx || {}), ...fx }) });
   const out = Object.freeze(o);
   byRow.set(row, out);
   return out;

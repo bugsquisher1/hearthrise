@@ -106,23 +106,24 @@ export const ROUTE_LATE = Object.freeze(['frost_lance', 'hoarfrost']);
 /* THE AREA MOVES (playtest v0.2.127, P1: a Level 14 sword, a Level 24 mage and a Level 36 party never saw one): each style's
    area move stands LAST on its default set, so a bar the player never edited holds it. Each waits for its skill level
    (abilities.js `unlock`: the engine skips it and the bar strikes it until then) and fires on its own trigger; the server keeps
-   only the slots of the hero's discipline (Turning Blow is every melee weapon's but the tank's). */
+   only the slots of the hero's discipline. */
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
 const RAKING_WHEN =Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
 export const ROLE_RULES = Object.freeze({
   tank: Object.freeze([slot('challenge'), slot('power_strike')]),
-  /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds): a sword alone
-     and a club or hammer cast Power Strike and Turning Blow (roadmap p15; Turning Blow on every melee weapon without a shield, Tyler
-     2026-11-16), two axes Turning Blow and REND (THE SPELL RULE, lane/c-spell-rule: Tyler 2026-11-21, call 32-3, the axes lose Power
-     Strike and Cleave merges into Turning Blow, call 32-2, so Rend is the axes' one strike at one target and an unedited axes bar holds
-     it, on its Plain Rupture Rune, own runes first; the hammer's Quarry Blow stays the player's pick, as the sword's Flame Strike).
+  /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds). Each weapon type casts
+     its own moves (owner 2026-12-23, "No weapons should share skills"): a strike at one target and one at the whole fight, so a sword alone
+     holds Lunge and Cross Cut, a club or hammer Crack Plate and Turning Blow, two axes Harrow and Rend (its one strike at one target, on its
+     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Dig In, Red Harvest).
      WAVE 3'S ANSWERS (23-spell-audit.md section 4: Stagger, Quarry Blow reworked; the sword's Parry; the axes' Gash) are the player's picks
      too, each starting on its own condition (abilities.js `trigger`, or the area rule): no default bar moves, so no bar a player never
      edited changes under them. */
-  melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), slot('rend')]),
-  ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),
+  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend')]),
+  /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
+  ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
+    slot('siege_bolt'), slot('skewer'), slot('firepot')]),
   mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost')]),
   /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
   healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),

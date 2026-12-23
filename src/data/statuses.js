@@ -83,6 +83,10 @@ export const STATUS_KEYS = Object.freeze({
   silenced: Object.freeze({ combine: 'strongest' }),            // one at a time, restarts the time
   parried: Object.freeze({ combine: 'strongest' }),             // one at a time: a second Parry restarts the window, never a second blow
   burning_ground: Object.freeze({ combine: 'strongest' }),
+  /* the weapon types' own moves (2026-12-23): a sword's burn, a crossbow's Firepot, the shield's stance */
+  burning: Object.freeze({ combine: 'strongest' }),
+  pot_fire: Object.freeze({ combine: 'strongest' }),
+  standing_fast: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
      replaces it; and a hero's next cast of a named move, raised (15 #16 Lamplighter's Robe) */
   blunted: Object.freeze({ combine: 'strongest' }),
@@ -99,6 +103,9 @@ export const STATUS_KEYS = Object.freeze({
   echo: Object.freeze({ combine: 'add' }),             // a second hit a few seconds later
   frozen_ground: Object.freeze({ combine: 'strongest' }),
 });
+
+/* The most every short effect together takes off a blow at a hero, permille (Stand Fast 25%, Guarded's key 30%, Braced half): PROVISIONAL */
+export const HERO_CUT_CAP_PM = 500;
 
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
 
@@ -151,6 +158,16 @@ export const STATUSES = Object.freeze({
   weakened: Object.freeze({ id: 'weakened', name: 'Weakened', key: 'monster_deals_less', durationMs: 8000, maxStacks: 1, dealtPm: -80 }),
   /* SILENCED (22 Cold Palm: "can't start a spell for 3 s"; 15 #15): one at a time, a new one restarts the time. */
   silenced: Object.freeze({ id: 'silenced', name: 'Silenced', key: 'silenced', durationMs: 3000, maxStacks: 1, silence: true }),
+  /* BURNING (the sword's Kindled Edge): a Fire tick beside Bleed, a share of the source's own blow as Bleed's is. One a monster; a new one
+     restarts it. */
+  burning: Object.freeze({ id: 'burning', name: 'Burning', key: 'burning', hidden: true,
+    tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 55, tierPermille: TIERS, damageType: 'ember' }),
+  /* POT FIRE (the crossbow's Firepot): the ground it breaks on burns for 6 s; it is most of what the pot does */
+  pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 95,
+    tierPermille: TIERS, damageType: 'ember' }),
+  /* STANDING FAST (the shield's Counter, Stand Fast): 25% less damage taken for 6 s, on its own key, so it adds to Guarded's */
+  standing_fast: Object.freeze({ id: 'standing_fast', name: 'Standing Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -250 }),
   /* BURNING GROUND (15 #10 Coal Runner's Bow: "Flame Volley leaves the ground burning for 4 s, 10% of its damage a second"): a patch
      round the tile it lands on, each its own; three at most from one hero. */
   burning_ground: Object.freeze({ id: 'burning_ground', name: 'Burning Ground', key: 'burning_ground', hidden: true, refresh: 'keep',
@@ -191,7 +208,7 @@ export const STATUSES = Object.freeze({
   /* STOKED (15 #24 Stoker's Ring, lane/designer-sig-batch4: "Ice rune spells: your next Fire rune spell deals 45% more damage"): Kindled's
      key, a hero's next cast raised, on the three Fire rune spells, spent on it; 30 s to use it */
   stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,
-    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley']) }),
+    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley']) }), // (their own weapons' rows too: abilities.js isMove)
   /* WHETTED (15 Troll Picker's Hooks, lane/signatures-batch-5: "Gash hits 3 or more: your next Rend deals 40% more damage"): Kindled's key,
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,

@@ -26,8 +26,8 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { TALENT_RULES, RANK_BONUS, TALENT_NODES, NODE_INDEX, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
-import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
+import { TALENT_RULES, RANK_BONUS, TALENT_NODES, NODE_INDEX, COUNTRY_ROADS, HEARTH, countryOf, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
+import { ABILITIES, heals, abilitySkill, isMove, moveOf } from '../data/abilities.js';
 import { ROLE_RULES, ROUTE_LATE } from '../data/rule-subjects.js';
 import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
 import { ramp } from '../data/power-ledger.js';
@@ -144,17 +144,19 @@ export function barMovesOf(discipline, spare) {
 /** The roads `discipline` walks (17 section 1), as "Spend as suggested" walks them. OWN WEAPON FIRST (owner report 2026-12-21: a sword
     spent 9 points on the Club's Turning Blow before its Flame Strike and Parry): its own countries' roads (a shield's hold its sword's,
     SHIELD_ARM), then the other moves it casts, then the Hearth's; in each its bar's moves first, spare mana's last of them. The first road
-    and its way are usable from Level 1 (a club: Power Strike, as Turning Blow waits for Melee 5 and Stagger leaves it). */
+    and its way are usable from Level 1, when one is. A road names a move; the hero's own row for it is the one read (moveOf), and a road whose
+    move the weapon has no row for is not suggested (the Hearth's Mend for a wand or a staff). */
 export function roadsFor(discipline) {
   const mine = new Set([discipline, ...Object.keys(SHIELD_ARM).filter((w) => own(ROLE_KEYS, w) && ROLE_KEYS[SHIELD_ARM[w]].discipline === discipline).map((w) => ROLE_KEYS[w].discipline)]);
-  const shared = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH && mine.has(c) === kin)
-    .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
-  const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
-  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
+  const shared = (kin) => Object.keys(COUNTRY_ROADS).filter((c) => c !== home && c !== HEARTH && mine.has(c) === kin)
+    .flatMap((c) => COUNTRY_ROADS[c].filter((m) => !!moveOf(discipline, m)));
+  const bar = barMovesOf(discipline), late = barMovesOf(discipline, true), home = countryOf(discipline);
+  const rank = (m) => { const mine = moveOf(discipline, m); return bar.includes(mine) ? +late.includes(mine) : 2; };
   const byBar = (list) => list.sort((a, b) => rank(a) - rank(b));
-  const r = [...byBar([...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared(true)]), ...byBar(shared(false))].concat(COUNTRY_ROADS[HEARTH]);
+  const r = [...byBar([...(own(COUNTRY_ROADS, home) ? COUNTRY_ROADS[home] : NONE).filter((m) => !!moveOf(discipline, m)), ...shared(true)]), ...byBar(shared(false))].concat(COUNTRY_ROADS[HEARTH].filter((m) => !!moveOf(discipline, m)));
   const usable = (m, d = 0) => { const a = NODE_INDEX[m + '.r1'], p = a && a.after.length === 1 ? NODE_INDEX[a.after[0]] : null;
-    return own(ABILITIES, m) && !ABILITIES[m].unlock && (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || d > ROAD_DEPTH || usable(p.move, d + 1)); };
+    const mine = moveOf(discipline, m);
+    return !!mine && !ABILITIES[mine].unlock && (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || d > ROAD_DEPTH || usable(p.move, d + 1)); };
   const lead = r.find((m) => usable(m));
   return [...new Set(lead ? [lead, ...r] : r)];
 }
@@ -312,14 +314,15 @@ function normalizedOf(nodesIn) {
 /** The moves a hero of `discipline` casts: its discipline's, Mend included, and no other (no build, pick or piece of gear adds one). */
 /* (read off the rows' own disciplines: the bar's list is hunt-spawn.js heroSetup's to read, the engine's one reader of it) */
 export const castableBy = (discipline) => Object.keys(ABILITIES).filter((id) => ABILITIES[id].disciplines.includes(discipline));
-const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g === '*heal' ? heals(ABILITIES[m]) : g === '*spell' ? abilitySkill(ABILITIES[m]) === 'magic' && ABILITIES[m].mana > 0 : m === g));
+const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g === '*heal' ? heals(ABILITIES[m]) : g === '*spell' ? abilitySkill(ABILITIES[m]) === 'magic' && ABILITIES[m].mana > 0 : isMove(m, g)));
 
 /** WHAT `n` RANKS OF `move` GIVE IT (data/talents.js RANK_BONUS): { outPm } or its own row, { cdMs }, { statusMs } (on the engine's grid) or
     { steps } of defense while it holds a taunt.
     @returns {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
 export function rankGives(move, n) {
   const B = RANK_BONUS, w = (Math.min(n, B.full) * 1000 + Math.max(0, n - B.full) * B.pastPm) / 1000;
-  const row = own(B.byMove, move) ? B.byMove[move] : { outPm: B.outPm }, out = {};
+  const named = Object.keys(B.byMove).find((k) => isMove(move, k));
+  const row = named ? B.byMove[named] : { outPm: B.outPm }, out = {};
   for (const f of Object.keys(row)) out[f] = f === 'steps' ? Math.round(row[f] * w * 1000) / 1000 : f === 'outPm' ? Math.round(row[f] * w) : Math.round((row[f] * w) / STEP) * STEP;
   return out;
 }
@@ -340,7 +343,7 @@ export function grantsOf(nodesIn, discipline, level) {
   const moves = new Set(castableBy(discipline));
   const ledger = [], when = [], held = [], raw = {}, reacts = [], healIn = [], unitRaw = {};
   /* a vow counts only on its weapon: its country is the hero's */
-  const wields = (n) => !isVow(n) || n.country === discipline;
+  const wields = (n) => !isVow(n) || n.country === countryOf(discipline);
   const apply = (fx) => {
     for (const e of fx || NONE) {
       if (e.kind === 'step') (e.when ? when : ledger).push({ slice: 'build', raises: e.raises, steps: e.steps, key: e.key, ...(e.when ? { when: e.when } : {}) });
@@ -364,7 +367,7 @@ export function grantsOf(nodesIn, discipline, level) {
   for (const [id, v] of Object.entries(nodes)) {
     const n = NODE_INDEX[id];
     if (!n.after.some((a) => owns(nodes, a))) continue;
-    if (n.kind === 'rank' || n.kind === 'open') { const by = n.kind === 'open' ? v : 1; if (moves.has(n.move)) ranks[n.move] = (ranks[n.move] || 0) + by; else idleRanks += by; continue; }
+    if (n.kind === 'rank' || n.kind === 'open') { const by = n.kind === 'open' ? v : 1; const m = moveOf(discipline, n.move); if (m) ranks[m] = (ranks[m] || 0) + by; else idleRanks += by; continue; }
     if (!wields(n)) continue;
     apply(PICK_KINDS.includes(n.kind) ? (optionOf(n, v) || {}).effects : n.effects);
   }

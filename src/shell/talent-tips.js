@@ -10,7 +10,7 @@
 import { grantsOf, rankGives, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, UNIT_FIELDS } from '../data/talents.js';
-import { ABILITIES, DISCIPLINE_IDS, heals, shells } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINE_IDS, heals, shells, moveOf, movesNamed } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
 import { t } from '../render/player-text.js';
@@ -23,6 +23,8 @@ import '../data/text/late/talents.js';
    stands from the start and its words are left alone. */
 const FULL = POWER_LEDGER.rampLevel;
 const PM = /Pm$/;
+/* the rows that answer to a road's move: its own, and each weapon's that took over from it (data/abilities.js `takes`) */
+const rowsOf = (move) => (move ? movesNamed(move).filter((id) => ABILITIES[id]).map((id) => ABILITIES[id]) : []);
 /* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) */
 function loneBuild(n, pick) {
   const held = (m) => (PICK_KINDS.includes(m.kind) ? suggestedPick(m, 'party') : m.kind === 'open' ? 1 : true);
@@ -33,7 +35,7 @@ function loneBuild(n, pick) {
 function grownAt(n, pick, level) {
   const out = new Map(), k = ramp(level), build = loneBuild(n, pick);
   const put = (key, unit, v) => { if (!out.has(key) || Math.abs(v) > Math.abs(out.get(key).v)) out.set(key, { unit, v }); };
-  const own = [n.country, ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
+  const own = [n.country, ...rowsOf(n.move).flatMap((a) => a.disciplines)].filter((d) => DISCIPLINE_IDS.includes(d));
   for (const d of new Set(own)) {
     const g = grantsOf(build, d, level);
     for (const [m, o] of Object.entries(g.mods)) for (const f of MOD_NUMBERS) {
@@ -105,14 +107,14 @@ export function tipWords(n, pick, level) {
 /** Does a rank of `move` count for a hero of `discipline` (core/talents.js grantsOf: a rank on a move the hero never casts
     is an idle point still)? No discipline (no weapon in hand yet): it does. */
 export function rankCounts(move, discipline) {
-  if (!discipline || !ABILITIES[move]) return true;
-  return ABILITIES[move].disciplines.includes(discipline);
+  if (!discipline || !rowsOf(move).length) return true;
+  return moveOf(discipline, move) !== null;
 }
 
 /** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open
     road give that much again ({per}). A move not on the bar's catalogue: nothing. */
 export function rankWords(move) {
-  const a = ABILITIES[move];
+  const a = rowsOf(move)[0];
   if (!a) return {};
   const row = RANK_BONUS.byMove[move] || {}, whole = rankGives(move, RANK_BONUS.full), of = (v) => dec(Math.round((Math.abs(v) / RANK_BONUS.full) * 100) / 100);
   const bonus = row.cdMs ? t('talents.rank_cd', { value: of(whole.cdMs / 1000) }) : row.statusMs ? t('talents.rank_status', { value: of(whole.statusMs / 1000) })

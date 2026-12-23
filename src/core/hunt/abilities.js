@@ -45,7 +45,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
@@ -81,7 +81,7 @@ import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
-    ['shield', 'int'], ['shieldBy', 'int?'], ['markPm', 'int'], ['markUntil', 'int'], ['lastMove', 'json']]),
+    ['shield', 'int'], ['shieldBy', 'int?'], ['markPm', 'int'], ['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),
   world: Object.freeze([]),
   pack: Object.freeze([]),
 });
@@ -445,7 +445,7 @@ export function castNow(inst, sc, u, move, o) {
   const t = o && o.target ? o.target : null;
   for (const r of slotsFor(h, 'ability')) {
     const row = R[r.slot.action.id];
-    if (!row || row.target === 'aura' || !(move === '*heal' ? heals(row) : row.id === move)) continue;
+    if (!row || row.target === 'aura' || !(move === '*heal' ? heals(row) : isMove(row.id, move))) continue;
     if (!castsNow(row, u.role, solo)) continue;
     if (t && row.target === 'self' && t !== u) continue;
     if (t && row.target === 'party' && !(t === u || dist2(t, u) <= row.radius * row.radius)) continue;
@@ -462,6 +462,15 @@ export function castNow(inst, sc, u, move, o) {
 /* A heal of a cast lands through heal-rules.js landHeal (imported as healOne): capped at its missing HP (AB-09), its cut, the healing
    the target receives and the pieces of the row's `fx`. */
 const roll = (sc, r) => sc.rng.int(r[0], r[1]);
+
+/* WHAT A HIT OF `row` LANDS ON MONSTER `m` NOW, permille of its number: the situations the row reads (src/data/abilities.js `few`,
+   `vsStatus`), multiplied. 1000 with none. Pure. */
+function situationPm(inst, u, row, m) {
+  let pm = 1000;
+  if (row.few && engaged(inst, u).length <= row.few.n) pm = row.few.pm;
+  if (row.vsStatus && holds(m, row.vsStatus.status)) pm = Math.floor((pm * row.vsStatus.pm) / 1000);
+  return pm;
+}
 
 /* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
    Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
@@ -515,8 +524,13 @@ function effect(inst, u, row, t, sc, v) {
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
+    /* (the row's own situations, on this monster now: situationPm) */
+    const here = situationPm(inst, u, row, m);
+    const tag = here === 1000 ? hitTag : Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * here) / 1000) });
+    /* A MONSTER OPENED UP (`opens`, Lunge): the row's own target, from this hit on, until the row lands on another (damage.js openPmOn) */
+    if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
-    const r = landHit(inst, sc, u, m, dmg(), el, hitTag, sg);
+    const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
@@ -584,6 +598,8 @@ function effect(inst, u, row, t, sc, v) {
         afflict(m);
       }
       for (const m of reached) answer(m);
+      /* A PATCH THE ROW ITSELF LEAVES (`patch`, Firepot): its tick a share of the caster's blow at the version's rune tier */
+      if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       /* A PATCH LEFT BEHIND (fx.ground, Cold Ground): a ground status held by the caster on the shape's middle (the hero's tile for a ring) */
       if (fx && fx.ground) applyStatus(inst, u, statusRow(fx.ground), { u: u.id, maxHit: 1, runeTier: 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       break;
@@ -592,6 +608,8 @@ function effect(inst, u, row, t, sc, v) {
        (firstUsable: a self shell recasts only to land more, an ally shield takes a hero holding none) mean every cast here is bigger. */
     case 'self':
       to = u;
+      /* (a stance beside its heal: `selfStatus`, Stand Fast) */
+      if (row.selfStatus) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
       offerShield(sc, u, u, amount().shield);
       break;
@@ -629,7 +647,7 @@ function runeSaveOf(u, pick) {
   const s = Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null;
   const rune = pick && pick.row && pick.row.rune ? ITEMS[pick.row.rune] : null;
   /* (a rune spell's first line is its rune, own or bought: suppliesFor) */
-  if (!s || !s.saves || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && s.saves.of !== pick.row.id)) return null;
+  if (!s || !s.saves || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;
   const key = '~n:' + s.id, count = (readyAt(u.cds, key) + 1) % s.saves.every;
   return { key, count, drop: count === 0 };
 }
@@ -699,7 +717,7 @@ export function fire(inst, u, pick, sc) {
   if (cast) v.cast = cast;
   /* THE CAST'S OWN MOMENT (a reaction's `cast`, react-queue.js: Ossuary Helm, Floodwater Hatchets): what it landed, tallied only for a
      hero that reacts to one */
-  const tally = reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [] } : null;
+  const tally = reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [], was: Math.floor(Number(u.hp) || 0) } : null;
   if (tally) v.tally = tally;
   /* A CAST THAT GIVES MANA BACK (abilities.js manaPerHit / manaPerKill, the Storm spells): its effect runs first with its events held,
      so the cast event, written once, carries the mana the cast KEPT (`back` came back: Magic XP is paid on the rest, as on a shell's
@@ -729,7 +747,7 @@ export function fire(inst, u, pick, sc) {
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);
   castReturns(u, row, cast);
-  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed });
+  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });
   return true;
 }
 

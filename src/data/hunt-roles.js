@@ -63,9 +63,10 @@ export const WEIGHT_FOR_ROLE = Object.freeze({ tank: 'heavy', melee_dps: 'heavy'
    SHIELD_ARM key when a shield is worn beside it. This table is the ONE weapon -> role source: the
    server (hr_hunt_weapon_roles, generated, with the shield arm), hunt-spawn heroSetup and the client
    (import roleForWeapon, never a copy). items.js weaponType stays the COMBAT style (accuracy skill,
-   weakness), so the rows are mapped here, not renamed. Bows and crossbows ship as `ranged` (a bow is
-   two-handed: items.js `twoHanded`, so it never wears a shield). The `bow`, `crossbow`, `dual_axe` and
-   `club` keys name a weapon no item plays by that name (WEAPON_WORDS words them). */
+   weakness), so the rows are mapped here, not renamed. Bows and crossbows both ship as `ranged`: the
+   two-handed one is a bow (it never wears a shield) and keeps that key, the one-handed one is a `crossbow`,
+   its own list since 2026-12-23 (roleWeaponOf). The `bow`, `dual_axe` and `club` keys name a weapon no item
+   plays by that name (WEAPON_WORDS words them). */
 const key = (roles, discipline) => Object.freeze({ roles: Object.freeze(roles), discipline });
 export const ROLE_KEYS = Object.freeze({
   /* a one-hand melee weapon with a shield: the anchor, the tank (Tyler 2026-10-23: the SHIELD makes the tank) */
@@ -81,7 +82,7 @@ export const ROLE_KEYS = Object.freeze({
   /* bare hands: Melee damage on the club's blunt list (no rune spell, no bleed) */
   neutral: key(['melee_dps'], 'club'),
   bow: key(['ranger'], 'ranged'),
-  crossbow: key(['ranger'], 'ranged'),
+  crossbow: key(['ranger'], 'crossbow'),
   ranged: key(['ranger'], 'ranged'),
   staff: key(['healer'], 'restoration'),
   wand: key(['mage'], 'destruction'),
@@ -101,13 +102,14 @@ export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
- *  (wand / staff), any other by its weaponType; 'neutral' for no weapon. Every magic weapon
+ *  (wand / staff), a one-handed ranged one 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
  *  names its discipline (roadmap p23, m03: the Demoncaller staff and the Banishing Censer heal, the
  *  Whispering Codex and the Voidmaw Scepter strike; tests/hunt-core/roles.mjs holds it); one
  *  that named none would fall to the Mage. */
 export function roleWeaponOf(item) {
   if (!item) return 'neutral';
   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
+  if (item.weaponType === 'ranged' && item.twoHanded !== true) return 'crossbow';
   return item.weaponType || 'neutral';
 }
 

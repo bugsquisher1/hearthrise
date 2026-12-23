@@ -158,8 +158,9 @@ export const ATTACK_KINDS = Object.freeze({ loaded: 'the loaded ammo' });
    on no unit's list. */
 export const EFFECT_IDS = Object.freeze(Object.values(/** @type {Record<string, any>} */ (STATUSES)).filter((s) => !s.hidden && !s.ground).map((s) => s.id));
 /* The ability ids a `move` value may name (last_move): every ability row, whoever's it is (a move a hero cannot cast is a test that
-   never holds, never a refusal). */
-export const MOVE_IDS = Object.freeze(Object.keys(ABILITIES));
+   never holds, never a refusal), and every move a weapon's own row took over from (abilities.js `takes`: a condition saved on it reads the
+   row that did, conditions.js holdsNamed). */
+export const MOVE_IDS = Object.freeze([...new Set(Object.values(ABILITIES).flatMap((a) => (a.takes ? [a.id, a.takes] : [a.id])))]);
 /* The named values a value kind takes, by kind: what the server's `vals` column holds for a row of that kind (hr_hunt_cond_check). */
 export const VALUE_IDS = Object.freeze({ effect: EFFECT_IDS, move: MOVE_IDS });
 

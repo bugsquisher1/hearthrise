@@ -8,7 +8,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
-import { disciplineAbilities } from '../data/abilities.js';
+import { moveOf } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf } from './hunt/roles.js';
@@ -116,8 +116,7 @@ export function heroSetup(o) {
    bar buys that Level's store food (conditions.js placeBar `fresh`) */
 function placedAt(o, role) {
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  const allowed = disciplineAbilities(discipline);
-  const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);
+  const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);
   return { slots: bar.rows, fresh: bar.fresh, discipline };
 }
 

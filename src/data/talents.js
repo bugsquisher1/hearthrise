@@ -110,6 +110,10 @@ export const COUNTRY_ROADS = Object.freeze({
   destruction: Object.freeze(['frost_lance', 'fireball', 'hoarfrost', 'arcane_barrier']),
 });
 
+/** THE COUNTRY A HERO OF DISCIPLINE `d` WALKS: its own, or its kin's while it has none (the crossbow walks the bow's until its Roads are
+    drawn: a road names the move, abilities.js `takes` the crossbow's own row for it). */
+export const countryOf = (d) => (d === 'crossbow' ? 'ranged' : d);
+
 /* ── builders ── */
 const fz = (o) => Object.freeze(o);
 const step = (raises, steps, key, when) => fz({ kind: 'step', raises, steps, key, ...(when ? { when } : {}) });
@@ -611,7 +615,7 @@ export const REACT_ON = Object.freeze(['hit', 'crit', 'kill', 'hit_taken', 'ally
    the lowest hero of the side) */
 export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt']);
 const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms', 'capMs', 'clockMs', 'per', 'row', 'melee', 'free', 'to', 'status', 'r', 'capPm', 'has', 'belowPm', 'what',
-  'pw', 'marked', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within']);
+  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within']);
 /* WHERE A DOER LANDS (`to`), by doer (lane/signatures-batch-3): a heal to 'self' (pm of its max health), the 'lowest' ally (pm of the moment's
    amount), the moment's hero ('target': pm of its max health) or each living hero of the party ('party': pm of each one's max health); mana
    to the moment's hero ('target': pm of the moment's amount); a boon to the wearer ('self') or each living hero of the party ('party') */
@@ -644,6 +648,8 @@ export function reactProblems(e, moves = null) {
   }
   if (e.pw !== undefined && !(e.do === 'boon' && Number.isInteger(e.pw) && e.pw > 0 && e.pw <= 5000)) out.push('pw is a boon\'s strength, permille 1..5000');
   if (e.marked !== undefined && e.marked !== true) out.push('marked is true or absent');
+  /* `itself`: the named move's own row only, never the row of another weapon that took over from it (abilities.js `takes`) */
+  if (e.itself !== undefined && !(e.itself === true && typeof e.of === 'string')) out.push('itself is true beside of, or absent');
   if (e.of !== undefined && (typeof e.of !== 'string' || (moves && !moves.includes(e.of)))) out.push('a reaction reads the moments of a live move (of)');
   if (e.to !== undefined && !(REACT_TO[e.do] || []).includes(e.to)) out.push('a ' + e.do + ' lands to ' + (REACT_TO[e.do] || ['nowhere']).join(' or '));
   for (const k of ['single', 'boss', 'alone']) if (e[k] !== undefined && e[k] !== true) out.push(k + ' is true or absent');

@@ -53,7 +53,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, suggestedTrigger, areaSpec } from '../../data/abilities.js';
+import { ABILITIES, suggestedTrigger, areaSpec, isMove } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -369,8 +369,8 @@ export function placeDefaults(list, defaults) {
 
 /**
  * The hero's bar as the engine runs it: every stored slot (normalised; null = an
- * empty tablet), then the role's moves on a bar with no move (placeDefaults). `allowed(abilityId)` filters abilities to the hero's
- * discipline (hunt-spawn.js); `role` names its ROLE_RULES row, `level` its start food. Answers
+ * empty tablet), then the role's moves on a bar with no move (placeDefaults). `allowed(abilityId)` answers the move the hero's discipline
+ * casts for it (hunt-spawn.js: true or its own id as it stands, another id the move that took over from it), nothing for none; `role` names its ROLE_RULES row, `level` its start food. Answers
  * [{ rule, slot }] in priority order, `rule` the slot's STABLE id (above).
  */
 export function heroSlots(stored, role, allowed, level = 1) {
@@ -379,8 +379,14 @@ export function heroSlots(stored, role, allowed, level = 1) {
 
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
 export function placeBar(stored, role, allowed, level = 1) {
-  const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || allowed(s.action.id));
-  let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e');
+  /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the weapon's own move that took over from it
+     (`allowed` answers its id; abilities.js moveOf), the slot's place, id, conditions and runes kept */
+  const named = (s) => {
+    const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
+    return typeof to === 'string' && to !== s.action.id ? Object.assign({}, s, { action: Object.assign({}, s.action, { id: to }) }) : s;
+  };
+  const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || !!allowed(s.action.id));
+  let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);
   const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
   const fresh = !list.some(keep);
   if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
@@ -674,7 +680,8 @@ export function holds(cx, c) {
   if (m.value === 'count') return compare(c.op, int(v), c.value);
   if (m.value === 'bool') return compare(c.op, v === true, c.value === true);
   if (m.value === 'effect') return c.op === 'has_effect' ? v.includes(c.value) : !v.includes(c.value);
-  if (m.value === 'move') return compare(c.op, v, c.value);
+  /* (a move the hero's own row took over from is that row: abilities.js isMove) */
+  if (m.value === 'move') return isMove(v, c.value) === (c.op === 'eq');
   return false;
 }
 

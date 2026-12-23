@@ -21,7 +21,7 @@
 // PURE ESM. No DOM, no clock.
 // ============================================================
 
-import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../data/talents.js';
+import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES, countryOf } from '../data/talents.js';
 import { planOrder, spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, pointsSpent } from './talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -130,7 +130,7 @@ export function stonesFor(discipline, plan) {
   if (out) return out;
   const moves = new Set(roadsFor(discipline));
   out = new Set(['hearth', ...suggestedOrder(discipline, plan).map(([id]) => id)]);
-  for (const n of TALENT_NODES) if ((n.move && moves.has(n.move)) || (n.kind === 'vow' && n.country === discipline)) out.add(n.id);
+  for (const n of TALENT_NODES) if ((n.move && moves.has(n.move)) || (n.kind === 'vow' && n.country === countryOf(discipline))) out.add(n.id);
   STONES.set(key, out);
   return out;
 }

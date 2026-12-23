@@ -37,7 +37,8 @@ export const reactsOn = (u, on) => !!u && u.alive === true && Array.isArray(u.re
 /* A ROW'S READING OF THE MOMENT AS IT HAPPENS (a Signature's, src/data/signatures.js; read here, not when the queue drains, since the same
    hook may change it before then): `has` the moment's unit carries a live stack of that status (The Wood Book: "vs a chilled target"),
    `belowPm` the moment's unit is under that share of its max health (Cairn Belt: "below 30% health"), read at the health the moment
-   started from when it names one (`was`: a heal's target before the heal, Bargeman's Pole), and `marked` the moment's monster carries
+   started from when it names one (`was`: a heal's target before the heal, Bargeman's Pole; on a `cast`, the caster itself as it cast:
+   Ferry Pennies), and `marked` the moment's monster carries
    a live Hunter's Mark (Lurcher's Collar).
    BATCH 3 (lane/signatures-batch-3, 2026-11-27): `family` the moment's move spends a rune of that family (its Chalked rune's family,
    src/data/items.js: Stoker's Ring, "Fire rune spells"), `single` the moment's blow is a single-target one (a swing, or a move whose
@@ -45,7 +46,7 @@ export const reactsOn = (u, on) => !!u && u.alive === true && Array.isArray(u.re
 const carries = (t, id) => !!t && Array.isArray(t.statuses) && t.statuses.some((st) => st.s === id && st.left > 0);
 const under = (t, pm, was) => !!t && Number(t.maxHp) > 0 && (Number.isInteger(was) ? was : Math.floor(Number(t.hp) || 0)) * 1000 < pm * Math.floor(Number(t.maxHp));
 const markedAt = (t, atMs) => !!t && Number.isInteger(t.markPm) && t.markPm > 0 && Number.isInteger(t.markUntil) && t.markUntil > atMs;
-const holdsNow = (row, ctx, atMs) => (row.has === undefined || carries(ctx.t, row.has)) && (row.belowPm === undefined || under(ctx.t, row.belowPm, ctx.was))
+const holdsNow = (u, row, ctx, atMs) => (row.has === undefined || carries(ctx.t, row.has)) && (row.belowPm === undefined || under(row.on === 'cast' ? u : ctx.t, row.belowPm, ctx.was))
   && (row.marked !== true || markedAt(ctx.t, atMs));
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const FAMILY = new Map();
@@ -62,5 +63,5 @@ const holdsToo = (inst, u, row, ctx) => (row.family === undefined || familyOf(ct
 /** QUEUE every row of hero `u` that reacts to moment `on`, with what the moment says (`ctx`). Nothing while the queue drains. */
 export function queueOn(inst, u, on, ctx) {
   if (!inst || inst.reacting || !reactsOn(u, on)) return;
-  for (const row of u.reacts) if (row.on === on && holdsNow(row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ || (inst.reactQ = [])).push({ u, row, ctx });
+  for (const row of u.reacts) if (row.on === on && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ || (inst.reactQ = [])).push({ u, row, ctx });
 }

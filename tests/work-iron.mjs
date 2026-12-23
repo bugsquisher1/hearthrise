@@ -142,7 +142,7 @@ async function checks(overrides, shots, opts) {
         const run = await page.$eval(W + '.wk-board', (b) => ({ left: b.querySelector('[data-f="left"] > b').textContent, sofar: b.querySelector('[data-f="sofar"] > b').textContent, end: b.querySelector('.wk-end').textContent, start: !b.querySelector('.wk-order').hidden,
           short: b.querySelectorAll('.wk-in.is-short').length, taken: b.querySelector('.wk-in > small').textContent }));
         await shot(page, 'work-iron-running-' + viewport.width);
-        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop Job' || run.start || run.short || run.taken !== 'Taken from Storage') fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
+        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop Job' || run.start || run.short || run.taken !== 'Consumed') fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
         /* Stop asks first: the press sends no Work call (the town's own reads may land meanwhile), Cancel takes the ask away */
         const workCalls = () => s.calls.filter((c) => /trade|job|bench/.test(c.name)), before = workCalls().length;
         await click(page, '.wk-end', 300);
@@ -202,7 +202,7 @@ async function checks(overrides, shots, opts) {
         if (tiers.join('|') !== 'cooking:*Owned,Cooking 21 · 150,000 gp,Cooking 41,Cooking 61,Cooking 81|smithing:*Owned,!Upgrade · 150,000 gp,Smithing 41,Smithing 61,Smithing 81|woodcrafting:*Owned,Woodcrafting 21 · 150,000 gp,Woodcrafting 41,Woodcrafting 61|runecutting:*Owned,Runecutting 21 · 150,000 gp,Runecutting 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
         await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
         const ask = await page.$eval(W + '.wk-tiers-ask', (e) => e.textContent);
-        if (!/^Buy the Sturdy Forge for 150,000 gp\?/.test(ask) || asked(s, 'hr_bench_buy').length) fails.push('WK-4 Buy asked ' + JSON.stringify(ask) + ' and sent ' + asked(s, 'hr_bench_buy').length);
+        if (!/^Upgrade to the Sturdy Forge for 150,000 gp\?/.test(ask) || asked(s, 'hr_bench_buy').length) fails.push('WK-4 Buy asked ' + JSON.stringify(ask) + ' and sent ' + asked(s, 'hr_bench_buy').length);
         await shot(page, 'work-iron-tier-ask');
         await click(page, '[data-hs-act="confirm-no"]', 300);
         if (asked(s, 'hr_bench_buy').length) fails.push('WK-4 Cancel bought it');

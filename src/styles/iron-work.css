@@ -40,7 +40,7 @@
 :root[data-ui="iron"] .wk-sign { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); margin-top: var(--m-ap); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
-:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
 :root[data-ui="iron"] .wk-tool:hover .wk-tn { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"] .wk-tn { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: calc(18 * var(--m-ap)); height: calc(1.5 * var(--m-ap)); margin-left: calc(-9 * var(--m-ap));
@@ -62,7 +62,7 @@
 :root[data-ui="iron"] .wk-job-ic .hh-icon { display: block; width: 32px; height: 32px; }
 :root[data-ui="iron"] .wk-job-w { display: flex; flex-direction: column; min-width: 0; }
 :root[data-ui="iron"] .wk-job-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
-:root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-job-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-job-line:empty { display: none; }
 :root[data-ui="iron"] .wk-job.is-shut { opacity: .62; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
@@ -144,7 +144,7 @@
 :root[data-ui="iron"] .wk .wk-presets > button.is-part::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(1.5 * var(--m-ap)); height: var(--m-ap); background: var(--k-warn); }
 :root[data-ui="iron"] .wk-typed { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); margin-left: auto; }
 :root[data-ui="iron"] .wk .wk-typed > button { min-width: calc(14 * var(--m-ap)); margin: 0; padding: 0; }
-:root[data-ui="iron"] .wk .wk-num { width: 64px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .wk .wk-num { width: 7.5ch; box-sizing: content-box; padding: 0 4px; margin: 0; text-align: center; font: 700 var(--t-lead)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
 :root[data-ui="iron"] .wk-cover { display: flex; gap: 3px; height: 10px; }
 :root[data-ui="iron"] .wk-cover > i { position: relative; flex: 1; overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .wk-cover > i::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%); background: linear-gradient(var(--k-ember-3) 0 2px, var(--k-ember-2) 2px 6px, var(--k-ember-1) 6px); }
@@ -243,7 +243,8 @@
   :root[data-ui="iron"] .wk-job-li + .wk-job-li { margin-top: 0; }
   :root[data-ui="iron"] .wk-job { padding-block: var(--m-ap); }
   :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(3 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-steps { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
+  /* more room for the job list at 1366x768 (assembly review): the tier steps repeat "Tier 1 of 5" beside them, and the job's XP is on the board's Skill XP row */
+  :root[data-ui="iron"] .wk-steps, :root[data-ui="iron"] .wk-prog-gain { display: none; }
   :root[data-ui="iron"] .wk-tn { letter-spacing: 0; }
   :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-cw { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr); }
@@ -252,14 +253,14 @@
   :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-station { width: calc(56 * var(--m-ap)); height: calc(35 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-order > * + * { margin-top: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk .wk-num { width: 52px; }
+  :root[data-ui="iron"] .wk .wk-num { width: 7ch; padding: 0 2px; }
   :root[data-ui="iron"] .wk-tiers { gap: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-tiers-note { display: none; }
   :root[data-ui="iron"] .wk-bench, :root[data-ui="iron"] .wk-house { grid-template-columns: 90px minmax(0, 1fr); column-gap: 4px; }
   :root[data-ui="iron"] .wk-tcs { gap: 4px; }
   :root[data-ui="iron"] .wk-tc { gap: 1px; }
 :root[data-ui="iron"] .wk-tc > small { min-height: 0; }
-  :root[data-ui="iron"] .wk-tc-speed { display: none; }
+  :root[data-ui="iron"] .wk-tc-speed { font-size: var(--t-small); }
   :root[data-ui="iron"] .wk-tiers-head { min-height: 0; }
   :root[data-ui="iron"] .wk-tc-art { width: 56px; }
   :root[data-ui="iron"] .wk-tc > small { white-space: nowrap; }
@@ -270,3 +271,12 @@
 @media (min-width: 1600px) and (min-height: 960px) {
   :root[data-ui="iron"] .wk { height: 820px; }
 }
+
+:root[data-ui="iron"] .wk-in small > span + span { margin-left: .6em; }   /* Owned 0  Missing 1: two facts, never one run of words */
+:root[data-ui="iron"] .wk-tc-speed { display: block; color: var(--k-xp-0); }   /* what a tier gives besides recipes: its speed, on its own line (town review) */
+:root[data-ui="iron"] .wk-bn-t, :root[data-ui="iron"] .wk-bn-req { display: block; }
+:root[data-ui="iron"] .wk-bn-req { color: var(--k-label); }
+/* the Workstations page scrolls when its rows outgrow the window (1366x768 with an Upgrade on offer): a visible bar and a fade at its foot say there
+   is more below (town review T54: the Gathering row went missing with no sign) */
+:root[data-ui="iron"] .wk-tiers { scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; padding-bottom: 28px; }
+:root[data-ui="iron"] .wk-tiers::after { content: ''; position: sticky; bottom: -28px; flex: none; height: 28px; margin-top: -28px; background: linear-gradient(transparent, var(--k-body)); pointer-events: none; }

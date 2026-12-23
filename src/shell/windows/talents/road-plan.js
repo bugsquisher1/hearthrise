@@ -27,7 +27,7 @@ import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
-/** A spend problem's words, as the press's refusal says them (the Talents verb's own line first: a town pick's not_offered is not the shop's) */
+/** A spend problem's words, as the press's refusal says them (the Talents verb's own line first) */
 export const talentWords = (code) => (!code ? '' : own(REFUSAL_VERB_WORDS.talent_spend, code) || own(REFUSAL_WORDS, code) ? refusalWords(code, 'talent_spend') : t('talents.locked'));
 const words = talentWords;
 const NONE = Object.freeze(new Set());

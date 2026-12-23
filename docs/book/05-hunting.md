@@ -219,7 +219,7 @@ Every hunt ends with a report.
 - **Why it stopped,** in plain words.
 - **Every fall back, explained:** "Fell back: {name} at {pct}% to a {monster}".
 - The one change most likely to help.
-- **Healing by source:** "Healing: Greater Mend 61% · Mend 22% · Borrowed 17%".
+- **Healing by source:** "Healing: Greater Mend 73% · Mend 27%".
 - **Damage taken by seat:** "Damage taken: Front 58% · Back 42%".
 - **Supplies by depth:** "Supplies: 11,200 an hour at Depth 12".
 - Why a bar line waited (no mana, on cooldown, no stock, no target, out of range, short on gold, Level too low).

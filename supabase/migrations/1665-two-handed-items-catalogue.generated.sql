@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: d219275f29cb6c39f13df85b441c583944ad86397099280a3d5f1f9a0a3dface
+--   catalogue digest: 6ed7b4d8d53b34f0c28e197c6af298bc2664ed4a0c90f4e3f9c6ac16b2941042
 --   rows: 1482 items (27 untradeable) ·
 --         1149 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 214 activities ·
@@ -3474,7 +3474,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','bandit_lord',null,null,212,false,90),
   ('combat','bannerman',null,null,166,false,56),
   ('combat','bargeman',null,null,120,false,54),
-  ('combat','barn_spider',null,null,29,false,13),
+  ('combat','barn_spider',null,null,31,false,13),
   ('combat','barn_wasp',null,null,18,false,11),
   ('combat','barrow_king',null,null,205,false,60),
   ('combat','barrow_knight',null,null,148,false,60),
@@ -3606,7 +3606,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','old_sallow',null,null,371,false,129),
   ('combat','old_tusker',null,null,30,false,5),
   ('combat','ooze',null,null,33,false,15),
-  ('combat','orchard_boar',null,null,27,false,12),
+  ('combat','orchard_boar',null,null,29,false,12),
   ('combat','panther',null,null,205,false,90),
   ('combat','peat_brute',null,null,268,false,124),
   ('combat','pit_drowned',null,null,69,false,30),
@@ -4381,7 +4381,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('roast_wolf',120);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, 'd219275f29cb6c39f13df85b441c583944ad86397099280a3d5f1f9a0a3dface', now())
+  values (true, '6ed7b4d8d53b34f0c28e197c6af298bc2664ed4a0c90f4e3f9c6ac16b2941042', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -4629,7 +4629,7 @@ begin
   if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
     raise exception 'hr_item_cuts has row level security off'; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest d219275f29cb6c39f13df85b441c583944ad86397099280a3d5f1f9a0a3dface',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 6ed7b4d8d53b34f0c28e197c6af298bc2664ed4a0c90f4e3f9c6ac16b2941042',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

@@ -18,7 +18,8 @@
 //         Klappa's Klub's and the Steelgrate's. No bench reforges anything now: both drop, and a drop's sale is the loot band's, held by
 //         tests/hunt-core/drop-tables.mjs.)
 //   SG-7  Klappa's Klub (Tyler 2026-11-03, the tribute to Andy): the club hero's rung between the kit and the Iron Warhammer, a Scarce drop of
-//         the Thicket's Gray Whelps (the bench cut), so a Level 5 hero on the ground it opens at reaches it; PLAYED: its blow and a real
+//         the Thicket's Gray Whelps (the bench cut), so a club hero has it from the second ground (the Thicket, from 8 since
+//         the early grounds' Levels, Tyler 2026-12-22: the Sewer first), three Levels after it can wear it; PLAYED: its blow and a real
 //         Thicket hunt on the settle
 //   SG-8  cloth's damage is a premium, not the hit (designer 2026-11-15, lane/d-mage-110): from tier 2 up, every tier of the ladder (the
 //         step tiers past Dawnsteel too, the retired weapon line's WL9), a Mage in its tier's wand,
@@ -146,13 +147,14 @@ export function check() {
     if (!(kclub.strB <= iron.strB && kclub.atkB < iron.atkB)) fails.push(`SG-7 not under the Iron Warhammer at its own Level (${kclub.atkB}/${kclub.strB} against ${iron.atkB}/${iron.strB})`);
     /* the formula's club at its own Level (docs/design/redesign/28-named-pieces.md row 62): no borrowed piece, no offset */
     if (kclub.statsAs !== undefined || kclub.statPlus !== undefined || kclub.iL !== kclub.reqLv) fails.push(`SG-7 Klappa's Club is not the formula's club at its own Level (statsAs ${kclub.statsAs}, item Level ${kclub.iL}, Level ${kclub.reqLv})`);
-    /* its door: a drop of a body on a ground that opens at or under the Klub's own Level, so the club hero finds it where it can wear it */
-    if (!reach.has('klappas_club') || !firstHuntDoor('klappas_club', kclub.reqLv)) fails.push(`SG-7 Klappa's Klub has no drop on a ground a Level ${kclub.reqLv} hero hunts`);
+    /* its door: a drop of a body on a ground that opens at most KLUB_WAIT Levels past the Klub's own, so the club hero can wear it as it drops and soon */
+    if (!reach.has('klappas_club') || !firstHuntDoor('klappas_club', kclub.reqLv + KLUB_WAIT)) fails.push(`SG-7 Klappa's Klub has no drop on a ground a Level ${kclub.reqLv + KLUB_WAIT} hero hunts`);
   }
   return fails;
 }
 
-/* A drop of a body placed on an open ground whose band opens at or under `level` (the Thicket opens at 5). */
+/* A drop of a body placed on an open ground whose band opens at or under `level` (the Thicket opens at 8). */
+const KLUB_WAIT = 3;
 function firstHuntDoor(id, level) {
   return Object.values(OPEN_GROUNDS).some((g) => Number(((HUNT_INDEX[g.hunt] || {}).band || [Infinity])[0]) <= level
     && (g.pockets || []).flatMap((p) => (p.pack || []).concat(p.spawns || [], p.adds || [])).some((s) => ((MONSTERS[s.monster] || {}).drops || []).some((d) => d.id === id)));
@@ -175,7 +177,7 @@ function club() {
 async function hunted() {
   const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs');
   const play = await loadPlay(fileURLToPath(new URL('..', import.meta.url)));
-  const r = play.run('meadowbrook_thicket', 5, ['melee_dps'], { spanMs: 15 * 60000, windowMs: 10000, equipment: () => ({ weapon: 'klappas_club' }),
+  const r = play.run('meadowbrook_thicket', 8, ['melee_dps'], { spanMs: 15 * 60000, windowMs: 10000, equipment: () => ({ weapon: 'klappas_club' }),
     start: () => ({ skills: { melee: skillXpForLevel('melee', 8), defense: skillXpForLevel('defense', 3) } }) });
   const fails = [];
   if (!(r.kills > 0)) fails.push('SG-7 no kill in fifteen minutes of the Thicket with Klappa\'s Club');

@@ -87,13 +87,9 @@ export const PERSISTED = Object.freeze({
 });
 
 const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
-/* THE BLOW A CAST OF `row` READS (the spell rule's M): the caster's own largest blow, or, for a move it BORROWS from another weapon, that
-   weapon's reference blow at its Level (src/core/borrow-blow.js; `borrowBlows`, written by the settle at every boundary, never persisted). */
-const blowOf = (u, row) => (u && u.borrowBlows && row && Number.isInteger(u.borrowBlows[row.id]) ? u.borrowBlows[row.id] : u && u.maxHit);
-/* ON THE SCALE (src/core/hunt/amount.js) a cast's numbers are thousandths of the caster's top (damage.js PIPE_TOP), a borrowed move's at
-   its weapon's reference blow over the caster's own; off it the blow itself (blowOf) */
-const unitOf = (inst, u, row) => (!stepsOn(inst) ? blowOf(u, row)
-  : u && u.borrowBlows && row && Number.isInteger(u.borrowBlows[row.id]) ? Math.max(1, Math.round((PIPE_TOP * u.borrowBlows[row.id]) / Math.max(1, int(u.maxHit)))) : PIPE_TOP);
+/* ON THE SCALE (src/core/hunt/amount.js) a cast's numbers are thousandths of the caster's top (damage.js PIPE_TOP); off it the caster's own
+   largest blow (the spell rule's M) */
+const unitOf = (inst, u) => (stepsOn(inst) ? PIPE_TOP : u && u.maxHit);
 const readyAt = (o, k) => (o && typeof o === 'object' && Number.isInteger(o[k]) ? o[k] : 0);
 /* (unit-index.js: frozen lists, read once a sub-step in a swing; a caller that reorders one copies it) */
 /* The living units on `u`'s side (sides.js): its allies, itself among them. In a hunt, the living heroes. */
@@ -125,8 +121,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
   const near = mons.filter((m) => inReach(inst, hero, h.range, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero));
   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
   switch (row.target) {
-    /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank (a borrowed one, from any seat). */
-    case 'taunt': return challengeable(inst, hero, row).length ? hero : null;
+    /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank. */
+    case 'taunt': return challengeable(inst, hero).length ? hero : null;
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
@@ -331,7 +327,7 @@ export function aloneIn(world, hero) {
 
 /* The shell `row` lands from caster `u` at `pm` permille (abilities.js castAmount: a share of its own blow), 0 for a row that lays none. */
 const landsShield = (u, row, pm, inst) => {
-  const a = castAmount(row, unitOf(inst, u, row), u && u.maxHp, pm);
+  const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);
   if (!a || !a.shield) return 0;
   /* on the scale the shell's mean, no roll (src/core/hunt/amount.js healAmount) */
   return stepsOn(inst) ? healAmount(inst, u, a.shield, {}) : chainHeal(inst, u, a.shield, {});
@@ -488,7 +484,7 @@ function effect(inst, u, row, t, sc, v) {
   /* What a heal or a shell lands (abilities.js castAmount: a share of the caster's blow, Mend's of its max HP, at the cast's pm). */
   /* ON THE SCALE every number of the cast goes through the pipeline (src/core/hunt/amount.js): a hit's mean to landHit, a heal or a shell
      through healAmount (the caster's rating over its own Level, one roll), each at its share of the caster's top */
-  const piped = stepsOn(inst), blow = unitOf(inst, u, row);
+  const piped = stepsOn(inst), blow = unitOf(inst, u);
   /* `to`: the hero the next amount lands on (a worn Trait's per-target condition reads it, src/core/hunt/trait-rules.js); the cast's context
      carries the Traits that held on that amount (`tr`) to the heal event heal-rules.js landHeal writes next */
   let to = null;
@@ -558,7 +554,7 @@ function effect(inst, u, row, t, sc, v) {
      a reaction's heal 'again' reads them, lane/signatures-batch-5: Brewer's Apron) */
   if (tally) cast.healed = tally.healed;
   switch (row.target) {
-    case 'taunt': challengeFrom(inst, sc, u, row); break;
+    case 'taunt': challengeFrom(inst, sc, u); break;
     case 'mark':
       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;

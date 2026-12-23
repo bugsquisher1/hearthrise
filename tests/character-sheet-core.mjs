@@ -21,13 +21,13 @@
 //         one the settle writes on the hero's unit
 //   CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the
 //         engine's own roll on a regular of its Level as the formula writes one (a foe with no evasion is the rail)
-//   CS-D1 THE DAMAGE IS A HUNTING GROUND'S BLOW (2026-12-23: it read the old formula's 1 to 44 for a hero who lands 14 on average): for every
+//   CS-G1 THE DAMAGE IS A HUNTING GROUND'S BLOW (2026-12-23: it read the old formula's 1 to 44 for a hero who lands 14 on average): for every
 //         weapon type, in plain gear and with better armor, jewelry, Temper, a Catacombs helmet, ammo and a meal, `damage` is the least
 //         and the most amount.js blowAmount lands at a monster with no armor on a ground built for the hero's Level, and every one of
 //         those pieces moves it
-//   CS-D2 ...AND `damage_halls` IS THE OLD CHAIN'S (the halls, the Tower, the Catacombs): the most damage.js hurt lands there off the
+//   CS-G2 ...AND `damage_halls` IS THE OLD CHAIN'S (the halls, the Tower, the Catacombs): the most damage.js hurt lands there off the
 //         scale from the top of the hero's old roll, Temper and the helmet counted
-//   CS-D3 TEMPER IS IN THE PROTECTIONS: seated ranks raise both, as a hunt reads them
+//   CS-G3 TEMPER IS IN THE PROTECTIONS: seated ranks raise both, as a hunt reads them
 //   CS-V1 THE ENGINE VERSION RIDES EVERY PUT: runSheet hands the put the
 //         deployed payload hash (payload-hash.js), and the stamp the server
 //         keeps is md5(inputs || ':' || engine) (hr_character_sheet_stamp)
@@ -113,12 +113,12 @@ async function rules(root) {
     if (sc.accuracy_pct !== Math.round(want * 1000) / 10) fails.push('CS-H1 a Level ' + L + ' hero reads ' + sc.accuracy_pct + '% hit chance, its roll on a regular of its Level is ' + want);
     if (!(sc.accuracy_pct > 70 && sc.accuracy_pct < 90)) fails.push('CS-H1 a Level ' + L + ' hero with the career Melee and no gear reads ' + sc.accuracy_pct + '% (a same-Level regular: about 80-85%)');
   }
-  // CS-D1, CS-D2, CS-D3
+  // CS-G1, CS-G2, CS-G3
   {
     const A = await imp('src/core/hunt/amount.js'), DM = await imp('src/core/hunt/damage.js'), D = await imp('src/data/danger.js'), XP = await imp('src/core/xp.js'), C = await imp('src/core/combat.js');
     /* a ground built for one Level in that Level's gear: the reference sits at the hero's own Level, as the sheet's does */
     const G = Object.keys(D.DANGER_GROUNDS).find((id) => { const g = D.DANGER_GROUNDS[id]; return g.refLevel >= 120 && g.gearLevel === g.refLevel; });   // (deep enough that 2% is a whole point)
-    if (!G) fails.push('CS-D1 fixture: no ground is built for its own gear\'s Level');
+    if (!G) fails.push('CS-G1 fixture: no ground is built for its own gear\'s Level');
     const L = D.DANGER_GROUNDS[G].refLevel, skills = Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, { xp: XP.skillXpForLevel(k, L) }]));
     const instOn = (risk) => ({ world: { risk, units: [] }, ground: { id: G }, monsters: { still: {} }, tier: null });
     const mon = () => ({ side: 'mon', id: 2, kind: 'still', alive: true, hp: 1e6, statuses: [] });
@@ -133,15 +133,15 @@ async function rules(root) {
     };
     /* the line's tip says "Monster armor can reduce it by up to 50%" (src/data/text/sheet.js damage_tip) */
     const MR = await imp('src/data/monster-roles.js'), armors = Object.values(MR.MONSTER_ROLES).map((r) => r.armor || 0);
-    if (Math.max(...armors) !== 0.5) fails.push('CS-D1 a monster role takes off ' + Math.max(...armors) + ' of a blow, the Damage tip says up to 50%');
+    if (Math.max(...armors) !== 0.5) fails.push('CS-G1 a monster role takes off ' + Math.max(...armors) + ' of a blow, the Damage tip says up to 50%');
     const check = (what, r) => {
-      if (r.s.damage.min !== r.low || r.s.damage.max !== r.high) fails.push('CS-D1 ' + what + ' reads ' + r.s.damage.min + '-' + r.s.damage.max + ' Damage, its blows on ' + G + ' land ' + r.low + '-' + r.high);
-      if (!r.s.damage_halls || r.s.damage_halls.min !== 1 || r.s.damage_halls.max !== r.hall) fails.push('CS-D2 ' + what + ' reads ' + JSON.stringify(r.s.damage_halls) + ' in the halls, its top blow there lands ' + r.hall);
+      if (r.s.damage.min !== r.low || r.s.damage.max !== r.high) fails.push('CS-G1 ' + what + ' reads ' + r.s.damage.min + '-' + r.s.damage.max + ' Damage, its blows on ' + G + ' land ' + r.low + '-' + r.high);
+      if (!r.s.damage_halls || r.s.damage_halls.min !== 1 || r.s.damage_halls.max !== r.hall) fails.push('CS-G2 ' + what + ' reads ' + JSON.stringify(r.s.damage_halls) + ' in the halls, its top blow there lands ' + r.hall);
       return r;
     };
     const WEAPONS = ['dawn_sword', 'dawn_warhammer', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_wand', 'duskwood_staff'];
     const plain = {}; for (const w of WEAPONS) plain[w] = check('a Level ' + L + ' hero with ' + w, at({ weapon: w })).s;
-    if (new Set(WEAPONS.map((w) => plain[w].damage.max)).size < 4) fails.push('CS-D1 fixture: the weapon types read alike: ' + JSON.stringify(WEAPONS.map((w) => plain[w].damage)));
+    if (new Set(WEAPONS.map((w) => plain[w].damage.max)).size < 4) fails.push('CS-G1 fixture: the weapon types read alike: ' + JSON.stringify(WEAPONS.map((w) => plain[w].damage)));
     const helm = Object.keys(ITEMS).filter((id) => ITEMS[id].mightPm > 0 && ITEMS[id].armourClass === 'plate').pop();
     const base = { weapon: 'dawn_sword', helmet: 'dawn_helm' }, one = at(base).s, meal = { type: 'damage', magnitude: 4, from: new Date(Date.now() - 60000).toISOString(), until: new Date(Date.now() + 3600000).toISOString() };
     const B = await imp('src/core/buffs.js'), live = B.buffQueueFromServer([meal], Date.now());
@@ -149,11 +149,11 @@ async function rules(root) {
     const more = { 'a whole armor set (its critical chance)': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
       Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
     for (const [what, [eq, o]] of Object.entries(more)) {
-      if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-D1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
+      if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-G1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
       const r = check('a hero with ' + what, at(eq, o)).s, was = o && o.temper ? at(eq).s : one;
-      if (!(r.damage.min + r.damage.max > was.damage.min + was.damage.max)) fails.push('CS-D1 ' + what + ' does not move the Damage: ' + JSON.stringify(was.damage) + ' to ' + JSON.stringify(r.damage));
-      if (o && o.temper && !(r.physical_pct > was.physical_pct && r.elemental_pct > was.elemental_pct)) fails.push('CS-D3 Temper leaves the Protections at ' + r.physical_pct + '% and ' + r.elemental_pct + '%');
-      if (o && o.temper && !(r.damage_halls.max > was.damage_halls.max)) fails.push('CS-D2 Temper leaves the halls\' damage at ' + r.damage_halls.max);
+      if (!(r.damage.min + r.damage.max > was.damage.min + was.damage.max)) fails.push('CS-G1 ' + what + ' does not move the Damage: ' + JSON.stringify(was.damage) + ' to ' + JSON.stringify(r.damage));
+      if (o && o.temper && !(r.physical_pct > was.physical_pct && r.elemental_pct > was.elemental_pct)) fails.push('CS-G3 Temper leaves the Protections at ' + r.physical_pct + '% and ' + r.elemental_pct + '%');
+      if (o && o.temper && !(r.damage_halls.max > was.damage_halls.max)) fails.push('CS-G2 Temper leaves the halls\' damage at ' + r.damage_halls.max);
     }
   }
   // CS-I1

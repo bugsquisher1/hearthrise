@@ -66,7 +66,6 @@ import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
-import { borrowBlowsOf } from './borrow-blow.js';
 import { syncTalents } from './hunt/talent-rows.js';
 import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
@@ -149,7 +148,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
 
 /* The settings and combat snapshot the settle writes onto a member's unit
    (roles.js / damage.js read them there): the hero's options, its role and its
-   gear, skills and Level as they stand NOW, and the bar and borrows that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
+   gear, skills and Level as they stand NOW, and the bar that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
    from the next swing however the window was cut. Max HP and max mana are
    raise-only inside a hunt (a Level is never lost in one: a death ends it). `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
@@ -181,9 +180,6 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
   if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
-  /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never persisted, absent with nothing borrowed (abilities.js blowOf). */
-  const bb = borrowBlowsOf(m.hero.borrowed, snap.level);
-  if (bb) u.borrowBlows = bb; else if (u.borrowBlows) delete u.borrowBlows;
   syncTalents(u, m.hero, snap.level);   // THE ROADS' grants at the Level now, the same (talent-rows.js syncTalents): none with no build
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark
   /* THE IMBUEMENTS it wears, the same (imbue.js imbuesAt: each to its run-out instant; amount.js consumable rows): none while dark */

@@ -104,8 +104,11 @@ const PACE_START = (g) => ({ options: { risk: LINES.DZ.DEFAULT_RISK, danger: LIN
    by what its players feel, no death and the pace, not by its dips: a dip there is the climb's own fall-back. MEASURED (v0.3.38 freeze, Wickstead
    at 10, the three fours, 8 seeds of an hour each): no death in 24 cell-hours and over two dips in 1 of them; v0.3.37 as live: no death,
    over two dips in 4 of 24, the starter four at 0.71x the XP. Only a stance that can die (Bold, breakOff false) keeps the dip bar. */
+/* a four's typical low is read over three seeds (2026-12-22): at Wickstead's floor one hour alone reads the tank 44 to 52%, before the early grounds' Levels and
+   after them, so one seed judged the dice. No death is allowed in any of the three */
+const FIRST_SEEDS = 3;
 const STANCE_DIES = LINES.DZ.RISKS[LINES.DZ.DEFAULT_RISK].breakOff === false;
-const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? (STANCE_DIES ? 2 : null) : 0 });
+const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? (STANCE_DIES ? 2 * HOURS * FIRST_SEEDS : null) : 0 });
 const cases = {};
 for (const g of FIRST.filter((x) => floorOf(x) < RECRUITS.atLevel)) {
   cases['first-hero-' + g] = (R) => {
@@ -121,7 +124,7 @@ for (const g of FIRST.filter((x) => floorOf(x) >= RECRUITS.atLevel)) {
   cases['four-' + g] = (R) => {
     const L = floorOf(g);
     for (const [k, party] of Object.entries(FOURS)) {
-      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FIRST_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
       if (why) return why;
     }
     return null;
@@ -414,7 +417,7 @@ const mutants = [
      Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6. 2026-12-23: 3 to 4 times, and a four's
      dips on Steady are no longer judged; the typical low catches it, thin (44.8% against 45), so the two plants after it carry the case */
   { name: 'Wickstead\'s monsters are written for a Level 60 hero (refLevel 13 -> 60): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 60,"]] },
+    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 60,"]] },
   /* THE BARS A FOUR ON STEADY FEELS (FIRST_BAR, 2026-12-23): its dips are not judged, so a death and a slow hour are what catch it. The first plants
      the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
      hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
@@ -437,8 +440,8 @@ const mutants = [
      can meet is the ground written too hard at its floor: MEASURED written for Level 60, the starter and melee fours' tank dipped 9-21 times an hour
      (Level 20 and 30: 3, inside the climb's noise). 2026-12-23: a four's dips on Steady are no longer judged; the typical low catches it, thin
      (44.9% against 45); four-wickstead's death and pace plants prove the same bars */
-  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 12 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
-    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
+  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 7 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
+    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

@@ -238,7 +238,8 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
 /* 1592-journeyman-items-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1520 is STAGED before it and this forward file carries it
    whole. Five rows are added, the Level 15 rings and earrings; no row moves. ORDER: first of the four journeyman files. */
-/* 1665-two-handed-items-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1592 is STAGED before it and this forward file carries it whole.
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1592-journeyman-items-catalogue.generated.sql is history; the item catalogue whole: the Barn Spider's and Orchard Boar's kill XP, whose Levels rise with Wickstead's. */
+/* 1665-two-handed-items-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1632 is STAGED before it and this forward file carries it whole.
    Four rows move, two_handed false -> true: Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer. ORDER: after every
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 const OUT = join(ROOT, 'supabase', 'migrations', '1665-two-handed-items-catalogue.generated.sql');

@@ -26,7 +26,7 @@ export async function load() {
   const { HIT_FX } = await imp('src/data/hunt-vfx.js');
   const { ROLE_RULES } = await imp('src/data/rule-subjects.js');
   const { RUNE_FAMILIES } = await imp('src/data/runes.js');
-  const { ROLE_KEYS } = await imp('src/data/hunt-roles.js');
+  const { ROLE_KEYS, SHIELD_ARM } = await imp('src/data/hunt-roles.js');
   const { FAMILY_SKILL, DAMAGE_XP_FAMILIES } = await imp('src/data/skills.js');
   const { WEAPON_FAMILIES } = await imp('src/data/gear-tiers.js');
   const { PREP_TEXT } = await imp('src/data/text/prep.js');
@@ -34,7 +34,7 @@ export async function load() {
   const sigs = await optional('src/data/signatures.js');
   return {
     abilities: A.ABILITIES, disciplines: A.DISCIPLINES, art: ABILITY_ART, artDir: ABILITY_DIR, hitFx: HIT_FX, roleRules: ROLE_RULES,
-    runeFamilies: RUNE_FAMILIES, roleKeys: ROLE_KEYS, familySkill: FAMILY_SKILL, damageXp: DAMAGE_XP_FAMILIES,
+    runeFamilies: RUNE_FAMILIES, roleKeys: ROLE_KEYS, shieldArm: SHIELD_ARM, familySkill: FAMILY_SKILL, damageXp: DAMAGE_XP_FAMILIES,
     weaponFamilies: WEAPON_FAMILIES, prep: PREP_TEXT,
     nodes: talents ? Object.values(talents.TALENT_NODES || {}) : null, signatures: sigs ? Object.values(sigs.SIGNATURES || {}) : null,
     fileExists: (rel) => existsSync(join(ROOT, rel)),
@@ -73,7 +73,6 @@ export function moveSteps(c, id) {
     step('Its Signature: one row in src/data/signatures.js with `move: \'' + id + '\'` and one home (ground, monster or chest)', c.signatures ? c.signatures.some((s) => s.move === id) : false,
       c.signatures ? 'guard content-coherence CC-5, CC-6; 15 rules: never repeats a branch, works with every branch, 10 steps' : 'owed: src/data/signatures.js does not exist yet'),
     step('Every new effect on a stacking key (15 "Stacking keys") and every new status in src/data/statuses.js', undefined, 'a new key is a design call (STATUS_KEYS); a new status on the built effects is a row, a new kind of effect is engine code (24 section 5)'),
-    step('Borrowable: its V0 measured and its border band (17 section 3, 18-roads-review-measured section 3)', undefined, 'Lab: tools/balance-program/redesign/roads/roads-run.mjs'),
     step('Its words: the row\'s `n`, its tooltip, in Tyler\'s voice, plain English, American spelling', row ? !!row.n : false, 'docs/DESIGN_STANDARDS.md'),
     step('Tests: node tests/content-coherence.mjs, node tests/pixel-icons.mjs, node tests/hunt-core/spell-rule.mjs, node tools/gen-hunt-sessions.mjs --check', undefined, 'run alone, with timeout'),
   ];
@@ -82,15 +81,16 @@ export function moveSteps(c, id) {
 /** The steps for one weapon (a discipline: its Roads country). */
 export function weaponSteps(c, id) {
   const d = c.disciplines[id];
-  const fam = d && d.weapon ? c.weaponFamilies.find((w) => w.key === d.weapon) : null;
   const keys = Object.entries(c.roleKeys).filter(([, k]) => k.discipline === id).map(([k]) => k);
+  /* its line: the family its role keys are worn as, or the one a shield turns into it (hunt-roles.js SHIELD_ARM) */
+  const worn = keys.concat(Object.keys(c.shieldArm).filter((w) => keys.includes(c.shieldArm[w])));
+  const fam = d ? c.weaponFamilies.find((w) => worn.includes(w.key) || worn.includes(w.weaponType)) || null : null;
   const moves = Object.values(c.abilities).filter((a) => a.disciplines.includes(id));
   const country = c.nodes ? c.nodes.filter((n) => n.country === id) : null;
-  const borders = c.nodes ? c.nodes.filter((n) => n.kind === 'border' && (n.countries || []).includes(id)) : null;
   return [
     step('Its line of weapons: src/data/gear-tiers.js WEAPON_FAMILIES' + (fam ? ' (' + fam.key + ')' : '') + ', or its own module with a `live` switch as src/data/fists.js',
-      d ? (d.weapon ? !!fam : undefined) : false, 'every tier a row; items reach ITEMS through the line (guard tests/catalogue-coherence.mjs C1, C2, C8)'),
-    step('Its discipline: src/data/abilities.js DISCIPLINES.' + id + ' (skill, native weapon)', !!d, 'one row; the borrowed blow reads `weapon` (src/core/borrow-blow.js)'),
+      d ? (fam ? true : undefined) : false, 'every tier a row; items reach ITEMS through the line (guard tests/catalogue-coherence.mjs C1, C2, C8)'),
+    step('Its discipline: src/data/abilities.js DISCIPLINES.' + id + ' (skill)', !!d, 'one row'),
     step('Its role keys: src/data/hunt-roles.js ROLE_KEYS' + (keys.length ? ' (' + keys.join(', ') + ')' : ''), keys.length > 0, 'each key: the roles it can play, its discipline'),
     step('Its skill: src/data/skills.js FAMILY_SKILL' + (fam ? ' (' + fam.weaponType + ')' : '') + ', and DAMAGE_XP_FAMILIES for a damage weapon',
       fam ? !!c.familySkill[fam.weaponType] && (c.familySkill[fam.weaponType] === 'magic' || c.damageXp.includes(fam.weaponType) || c.damageXp.includes(c.familySkill[fam.weaponType])) : undefined,
@@ -101,11 +101,9 @@ export function weaponSteps(c, id) {
     step('Its hit effect: src/data/hunt-vfx.js HIT_FX.role for a new role', undefined, 'a role it shares plays that role\'s'),
     step('Its country on the Roads: its moves\' roads, 4 vows (+18 on a condition, -8 always), its first crossroads', country ? country.filter((n) => n.kind === 'vow').length >= 4 : false,
       country ? 'src/data/talents.js (24 section 4)' : 'owed: src/data/talents.js does not exist yet'),
-    step('Its borders: one row per neighbor (town, hybrid crossroads, hybrid vow); a new country ADDS rows and never cuts one (17 section 6)', borders ? borders.length > 0 : false,
-      'a border is a design call: which countries touch'),
     step('In the Lab: a style in tools/balance-program/progression-grid.mjs MAIN and a kit in grid-kit.mjs', undefined,
       'CODE today (24 gap G6): the Lab\'s styles are a hand list; v1-climb.mjs --styles takes the style once it is there'),
-    step('Balanced: the build library (17 section 9: top 3 in some cell, top in under 25%), borrow pricing (18), the seat\'s comparison (22 section 4 for a support)', undefined,
+    step('Balanced: the build library (17 section 9: top 3 in some cell, top in under 25%), the seat\'s comparison (22 section 4 for a support)', undefined,
       'Lab: v1-climb.mjs --styles with the new seat in the mixed four; tools/balance-sim/fist-table.mjs is the precedent'),
     step('Server: node tools/gen-hunt-sessions.mjs (hr_hunt_weapon_roles), node tools/gen-catalogues.mjs (its items)', undefined, 'staged migrations, lane C; edge deploy'),
     step('Traits and Signatures that serve its seat (22 section 7 is the precedent)', undefined, 'design; guard content-coherence CC-3, CC-6'),

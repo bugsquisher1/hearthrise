@@ -89,9 +89,6 @@ export const TALENTS_TEXT = Object.freeze({
   kind_waystone: 'Bonus',
   kind_open: 'Spare points',
   kind_vow: 'Vow',
-  kind_border: 'Borrowed skill',
-  kind_hybrid: 'Choice for two weapons',
-  kind_crossing: 'Borrowed skill',
   rank_name: '{move} step',
   /* a rank stone's rule (core/talents.js grantsOf: an idle point costs a third of a step; a rank of a move the hero casts is not idle) */
   rank_tip: 'Each point gives {bonus} and brings you closer to your next choice. A point you haven\'t spent makes you a little weaker.',
@@ -107,14 +104,8 @@ export const TALENTS_TEXT = Object.freeze({
   owned_n: 'Owned: {count} points',
   picked: '{name} (Picked)',
   take_more: 'Take +1',
-  opens_at: 'Opens at Level {level}',
-  /* a lent move's band at a town or the crossing (card.js): its opening Level once reached, its price, or none offered here */
-  open_from: 'From Level {level}',
   tip_from_says: '{tip} This starts at Level {level}.',
   tip_from: '{tip} (from Level {level})',
-  price: '−{pct}% power',
-  full_power: 'Full power',
-  not_offered: 'Not offered',
   /* the route to a stone (18-roads-review-ux.md section 5) */
   route: 'How to get there',
   cost: 'Cost',
@@ -127,12 +118,8 @@ export const TALENTS_TEXT = Object.freeze({
   way_picks: Object.freeze({ one: '{count} choice', other: '{count} choices' }),
   way_ways: Object.freeze({ one: '{count} bonus', other: '{count} bonuses' }),
   requires: 'Requires',
-  need: 'a choice in {country} ({state})',
-  need_owned: 'you have it',
-  away: Object.freeze({ one: '{count} point away', other: '{count} points away' }),
-  vow_need: 'Level {level}',
   next_step: 'Next step: {name}',
-  /* a spend problem the refusal table has no words for (a town's move not offered yet) */
+  /* a spend problem the refusal table has no words for */
   locked: 'Not offered yet',
 
   /* THE STANDING RULE (lane/r-ui-roads-2, 1069): ONE toggle on the tab and the map's band, its state in its own label (lane/talents-ux,
@@ -171,7 +158,6 @@ export const TALENTS_TEXT = Object.freeze({
   total_hits: 'Max targets {value}',
   total_status: 'Effect {value} s',
   total_hold: 'Hold {value} s',
-  total_borrowed: 'Borrowed at {value}%',
   total_idle: 'Unspent points',
   total_none: 'Nothing yet',
   total_full: 'Gets stronger every Level, up to 200',
@@ -204,7 +190,6 @@ export const TALENTS_TEXT = Object.freeze({
   open_tip: 'Once you\'ve picked this ability\'s last talent, you can put as many points here as you like. Every {per} points give {bonus}.',
   choice_tip: 'Choose 1 of 3 ways to change {move}.',
   vow_tip: 'A Vow gives you something strong and takes a little away.',
-  borrow_tip: 'Pick 1 skill from another weapon to use with yours.',
   key_rank: 'Step: costs 1 point',
   key_crossroads: 'Choice: pick 1 of 3',
   key_waystone: 'Bonus: a small extra',

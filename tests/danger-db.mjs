@@ -243,7 +243,7 @@ async function fallsBothPaths(boot) {
    (The bug: the settle proved the PREVIOUS window's stored world against the CURRENT window's budget, so a short window after an honest
    climb was refused danger_climb, counted on each seat toward its forfeit.) CONTROL: the last long window's world climbed past the
    highest step stored before it by more than the short window may climb. */
-const SWING_MS = 2000, SPAN_MS = 120000, LONGS = 3;
+const SWING_MS = 2000, SPAN_MS = 180000, LONGS = 3;
 const RUNE = Object.freeze({ helmet: 'rune_helm', body: 'rune_platebody', pants: 'rune_platelegs', boots: 'rune_boots', gloves: 'rune_gauntlets', belt: 'rune_belt',
   weapon: 'rune_sword', shield: 'coppercap_shield' });
 async function longThenShort(boot) {

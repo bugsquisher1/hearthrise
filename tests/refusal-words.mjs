@@ -18,7 +18,7 @@
 //   RW4 the refusal the session hands back names the item the server named
 //       (hr_apply's detail, one level down on an edge refusal; a malformed id never)
 //   RW5 a verb's own line wins over the code's (an equip mid-hunt); another verb keeps the code's
-//   RW6 a Talents town pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
+//   RW6 a Talents pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
 //       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
 //       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
@@ -155,13 +155,13 @@ const CLAIMS = {
     return out;
   },
   RW6: async (M) => {
-    /* a border town's pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
+    /* a pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
        Talents' own; the card's spend-problem line reads the same; the shop's not_offered (no verb) is still the shop's */
     const out = [];
     const account = { server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'not_offered' } }) } };
-    const r = await M.TI.spendTalent(account, { slot: 0, status: 'open' }, 'border.shield_restoration.town', 'use_greater_mend');
+    const r = await M.TI.spendTalent(account, { slot: 0, status: 'open' }, 'challenge.x1', 'long_hold');
     const said = M.IW.refusalText(r), card = M.RP.talentWords('not_offered'), shop = M.IW.refusalText({ ok: false, error: 'not_offered' });
-    if (said !== 'Not offered here') out.push('RW6 a town pick refused not_offered reads ' + JSON.stringify(said) + ' (' + JSON.stringify(r) + ')');
+    if (said !== 'Not offered here') out.push('RW6 a Talents pick refused not_offered reads ' + JSON.stringify(said) + ' (' + JSON.stringify(r) + ')');
     if (card !== 'Not offered here') out.push('RW6 the Talents card says a not_offered pick as ' + JSON.stringify(card));
     if (shop !== 'Shop doesn\'t sell that') out.push('RW6 the shop\'s not_offered reads ' + JSON.stringify(shop));
     return out;

@@ -11,7 +11,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate
 //
 // WHY. The engine pieces the Roads, Signatures and Traits share (lane/talent-effects) put new ids on old events: a Mending tick names its
-// status, a Shield Priest heal its reaction, a Bodyguard's share and an overkill their engine piece, Frozen Ground lays Chill every
+// status, a Draining Sickness heal its reaction, a Bodyguard's share and an overkill their engine piece, Frozen Ground lays Chill every
 // second. With the talents switch on the log read "is affected by frozen_ground", a heal over time floated a damage number on the hero
 // it healed, and Cold Iron's Chill wrote a line on every melee blow. THE PLAY: Muster Barrows at Level 60, a Steady four whose tank and
 // healer carry the Roads (the switch forced on in-test: the build hunt-settle.js memberInput hands heroSetup when `talents.live`), played
@@ -79,8 +79,7 @@ function road(move, x1, x2) {
   return b;
 }
 const TANK = { ...road('challenge', 'long_hold', 'mended'), ...road('frost_slam', 'long_frost', 'cold_ground'), ...road('shelter', 'steady_shelter', 'ready_shelter'),
-  ...road('greater_mend', 'split_mending', 'thrifty_mending'), 'border.shield_restoration.town': 'use_greater_mend', 'border.shield_restoration.x': 'taunting_guard',
-  'border.shield_restoration.vow': true, 'vow.cold_iron': true, 'vow.bodyguard': true };
+  'vow.cold_iron': true, 'vow.bodyguard': true };
 const HEAL = { ...road('mend', 'steady_mend', 'light_mend'), ...road('greater_mend', 'split_mending', 'lingering_mending'), ...road('circle_of_renewal', 'lasting_circle', 'mana_circle'),
   ...road('spring_tide', 'high_tide', 'clearing_tide'), ...road('green_sickness', 'draining_sickness', 'weakening_sickness'), 'vow.lifeline': true };
 const slot = (id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' });

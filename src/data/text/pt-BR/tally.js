@@ -82,7 +82,7 @@ export const TALLY = {
   own_full: '{who} aceitou {task}. Vale para {heroes} quando houver espaço.',
   checking: 'Conferindo as tarefas…',
   paid_for: { one: 'A Tamsin pagou {count} tarefa', other: 'A Tamsin pagou {count} tarefas' },
-  paid_heroes: 'A Tamsin pagou {gold} a {count} heróis',
+  paid_heroes: 'A Tamsin pagou {gold} a {count} heróis.',
   head_paid: 'Pagas (Últimas 24 h)',
   paid_row: '{task}: {gold} e {pick}',
   paid_row_cache: '{task}: {gold}, {pick} e {cache}',

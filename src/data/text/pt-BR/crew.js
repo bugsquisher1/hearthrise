@@ -70,6 +70,8 @@ export const CREW = {
   guide_drillmaster: 'Instrutor',
   guide_luck: 'Chance de Item Raro',
   guide_xp: 'XP de Nível',
+  guide_luck_of: 'de Chance de Item Raro',
+  guide_xp_of: 'de XP de Nível',
   per_share: '{what} por Cota',
   shares: 'Cotas',
   most: 'Máximo',

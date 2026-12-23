@@ -146,6 +146,9 @@ function guideOfParty(ctx, cs, c) {
 }
 const gainRow = (g, n) => (g.luckPm ? [t('crew.guide_luck'), '+' + whole(g.luckPm * n / 10) + '%'] : [t('crew.guide_xp'), '+' + whole(g.xpPm * n / 10) + '%']);
 
+/** The same bonus read as one phrase after its number (Portuguese and Polish decline it there). */
+const gainWords = (g) => t(g.luckPm ? 'crew.guide_luck_of' : 'crew.guide_xp_of');
+
 function guideCard(q, g) {
   const n = g.guide === q.guide && q.state !== 'none' ? q.shares : 0, [what, now] = gainRow(g, Math.max(1, n));
   return { name: guideName(g.guide), sub: t('crew.guide'), rows: [[n ? what : t('crew.per_share', { what }), now, 'gain'],
@@ -157,7 +160,7 @@ function guideCard(q, g) {
 function guidesHtml(g, sc, card) {
   const { q, rows } = g, held = q.state !== 'none';
   return IK.sec(t('crew.guides')) + rows.map((x) => {
-    const d = q.guides.find((y) => y.guide === x.id), n = x.mine ? q.shares : 0, [what, now] = gainRow(d, Math.max(1, n)), at = card('guide-' + x.id, guideCard(q, d));
+    const d = q.guides.find((y) => y.guide === x.id), n = x.mine ? q.shares : 0, what = gainWords(d), now = gainRow(d, Math.max(1, n))[1], at = card('guide-' + x.id, guideCard(q, d));
     const press = q.state === 'out' ? '<b class="so-gd-done">' + esc(t('crew.on_this_hunt')) + '</b>' : q.why === 'guide_full' ? '<b class="so-gd-done">' + esc(t('crew.shares_full')) + '</b>'
       : q.fee === null ? '' : IK.btn(x.mine ? t('crew.guide_add', { price: gold(q.fee) }) : t('crew.guide_hire', { guide: guideName(x.id), price: gold(q.fee) }), { act: 'so-guide', off: sc.pending || !!x.off, attrs: { 'data-guide': x.id, 'data-off-why': x.off || null, title: x.off || null } });
     return '<div class="so-gd">' + IK.sock({ icon: artUrl('guide-' + x.id), attrs: at }) + tipped(at, '<b>' + esc(guideName(x.id)) + (n ? '<i class="so-pips">' + Array.from({ length: q.shareMax }, (_, i) => '<i' + (i < n ? ' class="is-on"' : '') + '></i>').join('') + '</i>' : '') + '</b><small><em>' + esc(now) + '</em> ' + esc(n ? what : t('crew.per_share', { what })) + '</small>', 'so-gd-t') + press + '</div>'

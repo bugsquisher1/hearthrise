@@ -84,7 +84,7 @@ export const TALLY = {
   own_full: '{who} bierze: {task}. Gdy będzie miejsce, dostaną to: {heroes}.',
   checking: 'Sprawdzanie zleceń…',
   paid_for: 'Tamsin płaci za {count} [zlecenie|zlecenia|zleceń]',
-  paid_heroes: 'Tamsin płaci {count} [bohaterowi|bohaterom|bohaterom] {gold} za zlecenia',
+  paid_heroes: 'Tamsin płaci {count} [bohaterowi|bohaterom|bohaterom] {gold} za zlecenia.',
   head_paid: 'Zapłacone (ostatnie 24 h)',
   paid_row: '{task}: {gold} i {pick}',
   paid_row_cache: '{task}: {gold}, {pick} i {cache}',

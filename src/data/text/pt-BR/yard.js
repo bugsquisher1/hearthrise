@@ -46,6 +46,8 @@ export const YARD = {
   in_bag: 'No Inventário',
   in_storage: 'No Depósito',
   none: 'Nenhum',
+  none_hours: 'Nenhuma',
+  none_reserve: 'Nenhuma',
   held: '{hours} h ×{n}',
   use_items: 'Usar Itens',
   size: 'Tamanho do Item',

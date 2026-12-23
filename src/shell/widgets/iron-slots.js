@@ -62,7 +62,7 @@ export function slotState(sl, why, cool, conflict) {
 /* ── the slot's markup and its patch ── */
 
 /* a lock's face: the skill over the padlock and its Level, or the padlock over the weapon it needs */
-const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
+const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + (/ /.test(word) ? ' is-words' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
 const cellHtml = (c, tab) => (c.empty
   ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + (c.later ? ' data-later="' + c.later.id + '"' : '')
     + ' data-hs-act="slot" role="button" tabindex="' + (c.plus || c.later || tab ? 0 : -1) + '" aria-label="' + (c.later ? esc(actionName({ type: 'ability', id: c.later.id }) + ', ' + t('ironhud.st_level', { skill: skillName(c.later.skill), level: c.later.level })) : t(c.plus ? 'ironhud.slot_open' : 'ironhud.slot_empty')) + '">'

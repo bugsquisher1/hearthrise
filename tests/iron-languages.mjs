@@ -22,7 +22,7 @@
 //         left column ends on a whole task
 //   IL-9  Supplies and its Add Supply page: what a food or drink restores, its rule and its price each keep to their own column
 //         (2026-12-23: in Portuguese the price stood under the switch)
-//   IL-10 Hunts in a hunt at 1366: each ground's name in the list stands whole ("Matagal de Meadowbro…")
+//   IL-10 Hunts in a hunt at 1366: each ground's name in the list stands whole ("Matagal de Meadowbro…"), and the action bar's locked slots hold their skill's words
 //   IL-11 the Inventory: Equip Upgrades holds its words (in Portuguese they ran out of the press)
 //   IL-12 Party and Heroes with a leader of 20 letters, English too (town review T101): the name field and Invite stay in their row while a
 //         name is typed, a plate's state stands whole beside its role, and a Heroes row holds its name, role, readiness and party whole;
@@ -31,7 +31,7 @@
 // ci-step: in-page-22 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js
+// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js src/shell/widgets/iron-slots.js
 // ═════════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
@@ -155,6 +155,12 @@ const FIT = ({ sel, apart }) => {
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) out.push('over each other: ' + name(near[i]) + ' / ' + name(near[j])); }
   return out;
 };
+/* a sword and shield at skill Level 1 with one attack on the bar: the slots after it are locked, each naming its skill and Level */
+const novice = (e) => {
+  e.equipment = Object.assign({}, e.equipment, { weapon: 'iron_sword', shield: 'bronze_rimmed_shield' });
+  e.skills = Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, { xp: 0, level: 1 }]));
+  e.hunt_settings = Object.assign({}, e.hunt_settings, { discipline: 'shield', role: 'tank', slots: Array.from({ length: 20 }, () => null) });
+};
 /* In the page: the longest name a bag holds, put in the first row of the Market's list, stands whole in it ("Reinforced Mithril Pl…" was two pieces in one
    list). The name is written as the row writes one: over a small line a long one is marked is-long. */
 const ROW_NAME = ([sel, name]) => { const li = [...document.querySelectorAll(sel + '.mk-lr')].find((e) => e.getClientRects().length); if (!li) return ['no row'];
@@ -162,6 +168,9 @@ const ROW_NAME = ([sel, name]) => { const li = [...document.querySelectorAll(sel
   const r = li.getBoundingClientRect(), n = b.parentElement, box = [...n.children].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
   const bad = [n.scrollWidth > n.clientWidth + 1 || b.scrollWidth > b.clientWidth + 1 ? 'cut: ' + name : '', box[0].top < r.top - 1 || box.at(-1).bottom > r.bottom + 1 ? 'taller than its row: ' + name : ''].filter(Boolean);
   b.textContent = was; li.className = long; return bad; };
+/* In the page: the action bar's locked slots, each with its skill, padlock and Level whole inside the slot ("Corpo a corpo" was cut at the top, T102) */
+const LOCKS = () => { const L = [...document.querySelectorAll('.hi-bar [data-later] > .hi-lock')].filter((e) => e.getClientRects().length); if (!L.length) return ['no locked slot'];
+  return L.flatMap((e) => { const b = e.getBoundingClientRect(), bad = [...e.children].map((c) => c.getBoundingClientRect()).some((r) => r.top < b.top - .5 || r.bottom > b.bottom + .5 || r.left < b.left - .5 || r.right > b.right + .5); return bad ? ['cut in its slot: ' + e.textContent] : []; }); };
 const LONG_ITEM = { en: 'Reinforced Mithril Platebody', 'pt-BR': 'Perneiras Reforçadas de Mithril', 'pl-PL': 'Dopasowany Kapelusz Czarnoksiężnika' };
 /* In the page: under each `sel`, the words shown in part: a word either stands in its line whole or is folded under it whole */
 const HALF = (sel) => [...document.querySelectorAll(sel)].flatMap((e) => { const b = e.getBoundingClientRect();
@@ -225,8 +234,8 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (x) => !!document.querySelector(x), wear + ' > button', 6000))) fails.push('IL-11 the Inventory did not open' + at);
         else {   // this bag holds nothing better than what is worn, so the press is put up as an upgrade puts it
           await page.waitForTimeout(400);
-          await page.evaluate(([q, words]) => { const e = document.querySelector(q), b = e.querySelector('button'); e.classList.add('is-on'); b.textContent = words; }, [wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]);
-          say('IL-11', await page.evaluate(FIT, { sel: wear + ' > button' })); await shot(page, 'inventory-' + lang + '-' + viewport.width);
+          const words = lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades;   // put up and measured in one go: the window's next patch takes it down
+          say('IL-11', await page.evaluate('(() => { const e = document.querySelector(' + JSON.stringify(wear) + '); e.classList.add("is-on"); e.querySelector("button").textContent = ' + JSON.stringify(words) + '; return (' + FIT + ')(' + JSON.stringify({ sel: wear + ' > button' }) + '); })()')); await shot(page, 'inventory-' + lang + '-' + viewport.width);
         }
       }
       if (runs('IL-6')) {
@@ -287,7 +296,10 @@ async function checks(overrides, shots, opts) {
       await G.ctx.close();
     }
     if (runs('IL-10')) for (const lang of ['pt-BR', 'pl-PL']) {
-      const C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+      const C = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: novice,
+        before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+      await C.page.evaluate(() => document.fonts.ready); await wait(C.page, () => !!document.querySelector('.hi-bar [data-later] .hi-lock'), null, 6000);
+      const locks = await C.page.evaluate(LOCKS); if (locks.length) fails.push('IL-10 in ' + lang + ': ' + locks.join(' | ')); await shot(C.page, 'locks-' + lang + '-1366');
       if (!C.up || !(await openWin(C.page, 'h', 'hunts')) || !(await wait(C.page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt-name').length > 5, null, 8000))) fails.push('IL-10 Hunts did not open in ' + lang);
       else {
         await C.page.evaluate(() => document.fonts.ready); await C.page.waitForTimeout(400);
@@ -375,6 +387,7 @@ async function checks(overrides, shots, opts) {
 const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
   ['IL-5 a hero\'s facts are cut at the row\'s end', 'src/styles/heroes.css', '.hz-who > .hz-facts { display: flex; flex-wrap: wrap;', '.hz-who > .hz-facts { display: flex;'],
+  ['IL-10 a skill of two lines stands over the big padlock', 'src/shell/widgets/iron-slots.js', "(/ /.test(word) ? ' is-words' : '')", "''"],
   ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; white-space: normal; }', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }'],
   /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],

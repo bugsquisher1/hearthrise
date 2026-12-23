@@ -13,6 +13,7 @@
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
 //   seatKiller(account, cs, m)    the monster that killed seat `m`, or null
+//   outOf(account, cs)            the running hunt its party is on without it, whether it fell or left: the same answer as wayBackOf's, or null
 //   rejoinPress(ctx, cs, way)     the press: session/party-home.js backToParty, packed as every Enter is
 // PURE but for rejoinPress.
 // ════════════════════════════════════════════════════════════════════════
@@ -84,6 +85,19 @@ export function wayBackOf(account, cs) {
   return null;
 }
 
+/** THE HUNT THIS HERO'S PARTY IS ON WITHOUT IT, or null: the one it fell out of (wayBackOf), or the one it left with its seat still held. Leave Hunt (All)
+    lands one hero after another, so an own hero on its way home counts as home, and an own seat is judged by that hero's own hunt, never by this one's older read. */
+export function outOf(account, cs) {
+  const h = huntOf(cs), p = partyMembershipOf(cs), own = heroes(account).filter((o) => o !== cs);
+  if (h && !h.ended) return null;
+  const out = (o) => { const k = huntOf(o); return !!k && !k.ended && o.leaveAt() === null; };
+  const seatOut = (s) => { const o = own.find((x) => { const q = partyMembershipOf(x); return !!q && q.id === p.id && q.me === s.seat; }); return o ? out(o) : s.hunting; };
+  const way = wayBackOf(account, cs);
+  if (p ? !p.seats.some((s) => s.seat !== p.me && seatOut(s)) : way && !out(way.mate)) return null;
+  if (way) return way.hunt ? way : null;
+  return p && p.hunt && !roomOfHunt(p.hunt) ? { mate: null, party: p.id, hunt: p.hunt, seated: true, full: false } : null;
+}
+
 /** The fallen own heroes the panel of `cs` lists, `cs` first: { cs, slot, name, how, why, now, back } (`back`: the press goes). */
 export function fallenOf(account, cs) {
   const here = partyMembershipOf(cs), out = [];
@@ -112,8 +126,7 @@ export const rejoinAsk = (account, cs, way) => (way && way.hunt ? goAskOf(cs, wa
   risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk }) : null);
 
 /** THE PRESS. Out on its own hunt, the hero leaves it first; then its seat, then the party's running hunt with what its bag holds. */
-export async function rejoinPress(ctx, cs) {
-  const way = wayBackOf(ctx.account, cs);
+export async function rejoinPress(ctx, cs, way = wayBackOf(ctx.account, cs)) {
   if (!way || way.full) return { ok: false, error: way ? 'party_full' : 'no_party' };
   if (pressJobBlock(cs, [cs], false)) return { ok: false, error: 'trade_job_open' };
   return backToParty(ctx.account, cs, way.mate, (hunt) => walkIn(ctx.account, cs, hunt));
@@ -128,8 +141,8 @@ export async function walkIn(account, cs, hunt) {
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });
 /** The press from a line or the popup: what came of it stands as its own line; a refusal is the caller's to show. */
-export async function rejoinAndSay(ctx, cs) {
-  const r = await rejoinPress(ctx, cs);
+export async function rejoinAndSay(ctx, cs, way) {
+  const r = await rejoinPress(ctx, cs, way);
   if (r && r.ok && ctx.alerts) ctx.alerts.say(cs, { id: 'rejoined:' + Date.now(), kind: 'party', session: null, transient: true, text: rejoinedWords(cs, r) });
   return r;
 }

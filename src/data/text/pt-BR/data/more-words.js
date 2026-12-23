@@ -351,7 +351,7 @@ export const MORE_WORDS = {
   'The hooked fifth claw from a Gray Wolf\'s foreleg, sharp enough to hold a wolf\'s grip': 'A quinta garra, curva, da pata dianteira de um Lobo Cinzento, afiada o bastante para agarrar como um lobo',
   'A burr pulled from a Briarcoat Wolf\'s coat, the kind that catches arrows': 'Um carrapicho tirado do pelo de um Lobo Pelo-de-sarça, do tipo que segura flechas',
   'A tuft of the stiff neck fur a Dire Gray raises before it charges': 'Um tufo do pelo duro que um Cinzento Atroz eriça no pescoço antes de atacar',
-  'A long gray whisker from Old Grayjaw, the den mother under the hollow oak': 'Um bigode cinza e comprido do Velho Presa-Cinza, a mãe da toca sob o carvalho oco',
+  'A long gray whisker from Old Grayjaw, the den mother under the hollow oak': 'Um bigode cinza e comprido da Velha Presa-Cinza, a mãe da toca sob o carvalho oco',
   'An orange front tooth from a Drain Rat, worn sharp on the sewer\'s grates': 'Um dente da frente alaranjado de um Rato do Ralo, afiado nas grades do esgoto',
   'The skin of a Sump Slime. Fire, ice and poison don\'t do much to it': 'A pele de uma Gosma do Fosso. Fogo, gelo e veneno quase não fazem nada com ela',
   'A shed scale from a Sewer Kobold, scuffed from crawling through the outfalls': 'Uma escama solta de um Kobold do Esgoto, riscada de tanto rastejar pelos bueiros',

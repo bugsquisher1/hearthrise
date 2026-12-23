@@ -52,6 +52,25 @@ function titleWidth(doc, li) {
   return Math.ceil(r.getBoundingClientRect().width) + (lead ? 15 : 0);
 }
 
+/* THE WIDTH THE ROW ASKS FOR: the place stands in the middle of the screen until the heroes reach it (iron-top.css). A hunt hides the strip, and a
+   hidden name measures 0: its row keeps the width it had, and is fitted as the strip comes back, before that frame is drawn (hunting review 12-23:
+   "Cyrus V…" stood for up to a second on the way back to town). */
+const FITS = new WeakMap();   // the strip -> its ResizeObserver
+function fitStrip(host, box) {
+  if (!host.offsetWidth) return;
+  const doc = host.ownerDocument, rb = box.querySelector('.char-tool.is-recruit'), invite = box.querySelector('.char-invite');
+  let heroPx = 0;
+  for (const li of box.querySelectorAll('.char-tab-row')) {
+    const need = Math.min(HERO_MAX, Math.max(HERO_PX, FACE_PX + titleWidth(doc, li)));
+    heroPx += need;
+    if (li.style.width !== need + 'px') li.style.width = need + 'px';
+  }
+  const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
+  put('--it-w', heroPx + 12 + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
+  const right = doc.querySelector('.hs-launchers');
+  if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
+}
+
 /** The strip's box dressed: `heroes` [{ cs, x: summaryOf }] the open heroes, `recruits` how many wait to be recruited. */
 export function dressStrip(host, heroes, recruits) {
   const doc = host.ownerDocument;
@@ -86,18 +105,8 @@ export function dressStrip(host, heroes, recruits) {
   const rb = box.querySelector('.char-tool.is-recruit');
   while (rb.querySelectorAll('.it-seat').length > recruits) rb.querySelector('.it-seat').remove();
   while (rb.querySelectorAll('.it-seat').length < recruits) rb.append(element(doc, '<i class="it-seat" aria-hidden="true"></i>'));
-  /* the width the row asks for: the place stands in the middle of the screen until the heroes reach it (iron-top.css) */
-  const invite = box.querySelector('.char-invite');
-  let heroPx = 0;
-  for (const li of box.querySelectorAll('.char-tab-row')) {
-    const need = Math.min(HERO_MAX, Math.max(HERO_PX, FACE_PX + titleWidth(doc, li)));
-    heroPx += need;
-    if (li.style.width !== need + 'px') li.style.width = need + 'px';
-  }
-  const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
-  put('--it-w', heroPx + 12 + (rb.hidden ? 0 : recruits * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12));
-  const right = doc.querySelector('.hs-launchers');
-  if (right && right.offsetWidth) put('--it-r', right.offsetWidth);
+  if (!FITS.has(host)) { const seen = new doc.defaultView.ResizeObserver(() => fitStrip(host, box)); seen.observe(host); FITS.set(host, seen); }
+  fitStrip(host, box);
   attr(rb, 'title', t('tasks.recruit'));
   attr(rb, 'aria-label', t('tasks.recruit'));
 }
@@ -106,6 +115,8 @@ export function dressStrip(host, heroes, recruits) {
 export function undressStrip(host) {
   const box = host.querySelector('.it-heroes'), tools = host.querySelector('.char-strip-tools');
   if (!box) return;
+  if (FITS.has(host)) FITS.get(host).disconnect();
+  FITS.delete(host);
   for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat')) e.remove();
   for (const e of box.querySelectorAll('.char-tab')) { cls(e, 'is-resting', false); e.querySelector('.char-tab-main').removeAttribute('title'); }
   const rb = box.querySelector('.char-tool.is-recruit');

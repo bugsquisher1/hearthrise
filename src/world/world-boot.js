@@ -36,6 +36,7 @@ import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { uiIron } from '../render/ui-skin.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
 import { readScene, activityOf, setChoice, heroPosOn, notePos, forgetPos } from './store.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
@@ -287,7 +288,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);

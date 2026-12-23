@@ -242,17 +242,12 @@ export const COACH_TEXT = Object.freeze({
   next_harvest_juice: 'Harvest Turnips',
   next_bless_paid: 'Buy a Blessing',
   /* THE FIRST SEWER HUNT (Tyler 2026-12-06: it must teach how the game works; lane/teach-first-hunt). These are lessons, so each line
-     says the press AND why, in two short sentences at most. {roles} is the party's jobs, built from the sewer_you_ and sewer_role_ rows. */
+     says the press AND why, in two short sentences at most. {roles} is the party's jobs, built from the sewer_role_ rows. */
   next_sewer: 'Continue Hunting',
   sewer_party_title: 'Party Roles',
   /* the card's title already says Party Roles (iron play-test P2-7: printed twice) */
   sewer_party: '{roles}',
   sewer_party_any: 'Each hero in a party has a job.',
-  sewer_you_tank: 'Tank (this hero)',
-  sewer_you_melee_dps: 'Melee DPS (this hero)',
-  sewer_you_ranger: 'Ranged DPS (this hero)',
-  sewer_you_mage: 'Magic DPS (this hero)',
-  sewer_you_healer: 'Healer (this hero)',
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',
@@ -287,4 +282,8 @@ export const COACH_TEXT = Object.freeze({
   back_to_party_in: 'Press Enter on {ground}.',
   what_next: 'Next Steps',
   loot_rules_iv: 'In the Inventory, press More, then Loot Rules, and set one item to Sell.',
+  iron_start: 'Open Hunts, pick {ground} and press Start Hunt.',
+  iron_start_in: 'Select {ground}, then Start Hunt.',
+  iron_start_party: 'Open Hunts, pick {ground} and press Start Hunt. Its monsters are harder and made for a party of four.',
+  iron_start_party_in: 'Press Start Hunt. The monsters here are harder and made for a party of four.',
 });

@@ -29,6 +29,7 @@ import { paintStub } from '../stub-atlas.js';
 import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
+import { createDropPaint } from './drop-paint.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -430,12 +431,14 @@ export function createCanvasBackend(o) {
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
+  const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
   /* Screen-resolution marks: the target square, HP bars, damage floats, then
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
+    drawDrops(ctx, list.drops || [], at);
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));

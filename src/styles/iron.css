@@ -58,7 +58,10 @@
 :root[data-ui="iron"] .char-place .world-scene { font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bone-1); background: none; border-radius: 0;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-iron.png') 3 fill / calc(3 * var(--m-ap)) stretch; box-shadow: 0 var(--m-ap) 0 var(--m-void); }
 :root[data-ui="iron"] .char-place .world-scene:hover { border-image-source: url('../../assets/ui/iron/btn-iron-hover.png'); }
-:root[data-ui="iron"] .char-place .world-scene[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: none; color: var(--m-bone-1); }
+/* the place on screen reads as the selected one (copy-tonight QA #4: the sunk plate read as unlit, so Home looked lit in Havora): the HUD's
+   selected idiom, its words in the selected colour over an ember line; the other is the plain plate in muted words */
+:root[data-ui="iron"] .char-place .world-scene[aria-pressed="false"] { color: var(--k-label); }
+:root[data-ui="iron"] .char-place .world-scene[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/btn-iron-down.png'); box-shadow: inset 0 -2px 0 var(--k-ember-2); color: var(--k-btn-sel); }
 /* the small HUD plates: Chat's last lines, who is online, the Tally: the same bolted plate, the reading face */
 :root[data-ui="iron"] :is(.hs-peek, .hs-online, .hs-tally) { position: relative; isolation: isolate; background: none; color: var(--m-bone-0); font: 500 var(--t-small)/1.3 var(--f-ui); text-shadow: none;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/steel-plate.png') 5 / calc(3 * var(--m-ap)) repeat; }

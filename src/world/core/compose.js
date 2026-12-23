@@ -690,7 +690,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
-  const chips = [];
+  const chips = [], drops = [];
   for (const e of state.fx || []) {
     /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
     if (e.chip) {
@@ -702,6 +702,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       }
       continue;
     }
+    if (e.drop) { drops.push({ item: e.drop, rare: e.rare, x: (e.x + 0.5) * T, y: (e.y + 1) * T - 2, up: e.up, alpha: e.alpha, turn: e.rare ? e.turn : 0 }); continue; }   // an item on the ground (hunt-view/loot-fall.js)
     const s = book.sprite(e.id);
     const anim = s.anims && s.anims.play ? 'play' : s.anims && s.anims.idle && !s.anims.idle.fps ? 'idle' : null;
     const clip = anim && s.anims[anim];
@@ -724,7 +725,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
-    plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    plates, bars, floats, target, aims, chips, drops, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true }) : null };
 }
 

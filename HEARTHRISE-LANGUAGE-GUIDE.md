@@ -180,7 +180,7 @@ Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The
 | Sell for 200 gp | Sell to the Shop · 200 gp | |
 | List on Market | List on the Market, Post | |
 | Upgrade Bag (+20 Slots) | Expand Storage | gold buys bag slots, see 14.8 |
-| Remaining Gold | Gold After, Gold Left, Left After | |
+| Gold After Purchase, Gold After Donation | Remaining Gold, Gold After, Gold Left, Left After | Available Gold is what the player has now |
 
 **Verdicts,** the same words in every comparison:
 
@@ -226,9 +226,9 @@ Name a branch for what its choices share instead of repeating "Choose 1 of 3". K
 | Duration | Takes, Trains For | |
 | XP Earned | Earnings | |
 | Crafting Cost, Shop Value, Gold Saved | Worth, Saves, Profit | avoided cost is never "profit" |
-| Completion Time | Ready At | clock time |
+| Duration before a job starts, Time Remaining once it runs | Completion Time 4:15 PM, Ready At | a length, never a clock time (owner, 2026-12-22 19:36 UTC) |
 | Work Time Remaining | Work Day | |
-| Resets at 6:00 PM | New Day at 6:00 PM | the player's own clock |
+| Resets in 4h 12m | Resets at 6:00 PM, New Day at 6:00 PM | a length, never a clock time |
 | 10h Supply, 12h Supply | Hunting Day | |
 | Start Cooking, Start Smithing, Start Fishing, Press Juice | Start Job | the trade's own verb |
 | Available in Town | Leave the Hunt First | |
@@ -443,7 +443,7 @@ A sentence, present tense, starting with what it does. State whose health, whose
 |---|---|
 | In Progress, Processing, Running | what is happening: Hunting, Cooking, Selling… |
 | Complete, Success | Finished, or the outcome |
-| Configure, Enable, Disable | Set, On, Off |
+| Configure, Enable, Disable | Set, On, Off. The window's name, Configure Action, stays |
 | Valid, Invalid, Error, Failed | the real reason |
 | Default, Preset, Mode, Destination, Batch, Instance, Session (alone), Server | the thing itself |
 | Sync, Load, Fetch | the outcome |
@@ -468,7 +468,7 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 9. **Party guides.** Tracker: +6% Rare drop chance per share. Drillmaster: +4% **Level XP** per share, not skill XP. Up to 4 shares, added together. Each further share costs 1.5 times the last. Any party member can pay, every hero in the party benefits, and it lasts for the party's next hunt. No refund if the party breaks up. `group-sinks.js`
 10. **Party bonus.** +15% Level XP while two or more heroes are alive at a kill. It does not apply in the Burning Tower or the Catacombs, does not raise skill XP, and there is no gold bonus. `danger.js` PAY.partyPay
 11. **Talent resets** are free below Level 40. `TALENT_RESET`
-12. **The day** resets at midnight UTC. Show the player's own clock time.
+12. **The day** resets at midnight UTC. Show the time left: Resets in 4h 12m. Anything still to come is a length: a job, a reset, maintenance, an opening. A time in the past, such as a chat line's, stays a clock time in the player's own zone.
 13. **Mastery ranks** at 2,500, 5,000, 10,000 and 20,000 kills. `bestiary.js`
 
 14. **Names.** A hero (3 to 20 characters) and a clan (3 to 24) may use A to Z without accents, numbers, spaces and `- ' . _`, and must start and end with a letter or number. The server refuses anything else, so an error says all of it.
@@ -478,12 +478,22 @@ Check here before writing about these. Sources are files in `set/v0.3.37`.
 18. **"Rare Drops" and "Rare Seals" are different counts.** The first is plain items that only drop as Rares, in the sell confirmation. The second is unopened Rares.
 19. **A yes/no test on the Action Bar** needs its own "is" (Polish "jest", Portuguese "é" or "está"), in the sentence and in the tooltip. The game turns "is" into "is not"; without it, the test and its opposite read the same. `tests/lang-pack.mjs` LP-14 checks it.
 
-### On hold: armor numbers that are not true on hunting grounds
-Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved fixing them. **Never reword a line to match the fault.** Until the fix ships, write nothing new about them:
+### Armor numbers before v0.3.37 (history)
+Fixed: v0.3.37 went live 2026-12-22, so the words under "Since v0.3.37" below are the ones to use.
+
+Reproduced twice on v0.3.36, the second time independently (`/mnt/project-files/language/combat-reproduction.md`). These are faults in the game or its displayed numbers, not in the words. The owner approved the fix. **Never reword a line to match a fault.** What was wrong:
 - **Absorb, Dodge, Ward:** no effect on open hunting grounds. They work in the boss halls, the Burning Tower and the Unmarked Catacombs.
 - **Damage reduction on capes, boots and food:** stops at about 1.7% on hunting grounds. Capes shown at 2.4% or more overstate it.
 - **Elemental and physical resistance:** true up to 6.7%, then stops there on hunting grounds.
 - **Gear cuts:** on hunting grounds Reinforced and Heavy lose accuracy and gain nothing. Fitted and True gain accuracy and lose nothing.
+
+**Since v0.3.37 (live 2026-12-22).** These are the words and the facts:
+- **Physical Protection** and **Elemental Protection** replace Absorb, Dodge, Ward and Damage Reduction on the hero sheet. Each is how much less damage a hit does on hunting grounds than with no gear. Boss halls, the Burning Tower and the Unmarked Catacombs keep the older rules, so the tooltip names hunting grounds.
+- Heavy armor protects most from physical hits, Light from elemental hits, Medium evenly. A piece's line reads "+9 Heavy armor".
+- Reinforced: more protection, less accuracy. Fitted: the reverse. Heavy (weapon): more damage, less accuracy. True: the reverse.
+- Capes give the full number shown, 1% to 5%, and boots add to it. A meal adds up to 1.7%, and its card shows the real number.
+- Elemental resistance pieces read 6.5%.
+- A talent that lowers a mana cost saves at least 1 mana. No ability costs less than 1.
 
 Trait, Signature and talent lines are not affected.
 
@@ -495,8 +505,10 @@ Trait, Signature and talent lines are not affected.
 - **Bess Tolliver** is the shopkeeper.
 - **Chests:** each Storage chest holds its own items and the player can rename it. Prototype only so far; the live game has one shared Storage.
 - The older writing rules and word tests follow this guide (section 17).
+- **Hunt Analyzer tabs** stay Taken and Dealt, with Damage Taken and Damage Dealt in the tooltip and heading.
+- **Sign-in** has no Remember Me and no player count for now.
 
-### Farm, House and Havora (owner's review, 04:55 UTC)
+### Farm, House and Havora (owner's reviews, 04:55 and 13:21 UTC)
 
 These win over any older word in this guide.
 
@@ -505,7 +517,17 @@ These win over any older word in this guide.
 | Gold Needed (every screen) | Missing Gold |
 | Tavern; button Buy a Round | Round, Tavern Round |
 | Town Projects | Works |
-| Contributors, Total Raised, Daily Donation Remaining, Next Milestone | Plaque, Donated, Remaining Today, Next Stage |
+| Contributors, Other Contributors, Total Raised | Plaque, All Other Contributors, Donated |
+| Remaining Daily Limit | Daily Donation Remaining, Remaining Today |
+| 60,000 gp to Completion | Next Milestone: Complete, 60,000 gp |
+| Next Milestone (before the last one) | Next Stage |
+| Available Gold | Gold, as a label in a window that spends it |
+| Gold After Purchase, Gold After Donation | Remaining Gold |
+| Expected Harvest, Seeds & Water, Plots to Water | Harvest, Seeds and Water, Plots Watered |
+| From Storage; No Seed Needed for a vine with harvests left | Owned |
+| Next Available Flame before buying, Your Flame Begins after | Your Flame Starts |
+| Fuel Required for +22% XP | Fuel to +22% |
+| Recent Rounds | Last Round |
 | Complete, Walls Raised | Finished, Walled |
 | Next Property, Upgrade to [Property Name], View House | Next Home, Upgrade House, Open House |
 | Replant, Previous Crop, Plots Left Empty, Crops Unlocked | Replant With, Same Crop, Left Empty, Unlocked |
@@ -513,12 +535,77 @@ These win over any older word in this guide.
 | Crimson Flame, Ivory Flame, Emerald Flame | Red Fire, White Fire, Green Fire |
 
 - Great Hearth: "Change the color of the Great Hearth for 30 seconds. Everyone in Havora will see who kindled the flame."
-- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks."
+- Tavern: "Buy a round for everyone in Havora and light up Hearth Square with 45 seconds of fireworks." With the bonus (prototype): "Buy a round for everyone in Havora. Your party deals more damage, and fireworks light up Hearth Square for 45 seconds."
 - Town project: "Help the people of Havora build a new stone hall on the east bank."
+- Hearthrise rows: Current XP Bonus, Next XP Bonus, Fuel Required, Next Hearthrise. **Current XP Bonus is what the next Hearthrise will give. It is not active yet**, so a line beside it says so. Below: "Flame powders change the fire's appearance only."
+- The tavern's name is **The Copper Tankard** in the prototype; its tab stays Tavern.
+- **Tavern bonus: prototype only.** The owner asked (14:13 UTC) for a round to give the party 5% more damage. The prototype shows Party Bonus, Damage Dealt +5% and Time Remaining. The live game gives no bonus, so its lines promise none until the bonus ships.
+- Finished town project: "Once completed, the Weighhouse Hall will stand on Havora's east bank as a gathering place for merchants and travelers." Below: "This project changes the town's appearance and grants no gameplay bonuses."
 - Announcement: "Drinks are on [Hero]! A round for everyone in Havora!" An announcement in the town's own voice may use exclamation marks.
-- Not decided: whether Cinnabar, Quicklime and Borax become Emberdust, Frostsalt and Verdant Ash. Keep the live names until the owner says yes.
+- Powders: **Emberdust** (red), **Frostsalt** (white) and **Verdant Ash** (green), not Cinnabar, Quicklime and Borax (owner, 05:54 UTC). Built for v0.3.37. Portuguese: Pó de Brasa, Sal Gélido, Cinza Verdejante. Polish: Pył Żaru, Mroźna Sól, Zielony Popiół. The ids in code stay `cinnabar`, `quicklime` and `borax`. The Quicklime Wight and the Lime Kilns keep their names: there, quicklime is the real thing.
+
+### Early game (owner's reviews, 13:46, 15:47 and 15:49 UTC; approved for building 16:21 UTC)
+
+These win over any older word in this guide.
+
+| Use | Instead of | Note |
+|---|---|---|
+| You've outgrown this hunting ground. | Ground outgrown at Level 5 | A sentence: the hunt ended at the ground's maximum Level. The number stays in Maximum Level. |
+| Equip an Upgrade | Equip 1 better piece | For one upgrade. With a count, Equip Upgrades (3). |
+| Receive a Blessing | Blessed | The objective only. The status on a hero stays Blessed. |
+| Recommended Hunt | Next ground, Next Hunting Ground | |
+| Idle in Havora | In town, idle | The hero's real location fills the name. |
+| Item Details | More | Only where that is what it opens. |
+| Hunt Loot | This Hunt | Heading of the loot list |
+| 14 / 100 Slots | Slots 14 / 100 | Count first |
+| No party messages yet. | No messages yet | The party tab. Other tabs name their own channel. |
+| You're ready for a greater challenge. | (first hunt only) | The first hunt only. Later hunts keep "You've outgrown this hunting ground." |
+| 4 Levels Gained | Levels gained as a sentence | 1 Level Gained for one |
+| View Statistics | (none) | Button |
+| Rewards Claimed Today | (none) | The Tasks list says Rewards Claimed. Hunting tasks pay automatically, so never write Ready to Claim or a Claim button for them. |
+| gp/h | gp an hour |  |
+| Hero Level, Melee Skill | Level, Melee beside each other | Where both stand together and could be confused |
+| Heroes Available; button Recruit Heroes | Recruits Available |  |
+| Giant Rats Defeated | Kill count with no name | The creature, plural, then Defeated |
+| Need 140 More gp | Need 140 more | The reason beside a button. As a label and value it stays Gold Needed. |
+| Send a message to Global... | Message everyone… | Names the channel |
+| 214 Players Online | 214 online | In the game only. Sign-in shows no count. |
+| Free Until Level 30 | Free below Level 30 | Blessings |
+
+Not the owner's own words, but in the design they approved: the task groups are Suggested Actions, Hunting Tasks and Completed. A paid task and an opened Daily Cache read Claimed, an unopened cache Not Claimed.
 
 Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
+
+### Recruit Heroes, ground caches, Welcome Back and the death card (approved for building, 17:38 UTC)
+
+The owner approved the screens. The corrections below come from checking their lines against the game.
+
+| Where | Write | Instead of | Why |
+|---|---|---|---|
+| Recruit, name error | Use A–Z, 0–9, spaces and - ' . _ | Letters and Numbers Only | The rule allows spaces and four marks |
+| Recruit, name error | Start and end with a letter or number | (the same error) | A separate rule needs its own words |
+| Recruit, count | Recruit 1 Hero, Recruit 2 Heroes, Recruit 3 Heroes | always 3 | A party of two or three recruits fewer |
+| Recruit, role lines | health, mana | Health, Mana | Lowercase inside a sentence (section 3) |
+| Cache window title | Cache, with the item's own name below | Strongbox | Only the Sewer drops a Strongbox. The other grounds drop a jar, a trunk, a crate and so on |
+| Cache counts | Caches Left, Next Cache, 1 in 15 Caches | Strongboxes Left, Next Strongbox, 1 in 15 Strongboxes | Same |
+| Cache, choosing | Choose 1 of 3 rewards. The other 2 are lost. | All 3 are kept until one is chosen. | The old line hides the cost of the choice |
+| Cache, gold chosen | 1,971 gp received. | Reward added to the Inventory. | Gold does not go to the Inventory |
+| Cache, possible rewards | the ground's own rows | Imbuements or Bone Chips everywhere | Remains differ by ground, and grounds from Level 40 also give Temper Kits |
+| Death card button | Bless Brannoc — Free, or the price from Level 30 | Receive a Blessing | Receive a Blessing is the Task only |
+| Death card, after | Blessed | Blessing Received | The status word |
+| Blessing tooltip | XP Loss on Death −50%, Skill Progress Loss −50% | XP Lost at Death 50% Less | It halves both |
+| Report, weapon that changes the role | Role Changes to Ranger | Berserker becomes Ranger | There are no classes. The weapon sets the role |
+
+- A cache opens only in town, and an opened one keeps its three rewards until one is chosen, even if the window is closed.
+- The death card shows the Risk and Depth the server returns. "On Steady, the party retreats before a hero dies." is true only once the Steady guarantee ships. Until then: "A death lowers Risk for the rest of the hunt."
+
+### Training (prototype, 19:48 UTC)
+
+| Write | Instead of | Note |
+|---|---|---|
+| Training Session (No Time Limit) | Session (Max 12h), Session (No Time Limit) | Session is never alone. Until the no-limit change ships, the live game stops at 12 hours |
+| Gold Runs Out In 6d 11h | Gold Lasts, Gold Covers 5h of 12h | The same label before and during training |
+| Ends: When Stopped | Session Length: 12h | The Home Dummy, which has no fee |
 
 ## 16. Check before you hand over a screen
 

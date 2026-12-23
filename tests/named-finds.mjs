@@ -52,11 +52,11 @@ async function pure(base) {
   if (!ITEMS.wasp_sting || !ITEMS.wasp_sting.bane || ITEMS.wasp_sting.bane.class !== 'vermin') out.push('NF-1 Wasp Sting is no Vermin bane');
   if (!ITEMS.farmhouse_crook || !(ITEMS.farmhouse_crook.jewelPerks && ITEMS.farmhouse_crook.jewelPerks.surge > 0)) out.push('NF-1 Farmhouse Crook never surges');
 
-  /* NF-2: the two rows at 95 in 100, every other row its own */
+  /* NF-2: the two rows at 95 in 100, every other row its own; an hour, as a half hour finds the Crook about three times and one seed in twenty never */
   {
     const fast = { ...MONSTERS };
     for (const [id, mon] of FINDS) fast[mon] = { ...MONSTERS[mon], drops: MONSTERS[mon].drops.map((d) => (d.id === id ? { ...d, ch: 0.95 } : d)) };
-    const go = (windowMs) => P.run('wickstead', 13, FOUR, { spanMs: 1800000, windowMs, fullSet: true, personalLoot: true, monsters: fast, plan: plan(60) });
+    const go = (windowMs) => P.run('wickstead', 13, FOUR, { spanMs: 3600000, windowMs, fullSet: true, personalLoot: true, monsters: fast, plan: plan(60) });
     const closed = go(LONG), viewed = go(SHORT);
     if (bags(closed) !== bags(viewed)) out.push('NF-2 the watched and the closed hunt stored other bags on Wickstead');
     for (const [id, seat] of [['wasp_sting', 'mage'], ['farmhouse_crook', 'healer']]) {

@@ -1853,23 +1853,23 @@ function rules(M) {
        the range castView gave, and asking on every tick never moves the prediction */
     const mi = memberOf(M, 'a', 0, 'melee', 1);
     mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 30, left: 30, essential: true } } });
-    mi.hero = M.SPAWN.heroSetup({ weaponType: 'club', options: {}, partyRoles: ['melee'], bar: [{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }] });
+    mi.hero = M.SPAWN.heroSetup({ weaponType: 'club', options: {}, partyRoles: ['melee'], bar: [{ action: { type: 'ability', id: 'crack_plate' }, conditions: [], join: 'and' }] });
     const views = [], reads = [], half = { conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 100 }, { metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and', action: { type: 'ability', id: 'turning_cut' } };
     const r = run(M, [mi], 96000, { onTick: ({ E }) => {
       const p = E.peek(), me = p && p.st.world.units.find((x) => x.id === E.selfUnit()), c = M.CV.conditionsNow(E, E.selfUnit(), half);
       if (me && c) reads.push({ pct: 100 * me.hp / me.maxHp, hp: c[0], foes: c[1] });
-      const v = M.CV.castView(E, E.selfUnit(), 'power_strike', null, 1000); if (v) views.push({ ...v, cool: M.CV.cooldownOf(E, E.selfUnit(), 'power_strike') }); } });
+      const v = M.CV.castView(E, E.selfUnit(), 'crack_plate', null, 1000); if (v) views.push({ ...v, cool: M.CV.cooldownOf(E, E.selfUnit(), 'crack_plate') }); } });
     /* the tooltip's "Current Health 86%" and "Targets in Range 1" are what the engine's own test reads */
     ok('LV-CAST', reads.length > 20 && reads.some((x) => x.pct < 95) && reads.every((x) => Math.abs(x.hp.now - x.pct) <= 1 && x.hp.held === (x.pct < 100)), 'a slot\'s condition reads another Health than the hero\'s: ' + JSON.stringify(reads.find((x) => Math.abs(x.hp.now - x.pct) > 1 || x.hp.held !== (x.pct < 100)) || reads.length));
     ok('LV-CAST', reads.every((x) => Number.isInteger(x.foes.now) && x.foes.held === (x.foes.now >= 2)), 'the targets in range do not agree with their condition: ' + JSON.stringify(reads.find((x) => x.foes.held !== (x.foes.now >= 2))));
     const felled = new Set(r.fed.events.filter((e) => e.type === 'kill').map((e) => e.t + ':' + e.atMs));
-    const all = r.fed.events.filter((e) => e.type === 'dmg' && e.ability === 'power_strike' && !e.crit);
+    const all = r.fed.events.filter((e) => e.type === 'dmg' && e.ability === 'crack_plate' && !e.crit);
     /* (a killing blow takes only the HP that was left, so it is held to the top alone) */
     const blows = all.map((e) => e.amount), whole = all.filter((e) => !felled.has(e.t + ':' + e.atMs)).map((e) => e.amount);
     const foe = views.map((v) => v.lands.foe).filter(Boolean), lo = Math.min(...foe.map((x) => x[0])), hi = Math.max(...foe.map((x) => x[1])), bad = r.verdicts.filter((x) => x.v !== 'match');
-    console.log('  LV-CAST: Power Strike says ' + lo + ' to ' + hi + ' on the monster it fights (' + (views[0] && views[0].lands.span) + ' before its armor), and landed ' + blows.join() + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
+    console.log('  LV-CAST: Crack Plate says ' + lo + ' to ' + hi + ' on the monster it fights (' + (views[0] && views[0].lands.span) + ' before its armor), and landed ' + blows.join() + '; ' + bad.length + ' of ' + r.verdicts.length + ' commits off');
     ok('LV-CAST', blows.length > 2 && whole.length > 0 && foe.length > 0, 'CONTROL: ' + blows.length + ' blows landed, ' + whole.length + ' of them not a kill, and ' + foe.length + ' ticks had a monster to read');
-    ok('LV-CAST', blows.every((n) => n <= hi) && whole.every((n) => n >= lo), 'a Power Strike landed outside the range the bar says, ' + lo + ' to ' + hi + ': ' + blows.join());
+    ok('LV-CAST', blows.every((n) => n <= hi) && whole.every((n) => n >= lo), 'a Crack Plate landed outside the range the bar says, ' + lo + ' to ' + hi + ': ' + blows.join());
     ok('LV-CAST', views.every((v) => v.cdMs === 6000 && v.cool === 6000 && v.mana > 0 && v.lands.span[0] < v.lands.span[1]), 'the cooldown, mana or range is not the move\'s: ' + JSON.stringify(views[0]));
     ok('LV-CAST', r.verdicts.length > 0 && bad.length === 0, bad.length + ' commit(s) did not match with the cast asked every tick: asking moved the prediction');
   }
@@ -2481,7 +2481,7 @@ const MUTANTS = [
      viewed peer is a named follow-up (HANDOFFS lane/retire-tier-chain) */
   ['a spawn reads the catalogue row (LV-ROWS)', 'src/core/hunt/pull-cycle.js', 'const row = (inst.monsters || MONSTERS)[s.monster];', 'const row = MONSTERS[s.monster];', /^LV-ROWS: \d+ monster/],
   ['the prediction never answers why a slot waits (LV-WAITS)', 'src/hunt-view/live-engine.js', 'return side ? slotTesterOf(st.world, st.where.grid, side.member, st.items, st.next) : null;', 'return null;', /^LV-WAITS: CONTROL: the prediction never read/],
-  ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Power Strike landed outside/],
+  ['the tooltip forgets the monster\'s armor and the hero\'s stance (LV-CAST)', 'src/hunt-view/cast-view.js', '  return r.dmg + (r.absorbed || 0);', '  return 3 * r.dmg;', /^LV-CAST: a Crack Plate landed outside/],
   ['the tooltip\'s blow lands on the real monster (LV-CAST)', 'src/hunt-view/cast-view.js', 'b = Object.assign(structuredClone(foe), { hp: 1e9, maxHp: 1e9 });', 'b = foe;', /^LV-CAST/],
   ['the tooltip\'s current value is a step off (LV-CAST)', 'src/hunt-view/cast-view.js', '  let [lo, hi] = range;', '  let [lo, hi] = [range[0], range[1] / 2];', /^LV-CAST: a slot's condition reads/],
   ['asking why a slot waits moves the prediction (LV-WAITS)', 'src/hunt-view/live-engine.js', '    const t = testSlot(inst, u, h, slot, atMs);\n', '    const t = testSlot(inst, u, h, slot, atMs);\n    u.mana -= 1;\n', /^LV-WAITS: \d+ commit/],

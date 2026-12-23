@@ -119,6 +119,7 @@
 :root[data-ui="iron"] .it-trait { margin: 0 0 var(--m-ap); color: var(--k-ink); }
 :root[data-ui="iron"] .it-trait > b { color: var(--it-rar, var(--k-gold)); }
 :root[data-ui="iron"] .it-trait.is-named > b { display: block; font-size: var(--t-small); }
+:root[data-ui="iron"] .it-body .it-needs > :last-child { flex: 0 1 auto; white-space: normal; text-align: right; line-height: 1.2; }
 :root[data-ui="iron"] .it-lore { margin: calc(3 * var(--m-ap)) 0 0; color: var(--k-label); }
 /* a row a hero: what moves, and the verdict with the Shop's own mark */
 :root[data-ui="iron"] .it-rows { display: grid; grid-template-columns: fit-content(84px) minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }   /* the names take what the longest needs, so the changes have the rest */

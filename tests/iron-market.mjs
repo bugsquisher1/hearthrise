@@ -23,7 +23,6 @@
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
 //   IM-11 in Polish and Portuguese at 1366: a long name stays in its own row, the last sale is said whole, and the lists of the Rares end before Refresh
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
-//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs

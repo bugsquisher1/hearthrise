@@ -165,7 +165,7 @@ export function townSteps(o) {
   if (ties.length) {
     out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
       words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
-      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
+      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag', slot: ties[0].slot } });
   }
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth

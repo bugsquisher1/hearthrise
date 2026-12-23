@@ -405,7 +405,7 @@ export function createWindowManager(o) {
      rather than run off the left edge, and a press raises it. */
   function floatAt(id) {
     const f = floating.get(id), w = world();
-    if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: at.y }; }
+    if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: Math.max(at.y, topOf(f.y)) }; }
     return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: topOf(f.y) };
   }
   function dockRight(id, r) {
@@ -554,7 +554,7 @@ export function createWindowManager(o) {
       out.push(e);
     }
     entering.clear();
-    return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
+    return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood, (id) => !rows.get(id).startsOpen), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }

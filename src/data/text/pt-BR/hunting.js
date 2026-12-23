@@ -12,7 +12,7 @@ export const HUNTING = {
   empty_slot: 'Espaço vazio',
   hunt_again_off: '{why}',
   min: '{math} min',
-  kills: '{kills} abates',
+  kills: { one: '{kills} abate', other: '{kills} abates' },
   value: 'Valor',
   runes: 'Runas',
   carried_put_it_on_the_bar: 'Nada usa {qty} {item} da bolsa',

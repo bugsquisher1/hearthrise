@@ -351,7 +351,7 @@
 :root[data-ui="iron"] .hs-win-body > [data-hs-door] { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--t-small); pointer-events: none; }
 @keyframes ik-wait { from { visibility: hidden; } }
 :root[data-ui="iron"] .ik-win { position: relative; isolation: isolate; padding: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--k-body); }
+:root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body); }   /* frame.png's foot rail is one art px thinner than its others: the World and the hearth showed through that line (hunting review H10) */
 :root[data-ui="iron"] .hs-win::before { opacity: var(--panel-alpha); }
 :root[data-ui="iron"] :is(.hs-win, .ik-win)::after {
   content: ''; position: absolute; inset: calc(-10 * var(--m-ap)); z-index: -1; pointer-events: none;

@@ -26,6 +26,7 @@ export const TASKS = {
   recruit_n: 'Dostępni bohaterowie: {count}',
   recruit_go: 'Zwerbuj',
   equip: 'Załóż ulepszenie',
+  choose: 'Wybierz ulepszenie',
   view: 'Pokaż',
   sell: 'Sprzedaj łupy',
   spare: 'Sprzedaj zbędny sprzęt',

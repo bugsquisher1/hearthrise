@@ -26,6 +26,7 @@ export const TASKS = {
   recruit_n: { one: '1 Herói Disponível', other: '{count} Heróis Disponíveis' },
   recruit_go: 'Recrutar',
   equip: 'Equipar uma Melhoria',
+  choose: 'Escolher uma Melhoria',
   view: 'Ver',
   sell: 'Vender Espólio',
   spare: 'Vender Equipamento Extra',

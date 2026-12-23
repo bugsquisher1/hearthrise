@@ -104,6 +104,18 @@ export function bagHeroOf(s, me) {
   return at === me ? null : at;
 }
 
+/* A CHOICE OPENS ON ITS PIECES (?ui=iron, the Tasks list; hunting review 2026-12-23 H39: nothing named it, and a 6 px dot on the weapon was the only sign):
+   the worn slot it is about, asked by the press and taken by the next Inventory drawn, on the hero whose bag it opens (another hero's opens a moment later). */
+let askedSlot = null;
+export const takeAskedSlot = () => { const s = askedSlot; askedSlot = null; return s; };
+/** Open the Choose row `s` of the hero on screen, or of the hero at `at` (bagHeroOf). */
+export function openChoice(ctx, s, at) {
+  const row = Array.isArray(s.per) && s.per.length ? s.per[0].step : s;
+  askedSlot = (row.place && row.place.slot) || null;
+  if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }
+  if (ctx.wm.goTo('inventory', {}) && typeof ctx.refresh === 'function') ctx.refresh('inventory');
+}
+
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
    vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
    `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */

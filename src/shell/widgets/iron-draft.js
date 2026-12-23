@@ -4,7 +4,7 @@
 //
 //   while the window is open every press edits a copy of the bar; the bar itself, and the fight, keep the server's
 //   Save          sends the whole bar as ONE intent and closes the window on the server's yes
-//   Closing       with nothing changed it closes; with changes it asks, Save or Discard (mayClose)
+//   Closing       with nothing changed it closes; with changes it stays, and Save and Discard stand beside Unsaved Changes (mayClose)
 //
 // The copy is in the wire shape (bar-draft.js serverBar) and lives in memory only: a reload, another setup or another hero starts from the
 // server's bar again.
@@ -16,7 +16,7 @@ import { putOnBar } from '../bar-assign.js';
 import { belowOf } from '../bar-groups.js';
 
 const STEP = 5, LEAST = 5, MOST = 95;   // the percent's press, and its ends
-const DRAFTS = new WeakMap();           // the CharacterSession -> { preset, was, bar, ask }
+const DRAFTS = new WeakMap();           // the CharacterSession -> { preset, was, bar }
 
 /* The percent, one press: to the next multiple of five. */
 export const stepPct = (v, by) => Math.max(LEAST, Math.min(MOST, by < 0 ? Math.ceil(v / STEP) * STEP - STEP : Math.floor(v / STEP) * STEP + STEP));
@@ -25,23 +25,15 @@ export const atLeast = (v) => v <= LEAST, atMost = (v) => v >= MOST;
 /** A fresh copy, as the window opens. */
 export function startDraft(cs) {
   const bar = serverBar(cs), set = settingsOf(cs);
-  if (bar) DRAFTS.set(cs, { preset: set.preset, was: JSON.stringify(bar), bar, ask: false }); else DRAFTS.delete(cs);
+  if (bar) DRAFTS.set(cs, { preset: set.preset, was: JSON.stringify(bar), bar }); else DRAFTS.delete(cs);
 }
 export const dropDraft = (cs) => { DRAFTS.delete(cs); };
 
 const held = (cs) => { const d = DRAFTS.get(cs), set = settingsOf(cs); return d && set && d.preset === set.preset ? d : null; };
 /** Does the copy differ from the bar it started from? */
 export const isChanged = (cs) => { const d = held(cs); return !!d && JSON.stringify(d.bar) !== d.was; };
-/** Is the window asking Save or Discard? */
-export const isAsking = (cs) => { const d = held(cs); return !!d && d.ask; };
-
-/** May the window close now? With unsaved changes it asks instead, and stays. */
-export function mayClose(cs) {
-  const d = held(cs);
-  if (!d || !isChanged(cs)) return true;
-  d.ask = true;
-  return false;
-}
+/** May the window close now? Not with unsaved changes. */
+export const mayClose = (cs) => !isChanged(cs);
 
 /** The settings with the copy's slots in the server's place, for the window's plans; `set` itself with no copy. Each keeps the server's count of its item. */
 export function draftSet(cs, set) {
@@ -87,7 +79,6 @@ export function editDraft(cs, make) {
   const d = held(cs), next = d && make(d.bar);
   if (!next) return false;
   d.bar = next;
-  d.ask = false;
   return true;
 }
 
@@ -95,6 +86,5 @@ export function editDraft(cs, make) {
 export function saveDraft(cs, repaint) {
   const d = held(cs);
   if (!d || !isChanged(cs)) return Promise.resolve({ ok: true });
-  d.ask = false;
   return sendBar(cs, d.bar, repaint);
 }

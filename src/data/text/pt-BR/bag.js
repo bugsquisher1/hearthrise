@@ -176,6 +176,7 @@ export const BAG = {
   carried: 'Transferido para {name}',
   store_plan_open: 'Abrir inventário',
   slot_choice: 'Escolha de equipamento à espera',
+  choose_upgrade: 'Escolher Peça',
   store_press: 'Ao pressionar',
   store_press_one: 'Mover um',
   store_press_all: 'Mover tudo',

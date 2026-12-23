@@ -47,10 +47,13 @@ import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
+import { evenOf } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
-import { dressReport, cardsOf, patchSide, deathsOf, netOf, gemOf } from './report-side.js';
+import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
+import { cardsOf, deathsOf, findsOf, idsOf } from './report-cards.js';
+import { patchDetails } from './report-details.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
@@ -236,13 +239,13 @@ function patchInk(ink, ctx, p) {
 
 /* the stacks waiting: a rarity, how many, how many of them this hunt found */
 const stacksOf = (wait, cards) => {
-  const now = new Set([...cards.values()].map((c) => String(c.id).toLowerCase()));
+  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
   return KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
 };
 /** How many Rares this hunt found: the ones it tells (`rares`, opened) and the ones of it still under a seal, each once (review 2026-12-23 H41: the
  *  count fell from 5 to 3 as they were opened). Pure. */
 export function foundIn(wait, cards, rares) {
-  const now = new Set([...cards.values()].map((c) => String(c.id).toLowerCase()));
+  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
   return new Set(rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))).size;
 }
 const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', no: 'no', worn: '' });
@@ -251,9 +254,10 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  * Paint the whole report. `cur` the card told (null: none, or a climb's), `rares` the Rares it tells ([{ p, by }], company-chores.js raresOf),
  * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks.
  */
-export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, town, sc, risk, first }) {
+export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first }) {
   dressReport(root, ctx);
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), cards = cardsOf(ctx, cur, mates), account = heroesOf(ctx);
+  const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
   const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
@@ -280,7 +284,7 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, suit, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
-  const way = newest && cur && !cur.live ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = paidTasksOf(newest ? tallyOf(cs) : null, cur), offer = recruitsOf(cs);
+  const way = newest && cur && !cur.live ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
@@ -312,7 +316,8 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   if (why) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, way: on2.next || on2.party, town, sc, risk, paid, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
+  patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || why);
 }
@@ -344,16 +349,16 @@ function patchGear(li, ctx, o, p, v) {
 /* a hero's own hunt: the Level it went from and to, its way to the next, its XP, then the rest */
 function patchResult(li, ctx, o, cards, newest) {
   const card = cards.get(o.slot);
-  const lv = levelOf(o), from = card && Number.isInteger(card.lvFrom) ? card.lvFrom : null, to = card && Number.isInteger(card.lvTo) ? card.lvTo : lv ? lv.level : null, up = from !== null && to > from;
+  const lv = levelOf(o), from = card && Number.isInteger(card.lvFrom) ? card.lvFrom : null, to = card && Number.isInteger(card.lvTo) ? card.lvTo : lv ? lv.level : null, up = from !== null && to > from, moved = up || (from !== null && to !== null && to < from);   // a death takes a Level too (H56: "Level 5 to 4" read "Level 4")
   const level = li.querySelector('.rr-lv b'), bar = li.querySelector('.ik-bar'), lead = li.querySelector('.rr-lead');
-  text(level, up ? t('summary.rr_from_to', { from, to }) : to === null ? '–' : whole(to)); cls(level, 'is-up', up);
+  text(level, moved ? t('summary.rr_from_to', { from, to }) : to === null ? '–' : whole(to)); cls(level, 'is-up', up); cls(level, 'is-loss', moved && !up);
   /* the bar is the hero's Level now, so only the last hunt draws it */
   prop(bar, 'hidden', !newest || !lv);
   if (lv) { style(bar.firstElementChild, 'width', Math.min(100, lv.into * 100 / lv.need).toFixed(2) + '%'); attr(bar, 'title', t('summary.rp_to_next', { level: lv.level + 1, pct: Math.floor(lv.into * 100 / lv.need) })); }
   const k = leadOf(o, card), xp = k ? card[k] : card && Number.isFinite(card.xp) ? card.xp : null;
   prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : whole(xp)); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
-  /* its part of the party's, where every hero's card says its own */
-  const all = k && cards.size > 1 ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  /* its part of the party's, where every hero's card says its own, all of one moment */
+  const all = k && cards.size > 1 && evenOf(cards) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
   attr(li.querySelector('.rr-res'), 'title', k ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);

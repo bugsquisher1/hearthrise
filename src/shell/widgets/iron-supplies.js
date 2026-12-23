@@ -30,7 +30,7 @@ import { tableOf } from '../action-table.js';
 import { belowOf } from '../bar-groups.js';
 import { needOf } from '../item-lore.js';
 import { itemIconHtml, itemName } from './bits.js';
-import { atLeast, atMost, isAsking } from './iron-draft.js';
+import { atLeast, atMost, isChanged } from './iron-draft.js';
 import { drawSweep } from './iron-slots.js';
 import { statusRow, leftRow, line, waitRows, whenRows, whenWords } from './iron-waits.js';
 
@@ -199,8 +199,10 @@ export function foodTipHtml(ctx, r, restores, rule = null) {
 /** The kinds the Supplies window holds. */
 export const WINDOW_KINDS = Object.freeze(['food', 'drink']);
 
-export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot"><span class="hi-ask" role="alert"></span>'
-  + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + '<div class="hi-pop is-add"><div class="ik-panel hi-pop-list" role="group" aria-label="' + t('ironhud.add_supply') + '"></div>' + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false', 'aria-haspopup': 'true' } }) + '</div>' + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
+/* Add Supply is a page of the window itself (hunting review 2026-12-23 H24: the list lay over the title and Leave Hunt, six of nine in sight):
+   it takes the rules' place, and the press that opened it leads back. */
+export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><div class="hi-add" role="group" aria-label="' + t('ironhud.add_supply') + '"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot">'
+  + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
 { title: t('ironhud.supplies'), cls: 'hi-supwin', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.supplies') } });
 
 /* (the name's press has the item's own tooltip over it, so no `title` of the browser's) */
@@ -220,6 +222,13 @@ export function ruleHtml(ctx, p, r, i, gives) {
     + press('toggle', r.slot, t('ironhud.automation'), '', ' role="switch" aria-checked="' + r.on + '"') + press('remove', r.slot, t('ironhud.remove'), '×') + '</li>';
 }
 
+/* A list with rows under its foot fades there, until it is scrolled to its end. */
+function cueMore(box) {
+  const cue = () => cls(box, 'is-more', box.scrollTop + box.clientHeight < box.scrollHeight - 2);
+  if (!box.onscroll) box.onscroll = cue;
+  cue();
+}
+
 /** Patch the open window from the plans. `restores(kind, n)`: what `n` restores to this hero now. `msg`: the bar's own answer line. */
 export function patchSupplies(pane, ctx, plans, restores, msg) {
   const set = settingsOf(ctx.character);
@@ -227,10 +236,14 @@ export function patchSupplies(pane, ctx, plans, restores, msg) {
     const p = plans[k], gives = (r) => { const n = amountOf(set, r.id); return givesHtml(k, n ? restores(k, n) : 0); };
     return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.none') + '</p>');
   }).join(''), msg);
-  /* closing with changes asks, where Add Supply stood */
-  const ask = isAsking(ctx.character);
-  cls(pane, 'is-ask', ask);
-  text(pane.querySelector('.hi-ask'), ask ? t('ironhud.unsaved') : '');
+  /* said from the first change on (H43), beside the two presses that settle it */
+  const changed = isChanged(ctx.character);
+  cls(pane, 'is-changed', changed);
+  text(pane.querySelector('.hi-ask'), changed ? t('ironhud.unsaved') : '');
+  const adding = pane.querySelector('.hi-add').classList.contains('is-open');
+  text(pane.querySelector('.ik-plate'), t(adding ? 'ironhud.add_supply' : 'ironhud.supplies'));
+  text(pane.querySelector('[data-x="add"]'), t(adding ? 'controls.back' : 'ironhud.add_supply'));
+  for (const box of pane.querySelectorAll('.hi-rules, .hi-add')) cueMore(box);
 }
 
 /** Write a window's rows when they changed, and its answer line. */
@@ -259,12 +272,11 @@ export function offersOf(kind, set, bag) {
     .sort((a, b) => Number(a.store) - Number(b.store) || a.amount - b.amount);
 }
 
-/** Fill the Add Supply list: food, then drink, each with what it restores and what it costs. `set`: the settings with the window's unsaved slots. */
+/** Fill the Add Supply page: food and drink side by side, each with what it restores and what it costs. `set`: the settings with the window's unsaved slots. */
 export function fillOffers(pane, ctx, set, bag, restores) {
   const all = WINDOW_KINDS.map((k) => [k, offersOf(k, set, bag)]).filter(([, l]) => l.length);
   const offer = (r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '" data-kind="' + r.kind + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b>'
     + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.price === null ? 'hud.ir_carried' : 'ironhud.shop_each') + '</small></span></button>';
-  pane.querySelector('.hi-pop.is-add > .hi-pop-list').innerHTML = '<b class="hi-pop-h">' + t('ironhud.add_supply') + '</b><div class="hi-offers">'
-    + (all.length ? all.map(([k, l]) => IK.sec(KIND_NAME[k]) + l.map(offer).join('')).join('')
-      : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>') + '</div>';
+  pane.querySelector('.hi-add').innerHTML = (all.length ? all.map(([k, l]) => '<div class="hi-offers">' + IK.sec(KIND_NAME[k]) + l.map(offer).join('') + '</div>').join('')
+    : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>');
 }

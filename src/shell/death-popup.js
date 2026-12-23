@@ -238,6 +238,9 @@ export function followDeaths(ctx) {
     const h = showing && huntOf(showing.cs);
     if (h && !h.ended && h.sessionId && h.sessionId !== showing.session && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
     const d = deathSubject(ctx);
+    /* ...and the card of a party's fallen hero yields once their party's hunt is over: its report tells the death (review 2026-12-23: "Defeated, No
+       death to show." stood in town, and the report never opened) */
+    if (!d && showing && showing.cs !== cs && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === d.cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;

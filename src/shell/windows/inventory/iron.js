@@ -32,6 +32,7 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
+import { takeAskedSlot } from '../../company-chores.js';
 import { DOLL, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, stackPieces } from './doll.js';
 import { huntPaneHtml, bulkHtml, bagToolsHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
 import { planCopyHtml } from './plan-copy.js';
@@ -182,7 +183,9 @@ export function patchIronBag(root, st, ctx, overWords) {
   if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
 }
 function paintBag(root, st, ctx, overWords) {
-  const { sc } = st, rare = rareShown(st);
+  const { sc } = st, asked = takeAskedSlot();
+  if (asked) Object.assign(sc, { tab: 'bag', slot: asked, piece: null, worn: null, cursor: null });   // Choose on the report: the slot's own pieces
+  const rare = rareShown(st);
   leavePage(st);
   /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });

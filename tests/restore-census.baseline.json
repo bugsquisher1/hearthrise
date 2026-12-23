@@ -573,6 +573,7 @@
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",
    "hr-hunt-tally-prune | 41 9 * * * | select public.hr_hunt_tally_prune(20000)",
    "hr-intents-prune | 17 * * * * | select public.hr_intents_prune()",
+   "hr-job-then | * * * * * | select public.hr_job_then_sweep(50)",
    "hr-kill-credit-prune | 40 4 * * * | select public.hr_kill_credit_prune()",
    "hr-leave-then | 10 seconds | select public.hr_leave_then_sweep(50)",
    "hr-ledger-hours | 6-56/10 * * * * | select public.hr_ledger_hours_fold(50000)",
@@ -701,7 +702,6 @@
   "account_time_offers",
   "account_wallet",
   "account_work_benches",
-  "account_work_fits",
   "account_work_tools",
   "active_bounty",
   "cache_days",
@@ -798,7 +798,8 @@
   "trait_piece_seats",
   "trait_pieces",
   "trait_rerolls",
-  "world_finds"
+  "world_finds",
+  "trade_job_then"
  ],
  "_player_value_tables_why": [
   "THE CLASS OF THESE IS NOT NEGOTIABLE: restore_only, always. They hold a",
@@ -985,12 +986,6 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE (bought with gold, 150,000 to 3,700,000 a tier). The workbench tiers an ACCOUNT bought past the first, one row a trade (1502-work-benches.sql, 09-crafting 4.19). Written only by hr_bench_buy under the account sink key; RLS on, no client privilege. A rebuild returns it EMPTY: every company is back on tier 1 and its higher recipes are shut. The ledger (intent work_bench:<trade>:<tier>:<price>, gold_kind town_work) re-derives it only inside the ledger's retention window. Restore it with the heroes.",
-   "replay": 0
-  },
-  "account_work_fits": {
-   "class": "restore_only",
-   "wiped_at_cutover": false,
-   "note": "PLAYER VALUE, small (1693-tool-fittings.sql, 09-crafting 4.21): the work-ms left on each kind of tool fitting an ACCOUNT has in use, under 0 when the next one owes it. Written only by a job's start and its settle. A rebuild returns it EMPTY: every company loses at most one crafted fitting's 15 hours a kind. The ledger (meta reason work_fit) says each one taken. Restore it with the heroes.",
    "replay": 0
   },
   "account_work_tools": {
@@ -1336,7 +1331,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 317,
+   "replay": 318,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2045,7 +2040,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1410,
+   "replay": 1407,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2105,7 +2100,7 @@
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1485,
+   "replay": 1482,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2465,7 +2460,7 @@
   },
   "hr_state_sections": {
    "class": "seeded",
-   "replay": 69,
+   "replay": 70,
    "note": "The X7 state-section registry (2026-10-23-character-premium.sql and the S1 files): one row per hr_state_of section and its projector. Seeded by the migrations that register a section; rebuilt from repo, never restored."
   },
   "hr_storage_chests": {
@@ -2714,7 +2709,7 @@
   },
   "hr_trade_kinds": {
    "class": "seeded",
-   "replay": 41,
+   "replay": 38,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/data/trades.js and src/core/trades.js): one row a kind of good, its work in micro-hours, its own work, inputs and hunted inputs. No verb reads it yet; once the job slice does, empty means every trade twin answers null and no job can start. Rebuilt from repo, never restored."
   },
   "hr_trade_levers": {
@@ -2724,7 +2719,7 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 147,
+   "replay": 144,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
   },
   "hr_trade_tools": {
@@ -2781,11 +2776,6 @@
    "class": "seeded",
    "replay": 1,
    "note": "Generated catalogue (1059-company-trades-catalogue.generated.sql, tools/gen-work-day.mjs from src/data/work-day.js): one row, a hero's free town-work day and Premium's extra, the skill categories that are company trades and the pointer kinds that are town work. Empty, hr_work_base_ms answers null, the work_day section is broken and no skill reads as a trade (the projection trigger passes every write through). Rebuilt from repo, never restored."
-  },
-  "hr_work_fits": {
-   "class": "seeded",
-   "replay": 3,
-   "note": "Generated catalogue (1692-tool-fittings-catalogue.generated.sql, tools/gen-work-benches.mjs from src/data/trades.js WORK_FITS): each tool fitting's item, its hours and what it adds. Empty, hr_work_fit_set answers bad_fit and every job runs plain. Rebuilt from repo, never restored."
   },
   "hr_work_tool": {
    "class": "seeded",
@@ -3214,6 +3204,12 @@
    "class": "restore_only",
    "wiped_at_cutover": true,
    "note": "SHARED VALUE. One row per Town Works project that has a gift: its total and when it finished (2027-03-04-town-works.sql). Written only by hr_town_works_give under the project's key. Lost, the Weighhouse goes back to its stakes and a server's gold is forgotten; town_works_gifts can only partly rebuild it, as a deleted account's gifts leave the plaque and stay in the building. No row reads as 0, so the wipe's truncate needs no reseed."
+  },
+  "trade_job_then": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "PLAYER VALUE (1687-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
   },
   "trade_jobs": {
    "class": "restore_only",

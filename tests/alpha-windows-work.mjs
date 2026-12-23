@@ -1186,7 +1186,7 @@ const MUTANTS = [
   ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
   ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
   ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
-  ['AW-FIT the fitting\'s line pushes Start down a sheet', 'src/styles/work.css', 'order: -1; align-self: center; flex: 1 1 0; min-width: 0; margin: -4px 0;', 'order: -1; flex: 1 1 100%;'],
+  ['AW-FIT a sheet\'s fitting comes after its Start', 'src/styles/work.css', '.hs-win .hw-fit-pick { order: -1;', '.hs-win .hw-fit-pick { order: 1;'],
   ['AW-FIT a sheet names no fitting beside its slot', 'src/styles/work.css', '.hs-win .hw-fit-on { display: -webkit-box;', '.hs-win .hw-fit-on {'],
   ['AW-FIT a sheet spends a line on a clock that asks nothing', 'src/styles/work.css', '  .hs-win .hw-job-fit > small:not(.is-due) { display: none; }\n', ''],
   ['AW-FIT the last job\'s result lies on the line under it', 'src/styles/work.css', '> .hw-jobs-last { -webkit-line-clamp: 1; }', '> .hw-jobs-last { -webkit-line-clamp: 2; }'],

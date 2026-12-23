@@ -294,7 +294,8 @@
 .hw-tip.is-on { display: block; }
 .hw-tip-name { display: block; font-size: var(--t-small); color: var(--ink); }
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
-.hw-tip-name.is-rare, .hw-tip-name.is-very_rare { color: var(--rar-rare); }
+.hw-tip-name.is-rare { color: var(--rar-rare); }
+.hw-tip-name.is-very_rare { color: var(--rar-epic); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
 .hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
@@ -1249,6 +1250,22 @@
 .hw-alert:is([data-kind="fall"], [data-kind="death"]) { box-shadow: inset 4px 0 0 var(--red); }
 .hw-alert-glyph { display: grid; place-items: center; flex: none; color: var(--ink-2); }
 .hw-alert[data-kind="rare"] .hw-alert-glyph { color: var(--gold-2); }
+/* A Trait piece's line in its standing's color; a Very Rare's or a Signature's is a big moment: the piece in its frame, the whole plate in
+   that frame, its words in that ink. */
+.hw-alert[data-std] { --std-ink: var(--rar-rare); box-shadow: inset 4px 0 0 var(--std-ink); }
+.hw-alert[data-std="very_rare"] { --std-ink: var(--rar-epic); }
+.hw-alert[data-std="signature"] { --std-ink: var(--rar-unique); }
+.hw-alert[data-std] .hw-alert-glyph { color: var(--std-ink); }
+.hw-alert.is-big { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 12px; padding: 8px 8px 8px 14px; border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-very-rare.png') 4 / var(--art-4) stretch; }
+.hw-alert.is-big[data-std="signature"] { border-image-source: url('../../assets/ui/std-frame-signature.png'); }
+.hw-alert.is-big .hw-alert-glyph { grid-row: 1 / span 2; align-self: center; }
+.hw-alert.is-big .hh-icon { width: calc(2 * var(--icon-1)); height: calc(2 * var(--icon-1)); }
+.hw-alert.is-big .hw-alert-text { grid-column: 2 / -1; color: var(--std-ink); font-weight: 500; }
+.hw-alert.is-big :is(.hw-find-lead, .hw-find-name, .hw-find-traits, .hw-find-note:not(:empty)) { display: block; }
+.hw-find-name { font-family: var(--f-display); font-size: var(--t-lead); line-height: 1.2; color: var(--ink); }
+.hw-find-traits { color: var(--std-ink); }
+.hw-find-lead, .hw-find-note { font-size: var(--t-micro); }
+.hw-find-note { color: var(--ink-2); }
 .hw-alert-glyph .hs-glyph { width: 18px; height: 18px; }
 /* The words take the first row beside the glyph; the buttons sit under them, right-aligned. */
 .hw-alert-text { flex: 1 1 calc(100% - 34px); min-width: 0; margin: 0; }
@@ -1272,6 +1289,8 @@
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
      alert alone, on the coach card's own fill, and a count of what waits behind it; closing it shows the next. */
   .hw-alert { font-size: var(--t-micro); padding: 0 0 0 10px; background: var(--bg-2); }
+  .hw-alert.is-big { gap: 0 10px; padding: 4px 4px 4px 12px; }
+  .hw-alert.is-big .hh-icon { width: var(--icon-1); height: var(--icon-1); }
   .hw-alert-list > .hw-alert:not(:first-child) { display: none; }
   .hw-alerts-more:not(:empty) { display: block; }
   .hw-alert-do, .hw-alert-no, .hw-alert-share, .hw-alert-follow { min-height: 40px; }

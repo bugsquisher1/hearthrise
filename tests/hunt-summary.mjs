@@ -1652,6 +1652,10 @@ async function runTests(M) {
     ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
       && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
+    /* a big find (a Very Rare, a Signature) leads the card, over the result; a Rare stays under Top loot, and no find is drawn twice */
+    ok(win.indexOf('hsum-finds hsum-list') > win.indexOf('hsum-when"></p></header>') && win.indexOf('hsum-finds hsum-list') < win.indexOf('+ partyResultHtml()')
+      && win.includes("rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));") && win.includes('rares = all.filter((x) => !isBigFind(x.p));'),
+    'a Very Rare does not lead the summary');
     ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
@@ -1704,6 +1708,8 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
+  { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },

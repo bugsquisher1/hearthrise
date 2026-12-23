@@ -50,7 +50,7 @@ export const GLOSSARY = {
   tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
   word_runes: 'Runas',
   word_trait: 'Traço',
-  tip_trait: 'Um bônus em uma peça Rara de equipamento. Cada área dá os seus, e o cartão do item diz o que ele faz.',
+  tip_trait: 'Um bônus de equipamento: itens Raros têm um, e itens Muito Raros têm dois. Cada área tem seus próprios Traços, e a descrição do item mostra o que cada um faz.',
   word_slot_order: 'Ordem dos espaços',
   tip_slot_order: 'Seu herói tenta o espaço 1 primeiro, depois o 2, e usa o primeiro que estiver pronto. Ataques, feitiços e comida são escolhidos cada um por sua conta.',
   word_condition: 'Condição',

@@ -16,7 +16,7 @@
 //         tooltip shows within a quarter of a point of its steps at the Danger scale's powerStep (the steps are the source)
 //   GS-4  A TRAIT IS A RULE: a name of its own (no item, no other Trait, no filler word), a Trait slot whose equip slots have weight,
 //         offense / defense / heal, a scope, a `when` in the bar's own conditions (a known metric, one of its operators, a value its
-//         picker allows, a known subject, a real effect) and never the always-true one (in_fight: a rule that is always on is a
+//         picker allows, a known subject (or the Trait's own, TRAIT_SUBJECTS, which the rule editor never offers), a real effect) and never the always-true one (in_fight: a rule that is always on is a
 //         number), its best seat a real seat on its own source, a source that is a hunting ground or a Catacomb wing, a tooltip in the
 //         genre style ('+{pct}%' or '−{pct}%' by what it raises, 'Party: ' exactly when party-wide, '{gain}' exactly on a trade, no
 //         sentence, no semicolon, no dash), a trade only on offense, and a Trait that pays for running low (item_qty at most or under)
@@ -60,6 +60,10 @@ import { veryRarePairs } from '../src/core/trait-roll.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* the two grounds 12-targets.md section 7 makes of the Catacombs in wave 2; a Trait may name them before their rows exist */
 const PLANNED_SOURCES = Object.freeze(['catacomb_bone_wing', 'catacomb_flooded_wing']);
+/* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
+   rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
+   one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
+const TRAIT_SUBJECTS = Object.freeze({ allies_below: Object.freeze({ under_65: 'drowned_oath' }) });
 const RAISES = new Set(['offense', 'defense', 'heal']);
 const SCOPES = new Set(['self', 'party']);
 const MOVES = new Set(['area', 'spell', 'ranged']);
@@ -107,6 +111,8 @@ function srcFiles() {
 
 /* THE VERY RARE PAIR RULE: the roller's own (src/core/trait-roll.js veryRarePairs), re-exported for the readers that took it from here */
 export { veryRarePairs };
+/* the catalogue is read with every ground open: a necklace's Traits all live on grounds still to come (what rolls today is drop-formula DF-4's) */
+const everyGround = () => true;
 
 /** The candidates doc as rows: { n, name, slot, source } by number, and the similar groups as lists of numbers. */
 export function readDoc(text) {
@@ -154,6 +160,8 @@ export function problems(d) {
   else if ((ts[2] - ts[0]) * 3 >= G.tierSteps) out.push('GS-3 rank 1 to rank 3 spans a third of a tier or more');
   if (!(G.conditionalStepsMax >= ts[2] && G.conditionalStepsMax <= G.tierSteps)) out.push('GS-3 conditionalStepsMax is under rank 3 or over a tier');
   for (const k of ['traitAverageSharePm', 'dominanceMaxPm']) if (!(Number.isInteger(G[k]) && G[k] > 0 && G[k] < 1000)) out.push('GS-3 ' + k + ' is not inside (0, 1000)');
+  const rw = G.veryRareRunaway || {};
+  if (!(rw.cellsPm > G.dominanceMaxPm && rw.cellsPm < 1000 && rw.leadSteps >= ts[2] && rw.leadSteps <= G.tierSteps)) out.push('GS-3 veryRareRunaway bans a pair for being the best, or never bans one');
   const rd = G.rankDepths || [];
   if (rd.length !== ts.length || rd[0] !== 1 || !rd.every((x, i) => Number.isInteger(x) && x <= d.DEPTHS && (i === 0 || x > rd[i - 1]))) out.push('GS-3 rankDepths is not one rising start a rank from depth 1');
   if (!G.pity || G.pity.rare !== true) out.push('GS-3 the Rare roll has no pity');
@@ -193,6 +201,12 @@ export function problems(d) {
   }
   const covered = new Set(Object.values(G.traitSlots).flat());
   for (const s of slots) if (!covered.has(s)) out.push('GS-4 equip slot ' + s + ' has no Trait slot');
+  for (const [mid, own] of Object.entries(TRAIT_SUBJECTS)) for (const [subject, id] of Object.entries(own)) {
+    const m = metrics.get(mid), t = d.TRAITS[id];
+    if (m && m.subject && Object.prototype.hasOwnProperty.call(m.subject, subject)) out.push('GS-4 the rule editor offers ' + mid + ' ' + subject + ', which only ' + id + ' may use');
+    if (!t || t.when.metric !== mid || t.when.subject !== subject) out.push('GS-4 ' + id + ' no longer uses ' + subject + ': take it out of TRAIT_SUBJECTS');
+    else if (!String(t.tip).includes('below ' + subject.slice(6) + '% health')) out.push('GS-4 ' + id + ': the tooltip does not say ' + subject.slice(6) + '%');
+  }
   for (const [id, t] of Object.entries(d.TRAITS)) {
     const at = 'GS-4 ' + id + ': ';
     const name = String(t.name || '');
@@ -214,7 +228,7 @@ export function problems(d) {
       if (m.value === 'bool' && typeof w.value !== 'boolean') out.push(at + 'a yes/no condition with value ' + w.value);
       if ((m.value === 'pct' || m.value === 'count') && !(Number.isInteger(w.value) && w.value >= m.range[0] && w.value <= m.range[1])) out.push(at + 'value ' + w.value + ' outside ' + m.id + '\'s picker');
       if (m.value === 'effect' && !d.EFFECT_IDS.includes(w.value)) out.push(at + 'an effect condition on ' + w.value + ', no status');
-      if (w.subject !== undefined && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
+      if (w.subject !== undefined && (TRAIT_SUBJECTS[m.id] || {})[w.subject] !== id && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
       /* running low pays only on a hunt that started well stocked (#36: never "pack 50 arrows and it is always on") */
       if (m.id === 'item_qty' && (w.op === 'lte' || w.op === 'lt')) {
         const sm = t.startMin;
@@ -249,7 +263,7 @@ export function problems(d) {
   }
   for (const s of Object.keys(G.traitSlots)) {
     const of = rows.filter(([, t]) => t.slot === s);
-    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s));
+    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround));
     if (of.length < 2 || new Set(of.map(([, t]) => t.key)).size < 2 || !pairs.length) out.push('GS-5 slot ' + s + ' cannot roll a Very Rare (no allowed pair of 2 keys)');
   }
   for (const g of doc.similar) {
@@ -273,7 +287,7 @@ export function problems(d) {
     const pool = d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
     for (const s of Object.keys(G.traitSlots)) {
-      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s)) {
+      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround)) {
         if (d.TRAITS[a].key === d.TRAITS[b].key || a === b) out.push('GS-5 a Very Rare pair of one key: ' + a + ' + ' + b);
         if (d.TRAITS[a].slot !== s || d.TRAITS[b].slot !== s) out.push('GS-5 a Very Rare pair off its slot: ' + a + ' + ' + b);
       }
@@ -333,6 +347,7 @@ const MUTANTS = [
   ['GS-5 a max rank over its entry', (d) => { d.DANGER_GROUNDS.muster_barrows.maxRank = 3; }],
   ['GS-3 rank spread a third of a tier', (d) => { d.GEAR_STEPS.traitSteps = [2, 5, 9]; }],
   ['GS-3 ranks not rising', (d) => { d.GEAR_STEPS.traitSteps = [4, 4, 6]; }],
+  ['GS-3 a pair banned for winning', (d) => { d.GEAR_STEPS.veryRareRunaway = { cellsPm: 400, leadSteps: 10 }; }],
   ['GS-3 conditional cap over a tier', (d) => { d.GEAR_STEPS.conditionalStepsMax = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 average share at 1000', (d) => { d.GEAR_STEPS.traitAverageSharePm = 1000; }],
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],
@@ -352,6 +367,10 @@ const MUTANTS = [
   ['GS-4 a wrong operator', (d) => { d.TRAITS.captains_due.when.op = 'gte'; }],
   ['GS-4 a value outside the picker', (d) => { d.TRAITS.last_file.when.value = 140; }],
   ['GS-4 a subject the metric lacks', (d) => { d.TRAITS.floodmark.when.subject = 'everyone'; }],
+  ['GS-4 the rule editor offers a Trait\'s own subject', (d) => { d.METRICS = d.METRICS.map((m) => (m.id === 'allies_below' ? { ...m, subject: { ...m.subject, under_65: '65% health' } } : m)); }],
+  ['GS-4 another Trait on Drowned Oath\'s subject', (d) => { Object.values(d.TRAITS).find((t) => t.when.subject === 'under_60').when.subject = 'under_65'; }],
+  ['GS-4 a Trait subject nobody uses', (d) => { d.TRAITS.drowned_oath.when.subject = 'under_70'; }],
+  ['GS-4 a Trait subject its tooltip misstates', (d) => { d.TRAITS.drowned_oath.tip = d.TRAITS.drowned_oath.tip.replace('65%', '60%'); }],
   ['GS-4 an effect that is no status', (d) => { d.TRAITS.worrier.when.value = 'burning'; }],
   ['GS-4 a source that is nowhere', (d) => { d.TRAITS.file_breaker.source = 'the_moon'; d.TRAITS.file_breaker.best.ground = 'the_moon'; }],
   ['GS-4 sized on another ground', (d) => { d.TRAITS.file_breaker.best.ground = 'catacomb_bone_wing'; }],

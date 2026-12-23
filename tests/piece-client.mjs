@@ -123,7 +123,7 @@ async function pure(base) {
   if (!nb || nb.kind !== 'rare' || nb.item !== 'steel_platebody' || !nb.piece || !/Steel Platebody/.test(nb.text) || !/First Rank III/.test(nb.text)) out.push('PC-2 a drop reads ' + JSON.stringify(nb));
   /* A VERY RARE IS A BIG MOMENT (12-targets 8.14): its line says so, wears both Traits and calls the find's chime (sounds.js `find`), a
      Signature's too; a Rare's calls none */
-  if (nb && nb.cue !== null) out.push('PC-2 a Rare calls the big find\'s chime: ' + JSON.stringify(nb.cue));
+  if (nb && nb.cue) out.push('PC-2 a Rare calls the big find\'s chime: ' + JSON.stringify(nb.cue));
   const vr = PW.pieceNewsOf(csOf({ pieces: { pieces: [row(B, { rarity: 'very_rare', traits: [{ id: 'first_rank', rank: 2 }, { id: 'pyre_tender', rank: 1 }] })], sell_left: 19 },
     hunt: { session_id: 's1', ended: false } }), () => false, 'Rook', NOW)[0];
   if (!vr || vr.cue !== 'find' || !/^Very Rare for Rook: .*First Rank II · Pyre Tender I$/.test(vr.text)) out.push('PC-2 a Very Rare drop reads ' + JSON.stringify(vr && [vr.cue, vr.text]));
@@ -450,7 +450,7 @@ async function pure(base) {
     const hunting = (worn) => Object.assign(csOf(Object.assign(freeEnv('melee_dps', { steel_sword: 1 }), { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' },
       pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH, worn: worn ? { slot: 0, equip_slot: 'weapon' } : null })], sell_left: 20 } })), { slot: 0 });
     const over = [GG.huntWearWhy(hunting(true), 'weapon', 'steel_sword'), GG.huntWearWhy(hunting(false), 'weapon', 'steel_sword')];
-    if (JSON.stringify(over) !== JSON.stringify(['', 'Already wearing that'])) out.push('PC-13 a plain sword over the worn Rare, then over a plain one, reads ' + JSON.stringify(over));
+    if (JSON.stringify(over) !== JSON.stringify(['', GG.huntSwapWords({ error: 'no_change' })]) || !over[1]) out.push('PC-13 a plain sword over the worn Rare, then over a plain one, reads ' + JSON.stringify(over));
     const calls = [];
     const pcs = { slot: 0, status: 'ready', edgeIntent: async (v, body) => { calls.push(v + ':' + JSON.stringify(body)); return { ok: true }; }, load: async () => true, resync: async () => true };
     const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);

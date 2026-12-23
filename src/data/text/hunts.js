@@ -227,7 +227,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   /* the recommendation with both its numbers, over the list */
   bringing: 'Bringing {name}…',
-  joined: '{name} joined the party',
+  joined: '{name} joined the party.',
   telling: 'Notifying party…',
   party_warned: 'Your party was warned. Press again to go.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */

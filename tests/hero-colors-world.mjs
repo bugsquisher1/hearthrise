@@ -84,7 +84,7 @@ try {
   const big2 = await hash('.hero-preview');
   step('CW-2 a Body pick repaints it too', big1 !== big2);
   const plate = await offered();
-  step('CW-2 the plate offers its Plume and Waist cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
+  step('CW-2 the plate offers its Plume and Waist Cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
   await page.click('.hero-way[data-hero-set="ranger"]');
   const leathers = await offered(), big3 = await hash('.hero-preview');
   await page.click('[data-hero-region="legs"][data-hero-dye="14"]');
@@ -133,7 +133,7 @@ try {
   const tabs = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-of-regions .hw-tab')).map((b) => b.textContent));
   await page.click('[data-hs-act="of-pick"][data-outfit="knight"]');
   await page.waitForTimeout(200);
-  step('CW-4 the knight offers its plume and its waist cloth, by name', (await tabs()).join() === 'Plume,Waist cloth', (await tabs()).join());
+  step('CW-4 the knight offers its plume and its waist cloth, by name', (await tabs()).join() === 'Plume,Waist Cloth', (await tabs()).join());
   const says = () => page.evaluate(() => document.querySelector('.hw-of-shows').textContent);
   /* the knight's own parts, as its row names them, and nothing said of other outfits (no hidden change yet) */
   const knight = OUTFIT_ROWS.knight, knightParts = knight.regions.map((g) => knight.parts[g]).join(', ');

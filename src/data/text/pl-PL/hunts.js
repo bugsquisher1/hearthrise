@@ -142,7 +142,7 @@ export const HUNTS = {
   depth_how_pays: 'Każda Głębia ma silniejsze potwory, które dają więcej XP, złota i łupów. Zabójstwo na Głębi {of} daje około dwa do czterech razy więcej XP niż na Głębi 1.',
   depth_how_low: 'Bohaterowie w pobliżu najniższego Poziomu łowiska dostają na nim dodatkowe XP. Premia maleje z każdym brakującym Poziomem, a przy 10 brakujących znika całkiem. Bohaterowie, którzy mają o wiele za słaby ekwipunek i umiejętności na dane łowisko, zadają też mniej obrażeń i słabiej leczą.',
   bringing: 'Sprowadzanie: {name}…',
-  joined: '{name} dołącza do drużyny',
+  joined: '{name} dołącza do drużyny.',
   telling: 'Powiadamianie drużyny…',
   party_warned: 'Drużyna ostrzeżona. Kliknij ponownie, aby iść.',
   party_not_warned: 'Drużyna nie dostała ostrzeżenia. {why}',

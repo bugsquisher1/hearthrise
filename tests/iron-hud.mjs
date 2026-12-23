@@ -98,7 +98,7 @@ import { noShot } from '../src/shell/ammo-plan.js';
 import { wornRoleKey, roleForWeapon, shotArmOf } from '../src/data/hunt-roles.js';
 import { supplyPlan, offersOf, splitOf, lastSlotOf } from '../src/shell/widgets/iron-supplies.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
-import { fitsSlot, carriedFor } from '../src/shell/widgets/iron-equip.js';
+import { fitsSlot, carriedFor, emptySocketTip } from '../src/shell/widgets/iron-equip.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
@@ -160,7 +160,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { noShot, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { emptySocketTip, noShot, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -330,6 +330,10 @@ export function check(M) {
   ok('IH-31', !none31.length, 'no ! on a weapon with nothing it can fire: ' + JSON.stringify(none31));
   const fires31 = [['practice_bow', 'bronze_arrows'], ['practice_bow', 'iron_arrows'], ['practice_crossbow', 'iron_bolts'], ['practice_crossbow', 'bronze_bolts'], ['bronze_sword', null], ['bronze_sword', 'copper_whetstone'], ['practice_bow', null, null]].filter((a) => marks(...a) !== 'false,false');
   ok('IH-31', !fires31.length, 'a ! where nothing is wrong: ' + JSON.stringify(fires31));
+  /* ...and its tooltip names the hero's own weapon, never the other one */
+  const arms31 = [['practice_bow', 'bow'], ['practice_crossbow', 'crossbow'], ['bronze_sword', null]].filter(([w, arm]) => M.supplyPlan('ammo', [], { ...SET, slots: [], store: [], role: roleForWeapon(wornRoleKey({ weapon: w }, ITEMS)), arm: shotArmOf(ITEMS[w]) }, { count: () => 0, worn: null, bag: bag31, skills: {} }).arm !== arm);
+  const says31 = [['bow', 'Bow'], ['crossbow', 'Crossbow']].filter(([arm, word]) => !M.emptySocketTip('ammo', true, arm).includes('>' + word + '<'));
+  ok('IH-31', !arms31.length && !says31.length, 'the empty slot\'s tooltip names the wrong weapon: ' + JSON.stringify([arms31, says31]));
   /* IH-20 */
   const wire = [use('cooked_shrimp', 60), cast('power_strike'), use('salted_shrimp', 45), null, null], ids20 = (b) => b && b.map((w) => (w ? w.action.id : '-')).join();
   ok('IH-20', ids20(M.withPress(wire, 'down', 0, [0, 2])) === 'salted_shrimp,power_strike,cooked_shrimp,-,-' && ids20(wire).startsWith('cooked_shrimp'), 'Use Later answers ' + ids20(M.withPress(wire, 'down', 0, [0, 2])) + ', or it changed the bar it was given');
@@ -450,6 +454,7 @@ const MUTANTS = [
   ['IH-19', 'a Wand hero has a whetstone slot', { lastSlotOf: (r) => lastSlotOf(r) || 'whetstone' }],
   ['IH-19', 'a worn whetstone is not shown', { supplyPlan: (k, ...a) => ({ ...supplyPlan(k, ...a), ...(k === 'ammo' ? { next: null } : {}) }) }],
   ['IH-31', 'a crossbow over arrows wears no ! (owner 2026-12-23: a bow switched for a crossbow)', { supplyPlan: (k, l, s, o) => supplyPlan(k, l, { ...s, arm: null }, o), noShot: (s, ...a) => noShot({ ...s, arm: null }, ...a) }],
+  ['IH-31', 'the empty slot says Bow or Crossbow to every shooter', { emptySocketTip: (of, dry) => emptySocketTip(of, dry) }],
   ['IH-31', 'an empty slot wears no !', { supplyPlan: (...a) => ({ ...supplyPlan(...a), dry: false }) }],
   ['IH-31', 'a melee hero is told to change ammo', { noShot: (s, ...a) => noShot({ ...s, role: 'ranger' }, ...a) }],
   ['IH-31', 'the ! flashes before the bag comes', { noShot: (s, w, bag, k) => noShot(s, w, bag || [], k) }],

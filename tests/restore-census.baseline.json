@@ -1918,7 +1918,7 @@
   },
   "hr_hunt_action_ids": {
    "class": "seeded",
-   "replay": 37,
+   "replay": 43,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the consume and attack_with_item ids a slot may name (condition-metrics.js CONSUME_KINDS, consumables.js own rows, supplies.js ammo). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_after_choices": {
@@ -1933,7 +1933,7 @@
   },
   "hr_hunt_basic_supplies": {
    "class": "seeded",
-   "replay": 48,
+   "replay": 53,
    "note": "Generated catalogue (2026-10-22-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check): the store's per-use supplies (src/data/supply-basics.js). Rebuilt from repo, never restored."
   },
   "hr_hunt_condition_limits": {
@@ -2040,7 +2040,7 @@
   },
   "hr_hunt_supplies": {
    "class": "seeded",
-   "replay": 62,
+   "replay": 68,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the 52 supplies a hunt bag may hold (kind, essential flag, heal amount, combat buff type), from src/data/supplies.js. hr_hunt_enter / hr_hunt_restock refuse anything else; an EMPTY rebuild would refuse every bag (fail closed). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_target_modes": {
@@ -2110,12 +2110,12 @@
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 1154,
+   "replay": 1160,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1501,
+   "replay": 1507,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2405,7 +2405,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 102,
+   "replay": 107,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_signature_chest_drops": {
@@ -2455,7 +2455,7 @@
   },
   "hr_start_inventory": {
    "class": "seeded",
-   "replay": 12,
+   "replay": 13,
    "note": "Generated from src/data/start-kit.js — the items a fresh character is created holding. Three rows on 2026-08-15, four now. Rebuilt from repo, never restored."
   },
   "hr_start_kit": {
@@ -2465,7 +2465,7 @@
   },
   "hr_start_kit_lines": {
    "class": "seeded",
-   "replay": 14,
+   "replay": 15,
    "note": "Generated from src/data/start-kit.js (ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET) into 1037-first-hour-kit-lines.generated.sql: the starting kit by part and the picked set worn. Rebuilt from repo, never restored."
   },
   "hr_start_skill_xp": {
@@ -2490,7 +2490,7 @@
   },
   "hr_store_terms": {
    "class": "seeded",
-   "replay": 48,
+   "replay": 53,
    "note": "Generated catalogue (1081-bench-cut-store-terms-catalogue.generated.sql, carrying 1061-store-step-catalogue whole; tools/gen-store-prices.mjs from src/data/supply-basics.js STORE_TERMS): a store use's price terms, one row per hr_hunt_basic_supplies row. Empty, hr_store_price answers null and every store use is refused not_for_sale (a hunt on store supplies ends on its empty line): nothing is sold, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_disciplines": {
@@ -2734,7 +2734,7 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 147,
+   "replay": 152,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
   },
   "hr_trade_tools": {

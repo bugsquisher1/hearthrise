@@ -134,15 +134,16 @@ async function checks(overrides, shots, opts) {
         if (asked(s, 'hr_trade_order_quote').length !== 1 || (await page.$eval(W + '.wk-num', (e) => e.value)) !== '438') fails.push('WK-2 Max asked the server or did not show the max' + at);
         /* typed: 600 is more than the max, the server brings it down; the ask goes once the typing rests */
         await page.fill(W + '.wk-num', '250');
-        await page.waitForTimeout(700);
+        const quoted = async (n) => { for (let i = 0; i < 60 && asked(s, 'hr_trade_order_quote').length < n; i++) await page.waitForTimeout(100); await page.waitForTimeout(400); };   // the typing's rest runs long on a busy machine
+        await quoted(2);
         const q2 = asked(s, 'hr_trade_order_quote');
         if (q2.length !== 2 || q2[1].p_amount !== 250) fails.push('WK-2 the typed amount' + at + ' asked ' + JSON.stringify(q2.slice(1)));
         await shot(page, 'work-iron-typed-' + viewport.width);
         /* a small order's XP is the server's, rounded DOWN (src/core/trades.js jobBound; town review: 10 shrimp promised 4 and gave 3): 7 at 3.7 s is 25.9 s */
-        await page.fill(W + '.wk-num', '7'); await page.waitForTimeout(700);
+        await page.fill(W + '.wk-num', '7'); await quoted(3);
         const smallXp = await page.$eval(W + '[data-f="xp"] > b', (b) => b.textContent), wantXp = Math.floor((25900 * xpPm(12, 1)) / 1000000);
         if (!smallXp.startsWith(wantXp + ' Cooking')) fails.push('WK-2 a 25.9 s order' + at + ' promises ' + JSON.stringify(smallXp) + ', the server pays ' + wantXp);
-        await page.fill(W + '.wk-num', '250'); await page.waitForTimeout(700);
+        await page.fill(W + '.wk-num', '250'); await quoted(4);
         /* Start: ONE order start of the server's order, amount and gold, no count of tries */
         await click(page, '.wk-start', 500);
         const st = asked(s, 'hr_trade_order_start'), old = asked(s, 'hr_trade_job_start');

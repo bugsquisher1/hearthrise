@@ -68,11 +68,11 @@ export function trainingView(cs, tr, sc) {
   }
   const from = (stop, at = [], more = {}) => walk({ ...base, stop, at: [age, ...at.map((ms) => ms + age)], ...more });
   const whole = from(p.stop), open = !whole.end.length, tiles = from(p.stop, TILES.map((n) => n * HOUR), { capMs: age + TILES[TILES.length - 1] * HOUR });
-  const start = whole.at[0], free = from(NONE);
+  const start = whole.at[0];
   p.forecast = Object.freeze({
     xpH, boostMs: start.boostMs, now: start, open, end: whole.end, last: open ? from(p.stop, [OPEN_HOURS * HOUR]).at[1] : whole.last, age, tiles: tiles.at.slice(1), ups: whole.ups.map((u) => ({ ms: u.ms - age, level: u.level })).filter((u) => u.ms > 0),
-    /* the gold alone, whatever the player has set: how far the stick's brass goes */
-    reach: free.end.length ? free.last : null, reachEnd: free.end,
+    /* how far the stick's brass goes: to where this session ends, by gold or by a limit */
+    reach: open ? null : whole.last, reachEnd: whole.end,
     nextMs: less(toNext({ skill, xp, xpH, boostPm: pm, boostMs }), age), plainMs: toNext({ skill, xp, xpH }), itemMs: toNext({ skill, xp, xpH: xpH * pm / 1000 }),
     /* one limit by itself: ms from now, or null when it is past what is walked */
     alone(k) { const r = from({ ...NONE, [k]: p.stop[k] }, [], k === 'reserve' ? { maxHours: null } : { maxHours: null, fee: false }); return r.end.length ? r.last.ms - age : null; },

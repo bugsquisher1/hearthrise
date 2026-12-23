@@ -416,19 +416,19 @@ async function pure(base) {
   }
 
   /* PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait, was
-     never offered by Equip better pieces, and sat under seven Practice weapons): Ram's Head is sized on the melee seat, so a melee hero in a
+     never offered by Equip better pieces, and sat under seven Practice weapons): Pruning Cut is sized on the melee seat, so a melee hero in a
      plain Steel Sword is offered the account's free Rare Steel Sword, its Trait the gain, put on by its own hr_piece_wear and never in the
      `equip` delta; it beats its plain twin in the bag; a tank is offered nothing (CONTROL); a plain sword of more steps still wins (CONTROL);
      in a hunt it is an op of the one hr_hunt_equip by the hunt's rules (Tyler 2026-12-21); in town the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
   {
-    const RH = [{ id: 'rams_head', rank: 1 }];
+    const RH = [{ id: 'pruning_cut', rank: 1 }];
     const freeEnv = (role, bag) => Object.assign(heroEnv(bag, []), { role: { id: role, weapon: 'sword' },
       pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH })], sell_left: 20 } });
     const planOf = (e) => UL.upgradeOf(Object.assign(csOf(e), { slot: 0 }));
     const wantWear = JSON.stringify([{ slot: 'weapon', piece: F }]);
     const fits = planOf(freeEnv('melee_dps', {}));
     if ('weapon' in fits.ops || JSON.stringify(fits.wear) !== wantWear || !fits.picks.some((k) => k.piece === F)) out.push('PC-13 a melee hero\'s plan for its seat\'s free Rare reads ' + JSON.stringify({ ops: fits.ops, wear: fits.wear }));
-    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Ram\'s Head I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
+    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Pruning Cut I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
     const twinBag = planOf(freeEnv('melee_dps', { steel_sword: 1 }));
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));

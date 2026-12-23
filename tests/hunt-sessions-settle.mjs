@@ -1954,7 +1954,9 @@ const TALENT_GROUND = 'meadowbrook_thicket';
 const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_empty: 'end' },
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
-const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 } };
+/* (Balanced, the default until 1621-party-styles-role-defaults.generated.sql: a tank's own default is Defensive now, on which this hero
+   lives, and a lever that puts it on Defensive would change nothing) */
+const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 }, options: { ...WEAK.options, stance: 'balanced' } };
 /* THE TOWN JOB A HUNT GOES BACK TO (1079-one-town-work-cut.sql): the gathering nodes and the bench are cut, a trade job keeps its
    hero idle (and out of every hunt door, 1080), so the one run a hero can be ON at Enter is the Great Hearth's fuel run. `hearth(o, n)`:
    the fixture `o` burning Pithwood, a run of `n` with the `n` it burns in the bag, so its resume has its count and its fuel. */
@@ -3162,7 +3164,7 @@ const DB_ARMS = {
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
     const PLATE = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
     const DYING = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200, ...Object.fromEntries(Object.values(PLATE).map((i) => [i, 1])) }, bag: [],
-      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+      options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };   // Balanced: on a tank's default (Defensive, 1621) it lives
     const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
     const cutsOf = (door, a, b) => {
       const o = [];
@@ -3347,7 +3349,7 @@ const DB_ARMS = {
     const exec = makeExec(db);
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
     const HERO = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200 }, bag: [],
-      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+      options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };   // Balanced: on a tank's default (Defensive, 1621) it lives
     const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
     const SPAN = 120000;
     /* the closed door's windows: every 2 s; the viewed door's: a player's irregular asks, each past the 15 s floor */
@@ -4977,7 +4979,7 @@ const DB_ARMS = {
        +720 s sells one, and from 14 g the first window ran out before a Bone dropped (gold_out) */
     const START = 17;
     const h = await hunter(db, M, { minutesAgo: 25, inv: {}, bag: [], gold: START, level: 3,
-      options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
+      options: { stance: 'balanced', supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_shrimp').price;
     await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);

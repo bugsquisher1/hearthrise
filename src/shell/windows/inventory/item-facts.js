@@ -2,7 +2,6 @@
 // src/shell/windows/inventory/item-facts.js — WHAT THE ITEM DETAILS WINDOW IS OPEN ON, AND ITS FACTS IN WORDS (?ui=iron; iron-item.js draws them).
 //
 //   subjectOf(st)            { key, id, piece, slot, qty } | null: a free Rare (sc.piece), a worn piece (sc.worn, its slot) or the picked stack
-//   rareShown(st)            the free Rares the open tab shows, as the bag draws them (iron.js): { all, n, list }
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
@@ -20,7 +19,7 @@ import { dec } from '../../../data/lang.js';
 import { whole, shortTime } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
-import { freePiecesOf, piecesOf, wornPieceOf } from '../../../session/piece-sections.js';
+import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { kindWords } from '../../item-lore.js';
 import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf } from '../../imbue-words.js';
 import { kindOf, statLines, namedFuelOf, isRemains, cookOf } from '../../bag-model.js';
@@ -33,20 +32,14 @@ import { statName, statText } from '../../stat-names.js';
 import { roleName } from '../../role-name.js';
 import { bundleOutfitOf } from './outfit-bundle.js';
 import { selectedIds } from './selection.js';
-import { stackPieces } from './doll.js';
+import { rareShown, pickedRares } from './rare-picks.js';
 
 /* ── the subject ── */
-
-/** The free Rares the open tab shows (All and Gear), by name when a search is on: they stand in the bag's grid, before the stacks. */
-export function rareShown(st) {
-  const { list, n } = stackPieces(piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
-  const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
-  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base)).toLowerCase().includes(q)) : [] };
-}
 
 export function subjectOf(st) {
   const { sc } = st;
   if (sc.carry || (sc.tab !== 'bag' && !sc.worn)) return null;
+  if (sc.picking && pickedRares(st).cells) return null;   // a selection with Rares in it is the bar's
   if (sc.piece) {
     const piece = freePiecesOf(st.cs).find((p) => p.id === sc.piece);
     return piece ? { key: 'rare:' + piece.id, id: piece.base, piece, slot: null, qty: 1 } : null;

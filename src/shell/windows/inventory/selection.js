@@ -114,13 +114,15 @@ export function selectedIds(sc, items) {
   return Array.from(sc.sel).filter((id) => have.has(id));
 }
 
-/** "3 selected · value 120 gp" at the shop's bids; with no shop yet, the count alone; nothing selected, no line at all. */
-export function selectionWords(ids, items, bids) {
-  const n = ids.length;
+/** "3 selected · value 120 gp" at the shop's bids; with no shop yet, the count alone; nothing selected, no line at all. `rares`: the Rares picked
+    with them (rare-picks.js pickedRares), each at the price the server sent. */
+export function selectionWords(ids, items, bids, rares = { cells: 0, pieces: [] }) {
+  const n = ids.length + rares.cells;
   if (!n) return '';
   if (!bids) return t('bag.selected', { count: n });
   const want = new Set(ids);
   const v = bagValue(items.filter((r) => want.has(r.id)), bids);
+  for (const p of rares.pieces) if (p.sell === null) v.unpriced += 1; else v.total += p.sell;
   return v.unpriced ? t('bag.selected_worth_unpriced', { count: n, worth: gold(v.total), unpriced: whole(v.unpriced) })
     : t('bag.selected_worth', { count: n, worth: gold(v.total) });
 }

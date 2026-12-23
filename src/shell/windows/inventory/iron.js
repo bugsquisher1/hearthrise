@@ -47,7 +47,8 @@ import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
 import './iron-menu.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
-import { rareShown, subjectOf } from './item-facts.js';
+import { subjectOf } from './item-facts.js';
+import { rareShown, rareKey, pickCount } from './rare-picks.js';
 import { IRON_CATS, groupCounts } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplies.js';
@@ -111,6 +112,7 @@ function patchCells(root, st, ctx, rare) {
       text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-cur', st.sc.piece === p.id);
+      attr(li, 'aria-selected', String(st.sc.sel.has(rareKey(p.id))));
     },
     gem: gemOf,
   });
@@ -203,7 +205,7 @@ function paintBag(root, st, ctx, overWords) {
   cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
-  cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && selectedIds(sc, st.items).length > 1);
+  cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && pickCount(st) > 1);
   patchAdvanced(root, st, ctx);
   cls(root.querySelector('.iv-adv'), 'is-on', st.prefs.advanced);
 }

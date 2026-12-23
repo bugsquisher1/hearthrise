@@ -29,11 +29,13 @@
 //         Automation; Tamsin's Tally shows nine tasks whole at 1366x768 with Reward over them, and on a lower page ends on a whole row with an arrow for the rest; a picture dropped on the World is not opened (Fable reviews 2026-12-23 A2, B3, B5)
 //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
+//   IY-11 a Rare is picked with Ctrl, Shift and Ctrl+A as a stack is, and the bar counts and values it; Deposit sends the stacks in one ask and the Rares in one;
+//         Sell names them before it sends anything, then sells each at the server's price, and a refusal half way says what was sold and keeps the rest picked
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js
+// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -438,6 +440,53 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IY-11')) {
+      const id = (n) => '44444444-4444-4444-8444-44444444444' + n, rare = (n, base, slot, sell, trait) => ({ id: id(n), base, slot, rarity: 'rare', traits: [{ id: trait, rank: 1 }], il: 40, worn: null, escrow: null, sell });
+      const FREE = [rare(1, 'steel_helm', 'helmet', 1000, 'last_file'), rare(2, 'steel_helm', 'helmet', 1000, 'last_file'), rare(3, 'iron_belt', 'belt', 200, 'banked_coals'), rare(4, 'iron_boots', 'boots', 300, 'banked_coals')];
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { town(e); delete e.trade_jobs; e.pieces = { pieces: FREE, sell_left: 20, give_left: 3 }; } });
+      const cell = (n) => B + '.hw-pocket[data-piece="' + id(n) + '"]', ctrl = { modifiers: ['Control'] }, without = (ids) => { s.env.pieces = Object.assign({}, s.env.pieces, { pieces: s.env.pieces.pieces.filter((p) => !ids.includes(p.id)) }); };
+      const see = () => page.evaluate((b) => { const w = document.querySelector(b.trim()), on = (e) => !!e && e.getClientRects().length > 0, q = (x) => w.querySelector(x);
+        return { rares: [...w.querySelectorAll('.hw-pocket[data-piece][aria-selected="true"]')].length, all: [...w.querySelectorAll('.hw-pocket[data-item]')].every((e) => e.getAttribute('aria-selected') === 'true'),
+          bar: on(q('.hw-bulk')) ? q('.hw-selcount').textContent : '', lock: on(q('[data-hs-act="lock-sel"]')), item: on(q('.iv-item')), ask: on(q('.hw-confirm')) ? [q('.hw-confirm-q').textContent, q('[data-hs-act="confirm-yes"]').textContent].join(' | ') : '', msg: q('.hh-intent-msg').textContent }; }, B);
+      if (!up || !(await openBag(page))) fails.push('IY-11 CONTROL: the town\'s Inventory did not open');
+      else {
+        await page.waitForTimeout(500);
+        const want = (got, w, what) => { for (const k of Object.keys(w)) if (w[k] instanceof RegExp ? !w[k].test(got[k]) : got[k] !== w[k]) fails.push('IY-11 ' + what + ': ' + k + ' is ' + JSON.stringify(got[k])); };
+        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);
+        want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: false, item: false }, 'two Rares picked with Ctrl');
+        if (shots) await shot(page, 'steady-rares-picked');
+        await go(page, cell(4), ctrl); await go(page, cell(1), ctrl);
+        want(await see(), { rares: 2, bar: /^2 selected, worth 2,200 gp$/ }, 'one let go, and a square of two alike picked');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+        want(await see(), { rares: 0, bar: '' }, 'Escape');
+        await go(page, cell(1)); want(await see(), { rares: 0, item: true }, 'a plain press');
+        await go(page, cell(4), { modifiers: ['Shift'] });   // on a stack, with Chat open, Shift links it there
+        want(await see(), { rares: 3, item: false }, 'Shift from one Rare to another');
+        await page.keyboard.press('Escape'); await page.keyboard.press('Control+a'); await page.waitForTimeout(200);
+        want(await see(), { rares: 3, all: true }, 'Ctrl+A');
+        await page.keyboard.press('Control+a'); await page.waitForTimeout(200);
+        /* Deposit: the stack in its one ask, both Rares in theirs */
+        s.answer = { hr_bank_move_many: () => { delete s.env.inventory.rat_tail; return Object.assign({ ok: true, count: 1 }, s.next()); },
+          hr_piece_store: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); },
+          hr_piece_sell: (b) => { if (b.p_piece === id(1)) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without([b.p_piece]); return Object.assign({ ok: true }, s.next()); } };
+        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
+        await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
+        const put = sent(s, 'hr_piece_store'), moved = sent(s, 'hr_bank_move_many');
+        if (put.length !== 1 || put[0].body.p_stored !== true || put[0].body.p_pieces.slice().sort().join() !== [id(3), id(4)].join() || moved.length !== 1 || moved[0].body.p_items.map((x) => x.item).join() !== 'rat_tail') fails.push('IY-11 Deposit sent ' + JSON.stringify([put, moved].map((l) => l.map((x) => x.body))));
+        want(await see(), { rares: 0, bar: '', msg: 'Deposited 1 stack, 2 Rares' }, 'after Deposit');
+        /* Sell: asked with the Rares named, nothing sent before the yes; the second refused, so the first is said as sold and the square is still picked */
+        await go(page, cell(1), ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
+        want(await see(), { ask: 'Sell 2 Rares? | Sell for 2,000 gp' }, 'the sale\'s question');
+        if (shots) await shot(page, 'steady-rares-sale');
+        if (sent(s, 'hr_piece_sell').length) fails.push('IY-11 a Rare was sold before the yes');
+        await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
+        const sold = sent(s, 'hr_piece_sell').map((x) => x.body.p_piece.slice(-1) + ':' + x.body.p_gold).join();
+        if (sold !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + sold);
+        want(await see(), { rares: 1, msg: /1,000 gp.+limit/ }, 'a sale stopped half way');
+      }
+      if (errors.length) fails.push('IY-11 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('IY-10')) {
       const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); delete e.trade_jobs; below(e); e.tally = Object.assign({}, TALLY, { order: BOARD.map((r) => r.item) }); } });
       s.answer = { hr_tally_view: () => ({ ok: true, hunting: false, tally: TALLY, board: BOARD }) };
@@ -555,6 +604,11 @@ const MUTANTS = [
   ['IY-10 a picture dropped on the page takes the game\'s place', 'src/shell/shell.js', ' holdDrops(doc);', ''],
   ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
+  ['IY-11 a Ctrl+click on a Rare opens it', 'src/shell/windows/inventory/item-acts.js', "action === 'piece-open' && pickRare(st, ev, el)", 'false'],
+  ['IY-11 Ctrl+A leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'selectKey(sc, k, mods, orderOf(st))', 'selectKey(sc, k, mods, st.shown)'],
+  ['IY-11 Deposit leaves the Rares in the bag', 'src/shell/windows/inventory/rare-picks.js', 'if (!r.ok || !pieces.length) return r;', 'return r;'],
+  ['IY-11 the sale does not name the Rares', 'src/shell/windows/inventory/state.js', 'else if (picked.list.length) lines', 'else if (false) lines'],
+  ['IY-11 a sale stopped half way says nothing of what it sold', 'src/shell/windows/inventory/rare-picks.js', 'return sold ? { ok: true, paid, stopped: r } : r;', 'return r;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],

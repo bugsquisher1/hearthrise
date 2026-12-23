@@ -59,6 +59,15 @@ function timedHere(fetcher) {
   };
 }
 
+/* A TAB BACK FROM SLEEP (2026-12-23: chat stayed silent until a reload). A socket that dies while the page is frozen is replaced as the page
+   shows again, its close never told to the topics: each still reads as joined, so the library joins none of them on the new one. A topic
+   that reads as joined while a socket is only being opened was joined on one that is gone: it is told so, as an ordinary drop tells it, and
+   the library joins it again once the new one is up. */
+function rejoinOnNewSocket(client) {
+  const s = client.realtime?.socketAdapter?.socket, connect = s?.connect;
+  if (connect) s.connect = () => { if (!s.conn) s.channels.forEach((ch) => { if (ch.isJoined()) ch.trigger('phx_error'); }); connect.call(s); };
+}
+
 /**
  * @param {object} sdk           the supabase-js namespace (window.supabase from the vendored UMD)
  * @param {object} store         a HearthriseStorage store
@@ -68,8 +77,10 @@ function timedHere(fetcher) {
  */
 export function createSupabaseClient(sdk, store, storageKey, lock, cfg = SUPABASE_CONFIG) {
   if (!sdk || typeof sdk.createClient !== 'function') throw new Error('supabase-js did not load');
-  return sdk.createClient(cfg.url, cfg.publishableKey, {
+  const client = sdk.createClient(cfg.url, cfg.publishableKey, {
     auth: { storage: storageAdapter(store), storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock },
     global: { fetch: timedHere(globalThis.fetch.bind(globalThis)) },
   });
+  rejoinOnNewSocket(client);   // before any topic is joined
+  return client;
 }

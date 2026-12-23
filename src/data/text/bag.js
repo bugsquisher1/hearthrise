@@ -134,7 +134,7 @@ export const BAG_TEXT = Object.freeze({
   store_grow_top: 'Bag at max size',
   store_gold_reading: 'Loading gold…',
   store_grow_short: 'Need {gold} more to expand',
-  store_expand_at: 'Expand (+{n}) for {gold}',
+  store_expand_at: 'Expand bag (+{n}) for {gold}',
   store_expand_tip: 'Room for {n} more stacks',
   store_expanding: 'Expanding bag…',
   store_expanded: 'Bag now holds {n} stacks',

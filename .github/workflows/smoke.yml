@@ -2343,6 +2343,12 @@ jobs:
         run: |
           node tests/iron-chat-tasks.mjs
           node tools/mutant-gate.mjs node tests/iron-chat-tasks.mjs --selftest
+      # tests/iron-entry.mjs
+      - name: The new first screens - sign-in answers, starting kits, hero names, a hero's time away
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-entry.mjs
+          node tools/mutant-gate.mjs node tests/iron-entry.mjs --mutate
       # tests/iron-hud.mjs
       - name: Iron HUD - the Hunting HUD behind its switch draws by its rules
         if: ${{ !cancelled() }}
@@ -7821,6 +7827,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/hero-colors-world.mjs
+      # tests/iron-entry-world.mjs
+      - name: The new first screens, played - sign up, a wrong password, a first hero, a returning player
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-entry-world.mjs
       # tests/market-pieces-window.mjs
       - name: Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
         if: ${{ !cancelled() }}

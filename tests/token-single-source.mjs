@@ -84,6 +84,9 @@ const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger typ
 const COMPONENT_SCOPED = {
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
+  '--z': 'the first screens (src/app/iron): how many CSS px one art px of the forged name takes, set by stage.js; local to .id-name',
+  '--heat': 'the first screens: which of the forged name\'s three heats is up, set by the fire\'s own light; local to .id-name',
+  '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',
   '--hmap-s': 'the Hunts parchment map: its zoom, a whole number, which every picture on it is drawn at; local to .hmap, written by hunt-map.js',
   '--hi-slot': 'the Hunting HUD\'s action bar: one slot\'s side, which its groups and second row are cut from; local to .hi-bar',
   '--hi-sup': 'the Hunting HUD\'s action bar: one supply socket\'s side; local to .hi-bar',

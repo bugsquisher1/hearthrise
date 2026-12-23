@@ -2318,7 +2318,8 @@ async function rules(M) {
     const read = await acc.roster();
     /* each hero's look is the World's own sprite (hero-look.js), for its portrait on the list; a slot with no hero has none */
     if (read.map((x) => (x.look ? typeof x.look.sprite : 'none')).join() !== 'string,string,none') return 'the roster looks were ' + JSON.stringify(read.map((x) => x.look));
-    const r = read.map(({ look, ...x }) => x);
+    if (!read[0].said || read[0].said.name !== 'Tester' || read[2].said) return 'the roster row carries ' + JSON.stringify(read.map((x) => x.said));   // the answer hero select reads (roster-visit.js)
+    const r = read.map(({ look, said, ...x }) => x);
     if (JSON.stringify(r) !== JSON.stringify([{ slot: 0, exists: true, unnamed: false, name: 'Tester', level: 9, gold: 1, goldV: 4, doing: 'Hunting in Mill Cellar' },
       { slot: 2, exists: true, unnamed: false, name: null, level: null, gold: 1, goldV: null, doing: null },
       { slot: 3, exists: false, unnamed: true, name: null, level: null, gold: null, goldV: null, doing: null }])) return 'roster was ' + JSON.stringify(r);

@@ -11,6 +11,7 @@ import { readServed } from '../../session/server.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { node, WAIT } from './parts.js';
+import '../../data/text/late/entry.js';
 
 const FILE = 'CHANGELOG.md';
 const HEAD = /^## v(\d+\.\d+\.\d+)\s+—\s+(\d{4}-\d{2}-\d{2})\s*(?:\((.+)\))?\s*$/m;
@@ -38,9 +39,9 @@ function fill(stage, box) {
 }
 
 export function openBoard(stage, servers) {
-  const up = { on: 'st_online', soon: 'st_online', off: 'st_offline' }[servers.kind] || 'st_unknown';
+  const up = { on: t('entry.status_online'), soon: t('entry.status_online'), off: t('entry.status_offline') }[servers.kind] || t('entry.status_unknown');
   const work = servers.kind === 'soon' ? t('entry.in_time', { time: servers.left }) : servers.kind === 'off' && servers.notice ? t('entry.underway') : t('entry.none_scheduled');
-  const body = node(stage.el.ownerDocument, '<div>' + IK.sec(t('entry.servers')) + IK.row(t('entry.status'), t('entry.' + up)) + IK.row(t('entry.maintenance'), work)
+  const body = node(stage.el.ownerDocument, '<div>' + IK.sec(t('entry.servers')) + IK.row(t('entry.status'), up) + IK.row(t('entry.maintenance'), work)
     + '<div class="id-gap"></div>' + IK.sec(t('entry.patch_notes')) + '<div data-id-notes>' + WAIT + '</div></div>');
   stage.over({ title: t('entry.board'), width: 560, height: 520, body });
   fill(stage, body.querySelector('[data-id-notes]'));

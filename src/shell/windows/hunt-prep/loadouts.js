@@ -24,14 +24,14 @@ import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
-import { gold, whole, MINUS } from '../../../render/format.js';
+import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { roleOfSet } from '../../bag-model.js';
-import { barKind } from '../../bar-assign.js';
+import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
-import { refusalWords } from '../../intent-words.js';
+import { refusalWords, runIntent } from '../../intent-words.js';
 import { heroNameAt } from '../../setup-words.js';
 import { nameKey } from '../../inline-name.js';
 import { draftKey } from '../../prep-draft.js';
@@ -119,20 +119,21 @@ function patchRack(host, ctx, sc, s, low) {
   });
 }
 
-/* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip */
+/* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip. A bar of another weapon type (readiness.js) reads as the press that
+   mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
   if (r.ready) return t('annex.ld_ok');
   const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
   return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
-const readyHtml = (ctx) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
-  const r = readinessOf(cs);
-  return IK.row(r.name, shortWord(cs, r), { tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
+const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
+  const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';
+  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
 }).join('');
 /* a readiness line is "Label: value" (prep.ready_*): the two halves of a row, or a line alone */
 function checkRow(c) {
   const at = c.text.indexOf(': ');
-  return at > 0 ? IK.row(c.text.slice(0, at), c.text.slice(at + 2), c.ok ? {} : { tone: 'loss' }) : '<p' + (c.ok ? '' : ' class="is-short"') + '>' + esc(c.text) + '</p>';
+  return at > 0 ? IK.row(c.text.slice(0, at), capital(c.text.slice(at + 2)), c.ok ? {} : { tone: 'loss' }) : '<p' + (c.ok ? '' : ' class="is-short"') + '>' + esc(c.text) + '</p>';
 }
 
 /* ── THE PICKED ONE: its name, its role, what can be done to it ── */
@@ -240,7 +241,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
   for (const c of ['.ld-bar', '.ld-rules']) attr(q(c), 'inert', s.form ? '' : null);
   cls(root, 'is-supplies', sup);
   prop(q('.ld-sup'), 'hidden', !sup);
-  markup(q('.ld-ready'), readyHtml(ctx));
+  markup(q('.ld-ready'), readyHtml(ctx, sc));
   if (sup) markup(q('.ld-sup'), suppliesHtml(ctx, sc));
   else {
     markup(q('.ld-head'), headHtml(sc, s));
@@ -372,6 +373,11 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
       const to = sc.leave;
       sc.leave = null;
       saveCopy(ctx, sc, repaint, false).then((r) => { if (to && r && r.ok) { goOn(ctx, sc, to); repaint(); } });
+      return true;
+    }
+    case 'ld-moves': {
+      const to = ctx.peers().find((c) => String(c.slot) === el.getAttribute('data-slot'));
+      if (to) runIntent(sc, repaint, () => addWeaponMoves(to), t('prep.saving'), () => '', to);
       return true;
     }
     case 'ld-supplies': sc.page = 'supplies'; sc.msg = ''; repaint(); return true;

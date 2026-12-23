@@ -54,11 +54,11 @@
 :root[data-ui="iron"] .hi-lock > span { grid-column: 1 / -1; text-align: center; font: inherit; }
 :root[data-ui="iron"] .hi-lock > i { width: 22px; height: 24px; justify-self: end; background: url('../../assets/ui/iron/hud/g-lock.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-lock.is-arm > i { grid-row: 1; grid-column: 1 / -1; justify-self: center; }   /* the weapon it needs, under the padlock */
-:root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { letter-spacing: -.5px; }   /* "Różdżka", "Strzelec" and "Pontaria" fit the slot */
+:root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { letter-spacing: -.8px; }   /* "Różdżka", "Strzelec" and "Pontaria" fit the slot */
+:root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }
 :root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) { inset-inline: 1px; line-height: .95; }   /* "Corpo a corpo" is two lines: the padlock beside its Level gives way (town review T102) */
 :root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }
 :root[data-ui="iron"]:not(:lang(en)) .hi-lock.is-arm { inset-inline: 0; }   /* "Machado" and "Różdżka", the weapon a slot needs, fit it */
-:root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-mana > .hb-slot-ico { filter: saturate(.55) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-miss > .hb-slot-ico { filter: saturate(.5) brightness(.62); }
 :root[data-ui="iron"] .hi-bar .hb-slot.st-cast { z-index: 3; }

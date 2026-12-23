@@ -28,7 +28,7 @@
 //         name is typed, a plate's state stands whole beside its role, and a Heroes row holds its name, role, readiness and party whole;
 //         a guide's price stands inside its press (in Polish it ran out of the window)
 //   IL-13 a locked slot of the action bar holds its skill, the padlock and the Level whole (town review 2026-12-23 T102: "Corpo a corpo" takes
-//         two lines, and the slot's top cut the first)
+//         two lines, and the slot's top cut the first), and the weapon type an ability needs ("Machado" lost its last letter)
 //   IL-14 at 1366 after a deep hunt, Hunts' three Depth readings and its records stand whole and apart with nothing to scroll sideways, and Friends' Invite to
 //         Party holds its words (town review 2026-12-23 T130, T131)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -197,8 +197,9 @@ const TITLE = (id) => {
   return cells.some((c) => Math.min(plate.right, c.right) - Math.max(plate.left, c.left) > 1) ? 'its plate lies over a cell: ' + name.textContent : '';
 };
 
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     for (const lang of ['pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const at = ' in ' + lang + ' at ' + viewport.width;
       const A = await open({ viewport, shippedFonts: true, mutateEnv: inTown, residue: { huntSummaries: [CARD] },
@@ -446,8 +447,8 @@ const MUTANTS = [
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
-  ['IL-13 "Machado" stands past its slot', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; }', ''],
   ['IL-13 a long weapon is written in the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }', '  '],
+  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock.is-arm > span { letter-spacing: -1px; font-weight: 500; }', ''],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }', ''],
   ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill > span { font-size: var(--t-small); line-height: 1; }', ''],
   ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],

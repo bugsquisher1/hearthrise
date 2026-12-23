@@ -20,7 +20,7 @@ import { attackItem } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
-import { moveReady, moveSlot } from './basic-setup.js';
+import { basicMoves, moveReady, moveSlot } from './basic-setup.js';
 import { skillsOf } from '../session/item-sections.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
@@ -104,6 +104,12 @@ async function assignMoves(cs, ids) {
   todo.forEach((id, k) => { wire[free[k]] = moveSlot(id, s.discipline); });
   return cs.setHuntOptions(s.preset, { slots: wire });
 }
+
+/**
+ * ADD ABILITIES, the press on the line that says the bar is another weapon type's (bar-draft.js barForAnother): the worn weapon's basic abilities the hero can
+ * cast now, each in an empty slot. Nothing on the bar moves or goes, so the loadout is whole again the day its own weapon is worn. A full bar sends nothing.
+ */
+export const addWeaponMoves = (cs) => assignMoves(cs, basicMoves((settingsOf(cs) || { discipline: null }).discipline, skillsOf(cs)));
 
 /** The prompt's Add to bar: assignMoves, and with the bar full `openPrep()` (Hunt prep on that hero) in place of an intent, which answers ok. */
 export async function addMovesOrOpen(cs, ids, openPrep) {

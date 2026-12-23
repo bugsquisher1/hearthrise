@@ -154,3 +154,6 @@ export function dayLeft(nowMs) {
   const now = ok(nowMs) ? nowMs : Date.now();
   return timeLeft((Math.floor(now / DAY_MS) + 1) * DAY_MS - now);
 }
+
+/** A value that stands on its own beside its label: its first letter is a capital. */
+export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);

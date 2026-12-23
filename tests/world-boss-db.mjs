@@ -280,6 +280,17 @@ async function poolArm(boot) {
   await one(db, 'select public.hr_world_boss_tick()');
   if (!(await milli(A) > a1)) bad.push('WB-LATE falls after his fall earned nothing');
   if (await marks() !== 1 || await lines() !== 1) bad.push('WB-LATE a second fall was marked');
+  /* WB-POOL ADDS: one fall credited by hand lands ON TOP of the points before it, then is put back (the settles alone can't tell
+     an add from a replace once a climbing party's later settles each pay more than the first: the mutant escaped on v0.3.38) */
+  {
+    const a2 = await milli(A), f2 = await num(db, 'select hero_falls from public.hr_world_boss_shares where user_id = $1', [A]);
+    const lvA = await num(db, 'select public.hr_level_of($1, 0)', [A]), step = calledStep(lvA) + 45;
+    const pts = await num(db, 'select public.hr_world_boss_points($1, $2)', [step, lvA]);
+    await db.query("select public.hr_world_boss_credit(null, $1, now() - interval '1 minute', now(), $2::jsonb)", [step, JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 1 } } } }])]);
+    const a3 = await milli(A);
+    if (!(pts > 0) || a3 !== a2 + pts * 1000) bad.push('WB-POOL one more fall of ' + pts + ' points left ' + a3 + ' milli on ' + a2 + ': a settle does not add to the points before it');
+    await db.query('update public.hr_world_boss_shares set milli = $1, hero_falls = $2 where user_id = $3', [a2, f2, A]);
+  }
 
   /* WB-PAID: lift each account to Mark 2 (the play above is minutes, the mark is six party hours) and claim */
   const items = async (u) => (await q(db, 'select item_id, qty from public.account_bank where user_id = $1 order by item_id', [u])).map((i) => i.item_id + ' x' + i.qty);

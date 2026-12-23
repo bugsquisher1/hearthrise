@@ -361,7 +361,14 @@ async function loadEngine(db, env) {
   engineLoaded = import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/index.ts')).href);
   await engineLoaded;
   if (!handler) throw new Error('local-world: index.ts registered no handler');
-  return handler;
+  /* THE HOST RETIRES A WORKER (hunt-settle.js THE WHOLE WORKER'S CPU): one past about 1 s of CPU is handed no new call. This process is
+     every worker the world ever has, so its meter starts again there; without it a skip's fires were all deferred cpu_worker. */
+  const { countWorkerCpu, workerMeter, WORKER_RETIRES_MS } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+  const worker = countWorkerCpu();
+  return (req) => {
+    if (worker.cpuMs >= WORKER_RETIRES_MS) Object.assign(worker, workerMeter());
+    return handler(req);
+  };
 }
 
 // ── THE AUTH SHIM (GoTrue's /auth/v1, what supabase-js calls) ────────────

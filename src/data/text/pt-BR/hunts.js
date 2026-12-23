@@ -176,7 +176,7 @@ export const HUNTS = {
   map_label: 'Mapa das Áreas de Caça',
   region_greenhaven: 'Greenhaven',
   region_barrow_march: 'A Marca dos Túmulos',
-  map_bellstone_ridge: 'Serra de Bellstone',
+  map_bellstone_ridge: 'Serra da Pedra-sino',
   map_copper_hill: 'Colina do Cobre',
   map_meadowbrook: 'Meadowbrook',
   map_to_barrow_march: 'Para a Marca dos Túmulos',
@@ -233,6 +233,5 @@ export const HUNTS = {
   fit_under: 'Acima do Seu Nível',
   move_party: 'Trocar de Área de Caça',
   return_town: 'Voltar à Cidade',
-  hm: '{h}h {m}m',
   unlimited: 'Ilimitado',
 };

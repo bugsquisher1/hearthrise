@@ -331,6 +331,5 @@ export const HUNTS_TEXT = Object.freeze({
   fit_under: 'Above Your Level',
   move_party: 'Switch Hunting Ground',
   return_town: 'Return to Town',
-  hm: '{h}h {m}m',
   unlimited: 'Unlimited',
 });

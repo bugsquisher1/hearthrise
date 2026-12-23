@@ -35,7 +35,8 @@ import { worksScratch, worksView, actWorks } from './house-works-body.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { roomBoxes, drawHome, roomPicture, cottageCanvas } from './town-iron/house-scene.js';
 import { pxCss } from './town-iron/strip.js';
-import { trophiesOf, headsIn, trophyPicture, trophyMark, wallHtml, paintWall } from './town-iron/trophies.js';
+import { trophiesOf, wallHtml, paintWall } from './town-iron/trophies.js';
+import { headsIn, trophyPicture, trophyMark } from './town-iron/trophy-art.js';
 
 /* the last has a door only once it holds something (./town-iron/trophies.js) */
 const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works', 'trophies']);

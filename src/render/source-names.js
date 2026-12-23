@@ -96,17 +96,20 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
     key (Traits of one key never stack) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
 export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key } : null);
 
+/** Each rank's percent as its tips show it, in order (the Book's table of ranks). */
+export const rankPercents = () => GEAR_STEPS.shownPct.rank.map(dec);
+
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
-  return TRAITS[id].tip.replace('{pct}', String(shown.rank[i])).replace('{gain}', String(shown.tradeGain[i]));
+  return TRAITS[id].tip.replace('{pct}', dec(shown.rank[i])).replace('{gain}', dec(shown.tradeGain[i]));
 }
 
 /** traitRule for a piece that may roll any of `ranks`: "+1.5/2.5% damage", one percent a rank. */
 export function traitRuleOver(id, ranks) {
   if (!Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
-  const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => list[r - 1]))].join('/');
+  const shown = GEAR_STEPS.shownPct, over = (list) => [...new Set(ranks.map((r) => dec(list[r - 1])))].join('/');
   return TRAITS[id].tip.replace('{pct}', over(shown.rank)).replace('{gain}', over(shown.tradeGain));
 }
 

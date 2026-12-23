@@ -155,7 +155,7 @@ export const BAR = {
   col_damage: 'Obrażenia',
   col_per_shot: 'gp / {n} [strzał|strzały|strzałów]',
   col_cooldown: 'Odnowienie',
-  col_rune: 'Runiczne',
+  col_rune: 'Runa',
   col_name: 'Nazwa',
   row_need_level: '{skill} {level}',
   pick_spells: 'Wybierz zaklęcie, aby zobaczyć szczegóły',

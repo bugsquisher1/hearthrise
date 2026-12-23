@@ -7,10 +7,9 @@ import '../../../data/text/late/wiki.js';
 import { t } from '../../../render/player-text.js';
 import { whole } from '../../../render/format.js';
 import { attr } from '../../../render/paint.js';
-import { GEAR_STEPS } from '../../../data/gear-steps.js';
 import { CHRONICLE } from '../../../data/chronicle.js';
 import { ITEMS } from '../../../data/items.js';
-import { traitRule } from '../../../render/source-names.js';
+import { traitRule, rankPercents } from '../../../render/source-names.js';
 import { rankWord } from '../../widgets/rank-pips.js';
 import { skillName, itemName } from '../../widgets/bits.js';
 import { huntName } from '../../../session/party-sections.js';
@@ -81,7 +80,7 @@ function howPage(k, L, id) {
 /* a rank's row in the table sets the number every sentence below it shows */
 export function traitsPage(k, L, R, o) {
   if (HOW_TO.includes(o.id)) { howPage(k, L, o.id); return; }
-  const rank = o.rank || 1, list = k.lib.traits.filter((x) => x.slot === o.id).sort((a, b) => Number(!a.rank) - Number(!b.rank)), shown = GEAR_STEPS.shownPct.rank;
+  const rank = o.rank || 1, list = k.lib.traits.filter((x) => x.slot === o.id).sort((a, b) => Number(!a.rank) - Number(!b.rank)), shown = rankPercents();
   const rows = rankSources().map((r, i) => { const tr = k.act(k.el('tr', i + 1 === rank ? 'is-me' : '', k.el('td', '', k.act(k.el('button', 'bk-link', t('book.rank_n', { rank: rankWord(i + 1) })), 'bk-rank', { rank: i + 1 })), k.el('td', '', t('book.pct', { n: shown[i] })), k.el('td', '', r.level > 1 ? t('book.or_higher', { level: whole(r.level) }) : t('book.any'))), 'bk-rank', { rank: i + 1 }); return tr; });
   L.append(...k.title(slotWord(o.id), t('book.sec_traits'), ''), k.el('table', 'bk-table is-press', k.el('thead', '', k.el('tr', '', ...['book.trait_rank', 'book.bonus', 'book.ground_level'].map((w) => k.el('th', '', t(w))))), k.el('tbody', '', ...rows)), k.head(t('book.sec_traits')));
   flow(L, R, list.map((x) => {

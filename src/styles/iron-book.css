@@ -201,7 +201,7 @@
 :root[data-ui="iron"] .bk-table.is-press tbody > tr:hover > td { background: var(--k-mk-fleck); }
 :root[data-ui="iron"] .is-short .bk-table :is(th, td) { padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .bk-rule { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--m-ap)); padding: calc(3 * var(--m-ap)) 0; font-size: var(--t-body); font-weight: 700; line-height: 1.25; }
-:root[data-ui="iron"] .bk-rule sup { font-size: var(--t-micro); line-height: 0; }
+:root[data-ui="iron"] .bk-rule sup { font-size: var(--t-micro); line-height: 0; white-space: nowrap; }
 :root[data-ui="iron"] .bk-over { display: inline-flex; flex-direction: column; text-align: center; }
 :root[data-ui="iron"] .bk-over > :first-child { padding: 0 calc(3 * var(--m-ap)); border-bottom: calc(1 * var(--m-ap)) solid var(--k-map-ink); }
 :root[data-ui="iron"] .bk-result { display: flex; justify-content: space-between; align-items: baseline; }

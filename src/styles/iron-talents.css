@@ -87,6 +87,7 @@
 :root[data-ui="iron"] .itl-label.is-left { text-align: right; letter-spacing: 0; }
 :root[data-ui="iron"] .itl-label.is-under { text-align: center; }
 :root[data-ui="iron"] .itl-label.is-low { display: flex; flex-direction: column; justify-content: flex-end; height: 34px; }
+:root[data-ui="iron"]:not(:lang(en)) .itl-label.is-low { font-family: var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .itl.is-all .itl-tabs .ik-tab { padding-inline: 4px; }
 :root[data-ui="iron"] .itl-label.is-more { color: var(--k-tl-open); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] :is(.itl-foot, .itl-pop) button { flex: none; }

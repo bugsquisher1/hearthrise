@@ -189,7 +189,7 @@ async function checks(overrides, shots, opts) {
       } else fails.push('TI-3 CONTROL: the window did not open for the home dummy');
       await own.ctx.close();
     }
-    if (runs('TI-9')) {
+    if (runs('TI-10')) {
       const { ctx, page, s, errors, ready } = await on({ ...ITEMS, limits: true, max: null, reserve: 306200, others: { n: 2, fee_h: 5100 } });
       if (!ready) fails.push('TI-10 CONTROL: the window did not open');
       else {

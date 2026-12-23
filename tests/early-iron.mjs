@@ -921,9 +921,13 @@ async function upgradeRule({ fails, open, shot }) {
    ten seconds later, as often as it was pressed, while Start Hunt asked */
 async function dryRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), names = ['Tyler', 'Mira', 'Wren', 'Bram'], cards = base.residue.huntSummaries;
-  cards[0].reason = 'gold_out'; cards[0].floor = 300; cards.push(olderHunt(1, { reason: 'gold_out', floor: 300 }));
+  cards[0].reason = 'gold_out'; cards[0].floor = 300;
+  /* the first half of the newest hunt, a card of its own: the hero fell in it and went back in, and Hunt History listed it beside the hunt it is in (H162) */
+  cards.push(Object.assign({}, cards[0], { id: '77777777-0001-4000-8000-000000000000', ms: cards[0].ms / 2, reason: 'died' }));
+  cards.push(olderHunt(1, { reason: 'gold_out', floor: 300 }));
   const o = await open({ ...base, mutateEnv: (e) => {
     base.mutateEnv(e);
+    cards[1].at = cards[0].at - cards[0].ms / 2 - 60000;
     e.gold = e.state.gold = 3; e.hunt_settings.gold_floor = 300;
     const eats = e.hunt_settings.slots.filter((x) => x && x.action && x.action.type === 'consume');
     ['heal', 'mana'].forEach((kind, i) => { eats[i].action = { type: 'consume', id: e.hunt_settings.store.find((x) => x.kind === kind).id }; delete eats[i].count; });
@@ -934,6 +938,8 @@ async function dryRule({ fails, open, shot }) {
     /* ...and that hunt's end is the setting's name on its card and in Hunt History, never "the 300 gp you wanted to keep" (awkward moments A10) */
     const ends = [await text(o.page, HS + '.hsum-reason'), await text(o.page, HS + '.hsum-past small')];
     if (ends[0] !== 'Gold Reserve reached' || !/\. Gold Reserve reached$/.test(ends[1])) fails.push('EI-18 a hunt that stopped at the Gold Reserve reads ' + JSON.stringify(ends));
+    const past = await o.page.$$eval(HS + '.hsum-past li', (l) => l.map((x) => x.querySelector('small').textContent));
+    if (past.length !== 1) fails.push('EI-18 Hunt History lists one older hunt as ' + JSON.stringify(past));
     await o.page.click(again);
     await wait(o.page, (q) => /Gold Reserve/.test(document.querySelector(q).innerText), HS + '.hsum-foot', 4000);
     await shot(o.page, 'early-again-dry');
@@ -968,6 +974,7 @@ const MUTANTS = [
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async', 'runIntent(st, repaint, async'],
+  ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],
   ['EI-15 a trade-off\'s line is cut off', 'src/styles/report.css', 'display: block; overflow-wrap: anywhere;', 'display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['EI-15 a find whose line takes two moves what stands under it', 'src/styles/report.css', '.rp-loot.is-long > .rp-act {', '.rp-loot.is-none > .rp-act {'],

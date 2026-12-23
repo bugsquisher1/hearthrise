@@ -8,6 +8,7 @@
 //   cardsOf(ctx, cur, mates)  slot -> card, the hero on screen's first   ·   joinCards(main, list)  a hero's cards as one
 //   partsOf(card)  the cards behind it   ·   idsOf(card)  their sessions   ·   sessionsOf(ctx, cur, cards)  the whole hunt's   ·   depthOf(cur, cards)  the hunt's Depth facts   ·   depthSaid(d, live)  the one its header names   ·   deathsOf(cs, card)  its deaths, each with its killer
 //   findsOf(ctx, cards, { loot, rares, newest })  the finds and Rares of a hunt with a joined card, the earlier session's too
+//   historyOf(ctx, list, cur)  Hunt History's rows: one a hunt, each with the kills its report opens on
 // ════════════════════════════════════════════════════════════════════════
 import { deathLogOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -17,7 +18,7 @@ import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { liveSummaryOf, summariesOf } from '../../hunt-view/summary-recorder.js';
 import { crewOf } from '../company-chores.js';
 import { topLoot } from '../loot-for.js';
-import { sameHunt } from '../party-result.js';
+import { sameHunt, mateCardsOf } from '../party-result.js';
 
 /* the server rates a hunt once it is this long (hr_hunt_stats_of per_hour), and so does a hunt told by two cards */
 const RATED_MS = 600000;
@@ -115,4 +116,20 @@ export function deathsOf(cs, card) {
     const kept = c.report && Array.isArray(c.report.deaths) ? c.report.deaths : [], log = kept.length ? (deathLogOf(cs) || []).filter((d) => d.session === c.id) : [];
     return kept.map(([xp, saved, blessings], i) => ({ xp, saved, blessings, monster: (log[i] || {}).monster || null }));
   });
+}
+
+/* Hunt History as it was last read: the cards it came from change only when a hunt ends, and reading eight hunts for four heroes is no paint's work */
+const HISTORY = { key: '', rows: [] };
+/** HUNT HISTORY, ONE ROW A HUNT (review 2026-12-23 H162: a leader who fell, rejoined and left read "3 kills" over a report of 1,423, and the same hunt
+    stood there again as "1,025 kills. Died"): `list`, the hero's cards newest first, without the hunt on show (`cur`) and without the earlier parts of a
+    hunt already in the list, each row with the kills its own report counts. */
+export function historyOf(ctx, list, cur) {
+  const cs = ctx.character, peers = ctx.peers(), sign = (o) => summariesOf(o).map((c) => c.id + ':' + c.kills).join();
+  const key = [cs.slot, (partyMembershipOf(cs) || {}).id, cur && cur.id, list.map((c) => c.id + ':' + c.kills).join(), ...peers.map(sign)].join('|');
+  if (HISTORY.key === key) return HISTORY.rows;
+  const told = new Set(), rows = [];
+  const read = (s) => { const cards = cardsOf(ctx, s, s.live ? [] : mateCardsOf(cs, s, peers, summariesOf, true)); for (const id of idsOf(cards.get(cs.slot))) told.add(id); return [...cards.values()]; };
+  if (cur) read(cur);
+  for (const s of list) if (s !== cur && !told.has(s.id)) rows.push(Object.assign({}, s, { kills: s.kills === null ? null : Math.max(...read(s).map((c) => c.kills || 0)) }));
+  return Object.assign(HISTORY, { key, rows }).rows;
 }

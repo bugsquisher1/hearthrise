@@ -21,6 +21,8 @@
 //                         network, drawn from live's measured spread
 //   --bodies=<n>          hr_tick_config.hunt_bodies_max: the most hunt calls one fire posts
 //   --rounds=<n>,<s>      the switch itself (hr_tick_rounds): n copies, a round of saves every s seconds; it sets --pools, --bodies and --every
+//   --flip=<s>:<n>,<s>[;<s>:0,0]            the switch thrown under load: at that second of the measured window hr_tick_rounds is called and the
+//                                           tick's job takes its new pace (0,0 = off again). Prints each hunt's lag over time (--edge)
 //   --every=<s>           the seconds between two fires of the tick (its job's schedule; 10)
 //   --fold=<n>            a hunt no page watches is saved every n flushes (hr_tick_config.fold_windows; the chain's own is 1)
 //   --hunt=<ground>       --shape=krell4's fours on another ground (the band is Krell's Hold's)
@@ -268,6 +270,11 @@ async function workerMain() {
     const r = await fetch(a.door, { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ slot: a.viewed, ...(Number.isSafeInteger(a.held) ? { have: a.held } : {}), ...(early ? {} : { confirm: true }) }) });
     const b = await r.json().catch(() => null); s.outcomes = s.outcomes || {}; const k = r.status === 200 ? (b && b.accrued ? 'paid' : 'nothing:' + ((b && b.reason) || '?')) : 'http ' + r.status; s.outcomes[k] = (s.outcomes[k] || 0) + 1;
+    /* what the player sees: the view plays on until the last swing whose seed it holds, then stands still until an answer brings more */
+    const at = Date.now(); const held = b && (b.hunt_check || b.hunt_live); const n = held && held.seeds ? held.seeds.list.length * 2000 : 0;
+    if (b && b.hunt_check && b.accrued !== true && b.hunt_check.settled_to_ms < at - 5000) s.outcomes.carried = (s.outcomes.carried || 0) + 1;   // played on from the last save, no engine (hunt-settle.js savedCheck)
+    if (a.until && at > a.until) { s.outcomes.stood_still = (s.outcomes.stood_still || 0) + 1; s.outcomes.stood_still_s = (s.outcomes.stood_still_s || 0) + Math.round((at - Math.max(a.until, a.stillFrom || 0)) / 1000); a.stillFrom = at; }
+    if (n) a.until = Math.max(a.until || 0, (b.hunt_check ? b.hunt_check.settled_to_ms : b.hunt_live.instance.next_swing_at_ms) + n);
     if (r.status !== 200) throw new Error('page ' + r.status);
     if (b && b.state && Number.isSafeInteger(b.version)) a.held = b.version;
     if (b && b.accrued && !early && live) setTimeout(() => { if (live) pageAsk(a, true); }, 500);   // the start-point ask a landed save brings (character-session.js)
@@ -452,8 +459,8 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   /* --pools=N: the tick itself deals the saves over N copies (hr_tick_config.save_pools), and each body goes to the copy its url names */
   if (arg('pools', '')) await db.query('update public.hr_tick_config set save_pools = $1::int where id', [Number(arg('pools', 0))]);
   /* --rounds=<copies>,<seconds>: the shipped switch itself (hr_tick_rounds, 1700-tick-rounds.sql) sets the copies, the calls and the job's pace */
+  if (arg('rounds', '') || arg('flip', '')) await db.exec('create or replace function cron.alter_job(job_id bigint, schedule text default null) returns void language sql as $f$ update cron.job j set schedule = $2 where j.jobid = $1 $f$');
   if (arg('rounds', '')) {
-    await db.exec('create or replace function cron.alter_job(job_id bigint, schedule text default null) returns void language sql as $f$ update cron.job j set schedule = $2 where j.jobid = $1 $f$');
     const [copies, secs] = arg('rounds', '').split(',').map(Number); console.log(`rounds: ${JSON.stringify(await one('select public.hr_tick_rounds($1::int, $2::int)', [copies, secs]))}`);
   }
   if (arg('bodies', '')) await db.query('update public.hr_tick_config set hunt_bodies_max = $1::int where id', [Number(arg('bodies', 0))]);
@@ -897,7 +904,8 @@ async function main() {
     edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: engine, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
     return { engine, settled: (h && h.settled) || 0 };
   };
-  const edgeUrl = (r) => (pools ? edge[0].replace(/[^/]+$/, String(r.u).split('/').pop()) : edge[edgeSeen++ % edge.length]);
+  const flips = arg('flip', '').split(';').filter(Boolean).map((f) => { const [at, to] = f.split(':'); const [copies, every] = to.split(',').map(Number); return { at: Number(at), copies, every }; });
+  const edgeUrl = (r) => (pools || flips.length ? edge[0].replace(/[^/]+$/, String(r.u).split('/').pop()) : edge[edgeSeen++ % edge.length]);
   /* pg_net's own sender (0.20, read and timed on the hosted image): it takes up to 200 queued calls, sends them together and waits for the
      slowest before it takes the next, so a fire's calls wait behind the fire before it. A call's row stays in the queue until its batch is over. */
   const sentWaits = []; const roundMs = []; let sending = null;
@@ -985,7 +993,7 @@ async function main() {
       union all select 'realtime.bench_frames', pg_total_relation_size('realtime.bench_frames'::regclass)`;
 
   /* --every=<s>: the seconds between fires (the tick job's schedule) */
-  const everyS = Number(arg('every', 0)) || Number(arg('rounds', '').split(',')[1]) || 10; const fireTimer = setInterval(fire, everyS * 1000);
+  const everyS = Number(arg('every', 0)) || Number(arg('rounds', '').split(',')[1]) || 10; let fireTimer = setInterval(fire, everyS * 1000);
   const lagTimer = setInterval(sampleLag, 10000);
   const cronWalls = {};
   const cronTimers = CRONS.map((c) => setInterval(async () => {
@@ -1026,6 +1034,10 @@ async function main() {
 
   const drillLog = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (const f of flips) setTimeout(async () => {
+    const [{ r }] = await admin.unsafe('select public.hr_tick_rounds($1::int, $2::int) as r', [f.copies, f.every]);
+    clearInterval(fireTimer); fireTimer = setInterval(fire, (f.every || 10) * 1000); log(`FLIP at ${f.at} s: ${JSON.stringify(r)}`);
+  }, f.at * 1000);
   if (drill) {
     const mark = (s) => { drillLog.push({ at: Date.now() - tMeasure, s }); log('drill: ' + s); };
     await sleep(60000);
@@ -1133,6 +1145,10 @@ async function main() {
   if (pageEdge) {
     const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;
     log(`PAGES ${world.accounts.filter((a) => a.online).length} open: ${line('polls', h)}; ${line('early asks', e)}`);
+  }
+  if (flips.length) {
+    report.flip = { flips, lag: lagSeries.map((r) => ({ s: Math.round((r.t - tMeasure) / 1000), mx: Math.round(r.mx), p95: Math.round(r.p95) })) };
+    log('FLIP lag by second (worst/p95): ' + report.flip.lag.map((x) => `${x.s}:${x.mx}/${x.p95}`).join(' '));
   }
   if (drillLog.length) report.drill = { log: drillLog, lag: lagSeries.map((r) => ({ s: Math.round((r.t - tMeasure) / 1000), mx: Math.round(r.mx), p95: Math.round(r.p95), stalled: r.stalled })) };
   /* THE BENCH (Linux): the box's busy cores, the postgres processes', each edge worker's event-loop share */

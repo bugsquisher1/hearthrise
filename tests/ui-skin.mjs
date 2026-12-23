@@ -142,10 +142,13 @@ function checks(o = {}) {
   const dock = { left: 1172, top: 600, width: 180, height: 154 };
   if (foot(990, 472, 768, [dock], 12) !== 588) fail('US-8', 'a floating window over the dock\'s column may reach y ' + foot(990, 472, 768, [dock], 12) + ', not one gap above the dock (588)');
   if (foot(109, 472, 768, [dock], 12) !== 756) fail('US-8', 'a floating window beside the dock is held by it: y ' + foot(109, 472, 768, [dock], 12));
-  /* ...and a docked window is placed under the target's frame by the height its content needs, not the cap the last pass gave it (Work cut at 1366) */
-  const capped = { style: { maxHeight: '359px' }, get offsetHeight() { return this.style.maxHeight ? 359 : 520; } };
+  /* ...and a docked window is placed under the target's frame by the height its content needs, not the cap the last pass gave it (Work cut at 1366); a list
+     scrolled in it, which the browser pulls up while the cap is off, stands where it stood (2026-12-23) */
+  const list = { scrollTop: 36 };
+  const capped = { style: { maxHeight: '359px' }, querySelectorAll: () => [list], get offsetHeight() { if (this.style.maxHeight) return 359; list.scrollTop = 10; return 520; } };
   const need = (o.needed || NEEDED)(capped);
   if (need !== 520 || capped.style.maxHeight !== '359px') fail('US-8', 'a capped window measures ' + need + ' px with its cap ' + JSON.stringify(capped.style.maxHeight) + ', not the 520 its content needs, cap kept');
+  if (list.scrollTop !== 36) fail('US-8', 'a list scrolled to 36 px stands at ' + list.scrollTop + ' after its window was measured');
   /* US-6 */
   const src = readFileSync(join(ROOT, 'src', 'shell', 'iron-sizes.js'), 'utf8');
   const m = /const EDGE = (\d+), MIN_W = (\d+);/.exec(src);

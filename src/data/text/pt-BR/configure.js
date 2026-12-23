@@ -120,4 +120,5 @@ export const CONFIGURE = {
   no: 'Não',
   leave_tip: 'Encerra a caçada quando a última runa levada é usada.',
   leave_off: 'Requer que uma runa levada esteja em uso.',
+  saved: 'Salvo',
 };

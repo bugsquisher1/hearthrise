@@ -201,7 +201,7 @@ export function mountShell(root, o) {
          to the World's bottom-left by its bottom edge, so a taller one grows up. */
       const home = Number.isFinite(p.bottom);
       el.classList.toggle('is-home', home);
-      if (!home && el.style.maxHeight) el.style.maxHeight = '';   // the cap was its home's (capDock); where the player put it, it is its own size
+      if (!home && el.style.maxHeight && !p.docked && (p.height || !uiIron(doc))) el.style.maxHeight = '';   // the cap was its home's (capDock); where the player put it, it is its own size. One window-fit.js caps afresh keeps it till then: with none its lists grew for a moment, and one scrolled near its end slid on every pass
       /* A modal the player dragged (desktop) sits where it was put: no longer centred by its CSS. */
       const moved = !!p.modal && Number.isFinite(p.x);
       el.classList.toggle('is-moved', moved);

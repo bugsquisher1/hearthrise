@@ -77,7 +77,7 @@ export function openSlotIn(cs, i, host, kind) {
 
 /* `kind`: what an EMPTY slot is opened for, so Configure action opens on its tab: 'ammo' as an ammo pick (the bar's Ammo socket, action-bar.js), 'food' and
    'spells' from the new interface's groups (hunt-prep/loadout-bar.js, iron-bar.js). Without one it opens on the tab last used. */
-function openSlotFrom(cs, i, bar, kind) {
+export function openSlotFrom(cs, i, bar, kind) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
   const cur = bar && s.open !== null ? bar[s.open] : null;

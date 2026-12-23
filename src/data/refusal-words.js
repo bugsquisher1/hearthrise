@@ -157,6 +157,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+     (src/shell/windows/work-bench.js, work-iron/benches.js). */
+  bench_buy: Object.freeze({
+    not_open: 'Workstations aren\'t open yet',
+    bench_complete: 'This workstation is at its top tier',
+    bench_out_of_order: 'Workstation tiers are bought in order',
+    rung_locked: 'Trade Level too low for this tier',
+    quote_changed: 'The price changed. Check it again.',
+    insufficient_gold: 'Not enough gold',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Buy the House first',
@@ -641,6 +651,9 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* A workstation's next tier (1502-work-benches.sql): the same words anywhere. */
+  bench_complete: 'This workstation is at its top tier',
+  bench_out_of_order: 'Workstation tiers are bought in order',
   /* The town mounts (1569): the same words anywhere. */
   mount_owned: 'Mount already owned',
   mount_not_owned: 'Mount not owned',

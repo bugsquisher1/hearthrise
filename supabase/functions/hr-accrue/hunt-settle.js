@@ -308,7 +308,8 @@ const perfNow = () => (globalThis.performance && typeof globalThis.performance.n
    stopped so on live between 19:52 and 20:46 UTC, two or three that landed in one worker at once, each inside its own request's budget. So
    one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
    and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
-   HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A player's own ask always runs.
+   HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A page's poll there
+   saves nothing and answers its hero's version (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
    A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
    zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
    on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
@@ -521,6 +522,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.session   the session the caller expects (tick roster), or null
  * @param o.project   answer with the caller's post-settle envelope (player doors)
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
+ * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
  * @param o.end       its browser played a hunt's end: inside the floor, look for it (askOf 'look')
  * @param o.minWindowMs  the floor below which nothing is settled
@@ -710,6 +712,13 @@ async function settlePlan(o, mode, budget, plan) {
     if (degraded > 0 && budgetSpent(budget)) return pending;
     /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
     if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
+    /* and a page's poll is told its hero's version and no more: its next poll, or the tick, saves the hunt. The page reads the character itself
+       when that version is newer than its own (character-session.js _helloOnce) and drops one sent here, which was the largest share of the
+       database's time with 140 hunts open (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
+    if (o.poll === true && !degraded && workerFull(budget)) {
+      return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
+        body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
+    }
     let p = ahead && ahead.p;
     let thrown = null;
     try {

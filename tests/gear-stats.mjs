@@ -131,6 +131,10 @@ export function check(o) {
       }
       for (const id of ids) if (o.items[id].iL !== view[id].iL) out.push('GSF-4 ' + id + ' lost its item Level on the scale');
     }
+    /* a row is derived when it is first read and is one row after (a fresh worker paid 17 ms to derive the twelve hundred no hero wears) */
+    const worn = GEAR_LADDERS[0].ids.find((id) => id && view[id]);
+    if (!(Object.getOwnPropertyDescriptor(view, worn) || {}).get) out.push('GSF-4 the scale view derives every row before a fight reads one');
+    if (view[worn] !== view[worn] || !Object.isFrozen(view[worn])) out.push('GSF-4 ' + worn + ' is a new row each time a fight reads it');
     /* and on a ground whose base is past the curve's top (the Catacomb wings, 160) the view's stats hold at the top: the item Level carries the
        rest (src/core/gear-stats.js scaleStatLevel) */
     const high = Object.keys(DANGER_GROUNDS).find((g) => DANGER_GROUNDS[g].gearLevel > GEAR_CURVE_TOP);
@@ -389,6 +393,9 @@ const MUTANTS = [
   ['GSF-8', 'a Trait on a row the table never ruled', (o) => { o.traits = { ...o.traits, early_start: { ...o.traits.early_start, fixedOn: { jarls_rimetorc: 1 } } }; }],
   ['GSF-3', 'a Rare piece is bigger', (o) => { const g = o.GS; o.GS = { ...g, gearStats: (b) => { const s = g.gearStats(b); return b.rarity === 'rare' ? { ...s, defB: (s.defB || 0) + 1 } : s; } }; }],
   ['GSF-4', 'the scale view is the catalogue', (o) => { o.scaleItems = (items) => items; }],
+  ['GSF-4', 'the scale view derives the whole catalogue up front', (o) => { const f = o.scaleItems; o.scaleItems = (items, g) => { const v = f(items, g); return v === items ? v : { ...v }; }; }],
+  ['GSF-4', 'the scale view derives a row again on every read', (o) => { const f = o.scaleItems; o.scaleItems = (items, g) => { const v = f(items, g); if (v === items) return v; const w = {};
+    for (const k of Object.keys(v)) Object.defineProperty(w, k, { enumerable: true, get: () => Object.freeze({ ...v[k] }) }); return w; }; }],
   ['GSF-4', 'the stats carry the whole tier on the scale', (o) => { o.scalePm = 1000; }],
   ['GSF-4', 'the scale view sizes every piece at the base alone', (o) => {
     const g = o.GS;

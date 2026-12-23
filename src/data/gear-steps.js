@@ -77,15 +77,16 @@ export const GEAR_STEPS = Object.freeze({
   }),
   /* THE VERY RARE PAIR RULE (12-targets 8.1): the first Trait from the ground's pool for the slot, the second any other Trait of the
      slot, never two of one key, never a pair listed here (ids sorted, joined by '+'; the server refuses them too, hr_piece_rules). Two reasons
-     (12-targets 8.14, the pairs read on all 20 open grounds, 160 hero cells, 2026-12-23):
-       too good   the best pair of its slot on more than dominanceMaxPm of the cells: File Breaker + Ram's Head (42%, 8.12), Hue and Cry + Last
-                  Light (48%), File Breaker + Pruning Cut (43%). With these gone none passes 32%
-       no wearer  the two Traits belong to two different heroes, so no one hero gets even 15% of both: a healer's body with a melee hero's
-                  Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down, so it never rolls */
+     (12-targets 8.14, the pairs read on all 20 open grounds, 160 hero cells, on the fight settings before v0.3.38 and on v0.3.38's, 2026-12-23):
+       too good   the best pair of its slot on more than dominanceMaxPm of the cells on either: File Breaker + Ram's Head (42%, 8.12), Hue and
+                  Cry + Last Light (48%), File Breaker + Pruning Cut (43%), Pruning Cut + Snuffed (48%: v0.3.38's mage chills
+                  twice as often). With these gone none passes 33% on v0.3.38's
+       no wearer  the two Traits belong to two different heroes, so no one hero gets even a fifth of both, on either: a healer's body with
+                  a melee hero's Trait, a healing weapon with a bow's. A Very Rare that works like a Rare is a let-down, so it never rolls */
   veryRareBanned: Object.freeze([
-    'file_breaker+rams_head', 'hue_and_cry+last_light', 'file_breaker+pruning_cut',
+    'file_breaker+rams_head', 'hue_and_cry+last_light', 'file_breaker+pruning_cut', 'pruning_cut+snuffed',
     'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'behind_the_bar+scorched_grip', 'scorched_grip+slaked_lime',
-    'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch', 'den_watch+high_and_dry',
+    'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)

@@ -342,6 +342,13 @@
   color: var(--k-ink); image-rendering: pixelated;
 }
 :root[data-ui="iron"] .hs-win { padding: calc(11 * var(--m-ap)) calc(4 * var(--m-ap)) calc(10 * var(--m-ap)); }
+/* A WINDOW WHOSE CODE IS ON ITS WAY (window-door.js) stands at the size it will have, its line in the middle, and only after a third of a second: it
+   is fetched behind the town (renderers.js warmWindows), so the line is for a slow connection alone */
+:root[data-ui="iron"] .hs-win:has(> .hs-win-body > :is([data-hs-door], [data-farm-door]:not([data-farm-built]), [data-rd-door]:not([data-rd-built]))) { animation: ik-wait .3s step-end; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="character"], [data-hs-win="storage"], [data-hs-win="hunt-party"], [data-hs-win="friends"], [data-hs-win="clan"], [data-hs-win="honor"], [data-hs-win="characters"]):has(> .hs-win-body > [data-hs-door]) { height: 690px; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="shop"], [data-hs-win="market"], [data-hs-win="havora"], [data-hs-win="house"], [data-hs-win="farm"], [data-hs-win="talents"]):has(> .hs-win-body > :is([data-hs-door], [data-farm-door]:not([data-farm-built]), [data-rd-door]:not([data-rd-built]))) { height: 840px; }
+:root[data-ui="iron"] .hs-win-body > [data-hs-door] { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: var(--t-small); pointer-events: none; }
+@keyframes ik-wait { from { visibility: hidden; } }
 :root[data-ui="iron"] .ik-win { position: relative; isolation: isolate; padding: calc(16 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hs-win, .ik-win)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--k-body); }
 :root[data-ui="iron"] .hs-win::before { opacity: var(--panel-alpha); }

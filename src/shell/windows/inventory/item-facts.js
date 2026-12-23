@@ -6,7 +6,7 @@
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
-//   statName(key, short)     its name; `short`: for a hero's one line            statText(key, v, signed)   its number
+//   statName(key)            its name, never shortened                            statText(key, v, signed)   its number
 //   effectsOf(id, level)     [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
 // Display only: every number is the catalogue's or the server's section, and every press is judged again by the server.

@@ -270,7 +270,7 @@ async function pure(base) {
   const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
   if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
   const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
-  if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
+  if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Max Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
 
   /* SH-11 the town's tip on Extra Hunting Time says it in the words of Services: +2h for its price, and what the House costs, never a "block" */
   const { offerCardHtml } = await imp('src/shell/time-offer-card.js'), had = globalThis.document, skin = (ui) => ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? ui : null) } });

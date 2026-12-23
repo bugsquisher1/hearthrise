@@ -119,8 +119,8 @@ export function rowHtml(r, most) {
   if (sig) bits.push('<b class="is-gain">' + esc(t('details.gain_signature')) + '</b>');
   if (n) bits.push('<b class="is-gain">' + esc(t('details.gain_trait', { count: n })) + '</b>');
   if (l.length) bits.push('<b class="is-loss">' + esc(t('details.lose_trait', { count: l.length })) + '</b>');
-  const shown = bothWays(r.changes.filter((c) => c.main), Math.max(1, most - bits.length), (c) => c.delta > 0), tight = shown.length > 1;   // one number has room for its full name
-  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key, tight) + ' ' + statText(c.key, c.delta)) + '</b>');
+  const shown = bothWays(r.changes.filter((c) => c.main), Math.max(1, most - bits.length), (c) => c.delta > 0);
+  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key) + ' ' + statText(c.key, c.delta)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
 

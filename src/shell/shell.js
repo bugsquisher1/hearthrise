@@ -482,8 +482,7 @@ export function mountShell(root, o) {
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; then the party's away seat (town-poll.js). */
-    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); }
-    if (ctx.character) settleAwaySeat(ctx.character);
+    for (const p of ctx.peers()) { settleDoneJob(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
     if (ctx.character && (uiIron(doc) || !ironSeen(doc))) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

@@ -19,6 +19,7 @@
 //   RW-ITEM    the other read kinds wait too (an item page refused on every repaint)
 //   RW-OPEN    the window's opening read asks the account's own read first: a market it says is closed is never asked for its listings
 //              (play-through fin2 6, a 409 market_browse on every opening), an open one is, every opening
+//   RW-NONE    an item the server answers nothing for is asked once a minute, never on every repaint
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -111,6 +112,13 @@ async function runTests(base) {
     await paintLoop(120000, (c) => S.readItem(c, cs, sc, 'practice_bow'));
     ok('RW-ITEM', cs.calls <= 12, 'a refused item page read ' + cs.calls + ' times in 2 minutes');
   }
+
+  { /* RW-NONE */
+    const cs = fakeCs(() => ({ ok: true, body: { rules: RULES, items: [] } }));
+    const sc = S.marketScratch(cs);
+    await paintLoop(120000, (c) => S.readNamed(c, cs, sc, ['left_the_game']));
+    ok('RW-NONE', cs.calls >= 1 && cs.calls <= 3, 'an item the server says nothing of was read ' + cs.calls + ' times in 2 minutes of repaints');
+  }
   return fails;
 }
 
@@ -119,6 +127,7 @@ const MUTANTS = [
   ['a closed market backs off like any refusal', "bad.error === 'market_closed' ? CLOSED_WAIT_MS : ", ''],
   ['the back-off never grows', 'w ? w.step * 2 : RETRY_MS', 'RETRY_MS / 20'],
   ['Refresh keeps the waits', 'export function endWaits(sc) { sc.wait.clear(); }', 'export function endWaits(sc) { }'],
+  ['an unanswered item is asked for again', 'for (const id of part) sc.knownAt.set(id, when);', ''],
   ['the fields ignore the rules', '!!(sc.pending || !sc.rules || ', '!!(sc.pending || '],
   ['the opening asks a closed market', "mine.then(() => (sc.closed ? undefined : readOpen(ctx, cs, sc)))", 'readOpen(ctx, cs, sc)'],
 ];
@@ -144,5 +153,5 @@ if (process.argv.includes('--mutate')) {
 
 const fails = await runTests(ROOT);
 for (const f of fails) console.log('✗ ' + f);
-console.log(fails.length ? fails.length + ' failed' : '✓ market-read-wait: RW-CLOSED, RW-LIMIT, RW-ITEM, RW-OPEN');
+console.log(fails.length ? fails.length + ' failed' : '✓ market-read-wait: RW-CLOSED, RW-LIMIT, RW-ITEM, RW-OPEN, RW-NONE');
 process.exit(fails.length ? 1 : 0);

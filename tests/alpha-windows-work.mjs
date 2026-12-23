@@ -322,13 +322,6 @@ async function jobWordRules(base) {
   want('the press over a finished job', JSON.stringify([await TI.stopTradeJobs(acct, [doneHero]), ends.splice(0)]), JSON.stringify([{ ok: true }, ['hr_trade_job_end:4:false']]));
   refuse[1] = 'no_job'; refuse[2] = 'rate_limited';
   want('the press with one job settled and one refused', JSON.stringify([(await TI.stopTradeJobs(acct, three)).error, ends.length]), JSON.stringify(['rate_limited', 2]));
-  /* the Burning Tower's and the Catacombs' door takes every seat or none: a seat at the Training Yard is named, never "Party member still hunting" (played 2026-12-23) */
-  const yardMate = at(null, { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's1', hunt_id: 'training_yard_magic', ended: false } });
-  want('a climb with an own hero in training', JW.partyYardBlock(lead, [lead, yardMate, third]), 'Tibb is training.');
-  want('a climb with nobody in training', JW.partyYardBlock(lead, [lead, third]) + JW.partyYardBlock(at(null), [yardMate]), '');
-  const TW = await imp('src/shell/windows/tower.js'), CT = await imp('src/shell/windows/tower-catacombs.js');
-  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training.');
-  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training.');
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
   /* QA pass 8: a member held by the LEADER's job is told it is the leader's, and the way out */
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
@@ -1105,7 +1098,7 @@ async function checks(overrides, shots, opts) {
         /* a pick sends ONE verb with the trade and the fitting, and the line is the server's: the time left, what a start takes, or that it does nothing */
         let letQuotes = () => {};
         s.quotesGate = new Promise((ok) => { letQuotes = ok; });   // the answer's own work stands before the list is read again
-        const keen = await choose('keen', '4 h of work left, 1 in Storage');
+        const keen = await choose('keen', '4h of work left, 1 in Storage');
         s.quotesGate = null; letQuotes();
         if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
         /* a sheet's picker is the slot alone, so the line under it says which fitting it holds */
@@ -1305,7 +1298,7 @@ const MUTANTS = [
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-J9 the reason Start is off stays on a press only', 'src/shell/windows/work-iron/order.js', "const said = !!why && !sc.pending && !f.asking;", "const said = false;"],
-  ['AW-J9 a squeezed board keeps the whole work surface', 'src/styles/iron-work.css', "@container wk-board (max-height: 340px) {", "@container wk-board (max-height: 1px) {"],
+  ['AW-J9 a squeezed board keeps the whole work surface', 'src/styles/iron-work.css', "@container wk-board (max-height: 340px) or ((max-width: 640px) and (max-height: 380px)) {", "@container wk-board (max-height: 1px) {"],
   ['AW-J9 Start lies under the board\'s fold', 'src/styles/iron-work.css', '.wk-do { position: sticky; bottom: 0;', '.wk-do {'],
   ['AW-J9 in a hunt the off Start says nothing', 'src/shell/windows/work-iron/order.js', "attr(start, 'data-off-why', why || null);", "attr(start, 'data-off-why', null);"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],

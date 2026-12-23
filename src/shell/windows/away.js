@@ -34,6 +34,7 @@ import { deathWords, blessingsMissing, deathPopupOf, seeLastDeath } from '../dea
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { openJobOf } from '../../session/trade-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { spanWords, staminaFreeOf, staminaShort } from '../after-hunt.js';
 import { outgrownGroundOf, aloneWay } from '../back-in-town.js';
@@ -47,7 +48,7 @@ import { runRulesOf } from '../../data/tower.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { roomsCleared } from '../../hunt-view/summary-model.js';
 import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPressOf } from '../carry-on.js';
-import { renderNeeds, patchNeeds } from '../needs-you.js';
+import { renderNeeds, patchNeeds, rankNeeds, needsRowsOf } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
@@ -131,7 +132,7 @@ export function awayBlockOf(cs, a) {
   /* A YARD'S CARD HAS ITS NUMBERS (audit 2026-11-18 A22): the skill's levels and XP over the absence, the server's */
   } : tr ? { level: { name: skillName(tr.skill), from: tr.from, to: tr.to }, ups: [],
     figs: [{ key: 'xp', label: t('training.card_xp', { skill: skillName(tr.skill) }), value: '+' + whole(tr.xp) }] } : { level: null, ups: [], figs: [] };
-  let why = '', when = '', stamina = '', go = a.action === 'bag' || a.action === 'work' ? a.action : 'show', label = a.button, ground = null, rest = null;
+  let why = '', when = '', stamina = '', go = a.action === 'bag' || a.action === 'work' ? a.action : 'show', label = a.button, ground = null, rest = null, atJob = now && openJobOf(cs);
   if (a.work) why = f.body || a.text;
   else if (now && now.training) {
     const yard = now.ended ? now.why : t('training.away_still');
@@ -139,23 +140,23 @@ export function awayBlockOf(cs, a) {
     why = f.tookOver ? f.died || '' : yard;
     when = sentences([f.tookOver ? f.after : '', f.tookOver ? yard : '', now.ended && now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.ended ? now.next : '']);
     /* a training session is no hunt (Tyler 2026-11-16): its door is the Training window, never "See the hunt" */
-    go = 'train'; label = now.ended ? t('training.card_again') : t('training.world_open');
+    go = 'train'; label = !atJob && now.ended ? t('training.card_again') : t('training.world_open');
     /* the yard wants gold the purse lacks: a hunt earns it, loot sells for it; Train again would be refused (Tyler 2026-12-20) */
-    if (now.ended && shortOfGold(a, cs)) { const hunt = rested(cs); go = hunt ? 'hunts' : 'bag'; label = t(hunt ? 'away.go_hunt' : 'away.go_sell'); }
+    if (!atJob && now.ended && shortOfGold(a, cs)) { const hunt = rested(cs); go = hunt ? 'hunts' : 'bag'; label = t(hunt ? 'away.go_hunt' : 'away.go_sell'); }
   } else if (now && now.ended) {
     why = now.why;
     when = sentences([now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next]);
     stamina = now.stamina ? t('away.card_stamina', { time: now.stamina }) : '';
-    ground = outgrownOf(cs) ? outgrownGroundOf(cs) : null;
-    /* a seat's next hunt is its party's to start (the server refuses its restart always): the Hunt summary, whose Hunt again is the party's */
-    if (restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
+    ground = !atJob && outgrownOf(cs) ? outgrownGroundOf(cs) : null;
+    /* a seat's next hunt is its party's to start (the server refuses its restart always), and a hero at the job its hunt's end sent it to starts none: the Hunt summary */
+    if (!atJob && restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
     else if (ground) { go = 'ground'; label = t('summary.go_ground', { ground: ground.name }); }
     else { go = 'summary'; label = reportWord(); }
     /* gold stopped it and is still short: the loot first, Hunt again would stop at once */
     if (go === 'again' && shortOfGold(a, cs)) { go = 'bag'; label = t('away.go_sell'); }
     /* STAMINA SHORT (audit 2026-11-19 L4, the day-2 return: 1 h 9 min of 12 h and one press, Hunt again on the same ground): the loops this
        hero has open that use none, each a press (../after-hunt.js staminaFreeOf, the server's sections); its line unless the end already said them */
-    if (staminaShort(cs)) {
+    if (!atJob && staminaShort(cs)) {
       const loops = staminaFreeOf(cs);
       if (loops.length) rest = { head: now.freeSaid ? '' : t('away.rest_head'), loops: loops.map((l) => ({ go: l.go, label: l.label })) };
     }
@@ -178,7 +179,7 @@ export function awayBlockOf(cs, a) {
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
     yardOver: !!now && now.training && now.ended && f.tookOver !== true,
-    summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };
+    summary: go === 'again' || go === 'ground' || (atJob && go === 'summary'), bless: blessOf(cs, f) };
 }
 
 /* The death the line names, the server's row, or nothing. */
@@ -256,11 +257,11 @@ renderAway.patch = function patchAway(body, ctx) {
   const own = (a) => heroOf(ctx, a);
   /* Carry on, while on offer, is the card's one press (../carry-on.js); its plan stands over the press */
   const plan = root.querySelector('.haway-carry'), carry = patchCarry(plan, ctx);
-  /* what needs a decision, from the server's projection: the heroes' envelopes and the server's Carry on plan */
-  /* ...each row's words, and its press only where the card's one press is not the same move (needs-you.js pressHeld) */
+  /* what needs a decision, from the heroes' envelopes and the server's Carry on plan: each row's words, and its press only where the card's one press is not the same move (needs-you.js pressHeld) */
   const blocks = new Map(list.map((a) => [a, awayBlockOf(own(a), a)]));
   const idle = ctx.peers().filter((p) => assignmentOf(p).kind === 'idle').map((p) => ({ slot: p.slot, name: nameOf(p) || t('away.your_hero') }));
-  const next = nextOf(list, own, idle), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
+  const needCtx = { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn }, ranked = rankNeeds(needsRowsOf(needCtx));
+  const next = nextOf(list, own, idle, ranked.shown.length ? ranked.shown[0].text : ''), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
   /* the plan stands only over its own press (playtest loop 8: a paragraph a hero on what to pack, over a press that went nowhere) */
   const carrying = lead.act === 'away-carry';
   cls(root, 'is-carry', carrying);
@@ -273,20 +274,19 @@ renderAway.patch = function patchAway(body, ctx) {
     attr(el, 'data-alert', a.key);
     prop(el, 'disabled', !!a.pending);
   };
-  patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
-    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx), regearNow(ctx)));
+  patchNeeds(root.querySelector('.haway-needs'), needCtx, Object.assign({}, needStateOf(ctx), { held }, { ranked }, regearArmed(ctx), regearNow(ctx)));
   /* THE RESULTS (../away-party.js): how long (the party's, one head), what ended, the tables, the best find, can they hunt now */
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
   text(root.querySelector('.haway-lead'), endedLineOf(list, own));
   /* a row a hero, hunters and workers alike (../away-party.js heroesOf): what it is doing now, then what the absence changed */
-  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }), {
+  rows(root.querySelector('.haway-rows'), heroesOf(list, (a) => { const cs = own(a); return cs ? awayNowOf(cs, a) : null; }, own), {
     key: (r) => r.key,
     build: () => element(ctx.doc, '<li class="haway-row"><b></b><span class="haway-said"></span><small class="haway-nums"></small></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.name); text(li.querySelector('.haway-said'), r.said); text(li.querySelector('.haway-nums'), r.nums); },
   });
   /* two hunters or more: the gold summed, never the Levels, which are each hero's own (qa-mid-1211, "Party +20" in the Level column) */
-  const res = resultsOf(list), totalEl = root.querySelector('.haway-total');
+  const res = resultsOf(list, own), totalEl = root.querySelector('.haway-total');
   text(totalEl, res.total && res.total.gold !== null ? t('away.total_gold', { gold: goldWords(res.total.gold) }) : '');
   prop(totalEl, 'hidden', !totalEl.textContent);
   /* a Trait piece the absence found leads it, its standing in that standing's ink, its Traits and who found it (blind newcomer audit v0.3.10) */

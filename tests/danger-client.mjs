@@ -135,7 +135,7 @@ const pressEl = (id) => { const small = [el(), el()]; return Object.assign(el({ 
 const pickOf = (danger, extra = {}) => {
   const btns = STANCE_IDS.map(pressEl), note = el(), depth = el();
   const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
-  pane.patchStance({ querySelector: () => box }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
+  pane.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
   return { lines: btns.map((b) => b.small.map((e) => e.textContent).join(' · ')), heard: btns.map((b) => b.a['aria-label']), pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']), note: note.textContent, depth: depth.textContent };
 };
 const none = pickOf({ risk: null, held: {}, playing: null });
@@ -226,7 +226,7 @@ const companyOf = (foreign) => {
   const pick = (() => {
     const btns = STANCE_IDS.map(pressEl), note = el(), depth = el();
     const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
-    pane.patchStance({ querySelector: () => box }, { character: lead }, { hunt: M, pending: false, follower: false, out });
+    pane.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: lead }, { hunt: M, pending: false, follower: false, out });
     return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']).join(), note: note.textContent };
   })();
   check('DC-15', pick.pressed === 'steady' && /^Your next hunt is on Bold\.$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));

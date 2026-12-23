@@ -3,7 +3,8 @@
 //
 //   actsHtml(st, ctx, sub, o)   the presses, or the question that stands in their place (sc.ask)
 //     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
-//     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open) }
+//     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open),
+//          tiny: a screen under TINY_VIEW: Equip and Sell stand on one line with More, which holds the rest }
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
 // ════════════════════════════════════════════════════════════════════════
@@ -49,6 +50,8 @@ export function actsHtml(st, ctx, sub, o) {
   /* `no`: why it is off, or '' */
   const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
   const town = t('details.why_town');
+  /* on a very short screen the hero's own row says the Level it asks, so no second line does */
+  const needOff = o.tiny ? (label, reason) => reason : off;
 
   /* ── what the item is for ── */
   const equipPress = (r, act, lit) => {
@@ -65,14 +68,21 @@ export function actsHtml(st, ctx, sub, o) {
     if (other && sub.piece) equipPress(other, 'it-equip', true);
     else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : out(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
     if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', mine === best || (!best && mine.verdict !== 'downgrade' && mine.verdict !== 'same'));
-    else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', off(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
+    else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
       mine.need.req === 'level' ? t('details.why_level', { have: whole(mine.need.have) }) : t('details.why_skill', { skill: skillWord(mine.need.req), have: whole(mine.need.have) })));
   } else useOf(st, sub, (label, no, attrs, act = 'primary') => btn(first, label, act, no ? off(label, no) : '', attrs, true), town);
 
+  const held = new Set(why.keys());
   if (!o.brief) {
     if (!sub.slot && !sub.piece) stackPresses(st, sub, o, { btn, rest, off, town, lead: !first.length, gave: !!other });
     else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length });
     else if (rerolls(sub.piece)) btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : '');
+  }
+  /* a very short screen: Equip and Sell stay out, the rest waits behind More, so the heroes' comparison has the room (2026-12-23). A reason goes with its press */
+  const fold = o.tiny && rest.length > 2, all = sc.itMore === sub.key;
+  if (fold) {
+    first.push('<div class="it-fold">' + rest.shift() + IK.btn(t('bag.iv_more'), { act: 'it-rest', attrs: { 'aria-expanded': String(all) } }) + '</div>');
+    if (!all) { rest.length = 0; for (const [k, [label]] of why) if (!held.has(k) && !label.startsWith(t('controls.sell'))) why.delete(k); }
   }
   /* the last press takes the row's free cells; a long sale takes them instead, or, with none free, the rows go two wide: no label is cut */
   /* a hunt on a short screen: what waits for town is named in its reason, not drawn */

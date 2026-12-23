@@ -77,6 +77,8 @@ export const DETAILS_TEXT = Object.freeze({
   compare: 'Equipment Comparison',
   compare_all: 'Compare All Stats',
   compare_less: 'Show Summary',
+  below_heroes: Object.freeze({ one: '{count} More Hero', other: '{count} More Heroes' }),
+  below: 'More Below',
   verdict_best: 'Recommended',
   verdict_upgrade: 'Upgrade',
   verdict_tradeoff: 'Trade-off',

@@ -3,14 +3,16 @@
 // placePane. It moves with the Inventory (it is the window's own child), stays clear of the other windows and the party's cards,
 // and ends over the action bar.
 //
-//   placeItem(root, pane, ctx, on)   its side and width, before it is filled: { slim, short }
+//   placeItem(root, pane, ctx, on)   its side and width, before it is filled: { slim, short, tiny }
 //   seatItem(root, pane, key)        its height, once it is; it never shrinks while item `key` is open
 // A hunt at 1366 x 768 leaves too little beside the whole Inventory: the Combat column folds and the party's cards narrow while an item is open
 // (`is-tight`, iron-inventory.css), and both come back when it closes. Layout reads only while something is picked.
 // ════════════════════════════════════════════════════════════════════════
-import { cls, style } from '../../../render/paint.js';
+import { cls, markup, style } from '../../../render/paint.js';
+import { t } from '../../../render/player-text.js';
+import { IK } from '../../../render/iron-kit.js';
 
-const WANT = 484, TIGHT_UNDER = 440, SHORT_VIEW = 900, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
+const WANT = 484, TIGHT_UNDER = 440, SHORT_VIEW = 900, TINY_VIEW = 740, EDGE = 8, PLATE = 26, CARDS = 160, LAP = 40;
 const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
 const CHAT = '[data-hs-win="chat"]:not(.is-leaving)';
 const drawn = (b) => b.width > 0 && b.height > 0;
@@ -30,7 +32,7 @@ const moved = (f, by, rightHeld) => Object.assign({}, f, rightHeld ? { left: f.l
 
 export function placeItem(root, pane, ctx, on) {
   const frame = root.closest('.hs-win'), view = root.ownerDocument.defaultView;
-  if (!on || !frame || !view || !frame.offsetWidth) { cls(root, 'is-tight', false); cls(pane, 'is-lapping', false); return { slim: false, short: false }; }
+  if (!on || !frame || !view || !frame.offsetWidth) { cls(root, 'is-tight', false); cls(pane, 'is-lapping', false); return { slim: false, short: false, tiny: false }; }
   const short = view.innerHeight < SHORT_VIEW, blocks = blocksOf(frame), was = root.classList.contains('is-tight'), held = !frame.classList.contains('is-floating');
   const col = root.querySelector('.iv-col'), set = col && col.parentElement;
   if (!was && col) COL.set(root, col.offsetWidth ? col.getBoundingClientRect().right - set.firstElementChild.getBoundingClientRect().right : 0);
@@ -47,12 +49,13 @@ export function placeItem(root, pane, ctx, on) {
   const first = place(blocks), { at, tight } = first.at.side === 'over' && blocks.some((b) => b.soft) ? place(blocks.filter((b) => !b.soft)) : first;
   if (tight) style(frame, '--iv-tight', Math.round((whole.right - whole.left - gain) / (box(frame).width / frame.offsetWidth)) + 'px');
   cls(root, 'is-tight', tight);
-  const r = root.getBoundingClientRect(), scale = root.offsetWidth ? r.width / root.offsetWidth : 1;
+  const r = root.getBoundingClientRect(), scale = root.offsetWidth ? r.width / root.offsetWidth : 1, tiny = view.innerHeight < TINY_VIEW;
   cls(pane, 'is-short', short);
+  cls(pane, 'is-tiny', tiny);
   cls(pane, 'is-over', at.side === 'over');
   style(pane, 'width', Math.round(at.width / scale) + 'px');
   style(pane, 'left', Math.round((at.x - r.left) / scale) + 'px');
-  return { slim: at.width / scale < PANE.slim, short };
+  return { slim: at.width / scale < PANE.slim, short, tiny };
 }
 
 /** Where Open Chat's top stands: in Chat's own corner, and under a window that reaches down over it (hunting review 2026-12-23 H140: it lay on the frame's corner)
@@ -95,7 +98,26 @@ export function seatItem(root, pane, key) {
   /* the presses stay in view while the reading scrolls; their reasons are the first thing to go under the edge */
   const why = pane.querySelector('.it-why');
   style(pane.querySelector('.it-acts'), 'bottom', why ? -(why.offsetHeight + 2) + 'px' : '');
+  if (!WATCHED.has(body)) { WATCHED.add(body); body.addEventListener('scroll', () => tellBelow(pane), { passive: true }); }
+  tellBelow(pane);
 }
+
+/* What the presses hide is said on a line over them, and a press on it goes there: at 1366 x 641 the heroes' rows were under them with nothing to show it
+   (2026-12-23). It names the heroes out of view; with none, that there is more. */
+const WATCHED = new WeakSet(), STRIP = 20;
+function tellBelow(pane) {
+  const body = pane.querySelector('.it-body'), below = pane.querySelector('.it-below'), acts = pane.querySelector('.it-acts'), why = pane.querySelector('.it-why');
+  const more = !pane.querySelector('.it-ask') && body.scrollHeight - body.clientHeight - body.scrollTop > 1;
+  let n = 0;
+  if (more) {
+    const scale = body.offsetHeight ? body.getBoundingClientRect().height / body.offsetHeight : 1, line = acts.getBoundingClientRect().top - STRIP * scale;
+    n = [...pane.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length;
+    style(below, 'bottom', acts.offsetHeight - (why ? why.offsetHeight + 2 : 0) + 'px');
+  }
+  markup(below, more ? IK.btn(n ? t('details.below_heroes', { count: n }) : t('details.below'), { act: 'it-below', link: true }) : '');
+}
+/** The press on that line: to the foot of the reading. */
+export function toFoot(el) { const b = el.closest('.it-body'); if (b) b.scrollTop = b.scrollHeight; }
 
 /* The alerts and plates stand clear of this window as of any other (hud-room.js inTheWay): it is part of the Inventory's, so no size the shell
    watches changes with it, and "Party ended" lay over the heroes' verdicts for minutes (town review T63). Asked when it opens, moves or closes. */

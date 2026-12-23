@@ -188,6 +188,17 @@
 :root[data-ui="iron"] .is-short .it-rows > li { min-height: 22px; }
 :root[data-ui="iron"] .is-short .it-acts { padding-top: calc(2 * var(--m-ap)); gap: var(--m-ap); }
 :root[data-ui="iron"] .is-short .it-rest { row-gap: 1px; }
+:root[data-ui="iron"] .is-tiny .it-rows > li { min-height: 20px; }
+/* under 740 px: Equip, Sell and More on one line, the rest behind More */
+:root[data-ui="iron"] .it-fold { flex: 1 1 0; display: flex; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .iv-item.is-on .it-fold > :is(.hh-tool, .hw-primary) { flex: 1 1 auto; min-width: max-content; margin: 0; padding-inline: calc(3 * var(--m-ap)); font-size: var(--t-micro); letter-spacing: 0; }
+:root[data-ui="iron"] .hs-win .iv-item.is-on .it-fold > [data-hs-act="it-rest"] { flex-grow: 0; }
+:root[data-ui="iron"] .it-fold > [aria-expanded="true"] { color: var(--k-btn-hover); }
+/* what the presses hide, said on the line over them */
+:root[data-ui="iron"] .it-below { position: sticky; z-index: 1; height: 0; }
+:root[data-ui="iron"] .iv-item .it-below > .hh-tool { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); width: 100%; height: 20px; min-height: 0; margin: 0; padding: 0;
+  background: var(--k-body); box-shadow: inset 0 1px 0 var(--k-bronze-dd); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; text-decoration: none; color: var(--k-title); }
+:root[data-ui="iron"] .it-below > .hh-tool::after { content: ''; width: 0; height: 0; border: 5px solid transparent; border-bottom-width: 0; border-top-color: var(--k-ember-2); }
 /* the worn piece it is read against, and the one it is open on */
 /* the open item and the worn piece it is compared with, as the approved prototype rings them: bright gold, and the blue its name is said in */
 :root[data-ui="iron"] .iv .ik-sock:is(.hw-slot.is-picked, .hw-pocket.is-cur) { z-index: 1; background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }

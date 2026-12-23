@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
 import { IK } from '../../render/iron-kit.js';
-import { attr } from '../../render/paint.js';
+import { attr, cls } from '../../render/paint.js';
 import { gold, shortTime, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
@@ -55,7 +55,7 @@ function mineHtml(b, roll, card) {
   const me = roll ? bestOf(roll) : null, head = t(b.accounts ? 'crew.lb_account' : 'crew.your_heroes');
   if (!roll) return '';
   const others = !b.accounts && roll.mine.length > 1 ? attrsHtml(card('mine', { name: t('crew.your_heroes'), sub: labelOf(b), rows: roll.mine.slice().sort((x, y) => x.rank - y.rank).map((m) => [m.name, ordinal(m.place)]) })) : '';
-  if (!me) return IK.sec(head) + IK.row(t('crew.lb_rank'), t('crew.lb_unranked')) + byHtml(b);
+  if (!me) return IK.sec(head) + '<div' + attrsHtml(card('unranked', { name: labelOf(b), lines: [b.join] })) + '>' + IK.row(t('crew.lb_rank'), t('crew.lb_unranked')) + '</div>' + byHtml(b);
   const up = me.near.filter((r) => r.place < me.place).sort((x, y) => y.rank - x.rank)[0];
   const near = me.near.length ? attrsHtml(card('near', { name: t('crew.lb_near'), sub: labelOf(b), rows: me.near.map((r) => [ordinal(r.place) + ' ' + r.name, valueOf(b, r)]) })) : '';
   return '<div' + others + '>' + IK.sec(head) + rowHtml(b, me, t('crew.you')) + '</div>' + (up ? '<div' + near + '>' + IK.row(t('crew.lb_reach', { place: ordinal(up.place) }), gapOf(b, Math.max(1, b.reads === 'total' ? up.level - me.level : up.score - me.score))) + '</div>' : '') + byHtml(b);
@@ -67,7 +67,9 @@ const byHtml = (b) => IK.row(t('crew.lb_by'), byWords(b), { cls: 'so-by' });
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-lb')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), { b, roll } = v, card = cardsOf(root), top = roll ? roll.top : [];
-  draw($('.so-lb-list'), honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b' + (x.id === b.id ? ' is-on" aria-current="true' : '') + '" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
+  draw($('.so-lb-list'), honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
+  /* the picked board is marked where it stands: a list drawn afresh would jump back to its top (it scrolls in a hunt on a short screen) */
+  root.querySelectorAll('.so-lb-b').forEach((el) => { const on = el.getAttribute('data-board') === b.id; cls(el, 'is-on', on); attr(el, 'aria-current', on ? 'true' : null); });
   draw($('.so-steps'), stepsHtml(top));
   if ($('.so-lb').getAttribute('data-board') !== b.id) { attr($('.so-lb'), 'data-board', b.id); $('.so-lb-scroll').scrollTop = 0; }
   draw($('.so-top3'), top3Html(b, top));

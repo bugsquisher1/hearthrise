@@ -139,6 +139,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
   'assets/ui/iron/social/*.png',                             // the new interface's Party, Friends, Clan and Leaderboards: banners, campfire, lantern post, clan cloths, steps (iron-social.css)
   'assets/ui/iron/work/*.png',                               // the new interface's Work: the nine trades' signs, the five gathering places, the workstation tiers (iron-work.css)
+  'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
   'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
   'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
@@ -210,7 +211,7 @@ function walk(root, tops) {
 }
 
 /** CHANGELOG.md as the site serves it: its newest release alone, all the notice board reads (src/app/iron/notices.js). Pure. */
-export const newestNotes = (text) => (/^## [\s\S]*?(?=^## |$(?![\s\S]))/m.exec(text) || [text])[0];
+export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
 const NOTES = 'CHANGELOG.md';
 
 /** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
@@ -370,9 +371,6 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
 
 /* SITE-14's files: the policy pages, linked as plain Markdown by the front page. */
 const isLegalPage = (rel) => /^legal\/.+\.md$/.test(rel);
-const NOTES = 'CHANGELOG.md';
-/** The changelog as the site serves it: its newest release alone, all the first screens read of it (src/app/iron/notices.js), not 250 KB of older ones. */
-export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
 /** A policy page without its <!-- notes --> and the blank lines they leave. Pure. */
 export const stripComments = (text) => text.replace(/[ \t]*<!--[\s\S]*?-->/g, '').replace(/(\r?\n)(?:[ \t]*\r?\n){2,}/g, '$1$1');
 

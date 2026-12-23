@@ -291,6 +291,7 @@
 :root[data-ui="iron"] .is-iron .hl-seal { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); align-items: center; }
 :root[data-ui="iron"] .is-iron .hl-seal > img { width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hl-seal-name { display: block; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--rar-rare); }
+:root[data-ui="iron"] .is-iron .hl-seal.is-very_rare .hl-seal-name { color: var(--rar-epic); }
 :root[data-ui="iron"] .is-iron .hl-odds { display: grid; grid-template-columns: 1fr .5fr 1.3fr; margin: 0 0 calc(3 * var(--m-ap)); text-align: center; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hl-odds > div + div { border-left: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .is-iron .hl-odds b { display: block; font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
@@ -325,11 +326,13 @@
 :root[data-ui="iron"] .is-iron .hp-row { padding: calc(1.5 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .is-iron .hp-row + .hp-row { border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .is-iron .hp-who { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(3 * var(--m-ap)); align-items: center; }
-:root[data-ui="iron"] .is-iron .hp-who b { display: block; font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-value); overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .is-iron .hp-who b { display: block; font: 700 var(--t-body)/1.15 var(--f-display); color: var(--k-value); text-wrap: balance; overflow-wrap: anywhere; }
+:root[data-ui="iron"] .is-iron .hp-who b.is-long { font: 700 var(--t-small)/1.15 var(--f-ui); }
 :root[data-ui="iron"] .is-iron .hp-who small { white-space: nowrap; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .is-iron .hp-cell { display: grid; justify-items: center; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hp-cell { display: grid; align-self: start; justify-items: center; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hp-cell.is-none > * { visibility: hidden; }
 :root[data-ui="iron"] .is-iron .hp-cell > small { font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .hp-cell > .hp-gives { font-weight: 500; color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="gold"] { color: var(--k-gold); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="loss"] { color: var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="ok"] { color: var(--k-gain); }

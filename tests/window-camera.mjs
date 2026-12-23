@@ -1022,7 +1022,7 @@ const MUTANTS = [
   /* (WC-11's "the hunt coach card yields its column to Chat at home" left: since 2026-11-21 that is the rule, D-1 1.3 rule 5, the game never moves Chat; art review #8) */
   ['a modal never drags (WC-5b)', 'src/shell/window-drag.js', '  if (!head || e.button !== 0 || phoneMq.matches) return;', '  if (!head || e.button !== 0 || phoneMq.matches || wm.row(id).modal) return;'],
   ['a dragged modal keeps its centring transform (WC-5b)', 'src/styles/shell.css', '.hs-win.is-modal.is-moved { transform: none; }', '.hs-win.is-modal.is-moved { }'],
-  ['a modal is clamped by a 48 px head, not its height (WC-5b)', 'src/shell/window-drag.js', '  const h = wm.row(id).modal ? r.height : undefined;', '  const h = undefined;'],
+  ['a modal is clamped by a 48 px head, not its height (WC-5b)', 'src/shell/window-drag.js', "  const h = win.classList.contains('is-modal') ? r.height : undefined;", '  const h = undefined;'],
   ['the dock follows the focus order (WC-1)', 'src/shell/window-manager.js', "else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE,",
     "else Object.assign(e, { docked: true, right: DOCK_EDGE + open.slice(i + 1).filter((d) => !floating.has(d)).reduce((s, d) => s + width(d) + DOCK_GAP, 0),"],
   ['a docked window that grows runs over the bar (WC-6)', 'src/shell/shell.js', '    capDock();\n', ''],

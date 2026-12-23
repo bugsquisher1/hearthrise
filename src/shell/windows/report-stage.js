@@ -45,6 +45,10 @@ import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
+import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
+import { spriteOf as roleSprite, wayWord } from './recruit.js';
+import { recruitsOf } from '../../session/recruit-sections.js';
+import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, cardsOf, patchSide, deathsOf, netOf, gemOf } from './report-side.js';
 
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
@@ -73,7 +77,7 @@ export function stageHtml() {
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
     + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
     + press('rare-wear', '', 'is-primary rr-wear') + press('rare-store', '', 'rr-store') + '</div></div>'
-    + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
+    + nextHtml() + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
 }
 
@@ -135,6 +139,12 @@ function wantArt(doc, sprites) {
 function drawHero(canvas, cs, doc) {
   const sprite = heroSprite(cs), dyes = /** @type {string[]} */ (dyesOf(lookColors(sprite, (outfitOf(cs) || {}).base || null), doc)), sig = sprite + '|' + dyes.join(',') + '|' + gen;
   if (ART && canvas.getAttribute('data-sig') !== sig && drawOutfit(canvas, ART, sprite, { dir: 's', scale: 1, dyes, masks: MASKS, crop: FIGURE })) attr(canvas, 'data-sig', sig);
+}
+
+/* a role to come, drawn as its starting look (report.css shades it) */
+function drawRole(canvas, set) {
+  const sprite = roleSprite(set), sig = sprite + '|' + gen;
+  if (ART && canvas.getAttribute('data-sig') !== sig && drawOutfit(canvas, ART, sprite, { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-sig', sig);
 }
 
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */
@@ -230,9 +240,9 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  * Paint the whole report. `cur` the card told (null: none, or a climb's), `rares` the Rares it tells ([{ p, by }], company-chores.js raresOf),
  * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks.
  */
-export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, town }) {
+export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, town, first }) {
   dressReport(root, ctx);
-  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), cards = cardsOf(ctx, cur, mates), heroes = heroesOf(ctx);
+  const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), cards = cardsOf(ctx, cur, mates), account = heroesOf(ctx);
   const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p]));
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
   const stacks = stacksOf(wait, cards), busy = st.broke !== null || (st.pending && st.hold.size > 0);
@@ -251,12 +261,18 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   prop(ink, 'hidden', !inked);
   if (inked) patchInk(ink, ctx, p);
   paintSheet(el, ctx, st);
-  /* the heroes */
+  /* the heroes: the ones who were in this hunt, a recruit who joined after it is not one of them (review 2026-12-23 H03); a Rare is weighed on the whole account */
+  const went = account.filter((o) => cards.has(o.slot)), heroes = inked || !went.length ? account : went;
   const suit = inked ? pieceSuits(heroes, p, cs) : null;
   const verdicts = new Map(inked ? heroes.map((o) => [o.slot, verdictFor(o, p, !!suit && suit.cs === o)]) : []);
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, suit, cs); }
-  wantArt(ctx.doc, heroes.map(heroSprite));
+  /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
+  const way = newest && cur && !cur.live ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = paidTasksOf(newest ? tallyOf(cs) : null, cur), offer = recruitsOf(cs);
+  wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
+  const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
+  prop(el.querySelector('.rr-row'), 'hidden', on2.party);
+  cls(root, 'is-way', on2.next || on2.party); cls(root, 'is-recruiting', on2.party);
   const on = (o) => o.slot === st.hero, act = ' data-hs-act="rare-hero"', comparing = inked && st.tab === 'gear';
   prop(el.querySelector('.rr-tabs'), 'hidden', !inked);
   for (const b of el.querySelectorAll('.rr-tabs button')) { const picked = b.getAttribute('data-id') === st.tab; cls(b, 'is-on', picked); attr(b, 'aria-selected', picked ? 'true' : 'false'); }
@@ -284,7 +300,7 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   if (why) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, town, st, stacks, finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, paid, recruiting: on2.party, st, stacks, finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || why);
 }

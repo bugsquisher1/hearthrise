@@ -13,6 +13,8 @@
 //         says it once too
 //   IL-5  the hover card: Loot Rule, never Loot Plan; no sentence on what the weight does; no heading with nothing under it; one name per stat
 //   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
+//   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
+//   IL-9  a name of 20 letters stands whole in every press of Item Details
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -144,6 +146,29 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-8', 'IL-9')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.name = 'Bartholomew Ironwood'; } });
+      const OPEN = (b) => ({ bag: !!document.querySelector(b.trim() + ':not(.is-leaving)'), list: !!document.querySelector(b + '.iv-slot .hw-slotline.is-on') });
+      if (!up || !(await openBag(page))) fails.push('IL-8 CONTROL: the Inventory did not open');
+      else {
+        await go(page, B + '.hw-doll [data-slot="necklace"]');
+        const a = await page.evaluate(OPEN, B);
+        if (!a.list) fails.push('IL-8 CONTROL: the necklace square opens no list');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        const c = await page.evaluate(OPEN, B);
+        if (!c.bag || c.list) fails.push('IL-8 Escape on a slot\'s list leaves ' + JSON.stringify(c));
+        if (c.bag) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); if ((await page.evaluate(OPEN, B)).bag) fails.push('IL-8 the next Escape does not close the Inventory'); }
+        if (!(await page.evaluate(OPEN, B)).bag) await openBag(page);
+        await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+        /* the fixture's four heroes are alike, so a second press (another hero's, as on a sword Liss needs) is set beside the first */
+        await page.evaluate((b) => { const f = document.querySelector(b + '.it-first'), two = f.firstElementChild.cloneNode(true); two.textContent = 'Give to Liss'; f.prepend(two); }, B);
+        await shot(page, 'item-long-name');
+        const n = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-acts button')].map((x) => { const g = document.createRange(); g.selectNodeContents(x); const w = g.getBoundingClientRect(), r = x.getBoundingClientRect(); return { say: x.textContent, cut: w.left < r.left || w.right > r.right || x.scrollWidth > x.clientWidth, w: [w.left, w.right, r.left, r.right, x.scrollWidth, x.clientWidth].map(Math.round).join() }; }), B);
+        if (!n.some((x) => /Bartholomew Ironwood/.test(x.say))) fails.push('IL-9 CONTROL: no press names the hero: ' + n.map((x) => x.say).join(' | '));
+        for (const x of n) if (x.cut) fails.push('IL-9 a press cuts its words: ' + x.say + ' ' + x.w);
+      }
+      await ctx.close();
+    }
     if (runs('IL-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.equipment = { weapon: 'stone_maul' }; } });
       if (!up || !(await openBag(page))) fails.push('IL-6 CONTROL: the hunt\'s Inventory did not open');
@@ -170,6 +195,8 @@ const MUTANTS = [
   ['IL-5 a staff\'s number says where it counts', 'src/shell/iron-stats.js', ", magicStrB: 'bag.iv_magic_str'", ''],
   ['IL-7 Chat stays drawn under Item Details', SHEET, ':not(:focus-within) { opacity: 0; pointer-events: none; }', ':not(:focus-within) { }'],
   ['IL-7 Link in Chat leaves Item Details open', INV + 'actions.js', "if (body.querySelector('.iv-item.is-lapping'))", 'if (false)'],
+  ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],
+  ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

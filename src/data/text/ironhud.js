@@ -116,7 +116,7 @@ export const IRONHUD_TEXT = Object.freeze({
   use: 'Use',
   change_equipment: 'Change Equipment',
   fits_weapons: 'Bow, Crossbow or Melee Weapon',
-  no_equipment: 'No other equipment for this slot is carried.',
+  no_equipment: 'No other equipment for this slot in the Inventory.',
   no_ammo_weapon: 'The equipped weapon uses no ammunition.',
   wrong_weapon: 'Not Used by This Weapon',
   accuracy: 'Accuracy',

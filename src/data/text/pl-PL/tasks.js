@@ -40,4 +40,5 @@ export const TASKS = {
   bless_one: 'Za darmo: {name}',
   bless_crew: 'Za darmo dla bohaterów: {count}',
   blessed: 'Pobłogosławieni bohaterowie: {count}',
+  tower: 'Porażka bez utraty XP',
 };

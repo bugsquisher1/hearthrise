@@ -34,8 +34,9 @@ import { taskKills } from '../hud-predict.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { itemIconHtml, itemName, glyphSvg } from './bits.js';
 
-/** The suggested actions on show before Show More. */
+/** The suggested actions on show before Show More; and how few when the list has no room for the hunting tasks under them. */
 export const SUGGESTED = 4;
+const SUGGESTED_MIN = 2;
 const DAY_MS = 86400000;
 const HUD_ART = 'assets/ui/iron/hud/';
 const ART = Object.freeze({ recruit: HUD_ART + 'nav-character.png', ground: HUD_ART + 'nav-map.png', work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
@@ -100,6 +101,7 @@ export function suggestionOf(s, free, me = null) {
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
   if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
+  if (s.id === 'tower') return Object.assign(row, { words: t('tasks.tower'), tip: s.words });
   if (s.id === 'buy') return Object.assign(row, { title: s.what ? t('tasks.buy') : s.title, words: s.what || s.words, tip: s.what ? s.words : null, verb: t('tasks.view') });
   return row;
 }
@@ -220,14 +222,17 @@ export function patchIronTasks(el, ctx) {
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
 
-  const todo = h ? [] : suggestionsOf(ctx, cs, sc), shown = view.all || todo.length <= SUGGESTED + 1 ? todo : todo.slice(0, SUGGESTED), more = box.querySelector('.hk-more');
+  const todo = h ? [] : suggestionsOf(ctx, cs, sc);
   prop(groups('do'), 'hidden', !todo.length);
-  rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
-    icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : glyphSvg(ctx.glyphs, r.glyph || 'navBounty'),
-    title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-    verb: r.id === 'bless' && r.step.cost > 0 && askStands(sc, 'bless:' + r.step.cost) ? t('controls.sure') : r.verb }) });
-  prop(more, 'hidden', shown.length === todo.length);
-  text(more, t('tasks.more', { count: todo.length - shown.length }));
+  const suggest = (n) => {
+    const shown = todo.slice(0, n), more = box.querySelector('.hk-more');
+    rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
+      icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : glyphSvg(ctx.glyphs, r.glyph || 'navBounty'),
+      title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
+      verb: r.id === 'bless' && r.step.cost > 0 && askStands(sc, 'bless:' + r.step.cost) ? t('controls.sure') : r.verb }) });
+    prop(more, 'hidden', shown.length === todo.length);
+    text(more, t('tasks.more', { count: todo.length - shown.length }));
+  };
 
   const heldBox = groups('held'), paidOf = heldBox.querySelector('.hk-paid'), left = resetWords(tally.dayEndsAt, now);
   text(paidOf.querySelector('b'), Math.min(tally.paidToday, tally.perDay) + ' / ' + tally.perDay);
@@ -247,6 +252,16 @@ export function patchIronTasks(el, ctx) {
   prop(none.querySelector('button'), 'hidden', !ask);
   prop(box.querySelector('.hk-link'), 'hidden', ask);
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
+  /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
+  const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
+  const key = [view.all, box.style.maxHeight, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+  if (sc.fitKey === key) suggest(sc.fit);
+  else {
+    let n = most;
+    suggest(n);
+    while (!view.all && n > SUGGESTED_MIN && body.scrollHeight > body.clientHeight + 1) suggest(--n);
+    if (body.clientHeight) Object.assign(sc, { fitKey: key, fit: n });
+  }
   text(box.querySelector('.hh-intent-msg'), sc.msg);
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }

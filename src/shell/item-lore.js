@@ -13,7 +13,7 @@
 //                   row, a hunt), so a line can link each piece to its window (src/shell/goto.js)
 //   usePlaces(id)   what spends it, by place: a job row per trade, the House, Tempering, the Farm
 //   usesOf(id)      ["Used in Cooking: Wheat Bread", "Eat to heal 18 health"]
-//   saleWords(id)   who won't buy it: "" or "For your own use. ..."
+//   saleWords(id)   who won't buy it: "", "Cannot Be Sold" or "Shop Only"
 //   needOf(id, sk, lv)  "Needs Melee 30 — you have 20" / "Needs Level 30 — you're 28", against the server's numbers
 //   flavourOf(id)   the item's one-line description, or '' (and '' until the lines have come: ./item-flavour-door.js)
 //   groundEdgeWords(id, hunt)  what the piece does on ONE ground, from the monsters there: its bane and its element resistance against

@@ -30,6 +30,7 @@ export const SHELL = {
   is_out_of: '{name}: skończył się zapas, {item}.',
   rare_drop_for: 'Rzadki łup, {name}: {item}!',
   slot_takes_over: ': działa teraz miejsce {slot} ({item}).',
+  next_used: '. Teraz używane: {item}.',
   and_no_slot_takes_over_hunts_on: ', a żadne miejsce tego nie zastępuje: {name} poluje dalej bez tego.',
   s_ran_out: '{name}: skończył się zapas, {item}{next}',
   to: '{skill} z {from} na {to}',

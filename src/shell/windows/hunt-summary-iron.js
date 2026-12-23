@@ -141,7 +141,7 @@ export function openedAfresh(ctx, sc, root) {
 }
 
 /** A press on the stage; true when it was the stage's. */
-export const actIronReport = (ctx, root, action, el, repaint, ev) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint, ev && ev.clientX);
+export const actIronReport = (ctx, root, action, el, repaint, ev, sc) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint, ev && ev.clientX, sc);
 
 /** The finder's row on the moment: "Found By" and the hero's name, or nothing. */
 export function whoRow(el, who) {

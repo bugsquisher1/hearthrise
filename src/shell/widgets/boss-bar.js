@@ -174,7 +174,7 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   cls(el, 'is-quiet', !boss && !fell);
   cls(el.querySelector('.hs-boss'), 'is-fell', !!fell);
   const iron = ironHud(ctx.doc);
-  if (iron && (fell || boss)) iron.patchBoss(el, { ...(fell || boss), fell: !!fell });
+  if (iron && (fell || boss)) iron.patchBoss(el, { ...(fell || boss), fell: !!fell }, ctx.character);
   if (fell) {
     text(el.querySelector('.hs-boss-name'), fell.name);
     text(el.querySelector('.hs-boss-series'), fell.wins !== null ? t('widgets.boss_win', { n: fell.wins }) : '');

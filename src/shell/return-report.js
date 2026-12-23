@@ -4,16 +4,14 @@
 //
 //   awayLinesOf(ctx)   the away lines the alert centre holds now, oldest hero slot first (./alerts.js, kind `away`)
 //   oneSpanOf(list)    how long the player was away, one span for the party
-//   returnOf(ctx)      { ms, list } while the hero on screen has an away line of a hunt its report can tell, else null: with the switch off, for a
-//                      job, a training session, a climb or the night after a hunt that ended itself, the return card stands (windows/away.js)
+//   returnOf(ctx)      { ms, list } while the hero on screen has an away line of a hunt its report can tell, else null: a training session and a
+//                      climb have a report too; with the switch off, for a job or the night after a hunt that ended itself, the return card stands (windows/away.js)
 //   othersOf(ctx, slots, slainWords)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
 //   leaveNow(ctx)      Leave Hunt, the hunt bar's own: the account's whole party when more than one of it is out
 // windows/away.js `follow` opens the report and reads the lines once it is closed.
 // Every number is the server's. No DOM but leaveNow's press.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../render/ui-skin.js';
-import { trainingOf } from '../data/training.js';
-import { runRulesOf } from '../data/tower.js';
 import { liveSummaryOf, summariesOf } from '../hunt-view/summary-recorder.js';
 import { ownPartyOut, leaveOwnParty } from '../session/party-home.js';
 import { ONE_SPAN_MS } from './away-recap.js';
@@ -35,11 +33,9 @@ export function returnOf(ctx) {
   if (!cs || !ctx.doc || !uiIron(ctx.doc)) return null;
   const list = awayLinesOf(ctx), a = list.find((x) => x.slot === cs.slot);
   if (!a || a.work || !a.session || !a.facts || a.facts.idle === true || a.facts.tookOver === true) return null;
-  const hunt = a.facts.hunt;
-  if (hunt && (trainingOf(hunt) || runRulesOf(hunt))) return null;
   /* the report leads with the hunt on now, else the newest stored one: only a line about that very hunt is its to tell */
   const top = liveSummaryOf(cs) || summariesOf(cs)[0];
-  return top && top.id === a.session && !top.train ? { ms: oneSpanOf(list), list } : null;
+  return top && top.id === a.session ? { ms: oneSpanOf(list), list } : null;
 }
 
 export function leaveNow(ctx) {

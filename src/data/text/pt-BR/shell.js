@@ -30,6 +30,7 @@ export const SHELL = {
   is_out_of: 'Acabou {item} de {name}.',
   rare_drop_for: 'Item raro para {name}: {item}!',
   slot_takes_over: ': o espaço {slot} ({item}) assume.',
+  next_used: '. Agora é usado: {item}.',
   and_no_slot_takes_over_hunts_on: ', e nenhum espaço assume: {name} segue caçando sem isso.',
   s_ran_out: 'Acabou {item} de {name}{next}',
   to: '{skill} {from} para {to}',

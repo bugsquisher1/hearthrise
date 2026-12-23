@@ -26,6 +26,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls } from '../render/paint.js';
 import { placeFrom } from './hud.js';
+import { cornersOf } from './iron-place.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 
@@ -49,6 +50,13 @@ export function paintMove(el, L, moved) {
   attr(b, 'aria-expanded', String(!L.folded));
   attr(b, 'aria-label', L.folded ? t('shell.show_name', { name }) : t('shell.minimize', { name }));
   attr(b, 'title', L.folded ? t('controls.show') : t('shell.minimize_2'));
+}
+
+/** Was the widget let go over Tasks, Heroes and the gold (?ui=iron, a hunt's top right corner)? They would lie over it and take its presses, so it
+ *  goes back to its own place, which has that corner to itself (hunting review 2026-12-23, H110: an Analyzer brought home lay under them for good). */
+function onCorner(el) {
+  const r = el.getBoundingClientRect();
+  return cornersOf(el.ownerDocument).some((c) => { const q = c.getBoundingClientRect(); return !el.contains(c) && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; });
 }
 
 /**
@@ -98,7 +106,7 @@ export function mountWidgetMoves(o) {
       swallow = true;
       host.setTimeout(() => { swallow = false; }, 0);
       /* The drop keeps the place: one residue put, and every subscriber repaints (the camera inset included). */
-      hud.setPlace(id, hud.layoutOf(id), true);
+      if (onCorner(el)) hud.putBack(id); else hud.setPlace(id, hud.layoutOf(id), true);
       o.refresh('hud');
     };
     host.addEventListener('pointermove', move);

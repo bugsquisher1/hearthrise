@@ -20,7 +20,8 @@
 //   TD-AGAIN   the lane's four files applied a second time move nothing: the schema's inventory, every body they write, the catalogue rows
 //   TD-STOP    (2027-05-20-yard-stop.sql, post-140 audit C10) a Stop pressed 2.5 s before the next hour, with the browser closed (the world tick)
 //              and with the hunt viewed (the player's settle), the same on both: the leave lands at the press (never before a settled step),
-//              the session ends `left` before the hour's first instant, no hourly row, the purse paid hour 1 only
+//              the session ends `left` before the hour's first instant, no hourly row, the purse paid hour 1 only,
+//              and the closed session holds no hours_limit, so Hunt again starts no 1 h hunt from it (1654)
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -211,10 +212,10 @@ async function stopArm(bootFn, door) {
   const A = Date.now() - (Date.now() % 1000), edge = A + 2500;
   await moveClock(db, sid, edge - HOUR, A - 5000);
   const leave = await as(db, uid, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
-  const pressed = (await q(db, 'select leave_at, settled_to from public.hunt_sessions where id = $1', [sid]))[0];
+  const pressed = (await q(db, 'select leave_at, settled_to, hours_limit from public.hunt_sessions where id = $1', [sid]))[0];
   const leaveAt = pressed.leave_at ? new Date(pressed.leave_at).getTime() : null;
-  if (!leave || leave.pending !== true || leaveAt === null || leaveAt >= edge || leaveAt < new Date(pressed.settled_to).getTime() || Date.now() - leaveAt > 2000)
-    bad.push(`TD-STOP ${door} the Stop answered ${JSON.stringify(leave && { ok: leave.ok, pending: leave.pending })}, leave_at ${pressed.leave_at} (the hour's edge ${new Date(edge).toISOString()})`);
+  if (!leave || leave.pending !== true || leaveAt === null || leaveAt >= edge || leaveAt < new Date(pressed.settled_to).getTime() || Date.now() - leaveAt > 2000 || Number(pressed.hours_limit) !== 1)
+    bad.push(`TD-STOP ${door} the Stop answered ${JSON.stringify(leave && { ok: leave.ok, pending: leave.pending })}, leave_at ${pressed.leave_at}, ${pressed.hours_limit} h paid (the hour's edge ${new Date(edge).toISOString()})`);
   while (Date.now() < edge + 800) await new Promise((r) => setTimeout(r, 100));
   try { await settleTo(db, M, door, uid, sid, Date.now() - 200); } catch (e) { return [...bad, 'TD-STOP ' + door + ' the settle: ' + String(e.message).slice(0, 300)]; }
   const s = (await q(db, 'select end_reason, ended_at, hours_limit from public.hunt_sessions where id = $1', [sid]))[0];
@@ -308,7 +309,8 @@ const FN = { hour: 'public.hr_training_hour(uuid,integer,uuid,timestamp with tim
   start: 'public.hr_training_start(integer,text,text,bigint,uuid,jsonb)', member: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
   enter: 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
   admit: 'public.hr_hunt_admit(uuid,integer,text)', quote: 'public.hr_training_quote(uuid,integer,text,text)',
-  section: 'public.hr_training_section(uuid,integer)', closeAt: 'public.hr_hunt_close_at(uuid)', leave: 'public.hr_hunt_leave_pending(uuid,integer)' };
+  section: 'public.hr_training_section(uuid,integer)', closeAt: 'public.hr_hunt_close_at(uuid)', leave: 'public.hr_hunt_leave_pending(uuid,integer)',
+  closeHours: 'public.hr_training_close_hours()' };
 const MUTANTS = [
   { name: 'the next hour is never bought', fn: FN.hour, find: 'if (v_max is not null and v_s.hours_limit >= v_max) or p_to is distinct from', repl: 'if true or p_to is distinct from', arm: 'doors', want: /TD-DOORS/ },
   { name: 'a short purse trains on', fn: FN.hour, find: "    perform public.hr_hunt_close(p_session, 'gold_out', p_to, true);\n", repl: '', arm: 'doors', want: /TD-DOORS/ },
@@ -326,6 +328,7 @@ const MUTANTS = [
   { name: 'the section forgets the last stop', fn: FN.section, find: "   where h.user_id = p_user and h.slot = p_slot and h.ended_at is not null\n", repl: "   where false\n", arm: 'doors', want: /TD-DOORS .* section after the end/ },
   { name: 'a member trains on the party\'s instance', fn: FN.enter, find: 'then null else public.hr_hunt_party_of(v_uid, p_slot) end;', repl: 'then public.hr_hunt_party_of(v_uid, p_slot) else public.hr_hunt_party_of(v_uid, p_slot) end;', arm: 'verb', want: /TD-VERB a hero in a party/ },
   { name: 'a party may not train', fn: FN.quote, find: "  v_why := case when v_level < v_r.min_level then 'low_level'", repl: "  v_why := case when public.hr_hunt_party_of(p_user, p_slot) is not null then 'in_party' when v_level < v_r.min_level then 'low_level'", arm: 'verb', want: /TD-VERB a hero in a party/ },
+  { name: 'a closed hour stays on the session', fn: FN.closeHours, find: '    new.hours_limit := null;', repl: '    null;', arm: 'stop', want: /TD-STOP/ },
   /* 2027-05-20-yard-stop.sql: a training Stop closes at the press, so it never buys an hour it came before (each mutant plants the 34 s live
      horizon a hunt waited out before 1191-leave-one-hero.sql dropped it) */
   { name: 'a training Stop waits out the horizon', fn: FN.closeAt, find: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to))', repl: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to)) + make_interval(secs => 34000 / 1000.0)', arm: 'stop', want: /TD-STOP/ },

@@ -97,7 +97,7 @@ export function renderStorage(ctx) {
      own, and the bag stands beside it, opened with it. */
   if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
     const view = ctx.doc.defaultView;
-    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
+    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.openWith('storage', 'inventory'); }, 0);   // its next press shuts both
   }
   demandOpened(ctx.character, 'storage');
   if (uiIron(ctx.doc)) return '<div class="stg"></div>';

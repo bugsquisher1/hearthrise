@@ -239,6 +239,7 @@ export const ANNEX_TEXT = Object.freeze({
 
   /* LOADOUTS (src/shell/windows/hunt-prep/loadouts.js), today's Hunt Prep */
   ld_new: 'New Loadout',
+  ld_new_s: 'New Loadout',
   ld_empty: 'Empty',
   ld_n: 'Loadout {n}',
   ld_name: 'Loadout Name',
@@ -277,6 +278,10 @@ export const ANNEX_TEXT = Object.freeze({
   ld_basic: 'Use Basic Bar',
   ld_replaces: 'Replaces',
   ld_replaces_v: 'Action Bar, Fighting Style',
+  ld_sort: 'Order',
+  ld_sort_v: 'Actions with conditions first',
+  ld_clears: 'Removes',
+  ld_clears_v: 'Every action',
   ld_add: 'Add',
   ld_add_v: 'Food, drink or ammunition',
   ld_movement: 'Movement',

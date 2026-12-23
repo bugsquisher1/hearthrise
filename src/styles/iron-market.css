@@ -65,8 +65,13 @@
 :root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }
-:root[data-ui="iron"]:not(:lang(en)) .mk-g-sell > .mk-nm > b { white-space: normal; line-height: 1; }
+/* a long name takes a second line, never an ellipsis: "Reinforced Mithril Pl…" stood for two pieces in one list. In a row with a small line (setRow's
+   is-long) it takes that line's place, but History's says what the gold was for: there the name goes smaller */
+:root[data-ui="iron"] .mk-nm > b:only-child { white-space: normal; line-height: 1; }
 :root[data-ui="iron"] .mk-nm > small { display: block; overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-map-mark); }
+:root[data-ui="iron"] .mk-lr.is-long .mk-nm > b { font-size: var(--t-small); letter-spacing: -.01em; }
+:root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }
+:root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > small { display: none; }
 :root[data-ui="iron"] .mk-lr > .g { font-weight: 700; color: var(--k-mk-ink-gold); }
 :root[data-ui="iron"] .mk-lr:not(.is-plain):hover { background: color-mix(in srgb, var(--k-map-slip) 38%, transparent); }
 :root[data-ui="iron"] .mk-lr.is-sel, :root[data-ui="iron"] .mk-lr.is-sel:hover { background: var(--k-mk-row); box-shadow: inset 3px 0 0 var(--k-map-wax), inset 0 -1px 0 var(--k-map-wax), inset 0 1px 0 var(--k-map-wax); }
@@ -112,7 +117,7 @@
 :root[data-ui="iron"] .mk-idx { position: absolute; right: calc(100% - 4 * var(--m-ap)); top: calc(11 * var(--m-ap)); width: calc(60 * var(--m-ap)); display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 :root[data-ui="iron"] .mk-tabx { width: calc(56 * var(--m-ap)); box-sizing: border-box; padding: 3px calc(3 * var(--m-ap)) 5px calc(3 * var(--m-ap)); border: var(--m-ap) solid var(--k-void); border-right: 0; background: var(--k-paper-e1); box-shadow: inset 2px 2px 0 var(--k-paper-e2), inset 0 -2px 0 var(--m-paper-4);
   font: 700 var(--t-micro)/1.2 var(--f-label); color: var(--k-mk-gutter); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-:root[data-ui="iron"]:not(:lang(en)) .mk-tabx { white-space: normal; }   /* "Munição e Runas" takes a second line, never an ellipsis */
+:root[data-ui="iron"]:not(:lang(en)) .mk-tabx { padding-inline: calc(2 * var(--m-ap)); letter-spacing: -.02em; }   /* "Amunicja i runy" and "Munição e Runas" whole */
 :root[data-ui="iron"] .mk-tabx:is(:hover, :focus-visible) { background: var(--k-paper-e2); outline: none; }
 :root[data-ui="iron"] .mk-tabx[aria-pressed="true"] { width: calc(60 * var(--m-ap)); background: var(--k-paper); color: var(--k-map-wax); box-shadow: inset 2px 2px 0 var(--k-mk-tab-hi), inset 0 -2px 0 var(--k-paper-e1); }
 :root[data-ui="iron"] .mk-tabx.is-gap { margin-top: calc(4 * var(--m-ap)); }

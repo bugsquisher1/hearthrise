@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -140,6 +140,11 @@ async function pure(base) {
   /* the header tells the whole hunt, whoever is on screen and whoever fell and came back late (review 2026-12-23 H16) */
   const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
   is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
+  /* one order whoever is on screen (town review 2026-12-23: First Kill and Loot Kept came in another order each time the report opened) */
+  const LF = await load('src/shell/loot-for.js'), found = [[['rat_tail', 3]], [['bat_wing', 2]]], from = (at) => LF.topLoot([], found[at], [{ hero: { slot: 1 - at }, name: 'b', loot: found[1 - at] }], 'a', at).map((r) => r.it);
+  const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
+  is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
+  is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
   is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
@@ -269,13 +274,15 @@ const MUTANTS = [
   ['RC-10 an opened Seal leaves the count', RS, 'new Set(rares.map((x) => x.p.id).concat(', 'new Set([].concat('],
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
+  ['RC-6 Loot Kept follows the hero on screen', 'src/shell/loot-for.js', 'if (at !== null) finds.sort((a, b) => place(a) - place(b));', ''],
+  ['RC-6 the first kills follow the hero on screen', RD, '[...cards].sort(([a], [b]) => a - b).flatMap(', '[...cards].flatMap('],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],
   ['RC-7 a Tank leads with its damage dealt', RS, "r === 'tank' ? 'taken'", "r === 'tank' ? 'dealt'"],
   ['RC-7 an older hunt\'s best is told', RD, 'l && c && idsOf(c).includes(l.session)', 'l && c'],
   ['RC-7 one hero\'s best is the party\'s', RD, 'set.length === cards.size && ', ''],
-  ['RC-7 a first kill is told a hero at a time', RD, "[...new Set([...cards.values()].flatMap((c) => c.first || []))]", '[...cards.values()].flatMap((c) => c.first || [])'],
+  ['RC-7 a first kill is told a hero at a time', RD, '[...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))]', '[...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || [])'],
   ['RC-FIN3 a hero back in tells only its own Retreats', 'src/shell/windows/report-cards.js', 'return read(long) || read(cur) || null;', 'return read(cur) || null;'],
   ['RC-5 a stored Rare can be sold', PS, '!p.escrow && !p.stored', '!p.escrow'],
   ['RC-5 Withdraw deposits', PI, 'p_stored: stored === true', 'p_stored: true'],

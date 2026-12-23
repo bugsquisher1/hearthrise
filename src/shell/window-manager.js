@@ -117,15 +117,14 @@ function isTypingEvent(ev, gone, byHand) {
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
  * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
+ * @param {(id:string, tab:string) => boolean} [o.onTab]  does the open window show that tab now? Its tab's key then shuts it
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  * @param {(row:object) => void} [o.keyShut]  told of a key pressed for such a window
  */
 export function createWindowManager(o) {
   const rows = validateWindowRows(o.windows);
-  const isPhone = o.isPhone;
-  const world = o.world;
-  const reducedMotion = o.reducedMotion || (() => false);
-  const schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms));
+  const isPhone = o.isPhone, world = o.world;
+  const reducedMotion = o.reducedMotion || (() => false), schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms));
   const iron = o.iron || (() => false);   // the new interface's switch: rows take their `size` (IRON_SIZES)
   const open = [];               // ids, oldest first; the last is the top
   const floating = new Map();    // id -> {x, y} once dragged off the dock
@@ -143,6 +142,7 @@ export function createWindowManager(o) {
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const tookPlace = new Map();   // id -> the windows it closed as it opened, one at a time (dismiss brings them back)
+  const cameAlong = new Map();   // id -> the window its opening opened with it (openWith): one press opened both, so its next press shuts both
   const cameBack = new Set();    // the windows that stand again after the one in their place was shut
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const byHand = o.byHand || (() => false);
@@ -312,10 +312,8 @@ export function createWindowManager(o) {
     if (host) { pages.delete(host); emit(); return true; }
     if (!open.includes(id) || leaving.has(id)) return false;
     for (const x of popupsOf(id)) if (!o.mayShut || o.mayShut(x)) close(x);
-    cameFrom.delete(id);
-    entering.delete(id);
-    caretWanted.delete(id);
-    tabWanted.delete(id);
+    for (const m of [cameFrom, entering, caretWanted, tabWanted, cameAlong]) m.delete(id);
+    for (const [by, x] of cameAlong) if (x === id) cameAlong.delete(by);
     if (rows.get(id).startsOpen) keep(id, false);
     if (reducedMotion()) { drop(id); emit(); return true; }
     leaving.add(id);
@@ -360,7 +358,8 @@ export function createWindowManager(o) {
     if (!isOpen(id)) return openWindow(id);
     const seen = !covered(hostOf(id) || id);
     if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }   // it shows one of its pages: its own body again
-    return seen ? dismiss(id) : focus(id);
+    const along = cameAlong.get(id), done = seen ? dismiss(id) : focus(id);
+    return done && seen && along ? dismiss(along) || done : done;
   }
 
   /** Open (or raise) `id` on `tab`: its renderer takes the wish on its next patch (takeTab). */
@@ -446,7 +445,7 @@ export function createWindowManager(o) {
     if (k === 'escape') return onEscape();
     /* a typing row's key while it is open hands its field the caret (Enter starts a line); anything else toggles */
     for (const r of rows.values()) if (keyOf(r) === k && k !== 'escape') return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));
-    for (const r of rows.values()) for (const own of Object.keys(r.tabKeys || {})) if (tabKeyOf(r, own) === k) return keyable(r.id) && openTab(r.id, r.tabKeys[own]);
+    for (const r of rows.values()) for (const own of Object.keys(r.tabKeys || {})) if (tabKeyOf(r, own) === k) return keyable(r.id) && (o.onTab && isOpen(r.id) && o.onTab(r.id, r.tabKeys[own]) ? toggle(r.id) : openTab(r.id, r.tabKeys[own]));   // on that tab already: the key shuts it
     return false;
   }
 
@@ -542,8 +541,7 @@ export function createWindowManager(o) {
     return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood, (id) => !rows.get(id).startsOpen), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
-  function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-
+  const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   /** The shell mounts, or a hunt is over: open every startsOpen row the player has not shut (isShut(row)), desktop only, never at the cost of
       a window the player has open. The ids it opened. */
   function openAtStart(isShut) {
@@ -556,6 +554,8 @@ export function createWindowManager(o) {
 
   return {
     open: openWindow, close, dismiss, toggle, focus, float, dock, placedAt, keepsPlace, clearWay, goHome, resize, setSize, setBox, minOf, homeBottom, handleKey, layout, subscribe, openTab, goTo, openAtStart,
+    /** Open `id` beside `by`, whose opening brings it (Storage and the bag). */
+    openWith(by, id) { const on = openWindow(id); if (on) cameAlong.set(by, id); return on; },
     /** Should `id`'s field take the caret now? Once (its renderer asks as it patches). */
     takeCaret: (id) => caretWanted.delete(id),
     /** Is a caret wish waiting for `id`? (the shell re-patches that window at once) */

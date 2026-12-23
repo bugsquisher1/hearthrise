@@ -188,7 +188,8 @@ const settle = (page) => page.waitForTimeout(350);
 /* the windows' rects once they have stopped growing: a window's faces load with its first opening, and on a busy runner they landed after `settle` */
 async function atRest(page) {
   let was = '', same = 0;
-  for (let i = 0; i < 32 && same < 3; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && Array.from(document.querySelectorAll('[data-hs-win]')).every((w) => w.querySelector('.hs-win-body *') && Array.from(w.querySelectorAll('img')).every((i) => i.complete)), null, { timeout: 8000 }).catch(() => null);
+  for (let i = 0; i < 40 && same < 6; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
   return JSON.parse(was);
 }
 

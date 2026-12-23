@@ -121,6 +121,6 @@ export const CONTROLS_TEXT = Object.freeze({
   hunt_again: 'Hunt again',
   open_bag: 'Open Inventory',
   expand: 'Expand',
-  expand_bag: 'Expand bag',
+  expand_bag: 'Expand Bag',
   details: 'Details',
 });

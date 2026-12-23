@@ -287,7 +287,14 @@ export const SUMMARY_TEXT = Object.freeze({
   /* one hero's part of the party's damage, healing or damage taken */
   rp_share: '{pct}% of Party Total',
   rp_standing: '{side} Standing',
+  rp_spare_for: 'Sell Spare Gear for {total}',
   rp_next: 'Next Seal',
+  /* the foot under the new UI: Hunt Again's one name, and why it waits; a Rare put on in a hunt goes on at the next save */
+  rp_again: 'Hunt Again',
+  rp_coming: 'Party Returning to Town',
+  rp_tired: 'No Stamina Remaining',
+  rr_coming: 'Equipping',
+  rr_coming_in: 'Equips in {time}',
   rp_all_kind: 'Open All {rarity} ({count})',
   rp_all: 'Open All ({count})',
   rp_tab_res: 'Hunt Results',

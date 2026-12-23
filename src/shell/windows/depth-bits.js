@@ -66,10 +66,11 @@ export const depthTip = (f, d, more = '') => tipCard(t('depth.at_of', { n: d, of
 export const previewWords = (f) => t(f.levels.length > 1 ? 'depth.tip_preview' : 'depth.tip_preview_one');
 
 /** Say `html()` beside `el` while the pointer is on it, or the focus the player stepped there (never a window's own: H lit the picked ground, and its
-    card lay over two heroes, hunting review H74). Bound once an element, which may still be in the template it was built in: its page is read when it is asked. */
+    card lay over two heroes, hunting review H74). A pointer that rests where the window opens says nothing until it moves: the browser names what came under
+    it as entered, but sends no mousemove. Bound once an element, which may still be in the template it was built in: its page is read when it is asked. */
 export function hover(el, html) {
-  const on = () => { const h = html(); if (h) showHtml(el.ownerDocument, el, h, () => h); }, off = () => hideTip(el.ownerDocument);
-  el.addEventListener('mouseenter', on); el.addEventListener('mouseleave', off);
+  const on = () => { const h = html(); if (h) showHtml(el.ownerDocument, el, h, () => h); }, off = () => { el.removeEventListener('mousemove', on); hideTip(el.ownerDocument); };
+  el.addEventListener('mouseenter', () => el.addEventListener('mousemove', on, { once: true })); el.addEventListener('mouseleave', off);
   el.addEventListener('focus', () => { if (stepped(el.ownerDocument)) on(); }); el.addEventListener('blur', off);
 }
 

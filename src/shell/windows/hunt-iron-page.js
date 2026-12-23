@@ -78,7 +78,7 @@ export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="p
 /** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
 export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
 
-const LOW_PX = 450, SHORT_PX = 530;
+const LOW_PX = 450, SHORT_PX = 530, FIGHT_PX = 560;
 /* a tab opens at its top, also when the arrow's glide (hunt-facts.js pageOn) was still under way on the last one: the step the browser had already
    taken lands a frame later, and left the new tab 40 to 60 px down, its last line cut */
 function toTop(page) {
@@ -90,10 +90,10 @@ function toTop(page) {
 export function patchTabs(det, tab, warn) {
   const page = det.querySelector('.hw-hd-page');
   if (!page) return;
-  /* over a fight the window has SHORT_PX or less at 1366x768, with both rows of the action bar open LOW_PX (window-fit.js writes what it may take): the map
-     and the Depth keep it (hunts-iron.css) */
+  /* over a fight at 1366x768 the window has FIGHT_PX or less, SHORT_PX where the ground's name keeps its own row over it, and LOW_PX with both rows of the
+     action bar open (window-fit.js writes what it may take): the map and the Depth keep it (hunts-iron.css) */
   const root = det.closest('.hw-hunts'), frame = det.closest('.hs-win'), has = frame ? parseFloat(frame.style.maxHeight) : NaN;
-  if (root) { cls(root, 'is-short', has <= SHORT_PX); cls(root, 'is-low', has <= LOW_PX); }
+  if (root) { cls(root, 'is-fight', has <= FIGHT_PX); cls(root, 'is-short', has <= SHORT_PX); cls(root, 'is-low', has <= LOW_PX); }
   const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
   if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); toTop(page); }
   if (!page.hdMore && typeof page.addEventListener === 'function') {

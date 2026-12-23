@@ -3,12 +3,16 @@
 //
 // Owner 2026-12-21 20:33Z: the Inventory drags freely, docks to the left or the right, and remembers its place. So under the switch:
 //   drag    any part of the window that is not a control moves it (window-drag.js asks grabs)
-//   right   let go within SNAP_PX of the right edge: the window manager's own dock, as before the switch. The place it starts in.
-//   left    let go within SNAP_PX of the left edge: kept as x 0, drawn at the left edge in town and beside the party's cards in a hunt
+//   right   let go within SNAP_PX of the right edge: the window manager's own dock, as before the switch. The place it starts in. Let go there well
+//           below the dock's top, it stays that low against the edge
+//   left    let go within SNAP_PX of the left edge: kept as x 0, drawn at the left edge in town and beside the party's cards in a hunt, as low as
+//           it was let go by the same rule
 //   free    anywhere else stays where it was let go
 // One place for every hero, over a reload (residue winPlace, window-sizes.js placeStore): a display preference that gates and spends nothing.
 // The HUD's own reset puts it back on the right (window-manager.js goHome).
 // ════════════════════════════════════════════════════════════════════════
+
+import { DOCK_EDGE } from './window-box.js';
 
 /** How near a screen edge a window is let go to dock there (the approved prototype's distance). */
 export const SNAP_PX = 70;
@@ -29,11 +33,24 @@ export function snapOf(left, width, worldWidth) {
   return l < r ? 'left' : 'right';
 }
 
+/** Was a window let go at `y` well below the `top` the dock gives it? Higher up it would lie on the hunt's bar and Leave Hunt. Pure. */
+export const offDock = (y, top) => y - top >= SNAP_PX;
+
 /** The window let go (`frame`, its element): docked where it was let go near an edge. */
 export function settle(wm, id, frame, stage) {
   const to = snapOf(frame.offsetLeft, frame.offsetWidth, stage.clientWidth);
-  if (to === 'right') wm.dock(id);
-  else if (to === 'left') wm.float(id, { x: 0, y: frame.offsetTop });
+  if (to === 'right') {
+    /* near the right edge but well below the dock's own top, it stays as low as the hand put it, at that edge (review 2026-12-23 H52: every drop on
+       the right jumped back to the dock) */
+    const y = frame.offsetTop;
+    wm.dock(id);
+    if (offDock(y, frame.offsetTop)) wm.float(id, { x: stage.clientWidth - frame.offsetWidth - DOCK_EDGE, y });
+  }
+  if (to === 'left') {
+    const y = frame.offsetTop;
+    wm.float(id, { x: 0, y: 0 });
+    if (offDock(y, frame.offsetTop)) wm.float(id, { x: 0, y });
+  }
 }
 
 /** The height a window at `top` may take to stay clear of the bar at `barTop`, when its short form (`short` px) can; put lower than that by
@@ -49,6 +66,28 @@ export function leftDock(edge, gap, panels, bar = null) {
 
 /** What no window covers of the top widget `e`: under ?ui=iron the hunt's bar alone, never the target's frame hung under it, which has no press. */
 export const clearPart = (e) => e.querySelector('.ht-bar.is-iron') || e;
+
+/** What stands in a hunt's top right corner under ?ui=iron: Tasks, Heroes and the gold (iron-top.js). No window's X lies under it. */
+export const cornersOf = (doc) => Array.from(doc.querySelectorAll('.hs-widget.is-launchers')).filter((e) => e.querySelector('.it-go') && e.offsetHeight);
+
+/** How far left the hunt's bar slides while it stands in the top row (iron-hud.css: a low screen, a window open), so none of Leave Hunt lies under
+ *  the `corner`: 0 when it is clear of it, null when the party's cards leave no room, and the bar keeps its own row. Boxes or null. Pure. */
+export function barSlide(bar, corner, party, gap) {
+  const by = corner ? Math.min(0, Math.floor(corner.left - gap - bar.left - bar.width)) : 0;
+  return by && party && bar.left + by < party.left + party.width + gap ? null : by;
+}
+
+/** The same, put on the bar on screen (`--ht-dx`, `is-tight`). Its widget stands still, so the slide is measured from there. */
+export function slideBar(doc, hud, gap) {
+  const bar = hud.querySelector('.ht-bar.is-iron'), slat = bar && bar.querySelector('.hi-slat');
+  if (!slat) return;
+  const box = (e) => (e ? e.getBoundingClientRect() : null), at = box(bar.closest('[data-hs-widget]')), fell = slat.querySelector('.is-fell');
+  const width = slat.offsetWidth - (fell ? fell.offsetWidth : 0);   // folded, it leaves out its Retreats (iron-hud.css)
+  const by = barSlide({ left: at.left + (at.width - width) / 2, width }, box(cornersOf(doc)[0]), box(hud.querySelector('[data-hs-widget="party"]')), gap);
+  const v = (by || 0) + 'px';
+  if (bar.style.getPropertyValue('--ht-dx') !== v) bar.style.setProperty('--ht-dx', v);
+  bar.classList.toggle('is-tight', by === null);
+}
 
 /** The target's frame hung under the hunt's bar (iron-target.js), while it shows: the part a window clears when it has the room. */
 export const softPart = (e) => e.querySelector('.hi-target:not([hidden])');

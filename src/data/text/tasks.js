@@ -32,6 +32,7 @@ export const TASKS_TEXT = Object.freeze({
   recruit_n: Object.freeze({ one: '1 Hero Available', other: '{count} Heroes Available' }),
   recruit_go: 'Recruit',
   equip: 'Equip an Upgrade',
+  choose: 'Choose an Upgrade',
   view: 'View',
   sell: 'Sell Hunt Loot',
   spare: 'Sell Spare Gear',

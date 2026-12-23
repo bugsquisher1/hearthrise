@@ -249,6 +249,7 @@
 :root[data-ui="iron"] .m-socket>img {width:calc(32*var(--m-ap));height:calc(32*var(--m-ap));image-rendering:pixelated}
 :root[data-ui="iron"] .m-socket.r-uncommon {border-image-source:url('../../assets/ui/iron/socket-uncommon.png')}
 :root[data-ui="iron"] .m-socket.r-rare {border-image-source:url('../../assets/ui/iron/socket-rare.png')}
+:root[data-ui="iron"] .m-socket.r-epic {border-image-source:url('../../assets/ui/iron/socket-epic.png')}
 :root[data-ui="iron"] .m-socket.r-legendary {border-image-source:url('../../assets/ui/iron/socket-legendary.png')}
 :root[data-ui="iron"] .m-socket.r-mythic {border-image-source:url('../../assets/ui/iron/socket-mythic.png')}
 :root[data-ui="iron"] .m-socket.r-unique {border-image-source:url('../../assets/ui/iron/socket-unique.png')}
@@ -706,7 +707,8 @@
 :root[data-ui="iron"] .hw-tip.is-label { width: max-content; columns: auto; padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-tip.is-label > .hw-tip-name { margin: 0; }
 :root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }
-:root[data-ui="iron"] .hw-tip-name.is-rare, :root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .hw-tip-name.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .hw-tip-name.is-very_rare { color: var(--rar-epic); }
 :root[data-ui="iron"] .hw-tip-name.is-signature { color: var(--rar-unique); }
 :root[data-ui="iron"] .hw-tip-kind { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--m-stone-4); }
 :root[data-ui="iron"] .hw-tip-flavour { font: 400 var(--t-body)/1.4 var(--f-ui); font-style: italic; color: var(--m-stone-4); margin-top: calc(2 * var(--m-ap)); }

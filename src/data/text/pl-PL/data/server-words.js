@@ -6,6 +6,7 @@ export const SERVER_WORDS = {
   'found {item} in {hunt}.': 'ma nową zdobycz {hunt:w}: {item}.',
   'found a {rarity}: {item} ({traits}).': 'ma nową zdobycz: {item} ({traits}) · {rarity}.',
   'found a {rarity}: {item}.': 'ma nową zdobycz: {item} · {rarity}.',
+  'found a {rarity} Seal.': 'ma nową zdobycz: pieczęć · {rarity}.',
   'found the {item} in the Hearth Chest ({key})': 'otwiera Skrzynię Paleniska ({key}): {item}',
   'fed the Great Hearth a {item}.': 'dokłada do Wielkiego Paleniska: {item}.',
   'threw {show} on the Great Hearth.': 'wrzuca do Wielkiego Paleniska: {show}.',

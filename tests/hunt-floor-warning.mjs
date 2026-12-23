@@ -144,8 +144,10 @@ async function run(base) {
   /* (lane/v0313-depth, 2026-12-15) a fresh four of 15 is sent to the Thicket, no longer Wickstead: the depth four's tops let it climb past the
      Thicket's old top (170 -> 215) at its band's top Level, and the re-measured rows tell it 972 there against Wickstead's 896 (v0.3.12: 797 and 848).
      ground-advice GA-NEW and GA-BACK play the rows told; the rule above (the best paid) is unchanged.
-     (2026-12-22, the new-player test) and to Wickstead again: its pay was raised so that moving on from the Thicket pays (src/data/danger.js) */
-  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'mosslight_glade' && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
+     (2026-12-22, the new-player test) and to Wickstead again: its pay was raised so that moving on from the Thicket pays (src/data/danger.js)
+     (2026-12-23) with Quickthorn Maze open (18 to 27), a four of 20 is sent there: the higher ground, at 97% of the Glade's pay; a three of 19 stays */
+  const past = rows.some((r) => r.hunt === 'quickthorn_maze') ? 'quickthorn_maze' : 'mosslight_glade';
+  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === past && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
   /* ...never DOWN a ground it has outgrown (lane/ladder-10-30, C-11): a four of 20 past Wickstead's band, the Sewer paying NEXT_BAND_PM of it and the Glade
      under, was sent back to the Sewer, whose band (to 19) it has outgrown too. Planted pays: the road names no ground whose band's top is under the company */

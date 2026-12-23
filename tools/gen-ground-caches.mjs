@@ -29,7 +29,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
    jewelry drop from monsters (owner), so the caches of the six grounds that have one of their Traits may offer it too. No fee, coin or other offer moves. */
-export const OUT_NAME = '1697-capes-and-jewelry-ground-caches-catalogue.generated.sql';
+export const OUT_NAME = '1907-open-quickthorn-maze-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

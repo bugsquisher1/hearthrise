@@ -7,7 +7,8 @@
 //   and JS4 looped over JEWEL_PIECES, empty since the cut, and passed on nothing. Each claim below names its subjects and their floor.
 //
 //   JS1  NO REACHABLE MONSTER DROPS A PLAIN RING, NECKLACE OR EARRINGS: a monster met on an open ground (its pockets, packs and spawns)
-//        names none in its drop rows, except the pieces PENDING still holds, each for the batch that converts it.
+//        names none in its drop rows, except the pieces PENDING still holds, each for the batch that converts it. A named Rare with a Trait
+//        of its own (rarity 'rare' and traits.js fixedOn: the Smelter's Ring, docs/design/redesign/28-named-pieces.md 12) is not plain.
 //   JS2  A SHOP JEWEL DROPS NOWHERE, ON OR OFF THE ROSTER (src/data/jewelry.js JEWEL_SHOP_PRICE: the four plain pieces the bench made).
 //   JS3  PENDING ONLY SHRINKS: every row in it still drops from a monster met on an open ground (a converted piece leaves the list the
 //        day its reachable drop does), and none is a Shop jewel.
@@ -28,6 +29,7 @@ import { isMain } from './_is-main.mjs';
 import { ITEMS, MONSTERS, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS } from '../src/data/catalogue-coherence.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
+import { fixedTraitsOf } from '../src/data/gear-steps.js';
 import { JEWEL_PIECES, JEWEL_SHOP_PRICE, JEWEL_SHOP_SLOTS, JEWEL_TIERS, JEWELRY_ITEMS } from '../src/data/jewelry.js';
 
 /** The jewelry rows still dropped until the batch that crafts them, each with why. A row leaves the day its drop does (JS3). Empty since
@@ -43,6 +45,7 @@ const LIVE = Object.freeze({ pending: PENDING, pieces: JEWEL_PIECES, graded: JEW
 
 const JEWEL_SLOTS = Object.freeze(['ring', 'necklace', 'earrings']);
 const isJewel = (id) => !!ITEMS[id] && (ITEMS[id].type === 'jewelry' || JEWEL_SLOTS.includes(ITEMS[id].slot));
+const named = (id) => ITEMS[id].rarity === 'rare' && fixedTraitsOf(id).length > 0;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Every monster met on an open ground, the way catalogue-coherence.js reachableSources meets them. */
@@ -67,7 +70,7 @@ export function check({ pending, pieces, graded, price, tiers } = LIVE) {
     if (!dropping.has(d.id)) dropping.set(d.id, []);
     dropping.get(d.id).push(mid);
     if (!isJewel(d.id)) continue;
-    if (met.has(mid) && !pending[d.id]) fails.push(`JS1 ${mid} (met on an open ground) drops ${d.id}: no monster drops jewelry`);
+    if (met.has(mid) && !pending[d.id] && !named(d.id)) fails.push(`JS1 ${mid} (met on an open ground) drops ${d.id}: no monster drops plain jewelry`);
     if (own(price, d.id)) fails.push(`JS2 ${mid} drops ${d.id}, a Shop jewel`);
   }
   for (const id of Object.keys(pending)) {
@@ -123,6 +126,8 @@ function mutate() {
   const other = Object.keys(MONSTERS).find((k) => k !== 'turncoat' && metMonsters().has(k));
   const cases = [
     ['a reachable monster drops a ring', 'JS1 turncoat', drop('turncoat', { id: 'ruby_signet', ch: 0.001, band: 'rare' })],
+    ['a ring called a Rare with no Trait of its own drops', 'JS1 turncoat', () => { const a = item('ruby_signet', { rarity: 'rare' })(), b = drop('turncoat', { id: 'ruby_signet', ch: 0.001, band: 'rare' })(); return () => { b(); a(); }; }],
+    ['a named ring loses its rarity and drops as a plain one', 'JS1 turncoat', () => { const a = item('smelters_ring', { rarity: undefined })(), b = drop('turncoat', { id: 'smelters_ring', ch: 0.001, band: 'rare' })(); return () => { b(); a(); }; }],
     ['the Turncoat drops the Banded Signet again', 'JS2 turncoat', drop('turncoat', { id: 'banded_signet', ch: 0.003, band: 'rare' })],
     ['an off-roster monster drops the Seam Jasper Band', 'JS2 kobold', drop('kobold', { id: 'seam_jasper_band', ch: 0.0001 })],
     ['a pending piece that no longer drops stays on the list', 'JS3 spellstone_ring', with_({ pending: { spellstone_ring: 'planted' } })],

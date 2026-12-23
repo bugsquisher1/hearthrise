@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 956,
-  "typed": 41587,
+  "typed": 41515,
   "files": 390,
   "lever": 345,
   "notLever": 611,
@@ -374,7 +374,7 @@
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -1208,7 +1208,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2245,7 +2245,7 @@
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -2566,7 +2566,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3187,13 +3187,13 @@
      "tests/bands.mjs",
      "tests/econ-levers.mjs",
      "tests/hunt-core/abilities.mjs",
-     "tests/hunt-core/sewer.mjs",
      "tests/hunt-core/spell-rule.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/kit-recipes.mjs",
-     "tests/recipe-yield-guard.mjs"
+     "tests/recipe-yield-guard.mjs",
+     "tests/w0e-ammo-runecraft-prayer.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3769,7 +3769,7 @@
    "sites": [
     {
      "file": "src/data/rule-subjects.js",
-     "line": 89,
+     "line": 90,
      "text": "const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);",
      "binding": "SICKNESS_WHEN"
     }
@@ -4681,7 +4681,7 @@
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5966,7 +5966,7 @@
      "tests/core-purity.mjs",
      "tests/ground-boss.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6302,7 +6302,7 @@
      "tests/hearthfind-boss-rate.mjs",
      "tests/hunt-core/damage.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6395,7 +6395,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6781,7 +6781,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 134,
+    "mentionCount": 135,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10955,7 +10955,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 134,
+    "mentionCount": 135,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11025,7 +11025,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 134,
+    "mentionCount": 135,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11139,7 +11139,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 134,
+    "mentionCount": 135,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11258,7 +11258,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 134,
+    "mentionCount": 135,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11615,7 +11615,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 99,
+    "mentionCount": 100,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12360,16 +12360,16 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/_role-wear.mjs",
      "tests/absence-priced-at-return.mjs",
      "tests/accrual-engine.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-inventory.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-storage.mjs",
-     "tests/alpha-windows-work.mjs"
+     "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 151,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12384,7 +12384,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 15,
       "distinct": 4,
       "low": 1,
@@ -12392,7 +12392,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12458,16 +12458,16 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/_role-wear.mjs",
      "tests/absence-priced-at-return.mjs",
      "tests/accrual-engine.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-inventory.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-storage.mjs",
-     "tests/alpha-windows-work.mjs"
+     "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 151,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12485,7 +12485,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 1147,
       "distinct": 36,
       "low": 1,
@@ -12493,7 +12493,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -12786,19 +12786,19 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 105,
+     "line": 106,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 106,
+     "line": 107,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 107,
+     "line": 108,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
@@ -12810,13 +12810,13 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 104,
+     "line": 105,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 108,
+     "line": 109,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13354,7 +13354,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 114,
+     "line": 115,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -14327,7 +14327,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 139,
+     "line": 140,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -15289,16 +15289,16 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/_role-wear.mjs",
      "tests/absence-priced-at-return.mjs",
      "tests/accrual-engine.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-inventory.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-storage.mjs",
-     "tests/alpha-windows-work.mjs"
+     "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 149,
+    "mentionCount": 151,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15316,7 +15316,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15324,7 +15324,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1538,
+      "rows": 1540,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15576,7 +15576,7 @@
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15716,7 +15716,7 @@
      "tests/alpha-windows-return.mjs",
      "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 99,
+    "mentionCount": 100,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17352,10 +17352,10 @@
      "tests/carry-over-db.mjs",
      "tests/client-intent-surface.mjs",
      "tests/css-literal-ratchet.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/kit-recipes.mjs"
+     "tests/dead-css.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {

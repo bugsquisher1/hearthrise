@@ -121,7 +121,8 @@ const FAR_WORDS = t('hunts.far_above_level');
 export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [23, 0, 11], the_slake: [20, 30, 10],
   muster_barrows: [30, 0, 10], pyre_field: [20, 30, 10], krells_hold: [25, 35, 10], the_icehouse: [16, 0, 10], ash_gardens: [16, 35, 10],
   the_tanyards: [25, 45, 10], lime_kilns: [25, 45, 10], sallow_moss: [23, 35, 10], cobalt_delvings: [27, 45, 10], charwood: [23, 35, 10], gallowgate: [25, 45, 10],
-  bellstone_cut: [0, 0, 18], wickstead: [0, 0, 0] });
+  bellstone_cut: [0, 0, 18], wickstead: [0, 0, 0],
+  quickthorn_maze: [0, 0, 0], greenfire_smelter: [20, 27, 10] });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
 /** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady

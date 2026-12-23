@@ -29,8 +29,8 @@ const V = 'lost_visitor', Q = 'quickthorn', R = 'rosehip', B = 'topiary_bull', Y
 
 export default definePack({
   id: 'quickthorn_maze',
-  status: "staged",
-  sql: null,
+  status: "open",
+  sql: "1900-pack-quickthorn_maze.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Visitors, 8 Quickthorns, 3 Rosehips, 2 Bulls, Sir Yew */
   hunt: {
     region: 'greenhaven',

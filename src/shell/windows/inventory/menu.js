@@ -3,7 +3,7 @@
 import { kindOf, equipSlotFor, namedFuelOf, cookOf, storeSpent } from '../../bag-model.js';
 import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
-import { tw } from './iron-words.js';
+import { tw, ironOn, ruleWords } from './iron-words.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock, loadsAmmo } from './state.js';
@@ -47,7 +47,7 @@ export function menuHtml(ctx, st, id) {
   const ck = cookOf(id);
   if (ck) h += item('m-cook', ck.name, true);
   if (cacheGroundOf(id)) h += item('m-cache', t('bag.open_cache'), true);
-  if (barKind(id)) h += item('m-bar', bi >= 0 ? t('bag.on_bar', { key: barKeyLabel(bi) }) : t('bag.put_on_bar'), !!st.bar && bi < 0, '', st.bar ? '' : t('bag.bar_loading'));
+  if (barKind(id)) h += item('m-bar', bi >= 0 ? tw('bag.on_bar', { key: barKeyLabel(bi) }) : tw('bag.put_on_bar'), !!st.bar && bi < 0, '', st.bar ? '' : t('bag.bar_loading'));
   const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : !st.shop.bids.has(id) ? t('bag.shop_wont') : storeSpent(st.shop, id) ? storeWords(st.shop.store) : '';
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
   const lockedWhy = locked ? t('bag.locked_first') : '';
@@ -58,7 +58,7 @@ export function menuHtml(ctx, st, id) {
   h += giveHtml(st, item);
   h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
   if (!st.door) h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
-  h += item('m-link', t('bag.link'), !!(ctx.account && ctx.account.social));
+  h += item('m-link', tw('bag.link'), !!(ctx.account && ctx.account.social));
   /* The loot plan (what Dispatch loot does with it), then the pickup filter: the current one pressed, a plan the
      server would refuse for this item off with its reason on its own visible line (loot-dispatch.js planBlock). */
   const rule = st.rules ? (st.rules.loot[id] || 'keep') : null;
@@ -67,6 +67,13 @@ export function menuHtml(ctx, st, id) {
     const why = planBlock(id, v, bids) || (st.rules ? '' : tw('bag.plans_loading'));
     return item('m-rule', w, !!st.rules && !why, ' data-rule="' + v + '" aria-pressed="' + (rule === v) + '"', why);
   };
+  /* the new interface: one rule with its choices side by side, apart from the presses that act now (town review: Deposit and Sell read twice) */
+  if (ironOn()) {
+    const all = choicesFor(id).map((c) => ({ c, why: planBlock(id, c[0], bids) || (st.rules ? '' : tw('bag.plans_loading')) }));
+    return h + '<span class="hw-menu-sub">' + tw('bag.loot_plan') + '</span><span class="hw-menu-rules" role="group" aria-label="' + tw('bag.loot_plan') + '">'
+      + all.map(({ c, why }) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="m-rule" data-rule="' + c[0] + '" aria-pressed="' + (rule === c[0]) + '"' + off(!why) + '>' + esc(ruleWords(c)) + '</button>').join('') + '</span>'
+      + [...new Set(all.map((x) => x.why).filter(Boolean))].map((w) => '<small class="hw-mi-why" data-why="m-rule">' + esc(w) + '</small>').join('');
+  }
   for (const [group, words] of [['plan', tw('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
     h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
       + choicesFor(id).filter((c) => c[2] === group).map(choice).join('') + '</span>';

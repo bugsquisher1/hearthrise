@@ -96,6 +96,7 @@ export const SHELL_TEXT = Object.freeze({
   and_2: '{x}, and {a}',
   windows: 'Windows',
   dont_pick_up: 'Don\'t pick up',
+  key_locked: 'Unlocks at Level {level}',
   sell_kit_from_inventory: 'Sell starting kit items from the Inventory',
   shop_wont_buy_this: 'The Shop won\'t buy this',
   dispatch_loot_works_in_town: 'Dispatch Loot only works in town',

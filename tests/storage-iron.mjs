@@ -28,6 +28,7 @@ import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mj
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
+import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -62,6 +63,9 @@ function pure() {
   }
   const rows = (o) => Object.entries(o).map(([id, qty]) => ({ id, qty })), m = matchingIds(rows({ iron_sword: 1, iron_bar: 40, oak_log: 7, bones: 3 }), rows(BANK), new Set(['bones']));
   if (m.join() !== 'iron_bar') bad.push('ST-0 Deposit Matching Items names ' + JSON.stringify(m));
+  /* town review T21: no stored stack has a price of the Shop's, so Value and Rarity read as Name */
+  const sorted = (sort) => shownIn(st, rows({ bones: 9, copper_ore: 3, iron_bar: 2, iron_helm: 1 }), [], { mode: 'all' }, { cat: 'all', sort, query: '' }).stacks.map((r) => r.id).join();
+  if (sorted('name') !== 'bones,copper_ore,iron_bar,iron_helm' || !/^iron_helm,/.test(sorted('value')) || !/,bones$/.test(sorted('value')) || !/^iron_helm,/.test(sorted('rarity'))) bad.push('ST-0 sorted by Name, Value, Rarity: ' + JSON.stringify(['name', 'value', 'rarity'].map(sorted)));
   return bad;
 }
 

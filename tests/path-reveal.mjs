@@ -10,7 +10,7 @@
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
 //   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
-//   PR-6  a hidden window's key does nothing (the window manager's keyable)
+//   PR-6  a hidden window's key does nothing (the window manager's keyable), and is told of with the Level that opens it
 //   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one; it sums the gold
 //         and never the Levels (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has)
 //
@@ -25,11 +25,12 @@
 // ci-step: client-guards | Path reveal - the top bar by the Path, the welcome back totals
 // ci-run: node tests/path-reveal.mjs
 // ════════════════════════════════════════════════════════════════════════
-import { pathShows, pathFactsOf, windowShownFor, OPENED_BY } from '../src/session/path-sections.js';
+import { pathShows, pathFactsOf, windowShownFor, opensAtLevel, OPENED_BY } from '../src/session/path-sections.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
+import { pathKeys } from '../src/shell/key-locked.js';
 import { resultsOf } from '../src/shell/away-party.js';
 
 let fails = 0;
@@ -93,12 +94,21 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 }
 /* PR-6 */
 {
+  const told = [];
   const wm = createWindowManager({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: 1280, height: 720 }), schedule: () => 0,
-    keyable: (id) => id !== 'skills-trade' });
+    keyable: (id) => id !== 'skills-trade', keyShut: (row) => told.push(row.id) });
   const press = (key) => wm.handleKey({ key, target: null, ctrlKey: false, metaKey: false, altKey: false });
   const work = SHELL_WINDOWS.find((r) => r.id === 'skills-trade').key, bag = SHELL_WINDOWS.find((r) => r.id === 'inventory').key;
   press(work); press(bag);
   check('PR-6', !wm.openIds().includes('skills-trade') && wm.openIds().includes('inventory'), 'a hidden window\'s key does nothing, a shown one opens');
+  const one = [hero({ level: 1 })], ctx = { peers: () => one, account: null };
+  const keys = (ui) => pathKeys({ documentElement: { getAttribute: () => ui, dataset: { ui } } }, () => ctx);
+  check('PR-6', keys('iron').keyable('characters') && !keys('iron').keyable('storage') && !keys('').keyable('characters'), 'the new top bar always has Heroes, so its key works from Level 1; today\'s does as its Path says');
+  /* the new interface says when it opens (src/shell/key-locked.js): the Level at which the Path shows it whatever happens first */
+  check('PR-6', told.join() === 'skills-trade', 'only the hidden window\'s key is told of (' + told.join() + ')');
+  const late = SHELL_WINDOWS.filter((r) => r.key && !windowShownFor(r.id, pathFactsOf([hero({ level: 1 })])));
+  const wrong = late.filter((r) => { const at = opensAtLevel(r.id); return !(at > 1) || pathShows([hero({ level: at - 1 })])(r.id) || !pathShows([hero({ level: at })])(r.id); });
+  check('PR-6', late.length >= 6 && !wrong.length, 'each key a Level 1 hero has no window for names the Level that opens it (' + late.map((r) => r.id + ' ' + opensAtLevel(r.id)).join(', ') + ')');
 }
 /* PR-7 */
 {

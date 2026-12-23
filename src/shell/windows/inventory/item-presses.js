@@ -15,6 +15,7 @@ import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
+import { ruleWords } from './iron-words.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { imbueSectionOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
@@ -163,7 +164,7 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'rule') {
     const now = (st.rules && st.rules.loot[sub.id]) || 'keep', bids = st.shop ? st.shop.bids : null;
     q = t('bag.iv_rule');
-    foot = choicesFor(sub.id).map(([v, w]) => { const no2 = planBlock(sub.id, v, bids); return IK.btn(w, { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
+    foot = choicesFor(sub.id).map((c) => { const v = c[0], no2 = planBlock(sub.id, v, bids); return IK.btn(ruleWords(c), { act: 'it-rule', sel: v === now, off: pending || !!no2, attrs: { 'data-rule': v, 'data-off-why': no2 || null, title: no2 || null } }); }).join('') + no;
   }
   const many = ask.kind === 'give' || ask.kind === 'rule';
   return '<div class="it-ask" role="alertdialog" aria-label="' + esc(q) + '"><b class="it-q">' + esc(q) + '</b>' + rows.join('') + '<div class="' + (many ? 'it-rest is-2' : 'it-first') + '">' + foot + '</div></div>';

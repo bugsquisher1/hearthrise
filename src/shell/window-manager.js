@@ -136,6 +136,7 @@ function pressesControl(ev) {
  * @param {(id:string) => boolean} [o.covered]  does another open window lie over this one on screen? (default: one above it in the stack)
  * @param {() => boolean} [o.stack]  true: windows stay open side by side (MAX_OPEN, the dock); false (default): one at a time, a `beside` pair at most
  * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
+ * @param {(row:object) => void} [o.keyShut]  told of a key pressed for such a window
  */
 export function createWindowManager(o) {
   const rows = validateWindowRows(o.windows);
@@ -163,7 +164,7 @@ export function createWindowManager(o) {
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const byHand = o.byHand || (() => false);
   const stack = o.stack || (() => false);   // the player's Settings switch Keep several windows open (src/data/the-path.js STACK_WINDOWS)
-  const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
+  const keyable = (id) => { const on = !o.keyable || o.keyable(id); if (!on && o.keyShut) o.keyShut(rows.get(id)); return on; };   // a window the Path has not shown yet answers no key
   const covered = o.covered || ((id) => live().slice(live().indexOf(id) + 1).length > 0);   // is anything drawn over this open window?
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
   const mine = new Set();        // startsOpen rows the player opened: Esc closes them

@@ -124,7 +124,7 @@ export function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
+  return '<section class="hw-alerts ik is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low

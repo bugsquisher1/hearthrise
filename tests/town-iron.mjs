@@ -189,6 +189,9 @@ async function houseRules(open, fails) {
     await m.page.evaluate((e) => { document.querySelector(e + '.ti-said').textContent = 'Unlocked: Garden, Hall Works, Training Dummy.'; }, w('house'));
     await m.page.waitForTimeout(100);
     const said = await seen();
+    /* where a creature's material drops reads whole on its line: the place, never cut off behind the names of who drops it */
+    const from = await m.page.evaluate((e) => [...document.querySelectorAll(e + '.ti-mat small > *')].map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), w('house'));
+    if (!from.some(([x]) => /^Dropped at [A-Z]/.test(x)) || from.some(([, fits]) => !fits)) fails.push('TI-3 a material\'s source reads ' + JSON.stringify(from));
     if (bare !== all || said !== all) fails.push('TI-3 the four materials in view read ' + JSON.stringify([bare, said]));
   }
   await m.ctx.close();
@@ -288,6 +291,7 @@ const MUTANTS = [
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-3 the place a pelt drops at is cut off', 'src/shell/windows/house-iron.js', "ground ? t('estate.mat_drops', { place: ground }) : place", 'place'],
   ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
   ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],
   ['TI-3 where a material comes from takes three lines', 'src/styles/iron-town.css', 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n:root[data-ui="iron"] .ti-line.ti-skill', 'white-space: normal; }\n:root[data-ui="iron"] .ti-line.ti-skill'],

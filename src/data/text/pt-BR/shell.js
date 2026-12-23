@@ -99,6 +99,7 @@ export const SHELL = {
   and_2: '{x}, e {a}',
   windows: 'Janelas',
   dont_pick_up: 'Não pegar',
+  key_locked: 'Desbloqueia no Nível {level}',
   sell_kit_from_inventory: 'Venda os itens do kit inicial pelo Inventário',
   dispatch_loot_works_in_town: 'Despachar espólios só funciona na cidade',
   loading_bag: 'Carregando a bolsa…',

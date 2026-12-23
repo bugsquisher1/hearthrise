@@ -520,6 +520,19 @@ async function check(M) {
       ok('C13', drawn && drawn.alpha === b, 'the frame draws the Barracks at ' + (drawn && drawn.alpha));
       ok('C13', fade.step(town, { x: first[0], y: first[1] }, 1000) === null, 'the Barracks stays see-through once the hero is out from behind it');
     }
+    /* C14 A TAP ON THE FIRE'S CHIMNEY WALKS THE HERO BEFORE THE FIRE, never into the stonework (town review T15; the new interface's `front`) */
+    {
+      const up = { tile: [117, 41], hits: [{ id: 'great_hearth', tx: 112, ty: 45, ref: null }] }, endOf = (front) => {
+        const w = M.walk.createWalkScene(town, { at: [first[0], first[1] + 3], sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows, front });
+        w.frame({ kind: 'town', walkers: [] }, 0);
+        const act = w.tap(up, 0);
+        const h = w.frame({ kind: 'town', walkers: [] }, 60000).hero;
+        return { kind: act.kind, x: h.x, y: h.y };
+      };
+      const now = endOf(() => true), off = endOf(() => false), foot = 45 + book.sprites.great_hearth.footprint[1];
+      ok('C14', now.kind === 'window' && now.y >= foot && now.y <= foot + 2 && Math.abs(now.x - 117) <= 2, 'a tap on the chimney ends with the hero at ' + JSON.stringify(now) + ', the fire\'s foot at row ' + foot);
+      ok('C14', off.y < foot, 'CONTROL: with the switch off the hero goes where it went: ' + JSON.stringify(off));
+    }
     ok('C5', M.camera.fpsFor(true) === 30 && M.camera.fpsFor(false) === 60, '30 fps on the phone query, 60 elsewhere');
     ok('C5', M.mobileQ.MOBILE_QUERY === '(max-width: 540px), (max-height: 540px) and (max-width: 1024px)' && M.worldCss.includes('@media ' + M.mobileQ.MOBILE_QUERY),
       'the 30 fps query must be the canonical mobile query world.css uses');
@@ -1504,6 +1517,7 @@ const MUTANTS = [
   ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
   ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
   ['C10', 'the game walking the hero to its stand counts as the player\'s step: after a reload the fire is cut in half', 'src/world/walk-scene.js', [['sent = !steered;', 'steered = true;']]],
+  ['C14', 'a tap on the chimney sends the hero behind the fire', 'src/world/walk-scene.js', [['if (!foot || pick.tile[1] >= hit.ty) return pick.tile;', 'if (foot) return pick.tile;']]],
   ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
   ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
   ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],

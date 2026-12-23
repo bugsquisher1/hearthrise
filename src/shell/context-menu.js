@@ -24,6 +24,10 @@ import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+
+/* the entries whose words the new interface writes in title case (src/data/social-menu.js holds today's) */
+const IRON_LABELS = Object.freeze({ 'friend-add': 'social.add_friend', 'friend-remove': 'social.remove_friend', 'party-invite': 'social.invite_to_party', 'party-leave': 'hud.ir_leave_party', 'party-remove': 'social.remove_from_party' });
 
 const LONG_PRESS_MS = 500;
 /* How long a finished action's line stays up, its menu gone. */
@@ -103,8 +107,9 @@ export function mountContextMenu(ctx, roots, providers) {
   }
 
   function open(target, at) {
-    const list = entriesFor(target, providers());
+    const list = entriesFor(target, providers()), iron = uiIron(doc);
     if (!list.length) return false;
+    if (iron) for (const e of list) if (!e.off && IRON_LABELS[e.id]) e.label = t(IRON_LABELS[e.id]);
     const title = target.kind === 'player' ? target.name : (target.title || target.id);
     const html = '<b class="hw-menu-title">' + esc(title) + '</b>'
       + list.map((e) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + esc(e.id) + '"' + (e.off ? ' disabled' : '') + '>' + esc(e.label) + '</button>').join('')
@@ -132,7 +137,7 @@ export function mountContextMenu(ctx, roots, providers) {
         if (e.ask && asked !== e.id) {
           unask();
           if (ev.detail > 1) return;
-          asked = e.id; btn.textContent = t('controls.sure'); say(e.ask);
+          asked = e.id; btn.textContent = iron ? e.label + '?' : t('controls.sure'); say(e.ask);
           age = view.setTimeout(() => { unask(); const line = doc.querySelector('.hw-menu .hw-menu-say'); if (line) line.hidden = true; }, ASK_STANDS_MS);
           return;
         }

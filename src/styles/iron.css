@@ -735,6 +735,66 @@
 :root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
 
+/* ══ IRON · menus and alerts (town review T17): what opens beside a press, and the lines over Chat. ══ */
+/* THE MENU: a right-click menu, the dock's Town, Social and Menu lists, a sort list and the count picker are one popup, the tooltip's plate in its thin
+   bronze frame. A heading in bronze small caps over its groove; a row lights as it is pointed at and the one chosen wears the ember bar. */
+:root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding: 0 0 var(--m-ap); background: none; min-width: calc(96 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated;
+  box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent); }
+:root[data-ui="iron"] :is(.hw-menu-title, .hs-launch-menu-h) { margin: 0 0 var(--m-ap); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)) calc(3 * var(--m-ap));
+  font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-head); border: 0; box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .hw-menu { max-width: calc(180 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-launch-menu { min-width: calc(116 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.hw-mi, .hs-launch-item) { min-height: calc(15 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hs-launch-item { min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.hw-mi, .hs-launch-item):is(:hover, :focus-visible):not(:disabled) { color: var(--k-btn-hover); background: var(--k-rule-dark); }
+:root[data-ui="iron"] .hw-mi:focus-visible { outline: 0; box-shadow: inset calc(1.5 * var(--m-ap)) 0 0 var(--k-bronze); }
+:root[data-ui="iron"] .hw-mi:disabled { color: var(--k-btn-off); }
+:root[data-ui="iron"] .hw-mi[aria-pressed="true"], :root[data-ui="iron"] .hs-launch-item.is-open { color: var(--k-btn-sel); font-weight: 700; box-shadow: inset calc(1.5 * var(--m-ap)) 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .hs-launch-item .hs-glyph { color: var(--k-meta); }
+:root[data-ui="iron"] .hs-launch-item:is(:hover, :focus-visible, .is-open) .hs-glyph { color: var(--k-head); }
+:root[data-ui="iron"] .hs-launch-item:not(.is-account) + .hs-launch-item.is-account { margin-top: var(--m-ap); border-top: var(--m-ap) solid var(--k-rule-dark); }
+:root[data-ui="iron"] .hs-launch-key { padding: 0 calc(2 * var(--m-ap)); border: 0; background: none; box-shadow: inset 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-micro)/1.5 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .hw-mi-why { max-width: calc(132 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)) calc(2 * var(--m-ap)); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-meta); }
+/* what a rule does stands apart from what a press does now: its own heading and two columns of choices */
+:root[data-ui="iron"] .hw-menu-sub { margin: var(--m-ap) 0 0; padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) var(--m-ap); border: 0; box-shadow: inset 0 var(--m-ap) 0 var(--k-rule-dark);
+  font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+/* the question or the answer under the rows takes their width: the menu never widens under the pointer */
+:root[data-ui="iron"] .hw-menu-say { contain: inline-size; max-width: none; margin: var(--m-ap) 0 0; padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) calc(2 * var(--m-ap)); border: 0; box-shadow: inset 0 var(--m-ap) 0 var(--k-rule-dark);
+  font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .hw-menu-rules { flex-flow: row wrap; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); }
+:root[data-ui="iron"] .hw-menu-rules > .hw-mi { min-height: calc(13 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-menu-rules > .hw-mi[aria-pressed="true"] { box-shadow: inset 0 calc(-1.5 * var(--m-ap)) 0 var(--k-ember-2); }
+:root[data-ui="iron"] .hw-menu:has(> .hw-menu-rules) { max-width: calc(140 * var(--m-ap)); }
+/* the count: the field in its well between a minus and a plus, and the press under it as the kit's plate */
+:root[data-ui="iron"] .hw-menu .hw-amt { gap: calc(2 * var(--m-ap)); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-menu .hw-amt > .hh-tool { min-height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-menu .hw-amt-n { flex: 1; min-width: 5em; height: calc(15 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); text-align: center; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-value); background: none;
+  border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-menu .hw-amt-n:focus { outline: 0; border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); }
+:root[data-ui="iron"] .hw-menu .hw-amt-n::-webkit-inner-spin-button { -webkit-appearance: none; }
+:root[data-ui="iron"] .hw-menu .hw-amt-n { appearance: textfield; }
+:root[data-ui="iron"] .hw-menu .hw-amt-go { margin: 0 calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); }
+
+/* A LINE THAT TAKES NO PRESS (what a menu's pick did; a key whose window opens later: src/shell/key-locked.js): the plate, named in bronze */
+:root[data-ui="iron"] :is(.char-strip-note, .hs-key-note) { background: none; box-shadow: none; padding: 0 calc(4 * var(--m-ap)) var(--m-ap); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink);
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .hs-key-note { position: fixed; z-index: 80; margin: 0; display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); pointer-events: none; }
+:root[data-ui="iron"] .hs-key-note[hidden] { display: none; }
+:root[data-ui="iron"] .hs-key-note > b { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
+
+/* AN ALERT: the same plate, its kind the bar inside its left edge (a rare find's gold, a fall's red, bronze the rest). */
+:root[data-ui="iron"] .hw-alert { padding: 0 var(--m-ap) var(--m-ap) calc(5 * var(--m-ap)); gap: var(--m-ap) calc(4 * var(--m-ap)); background: none; box-shadow: none; position: relative;
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .hw-alert::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(1.5 * var(--m-ap)); background: var(--k-bronze); }
+:root[data-ui="iron"] .hw-alert[data-kind="rare"]::before { background: var(--k-gold); }
+:root[data-ui="iron"] .hw-alert:is([data-kind="fall"], [data-kind="death"])::before { background: var(--k-loss); }
+:root[data-ui="iron"] .hw-alert-glyph { color: var(--k-head); }
+/* its close in the corner, so a line with no press of its own stays one line */
+:root[data-ui="iron"] .hw-alert-x { position: absolute; top: 0; right: 0; }
+:root[data-ui="iron"] .hw-alert-text { padding: var(--m-ap) calc(12 * var(--m-ap)) var(--m-ap) 0; }
+
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */

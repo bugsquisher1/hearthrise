@@ -14,7 +14,7 @@ import { attr, cls, element, markup, prop, rows, text } from '../../render/paint
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { bagOf, bankOf, shopOf } from '../../session/item-sections.js';
+import { bagOf, bankOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { storedPiecesOf } from '../../session/piece-sections.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -61,7 +61,7 @@ function build(root, sc) {
     + '<div class="stg-well"><ul class="hw-pockets" role="listbox" aria-label="' + esc(t('bag.store_in_storage')) + '"></ul><p class="stg-none"></p></div>'
     + '<div class="stg-next"></div><i class="stg-floor" aria-hidden="true"></i></div>'
     + '<div class="stg-over"></div>'
-    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span>' + esc(t('chests.quantity')) + '</span>'
+    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span title="' + esc(['key_stack', 'key_some', 'key_options'].map((k) => t('chests.' + k)).join('\n')) + '">' + esc(t('chests.quantity')) + '</span>'
     + [['one', t('chests.one')], ['all', t('chests.stack')]].map(([id, l]) => IK.btn(l, { act: 'qty', attrs: { 'data-qty': id, 'aria-pressed': 'false' } })).join('') + '</div>'
     + IK.btn('', { act: 'next', cls: 'stg-grow' }) + '</div>'
     + '<p class="stg-say" role="status" aria-live="polite"></p>';
@@ -138,7 +138,7 @@ export function patchIron(root, ctx, sc, repaint) {
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
   const prefs = viewOf(cs), hunt = away(cs), at = standsOn(store, prefs, { query: sc.query.trim(), next: sc.next }), fill = fillOf(store, bank);
   if (at.mode !== 'next') sc.next = false;
-  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, bids: (shopOf(cs) || {}).bids, seen: marks || residueOf(cs).storeSeen || {} };
+  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, seen: marks || residueOf(cs).storeSeen || {} };
   const shown = shownIn(store, at.mode === 'next' ? [] : bank, at.mode === 'next' ? [] : storedPiecesOf(cs), at, o);
   const own = at.mode === 'chest' && store.apart ? at.chest : null;
   if (noteOpenChest(root, own ? own.id : null, !!own && (fill.get(own.id) || 0) >= own.cap, hunt ? null : storeIn(root, ctx, sc, repaint)) && typeof ctx.refresh === 'function') queueMicrotask(() => ctx.refresh('inventory'));

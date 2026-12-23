@@ -47,6 +47,8 @@ export const SOCIAL = {
   sent_requests: 'Pedidos enviados',
   friends_unavailable: 'Amigos indisponíveis',
   invite_to_party: 'Convidar para o grupo',
+  remove_friend: 'Remover Amigo',
+  remove_from_party: 'Remover do Grupo',
   waiting_for_an_answer: 'Esperando resposta',
   loading_friends: 'Carregando amigos…',
   request_sent: 'Pedido enviado',

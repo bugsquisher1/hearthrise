@@ -117,6 +117,7 @@ export const HEROES = {
   rename_free: 'Salvar nome',
   slot_name: 'Herói {n}',
   character_list: 'Lista de heróis',
+  hero_list: 'Lista de Heróis',
   parties_some: 'Em Grupo: {count} / {total}',
   parties_none: 'Em Grupo: Nenhum',
   parties_how: 'Para convidar, clique com o botão direito em um jogador ou na aba de um herói.',

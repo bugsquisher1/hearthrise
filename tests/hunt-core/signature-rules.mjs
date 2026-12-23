@@ -36,7 +36,7 @@
 //   hit-silence       #15 Catacomb Shroud: a Hoarfrost hit Silences its monster 3 s; another move's hit nothing
 //   break-kindle      #16 Lamplighter's Robe: the wearer's own shell breaking Kindles it; its next Fireball casts 30% stronger and spends it,
 //                     the one after casts plain
-//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under 60% of its health as it begins (healed past the line or not) Guards it -10% for 2 s
+//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under 45% of its health as it begins (healed past the line or not) Guards it -10% for 2 s
 //                     taken for 4 s; one on a hero over the line nothing
 //   absorb-reflect    #21 Drover's Hat (cut to 25%, lane/designer-sig-metric: 50% read 19.6 pace steps): a monster's blow the wearer's
 //                     shell takes lands a quarter of what it took back on that monster, exact; another hero's shell nothing
@@ -628,20 +628,20 @@ const cases = {
     return null;
   },
   'heal-guard': (M) => {
-    const g = H(M, 1, 10, 3, 'healer', { mana: 999, maxMana: 999 }), a = H(M, 2, 11, 3, 'tank', { hp: 25, maxHp: 100 }), b = H(M, 3, 12, 3, 'mage', { hp: 60, maxHp: 100 });
+    const g = H(M, 1, 10, 3, 'healer', { mana: 999, maxMana: 999 }), a = H(M, 2, 11, 3, 'tank', { hp: 25, maxHp: 100 }), b = H(M, 3, 12, 3, 'mage', { hp: 45, maxHp: 100 });
     const inst = fight(M, [g, a, b]);
     wear(M, g, 'bargemans_pole');
     const sc = sc2(M, 54);
     const mend = M.AD.ABILITIES.greater_mend, circle = M.AD.ABILITIES.circle_of_renewal;
     M.HR.landHeal(g, b, 20, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
-    if (stacksOf(b, 'guarded').length) return 'a Greater Mend on a hero at 60% Guarded it';
+    if (stacksOf(b, 'guarded').length) return 'a Greater Mend on a hero at 45% Guarded it';
     M.HR.landHeal(g, a, 20, sc, false, circle, false, { inst, fx: null }); a.hp = 25; M.RX.drainReactions(inst, sc);
     if (stacksOf(a, 'guarded').length) return 'another heal Guarded';
-    /* healed from 59 to 94: the line is read as the heal begins */
-    a.hp = 59;
+    /* healed from 44 to 79: the line is read as the heal begins */
+    a.hp = 44;
     M.HR.landHeal(g, a, 35, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     const s = stacksOf(a, 'guarded');
-    if (s.length !== 1 || s[0].left !== 2000 || M.SE.effectPm(a, 'takenPm') !== -100) return 'a Greater Mend begun at 59%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -10% for 2 s)';
+    if (s.length !== 1 || s[0].left !== 2000 || M.SE.effectPm(a, 'takenPm') !== -100) return 'a Greater Mend begun at 44%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -10% for 2 s)';
     /* a planted row with a strength of its own (`pw`, permille of the status's row): half as much again */
     a.hp = 25; a.statuses = [];
     g.reacts = [{ kind: 'react', id: 'strong_test', on: 'heal', of: 'greater_mend', do: 'boon', status: 'guarded', pw: 1500, ms: 2000 }];
@@ -1984,7 +1984,7 @@ const mutants = [
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
   { name: 'the Pennies\' line at 65%', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 650, do: 'status', status: 'blunted', r: 1 }"]] },
   { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
-  { name: 'the Pole\'s line at half health', case: 'heal-guard', edits: [[SG, "of: 'greater_mend', belowPm: 600,", "of: 'greater_mend', belowPm: 500,"]] },
+  { name: 'the Pole\'s line at half health', case: 'heal-guard', edits: [[SG, "of: 'greater_mend', belowPm: 450,", "of: 'greater_mend', belowPm: 500,"]] },
   /* ── batch 3: each row's case, its mutant (a new piece's seam or filter, else the row itself) ── */
   /* (lane/designer-sig-batch4) the Pavise at the -15% for 4 s that read 17.6 pace steps, over the band */
   { name: 'the Pavise at -15% for 4 s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },

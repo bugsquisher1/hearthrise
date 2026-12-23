@@ -20,6 +20,7 @@
 //                           (RESIDUE_FIELDS, src/session/residue.js)
 //                'server'   saved by the server through the row's existing
 //                           `intent` (a CharacterSession method); never residue
+//                'device'   this device's own store, on no other one
 //   bind         where the value lives: { store: 'float', type, target }
 //                | { store: 'hud', id } | { store: 'residue', field }
 //                | { store: 'switch', field, sw } (a player switch, sw its data row { field,
@@ -57,7 +58,7 @@ import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
 import { SHOW_EVERY_WINDOW, STACK_WINDOWS } from './the-path.js';
 
 export const SETTING_TYPES = Object.freeze(['toggle', 'choice', 'slider', 'hotkey', 'action', 'note']);
-export const SETTING_SCOPES = Object.freeze(['residue', 'server']);
+export const SETTING_SCOPES = Object.freeze(['residue', 'server', 'device']);
 
 const cat = (id, label, blurb) => Object.freeze({ id, label, blurb });
 export const SETTING_CATEGORIES = Object.freeze([
@@ -103,6 +104,18 @@ const LOOK_ROWS = [row({
   default: 'en',
   options: LANGUAGES,
   bind: Object.freeze({ store: 'switch', field: LANGUAGE_PICK.field, sw: LANGUAGE_PICK }),
+}), row({
+  /* THE NEW INTERFACE OR TODAY'S (src/render/ui-skin.js): this device's pick; the page loads again in it */
+  id: 'ui.style',
+  category: 'interface',
+  label: 'Interface Style',
+  help: 'Applies to this computer only. The game reloads when you change it.',
+  type: 'choice',
+  scope: 'device',
+  default: 'off',
+  options: Object.freeze([Object.freeze({ value: 'iron', label: 'New' }), Object.freeze({ value: 'off', label: 'Classic' })]),
+  bind: Object.freeze({ store: 'style' }),
+  visibleWhen: (ctx) => !!ctx?.styleOffered && ctx.styleOffered(),
 }), row({
   /* SHOW TIPS (Tyler 2026-11-11, src/data/tips.js): the player's switch, kept for every hero; off hides the coach's cards and quiets the town criers */
   id: 'ui.tips',

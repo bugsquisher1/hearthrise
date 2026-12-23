@@ -27,20 +27,22 @@ import { hideTip } from '../item-tip.js';
 import { drawBook, turnLeaf } from './binding.js';
 import { setPictures } from './marks.js';
 import { ink, hover, tipCard, tipRow } from './bits.js';
-import { library, LISTS, SECTIONS, recordOf, recordKey } from './model.js';
+import { library, LISTS, SECTIONS, isDepthPage, recordOf, recordKey } from './model.js';
 import { want, headOf } from './pictures.js';
 import { contents, PAGE_NAME } from './contents.js';
 import { creaturePage } from './page-creature.js';
 import { groundPage } from './page-ground.js';
+import { depthPage, standing, standingKey } from './page-depth.js';
 import { itemPage } from './page-item.js';
 import { storyPage, skillPage, wordsPage, traitsPage, ladderOf, armsOf, storyGround } from './page-reading.js';
 import { formulaPage } from './page-formula.js';
 
-const PAGES = Object.freeze({ bestiary: creaturePage, grounds: groundPage, items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
+const PAGES = Object.freeze({ bestiary: creaturePage, grounds: (k, L, R, o) => (isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
 export const MARKS_MAX = 5;
 const NARROW = 1300, SHORT = 690;   // a book under this wide or this tall is set smaller (a 1366 x 768 World)
+const HALF = 1000, HALF_L = 0.46;   // a half-screen page: the spine stands where the index leaves the left page this share of the room for words, and lists run in one column
 const LEAST_W = 700, LEAST_H = 180;   // under this it is not laid out: its window is still opening. A hunt at 1366 x 641 leaves it 280 (H170: it kept its first size, over the bar)
-const FIRST = Object.freeze({ bestiary: 'gray_wolf', formulas: 'blow' });
+const FIRST = Object.freeze({ bestiary: 'gray_wolf', grounds: 'mill_cellar', formulas: 'blow' });
 /* how long the pages wait for the server's first word on this hero before they are shown without it */
 const PATIENCE_MS = 6000;
 
@@ -99,9 +101,11 @@ function escapes(doc, el) {
 
 /* where everything lies on a book w x h, in screen px */
 function layOut(el, w, h) {
-  const narrow = w < NARROW, short = h < SHORT, index = narrow ? 216 : 256, at = drawBook(el.ownerDocument, el.querySelector('.bk-pages > canvas'), w, h, { index, gilt: el.bkGilt });
+  const narrow = w < NARROW, short = h < SHORT, half = w < HALF, index = half ? 192 : narrow ? 216 : 256, [far, near, near2, edge] = half ? [10, 18, 26, 42] : narrow ? [14, 26, 26, 42] : [24, 34, 36, 62];
+  const mid = half ? 32 + index + far + near + Math.round((w - 56 - index - far - near - near2 - edge) * HALF_L) : 0;
+  const at = drawBook(el.ownerDocument, el.querySelector('.bk-pages > canvas'), w, h, { index, mid, gilt: el.bkGilt });
   const [L, R] = el.querySelectorAll('.bk-leaf'), [lf, rf] = el.querySelectorAll('.bk-foot'), more = el.querySelectorAll('.bk-more'), put = (e, s) => Object.assign(e.style, Object.fromEntries(Object.entries(s).map(([a, v]) => [a, v + 'px'])));
-  const top = at.y0 + (short ? 12 : 18), foot = at.y1 - (short ? 29 : 34), x = at.ix + index + (narrow ? 14 : 24), wide = (at.mid - x - (narrow ? 26 : 34)) & ~1, x2 = at.mid + (narrow ? 26 : 36), wide2 = at.x1 - at.mid - (narrow ? 42 : 62);
+  const top = at.y0 + (short ? 12 : 18), foot = at.y1 - (short ? 29 : 34), x = at.ix + index + far, wide = (at.mid - x - near) & ~1, x2 = at.mid + near2, wide2 = at.x1 - at.mid - edge;
   put(el.querySelector('.bk-index'), { left: at.ix, top: at.y0 + 8, width: index - 4, height: at.y1 - at.y0 - 16 });
   put(L, { left: x, top, width: wide, height: foot - top }); put(R, { left: x2, top, width: wide2, height: foot - top });
   /* clear of the gold band round a mastered page, and of its corner */
@@ -109,8 +113,8 @@ function layOut(el, w, h) {
   put(lf, { left: x, top: low, width: wide }); put(rf, { left: x2, top: low, width: wide2 - (el.bkGilt ? 16 : 0) });
   put(more[0], { left: x + wide - 22, top: foot + 5 }); put(more[1], { left: x2, top: foot + 5 });
   put(el.querySelector('.bk-ribbons'), { left: at.x1 - 4, top: at.y0 + 34 });
-  el.classList.toggle('is-narrow', narrow); el.classList.toggle('is-short', short);
-  return { ...at, w: wide, rw: wide2, short, book: [w, h, index] };
+  el.classList.toggle('is-narrow', narrow); el.classList.toggle('is-short', short); el.classList.toggle('is-half', half);
+  return { ...at, w: wide, rw: wide2, short, half, book: [w, h, index] };
 }
 
 export function patchBook(host, ctx) {
@@ -130,8 +134,8 @@ export function patchBook(host, ctx) {
   if (!sc.shut) sc.shut = foldsFor(rec.level, pickOf(sc, 'bestiary'));
   const drawn = want(doc, artFor(sc.sec, id), again), marks = marksOf(ctx.character), size = w + 'x' + h, gilt = sc.sec === 'bestiary' && rec.rank(id) >= MASTERY.length;
   if (el.bkSize !== size || el.bkGilt !== gilt) { el.bkGilt = gilt; el.bkSize = size; el.bkAt = layOut(el, w, h); }
-  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, full: !!sc.full, busy: sc.pending, said: sc.claim === id ? sc.msg : '', ...el.bkAt };
-  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length, o.busy, o.said]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
+  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, full: !!sc.full, busy: sc.pending, said: sc.claim === id ? sc.msg : '', at: sc.sec === 'grounds' && isDepthPage(id) ? standing(ctx.character) : null, ...el.bkAt };
+  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length, o.busy, o.said, o.at && standingKey(o.at)]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
   if (el.bkPage === pageKey && el.bkIndex === indexKey) return;
   const held = heldBy(el), k = ink(doc);
   if (el.bkIndex !== indexKey) { drawIndex(k, el, o, el.bkAsk !== size + sc.sec + sc.q); el.bkIndex = indexKey; el.bkAsk = size + sc.sec + sc.q; }
@@ -165,6 +169,7 @@ function lead(sc, rec) {
 /** The art the open page draws. @returns {{ ids?: readonly any[], hunt?: any, items?: readonly any[] }} */
 function artFor(sec, id) {
   if (sec === 'bestiary') return { ids: [id] };
+  if (sec === 'grounds' && isDepthPage(id)) return {};
   if (sec === 'grounds') return { ids: library().grounds.get(id).creatures, hunt: id };
   if (sec === 'chronicle') return library().creatures.has(id) ? { ids: [id] } : { hunt: storyGround(id) };
   return sec === 'skills' ? { ids: ladderOf(id), items: armsOf(id) } : {};

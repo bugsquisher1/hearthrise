@@ -151,7 +151,8 @@ export function createStage(win, version) {
       tipBox.style.left = Math.max(6, left) + 'px';
       tipBox.style.top = Math.max(6, Math.min(r.top - b.top, b.height - H - 6)) + 'px';
     };
-    on.addEventListener('mouseenter', show);
+    /* a square that comes under a still pointer opens nothing until it moves (Fable review 2026-12-23 B7: Mend stood over the new hero's colors) */
+    on.addEventListener('mousemove', () => { if (tipBox.hidden) show(); });
     on.addEventListener('focus', show);
     on.addEventListener('mouseleave', self.untip);
     on.addEventListener('blur', self.untip);

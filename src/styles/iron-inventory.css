@@ -9,6 +9,8 @@
 :root[data-ui="iron"] .iv[data-form="short"] { --iv-rows: 4; }
 :root[data-ui="iron"] .iv-body { display: grid; grid-template-columns: max-content max-content; column-gap: calc(10 * var(--m-ap)); justify-content: space-between; }
 :root[data-ui="iron"] .iv :is(.iv-left, .iv-right, .iv-col) { min-width: 0; }
+/* the heading stands whole beside the hero's name, which lies over its end: Wyposażenie and Equipamento were cut */
+:root[data-ui="iron"]:not(:lang(en)) .iv-left > .ik-sec { letter-spacing: 0; }
 
 /* ── EQUIPMENT: the worn set round the hero; each slot's place is its column and row ── */
 :root[data-ui="iron"] .iv-set { display: flex; gap: calc(7 * var(--m-ap)); margin-top: calc(5 * var(--m-ap)); }

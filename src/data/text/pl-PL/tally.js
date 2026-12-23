@@ -20,7 +20,6 @@ export const TALLY = {
   say_paid_cache: 'Proszę bardzo: {gold} gp, {pick} i {cache}. Chcesz następne zlecenie?',
   say_capped: 'Na dziś to {n}, a za więcej nie płacę. Zapłata ({label}) będzie jutro.',
   say_capped_none: 'Na dziś to {n}, a za więcej nie płacę. Wróć jutro.',
-  say_released: '{ground} to już za łatwe łowisko dla ciebie, więc {task} znika z twoich zleceń. Wybierz coś trudniejszego.',
   count_1: 'jeden',
   count_2: 'dwa',
   count_3: 'trzy',

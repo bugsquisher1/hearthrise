@@ -37,6 +37,7 @@
 //  lines, the ground's page, a FREE Call out sent at the quoted 0); the server's clock (soon, the last hour, a window closing).
 //  The server's half is tests/live-events.mjs, the section's shape tests/envelope-contract.mjs.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

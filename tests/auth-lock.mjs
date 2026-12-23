@@ -32,7 +32,7 @@ import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { leaseBrowser } from './_chrome.mjs';
-import { ROOT, UID, serve } from './_client-harness.mjs';
+import { ROOT, UID, serve, SIGN_IN_FORM } from './_client-harness.mjs';
 import { isMain } from './_is-main.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -197,7 +197,7 @@ async function checks(overrides) {
       if (!(await roster(page))) fails.push('AL-5 no roster');
       else {
         await pressAccount(page, 'sign-out');   // Sign out is the Menu's (8b.4, lane/ux-first-screen-2)
-        const out = await page.waitForSelector('form[data-auth="sign-in"]', { timeout: 120000 }).then(() => true, () => false);
+        const out = await page.waitForSelector(SIGN_IN_FORM, { timeout: 120000 }).then(() => true, () => false);
         if (!out) fails.push('AL-5 Sign out did not reach the sign-in screen');
         const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k === 'hr-auth' || k.startsWith('hr-auth-') || k.startsWith('sb-')));
         if (left.length) fails.push('AL-5 sign-out left ' + left.join());
@@ -209,12 +209,12 @@ async function checks(overrides) {
       const { ctx } = await profile(sessionOf('tok-0', 'rt-0', IN_WINDOW), { refuseAll: true });
       const page = await ctx.newPage();
       await page.goto(base + '/play.html', { waitUntil: 'commit' });
-      if (!(await page.waitForSelector('form[data-auth="sign-in"]', { timeout: 120000 }).then(() => true, () => false))) fails.push('AL-5 a refused refresh at boot did not reach the sign-in screen');
+      if (!(await page.waitForSelector(SIGN_IN_FORM, { timeout: 120000 }).then(() => true, () => false))) fails.push('AL-5 a refused refresh at boot did not reach the sign-in screen');
       await ctx.close();
       const under = await profile(sessionOf('tok-0', 'rt-0', LASTING), { dead: ['tok-0'], refuseAll: true });
       const p2 = await under.ctx.newPage();
       await p2.goto(base + '/play.html', { waitUntil: 'commit' });
-      if (!(await p2.waitForSelector('form[data-auth="sign-in"]', { timeout: 120000 }).then(() => true, () => false))) fails.push('AL-5 a refused refresh after a 401 did not reach the sign-in screen');
+      if (!(await p2.waitForSelector(SIGN_IN_FORM, { timeout: 120000 }).then(() => true, () => false))) fails.push('AL-5 a refused refresh after a 401 did not reach the sign-in screen');
       else {
         const left = await p2.evaluate(() => Object.keys(localStorage).filter((k) => k === 'hr-auth' || k.startsWith('sb-')));
         if (left.length) fails.push('AL-5 a dead session left ' + left.join());
@@ -227,13 +227,13 @@ async function checks(overrides) {
       await ctx.addInitScript(clockOff(hours * 3600e3));
       const at = 'AL-7 a device ' + Math.abs(hours) + ' h ' + (hours > 0 ? 'ahead' : 'behind') + ' ';
       await page.goto(base + '/play.html', { waitUntil: 'commit' });
-      const form = 'form[data-auth="sign-in"]';
+      const form = ':is(' + SIGN_IN_FORM + ')';
       await page.waitForSelector(form + ' input[name=password]', { timeout: 120000 });
       await page.fill(form + ' input[name=email]', USER.email);
       await page.fill(form + ' input[name=password]', 'a-long-password');
       await page.press(form + ' input[name=password]', 'Enter');
       /* a sign-in by hand lands on the characters list; one press plays the hero */
-      const played = page.waitForSelector('.char-list [data-app]', { timeout: 120000 }).then((b) => b.click()).then(() => roster(page)).then((ok) => (ok ? 'in play' : 'nowhere'), () => 'nowhere');
+      const played = page.waitForSelector('[data-app="play"][data-slot="0"]', { timeout: 120000 }).then((b) => b.click()).then(() => roster(page)).then((ok) => (ok ? 'in play' : 'nowhere'), () => 'nowhere');
       const refused = page.waitForFunction((f) => /signed out/i.test((document.querySelector(f) || { innerText: '' }).innerText), form, { timeout: 120000 }).then(() => 'signed out', () => 'nowhere');
       const end = await Promise.race([played, refused]);
       if (end !== 'in play') fails.push(at + 'signed in and ended ' + end);

@@ -1,11 +1,9 @@
-// src/shell/widgets/depth-glow.js — DEPTH ON THE HUNT PLATE (?ui=iron): a click opens the Depth Guide on the ground being hunted, and an account's
+// src/shell/widgets/depth-glow.js — DEPTH ON THE HUNT PLATE (?ui=iron): a click opens the Book on Hunting Depth, over the hunt, and an account's
 // first advance and first retreat light it for a moment (owner 2026-12-22: "just make the depth thing glow for a little bit and when you click on
 // depth it brings you to the explanation"). Which two the account has seen is the coach's record (session/account-coach.js), so neither lights twice.
 import { coachOf } from '../../session/account-coach.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { attr } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
-import { askGuide } from '../depth-door.js';
 
 export const GLOW_MS = 12800;
 export const GLOWS = Object.freeze({ advance: 'depth_advance', retreat: 'depth_retreat' });
@@ -40,11 +38,7 @@ export function glowDepth(el, cs, key, depth) {
 /** The fact on the plate, a press of its own. */
 export const depthHtml = () => '<button type="button" class="ht-fact is-depth" data-hs-act="depth" title="' + t('hud.depth_open') + '"><span class="ht-k">' + t('hud.depth') + '</span><b class="ht-depth"></b></button>';
 
-/** The press: the Hunts window on the ground being hunted, the guide open. */
+/** The press: the Book's own page on it (windows/book-iron/page-depth.js), never the Hunts window (owner 2026-12-23). Closed, the hunt is there again. */
 export function openDepthGuide(ctx) {
-  const h = huntOf(ctx.character), hunt = h && !h.ended ? h.huntId : null;
-  if (!hunt) return;
-  askGuide(ctx.character, hunt);
-  ctx.wm.openTab('hunts', hunt);
-  ctx.refresh('hunts');
+  if (ctx.wm.goTo('wiki', { tab: 'grounds', find: 'depth' })) ctx.refresh('wiki');
 }

@@ -17,6 +17,7 @@ import { t } from '../../render/player-text.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { goldOf } from '../../session/item-sections.js';
+import { trainingPhrase } from '../../session/training-sections.js';
 import { answerAsk, askJoin, claim, decline, found, foundCheck, foundFault, invite, join, kick, leave, rank, revoke, setPolicy, withdrawAsk } from '../../session/clan-intents.js';
 import { dropAsk } from '../armed-ask.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
@@ -74,7 +75,7 @@ const none = (words) => '<p class="so-none">' + esc(words) + '</p>';
 /** What a member is doing, in a word or two. A hero that hunts or works with its player away says so, never "Offline". Pure. */
 export function whereOf(m) {
   const d = m.doing;
-  if (d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt]) return t('crew.hunting_in', { hunt: HUNT_INDEX[d.hunt].name });
+  if (d && d.kind === 'hunting' && d.hunt && HUNT_INDEX[d.hunt]) return (trainingPhrase(d.hunt) || {}).doing || t('crew.hunting_in', { hunt: HUNT_INDEX[d.hunt].name });
   if (d && d.kind === 'working' && d.trade) return skillName(d.trade);
   return !m.online ? t('social.offline') : d ? inTown() : t('social.online');
 }

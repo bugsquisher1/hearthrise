@@ -6,7 +6,6 @@
     "piece down a layer (or passing it in from above), then delete its line in the same commit."
   ],
   "breaches": [
-    "src/data/hunt-tutorial.js -> src/core/member.js",
     "src/data/hunt-tutorial.js -> src/core/xp.js",
     "src/hunt-view/clip-hook.js -> src/world/core/facing.js",
     "src/hunt-view/combat-log.js -> src/shell/widgets/bits.js",

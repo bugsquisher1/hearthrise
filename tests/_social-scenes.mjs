@@ -54,12 +54,12 @@ export const profile = (b) => ({ ok: true, id: ROOK, slot: b && b.p_slot || 0, n
 /* ── the clan ── */
 const CLAN = id(80), card = (n, name, tag, members, policy, leader, o = {}) => ({ id: id(n), name, tag, join_policy: policy, members, member_cap: 30, leader, mine: false, invited: false, invited_by: null, expires_ms: null, request: null, ...o });
 const mate = (n, name, role, level, online, doing) => ({ id: n ? id(n) : UID, name, slot: 0, role, level, online, doing: doing || null, joined_ms: 1 });
-const HUNTS = { kind: 'hunting', hunt: 'mill_cellar' }, TOWN = { kind: 'town' };
+export const HUNTS = { kind: 'hunting', hunt: 'mill_cellar' }, TRAINS = { kind: 'hunting', hunt: 'training_yard_melee' }, TOWN = { kind: 'town' };
 /** hr_clan_roster for a member of a clan: `role` the viewer's; `absent` the leader has been away 16 days. */
 export const roster = (role, absent) => ({ ok: true, me: UID, role, price: 100000, invites: [],
   clan: { ...card(80, 'Emberwatch', 'EMBR', 8, 'invite', role === 'leader' ? 'Maela' : 'Ysolde'), id: CLAN, mine: true },
   members: [mate(20, 'Ysolde', role === 'leader' ? 'officer' : 'leader', 44, !absent, absent ? null : HUNTS), mate(21, 'Bramwell', 'officer', 52, false), mate(22, 'Linnet', 'officer', 47, true, HUNTS), mate(0, 'Maela', role, 14, true, TOWN),
-    mate(23, 'Orla', 'member', 39, true, TOWN), mate(24, 'Wren', 'member', 30, true, HUNTS), mate(25, 'Hesk', 'member', 41, false, { kind: 'working', trade: 'mining' }), mate(26, 'Edric', 'member', 35, false)],
+    mate(23, 'Orla', 'member', 39, true, TOWN), mate(24, 'Wren', 'member', 30, true, TRAINS), mate(25, 'Hesk', 'member', 41, false, { kind: 'working', trade: 'mining' }), mate(26, 'Edric', 'member', 35, false)],
   invited: role === 'member' ? [] : [{ id: id(30), name: 'Corin', expires_ms: null }], requests: role === 'member' ? [] : [{ id: id(31), name: 'Nessa', slot: 0, level: 12, asked_ms: 1 }, { id: id(32), name: 'Edda', slot: 0, level: 21, asked_ms: 2 }],
   leadership: absent ? { away_days: 16, can_claim: role === 'officer', wait: role === 'officer' ? null : 'member_later', officer_days: 14, member_days: 28 } : null });
 /** ...and for a hero in none: an invitation waits, one request is out. */

@@ -86,10 +86,13 @@ function noUse(cs, id) {
  * A PARTY'S CARD TELLS EVERY OWN HERO'S FINDS (playtest 2026-12-20: only the hero on screen): `mates` [{ hero, name, loot }] (party-result.js
  * mateCardsOf) join this hero's (`self` its name), each row then saying who found it, "Found by Mirela", its `by`; another weight's armor is
  * read for its finder; `what` is a named row's use without its finder (the iron report's best find labels the finder itself).
+ * `at`: the slot of the hero on screen: finds of one worth then keep the account's own order of heroes, whoever that is (?ui=iron; town review
+ * 2026-12-23: Loot Kept came in another order each time the report opened). None: this hero's own finds first.
  * @returns {{it:string, n:number, use:string, by?:string, what?:string}[]}
  */
-export function topLoot(heroes, loot, mates = [], self = '') {
-  const finds = [{ hero: heroes && heroes[0], name: self, loot }, ...(mates || [])];
+export function topLoot(heroes, loot, mates = [], self = '', at = null) {
+  const own = { hero: heroes && heroes[0], name: self, loot }, finds = [own, ...(mates || [])], place = (h) => (h === own ? at : h.hero ? h.hero.slot : finds.length);
+  if (at !== null) finds.sort((a, b) => place(a) - place(b));
   const named = finds.length > 1;
   const rows = finds.flatMap((h) => (h.loot || []).map(([it, n]) => ({ it, n, h }))).map(({ it, n, h }, i) => {
     const f = heroes && heroes.length ? lootFor(heroes, it) || noUse(h.hero || heroes[0], it) : null;

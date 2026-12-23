@@ -47,6 +47,7 @@ import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
+import { wearFind } from './report-wear.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
 import { evenOf } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
@@ -69,7 +70,7 @@ const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open window
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, stow: [], box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -460,6 +461,11 @@ export function actStage(ctx, el, action, target, repaint, pressed = null) {
     if (!it || !from.length || st.pending) return true;
     runIntent(st, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const o of from) { r = /** @type {any} */ (await moveStorageMany(ctx.account, o, [it], 'deposit')); if (!r.ok) return r; } return r; },
       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
+    return true;
+  }
+  if (action === 'rare-don') {
+    const w = st.wear;
+    if (w && !st.pending) runIntent(st, repaint, () => wearFind(w.hero, w.ops), t('bag.equipping'), () => '', w.hero);
     return true;
   }
   if (action === 'rare-wear') {

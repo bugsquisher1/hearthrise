@@ -54,6 +54,7 @@ export const WIDGETS = {
   basic_attack: 'Zwykły atak',
   drag_to_move: 'Przeciągnij, aby przesunąć',
   the_boss: 'Boss',
+  boss_level: 'Boss · Poziom {n}',
   boss_fell: 'Pokonany',
   boss_win: 'Zwycięstwa: {n}',
   boss_dropped: 'Zdobycz: {items}',

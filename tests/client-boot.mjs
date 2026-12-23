@@ -788,7 +788,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return out;
       });
       if (again.first || again.wrong || !again.unconfirmed || again.asked.join() !== 'a@b.co' || again.said !== 'on its way') fails.push('B-6 a new confirmation link: ' + JSON.stringify(again));
-      const R = 'Send the email again', WANT = ['none', 'none', R + ' (60 s) off', 0, R + ' on', 'c@d.co', 'again', R + ' (60 s) off', R + ' (42 s) off', R + ' on', 'an hour'];
+      const R = 'Send the email again', WANT = ['none', 'none', R + ' (60s) off', 0, R + ' on', 'c@d.co', 'again', R + ' (60s) off', R + ' (42s) off', R + ' on', 'an hour'];
       if (JSON.stringify(again.up) !== JSON.stringify(WANT)) fails.push('B-6 the email again after a sign-up: ' + JSON.stringify(again.up));
       await dead.ctx.close();
     }

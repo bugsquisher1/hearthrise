@@ -87,8 +87,8 @@ export function patchIronFeed(el, ctx, ground) {
   if (tab === 'loot') {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
-      build: (l) => element(ctx.doc, '<li>' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span></span><small></small><b></b></li>'),
-      patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('span'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
+      build: (l) => element(ctx.doc, '<li>' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
+      patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('.hi-feed-n'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
     const pick = box.querySelector('.hi-feed-ground button');
     text(pick, t('hud.ground_' + ground.of(cs)));

@@ -2,15 +2,16 @@
 // src/shell/widgets/iron-target.js — THE TARGET FRAME UNDER ?ui=iron (the approved sixth-pass Hunting HUD): the creature the viewed hero is
 // fighting, its face, Level and health, under the place it is fought in. The target is the timeline's own, its
 // health the timeline's at the instant shown (hunt-sections.js liveHpOf), so the frame and the bar over the creature's head never differ.
-// Nothing is shown with no living target (a kill's frame stands empty a moment, FALL_MS), or while the boss's own bar stands (boss-bar.js says the same thing larger).
+// Nothing is shown with no living target (a kill's frame stands empty a moment, FALL_MS), or while the boss's own frame stands (boss-bar.js, iron-boss.js: this frame, with his lines and his state).
 // ════════════════════════════════════════════════════════════════════════
-import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { huntOf, isSkill, liveHeroOf, liveHpOf } from '../../session/hunt-sections.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { gaugeHtml, patchGauge } from './bits.js';
+import { levelWords } from './iron-boss.js';
 
 const FALL_MS = 1500;
 const TARGETS = new WeakMap();   // CharacterSession -> { unit } of the hero's latest target; one watcher a session, never holding a ctx
@@ -39,14 +40,14 @@ export function targetHtml() {
     + '<div><p class="hi-target-line"><b class="hi-target-name"></b><span class="hi-target-lv"></span></p>' + gaugeHtml('hp', t('widgets.health')) + '</div></div>';
 }
 
-/** The target as the frame shows it: { kind, name, level, boss, hp, maxHp } (hp 0: it just fell) or null. Pure over the session. */
+/** The target as the frame shows it: { kind, name, level (its words), boss, hp, maxHp } (hp 0: it just fell) or null. Pure over the session. */
 export function targetView(cs, unit) {
   const h = huntOf(cs);
   if (!h || h.ended || !Number.isInteger(unit)) return null;
   const x = h.units.get(unit), kind = (x && x.kind) || cs.timeline?.kindOf?.(unit), row = MONSTERS[kind];
   const hp = row ? liveHpOf(cs, unit, x ? x.hpMax : NaN) : null;
   if (!hp) return null;
-  return { kind, name: row.name, level: monsterLevelOf(row), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
+  return { kind, name: row.name, level: levelWords(row), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
 }
 
 /** What the frame shows at `now`: the living target; one that fell while it stood there stays, its health empty, for FALL_MS (the next creature
@@ -75,7 +76,7 @@ export function patchTarget(el, ctx, quiet) {
   if (img.getAttribute('src') !== src) attr(img, 'src', src);
   prop(img, 'hidden', !src);
   text(box.querySelector('.hi-target-name'), v.name);
-  text(box.querySelector('.hi-target-lv'), v.level ? t('hud.level') + ' ' + v.level : '');
+  text(box.querySelector('.hi-target-lv'), v.level);
   cls(box, 'is-boss', v.boss);
   patchGauge(box.querySelector('.hh-gauge'), v.hp, v.maxHp, whole(v.hp) + ' / ' + whole(v.maxHp));
 }

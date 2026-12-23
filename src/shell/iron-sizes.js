@@ -59,7 +59,7 @@ export function asideOf(placed, worldWidth) {
     beside it, stand where the dock puts them. A window the player placed (`solid(id)`: any but Chat) keeps the middle clear of itself: what opens beside it
     steps to the side with the room (town review 2026-12-23 T31: with the Inventory dragged left, Storage opened over it), and stays there while either is
     dragged. `was`: where each last stood, for one sliding out, and for which windows. The entries, marked in place. Pure. */
-export function centreDocked(placed, worldWidth, anchored, was, solid = () => true) {
+export function centreDocked(placed, worldWidth, anchored, was, /** @type {(id: string) => boolean} */ solid = () => true) {
   const row = placed.filter((d) => d.docked && !d.leaving), floats = placed.filter((f) => !f.docked && !f.modal && !f.leaving && f.y !== undefined && solid(f.id));
   const key = placed.filter((d) => !d.leaving && !d.modal).map((d) => d.id).sort().join() + '|' + worldWidth, same = was.key === key;
   was.key = key;

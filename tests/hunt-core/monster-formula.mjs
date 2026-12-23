@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, loadCore, plant, makeReport } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -433,6 +434,7 @@ try {
   try { why = await playOffCase(OFF.root); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, 'play-off: ' + why);
 } finally { OFF.done(); TON.done(); FOFF.done(); }
+casesDone(R);
 for (const mu of MUTANTS) {
   const on = mu.on === true || mu.case === 'ramp' || mu.case === 'armor';
   /* the switch's mutants play the tree with the Ford alone on its rows (its off side); the rest the tree (on) or the off view */

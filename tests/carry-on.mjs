@@ -718,6 +718,17 @@ async function wordsArm() {
       if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a party that can eat is asked first: ' + JSON.stringify([own, rich]));
     } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
   }
+  /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
+     there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
+  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from the World Boss panel\.$/]]) {
+    const asked = [];
+    const none = { go: 0, gold: 0, heroes: whys.map((why, slot) => ({ slot, state: 'no', why, name: ['Wren', 'Fenn'][slot], hunt: 'mill_pond' })) };
+    const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: name === 'hr_carry_on_plan'
+      ? { ok: true, ...none } : { ok: false, error: 'nothing_to_carry_on', plan: none } }; } } };
+    const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
+    await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
+    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
+  }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
 }
@@ -747,6 +758,12 @@ const SUPERSEDED = Object.freeze({
   /* 1420-tally-lesson-free.sql restates hr_tally_claim whole (the lesson's ordinal 0), which 1203 pins at its own image; 1203's two watched
      bodies (hr_tally_take_on_entry, hr_carry_on) are still its own */
   '1203-tally-own-take.sql': '1420-tally-lesson-free.sql',
+  /* 1687-job-then-train.sql restates hr_hunt_enter_for whole (a party hero trains on its own instance), which 1127 pins at its listed images;
+     1127's watched body (hr_carry_on_plan_of) is still its own */
+  '1127-storage-first.sql': '1687-job-then-train.sql',
+  /* 1197-party-storage-draw.sql drops hr_hunt_draw_items(jsonb), which 1132's §0 requires (it stood only while 1127 was laid whole and made it
+     again); 1132's watched bodies are still its own */
+  '1132-storage-share.sql': '1197-party-storage-draw.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
@@ -2090,6 +2107,8 @@ const MUTANTS = [
   /* 1588-carry-on-with-friends.sql: the report itself, then each rule beside it */
   { name: 'Carry on leaves the friend in town (2026-12-22)', arm: 'friends', want: /^CO-FRIENDS the friend who is here/, fn: FN.press,
     find: "public.hr_carry_on_bring(v_uid, v_plan->'friends')", replace: "v_plan->'friends'" },
+  { name: 'Hunt again calls four heroes in town busy (2026-12-23)', arm: 'words', want: /^CO-WORDS Hunt again with no hero to send/, src: ['src/shell/carry-on.js',
+    "if (!r.ok && r.error === 'nothing_to_carry_on') sayOff", 'if (false) sayOff'] },
   { name: 'the away card forgets the friend', arm: 'friends', want: /^CO-FRIENDS viewed/, src: ['src/shell/carry-on.js',
     'for (const f of (plan && Array.isArray(plan.friends) ? plan.friends : [])) {', 'for (const f of []) {'] },
   { name: 'a member waits on a leader who is away', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.plan,

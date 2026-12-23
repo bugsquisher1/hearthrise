@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -164,6 +165,7 @@ try {
     R.ok(!why, cn + ': ' + why);
   }
 } finally { home.done(); }
+casesDone(R);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) {
   /* the `hidden` case reads the shipped tables, so its mutant plants into a copy it reads as the shipped one */

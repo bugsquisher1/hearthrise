@@ -1423,7 +1423,8 @@ async function runTests(mods) {
     const hero = (e, stamp) => ({ slot: 0, env: e, record: { residue: stamp ? { awaySeen: { s: 's-y', at: T0, xp: XP.charXpForLevel(30), lv: 30 } } : {} },
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
-    /* the away line: what it did, and why it ended, in training's words ('hours': an older session's 12-hour end; there is no last hour since 1649) */
+    /* the away line: what it did, and why it ended, in training's words */
+    /* 'hours' names no limit since training has none (owner 2026-12-21, src/data/training.js maxHours null): it ends plainly */
     for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
       ok(line && /^Away 2h 0m · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
@@ -1729,7 +1730,7 @@ async function runTests(mods) {
       /* the yard ended too: the server's link has moved on to it, and its start past the stamp still says it took over */
       const over = heroOf(yard({ ended: true, from: T0 + 12 * H }), STAMP, T0 + 30 * H);
       const overC = centreOf(over), later = awayLine(overC);
-      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && / · Training ended \(/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
+      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(6 h 0 min ago\)$/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
       overC.destroy();
       /* never another session: a yard started before the stamp, with no link to it, is no part of the absence */
       const before = heroOf(Object.assign(yard({ ended: true, from: T0 - H }), {}), STAMP, T0 + 30 * H);

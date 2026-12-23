@@ -1,6 +1,6 @@
 // tests/hunt-core/fixtures/h4.js — lane H4's fixtures: a hero with a supply session, a fight to cast into,
 // and a sub-step driver for consumables.js / abilities.js. Built on fixtures/h1.js (spec §1.6).
-import { hero, mon, world, instOf, subStep, loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch } from './h1.js';
+import { hero, mon, world, instOf, subStep, loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './h1.js';
 import { sourceQuery } from '../../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../../_mutant-verdict.mjs';
 
@@ -87,6 +87,7 @@ export async function suiteH4(name, cases, mutants) {
       R.ok(!why, cn + ': ' + why);
     }
   }
+  casesDone(R);
   for (const mu of mutants || []) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
   const named = (mutants || []).filter((mu) => cases[mu.case]);
   /* a batch of them a process (fixtures/h1.js judgeMutants): each planted copy is a module graph that never unloads */

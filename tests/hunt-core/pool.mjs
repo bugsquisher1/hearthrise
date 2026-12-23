@@ -9,7 +9,9 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { pool, runOne, heapOf, underBudget } from './run-all.mjs';
+import { casesOnly } from '../_mutant-batch.mjs';
+import { harnessGraph } from '../../tools/lib/harness-deps.mjs';
+import { pool, runOne, heapOf, underBudget, picked, verdictOf } from './run-all.mjs';
 
 const turns = (n) => new Promise((r) => { const go = (k) => (k ? setImmediate(() => go(k - 1)) : r()); go(n); });
 const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -115,21 +117,23 @@ const WRONG_BATCHES = [
 ];
 
 let bad = 0;
+/* by day the pool and the budget are judged as they are; the wrong copies wait for the night */
+const planted = (list) => (casesOnly() ? [] : list);
 const real = await properties(pool);
 for (const f of real) { console.log('FAIL  ' + f); bad++; }
-for (const [name, impl] of WRONG_POOLS) {
+for (const [name, impl] of planted(WRONG_POOLS)) {
   const f = await properties(impl);
   if (f.length) console.log(`CAUGHT  ${name}: ${f[0]}`);
   else { console.log(`MISSED  ${name}`); bad++; }
 }
 const heapReal = await heapProperties();
 for (const f of heapReal) { console.log('FAIL  ' + f); bad++; }
-for (const [name, impl] of WRONG_BUDGETS) {
+for (const [name, impl] of planted(WRONG_BUDGETS)) {
   const f = await heapProperties(impl);
   if (f.length) console.log(`CAUGHT  ${name}: ${f[0]}`);
   else { console.log(`MISSED  ${name}`); bad++; }
 }
-for (const [name, from, to] of WRONG_BATCHES) {
+for (const [name, from, to] of planted(WRONG_BATCHES)) {
   if (BATCH_SRC.split(from).length !== 2) { console.log(`MISSED  ${name}: its anchor is not in tests/_mutant-batch.mjs once`); bad++; continue; }
   writeFileSync(join(TMP, '_mutant-batch.mjs'), BATCH_SRC.replace(from, () => to));
   const f = (await heapProperties()).filter((x) => x.startsWith('HB-4'));
@@ -137,6 +141,37 @@ for (const [name, from, to] of WRONG_BATCHES) {
   else { console.log(`MISSED  ${name}`); bad++; }
 }
 rmSync(TMP, { recursive: true, force: true });
-const n = WRONG_POOLS.length + WRONG_BUDGETS.length + WRONG_BATCHES.length;
-console.log(bad ? `hunt-core/pool: ${bad} FAILED` : `hunt-core/pool: green, the pool and the heap budget, ${n}/${n} mutants caught`);
+
+/* ── DAY AND NIGHT (Tyler, 2026-12-23): a day run is red for a file that never said its mutants wait, and a push's proof plays the
+   files its diff edits, or whose fixture it edits, never every file for one. */
+const FILES = ['a.mjs', 'b.mjs', 'c.mjs'];
+const HC = 'tests/hunt-core/';
+const GRAPH = harnessGraph(new Map([[HC + 'fixtures/h2.js', "import { z } from './h1.js';\n"], [HC + 'fixtures/h1.js', "import { j } from '../../_mutant-batch.mjs';\n"], [HC + 'fixtures/play-ground.mjs', '\n']]),
+  new Map([[HC + 'a.mjs', "import { x } from './fixtures/h2.js';\n"], [HC + 'b.mjs', "import { y } from './fixtures/play-ground.mjs';\n"], [HC + 'c.mjs', '\n'], ['tests/_mutant-batch.mjs', '\n']]));
+function dayProperties({ pick = picked, judge = verdictOf } = {}) {
+  const fails = [];
+  const ran = (out, mutate, code = 0) => judge({ f: 'a.mjs', code, out }, mutate).code;
+  const got = (...files) => pick(FILES, files.length ? files.map((f) => 'tests/' + f) : null, () => GRAPH).join();
+  if (ran('a: green', false) !== 1) fails.push('DN-1 a file that did not stop after its cases is red by day');
+  if (ran('cases only: the mutants wait for the night\na: green', false) !== 0 || ran('a: green', true) !== 0) fails.push('DN-2 a file that said so is green by day, and any green file at night');
+  if (ran('cases only: the mutants wait for the night\nFAIL', false, 1) !== 1) fails.push('DN-3 a red case stays red');
+  if (got() !== 'a.mjs,b.mjs,c.mjs' || got('hunt-core/run-all.mjs') !== 'a.mjs,b.mjs,c.mjs') fails.push('DN-4 no diff, or this runner edited, is every file');
+  if (got('hunt-core/c.mjs') !== 'c.mjs' || got('hunt-core/fixtures/h1.js') !== 'a.mjs' || got('_mutant-batch.mjs') !== 'a.mjs' || got('hunt-core/fixtures/play-ground.mjs') !== 'b.mjs' || got('account-gold.mjs') !== '') {
+    fails.push('DN-5 an edited file plays itself, an edited fixture the files that load it: ' + [got('hunt-core/c.mjs'), got('hunt-core/fixtures/h1.js'), got('_mutant-batch.mjs'), got('hunt-core/fixtures/play-ground.mjs'), got('account-gold.mjs')].join(' | '));
+  }
+  return fails;
+}
+const WRONG_DAYS = [
+  ['a file that ran its mutants by day passes', { judge: (r) => r }],
+  ['a push plays every file', { pick: (all) => all }],
+  ['a push follows no fixture', { pick: (all, c) => (c && !c.includes(HC + 'run-all.mjs') ? all.filter((f) => c.includes(HC + f)) : all) }],
+];
+for (const f of dayProperties()) { console.log('FAIL  ' + f); bad++; }
+for (const [name, impl] of planted(WRONG_DAYS)) {
+  const f = dayProperties(impl);
+  if (f.length) console.log(`CAUGHT  ${name}: ${f[0]}`);
+  else { console.log(`MISSED  ${name}`); bad++; }
+}
+const n = planted([...WRONG_POOLS, ...WRONG_BUDGETS, ...WRONG_BATCHES, ...WRONG_DAYS]).length;
+console.log(bad ? `hunt-core/pool: ${bad} FAILED` : `hunt-core/pool: green, the pool, the heap budget and the day's cases, ${n}/${n} mutants caught`);
 process.exit(bad ? 1 : 0);

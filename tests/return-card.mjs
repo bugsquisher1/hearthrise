@@ -48,6 +48,7 @@
 import { storeBillOf, awayTalentOf, resultsOf, heroesOf, freeLineOf, shortOfGold, bestOf, endedLineOf, nextOf, tallyPaidOf, BILL_SHARE } from '../src/shell/away-party.js';
 import { lootFor, lootForWords } from '../src/shell/loot-for.js';
 import { ALERT_INDEX } from '../src/data/alerts.js';
+import { shownAlerts } from '../src/shell/widgets/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
 import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows/away.js';
@@ -238,6 +239,13 @@ const hero = (slot, o = {}) => {
 {
   const k = ALERT_INDEX.tally;
   check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 18,800 gp to 4 heroes.', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+  /* her sealed caches are in the party's one line, as each hero's own line names its cache (played 2026-12-23: four heroes got one each and the line said only gold) */
+  const paid = (slot, gold, cache) => ({ kind: 'tally', key: 'p' + slot + gold, slot, text: 'x', gold, cache });
+  const one = (rows) => shownAlerts({ alerts: { list: () => rows } }).map((r) => r.text).join('|');
+  const four = one([0, 1, 2, 3].flatMap((s2) => [paid(s2, 3800, true), paid(s2, 5600, false)]));
+  check('RC-11', four === 'Tamsin paid 37,600 gp and 4 Daily Caches to 4 heroes.', 'her caches stand in the party line (' + four + ')');
+  const none = one([paid(0, 420, false), paid(1, 420, false)]), solo = one([paid(0, 420, true), paid(1, 420, false)]);
+  check('RC-11', none === 'Tamsin paid 840 gp to 2 heroes.' && solo === 'Tamsin paid 840 gp and 1 Daily Cache to 2 heroes.', 'no cache, no word of one; one is one (' + none + ' / ' + solo + ')');
 }
 
 /* RC-12 */

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 3921,
+  "replay_ms": 39136,
   "counts": {
     "tracked_names": 1527,
     "entries": 1325
@@ -14661,6 +14661,7 @@
         "1004-tick-pack-heroes.sql",
         "1573-tick-spread.sql",
         "1619-hunt-save-every-3-min.sql",
+        "1640-tick-save-pools.sql",
         "2026-11-04-hunt-tick-shards.sql",
         "2027-01-01-server-perf.sql",
         "2027-02-03-tick-capacity.sql",
@@ -26393,6 +26394,7 @@
         "restate"
       ],
       "touched_by": [
+        "1640-tick-save-pools.sql",
         "2026-09-21-world-tick-cron.sql",
         "2026-09-22-world-tick-derived-token.sql",
         "2026-10-06-world-tick-channel-arm.sql",

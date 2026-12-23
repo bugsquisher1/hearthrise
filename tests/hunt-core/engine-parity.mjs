@@ -34,6 +34,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const BASELINE = join(ROOT, 'tests/hunt-core/engine-parity.baseline.json');
@@ -618,6 +619,7 @@ const mutants = [
     edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '    ...(Object.keys(pos(hs.carry)).length ? { carry: pos(hs.carry) } : {}),\n', '']] },
 ];
 
+casesDone(R);
 const PICK = process.argv.includes('--no-mutants') ? [] : mutants;
 for (const mu of PICK) {
   const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures']);

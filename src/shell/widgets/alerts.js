@@ -117,13 +117,14 @@ export function shownAlerts(ctx) {
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
     const at = a.kind + (a.take ? '|' + a.take : '') + (a.page ? '|page' : '');
     const merge = kind && kind.merge, row = merge && one.get(at);
-    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
+    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0, caches: a.cache ? 1 : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
     row.keys.push(a.key);
     row.parts.push(a);
     if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
     /* a line that carries the server's gold (Tamsin's pay) says the merged lines' sum; a tally card lists its heroes and names who a reason holds back */
     row.sum += Number.isSafeInteger(a.gold) ? a.gold : 0;
-    if (row.slots.length > 1) row.text = a.take ? tallyAskText(row.parts) : t(merge, { count: row.slots.length, gold: gold(row.sum) });
+    row.caches += a.cache ? 1 : 0;   // her sealed caches, named in the one line as they are in each hero's own
+    if (row.slots.length > 1) row.text = a.take ? tallyAskText(row.parts) : t(row.caches ? 'tally.paid_heroes_cache' : merge, { count: row.slots.length, gold: gold(row.sum), caches: row.caches ? t('tally.caches_n', { count: row.caches }) : '' });
     row.pending = row.pending || a.pending;
     /* a tally card's Take is held only while it holds back every hero listed; a refusal of any of them says why on the one line */
     row.held = !!row.held && !!a.held;

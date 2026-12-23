@@ -26,6 +26,7 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { depthAt } from '../ground-fight.js';
+import { findsOn } from '../live-events-view.js';
 import { equipmentOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -124,6 +125,9 @@ renderMonster.patch = function patchMonster(body, ctx) {
   const book = body.querySelector('.mf-book');
   if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
   const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, finds = findsOn(cs);
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt] });
+  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs), finds]);
   if (sc.key !== key) { sc.key = key; sc.facts = null; }
   if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
   if (book) patchIndex(book, ctx, sc.id);

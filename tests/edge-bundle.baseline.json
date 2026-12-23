@@ -1488,6 +1488,11 @@
         "bytes": 4252255,
         "on": "2026-12-23",
         "why": "lane/v0340-settle-split: combat-sim.js stampCertain, the certain ends land first at every boundary inside a window too, so one window and its cut list read the same party (nightly 2026-12-23 settle-properties SPLIT; combat-sim.js +704 bytes, mostly the why)"
+      },
+      {
+        "bytes": 4264449,
+        "on": "2026-12-23",
+        "why": "S-266, owner 2026-12-23 'Build all four': item Levels by rarity (gear-level.js), weapon resistances on every monster row, Depths past 20 on Bold with the Depth Limit, and it94d5's Trait and Signature conditions; rules and rows the engine reads"
       }
     ]
   }

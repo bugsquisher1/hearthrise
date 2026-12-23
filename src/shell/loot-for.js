@@ -59,7 +59,7 @@ function tradeWords(f) {
   return f.before && f.after ? [gainsOf(f.before, f.after)[0], gainsOf(f.before, f.after, true)[0]].filter(Boolean).map((g) => g.text).join(', ') : '';
 }
 
-/** The words a find's use reads in under its name: "Upgrade for Mirela", "Sidegrade for Hollis · +3 Defense, −2 Melee accuracy",
+/** The words a find's use reads in under its name: "Upgrade for Mirela", "Trade-off for Hollis: +3 Defense, −2 Melee accuracy",
     "Hollis grows into it". The trade in Equip upgrades' own words (upgrade-plan.js gainsOf), the first of each side. */
 export function lootForWords(f) {
   if (!f) return '';

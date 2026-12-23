@@ -47,8 +47,8 @@ export const SUMMARY_TEXT = Object.freeze({
   from_bag: 'from the bag',
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
-  for_side: 'Sidegrade for {name}',
-  for_side_trade: 'Sidegrade for {name}: {trade}',
+  for_side: 'Trade-off for {name}',
+  for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: '{name} grows into it',
   for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',

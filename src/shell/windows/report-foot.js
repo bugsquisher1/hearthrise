@@ -15,11 +15,9 @@ import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
 import { gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import '../../data/text/late/early.js';
-import '../../data/text/late/ironhud.js';
 import { nameOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
-import { askStands } from '../armed-ask.js';
+import { askStands, askUp } from '../armed-ask.js';
 import { townAsk } from '../back-in-town.js';
 import { kindOf } from './report-kind.js';
 
@@ -37,12 +35,12 @@ export function dressFoot(root, make) {
 
 /**
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
- * `st` the stage's state, `town` the Town Tasks, `sc` the card's scratch, `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
+ * `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
  */
-export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, st, town, sc, risk, heroes }) {
+export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes }) {
   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
-  cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg);
+  cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
   prop(purse, 'hidden', !now || first || least === null);
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
@@ -55,7 +53,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
   prop(q('.rp-on'), 'hidden', !live || run);
   const leave = q('.rp-leave');
-  prop(leave, 'hidden', !ret || !live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
+  prop(leave, 'hidden', !ret || !live); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
   prop(home, 'hidden', !now || live || first || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run));   // Return to Town closes the report, and so does Continue Hunting

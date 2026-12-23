@@ -61,7 +61,7 @@ export function joinCards(main, list) {
   return Object.assign(out, { xpH: hourly(out.xp), balanceH: hourly(out.balance), rawXpH: null, goldH: null, wasteH: null,
     lvFrom: began ? began.lvFrom : null, lvTo: ended ? ended.lvTo : null, ups: [...ups.values()].filter(([, from, to]) => to > from),
     loot: tally(parts.map((c) => c.loot), 1), supplies: tally(parts.map((c) => c.supplies), 2), standing: tally(parts.map((c) => c.standing), 1),
-    first: [...new Set(parts.flatMap((c) => c.first || []))] }, last.live ? { live: true, since: last.since } : null);
+    first: [...new Set(parts.flatMap((c) => c.first || []))] }, last.live ? { live: true, since: last.since, saved: last.saved } : null);
 }
 
 /** Each own hero's card of this hunt, by slot: the hero on screen's `cur`, then its party's (`mates`, ../party-result.js mateCardsOf). A card is of the

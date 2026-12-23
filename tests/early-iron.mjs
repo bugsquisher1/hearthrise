@@ -32,12 +32,13 @@
 //         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
 //   EI-14 a report opened afresh starts on the newest hunt (H92), whatever older one was read last; it comes back from the Inventory as it was left
 //   EI-15 an upgrade among the Loot Kept (T103): the line names its hero and the press beside it is Equip, one `equip` for the hero who holds it; the rest keep Deposit
+//   EI-16 Leave Hunt on the report asks on the foot's own line, beside its Confirm, and the second press leaves once (H136)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/shell.js
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -651,6 +652,27 @@ async function newestRule({ fails, open }) {
   await o.ctx.close();
 }
 
+/* EI-16 THE QUESTION BESIDE ITS CONFIRM (hunting review 2026-12-23 H136): Leave Hunt turned into a bare Confirm while its question stood 420 px above, under the heroes */
+async function askRule({ fails, open }) {
+  /* ...and before the hunt's first save the heroes' own numbers are not zeros (T108: "Healing Done 0") */
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { for (const v of [e.hunt_analyzer.hero, e.hunt_analyzer.party]) if (v) Object.assign(v, { kills: 0, xp: { level: 0 }, coins: 0, loot_value: 0, balance: 0, loot: {}, dealt: {}, taken: {} }); } }), press = () => o.page.evaluate((w) => { const b = document.querySelector(w + '.rp-leave'); b.click(); return b.textContent; }, HS);
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => !!document.querySelector(q), HS + '.rp-leave', 8000))) fails.push('EI-16 no report of the hunt on now opens');
+  else {
+    const lead = await text(o.page, HS + '.rr-lead b');
+    if (lead.trim() !== '–') fails.push('EI-16 a hero the server has not counted reads ' + lead);
+    await press();
+    await o.page.waitForTimeout(400);
+    const got = await o.page.evaluate((w) => { const q = (s) => document.querySelector(w + s), said = (e) => (e && e.getClientRects().length ? e.innerText.trim() : ''); return { foot: said(q('.hsum-foot .hh-intent-msg')), stage: said(q('.rr-msg')), facts: said(q('.rp-purse')), name: q('.rp-leave').textContent }; }, HS);
+    if (JSON.stringify(got) !== JSON.stringify({ foot: 'Leave the hunt and return to town?', stage: '', facts: '', name: 'Confirm' })) fails.push('EI-16 Leave Hunt asks ' + JSON.stringify(got));
+    if (sent(o.s, 'hr_hunt_leave').length) fails.push('EI-16 one press of Leave Hunt left the hunt');
+    await press();
+    await until(() => sent(o.s, 'hr_hunt_leave').length > 0);
+    if (sent(o.s, 'hr_hunt_leave').length !== 1) fails.push('EI-16 its Confirm sent ' + sent(o.s, 'hr_hunt_leave').length + ' leaves');
+  }
+  if (o.errors.length) fails.push('EI-16 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* EI-15 AN UPGRADE GOES ON FROM THE REPORT (town review 2026-12-23 T103): "Upgrade for Ada Thorn" stood over a lone Deposit, whose press put the upgrade away */
 async function upgradeRule({ fails, open, shot }) {
   const base = homeReport(false, 15120000), act = HS + '.rp-act', at = (it) => HS + '.rp-loot [data-it="' + it + '"]', does = (q) => drawn(o.page, act + ' [data-hs-act="' + q + '"]');
@@ -684,11 +706,13 @@ async function upgradeRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
+  ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, sc || st, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],

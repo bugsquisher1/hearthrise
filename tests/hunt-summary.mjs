@@ -729,6 +729,10 @@ async function runTests(M) {
   await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
     const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
     eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    /* T147: the dearest piece is named, never the "1 more"; the tip names every one */
+    const sale = { id: 'spare', count: 4, gold: 97, title: 'Sell 4 spare pieces for 97 gp', words: 'x', pieces: [{ id: 'bronze_belt', bid: 4 }, { id: 'bronze_helm', bid: 6 }, { id: 'iron_boots', bid: 30 }, { id: 'iron_platebody', bid: 57 }] };
+    eq(TN.townAsk(sale).words, 'Sell 4 spare pieces for 97 gp?\nOutgrown: Iron Platebody, Iron Boots, Bronze Helm and 1 more', 'the sale\'s question names its dearest pieces');
+    eq(TN.spareWords(sale), 'Outgrown: Iron Platebody, Iron Boots, Bronze Helm and Bronze Belt', 'the sale\'s tip names them all');
     eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
     eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
   });
@@ -1777,6 +1781,8 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: '.sort((a, b) => b.bid - a.bid)', to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: "(s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words)", to: 's.words' },
   { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },

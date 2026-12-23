@@ -243,6 +243,9 @@ export function roleIdOf(cs) {
   return mine ? mine.role : null;
 }
 
+/** Is own hero `o` seated in a party that holds another player's hero? Pure. */
+export const seatedWithFriend = (o) => !!partyMembershipOf(o) && new Set(Array.from(partyPeopleOf(o).values()).map((x) => x.id)).size > 1;
+
 /** An own hero `cs` may bring into its party: in no party, or in a party of only this account's heroes that is not hunting (1232
     hr_party_seat_own moves it). Pure. */
 export function bringable(o, cs) {

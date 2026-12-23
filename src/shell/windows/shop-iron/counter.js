@@ -28,7 +28,7 @@ import { t } from '../../../render/player-text.js';
 import { askHtml, heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeLine, levelOfItem } from './kinds.js';
-import { ownedOf } from './shelves.js';
+import { markedOf, ownedOf } from './shelves.js';
 import { mountPicked, mountPickedHtml } from './mounts.js';
 import { paintMounts } from '../../mount-picture.js';
 
@@ -86,7 +86,12 @@ export function restHtml(ctx, st, sc) {
       const mine = plan.buys.filter((b) => b.slot === h.slot);
       return mine.length ? '<div class="sp-pu' + wide + '">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
     }).join('');
-  } else html += IK.row(t('stall.for_sale'), t(next && next.gold > free ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
+  } else {
+    /* the pieces that trade one stat for another are the player's to choose, so the press names none: the line counts the arrows on the shelves
+       the gold covers (town review T145: "None" beside eight of them) */
+    const marked = markedOf(ctx, st.shop ? st.shop.offers : []), n = marked.filter((o) => o.price <= free).length;
+    html += IK.row(t('stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none'));
+  }
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];
   const seg = parts.filter(([k, , v]) => v > 0 || k !== 'a');

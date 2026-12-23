@@ -93,8 +93,8 @@ function foldStep(id, open, me) {
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
-  /* `asks`: the pieces alone, a short line under the sale's question (../back-in-town.js townAsk) */
-  return Object.assign({}, open[0].step, { count, title, words, asks: pieces.length ? t('summary.spare_words', { names: listWords(pieces, 2) }) : '', gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
+  /* `pieces`: every hero's, for the sale's question and its tip (../back-in-town.js spareWords) */
+  return Object.assign({}, open[0].step, { count, title, words, pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
 }
 
 /** The hero whose bag a folded Choose row opens: the viewed one when it has a pick (listed first), else the first that does; null on an

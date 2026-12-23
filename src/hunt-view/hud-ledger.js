@@ -88,6 +88,15 @@ export function noteEnd(s, sim, at) {
   s.end = { at: end, shown: end > at ? Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };
 }
 
+/** After one swing of the prediction `s`: the newest BOSS it killed, as s.boss (the kill's instant, ms). The page asks the server to save then
+    (live-link.js _noteBoss), so his loot is shown seconds after his fall and only ever from the server. */
+export function noteBoss(s, sim, monsters) {
+  for (const ev of sim.events) {
+    const row = ev.type === 'kill' && sim.units ? sim.units[ev.t] : null;
+    if (row && monsters[row[0]] && monsters[row[0]].boss === true) s.boss = ev.atMs;
+  }
+}
+
 /* Two counts, a less b: the positive differences. */
 const less = (a, b) => Object.fromEntries(Object.keys(a || {}).map((k) => [k, a[k] - ((b && b[k]) || 0)]).filter(([, v]) => Number(v) > 0));
 

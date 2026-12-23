@@ -1,6 +1,9 @@
 /* Draws the Inventory at its normal size and full screen, and turns presses and drags into the moves of state.js. */
 const $ = (s, r) => (r || document).querySelector(s), stage = $('#stage'), tip = () => $('#tip');
-const V = { full: false, sel: null, drag: null, over: null, kind: 'all', q: '', sorted: false, tab: 'rares', ask: null, carry: null, said: '', L: null, win: null, view: 0 };
+const V = { full: false, sel: null, drag: null, over: null, kind: 'all', q: '', sorted: false, tab: 'rares', ask: null, carry: null, said: '', L: null, win: null, view: 0, imb: false, pick: null, at: null };
+/* the Imbue view: `pick`, the imbuement every hero is shown; `at` { h, slot }, the one slot being filled */
+const imbLabel = (id) => 'Imbue' + (imbueFee(id) ? ' \u2014 ' + gp(imbueFee(id)) : ''), left = (w) => Math.floor(w.left) + 'h Left';
+const held = (h) => V.drag || V.sel || (V.imb && V.pick ? imbueSource(V.pick, h) : null);
 const pic = (e) => PACK['i/' + e.id], sheets = {}, canvases = [];
 const KINDS = [['all', 'All'], ['gear', 'Gear'], ['food', 'Food'], ['material', 'Materials'], ['valuable', 'Valuables'], ['junk', 'Junk']];
 const RAR = { rare: 'rare', very_rare: 'epic', signature: 'epic' }, RARW = { rare: 'Rare', very_rare: 'Very Rare', signature: 'Signature' };
@@ -22,8 +25,9 @@ function sockOf(e, o) {
   if (o.eq) s.dataset.slot = o.slot;
   if (!e) { if (o.eq) s.title = NAMES[o.slot] + ': ' + T('details.empty_slot'); return s; }
   s.dataset.e = e.uid; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', nameOf(e) + (e.q > 1 ? ' ' + num(e.q) : ''));
-  if (V.sel === e) s.classList.add('sel');
-  if (!o.eq && REC.has(e.uid)) { const i = el('img', 'rec'); i.src = PACK['v-up']; i.alt = ''; s.appendChild(i); }
+  if (V.sel === e || (V.imb && V.pick && imbueOf(e) === V.pick)) s.classList.add('sel');
+  if (V.imb && V.full && !imbueOf(e) && !(o.eq && IMB_SLOTS.includes(o.slot))) s.classList.add('off');
+  if (!V.imb && !o.eq && REC.has(e.uid)) { const i = el('img', 'rec'); i.src = PACK['v-up']; i.alt = ''; s.appendChild(i); }
   if (V.sel !== e || !V.full) HK.hover(s, () => tipOf(e));
   return s;
 }
@@ -85,7 +89,7 @@ const btn = (label, on, why, o) => { const b = HK.btn(label, o); b.setAttribute(
 /* ── the band: a hero's numbers, or what the picked item does for the hero ── */
 const chHtml = (list, traits) => list.map((c) => `<i>${HR.statName(c.key)}<b class="${(c.key.startsWith('resistPm') ? c.delta < 0 : c.delta > 0) ? 'up' : 'dn'}">${HR.statText(c.key, c.delta)}</b></i>`).join('') + (traits || '');
 function band(h) {
-  const b = el('div', 'band' + (V.L.tall ? ' tallband' : '')), e = V.drag || V.sel, im = e && imbueOf(e); b.dataset.band = h.i;
+  const b = el('div', 'band' + (V.L.tall ? ' tallband' : '')), e = held(h), im = e && imbueOf(e); b.dataset.band = h.i;
   const l1 = el('div', 'l1'), mark = (v, w) => el('span', 'v ' + v, (MARK[v] ? `<img alt="" src="${PACK['v-' + MARK[v]]}">` : '') + (w || VERD(v))), line = (html) => { const c = el('div', 'ch', html); b.append(l1, c); };
   const from = e && (placeOf(e) || { at: 'ring' }), row = e && isGear(e) || e && I[e.id].slot === 'ammo' ? verdicts(e)[h.i] : null;
   const wearing = row && from.at === 'worn' && from.h === h;
@@ -96,16 +100,18 @@ function band(h) {
   if (im && from.at !== 'worn') {
     const why = whyNotImbue(im, h), worn = h.imbue[HR.imbueSlotOf(im)];
     l1.append(el('span', 'v', NAMES[HR.imbueSlotOf(im)]), el('span', 'sp'));
-    l1.append(why ? el('span', 'why', why) : btn('Imbue \u2014 ' + gp(imbueFee(im)), () => askImbue(e, h)));
+    l1.append(why ? el('span', 'why', why) : btn(imbLabel(im), () => askImbue(e, h)));
     line(why.startsWith(T('details.need_level')) ? '' : `<i>${imbueLine(im, h)}</i>` + (worn ? `<i>Replaces ${HR.IMBUE_RULES[worn.id].name}</i>` : '')); return b;
   }
+  if (V.imb && !e) { b.append(imbRows(h)); return b; }
   if (wearing) { l1.append(mark('worn')); line(''); b.lastChild.remove(); b.append(nums(h)); return b; }
   if (row) {
     const why = whyNotWear(e, h), p = row.need ? null : plan(e, h);
     l1.append(mark(row.ammo ? 'cannot' : row.verdict, row.ammo ? T('details.no_weapon') : ''), el('span', 'sp'));
     if (row.verdict !== 'worn' && !row.ammo && !row.copy) l1.append(why ? el('span', 'why', why) : hoverBtn(btn(p.back ? 'Swap' : 'Equip', () => tryWear(e, h)), h));
     const tr = [...row.gain.map((x) => ['+', x]), ...row.lost.map((x) => ['\u2212', x])].map(([s, x]) => `<i class="trait">${s}${x.signature ? HR.SIGNATURES[x.signature].name : HR.traitName(x.id)}</i>`).join('');
-    line((p && p.off.length ? `<i>${T('details.removes', { item: nameOf(p.off[0]) })}</i>` : '') + tr + chHtml(HR.bothWays(row.changes.some((c) => c.main) ? row.changes.filter((c) => c.main) : row.changes, tr ? 3 : 4, (c) => c.delta > 0)) || (row.need || row.ammo || row.verdict === 'worn' ? '' : T('details.no_change')));
+    const lv = row.levels ? `<i>${T('item.item_level')}<b class="${row.levels > 0 ? 'up' : 'dn'}">${signed(row.levels)}</b></i>` : '';
+    line((p && p.off.length ? `<i>${T('details.removes', { item: nameOf(p.off[0]) })}</i>` : '') + tr + lv + chHtml(HR.bothWays(row.changes.some((c) => c.main) ? row.changes.filter((c) => c.main) : row.changes, tr ? 3 : 4, (c) => c.delta > 0)) || (row.need || row.ammo || row.verdict === 'worn' ? '' : T('details.no_change')));
     if (row.changes.length) b.title = row.changes.map((c) => HR.statName(c.key) + ' ' + HR.statText(c.key, c.delta)).join('\n');
     return b;
   }
@@ -116,6 +122,44 @@ function band(h) {
     b.append(l1, nums(h)); return b;
   }
   b.append(nums(h)); return b;
+}
+/* a hero's three imbuement slots, each a press that opens it */
+function imbRows(h) {
+  const l = el('div', 'imrows');
+  for (const k of IMB_SLOTS) {
+    const w = h.imbue[k], r = el('div', 'imr' + (V.at && V.at.h === h && V.at.slot === k ? ' on' : '') + (w ? '' : ' none0'), `<span>${NAMES[k]}</span><b>${!h.eq[k] ? T('details.empty_slot') : w ? HR.IMBUE_RULES[w.id].name : 'None'}</b>` + (w ? `<em class="${w.left < 3 ? 'low' : ''}">${Math.floor(w.left)}h</em>` : ''));
+    r.tabIndex = 0; r.setAttribute('role', 'button'); if (w) r.title = imbueLine(w.id, h) + '\n' + left(w); r.onclick = () => openSlot(h, k); l.appendChild(r);
+  }
+  return l;
+}
+const openSlot = (h, slot) => { V.at = V.at && V.at.h === h && V.at.slot === slot ? null : { h, slot }; V.pick = null; draw(); };
+const imbView = (on) => { V.imb = on; V.sel = V.carry = V.pick = V.at = null; draw(); };
+/* what an imbuement does for the whole party: its line, with the lowest and highest number of the heroes who can use it */
+function partyLine(id) {
+  const n = G.heroes.map((h) => (imbueLine(id, h) || '').match(/[\d.]+(?=%)/)).filter(Boolean).map((m) => m[0]).sort((a, b) => a - b); if (!n.length) return T('details.need_level') + ' ' + HR.imbueWornFrom(id, HR.imbueBandOf(id));
+  return HR.IMBUE_RULES[id].tip.replace('{pct}', n[0] === n[n.length - 1] ? n[0] : n[0] + '\u2013' + n[n.length - 1]);
+}
+/* the right column of the Imbue view: everything held, by slot; or, for one slot, what is on it and what can go on it */
+function imbuePanel(c) {
+  const at = V.at, box = el('div', 'bagbox hk-scroll imlist'); box.dataset.keep = 'imb' + (at ? at.h.i + at.slot : '');
+  const rowOf = (r) => {
+    const e = at ? imbueSource(r.id, at.h) : heldAt(r.id)[0]?.e, rule = HR.IMBUE_RULES[r.id], why = !r.q ? '' : at ? whyNotImbue(r.id, at.h) : '', txt = (at ? imbueLine(r.id, at.h) : partyLine(r.id)) || '';
+    const n = el('div', 'irow' + (r.q ? ' pick' : ' none0') + (V.pick === r.id ? ' on' : ''), `<img alt="" src="${PACK['i/imbue_' + r.id]}"><span class="tx"><b>${rule.name}</b>${why || txt}</span><span class="q">${r.q ? '\u00d7' + r.q : 'None'}</span>`);
+    n.title = r.q ? heldAt(r.id).map((x) => (x.h ? x.h.name : 'Storage') + ' ' + x.e.q).join('\n') : I[rule.part].n;
+    if (at) { if (r.q && !why) n.appendChild(btn(imbLabel(r.id), () => askImbue(e, at.h))); n.classList.remove('pick'); }
+    else if (r.q) { n.dataset.e = e.uid; n.tabIndex = 0; n.setAttribute('role', 'button'); }
+    return n;
+  };
+  if (at) {
+    const w = at.h.imbue[at.slot]; c.appendChild(el('div', 'bh act', `${at.h.name}, ${NAMES[at.slot]}`)); c.lastChild.appendChild(btn('Back', () => openSlot(at.h, at.slot)));
+    box.append(HK.row('Active', w ? HR.IMBUE_RULES[w.id].name : 'None')); if (w) box.append(HK.row('Time Left', Math.floor(w.left) + 'h'), el('div', 'te', imbueLine(w.id, at.h)));
+    box.append(HK.sec('Imbuements'), ...imbuesOf(at.slot).map(rowOf));
+  } else {
+    c.appendChild(el('div', 'bh act', 'Imbuements')); c.lastChild.appendChild(btn('Back', () => imbView(false)));
+    for (const k of IMB_SLOTS) box.append(HK.sec(NAMES[k]), ...imbuesOf(k).map(rowOf));
+    box.append(HK.sec('Details'), HK.row(T('details.imbue_hours'), T('details.imbue_hours_v', { hours: HR.imbueHours() })));
+  }
+  c.appendChild(box); return c;
 }
 const hoverBtn = (b, h) => { b.addEventListener('mouseenter', () => { V.over = h.i; bands(); }); b.addEventListener('mouseleave', () => { V.over = null; bands(); }); return b; };
 function nums(h) {
@@ -133,7 +177,9 @@ function fit() { stage.querySelectorAll('.band .ch').forEach((c) => { let n = 0,
 function light() {
   stage.querySelectorAll('.lit').forEach((s) => s.classList.remove('lit', 'up', 'no', 'side'));
   stage.querySelectorAll('.dolls.over,.drop').forEach((s) => s.classList.remove('over', 'drop'));
-  const e = V.drag || V.sel, im = e && imbueOf(e); if (!e || !(wearable(e) || im)) return;
+  const e = held(G.heroes[0]), im = e && imbueOf(e);
+  if (V.imb && !e) { if (V.at) $(`[data-doll="${V.at.h.i}"] [data-slot="${V.at.slot}"]`).classList.add('lit', 'side'); return; }
+  if (!e || !(wearable(e) || im)) return;
   const rows = im ? null : verdicts(e);
   for (const h of G.heroes) {
     const d = $(`[data-doll="${h.i}"]`); if (!d) continue;
@@ -158,7 +204,7 @@ function bag(h, n, head) {
 }
 const TABS = () => [['rares', 'Rares', G.rares.length], ['storage', 'Storage', G.storage.length], ['ring', T('bag.ring_tab'), G.keys.flat().filter(Boolean).reduce((n, k) => n + k.q, 0)]];
 function side() {
-  const L = V.L, c = el('div', 'col side'), sel = !!V.sel; c.style.width = L.sideW + 'px';
+  const L = V.L, c = el('div', 'col side'), sel = !!V.sel; c.style.width = L.sideW + 'px'; if (V.imb) return imbuePanel(c);
   const box = (k, h, fill) => { const b = el('div', 'bagbox hk-scroll'); b.dataset.keep = k; if (h) b.style.cssText = `flex:none;height:${h * 48 + 2}px`; b.append(...fill); return b; };
   const shelf = (k, ...kids) => { const s = el('div', 'shelf' + (kids[kids.length - 1].style.flex ? ' short' : '')); s.dataset.shelf = k; s.append(...kids); c.appendChild(s); };
   const n = matsOf().length, dep = () => btn((L.m > 6 ? 'Deposit All Materials' : 'Deposit Materials') + (n ? ' (' + n + ')' : ''), () => { matsOf().forEach(deposit); done('Deposited ' + n + ' stacks'); }, G.mode === 'hunt' ? TOWN : n ? '' : 'None');
@@ -196,10 +242,10 @@ function details(e) {
   if (p.at === 'worn' && ['weapon', 'body', 'helmet'].includes(p.slot)) {
     const w = p.h.imbue[p.slot]; sec(T('details.kind_imbue')); /* a Leech's effect already says its name */
     const both = (id) => { const l = imbueLine(id, p.h), n = HR.IMBUE_RULES[id].name; return l.startsWith(n) ? [l, ''] : [n, l]; };
-    if (w) { const [n, l] = both(w.id); row(n, w.left + 'h Left'); if (l) mid.appendChild(el('div', 'te', l)); } else row('Active', 'None');
+    if (w) { const [n, l] = both(w.id); row(n, left(w)); if (l) mid.appendChild(el('div', 'te', l)); } else row('Active', 'None');
     for (const x of imbuesFor(p.h, p.slot)) {
       const id = imbueOf(x), why = whyNotImbue(id, p.h), [n, l] = why ? [I[x.id].n, why] : both(id), r = el('div', 'irow' + (V.L.m < 7 ? ' wrap' : ''), `<img alt="" src="${pic(x)}"><span class="tx"><b>${n} ×${x.q}</b>${l}</span>`);
-      if (!why) r.appendChild(btn('Imbue \u2014 ' + gp(imbueFee(id)), () => askImbue(x, p.h))); mid.appendChild(r);
+      if (!why) r.appendChild(btn(imbLabel(id), () => askImbue(x, p.h))); mid.appendChild(r);
     }
   }
   /* the presses */
@@ -232,7 +278,8 @@ function foot(full) {
   const junk = full ? junkOf() : G.heroes[V.view].bag.filter((e) => kindOf(e) === 'junk'), sellJ = btn('Sell Junk', () => ask('Sell Junk?', [['Stacks', junk.length], [T('details.shop_value'), gp(junk.reduce((n, e) => n + valueOf(e), 0))]], 'Sell', () => { V.sel = null; done(sell(junk)); }), junk.length ? '' : 'None');
   if (!full) { f.append(coin, el('span', 'cnt', `Bag ${G.heroes[V.view].bag.length} / ${G.heroes[V.view].cap}`), el('span', 'said', V.said), s, sort, sellJ); return f; }
   const up = upgrades(), eqUp = btn('Equip Upgrades' + (up.length ? ' (' + up.length + ')' : ''), () => { let left = up, n = 0; while (left.length && n < 80) { const r = left[0]; wear(r.e, r.h, r.slot); n++; left = upgrades().filter((x) => !plan(x.e, x.h).off.length); } done('Equipped ' + n + ' items'); }, G.mode === 'hunt' ? TOWN : up.length ? '' : 'None'); eqUp.id = 'equp';
-  f.append(s, sort, sellJ, eqUp, el('span', 'said', V.said), coin); return f;
+  const gaps = imbueGaps().length, imB = btn('Imbue' + (gaps ? ' (' + gaps + ')' : ''), () => imbView(!V.imb), '', { sel: V.imb }); imB.id = 'imbue'; imB.title = 'Empty Imbuement Slots: ' + gaps;
+  f.append(s, sort, sellJ, eqUp, imB, el('span', 'said', V.said), coin); return f;
 }
 function openWindow() {
   if (!window.READY) return; // a resize can arrive before the pictures have loaded
@@ -242,11 +289,11 @@ function openWindow() {
   w.win.style.left = V.full ? 0 : Math.round((L.w - parseInt(w.win.style.width)) / 2) + 'px'; w.win.style.top = V.full ? '12px' : Math.round((L.h - 444) / 2) + 'px';
   stage.appendChild(w.win); V.win = w; draw();
 }
-const size = (full) => { V.full = full; V.sel = V.carry = V.ask = null; V.q = ''; V.kind = 'all'; V.said = ''; openWindow(); };
+const size = (full) => { V.full = full; V.imb = false; V.pick = V.at = null; V.sel = V.carry = V.ask = null; V.q = ''; V.kind = 'all'; V.said = ''; openWindow(); };
 const say = (t) => { V.said = t; draw(); };
 function draw() {
   const keep = {}; stage.querySelectorAll('[data-keep]').forEach((n) => (keep[n.dataset.keep] = n.scrollTop)); tip().style.display = 'none'; HK.n = 0; canvases.length = 0; index();
-  if (V.sel && !placeOf(V.sel) && !G.keys.flat().includes(V.sel)) V.sel = null; if (!V.sel) V.carry = null; V.over = null;
+  if (V.sel && !placeOf(V.sel) && !G.keys.flat().includes(V.sel)) V.sel = null; if (!V.sel) V.carry = null; V.over = null; if (V.pick && !imbueHeld(V.pick)) V.pick = null;
   const b = V.win.body, L = V.L; b.innerHTML = ''; b.style.setProperty('--sb', L.sb + 'px'); b.style.setProperty('--mid', -Math.round(L.gap / 2 + L.sb / 2) - 1 + 'px'); b.style.setProperty('--band', (L.tall ? 72 : 68) + 'px');
   if (V.full) {
     const fs = el('div', 'fs'), cs = el('div', 'cols'); cs.style.gap = L.gap + 'px'; cs.append(...G.heroes.map(column), side()); fs.append(cs, foot(true)); b.appendChild(fs);
@@ -277,7 +324,7 @@ function tryWear(e, h, want) {
 }
 function askImbue(e, h) {
   const id = imbueOf(e), w = h.imbue[HR.imbueSlotOf(id)], go = () => done(imbue(e, h));
-  if (w) ask('Replace ' + HR.IMBUE_RULES[w.id].name + '?', [['Hero', h.name], ['Time Lost', w.left + 'h'], ['Fee', gp(imbueFee(id))]], 'Imbue', go); else go();
+  if (w) ask('Replace ' + HR.IMBUE_RULES[w.id].name + '?', [['Hero', h.name], ['Time Lost', Math.floor(w.left) + 'h'], ...(imbueFee(id) ? [['Fee', gp(imbueFee(id))]] : [])], 'Imbue', go); else go();
 }
 
 /* ── pointer: a press selects, a drag moves, a double press equips on the hero whose bag it is in ── */
@@ -299,6 +346,11 @@ document.addEventListener('pointerup', (ev) => {
   if (!p) return; const now = performance.now(), twice = last.e === p.e && now - last.t < 350; last = { t: now, e: p.e };
   const at = placeOf(p.e);
   if (twice && at && wearable(p.e) && at.at === 'bag') return tryWear(p.e, at.h);
+  /* in the Imbue view a press picks the imbuement or opens the slot; any other item goes back to the bag view with that item picked */
+  if (V.full && V.imb) {
+    const im = imbueOf(p.e); if (im) { V.pick = V.pick === im ? null : im; V.at = null; return draw(); }
+    if (at && at.at === 'worn' && IMB_SLOTS.includes(at.slot)) return openSlot(at.h, at.slot); V.imb = false; V.pick = V.at = null;
+  }
   if (V.full) { V.sel = V.sel === p.e && !twice ? null : p.e; V.carry = null; draw(); }
 });
 document.addEventListener('pointercancel', () => { press = V.drag = V.hot = V.over = null; document.body.classList.remove('dragging'); $('#ghost').style.display = 'none'; draw(); });
@@ -324,10 +376,11 @@ function drop(e, z) {
 document.addEventListener('pointermove', (ev) => { if (!V.drag) return; const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-tab]'); if (t && t.dataset.tab !== V.tab) { V.tab = t.dataset.tab; draw(); } });
 document.addEventListener('keydown', (ev) => {
   const typing = ev.target.tagName === 'INPUT';
-  if (ev.key === 'Escape') { if (V.ask) { V.ask = null; return draw(); } if (typing && V.q) { V.q = ''; return draw(); } if (V.carry) { V.carry = null; return draw(); } if (V.sel) { V.sel = null; return draw(); } if (V.full) size(false); return; }
+  if (ev.key === 'Escape') { if (V.ask) { V.ask = null; return draw(); } if (typing && V.q) { V.q = ''; return draw(); } if (V.carry) { V.carry = null; return draw(); } if (V.sel) { V.sel = null; return draw(); } if (V.pick || V.at) { V.pick = V.at = null; return draw(); } if (V.imb) return imbView(false); if (V.full) size(false); return; }
   if (typing) return;
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-e],.tab,.pbtn,.pick')) { ev.preventDefault(); if (ev.target.dataset.e) { const e = byId.get(+ev.target.dataset.e), id = e.uid; V.sel = V.sel === e ? null : e; draw(); $(`[data-e="${id}"]`)?.focus(); } else ev.target.click(); }
   if (ev.key === '/') { ev.preventDefault(); $('#find').focus(); }
+  if (V.full && (ev.key === 'i' || ev.key === 'I')) imbView(!V.imb);
   if (ev.key === 'b' || ev.key === 'B') size(!V.full);
 });
 document.querySelectorAll('#review [data-mode]').forEach((b) => (b.onclick = () => { reset(b.dataset.mode); V.sel = V.ask = V.carry = null; V.said = ''; openWindow(); }));
@@ -337,7 +390,6 @@ addEventListener('resize', openWindow);
 /* every hero breathes on one clock */
 function breathe(now) { for (const c of canvases) { const s = c._s, r = s && s.rows['idle:s']; if (!r) continue; const f = Math.floor((now / 1000) * r.fps) % r.n; if (c._f === f) continue; c._f = f; const x = c.getContext('2d'); x.clearRect(0, 0, 64, 64); x.drawImage(s.img, f * s.fw, r.row * s.fh, 64, 64, 0, 0, 64, 64); } requestAnimationFrame(breathe); }
 (async () => {
-  const c = (f) => load('a/gen-hud/picks/coal-' + f + '.png'); HK.coals = { l: await c('left-48x24'), m: await c('mid-32x24'), r: await c('right-48x24') };
   await HK.boot({ root: 'r/', art: 'a/' });
   for (const h of PARTY.heroes) if (!sheets[h.sheet]) sheets[h.sheet] = await sheet('art/world/heroes/' + h.sheet);
   const cell = (g) => px(11, 11, (r) => { r(0, 0, 11, 11, '#050607'); r(1, 1, 9, 9, '#5e4a2c'); r(1, 1, 9, 1, '#8f7445'); r(2, 2, 7, 7, '#15181c'); r(2, 2, 7, 1, '#0b0c0e'); g(r, '#d8b46c'); });

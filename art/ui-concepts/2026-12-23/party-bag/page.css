@@ -45,6 +45,14 @@ input.search{-webkit-user-select:text;user-select:text}
 .nums i{font-style:normal;display:flex;justify-content:space-between}.nums b{color:#efe6cf}
 .tallband .nums{line-height:22px}
 
+/* the Imbue view: three slots a hero, and everything held at the side */
+.imrows{display:grid;grid-auto-rows:22px}
+.imr{display:flex;align-items:center;gap:8px;padding:0 4px;margin:0 -4px;cursor:pointer;font:500 13px/22px 'Alegreya Sans',sans-serif;color:#cbc3b2}.imr:hover{background:#1b1e23}.imr.on{background:#262119;box-shadow:inset 2px 0 #e08a3e}
+.imr b{flex:1;text-align:right;color:#efe6cf;font-weight:700}.imr em{font-style:normal;min-width:24px;text-align:right;font-variant-numeric:lining-nums tabular-nums}.imr em.low{color:#e08a3e}.imr.none0 b{color:#a39c8e;font-weight:500}
+.side .bh.act{height:34px;letter-spacing:.04em}.side .bh .pbtn{order:3;letter-spacing:.03em}
+.imlist .sec{margin:10px 0 2px}.imlist .sec:first-child{margin-top:2px}.imlist .irow{margin:0;padding:3px 4px}.irow .q{font:700 14px 'Alegreya Sans',sans-serif;color:#efe6cf;font-variant-numeric:lining-nums tabular-nums}
+.irow.none0{opacity:.5}.irow.none0 .q{font-weight:500}.irow:focus-visible,.imr:focus-visible{outline:2px solid #ffd994;outline-offset:-2px}
+
 /* bags */
 .bh{display:flex;align-items:center;gap:8px;height:20px;flex:none;margin-right:var(--sb);font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e}
 .bh::after{content:'';order:1;flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}.bh em{order:2;font:500 13px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#b4ad9d;font-variant-numeric:lining-nums tabular-nums}

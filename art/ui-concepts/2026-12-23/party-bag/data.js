@@ -15,7 +15,7 @@ window.PARTY = {
     { name: 'Brannoc', level: 54, sheet: 'outfit_knight', hp: .57, mp: .88, cap: 120,
       eq: { helmet: 'mithril_helm', cape: 'warband_bulwark', body: R('mithril_platebody', 58, { first_rank: 2 }), belt: 'mithril_belt', pants: 'mithril_platelegs', boots: 'mithril_boots', necklace: 'wolfbone_torc',
         earrings: 'spidereye_studs', gloves: 'mithril_gauntlets', ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ammo: 'steel_whetstone*90', weapon: 'mithril_sword', shield: 'steelgrate' },
-      imbue: { body: ['fire_ward', 16.2] },
+      imbue: { body: ['fire_ward', 2.6] },
       bag: ['warlock_helmet', 'mithril_platelegs', 'snakeskin_boots', 'chitin_helmet', 'mithril_warhammer', 'willow_longbow', 'steel_sword', 'coppercap_shield', 'steel_platebody', 'cooked_shark*140', 'cooked_lobster*22', 'goldenroot_tea*8',
         'imbue_fire_ward', 'imbue_brute_ward*2', 'silk_thread*26', 'mithril_bar*12', 'big_bones*120', 'pitch_knot*3', 'camp_boar_tusk*19', 'cache_muster_barrows*2', 'ruby', 'coal*96'] },
     { name: 'Maela', level: 51, sheet: 'outfit_dawnward', hp: .94, mp: .41, cap: 100,
@@ -36,7 +36,7 @@ window.PARTY = {
     R('snakeskin_body', 57, { covering_shot: 2 }), R('warlock_helmet', 58, { keepers_carry: 3 }), R('spidereye_studs', 42, { bolting_team: 2 }), SG('cairn_belt', 'mithril_belt', 60), SG('pikemans_gauntlets', 'mithril_gauntlets', 60),
     SG('riverstone_earrings', 'spidereye_studs', 44),
   ],
-  storage: ['cooked_shark*420', 'cooked_lobster*260', 'mithril_bar*188', 'coal*1450', 'silk_thread*310', 'big_bones*640', 'mithril_arrows*2200', 'carved_water_rune*1800', 'mithril_whetstone*900', 'goldenroot_tea*64', 'imbue_brute_edge', 'imbue_life_leech',
+  storage: ['cooked_shark*420', 'cooked_lobster*260', 'mithril_bar*188', 'coal*1450', 'silk_thread*310', 'big_bones*640', 'mithril_arrows*2200', 'carved_water_rune*1800', 'mithril_whetstone*900', 'goldenroot_tea*64', 'imbue_swarm_edge*3', 'imbue_brute_edge', 'imbue_life_leech',
     'mithril_temper_salts*41', 'ruby*9', 'den_knot*14', 'snakeskin_belt', 'mithril_sword', 'maple_bow', 'steel_helm', 'cache_muster_barrows*3'],
   storageCap: 200,
   /* the Key Ring is each hero's own; null: not bought yet */

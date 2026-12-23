@@ -99,8 +99,17 @@ function whyNotImbue(id, h) {
   return h.level < from ? T('details.need_level') + ' ' + from : !h.eq[HR.imbueSlotOf(id)] ? 'Empty Slot' : G.mode === 'hunt' ? TOWN : G.gold < imbueFee(id) ? 'Not Enough Gold' : '';
 }
 function imbue(e, h) { const id = imbueOf(e); e.q -= 1; if (!e.q) lift(e); G.gold -= imbueFee(id); h.imbue[HR.imbueSlotOf(id)] = { id, left: HR.imbueHours() }; return 'Applied ' + I[e.id].n + ' to ' + h.name; }
-/* the imbuements the server would take for this hero: the hero's own bag, then Storage */
-const imbuesFor = (h, slot) => [...h.bag, ...G.storage].filter((e) => imbueOf(e) && HR.imbueSlotOf(imbueOf(e)) === slot).filter((e, i, l) => l.findIndex((x) => x.id === e.id) === i);
+/* Every imbuement the account holds, one row an id. The server takes one from the hero's own bag, then Storage; one in another hero's bag is given first
+   (hr_item_give, one of the stack), so a press reaches them all. */
+const IMB_SLOTS = ['weapon', 'body', 'helmet'];
+const heldAt = (id) => [...G.heroes.map((h) => ({ h, e: h.bag.find((x) => imbueOf(x) === id) })), { h: null, e: G.storage.find((x) => imbueOf(x) === id) }].filter((r) => r.e);
+const imbueSource = (id, h) => { const l = heldAt(id), r = l.find((x) => x.h === h) || l.find((x) => !x.h) || l[0]; return r ? r.e : null; };
+const imbueHeld = (id) => heldAt(id).reduce((n, r) => n + r.e.q, 0);
+const imbueReach = (id) => G.heroes.filter((h) => h.level >= HR.imbueWornFrom(id, HR.imbueBandOf(id))).length; // held first, then what the party's Levels allow
+const imbuesOf = (slot) => Object.keys(HR.IMBUE_RULES).filter((id) => HR.imbueSlotOf(id) === slot).map((id) => ({ id, q: imbueHeld(id) })).sort((a, b) => !!b.q - !!a.q || imbueReach(b.id) - imbueReach(a.id));
+const imbuesFor = (h, slot) => imbuesOf(slot).filter((r) => r.q).map((r) => imbueSource(r.id, h));
+/* the empty imbuement slots something held can fill */
+const imbueGaps = () => G.heroes.flatMap((h) => IMB_SLOTS.filter((k) => h.eq[k] && !h.imbue[k] && imbuesOf(k).some((r) => r.q && h.level >= HR.imbueWornFrom(r.id, HR.imbueBandOf(r.id)))));
 
 /* ── moving a Trait onto a plain piece of the same slot ── */
 const carryFrom = (e) => ({ traits: e.piece.traits, signature: e.piece.signature, slot: I[e.id].slot, tier: I[e.id].tier });

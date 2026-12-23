@@ -1,18 +1,19 @@
 /* Builds the prototype into one folder that opens from anywhere: node build.mjs <out dir>. Needs esbuild (NODE_PATH or a node_modules above this folder).
+   GAME=<another checkout> takes the rules and pictures from there: built on claude/project-thread-djrvqr (v0.3.42: imbuements without a fee, stats by rarity).
    rules.js is the game's own code (rules.entry.js), pack.js every picture the sample party can show, as data. */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const { build } = createRequire(process.env.ESBUILD_FROM || import.meta.url)('esbuild');
-const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../../..'), old = path.join(here, '../../2026-12-21'), out = path.resolve(process.argv[2] || 'dist');
+const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(process.env.GAME || path.join(here, '../../../..')), old = path.join(here, '../../2026-12-21'), out = path.resolve(process.argv[2] || 'dist');
 fs.mkdirSync(out, { recursive: true });
 /* the game's imports carry a ?v= cache buster, which esbuild does not strip */
-const strip = { name: 'v', setup(b) { b.onResolve({ filter: /\?v=/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.replace(/\?.*/, '')) })); } };
+const strip = { name: 'v', setup(b) { b.onResolve({ filter: /^(\.\.\/){4}src\// }, (a) => ({ path: path.join(repo, a.path.replace(/^(\.\.\/)+/, '')) })); b.onResolve({ filter: /\?v=/ }, (a) => ({ path: path.resolve(a.resolveDir, a.path.replace(/\?.*/, '')) })); } };
 await build({ entryPoints: [path.join(here, 'rules.entry.js')], bundle: true, format: 'iife', globalName: 'HR', outfile: path.join(out, 'rules.js'), plugins: [strip], minify: true, target: 'es2022', define: { 'import.meta.url': '"https://x.test/"' }, logLevel: 'warning' });
 
 const read = (f) => fs.readFileSync(f, 'utf8'), pack = {}, meta = {}, gone = [];
 const put = (key, file) => { pack[key] = 'data:image/png;base64,' + fs.readFileSync(file).toString('base64'); };
 const kit = read(path.join(old, 'kit/hearth-kit.js')), css = read(path.join(old, 'kit/hearth-kit.css'));
 /* the window kit's own art */
-for (const f of ['window-frame/B4-01', 'title-plate/B4-01', 'gen-hud/picks/coal-left-48x24', 'gen-hud/picks/coal-mid-32x24', 'gen-hud/picks/coal-right-48x24', 'gen-hud/picks/coin-12']) put('a/' + f + '.png', path.join(old, f + '.png'));
+for (const f of ['window-frame/B4-01', 'title-plate/B4-01', 'gen-hud/picks/coin-12']) put('a/' + f + '.png', path.join(old, f + '.png'));
 for (const [, p] of kit.matchAll(/'((?:hearthfire|pixel)\/[\w/]+)'/g)) put('r/assets/icons-bundle/' + p + '.png', path.join(repo, 'assets/icons-bundle', p + '.png'));
 for (const v of ['up', 'down', 'side', 'no']) put('v-' + v, path.join(repo, 'assets/ui/iron/shop/v-' + v + '.png'));
 put('town', path.join(old, 'early/town.png')); put('hunt', path.join(repo, 'art/world/forest-floor/meadowbrook_ground.png'));
@@ -29,6 +30,7 @@ for (const x of all) {
   const dir = ['pixel/items', 'hearthfire/armour', 'hearthfire/weapons', 'hearthfire/items', 'hearthfire/food'].find((d) => fs.existsSync(path.join(repo, 'assets/icons-bundle', d, id + '.png')));
   if (!dir) gone.push('no picture ' + id); else put('i/' + id, path.join(repo, 'assets/icons-bundle', dir, id + '.png'));
 }
+for (const id of Object.keys(HR.IMBUE_RULES)) put('i/imbue_' + id, path.join(repo, 'assets/icons-bundle/pixel/items/imbue_' + id + '.png')); // the Imbue view lists every one
 if (gone.length) { console.error(gone.join('\n')); process.exit(1); }
 fs.writeFileSync(path.join(out, 'pack.js'), 'window.PACK=' + JSON.stringify(pack) + ';\nwindow.HK_META=' + JSON.stringify(meta) + ';');
 fs.writeFileSync(path.join(out, 'kit.js'), kit.replace('i.src=src}', 'i.src=(window.PACK||{})[src]||src}'));

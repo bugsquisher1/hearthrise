@@ -72,9 +72,14 @@ const cells = (page) => page.$$eval(W + '.tr-cells > div', (all) => Object.fromE
 const LOOK = (w) => {
   const root = document.querySelector(w + '.tr'), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar'), go = root.querySelector('[data-hs-act="train-start"], [data-hs-act="train-stop"]').getBoundingClientRect();
   const cols = root.querySelector('.tr-cols'), inner = root.getBoundingClientRect(), cut = [];
-  for (const e of root.querySelectorAll('.tr-plaque > span, .tr-stick span, .tr-note, .tr-vs > *, .ik-row > *, .tr-drop, .tr-when, .tr-to b, .tr-cells b, .tr-cells span, .tr-end b, .tr-tile > b, .tr-tile > u, .tr-facts, .tr-acts button, .tr-use')) {
+  for (const e of root.querySelectorAll('.tr-plaque > span, .tr-stick span, .tr-note, .tr-vs > *, .ik-row > *, .tr-drop, .tr-fixed, .tr-when, .tr-to b, .tr-cells b, .tr-cells span, .tr-end b, .tr-tile > b, .tr-tile > u, .tr-facts, .tr-acts button, .tr-use')) {
     const b = e.getBoundingClientRect(), side = (e.closest('.tr-tile, .tr-a, .tr-b, .tr-c, .tr-wing') || root).getBoundingClientRect();
     if (b.width && !e.closest('.ik-row > :empty') && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > side.right + 2 || b.left < side.left - 2)) cut.push(e.textContent.trim().slice(0, 40));
+  }
+  for (const d of root.querySelectorAll('.tr-to > div, .tr-wings > .tr-scope')) {
+    const r = document.createRange(); r.selectNodeContents(d);
+    const w = r.getBoundingClientRect(), box = (d.matches('.tr-scope') ? d.closest('.tr-b') : d).getBoundingClientRect();
+    if (w.width && (w.right > box.right + 1 || w.left < box.left - 1)) cut.push(d.textContent.slice(0, 40));
   }
   const plate = root.querySelector('.tr-cells'), to = plate && plate.getBoundingClientRect();
   const cellsAt = [...root.querySelectorAll('.tr-cells > div')].map((d) => { const r = document.createRange(); r.selectNodeContents(d); return r.getBoundingClientRect(); });
@@ -175,7 +180,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, s, ready } = await on({ ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: null, reserve: 100000 }) });
       if (!ready) fails.push('TI-4 CONTROL: the window did not open');
       else {
-        const c = await cells(page), facts = await said(page, '.tr-facts'), off = await page.$$eval(W + '.tr-stops .tr-drop', (a) => a.map((b) => b.textContent + (b.disabled ? '' : ' (live)')));
+        const c = await cells(page), facts = await said(page, '.tr-facts'), off = await page.$$eval(W + '.tr-stops :is(.tr-drop, .tr-fixed)', (a) => a.map((b) => b.textContent + (b.matches('button') ? ' (a press)' : '')));
         if (!/^8h 3[56]m$/.test(c['Time Left'] || '') || off.join() !== '12h,None,100,000 gp' || !/Time Trained 3h 24m Gold Spent 10,800 gp$/.test(facts || '') || await page.$(W + '[data-hs-act="train-start"]')) fails.push('TI-4 a running session reads ' + JSON.stringify({ c, facts, off }));
         await act(page, 'train-stop');
         await page.waitForTimeout(500);

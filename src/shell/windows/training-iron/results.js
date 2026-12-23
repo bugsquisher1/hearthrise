@@ -3,7 +3,7 @@
 //
 // End Training At shows only while the server takes limits (the section's `limits`); without them the figures run to the server's own end (its
 // longest session, or the gold), and one line says so. Every figure is ./plan.js's forecast; a running session's limits are the server's, shown
-// and not pressed. Display only.
+// as words, with nothing to press. Display only.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/yard.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -37,7 +37,7 @@ function stopHtml(p, tips, k) {
   const ms = on && f ? f.alone(k) : null;
   const says = !on ? t('yard.not_set') : !f ? '' : ms === null ? t('yard.span_over', { d: Math.floor(FORECAST_HOURS / 24) }) : t('yard.after', { time: span(ms) });
   return '<div' + (k === 'reserve' ? tipOn(tips, 'reserve', () => tipHtml(t(NAMES.reserve), [], [t('yard.tip_reserve')])) : '') + '><span class="tr-lab">' + esc(t(NAMES[k])) + '</span>'
-    + pickHtml({ id: k, label: t(NAMES[k]), on: on || null, opts: optsOf(p, k), open: view.open === k, off: !!run || sc.pending })
+    + (run ? '<b class="tr-fixed">' + esc((optsOf(p, k).find((o) => o[0] === (on || null)) || ['', ''])[1]) + '</b>' : pickHtml({ id: k, label: t(NAMES[k]), on: on || null, opts: optsOf(p, k), open: view.open === k, off: sc.pending }))
     + '<span class="tr-when' + (first ? ' is-first' : '') + '">' + esc(says) + (first && set > 1 ? ' <b>' + esc(t('yard.first')) + '</b>' : '') + '</span></div>';
 }
 

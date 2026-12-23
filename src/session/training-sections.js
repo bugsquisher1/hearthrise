@@ -98,7 +98,7 @@ function lastStopOf(l, limits) {
   if (!isObj(l) || !word(l.reason) || !word(l.skill)) return null;
   const sid = typeof l.session === 'string' && l.session && l.session.length <= 64 ? l.session : null;
   return Object.freeze({ reason: l.reason, skill: l.skill, at: at(l.at), session: sid, xp: nat(l.xp), paid: nat(l.paid), level: nat(l.level), from: nat(l.from),
-    timed: limits && l.reason === 'hours' });
+    timed: limits && l.reason === 'hours' && (!isObj(l.stop) || nat(l.stop.hours) !== null) });
 }
 
 function dummyOf(d) {

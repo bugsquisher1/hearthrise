@@ -80,7 +80,7 @@ function pickPart(p, tips, glyphs) {
 
 /* A SHORT SCREEN stands in three columns, and its middle one shows the items or the hours, one tab each (iron-training.css) */
 const wingsHtml = (p) => IK.tabs(['items', 'hours'].map((w) => IK.tab(t(w === 'items' ? 'yard.sec_items' : 'yard.sec_hours'), { on: p.view.wing === w, act: 'wing', attrs: { 'data-wing-to': w } })).join(''))
-  + (p.view.wing === 'items' ? '<span class="tr-scope">' + esc(t('yard.optional')) + '</span>' : '');
+  + (p.view.wing === 'items' ? '<span class="tr-scope is-tab">' + esc(t('yard.optional')) + '</span>' : '');
 
 /* the words over and under the stick: where the skill stands, where the gold gives out, and how long the next level takes */
 function patchStick(root, p, tips) {
@@ -153,7 +153,7 @@ export function patchIron(root, ctx, cs, tr, sc) {
 export function stopToSend(cs, tr, sc) {
   if (!tr.limits) return null;
   const skill = skillPicked(sc, tr);
-  return stopOf(tr, viewOf(sc), wherePicked(sc, tr, skill));
+  return stopOf(tr, viewOf(sc), wherePicked(sc, tr, skill), skill);
 }
 
 /** An event this drawing answers itself: true when it did, else ./training.js's own act has it. */
@@ -171,7 +171,7 @@ export function actIron(ctx, cs, tr, sc, action, ev, el, repaint) {
     const id = el.getAttribute('data-drop'), v = el.getAttribute('data-v') === '' ? null : Number(el.getAttribute('data-v'));
     view.open = null;
     if (id === 'size') { view.size = v; sc.ask = null; }
-    else if (!tr.run) view.stop = { ...stopOf(tr, view, wherePicked(sc, tr, skillPicked(sc, tr))), [id]: v };
+    else if (!tr.run) view.stop = { ...stopOf(tr, view, wherePicked(sc, tr, skillPicked(sc, tr)), skillPicked(sc, tr)), [id]: v };
     repaint();
     const back = root.querySelector('.tr-drop[data-drop="' + id + '"]');
     if (back) back.focus({ preventScroll: true });

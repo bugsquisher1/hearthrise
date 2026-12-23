@@ -24,9 +24,11 @@ const NONE = Object.freeze({ hours: null, level: null, reserve: null });
 export const viewOf = (sc) => sc.view || (sc.view = { stop: null, open: null, wing: 'items', size: TRAINING_GEAR.hours[0] });
 
 /** The limits this session starts with: the ones picked, else twelve hours where gold is spent and none where it isn't. None while the server takes none. Pure. */
-export function stopOf(tr, view, where) {
+export function stopOf(tr, view, where, skill) {
   if (!tr.limits) return NONE;
-  if (view.stop) return where === 'house' ? { ...view.stop, reserve: null } : view.stop;
+  /* a level the hero has reached since it was picked is no limit any more: the server takes only one ahead */
+  const q = quoteFor(tr, skill), past = !!(view.stop && q && q.level !== null && view.stop.level !== null && view.stop.level <= q.level);
+  if (view.stop) return { ...view.stop, level: past ? null : view.stop.level, reserve: where === 'house' ? null : view.stop.reserve };
   return where === 'yard' ? { ...NONE, hours: TRAINING_RULES.maxHours } : NONE;
 }
 
@@ -47,7 +49,7 @@ export function trainingView(cs, tr, sc) {
   const view = viewOf(sc), run = tr.run, skill = run ? run.skill : skillPicked(sc, tr), where = run ? run.where : wherePicked(sc, tr, skill);
   const q = quoteFor(tr, skill), all = skillsOf(cs) || {}, xp = all[skill] ? all[skill].xp : null, purse = goldOf(cs), home = where === 'house', now = serverNow(cs);
   const g = gearFor(tr, skill), on = !!(tr.shop && tr.shop.on), pm = (tr.rate && tr.rate.boostPm) || TRAINING_GEAR.boostPermille;
-  const p = { cs, tr, sc, view, run, skill, where, home, q, purse, now, g, on, pm, levels: all, name: nameOf(cs) || '', stop: run ? run.stop || NONE : stopOf(tr, view, where), locked: run ? 0 : opensAt(tr),
+  const p = { cs, tr, sc, view, run, skill, where, home, q, purse, now, g, on, pm, levels: all, name: nameOf(cs) || '', stop: run ? run.stop || NONE : stopOf(tr, view, where, skill), locked: run ? 0 : opensAt(tr),
     block: run ? null : blockOf(cs, tr, skill, where), forecast: null };
   if (!q || !(q.xpH > 0) || !Number.isSafeInteger(xp) || !Number.isSafeInteger(purse)) return p;
   /* the quote's rate is the item's while its item time runs, and says so */

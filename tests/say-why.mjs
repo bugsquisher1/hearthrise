@@ -539,7 +539,7 @@ export const REASONS = Object.freeze({
     { cond: 'p.sc.pending', words: "t('yard.use_items')", where: 'the item switch only while its own press is being answered' },
   ],
   'src/shell/windows/training-iron/parts.js': [
-    { cond: 'o.off', words: "esc(sel ? sel[1] : '')", where: 'a running session\'s limits: the press stands as the words of what was picked, with no arrow, under End Training At' },
+    { cond: 'o.off', words: "esc(cur[1]) + '</button>'", where: 'a pick only while a press is being answered; what is picked stands on it' },
   ],
   'src/shell/windows/storage-iron.js': [
     { cond: '!!why', words: "text(root.querySelector('.stg-name-why'), t(why || 'chests.rename_note'));", where: 'Rename Chest: the line under the field says what the name is short of' },

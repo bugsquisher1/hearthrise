@@ -76,7 +76,7 @@
 :root[data-ui="iron"] .tr-pick { position: relative; display: inline-block; }
 :root[data-ui="iron"] .tr .tr-drop { min-width: 0; padding-inline: calc(3.5 * var(--m-ap)); }
 :root[data-ui="iron"] .tr-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
-:root[data-ui="iron"] .tr-drop:disabled::after { content: none; }
+:root[data-ui="iron"] .tr-fixed { display: block; padding: calc(2 * var(--m-ap)) 0; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .tr .tr-list { position: absolute; z-index: 30; left: 0; top: calc(100% + 2px); display: block; min-width: 100%; box-sizing: border-box; background-color: var(--k-body); filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--k-void) 45%, transparent)); }
 :root[data-ui="iron"] .tr-pick.is-up > .tr-list { top: auto; bottom: calc(100% + 2px); }
 :root[data-ui="iron"] .tr-stops > :last-child .tr-list { left: auto; right: 0; }
@@ -100,6 +100,7 @@
 :root[data-ui="iron"] .tr-to .is-to > b { color: var(--k-new); }
 :root[data-ui="iron"] .tr-to u { margin-left: calc(3 * var(--m-ap)); text-decoration: none; font-weight: 700; color: var(--k-label); }
 :root[data-ui="iron"] .tr-to.is-long b { font-size: var(--t-small); }
+:root[data-ui="iron"] .tr-to.is-long u { display: block; margin: 0; }
 :root[data-ui="iron"] .tr-tiles.is-long b { white-space: normal; line-height: 1.1; }
 :root[data-ui="iron"] .tr-to > i { position: relative; height: 12px; margin-top: 16px; background: linear-gradient(var(--k-ember-1) 0 0) 0 50% / 22px 4px no-repeat; }
 :root[data-ui="iron"] .tr-to > i::after { content: ''; position: absolute; left: 20px; top: -1px; border: 7px solid transparent; border-left: 9px solid var(--k-ember-3); border-right: 0; }
@@ -149,11 +150,13 @@
   :root[data-ui="iron"] .tr-b { grid-column: 2; grid-row: 1; min-width: 0; }
   :root[data-ui="iron"] .tr-side > .tr-wing { grid-column: 2; grid-row: 2; min-width: 0; }
   :root[data-ui="iron"] .tr-c { grid-column: 3; grid-row: 1 / 3; min-width: 0; }
+  :root[data-ui="iron"] .tr-vs { column-gap: calc(5 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr-gear { gap: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-cells { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-cells b { font-size: var(--t-small); }
   :root[data-ui="iron"] .tr-plate { padding-inline: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-tile > u { font-size: var(--t-micro); }
-  :root[data-ui="iron"] .tr-wings { display: flex; align-items: center; justify-content: space-between; margin: calc(-3 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr-wings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(3 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-wing > .ik-sec, :root[data-ui="iron"] .tr[data-wing="items"] .tr-wing[data-part="hours"], :root[data-ui="iron"] .tr[data-wing="hours"] .tr-wing[data-part="items"] { display: none; }
 }
 

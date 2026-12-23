@@ -173,7 +173,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
   }),
   /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
-     (src/shell/windows/work-iron/benches.js). */
+     (src/shell/windows/work-bench.js, work-iron/benches.js). */
   bench_buy: Object.freeze({
     not_open: 'Workstations aren\'t open yet',
     bench_complete: 'This workstation is at its top tier',

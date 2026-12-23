@@ -5,7 +5,7 @@
 //   node tests/social-layer.mjs            the arms
 //   node tests/social-layer.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1653-hidden-hero-doors.sql supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql supabase/migrations/1134-name-confusables.sql
+// mutant-anchors: supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql supabase/migrations/1134-name-confusables.sql
 // (SL-NUDGE's plants read hr_social_nudge's body from it, SL-CLAN-NUDGE's and SL-INVITE-NO's 1127's trigger, the part D arms' 1129's bodies;
 //  every arm reads the real replayed chain, and the migrations' own §4/§5/§7 self-checks run on the same replay)
 //
@@ -996,7 +996,7 @@ const MUTANTS = [
   { arm: 'SL-INVITE-SHARE', name: 'the Join and the invitation split by different rules', sql: () => planted('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 'v_share := public.hr_party_join_share(v_i.party_id, v_i.from_user, v_i.from_slot, v_uid);', 'v_share := 1;') },
   { arm: 'SL-BOARD-LOOK', name: 'every row of a board carries a look', sql: () => planted('public.hr_leaderboard__ungated(text,integer,integer)', '(t.r).rank <= 3', '(t.r).rank <= 100') },
   { arm: 'SL-BOARD-LOOK', name: 'a stranger is told of the account\'s first hero', sql: () => planted('public.hr_inspect(text,integer)', 'case when v_t = v_uid or public.hr_social_friends(v_uid, v_t)', 'case when true or public.hr_social_friends(v_uid, v_t)') },
-  { arm: 'SL-HIDER', name: 'a stranger opens a hidden hero by id and slot (the bug)', sql: () => planted('public.hr_inspect(text,integer)', 'if not public.hr_hero_shows_to(v_uid, v_t, v_slot)', 'if false') },
+  { arm: 'SL-HIDER', name: 'a stranger opens a hidden hero by id and slot (the bug)', sql: () => planted('public.hr_inspect(text,integer)', 'if not public.hr_hero_shows_to(v_uid, v_t, v_slot) then', 'if false then') },
   { arm: 'SL-HIDER', name: 'a sweep of the slots tells a hidden hero from an empty one', sql: () => planted('public.hr_inspect(text,integer)', "case when v_by_id then 'no_character' else 'unavailable' end", "'unavailable'") },
   { arm: 'SL-HIDER', name: 'a friend opens every hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'p_slot = public.hr_social_slot(p_user)', 'true') },
   { arm: 'SL-HIDER', name: 'asking to be a friend opens a hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'q.from_id = p_user and q.to_id = p_viewer', 'q.from_id = p_viewer and q.to_id = p_user') },

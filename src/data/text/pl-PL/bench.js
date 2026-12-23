@@ -51,7 +51,6 @@ export const BENCH = {
   tier_owned: 'Posiadana',
   tier_buy: 'Kup za {gold}',
   tier_speed: '+{pct}% szybkości',
-  tier_ask: 'Kupić warsztat {bench} ({tier}) za {gold}?',
   tier_buying: 'Kupowanie…',
   tier_bought: 'Kupiono: {bench} ({tier})',
   tiers_close: 'Wróć do prac',

@@ -12,7 +12,7 @@
 //                       (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
 //                       record's to read (cs.load), once an answer, never a reason to ask again. An ask with no answer in LOST_MS is over
 //   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
-//   jobListOf(cs)       { loading, off, why, rows, last, stock, use }   loading: nothing answered yet and nothing refused. off: the last ask was
+//   jobListOf(cs)       { loading, off, why, rows, last, stock, use, work }   loading: nothing answered yet and nothing refused. off: the last ask was
 //                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
 //     use               { <item>: n } the company's real use of each good an hour of its hunting, from its last 7 days of hunts
@@ -63,14 +63,6 @@ function quoteOf(q, at) {
     tier: count(q.tier), price: count(q.price), work: workOf(q.work) };
 }
 
-/* WHAT A START TAKES BESIDE ITS FEE (1502-work-benches.sql §3, while the benches are lit): the trade's worn tools it replaces, their gold, and
-   `gold` all the start takes. Null while dark. */
-function workOf(w) {
-  if (!isObj(w)) return null;
-  /* `made`: how many of the `tools` the start takes from Storage (a crafted tool); the rest are bought, for tool_gold */
-  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
-}
-
 /* AN ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the owner: "600 turnip juice instead of 2 hours of turnip juice"): a row's `order`, the
    server's quote for an amount of the GOODS, not tries. { lot, max, amount, count, made, needs, level, lenMs, ruleMs, work } open, or a refusal
    with `lot` beside the old quote's fields. `made` is the expected yield, under `amount` where a recipe can fail. Null on a server without it:
@@ -88,6 +80,18 @@ function orderOf(o, at) {
   const q = quoteOf(o, at);
   return q ? Object.assign(q, { lot, max: count(o.max) ?? 0, amount: count(o.amount) }) : null;
 }
+
+/* WHAT A START TAKES BESIDE ITS FEE (1502-work-benches.sql §3, while the benches are lit): the trade's worn tools it replaces, their gold, and
+   `gold` all the start takes. Null while dark. */
+function workOf(w) {
+  if (!isObj(w)) return null;
+  /* `made`: how many of the `tools` the start takes from Storage (a crafted tool); the rest are bought, for tool_gold */
+  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
+}
+
+/** ALL THE GOLD A QUOTE'S START TAKES: the fee, or while the benches are lit the server's `work.gold` (the fee is 0 there and a worn tool is not).
+    What the row says, what the purse is held to, and what hr_trade_job_start compares. Pure. */
+export const startGold = (q) => (q.work ? q.work.gold : q.fee);
 
 function rowsOf(list, at) {
   const rows = [];
@@ -128,8 +132,10 @@ function benchesOf(w) {
   const benches = [];
   for (const b of Array.isArray(w.benches) ? w.benches : []) {
     if (!isObj(b) || !id(b.trade)) continue;
-    const n = isObj(b.next) ? { tier: count(b.next.tier), opens: count(b.next.opens), price: count(b.next.price), pacePm: count(b.next.pace_pm), open: b.next.open === true } : null;
-    benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null });
+    const tierOf = (x) => ({ tier: count(x.tier), opens: count(x.opens), price: count(x.price), pacePm: count(x.pace_pm), open: x.open === true, goods: inputsOf(x.goods) });
+    const n = isObj(b.next) ? tierOf(b.next) : null;
+    benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null,
+      later: (Array.isArray(b.later) ? b.later : []).filter(isObj).map(tierOf).filter((x) => x.tier !== null && x.price !== null) });
   }
   return { tool, trades, benches };
 }

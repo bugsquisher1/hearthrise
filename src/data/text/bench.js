@@ -10,13 +10,12 @@ export const BENCH_TEXT = Object.freeze({
   rack_label: 'Trades',
   /* THE TRADE'S PAGE: its Level and XP as the server holds them, the next job it opens, and what the order on the board would do to them */
   level: 'Level',
-  xp: 'XP',
   xp_of: '{into} / {need}',
   xp_top: 'Top Level',
   next_unlock: 'Next Unlock',
   next_at: '{name} at Level {level}',
   next_none: 'Every job open',
-  then: 'Level After',
+  level_after: 'Level After',
   then_same: 'Level {level}',
   then_rise: 'Level {from} to {to}',
   jobs: 'Jobs',
@@ -36,7 +35,6 @@ export const BENCH_TEXT = Object.freeze({
   xp_about: 'about {n}',
   /* a kit's goods over an hour of the party's hunting (the jobs read's `use`: the company's rate over its hunts of the last 7 days; the owner's
      line, 2026-12-22, with the Work economy lane's "recent hunts" for the 7-day rate) */
-  supply: 'Hunting Supply',
   supply_real: 'Enough for {hours} of party hunting, based on recent hunts.',
   supply_est: 'Enough for about {hours} of party hunting.',
   supply_real_tip: 'Your party used {n} {item} an hour over its hunts of the last 7 days.',
@@ -71,7 +69,6 @@ export const BENCH_TEXT = Object.freeze({
      account, each tier faster than the last */
   stations: 'Workstations',
   stations_note: 'Workstations are account-wide. Each tier works {pct}% faster than the one before it.',
-  station: 'Workstation',
   station_tier: '{tier} {bench}',
   bench_cooking: 'Kitchen',
   bench_smithing: 'Forge',
@@ -91,5 +88,23 @@ export const BENCH_TEXT = Object.freeze({
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',
   /* the station's line while the trade has no workstation */
-  place: 'Location',
+  /* TRAIN AFTER THIS JOB (1650-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
+     its skill under the order, the tip, and the running job's Then row */
+  after_job: 'Then',
+  train_after: 'Train After This Job',
+  train_skills: 'Skill to Train',
+  train_tip_sub: 'Uses the hero\'s free time',
+  train_tip_starts: 'Starts',
+  train_tip_starts_v: 'At the end of the job',
+  train_tip_stops: 'Stops',
+  train_tip_stops_v: 'On Stop, or when the gold runs out',
+  train_tip_long: 'Trains for',
+  train_tip_long_v: 'No limit',
+  train_tip_cost: 'Costs',
+  train_tip_cost_v: 'Yard fee each hour',
+  train_tip_early: 'Free on the home dummy. Stopping the job early cancels the training.',
+  train_locked: 'Training opens at Level {level}',
+  then_train: 'Trains {skill}',
+  then_rest: 'Rests in town',
+  train_waited: 'Training did not start after the last job.',
 });

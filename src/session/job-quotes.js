@@ -109,7 +109,6 @@ function lastOf(l, rows) {
     sets: count(r.sets), out: count(r.out) ?? 1, amount: count(l.amount) ?? count(r.amount), took: placesOf(r.took), back: placesOf(r.back) };
 }
 
-/* THE COMPANY'S REAL USE (1458-kit-real-hours.sql, the answer's `use`): goods an hour of the party's hunting, by item; {} before it. */
 /* THE COMPANY'S REAL USE AN HOUR (1646-kit-real-hours.sql hr_trade_hour_use, the answer's `use.per_hour`): only goods named well, each a positive finite rate */
 function useOf(o) {
   const out = {};

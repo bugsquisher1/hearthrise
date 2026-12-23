@@ -2,7 +2,7 @@
 // lane/anchor-hygiene-1206, to keep scene.js under its module-size cap). Pure: reads the sections, writes nothing.
 
 import { groundLootOf } from './ground-loot.js';
-import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, playedSince, livesOf, selfMemberOf, lootCountsOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
@@ -56,6 +56,7 @@ export function readHunt(cs, peers) {
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
+    loot: lootCountsOf(cs),         // what the hero has found, as the last save counts it (loot-fall.js)
     groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),

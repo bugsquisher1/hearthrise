@@ -7,9 +7,9 @@ export const CHATBOX = {
   change_channel: 'Trocar Canal',
   settings: 'Configurações do Chat',
   opacity: 'Opacidade do Fundo',
-  times: 'Horários',
-  larger: 'Chat Maior',
-  smaller: 'Chat Menor',
+  times: 'Horário das Mensagens',
+  larger: 'Aumentar Chat',
+  smaller: 'Diminuir Chat',
   newest: 'Mensagens Recentes',
   trade_busy: 'O canal Comércio está movimentado. Envie de novo em {wait}s.',
 };

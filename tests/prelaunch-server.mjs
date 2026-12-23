@@ -257,7 +257,7 @@ const ARMS = {
     await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'test'), ($2, 'test')`, [GM, EX]);
     const made = async (u, name, slot = 0) => { await fresh(); return (await as(db, 'authenticated', u, `select public.hr_create_hero($1::int, $2, '${COLORS}'::jsonb, $3::uuid, 'club')`, [slot, name, crypto.randomUUID()])); };
     const paid = async (u, name) => { await fresh(); const q = await one(db, 'select public.hr_hero_rename_quote($1, 0)', [u]);
-      return as(db, 'authenticated', u, 'select public.hr_hero_rename(0, $1, $2::bigint, $3::uuid)', [name, (q && q.price) || 1, crypto.randomUUID()]); };
+      return as(db, 'authenticated', u, 'select public.hr_hero_rename(0, $1, $2::bigint, $3::uuid)', [name, q ? q.price : 1, crypto.randomUUID()]); };
     const free = async (u, name, slot = 0) => { await fresh(); return as(db, 'authenticated', u, 'select public.hr_character_name_set($1::int, $2, $3::uuid)', [slot, name, crypto.randomUUID()]); };
     const want = (what, r, ok, code) => { const v = r.v || {}; const got = r.error ? 'threw ' + r.error : v.ok === true ? 'ok' : v.reason || v.error;
       if (got !== (ok ? 'ok' : code)) bad.push(`${what} answered ${got}, want ${ok ? 'ok' : code}`); };

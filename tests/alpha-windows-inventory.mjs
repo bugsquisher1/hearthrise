@@ -387,6 +387,10 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
           const d = await read();
           if (!d.list) fails.push('AW-141 a slot\'s list does not stand over the bag' + at + ': ' + JSON.stringify(d));
           still(d, 'a slot\'s list');
+          /* ...however long that list is: the seat's own few pieces fit the bag's room, so a long one is planted (P1-3) */
+          await page.evaluate(() => { const x = document.createElement('p'); x.style.height = '2000px'; document.querySelector('[data-hs-win="inventory"] .iv-slot').append(x); });
+          await page.waitForTimeout(300);
+          still(await read(), 'a slot\'s long list');
           await page.click('[data-hs-win="inventory"] .iv-slot > .is-close');
           await page.waitForTimeout(300);
         }
@@ -555,7 +559,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         if (!raised) fails.push('AW-34 no bag pocket raised its tooltip');
         await page.keyboard.press('b');
         await page.waitForTimeout(450);
-        await page.mouse.move(40, 40);
+        /* read before the pointer moves: a move puts a gone row's tip away by itself, so after one this proves nothing of the close */
         if (await page.evaluate(() => !!document.querySelector('.hw-tip.is-on'))) fails.push('AW-34 an item tooltip stayed on screen after its window closed by hotkey');
         await page.keyboard.press('b');
         await page.waitForSelector('.hw-slot[data-slot="helmet"]', { timeout: 4000 }).catch(() => fails.push('AW-34 B did not open the bag again'));
@@ -1191,7 +1195,7 @@ const MUTANTS = [
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
   ['AW-141 a slot\'s list sizes the window (P1-3)', 'src/styles/iron-inventory.css', 'box-sizing: border-box; height: 0;', 'box-sizing: border-box;'],
-  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/iron.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
+  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/item-facts.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
   ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
   ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
   ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],

@@ -17,12 +17,14 @@
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   SI-7  Party Upgrades (play-through fin2 5): a hero with more upgrades than the row holds draws five or fewer, apart and clear of the price,
 //         and counts the rest, at both sizes
+//   SI-8  the shelves fill the window: the list gives up less than one row of wares and a shelf's name to end on a whole row
+//         (2026-12-22: at 1911×936 it stopped after the first shelf, half the window empty under it)
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop.js src/styles/iron-shop.css
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -61,6 +63,9 @@ const LOOK = (w) => {
 /* a hero with nothing worn and a ware for every slot: more upgrades than one row of the counter holds */
 const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 'bronze_helm', 'bronze_rimmed_shield', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_platebody', 'bronze_platelegs', 'iron_sword', 'fang_studs', 'wolfbone_necklace', 'graypelt_cloak', 'iron_belt_fine', 'iron_boots_fine', 'iron_gauntlets_fine', 'iron_helm_fine', 'iron_platebody_fine', 'iron_platelegs_fine', 'wolfbone_torc'];
 const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.shop = { offers: KIT.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+/* a first shelf of two rows and a second as tall, which the window's foot crosses */
+const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt'];
+const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
 /* In the page: each upgrade row's icons as drawn against each other and the price beside them, and how many upgrades the row holds (its sockets and its
    "+N" count) */
 const CLEAR = (w) => {
@@ -135,6 +140,15 @@ async function mountRules(open, shot, fails) {
     await ctx.close();
   }
 }
+
+/* In the page: what the shelves' list gave up of its own height to end on a whole row, against one row of wares and a shelf's name */
+const SPARE = (w) => {
+  const box = document.querySelector(w + '.sp-case'), h = box.offsetHeight, was = box.style.maxHeight;
+  box.style.maxHeight = '';
+  const full = box.offsetHeight;
+  box.style.maxHeight = was;
+  return { spare: full - h, row: box.querySelector('.sp-ware').offsetHeight + box.querySelector('.sp-head').offsetHeight, more: box.scrollHeight > h + 1, shelves: box.querySelectorAll('.sp-shelf').length };
+};
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
@@ -229,6 +243,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) {
+      const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: shelved });
+      if (!up || !(await openShop(page))) fails.push('SI-8 the Shop did not open' + at);
+      else {
+        await page.waitForTimeout(600);
+        const r = await page.evaluate(SPARE, W);
+        if (!r.more || r.shelves < 2) fails.push('SI-8 CONTROL: the shelves all fit' + at + ' ' + JSON.stringify(r));
+        if (r.spare > r.row) fails.push('SI-8 the shelves leave ' + r.spare + ' px of the window empty' + at + ', a row is ' + r.row);
+        await shot(page, 'si8-' + viewport.width);
+      }
+      await ctx.close();
+    }
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
@@ -247,6 +273,7 @@ const MUTANTS = [
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
   ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
+  ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

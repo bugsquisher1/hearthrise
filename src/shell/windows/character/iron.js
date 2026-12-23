@@ -9,6 +9,7 @@
 // carries a byte. Each tab is its own file; the presses that send an intent are the tabs both interfaces share (outfit.js, titles.js,
 // faction.js, deaths.js), so there is one path to the server.
 //   iron-facts.js   what the numbers are        iron-parts.js   the niche, a fact row, the cards a pointer opens
+//   iron-rename.js  Rename Hero, the quill beside the name
 //   iron-overview.js  iron-statistics.js  iron-outfit.js  iron-titles.js  iron-faction.js  iron-deaths.js
 // THE FACES are the account's heroes: a press shows that hero here, on the tab that stands. Talents are their own window (the foot's press).
 // ════════════════════════════════════════════════════════════════════════
@@ -41,6 +42,7 @@ import { outfitTabHtml, patchOutfitTab, actOutfitTab } from './iron-outfit.js';
 import { titlesTabHtml, patchTitlesTab } from './iron-titles.js';
 import { factionTabHtml, patchFactionTab } from './iron-faction.js';
 import { deathsTabHtml, patchDeathsTab } from './iron-deaths.js';
+import { actRename, patchRenamePanel, renamePanelHtml } from './iron-rename.js';
 
 /* a face's crop, in art px (drawn x2) */
 const FACE = 16;
@@ -59,7 +61,7 @@ export const hasTab = (id) => TABS.some(([k]) => k === id);
 /** The window's inside. Its root carries the pointer's own act, so a card opens over any row (shell.js routes by the nearest act). */
 export function ironHtml() {
   return '<div class="ic-top">' + IK.tabs(TABS.map(([id, label], i) => IK.tab(label, { act: 'cs-tab', on: i === 0, attrs: { 'data-tab': id, 'aria-controls': 'ic-pane-' + id } })).join('')) + '<div class="ic-party" role="group" aria-label="' + esc(t('character.heroes')) + '"></div></div>'
-    + '<div class="ic-panes">' + TABS.map(([id, label, html]) => '<div class="ic-pane" role="tabpanel" id="ic-pane-' + id + '" aria-label="' + esc(label) + '" data-pane="' + id + '" hidden>' + html() + '</div>').join('') + '</div>'
+    + '<div class="ic-panes">' + TABS.map(([id, label, html]) => '<div class="ic-pane" role="tabpanel" id="ic-pane-' + id + '" aria-label="' + esc(label) + '" data-pane="' + id + '" hidden>' + html() + '</div>').join('') + '</div>' + renamePanelHtml()
     + '<div class="ic-foot"><i class="ic-coin" aria-hidden="true"></i><b class="ik-gold ic-gold"></b><p class="ic-says" role="status" aria-live="polite"></p><span class="ic-points" hidden><b></b> <span></span></span>'
     + '<button type="button" class="hh-tool ic-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '</button></div>';
 }
@@ -108,6 +110,7 @@ export function patchIron(root, ctx, sc, art, again) {
   attr(view, 'class', (left > 0 ? 'hw-primary is-on' : 'hh-tool') + ' ic-talents');
   const [, , , patch] = TABS.find(([id]) => id === sc.tab), pane = root.querySelector('[data-pane="' + sc.tab + '"]');
   if (sc.tab === 'outfit') patchOutfitTab(pane, ctx, sc, book, art, again); else patch(pane, ctx, sc, book);
+  patchRenamePanel(root, cs, sc);
   if (sc.tab === 'sheet') art.portrait(pane.querySelector('.ic-portrait'));
   fitIron(root, cs.slot + '|' + sc.tab);
 }
@@ -168,6 +171,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint) {
     const opens = action === 'ic' && ev.detail < 2 ? ev.target.closest('[data-hs-open]') : null;
     if (opens) { hideTip(ctx.doc); ctx.wm.toggle(opens.getAttribute('data-hs-open')); return true; }
     if (action === 'cs-sheet-retry') { retrySheet(sc); repaint(); return true; }
+    if (actRename(ctx, root, sc, action, el, repaint)) return true;
     if (action === 'cs-tab') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; hideTip(ctx.doc); leaveAsks('character'); repaint(); return true; }
     if (action === 'ic-hero') {
       const slot = Number(el.getAttribute('data-slot')), to = (ctx.peers ? ctx.peers() : []).find((c) => c.slot === slot);

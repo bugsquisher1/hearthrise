@@ -243,7 +243,7 @@ const MUTANTS = [
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }\n:root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }\n:root[data-ui="iron"] .rr-lead small { grid-column: 1 / -1; }'],
   ['IL-8 a long title is cut on its narrow plate again', 'src/shell/shell.js', 'if (ironNow) fitTitle(w);', ''],
-  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name {', '.hi-seat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
+  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name { grid-area: name;', '.hi-seat-name { grid-area: name; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', '.is-staged > .rr-left { position: relative; contain: size;', '.is-staged > .rr-left { position: relative; height: 0; min-height: 100%;'],
 ];

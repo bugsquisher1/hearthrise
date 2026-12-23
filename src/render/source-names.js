@@ -155,6 +155,9 @@ export function groundTraits(huntId) {
 }
 
 /* item slot -> the ids of the Traits a Rare of it may roll on an open ground, by name */
+/** Every equip slot some Trait rolls on. */
+export const traitSlots = () => [...new Set(Object.values(TRAITS).map((x) => x.slot))];
+
 const BY_SLOT = new Map();
 /** The Traits a Rare piece of equip slot `slot` may carry, as ids sorted by name (a piece Wanted's choices); [] for a slot none roll on. */
 export function slotTraits(slot) {

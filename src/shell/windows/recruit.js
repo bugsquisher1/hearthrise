@@ -13,6 +13,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
+import { nameProblem } from '../../render/hero-name.js';
 import { outfitArt, drawOutfit, FIGURE } from '../../render/outfit-sprite.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { STARTER_SETS } from '../../data/start-kit.js';
@@ -42,16 +43,7 @@ function picksOf(x) {
   return p;
 }
 
-/** What is wrong with a typed name, in words ('' for none, and for an empty one: the server names that hero). `taken`: names in use, lower
-    case. The server's own rule (hr_validate_display_name), said before the press; the server still judges it. Pure. */
-export function nameProblem(name, taken = []) {
-  const v = String(name || '').trim();
-  if (!v) return '';
-  if (v.length < 3 || v.length > 20) return t('early.n_length');
-  if (!/^[A-Za-z0-9 \-'._]+$/.test(v)) return t('early.n_chars');
-  if (!/^[A-Za-z0-9].*[A-Za-z0-9]$/.test(v)) return t('early.n_ends');
-  return taken.includes(v.toLowerCase()) ? t('early.n_used') : '';
-}
+export { nameProblem };
 
 const heroesOf = (ctx) => [ctx.character, ...(ctx.peers ? ctx.peers() : [])];
 function judge(ctx, p) {

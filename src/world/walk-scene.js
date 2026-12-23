@@ -37,6 +37,11 @@ import { OUTFITS } from '../data/hunt-outfits.js';
    in view while it idles at the edge. */
 const CAMERA_LEAN = 0.5;
 
+/* THE ARRIVAL (camera.js frameView `arrival`; owner 2026-12-22, "hard to walk south, camera angle sucks"). A hero set down near a showpiece
+   sees it framed until the PLAYER steers; over this long the camera is then the hero's, for good. The game's own walk to its stand (goTo: a
+   reload) does not count: the showpiece is framed once the hero stands there. */
+const ARRIVAL_LEAVE_MS = 900;
+
 /** A tile coordinate on the whole art pixel of a `T` px grid (the map's: map-compile.js map.T). */
 const onPixelOf = (T) => (v) => Math.round(v * T) / T;
 
@@ -53,6 +58,8 @@ export function createWalkScene(map, o) {
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const steer = createSteer(map, o.at || map.start);
   let propsKey = null, props = [];
+  let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
+  let framed = null, framedAt = 0;   // the arrival's hold on the camera, 0..1 before easing
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites }) : null;
 
   function furnishing(env) {
@@ -78,7 +85,11 @@ export function createWalkScene(map, o) {
       if (o.units) units.push(...o.units(now));
       const at = steer.step(now);
       const goal = steer.goal();
-      const here = steer.cell();
+      if (sent && !goal && !at.moving) sent = false;
+      if (!framed && !sent) arrived = steer.cell();
+      const here = steer.cell(), hold = steered || sent || here[0] !== arrived[0] || here[1] !== arrived[1] ? 0 : 1, by = Math.max(0, now - framedAt) / ARRIVAL_LEAVE_MS;
+      framed = framed === null ? hold : hold ? Math.min(1, framed + by) : Math.max(0, framed - by);
+      framedAt = now;
       const f = map.focus;
       /* The hero is drawn on whole art pixels and the camera is led by THAT
          pixel, not by the fraction, so the hero and the ground under it move
@@ -93,6 +104,7 @@ export function createWalkScene(map, o) {
           riding: at.moving && !!at.far,   // the party behind it mounts and dismounts with it (party-follow.js)
           ride: map.kind === 'town' && o.heroMount ? rideOf(o.heroMount(), at) : null },
         camera: f ? { x: hx + (f[0] - hx) * CAMERA_LEAN, y: hy + (f[1] - hy) * CAMERA_LEAN } : null,
+        arrival: framed > 0 ? { x: arrived[0], y: arrived[1], w: framed * framed * (3 - 2 * framed) } : null,
         units, bubbles: [], props: o.props && o.props.length ? props.concat(o.props) : props,
         mark: goal && goal.byTap ? { x: goal.x, y: goal.y } : null,
         /* where the hero stands and is walking to, in whole tiles, for the town presence */
@@ -102,6 +114,7 @@ export function createWalkScene(map, o) {
     /** A tap ({tile, hits}) → the action it means; a walk is started here. */
     tap(pick, now) {
       const act = tapAction(map, pick, { opens: OPENS, sites: SITE_OPENS, maps: o.maps });
+      if (act.kind === 'walk' || act.kind === 'skill' || act.kind === 'window') { steered = true; sent = false; }
       if (act.kind === 'walk') steer.walkTo(act.to, now, true);
       /* a station tapped: its screen opens AND the hero walks to it (next to it: the station blocks) */
       else if (act.kind === 'skill') steer.walkTo(pick.tile, now, true);
@@ -113,12 +126,18 @@ export function createWalkScene(map, o) {
      * The keys: hold direction v ([dx, dy], each -1..1; null lets go). The same
      * feet as a tap (steer-local.js drive), so nothing a key does is sent either.
      */
-    drive(v, now) { steer.drive(v, now); },
+    drive(v, now) {
+      if (v && (v[0] || v[1])) { steered = true; sent = false; }
+      steer.drive(v, now);
+    },
     /**
      * Walk to the tile the SERVER gave this hero to stand on (its new stand: a new activity, back from a hunt,
      * a counter; world-boot.js from the town presence). The same feet, display only, no mark: nothing is sent.
      */
-    goTo(to, now) { steer.walkTo(to, now, false); },
+    goTo(to, now) {
+      sent = !steered;
+      steer.walkTo(to, now, false);
+    },
     /** What a tap here would do, without doing it (the pointer's hover cue). */
     peek: (pick) => tapAction(map, pick, { opens: OPENS, sites: SITE_OPENS, maps: o.maps }),
     /** Where the hero stands (or is stepping onto). */

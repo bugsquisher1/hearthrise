@@ -24,7 +24,8 @@
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .so-gap { flex: 1; }
-:root[data-ui="iron"] .so-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--k-label); }
+:root[data-ui="iron"] .so-foot > :is(.hh-tool, .hw-primary) { flex: none; }
+:root[data-ui="iron"] .so-say { min-width: 0; max-height: 36px; overflow: hidden; line-height: 18px; white-space: normal; text-wrap: balance; color: var(--k-label); }
 :root[data-ui="iron"] .so-say.is-ask { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .so-none { padding: 8px 0; color: var(--k-meta); }
 :root[data-ui="iron"] .so-tip-line { max-width: 252px; margin: 3px 0; font: 500 var(--t-small)/1.12 var(--f-ui); color: var(--k-label); }
@@ -132,7 +133,7 @@
 :root[data-ui="iron"] .so-seat-a { display: flex; align-items: center; gap: 6px; height: 28px; margin-top: 1px; }
 :root[data-ui="iron"] .so-seat-a.is-quiet { visibility: hidden; }
 :root[data-ui="iron"] .so-seat:is(:hover, .is-on, :focus-within) .so-seat-a.is-quiet { visibility: visible; }
-:root[data-ui="iron"] .so-tag { font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .04em; color: var(--k-gold); white-space: nowrap; }
+:root[data-ui="iron"] .so-goes { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-gold); text-wrap: balance; }   /* who leaves when the invited player comes: two lines at most (T60) */
 :root[data-ui="iron"] .so-more { flex: none; width: 22px; height: 22px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/more.png') 0 0 / 100% 100%; cursor: pointer; }
 :root[data-ui="iron"] .so-more:hover { filter: brightness(1.35); }
 :root[data-ui="iron"] .so-more:active { transform: translateY(var(--m-ap)); }
@@ -200,6 +201,7 @@
 :root[data-ui="iron"] .so-friends { height: 588px; }
 :root[data-ui="iron"] .so-friends[data-short] { height: 423px; }
 :root[data-ui="iron"] .so-friends > .so-foot { height: 24px; }
+:root[data-ui="iron"] .so-friends > .so-foot > .so-say { white-space: nowrap; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-friends[data-short] > .so-foot { position: absolute; left: 236px; right: 326px; top: 6px; justify-content: center; pointer-events: none; }
 :root[data-ui="iron"] .so-fr { flex: 1; display: grid; grid-template-columns: 310px 1fr; column-gap: 18px; min-height: 0; padding-top: 10px; }
 :root[data-ui="iron"] .so-post { overflow: hidden auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }

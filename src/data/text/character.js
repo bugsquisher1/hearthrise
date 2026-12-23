@@ -77,7 +77,7 @@ export const CHARACTER_TEXT = Object.freeze({
   tip_hit_2: 'Creatures with higher defense are harder to hit.',
   tip_crit: 'The chance for a basic attack to deal 50% more damage. Based on gear.',
   tip_crit_2: 'On hunting grounds, it instead raises the average damage of attacks and abilities, by up to 7%.',
-  tip_defense: 'Defense from armor and shield, added to the Defense skill.',
+  tip_defense: 'Defense from a shield, added to the Defense skill. Armor counts toward Physical and Elemental Protection.',
   tip_defense_2: 'Higher Defense makes creatures miss more often.',
   tip_physical: 'Reduces the damage of physical hits on hunting grounds, compared with no gear.',
   tip_physical_2: 'Heavy armor gives the most. Capes, boots and some foods add to it.',

@@ -73,7 +73,7 @@ export const CHARACTER = {
   tip_hit_2: 'Criaturas com mais defesa são mais difíceis de acertar.',
   tip_crit: 'A chance de um ataque básico causar 50% a mais de dano. Depende do equipamento.',
   tip_crit_2: 'Nas áreas de caça, em vez disso, ela aumenta o dano médio de ataques e habilidades em até 7%.',
-  tip_defense: 'A defesa da armadura e do escudo, somada à habilidade Defesa.',
+  tip_defense: 'A defesa do escudo, somada à habilidade Defesa. A armadura conta para a Proteção Física e a Elemental.',
   tip_defense_2: 'Uma Defesa maior faz as criaturas errarem mais.',
   tip_physical: 'Reduz o dano de golpes físicos nas áreas de caça, em comparação com um herói sem equipamento.',
   tip_physical_2: 'Armadura pesada protege mais. Capas, botas e algumas comidas também ajudam.',

@@ -241,12 +241,33 @@ async function pure(base) {
   const said = (weapon, id, level = 31) => fitOf(wearer(weapon, level), id).verdict;
   const fits = [said('bronze_sword', 'iron_sword'), said('iron_sword', 'iron_sword'), said('bronze_sword', 'iron_sword', 3), said('practice_club', 'iron_sword'), said('practice_bow', 'iron_sword'), said('iron_sword', 'bronze_sword')];
   if (fits.join() !== 'up,worn,no,role,role,down') fails.push('SH-10 the verdicts read ' + fits.join());
+  /* the Shop and Item Details call one piece the same (town review T62: a robe over plate was a Trade-off at the counter, a Downgrade in the bag), Health and all */
+  const V = await imp('src/shell/item-verdicts.js'), { ITEMS } = await imp('src/data/items.js');
+  const dressed = (eq) => ({ slot: 0, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment: eq, inventory: {}, skills: {}, level: { xp: 1, level: 31, into: 0, need: 100 }, state: { gold: 5, name: 'Hollis' } })[k] });
+  const SETS = [{ weapon: 'iron_sword', body: 'banded_platebody', pants: 'banded_platelegs' }, { weapon: 'oak_staff', body: 'banded_robe_body' }, { weapon: 'longbow', body: 'leather_body', helmet: 'banded_helm' }];
+  const NAMED = { side: 'tradeoff', down: 'downgrade' }, parted = [];
+  let pairs = 0;
+  for (const eq of SETS) for (const id of Object.keys(ITEMS)) {
+    const s = ITEMS[id].slot && !Object.values(eq).includes(id) ? fitOf(dressed(eq), id) : null, want = s && NAMED[s.verdict];
+    if (!want) continue;
+    pairs += 1;
+    const own = V.verdictFor(V.itemOf(id), V.heroFacts(dressed(eq)));
+    if (own.slot === s.slot && own.verdict !== want) parted.push(id + ' ' + s.verdict + '/' + own.verdict);
+  }
+  if (pairs < 20 || parted.length) fails.push('SH-10 of ' + pairs + ' pieces the Shop and Item Details part on ' + parted.length + ': ' + parted.slice(0, 5).join(', '));
+  /* a worn piece is owned (it read "Owned 0" beside the hero wearing it) */
+  const { ownedOf } = await imp('src/shell/windows/shop-iron/shelves.js'), me = dressed(SETS[0]);
+  if (ownedOf({ character: me, peers: () => [me], account: { characters: () => [me] } }).get('banded_platebody') !== 1) fails.push('SH-10 the platebody a hero wears is not owned');
+  const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
+  if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
 
   return fails;
 }
 
 const MUTANTS = [
   /* SH-10 */
+  ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
+  ['a number the role does not fight with makes a trade', 'src/shell/windows/shop-iron/compare.js', '.filter((c) => c.main).map(', '.map('],
   ['a gain at every number reads as a trade', 'src/shell/windows/shop-iron/compare.js', 'if (diffs.every((d) => d.up)) return', 'if (false) return'],
   /* SH-9 */
   ['the gear stands on one shelf', 'src/shell/windows/shop-iron/shelves.js', 'levelNeeded(o.item) === level), suits', 'true), suits'],

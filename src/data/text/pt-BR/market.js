@@ -318,6 +318,7 @@ export const MARKET = {
   mi_fee_note_rare: '* Sem reembolso. Um Raro não vendido volta aos Raros.',
   mi_net: 'Valor Líquido',
   mi_list_for: 'Anunciar {n} por {gold}',
+  mi_sell_for: 'Vender {n} por {gold}',
   mi_list_one: 'Anunciar por {gold}',
   mi_market: 'Mercado',
   mi_lowest_like: 'Menor Preço: {kind}',

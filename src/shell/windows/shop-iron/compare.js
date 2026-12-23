@@ -13,9 +13,10 @@ import { ITEMS } from '../../../data/items.js';
 import { roleName } from '../../role-name.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { equipmentOf, nameOf } from '../../../session/item-sections.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
-import { compare, equipOps, equipSlotFor, handsDropped, roleOfSet } from '../../bag-model.js';
+import { equipOps, handsDropped, roleOfSet } from '../../bag-model.js';
+import { changesOf, heroFacts, itemOf, slotFor } from '../../item-verdicts.js';
+import { statName, statText } from '../../stat-names.js';
 import { gainsOf } from '../../upgrade-plan.js';
 import { judgeFor } from '../../loot-for.js';
 import { rowNeed } from '../../gear-gate.js';
@@ -36,19 +37,15 @@ export const wantsIt = (cs, id) => { const j = ITEMS[id] && ITEMS[id].slot ? jud
 /* how much an upgrade adds to what the hero hits with and holds against: only ever compared with another hero's */
 const gainSize = (j) => ['acc', 'dmg', 'def'].reduce((n, k) => n + Math.max(0, (j.after[k] || 0) - (j.before[k] || 0)), 0);
 
-/* the numbers of the ways this hero does not fight: an all-round ring's six gains read as the two that hero uses */
-const OF_STYLE = Object.freeze({ melee: ['atkB', 'strB'], ranged: ['rangeAtkB', 'rangeStrB'], magic: ['magicAtkB', 'magicStrB'] });
-const unused = (style) => (OF_STYLE[style] ? Object.keys(OF_STYLE).filter((s) => s !== style).flatMap((s) => OF_STYLE[s]) : []);
-
 /** One hero's reading of item `id`: { cs, name, slot, worn, verdict, why, diffs: [{ text, up }], judged }. Pure. */
 export function fitOf(cs, id) {
-  const eq = equipmentOf(cs) || {}, lv = levelOf(cs), judged = judgeFor(cs, id);
-  const on = Object.keys(eq).find((k) => eq[k] === id);
-  const slot = (judged && judged.slot) || on || equipSlotFor(id, eq), wornId = (slot && eq[slot]) || null, piece = wornPieceOf(cs, slot);
+  const eq = equipmentOf(cs) || {}, judged = judgeFor(cs, id);
+  const on = Object.keys(eq).find((k) => eq[k] === id), hero = heroFacts(cs), item = itemOf(id);
+  const slot = (judged && judged.slot) || on || (hero && slotFor(item, hero)) || null, wornId = (slot && eq[slot]) || null, piece = wornPieceOf(cs, slot);
   const base = { cs, name: nameOf(cs) || '', slot, worn: wornId ? (piece ? pieceName(piece) : itemName(wornId)) : '', why: '', diffs: [], judged, say: '' };
-  const other = unused(judged && judged.after ? judged.after.style : '');
+  /* the numbers this hero's role fights with, as Item Details reads them (T62): Health lost with heavy armor is one of them */
   /** @type {{ text: string, up: boolean }[]} */
-  const diffs = compare(id, wornId, { level: lv ? lv.level : null, equipment: eq }).filter((d) => !other.includes(d.key)).map((d) => ({ text: d.label + ' ' + d.text, up: d.delta > 0 }));
+  const diffs = (hero && slot ? changesOf(item, hero, slot) : []).filter((c) => c.main).map((c) => ({ text: statName(c.key, true) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
   const lost = piece ? traitWords(piece) : '';
   if (lost) diffs.push({ text: t('stall.lost', { traits: lost }), up: false });
   if (judged && judged.verdict === 'upgrade') return Object.assign(base, { verdict: 'up', diffs });

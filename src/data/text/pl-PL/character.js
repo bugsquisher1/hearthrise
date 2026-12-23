@@ -73,7 +73,7 @@ export const CHARACTER = {
   tip_hit_2: 'Stworzenia z wyższą obroną trudniej trafić.',
   tip_crit: 'Szansa, że zwykły atak zada o 50% więcej obrażeń. Zależy od sprzętu.',
   tip_crit_2: 'Na łowiskach zamiast tego zwiększa średnie obrażenia ataków i zdolności, najwyżej o 7%.',
-  tip_defense: 'Obrona z pancerza i tarczy dodana do umiejętności Obrona.',
+  tip_defense: 'Obrona z tarczy dodana do umiejętności Obrona. Pancerz zwiększa ochronę fizyczną i ochronę przed żywiołami.',
   tip_defense_2: 'Przy wyższej Obronie stworzenia częściej chybiają.',
   tip_physical: 'Zmniejsza obrażenia od ciosów fizycznych na łowiskach w porównaniu z bohaterem bez wyposażenia.',
   tip_physical_2: 'Najlepiej chroni ciężki pancerz. Pomagają też peleryny, buty i niektóre potrawy.',

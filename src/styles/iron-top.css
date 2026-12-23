@@ -58,9 +58,13 @@
 :root[data-ui="iron"] .it-heroes > .char-tool.is-recruit > span { display: none; }
 :root[data-ui="iron"] .it-seat::after { content: ''; position: absolute; inset: 15px; background: linear-gradient(var(--k-gold), var(--k-gold)) center / 14px 2px no-repeat, linear-gradient(var(--k-gold), var(--k-gold)) center / 2px 14px no-repeat; }
 :root[data-ui="iron"] .char-tool.is-recruit:is(:hover, :focus-visible) > .it-seat { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
-:root[data-ui="iron"] .it-heroes > .char-invite { align-self: center; min-height: 28px; margin: 0 4px 0 8px; padding: 0 10px; border: 0; background: color-mix(in srgb, var(--k-bronze-d) 40%, transparent); box-shadow: inset 0 0 0 1px var(--k-bronze-d); font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-title); }
-:root[data-ui="iron"] .it-heroes > .char-invite:hover { color: var(--k-count-ink); }
+:root[data-ui="iron"] .it-heroes > .char-invite { flex: none; width: min-content; align-self: stretch; min-height: 0; margin: -4px 0; padding: 0 6px; border: 0; background: none; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); font: 700 var(--t-micro)/1.25 var(--f-label); letter-spacing: .05em; text-transform: capitalize; white-space: normal; color: var(--k-head); }
+:root[data-ui="iron"] .it-heroes > .char-invite:hover { background: color-mix(in srgb, var(--k-gold) 8%, transparent); color: var(--k-count-ink); }
+:root[data-ui="iron"] .it-heroes > .char-invite:disabled { background: none; color: var(--k-meta); }
 :root[data-ui="iron"] .it-heroes > .char-invite[hidden] { display: none; }
+/* with it in the row at 1366 the four tabs give it its room without cutting a name of seven letters */
+:root[data-ui="iron"] .it-heroes:has(> .char-invite:not([hidden])) .char-tab { gap: 5px; padding-right: 4px; }
+:root[data-ui="iron"] .it-heroes:has(> .char-invite:not([hidden])) .char-tab-name { letter-spacing: 0; }
 
 /* ── the place: Havora's crest, its name, Town and Home ── */
 :root[data-ui="iron"] .app.is-game > .char-strip > .char-place { grid-column: 2; box-shadow: 0 3px 0 color-mix(in srgb, var(--k-void) 40%, transparent); }

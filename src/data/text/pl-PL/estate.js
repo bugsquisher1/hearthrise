@@ -47,7 +47,7 @@ export const ESTATE = {
   sec_soil: 'Ziemia',
   soil_grade: 'Poziom ziemi',
   of: '{n}/{total}',
-  next_crops: 'Następne uprawy do odblokowania',
+  next_crops: 'Następne uprawy',
   crops_unlocked: 'Odblokowane uprawy',
   crops_all: 'Wszystkie',
   needs_farming: 'Rolnictwo {level}',

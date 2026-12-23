@@ -275,5 +275,6 @@ export const BAG_TEXT = Object.freeze({
   iv_worn_set: 'Equipment',
   iv_effects_none: 'No active effects',
   iv_worth: 'Shop Value: {gold}',
+  iv_given_to: 'Given to {name}',
   iv_no_kind: 'No {kind}',
 });

@@ -324,21 +324,20 @@
    ]
   },
   "ox_road": {
-   "refStep": 80,
+   "refStep": 70,
    "floorStep": 0,
-   "topStep": 200,
-   "refKillsHead": 121,
-   "refHeld": 120,
-   "coinPm": 2990,
-   "print": "53b7c6cceb02ceea",
+   "topStep": 175,
+   "refKillsHead": 135,
+   "refHeld": 100,
+   "coinPm": 2600,
+   "print": "e0b1f3a4304c6432",
    "verdict": "OPEN",
    "levels": {
     "entry": 112,
     "top": 130,
     "mid": 120
    },
-   "measured": "2026-12-15",
-   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refStep 100 -> 80, refKillsHead 125 -> 121, coinPm 2400 -> 2990 (topStep 205 -> 200 keeps CC-1's 120 over refStep): a four earned well under the hours table and under Sallow Moss beside it; now 0.81 to 0.97 of the table at 112 to 120, no deaths. The rest of the band stands as measured.",
+   "measured": "2026-12-23",
    "evidence": [
     "tools/balance-program/redesign/grounds/ox_road-ref.json",
     "tools/balance-program/redesign/grounds/ox_road-top.json",

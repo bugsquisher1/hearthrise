@@ -7,16 +7,17 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMG, rn, lit, std, pxCanvas } from './brush.js';
 
-/* a bed's size, the beds to a row, the ground above the first row and each row's height with its board */
+/* a bed's size, the most beds to a row, the ground above the first row and each row's height with its board */
 export const BED = Object.freeze({ w: 74, h: 48, cols: 4, head: 54, row: 67, board: 11 });
 
-/** Where everything lies in a field `w` by `h` screen px holding `n` beds and up to `more` lots after them: { w, h, gap, lots, rows, at(i) } in art px. */
+/** Where everything lies in a field `w` by `h` screen px holding `n` beds and up to `more` lots after them: { w, h, cols, gap, lots, rows, at(i) } in art px.
+    A narrow window gives fewer beds a row and scrolls: at 955 px wide the third and fourth of every row stood past the frame, out of reach (review T134). */
 export function fieldPlan(w, h, n, more) {
-  const wide = w / 2 - 7, gap = Math.max(4, Math.floor((wide - BED.cols * BED.w) / (BED.cols + 1)));
-  const fit = Math.max(1, Math.floor((h / 2 - BED.head - 4) / BED.row)) * BED.cols;
-  const lots = Math.min(more, Math.max(more ? 1 : 0, fit - n)), rows = Math.ceil((n + lots) / BED.cols);
+  const wide = w / 2 - 7, cols = Math.max(1, Math.min(BED.cols, Math.floor((wide - 4) / (BED.w + 4)))), gap = Math.max(4, Math.floor((wide - cols * BED.w) / (cols + 1)));
+  const fit = Math.max(1, Math.floor((h / 2 - BED.head - 4) / BED.row)) * cols;
+  const lots = Math.min(more, Math.max(more ? 1 : 0, fit - n)), rows = Math.ceil((n + lots) / cols);
   const tall = Math.floor(Math.max(h / 2, BED.head + rows * BED.row + 8));
-  return { w: Math.floor(w / 2 - (tall * 2 > h ? 6 : 0)), h: tall, gap, lots, rows, at: (i) => [gap + (i % BED.cols) * (BED.w + gap) + 4, BED.head + Math.floor(i / BED.cols) * BED.row] };
+  return { w: Math.floor(w / 2 - (tall * 2 > h ? 6 : 0)), h: tall, cols, gap, lots, rows, at: (i) => [gap + (i % cols) * (BED.w + gap) + 4, BED.head + Math.floor(i / cols) * BED.row] };
 }
 
 const GRASS = Object.freeze(['#d8c36a', '#d5d0c2', '#b86a5a', '#8f86b0']);
@@ -185,7 +186,7 @@ function lot(r, x, X, Y, near, kind, rnd) {
 
 /** The field: `beds` [{ crop, stage 0..3, wet, ready } or null], `lots` [true for the next deed's], laid by `plan` (fieldPlan). A canvas. */
 export function fieldCanvas(plan, beds, lots) {
-  const p = Object.assign({}, plan, { foot: BED.head + plan.rows * BED.row + 2, mid: (plan.gap / 2 + 4 + (BED.w + plan.gap) * 2 - plan.gap / 2) | 0 }), n = beds.length;
+  const p = Object.assign({}, plan, { foot: BED.head + plan.rows * BED.row + 2, mid: (plan.gap / 2 + 4 + (BED.w + plan.gap) * Math.ceil(plan.cols / 2) - plan.gap / 2) | 0 }), n = beds.length;
   return pxCanvas(p.w, p.h, (r, x) => {
     const rnd = rn(77);
     ground(r, x, p, rnd);
@@ -194,7 +195,7 @@ export function fieldCanvas(plan, beds, lots) {
     beds.forEach((b, i) => bed(r, x, b, ...p.at(i), rnd));
     lots.forEach((near, j) => {
       let kind = (j * 5 + (lots.indexOf(false) + 3)) % 4;
-      if ((kind === 0 || kind === 3) && !(j >= BED.cols && !lots[j - BED.cols])) kind = kind ? 2 : 1;   // a tree only where it doesn't cover the row above
+      if ((kind === 0 || kind === 3) && !(j >= p.cols && !lots[j - p.cols])) kind = kind ? 2 : 1;   // a tree only where it doesn't cover the row above
       lot(r, x, ...p.at(n + j), near, kind, rnd);
     });
     const v = x.createLinearGradient(0, 0, 0, p.h);

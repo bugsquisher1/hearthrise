@@ -993,6 +993,16 @@ async function pureRules(M, base) {
     sec = hunts(true);
     mono += 10 * POLL;
     if (M.TP.settleAwaySeat(cs) || loads !== 3) return 'a hero hunting with its party was read again (' + loads + ')';
+    /* a hero open but not on screen, its friend out hunting: once a minute, for the top bar (town review T129) */
+    sec = hunts(false);
+    mono += 100 * POLL; const aside = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    mono += 59000; const soon = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    mono += 1000; const later = M.TP.settleAwaySeat(cs, true);
+    await settled();
+    if (!aside || soon || !later || loads !== 5) return 'a hero not on screen was read ' + JSON.stringify([aside, soon, later, loads]) + ', not once a minute';
+    if (!/for \(const p of ctx\.peers\(\)\) \{[^\n]*if \(p === ctx\.character \|\| ironNow\) settleAwaySeat\(p, p !== ctx\.character\); \}/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) return 'the display does not read an open hero that is not on screen';
     return true;
   });
 
@@ -3293,6 +3303,8 @@ const PURE_MUTANTS = [
   ['a friend\'s away seat reads as here (PR-AWAY)', 'src/session/party-sections.js', 'who.id === mine.id', 'who.id'],
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['a friend\'s two days read in minutes (PR-AWAY)', 'src/shell/widgets/party-panel.js', 'm.seatMs > 3600000 ?', 'false ?'],
+  ['a hero not on screen is read as often as the one on it (PR-AWAY)', 'src/session/town-poll.js', '  if (aside && now - Math.max(a.at || 0, cs.receivedAt || 0) < JOB_WAIT_MAX_MS) return false;\n', ''],
+  ['a friend home reads hunting in the top bar until somebody looks (PR-AWAY)', 'src/shell/shell.js', 'if (p === ctx.character || ironNow) settleAwaySeat(', 'if (p === ctx.character) settleAwaySeat('],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],

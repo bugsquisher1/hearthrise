@@ -344,3 +344,11 @@
   :root[data-ui="iron"] .wk-rack { grid-template-columns: repeat(9, auto); }
   :root[data-ui="iron"] .wk-tn { letter-spacing: -.02em; }
 }
+
+/* IN A HUNT ON THE SMALLEST LAPTOP SCREEN (1366x641; work-iron/after.js): no job can start before the hunt ends and the order was cut, so the jobs ready for
+   after it stand in the trades' and the order's place, three to a line, and the press to every job in the note's */
+:root[data-ui="iron"] .wk.is-after :is(.wk-rack, .wk-main), :root[data-ui="iron"] .wk-foot:has(> .wk-after-go:not([hidden])) > .wk-goes { display: none; }
+:root[data-ui="iron"] .wk-after { grid-row: 2 / 4; grid-column: 1; display: flex; flex-direction: column; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-ready { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-height: 0; margin: calc(3 * var(--m-ap)) 0 0; padding: 0; list-style: none; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+:root[data-ui="iron"] .wk-ready .wk-job { padding-right: 0; }
+:root[data-ui="iron"] .wk-ready-none { padding: calc(3 * var(--m-ap)) 0; color: var(--k-label); }

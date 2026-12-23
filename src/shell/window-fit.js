@@ -84,6 +84,10 @@ export function dockedHeight(w) {
   return cap > 0 ? Math.min(cap, w.offsetHeight) : w.offsetHeight;
 }
 
+/* A World under this is a 1366x768 laptop less its browser's bars (1366x641): `is-squat` on the layer is what a window's sheet reads for the layouts only that
+   screen gets, since its own height in a hunt is the same on 1366x768 with both rows of the action bar open */
+const SQUAT_PX = 700;
+
 /** Rule 1 for the docked windows in `layer`: each one's top and max height, from the bottom bars under it (`bars`, the shell's px).
  *  THE HUNT'S CONTROLS STAY IN REACH (`hunt`, play gate 2026-11-13: at 1280x720 the bag docked in town lay over Leave hunt and the
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
@@ -92,6 +96,7 @@ export function dockedHeight(w) {
  *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not, while its page fits or scrolls there (`spillOf`);
  *  an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
+  if (layer.classList.contains('is-squat') !== layer.clientHeight < SQUAT_PX) layer.classList.toggle('is-squat');
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
     else if (w.style.top) w.style.top = '';

@@ -198,6 +198,10 @@ async function pure(base) {
   is('RC-12 ...on the next opening where a Rare stood', [look([], [here]), look([shut(3)], [here]), look([shut(3)], [here], true)], [ID(8), ID(8), 'seal']);
   looked.pick = ID(8);
   is('RC-12 ...but never over the player\'s own press', look([shut(3)], [here], true), ID(8));
+  /* RC-13 a running hunt on a 1366x641 screen (`fold`): nothing is picked for the player, what they pressed stands, and a larger window leads with the Seal again */
+  const small = { card: SID }, fold = (on) => G.stagePick(small, SID, [shut(3)], [here], [ID(8)], false, on);
+  const turns = [fold(true), fold(false), fold(true)]; small.pick = 'seal'; small.led = null;
+  is('RC-13 the Seals start folded', [turns, fold(true)], [[null, 'seal', null], 'seal']);
   /* RC-10 (review 2026-12-23 H41) what this hunt found keeps its count as its Seals open, an older hunt's Seal is never in it, and a new hunt's report
      lets go of the Rares opened on the last one's */
   const mineNow = new Set([SID.toLowerCase()]), rareOf = (n) => ({ p: { id: ID(n) }, by: '' });
@@ -267,8 +271,9 @@ const MUTANTS = [
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
   ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'live && d.held ? d.held : ', ''],
   ['RC-12 the figures stand over a new Seal', 'src/shell/windows/report-stage.js', 'st.pick === undefined || st.pick === null || gone', 'st.pick === undefined || gone'],
-  ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'false'],
-  ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '(again && st.pick === st.led)', 'again'],
+  ['RC-13 the Seal a larger window led with stays open', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', '(again && st.pick === st.led)'],
+  ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'false'],
+  ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'again'],
   ['RC-11 the count stays as found', 'src/shell/windows/report-cache.js', '? Math.min(row.n, ', '? Math.max(row.n, '],
   ['RC-11 Open is only for the hero on screen', 'src/shell/windows/report-cache.js', " || own[0] || null;", ' || null;'],
   ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],

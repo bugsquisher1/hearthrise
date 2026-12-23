@@ -512,7 +512,7 @@ const MUTANTS = [
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
   ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
-  ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: 252px; }', '.ti-join > .ti-scene { height: 340px; }'],
+  ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],
   ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
   ['LO-5 every other hero says it again', 'src/shell/windows/faction-join.js', "all.some((o) => {", "[cs].some((o) => {"],
   ['LO-5 a side joined elsewhere leaves the choice standing', 'src/shell/windows/faction-join.js', 'if (open && showing && f && f.side &&', 'if (false && f && f.side &&'],

@@ -25,13 +25,15 @@
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
 //         (town review T109: the window ended above the bar and the order was cut in half); the jobs list shows nearly three rows (T117: one and a half)
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
-//   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar
+//   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar.
+//         A hunt opens on the jobs the server quotes open, each in view with today's Buy Job Time, whose press opens its pane; a job pressed opens its order, After the
+//         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -216,8 +218,26 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWork(page))) fails.push('WK-12 the Work window did not open' + at);
       else {
         await page.waitForTimeout(400);
+        if (hunt) {
+          const ready = await page.evaluate((w) => {
+            const q = (s) => document.querySelector(w + s), seen = (e, v) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= v.top - 1 && b.bottom <= v.bottom + 1; }, v = q('.wk-ready').getBoundingClientRect(), win = q('.wk').getBoundingClientRect(), jobs = [...document.querySelectorAll(w + '.wk-ready .wk-job')];
+            return { jobs: jobs.length, whole: jobs.filter((e) => seen(e, v)).length, ids: jobs.map((e) => e.getAttribute('data-id')), rack: !!q('.wk-rack').getClientRects().length, buy: document.querySelectorAll(w + '[data-hs-act="wblocks"]').length === 1 && seen(q('.wk-buytime'), win), day: q('.wk-dayw').textContent };
+          }, W);
+          await shot(page, 'work-iron-laptop-after');
+          if (!ready.jobs || ready.whole < Math.min(6, ready.jobs) || ready.ids.some((id) => id === 'meal_b1' || id === 'meal_b2') || ready.rack || !ready.buy || !/\d+h/.test(ready.day)) fails.push('WK-12 the jobs for after the hunt read ' + JSON.stringify(ready));
+          await click(page, '.wk-buytime', 300);
+          if (!(await page.$eval(W + '.wk-blocks', (e) => e.getClientRects().length > 0))) fails.push('WK-12 Buy Job Time opens nothing in a hunt');
+          await click(page, '.wk-buytime', 300);
+          const id = await page.$eval(W + '.wk-ready .wk-job', (e) => e.getAttribute('data-id'));
+          await click(page, '.wk-ready .wk-job', 300);
+          const went = await page.$eval(W + '.wk', (e) => [e.classList.contains('is-after'), e.querySelector('.wk-board').getAttribute('data-id')].join());
+          await click(page, '[data-hs-act="wafter"]', 300);
+          const back = await page.$eval(W + '.wk', (e) => e.classList.contains('is-after'));
+          await click(page, '[data-hs-act="wafter"]', 300);
+          if (went !== 'false,' + id || !back) fails.push('WK-12 a job for after the hunt goes to ' + went + ', and back ' + back);
+        }
         const r = await page.evaluate((w) => {
-          const q = (s) => document.querySelector(w + s), left = q('.wk-left'), v = left.getBoundingClientRect(), s = q('.wk-start').getBoundingClientRect(), b = q('.wk-board').getBoundingClientRect(), jobs = [...document.querySelectorAll(w + '.wk-job')];
+          const q = (s) => document.querySelector(w + s), left = q('.wk-left'), v = left.getBoundingClientRect(), s = q('.wk-start').getBoundingClientRect(), b = q('.wk-board').getBoundingClientRect(), jobs = [...document.querySelectorAll(w + '.wk-jobs .wk-job')];
           const whole = jobs.filter((e) => { const x = e.getBoundingClientRect(); return x.top >= v.top - 1 && x.bottom <= v.bottom + 1 && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }).length;
           left.scrollTop = 9999;
           const last = [...left.children].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
@@ -225,6 +245,12 @@ async function checks(overrides, shots, opts) {
         }, W);
         await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
         if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
+        if (hunt) {
+          await page.click(W + '[data-hs-act="wafter"]');
+          await page.setViewportSize({ width: 1366, height: 768 });
+          await page.waitForTimeout(1500);
+          if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
+        }
       }
       await ctx.close();
     }
@@ -432,6 +458,9 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
+    ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
+    ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],

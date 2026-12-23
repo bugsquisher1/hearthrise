@@ -551,3 +551,24 @@
 :root[data-ui="iron"] .is-iron.is-low .hf-threat-rows > [data-k="power"]:not([hidden]) + p:not([hidden]) { display: none; }
 :root[data-ui="iron"] .is-iron.is-low .is-warned .hd-trip b { font: 700 var(--t-small)/1.2 var(--f-ui); }
 :root[data-ui="iron"] .is-iron.is-low .is-warned .hf-risk-go > span:not(:last-child) { display: none; }
+
+/* IN A HUNT ON THE SMALLEST LAPTOP SCREEN (1366x641; window-fit.js is-squat): the Depth bar and Hunting Risk filled the page, and Multipliers and Hunting
+   Performance lay under its scroll. The map steps out and the page takes its width: the regions and the party stand over it on one line, the Depth beside the
+   ground's own facts, and the Risk beside its presses. Two hunts compared and the Depth Guide take the map's place, so they keep the page as it was */
+:root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) > .hw-hunts-cols { grid-template: auto minmax(0, 1fr) / 260px auto minmax(0, 1fr); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hi-map, .hmap) { display: contents; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hmap-frame, .hmap-legend) { display: none; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hmap-tabs { grid-area: 1 / 1 / 2 / 3; margin: 0 0 calc(3 * var(--m-ap)); padding-left: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-party { grid-area: 1 / 3; align-self: start; margin: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-grounds { grid-area: 2 / 1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail { grid-area: 2 / 2 / 3 / 4; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail > :not(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-head { justify-content: flex-start; column-gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { display: grid; grid-template: auto repeat(10, auto) 1fr / repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > * { grid-column: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hf-threat { grid-area: 1 / 1 / 2 / 3; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hd-depth { grid-area: 1 / 1 / 13 / 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"]:has(> .hf-threat:not([hidden])) > .hd-depth { grid-row-start: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot { align-items: flex-end; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 1 1 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hp-heads, .hp-row) { grid-template-columns: minmax(0, 1fr) repeat(4, 112px); }

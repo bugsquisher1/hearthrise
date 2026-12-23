@@ -25,7 +25,7 @@ export const ITEM = {
   sig_needs: 'Wymaga',
   sig_needs_on: '{ability} ({weapon})',
   sig_needs_no_shield: '{ability}, bez założonej tarczy',
-  sig_any_shield: 'Dowolna umiejętność dająca tarczę',
+  sig_any_shield: 'Dowolna zdolność dająca tarczę',
   sig_off_bar: '{needs}. Brak na pasku akcji',
   sig_on_shield: 'Miecz i tarcza',
   sig_on_sword: 'Miecz',

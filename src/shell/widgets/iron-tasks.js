@@ -13,7 +13,7 @@
 // Every number is the server's (tally-sections.js tallyOf); nothing here gates or counts. Fetched by ./iron-door.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/tasks.js';
-import { tallyOf, resetWords } from '../../session/tally-sections.js';
+import { tallyOf, resetWords, countsIn, heldOn } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
@@ -143,7 +143,7 @@ export function tasksIconHtml(ctx) {
   const cs = ctx.character, tally = tallyOf(cs);
   if (!tally) return '';
   const n = view.open ? 0 : unseenOf(tally, seenOf(cs)).length, h = huntingOf(cs);
-  const here = h ? tally.held.find((x) => x.hunt === h.huntId) : null;
+  const here = h ? heldOn(tally, h.huntId)[0] : null;
   const word = esc(n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'));
   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
     + (n ? '<b class="hk-n">' + n + '</b>' : '')
@@ -245,7 +245,7 @@ export function patchIronTasks(el, ctx) {
   text(paidOf.querySelector('b'), Math.min(tally.paidToday, tally.perDay) + ' / ' + tally.perDay);
   attr(paidOf, 'title', left ? t('tasks.claimed_tip', { left }) : null);
   rows(heldBox.querySelector('ul'), tally.held, { key: (x) => x.task, build: make, patch: (li, x) => {
-    const task = tallyTask(x.task), kills = taskKills(cs, x), here = !h || x.hunt === h.huntId;
+    const task = tallyTask(x.task), kills = taskKills(cs, x), here = !h || countsIn(x, h.huntId);
     patchRow(li, { icon: faceHtml(x.monster), title: nameOfTask(x.task), words: waitLabel(tally, x, !!h) || (h && here ? '' : huntName(x.hunt)), end: kills + ' / ' + x.target,
       pct: Math.floor(100 * kills / x.target), tip: task && task.gold ? t('tasks.pays', { gold: gold(task.gold) }) : null });
     cls(li, 'is-off', !here && !x.done);

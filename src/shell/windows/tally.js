@@ -20,7 +20,7 @@
 // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
 // intent is in flight; the window changes only from the re-read envelope and her next answer.
 // ════════════════════════════════════════════════════════════════════════
-import { tallyOf, pickWords, countsWords, resetWords } from '../../session/tally-sections.js';
+import { tallyOf, pickWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, partyOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
@@ -62,7 +62,6 @@ const lower = (s) => s.toLowerCase();
 const weightWord = (w) => t('tally.weight_' + w);
 const slotWord = (s) => (TALLY_RULES.slotOrder.includes(s) ? t('tally.slot_' + s) : s);
 const countWord = (n) => (n >= 1 && n <= 3 ? t('tally.count_' + n) : whole(n));
-const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
 /* "120 Giant Rats"; one named creature reads "The Rat King, 5 times". */
 const titleOf = (task, n) => { const row = tallyTask(task); return row && /^(the|[oa]s?) /.test(row.label) ? t('town.times', { task: labelOf(task), n: whole(n) }) : t('tally.task_count', { n: whole(n), task: labelOf(task) }); };
 /* Her pay for a task, named: "a Bronze Platebody", "4 Slime Gel"; the piece alone for a board row's name line. */
@@ -268,8 +267,8 @@ function patchEntry(li, h, st) {
   patchFace(li, h.monster, st);
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
   text(li.querySelector('.ht-get'), [next, getWords(offer)].filter(Boolean).join(' '));
-  const here = st.hunting && st.huntId === h.hunt;
-  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(h.hunt) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
+  const here = st.hunting && countsIn(h, st.huntId);
+  patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(st.huntId) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');
   text(keep.nextElementSibling, t('tally.keep'));
   attr(keep.parentElement, 'title', t('tally.keep_why'));

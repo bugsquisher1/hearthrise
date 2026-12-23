@@ -27,7 +27,7 @@ import { keylessOn } from '../key-words.js';
 import { levelOf } from '../../session/character-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { tipOf } from '../../render/gloss.js';
-import { tallyOf } from '../../session/tally-sections.js';
+import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { taskKills } from '../hud-predict.js';
@@ -257,11 +257,10 @@ export function depthMark(cs, hunt) {
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
     kills on screen since that save (hud-predict.js; it stood still 90 s beside a Kills line that rose), one short of done until the server says done. */
 export function taskLine(cs, hunt) {
-  const tl = hunt ? tallyOf(cs) : null;
-  const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
-  const row = x ? tallyTask(x.task) : null;
-  if (!x || !row) return '';
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
+  const on = heldOn(tallyOf(cs), hunt), x = on.find((r) => !r.done) || on[0];
+  if (!x || !tallyTask(x.task)) return '';
+  const label = labelOf(x.task);
+  return x.done ? t('hud.task_done', { label }) : t('hud.task_line', { label, n: taskKills(cs, x), of: x.target });
 }
 
 /**

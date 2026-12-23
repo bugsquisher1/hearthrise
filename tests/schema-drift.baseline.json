@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
+ "digest": "71c82239d0fa1bede1eca9e57ad3aa5cd6fcd0dac296f95cbd1fe4912e44bb05",
  "counts": {
   "relations": 475,
-  "functions": 1336,
+  "functions": 1337,
   "policies": 127,
   "indexes": 700,
   "triggers": 174,
@@ -1548,6 +1548,7 @@
    "hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)",
    "hr_tally_blocker(p_user uuid, p_slot integer, p_task text, p_weight text, p_hunting boolean)",
    "hr_tally_board(p_on boolean, p_day integer)",
+   "hr_tally_called_win(p_user uuid, p_slot integer, p_session uuid, p_call text, p_at timestamp with time zone)",
    "hr_tally_claim(p_user uuid, p_slot integer, p_session uuid)",
    "hr_tally_claims_immutable()",
    "hr_tally_collect(p_slot integer, p_idem uuid)",

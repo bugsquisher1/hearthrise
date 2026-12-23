@@ -31,6 +31,8 @@
 //         count "Rat King wins: 2/10", the press off and nothing sent; after a reload, before any quote, the count from the envelope's
 //         entry_gates; a seat one short is named ("Tessaly: Rat King wins 9/10"); the envelope's shut gate holds the press off over an older
 //         quote; every win earned turns it on; call_wins and party_wins refusals say their numbers and that nothing was charged
+//   BW-12 TAMSIN'S TASK ON HIM (Tyler 2026-12-23): the hero's own open task and its count beside the slider ("Hunting Task: The Rat King 2/5"); none held, or
+//         done, no line
 //   BW-9  WHAT A WIN EARNS AND WHAT THE ROOM RISKS (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): the section lists what a
 //         win can drop from the SERVER'S projection (its rows, its order, its odds: the quote here names odds the data does not hold), above the press;
 //         a weak party (a hero under his Level, no tank, no healer, a bar with no food) reads a line for each before the slider and beside it, and no
@@ -247,6 +249,21 @@ async function checks(overrides) {
       const heroes = await page.evaluate(() => { const e = document.querySelector('.hw-call-f-heroes'); return e && e.offsetParent !== null ? e.textContent : null; });
       if (heroes !== 'Heroes: 2. Stamina cost applies to each hero.') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
       await ctx.close();
+    }
+    /* BW-12: TAMSIN'S TASK ON HIM (Tyler 2026-12-23: a boss beaten through Call Out counts): the hero's own open task, the server's count, beside the slider;
+       a hero who holds none, or one already done, reads no line */
+    {
+      const king = (kills, done) => ({ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills, target: 5, keep: false, done, done_at: done ? '2025-10-17T10:00:00.000Z' : null, wait: null });
+      const rats = { place: 2, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 4, target: 18, keep: false, done: false, done_at: null, wait: null };
+      for (const [held, want] of [[[rats, king(2, false)], 'Hunting Task: The Rat King 2/5'], [[king(5, true)], null], [[rats], null]]) {
+        const { ctx, page, errors } = await open({ ...PARTY(0), tally: { held, paid_today: 0, per_day: 3, held_max: 3, weight: 'light', order: [], recent: [], day_ends_at: null } }, QUOTE({}));
+        await press(page, '[data-hs-act="call-warn"]', 'BW-12');
+        await page.waitForTimeout(150);
+        const line = await shown(page, '.hw-call-f-task') ? await txt(page, '.hw-call-f-task') : null;
+        if (line !== want) fails.push('BW-12 with ' + held.map((h) => h.task + ' ' + h.kills).join(' and ') + ' the slider reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(want));
+        if (errors.length) fails.push('BW-12 console errors: ' + errors.join(' | ').slice(0, 300));
+        await ctx.close();
+      }
     }
     /* BW-11: NATURAL WINS BEFORE THE CALL (2027-05-05-entry-gates.sql; Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before
        you can call them out"). Every number is the server's: the quote's `wins`, or before a quote and after a reload the envelope's entry_gates. */
@@ -550,6 +567,8 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  /* BW-12 Tamsin's task on him (1943-tally-called-wins.sql) */
+  { name: 'task: a finished task still asks for wins', file: 'src/shell/windows/boss-call-pane.js', from: '.find((x) => !x.done), taskLi', to: '[0], taskLi', want: /BW-12/ },
   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */
   { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !!q && q.available && !v.now && !v.pending;', want: /BW-11/ },
   { name: 'wins: the wins still owed are never drawn', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-wins'), v.now ? [] :", to: "rows(box.querySelector('.hw-call-wins'), v.now || true ? [] :", want: /BW-11/ },

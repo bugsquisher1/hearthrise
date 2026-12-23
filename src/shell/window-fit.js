@@ -162,29 +162,30 @@ export function needed(w) {
 /* Rule 1 for a floating window: its foot inside the World, its head first (the place the manager keeps is unchanged); under ?ui=iron its foot
    also above the dock and the line over it where its column crosses them (`floor`), so a window dragged low on a large screen never lies
    under the menu on a smaller one (final play-through 2026-12-22, 18-dock-over-inventory), and it stays as tall as the dock let it be: a drag
-   by the title never grows it (town review 2026-12-23), and it is never taller than the room over the menu. Each pass measures from the place it
-   was put, not from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's column was
-   pushed to the top of the screen and stayed there (hunting review 2026-12-22, H28). */
+   by the title never grows it (town review 2026-12-23), and it is never taller than the room over the menu. Each pass measures from the place
+   it was put, not from where the last pass held it: a page still loading has its menu at the top for a moment, and a Chat over the menu's
+   column was pushed to the top of the screen and stayed there (hunting review 2026-12-22, H28). */
 const dockedCap = new WeakMap(), heldAt = new WeakMap();
 function holdInside(w, layer, gap, floor = [], bars = []) {
-  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), iron = ironRoot(w), was = iron ? heldAt.get(w) : null;
+  const room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap), iron = ironRoot(w);
   if (iron && !w.classList.contains('is-sized')) {
     const v = floatCap(dockedCap.get(w), room - topEdge(true), Math.min(...bars.map((q) => q.top), Infinity) - 2 * gap) + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     if (!w.classList.contains('is-size-l')) w.removeAttribute('data-hs-over');   // dragged clear of the bar, it no longer stands over it
   }
-  const held = !!was && was.top === w.style.top, at = heldTop(held ? was.put : w.offsetTop, w.offsetHeight, room, topEdge(iron));
-  if (at.top !== at.put || held) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
+  const was = iron ? heldAt.get(w) : null, same = !!was && was.top === w.style.top;
+  const at = heldTop(same ? was.put : w.offsetTop, w.offsetHeight, room, topEdge(iron));
+  if (at.top !== at.put || same) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
   if (at.top !== at.put) heldAt.set(w, { put: at.put, top: w.style.top }); else heldAt.delete(w);
   trimEnds(w);
 }
 
+/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
+export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
+
 /** How tall a floating window may be: what the dock last gave it (`was`; null: all it needed), or for one that opens where the player left it the room
  *  over the action bar (`over`), and never more than `room`. Pure. */
 export const floatCap = (was, room, over) => Math.min(room, was === undefined ? over : was === null ? Infinity : was);
-
-/** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `top`. Pure. */
-export const heldTop = (put, height, room, top = 0) => ({ put, top: put + height > room ? Math.max(top, room - height) : put });
 
 /** How far down a floating window `width` px wide at `left` may reach: the World's foot, or one gap above the highest `floor` box its column
  *  crosses. Pure. */

@@ -10,11 +10,13 @@
 // The tab picked is display scratch on the feed. Off a hunt there is no loot and no fight: only Chat's own press shows, while Chat is shut.
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, huntOf } from '../../session/hunt-sections.js';
+import { levelOf } from '../../session/character-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { logFor } from '../../hunt-view/combat-log.js';
 import { CHAT_TABS } from '../../data/chat-channels.js';
+import { GROUND_LOOT } from '../../session/residue.js';
 import { isRareOnly } from '../bag-model.js';
 import { heroNow } from '../hud-predict.js';
 import { itemIconHtml, itemName } from './bits.js';
@@ -43,6 +45,9 @@ function lootLines(cs) {
 /** The combat lines the feed shows, the newest first: this hunt's (`session`), as many as fit. Pure. */
 export const feedLines = (lines, session) => lines.filter((l) => l.hunt === session).slice(-FEED_LINES).reverse();
 
+/** What Show Loot's picks do, one a line, for a hero of `level` (showsOnGround's own rule). Pure. */
+export const groundTip = (level) => [t('hud.ground_tip')].concat(GROUND_LOOT.map((m) => t('hud.ground_tip_' + m, { gp: whole(level || 1) }))).join('\n');
+
 /** The skeleton (built once). */
 export function ironFeedHtml(ctx) {
   hudSheet(ctx.doc);
@@ -51,7 +56,7 @@ export function ironFeedHtml(ctx) {
     + '<button type="button" class="ik-tab hi-feed-chat" data-hs-act="feed-chat" title="' + t('windows.chat_peek_open') + '">' + t('windows.chat_peek_none') + '<b class="hk-n"></b> <kbd>' + t('controls.enter') + '</kbd></button></div>'
     + '<ol class="hi-feed-l is-loot"></ol><button type="button" class="hi-feed-log" data-hs-act="feed-log" aria-label="' + TABS[1][1] + '"><ol class="hi-feed-l is-combat"></ol></button>'
     + '<p class="hi-feed-none">' + t('hud.feed_none') + '</p>'
-    + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground" title="' + t('hud.ground_tip') + '"></button></p></section>';
+    + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground"></button></p></section>';
 }
 
 /** Every room's unread, the private conversations' with them: what Chat's press counts. Pure over the stores. */
@@ -81,7 +86,9 @@ export function patchIronFeed(el, ctx, ground) {
       build: (l) => element(ctx.doc, '<li>' + itemIconHtml(ctx.glyphs, l.item) + '<span></span><small></small><b></b></li>'),
       patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', itemName(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
-    text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + ground.of(cs)));
+    const pick = box.querySelector('.hi-feed-ground button');
+    text(pick, t('hud.ground_' + ground.of(cs)));
+    attr(pick, 'title', groundTip((levelOf(cs) || {}).level));
   } else {
     rows(box.querySelector('.is-combat'), feedLines(logFor(cs).lines(), h.sessionId), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); attr(li, 'title', l.text); } });
   }

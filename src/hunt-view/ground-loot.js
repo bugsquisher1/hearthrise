@@ -14,7 +14,8 @@ export const groundLootOf = (cs) => (cs && cs.record && cs.record.residue && cs.
 /** The pick after `mode`, round to the first. Pure. */
 export const nextGroundLoot = (mode) => GROUND_LOOT[(GROUND_LOOT.indexOf(mode) + 1) % GROUND_LOOT.length];
 
-/** Does this drop show under `mode`? A valuable is gold, a Rare, or an item worth at least the hero's Level in gold. Pure. */
+/** Does this drop show under `mode`? A valuable is gold, a Rare, or worth at least the hero's Level in gold (at Level 5 Valuables looked like
+ *  Hidden without the gold; hunting review 2026-12-23 H61). Pure. */
 export function showsOnGround(mode, id, level) {
   if (mode === 'none') return false;
   if (mode === 'rare') return isRareItem(id);

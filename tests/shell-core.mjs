@@ -2526,7 +2526,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
-  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },

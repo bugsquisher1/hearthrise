@@ -43,6 +43,12 @@ const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 56
 /* The narrowest the docked card stands beside a bar that clips its column (its title, its lines and its foot's two presses still fit). */
 export const COACH_NARROW = 232;
 
+/* ?ui=iron: the docked card is as wide as its column where no bar crosses it (at 260 px its third line was cut under the Party's details); null keeps its own width. */
+export function coachColumn(left, cw, col, bars, gap) {
+  const w = col.length ? Math.floor(Math.max(...col.map((q) => q.left + q.width)) - left) : 0;
+  return w > cw && !bars.some((q) => q.left < left + w + gap && q.left + q.width > left) ? w : null;
+}
+
 /** THE CARD BESIDE THE BAR (?ui=iron; final play-through 2026-12-22 s14: at 1366 the combat controls raised the action bar, whose frame
  *  reaches 9 px into the left column, and the card left the column for a strip across the field): the width the card docked at `left`,
  *  `cw` wide, takes to end one gap before the bars `bars` that cross it, or null when it needs no narrowing or that would be under
@@ -70,6 +76,8 @@ const PLATES = Object.freeze(['online', 'chat-peek']);
 /* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
 const FEED_FULL_PX = 216;
 const FEED_MIN_PX = 150;
+/** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
+export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
@@ -176,8 +184,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const out = Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
     const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
     if (!feed || !feed.offsetHeight) return out;
-    const q = rel(feed), height = Math.max(q.height, FEED_FULL_PX), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height });
-    return out.concat({ left: at.left, top: q.top + q.height - height, width: q.width, height });
+    const q = fullFeed(rel(feed)), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
+    return out.concat({ ...q, left: at.left });
   }
 
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
@@ -330,7 +338,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false, strip = Infinity, narrow = null;
+    let at = null, tight = false, strip = Infinity, narrow = null, wide = null;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -350,9 +358,12 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
       let cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE)
         : (host.style.getPropertyValue('--coach-cw') ? COACH_WIDE : card.offsetWidth) || COACH_WIDE;   // never the strip's own width, which is the bar's, nor the width it was narrowed to
-      let bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
+      const iron = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer'), home = barsAtHome();
+      wide = iron ? coachColumn(left, cw, col, home, gap) : null;
+      cw = wide ?? cw;
+      let bars = home.filter((q) => q.left < left + cw && q.left + q.width > left);
       /* under ?ui=iron a bar that only clips the card's right edge narrows the card, which keeps its column (coachBeside) */
-      narrow = uiIron(worldHud.ownerDocument) && !card.classList.contains('is-offer') ? coachBeside(left, cw, bars, gap) : null;
+      narrow = iron ? coachBeside(left, cw, bars, gap) : null;
       if (narrow !== null) { cw = narrow; bars = []; }
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
@@ -366,7 +377,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const was = [host.style.getPropertyValue('--coach-x'), host.style.getPropertyValue('--coach-y'), host.style.getPropertyValue('--coach-h')].join();
     if (!at) { if (was !== ',,') for (const k of ['--coach-x', '--coach-y', '--coach-h']) host.style.removeProperty(k); }
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
-    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && narrow !== null ? narrow + 'px' : '';
+    const cwWas = host.style.getPropertyValue('--coach-cw'), cwNow = at && (narrow ?? wide) !== null ? (narrow ?? wide) + 'px' : '';
     if (cwWas !== cwNow) { if (cwNow) host.style.setProperty('--coach-cw', cwNow); else host.style.removeProperty('--coach-cw'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
@@ -423,7 +434,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);
       const left = onBar || kept ? null : to;
       plate.classList.toggle('is-under-dock', left === null);
-      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(q, { left })); }
+      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q) : q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
     if (alerts) coachYields(alerts);

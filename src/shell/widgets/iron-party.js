@@ -57,6 +57,8 @@ export function paintBust(doc, canvas, sprite, dye) {
   }).catch(() => {});   // the socket stays empty; the next card asks again
 }
 
+const LONG_NAME = 15;   // letters a name holds at the list's own size at 1366 (iron-hud.css .hp-name.is-long); names go to twenty
+
 /** What the card adds to party-panel.js patchMember. */
 export function patchIronMember(el, m, ctx, selfSeat) {
   const own = ownHeroOf(ctx, m, selfSeat), who = partyPeopleOf(ctx.character).get(m.seat);
@@ -70,6 +72,9 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   prop(face, 'disabled', go === null);
   attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }));
   cls(el, 'is-own', go !== null);
+  const name = el.querySelector('.hp-name');
+  cls(name, 'is-long', m.name.length > LONG_NAME);
+  attr(name, 'title', m.name);
   /* a friend's stamina is the hunt's own word for the seat, when it sends one */
   const stam = own && own.cs ? staminaOf(own.cs) : null, left = stam ? stam.shownMs : m.staminaMs;
   text(el.querySelector('.hp-stam > b'), Number.isFinite(left) ? shortTime(left) : '–');

@@ -44,7 +44,7 @@ const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t 
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
 
 async function townRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Ada Thornfield'; } });
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Bartholomew Ashgrove'; } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.it-heroes .it-face') && !!document.querySelector(go), GO, 6000))) { fails.push('IT-1 no top bar in town'); await o.ctx.close(); return; }
   await o.page.waitForTimeout(700);
   await shot(o.page, 'top-town');
@@ -53,13 +53,13 @@ async function townRule({ fails, open, shot, runs }) {
       name: e.querySelector('.char-tab-name').textContent, face: [...e.querySelector('canvas').getContext('2d').getImageData(0, 0, e.querySelector('canvas').width, e.querySelector('canvas').height).data].some((v) => v) }));
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
     const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
-    if (!/^Ada Thornfield /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
+    if (!/^Bartholomew Ashgrove /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
-    /* the room for the right piece is counted once: twice, and four heroes at 1366 read "O...", "Sab..." */
-    const kept = await o.page.$eval('.char-strip', (e) => getComputedStyle(e).paddingRight);
-    if (kept !== '14px') fails.push('IT-1 the bar keeps ' + kept + ' free at its right end, so the names are cut');
+    /* four heroes ask for 622 px: at 1366 the row gives it them, the place beside it */
+    const four = await o.page.$eval('.char-strip', (e) => { const w = e.style.getPropertyValue('--it-w'); e.style.setProperty('--it-w', '622px'); const r = Math.round(parseFloat(getComputedStyle(e).gridTemplateColumns)); e.style.setProperty('--it-w', w); return r; });
+    if (four < 620) fails.push('IT-1 four heroes get ' + four + ' px of the 622 they need');
     const seats = await o.page.$$eval('.char-tool.is-recruit .it-seat', (l) => l.length);
     if (seats !== 3) fails.push('IT-1 three recruits wait and ' + seats + ' seats are open');
     await o.page.click('.char-tool.is-recruit', { timeout: 3000 }).catch(() => {});
@@ -78,7 +78,7 @@ async function townRule({ fails, open, shot, runs }) {
 }
 
 async function huntRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); } });
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
@@ -100,7 +100,13 @@ async function huntRule({ fails, open, shot, runs }) {
       const q = await boxes(o.page, { feed: '.hi-feed', bar: '.hi-bar', party: '[data-hs-widget="party"]' });
       if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with the Party\'s details open' : '') + ': ' + JSON.stringify(q));
       if (!q.feed && !open2) fails.push('IT-3 no feed at ' + size.width);
+      const cut = await o.page.$$eval('.hp-name', (l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+      if (cut.length) fails.push('IT-3 the Party cuts ' + cut.join() + ' at ' + size.width);
     }
+    /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
+    const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-acts');
+      return { says: [label, ...e.querySelectorAll('.hp-rule-by, .hh-seg')].filter((x) => x.offsetWidth).map((x) => x.textContent), lines: Math.round(r(label).height / parseFloat(getComputedStyle(label).lineHeight)), gap: Math.round(r(leave).top - r(e).bottom) }; });
+    if (rule.says.length !== 3 || !/^Set by /.test(rule.says[1]) || rule.says[2] !== 'Return Together' || rule.lines !== 1 || rule.gap > 16) fails.push('IT-3 the leader\'s rule reads ' + JSON.stringify(rule));
     /* a window over the feed's corner (narrow, so there is room between it and the bar): the feed waits, it never prints beside it */
     await o.page.setViewportSize({ width: 1911, height: 1000 });
     await o.page.keyboard.press('b');
@@ -127,6 +133,12 @@ async function huntRule({ fails, open, shot, runs }) {
     const alpha = Number((look.ground.match(/[/,]\s*([\d.]+)\)$/) || [])[1]);
     if (look.frame !== 'none' || look.plate !== 'none' || !(alpha > 0.5 && alpha < 0.95)) fails.push('IT-4 the Analyzer is not the light, see-through one: ' + JSON.stringify(look));
     if (look.tabs !== 5 || look.last > look.room - 2) fails.push('IT-4 its five tabs run past its edge: ' + JSON.stringify(look));
+    /* the words stand apart, and a hero's 20 letters never squeeze the word Party (H60, H62) */
+    const gaps = await o.page.$eval('.hi-analyzer', (e) => { const text = (x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); };
+      const t = [...e.querySelectorAll('.ha-tab')].map(text), [hero, party] = ['hero', 'party'].map((s) => e.querySelector('.hi-an-scope[data-scope="' + s + '"]')), was = hero.textContent;
+      hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, off = text(party).right - e.querySelector('.ha-clocks').getBoundingClientRect().left; hero.textContent = was;
+      return { least: Math.round(Math.min(...t.slice(1).map((r, i) => r.left - t[i].right))), cut, off: Math.round(off) }; });
+    if (gaps.least < 7 || gaps.cut > 0 || gaps.off > 0) fails.push('IT-4 the tabs stand ' + gaps.least + ' px apart; beside a long name Party is cut by ' + gaps.cut + ' or runs ' + gaps.off + ' px into the session');
     const tabsShown = () => o.page.$eval('.hi-analyzer .ha-tabs', (e) => e.offsetHeight > 0);
     await o.page.click('.hk-tasks-go');
     await o.page.waitForTimeout(500);
@@ -248,20 +260,24 @@ const MUTANTS = [
   ['IT-3 the strip stays in a hunt', 'src/styles/iron-top.css', '> .char-strip { display: none; }', '> .char-strip { opacity: 1; }'],
   ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px; }', '{ right: 14px; }'],
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
-  ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
+  ['IT-4 the tabs read as one line', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro);', '.hi-analyzer .ha-tab { padding-inline: 1px;'],
+  ['IT-4 a long name squeezes Party', 'src/styles/iron-hud.css', '.hi-an-scope[data-scope="party"] { flex: none; }', '.hi-an-scope[data-scope="party"] { flex: 0 1 auto; }'],
+  ['IT-3 the leader\'s rule is two dead presses', 'src/styles/iron-hud.css', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { display: none; }', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { opacity: 1; }'],
+  ['IT-3 a long name is cut in the Party', 'src/styles/iron-hud.css', '.hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }', '.hp-name.is-long { letter-spacing: .06em; }'],
+  ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
   ['IT-10 four suggestions stand over the hunting task', 'src/shell/widgets/iron-tasks.js', 'const SUGGESTED_MIN = 2;', 'const SUGGESTED_MIN = 9;'],
   ['IT-10 a tall screen holds suggestions back', 'src/shell/widgets/iron-tasks.js', 'let n = most;', 'let n = Math.min(most, 2);'],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
-  ['IT-1 the bar keeps the right piece\'s room twice', 'src/app/character-strip.js', "row && !row.querySelector('.it-go') ?", 'row ?'],
-  ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 236', 'HERO_MAX = 100'],
+  ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
+  ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
   ['IT-3 the feed steps out from under a window', 'src/shell/hud-room.js', 'const left = onBar || kept ? null : to;', 'const left = onBar ? null : to;'],
   ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', "...worldHud.querySelectorAll('.hi-supwin.is-open')", ''],
   ['IT-8 the tip\'s arrow points at the gold', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(', 'const tip = hangFromRing('],
   ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
-  ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'heldTop(held ? was.put : w.offsetTop', 'heldTop(false ? was.put : w.offsetTop'],
+  ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'same ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];
 

@@ -36,6 +36,7 @@
 //   IH-22 the combat feed shows this hunt's lines only, the newest first (H05: a new hunt opened on the last one's blows)
 //   IH-23 a task's count in the list is the server's plus the kills since, on the ground hunted only, never finished before the server says so (H06)
 //   IH-24 the item tip under the switch: a piece's numbers with no story, slot line or old word under them (H08), today's with the switch off
+//   IH-25 the Party keeps no empty row over Leave Party while the hunt bar's Leave Hunt takes every own hero (hunting review H67)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -51,7 +52,8 @@ import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/gr
 import { isRareItem } from '../src/core/rare-items.js';
 import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
-import { lootOrder, feedLines } from '../src/shell/widgets/iron-feed.js';
+import { lootOrder, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
+import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
 import { taskKills } from '../src/shell/hud-predict.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
@@ -68,7 +70,8 @@ import { IRONHUD as plIron } from '../src/data/text/pl-PL/ironhud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
-import { coachBeside } from '../src/shell/hud-room.js';
+import { keepsRow } from '../src/shell/widgets/party-leave.js';
+import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
@@ -135,7 +138,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -159,7 +162,9 @@ export function check(M) {
   ok('IH-2', !!rare && !!cheap && !!dear, 'the catalogue has no Rare, no 1 gp item or no dear one to try: ' + [rare, cheap, dear]);
   ok('IH-2', shows('all', cheap) && shows('all', rare), 'All hides a drop');
   ok('IH-2', shows('value', rare) && shows('value', dear) && !shows('value', cheap), 'Valuables shows ' + cheap + ' or hides ' + rare + ' or ' + dear);
-  ok('IH-2', shows('value', 'coins') && !shows('rare', 'coins') && !shows('none', 'coins'), 'gold is not a valuable, or falls under Rare Only or Hidden');
+  ok('IH-2', shows('all', LOOT_FALL.coins) && shows('value', LOOT_FALL.coins) && !shows('rare', LOOT_FALL.coins) && !shows('none', LOOT_FALL.coins), 'gold falls under the wrong picks: Valuables shows it, Rare Only and Hidden do not');
+  const says = M.groundTip(40).split('\n');
+  ok('IH-2', says.length === 1 + GROUND_LOOT.length && GROUND_LOOT.every((m, i) => says[i + 1].startsWith(en['ground_' + m] + ':')) && says.some((l) => l.includes('40 gp')), 'Show Loot does not say what each pick shows: ' + says.join(' | '));
   ok('IH-2', shows('rare', rare) && !shows('rare', dear), 'Rare Only shows ' + dear + ' or hides ' + rare);
   ok('IH-2', !shows('none', rare), 'None shows ' + rare);
   /* IH-3 */
@@ -203,6 +208,12 @@ export function check(M) {
   /* IH-12 */
   const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
   ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  /* IH-25 */
+  ok('IH-25', !M.keepsRow(true, true, true, 4) && M.keepsRow(true, false, true, 2) && M.keepsRow(false, true, true, 4) && !M.keepsRow(true, false, false, 2) && !M.keepsRow(false, false, true, 1), 'a gap waits over Leave Party, or the live board lost its kept row');
+  const few = M.fullFeed({ left: 14, top: 629, width: 177, height: 127 }), many = M.fullFeed({ left: 14, top: 500, width: 177, height: 256 });
+  ok('IH-22', few.top === 540 && few.top + few.height === 756 && few.left === 14 && many.top === 500 && many.height === 256, 'an alert over a short loot list lies on its tabs once it is full: ' + JSON.stringify([few, many]));
+  ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12) === 316, 'the card is not as wide as the Party above it: ' + M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12));
+  ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(335)], 12) === null && M.coachColumn(14, 260, [{ left: 14, width: 240 }], [], 12) === null, 'the card widens against the bar, or to less than its own width');
   ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
   ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
   /* IH-13 */
@@ -315,7 +326,8 @@ const MUTANTS = [
   ['IH-1', 'the channels fill from the top', { channelAt: (x, y) => channelAt(x, 99 - y) }],
   ['IH-2', 'the picks stop at the last', { nextGroundLoot: (m) => GROUND_LOOT[Math.min(GROUND_LOOT.length - 1, GROUND_LOOT.indexOf(m) + 1)] }],
   ['IH-2', 'Rare Only shows a dear common item', { showsOnGround: (m, id, lv) => showsOnGround(m === 'rare' ? 'value' : m, id, lv) }],
-  ['IH-2', 'Valuables hides the gold', { showsOnGround: (m, id, lv) => id !== 'coins' && showsOnGround(m, id, lv) }],
+  ['IH-2', 'Valuables hides the gold', { showsOnGround: (m, id, lv) => id !== LOOT_FALL.coins && showsOnGround(m, id, lv) }],
+  ['IH-2', 'Show Loot says only what it is', { groundTip: () => en.ground_tip }],
   ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
@@ -330,6 +342,8 @@ const MUTANTS = [
   ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
   ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
   ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
+  ['IH-12', 'the docked card keeps 260 px under a wider column', { coachColumn: () => null }],
+  ['IH-12', 'the docked card widens into the bar', { coachColumn: (l, cw, col) => col[0].width }],
   ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
   ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
@@ -363,6 +377,8 @@ const MUTANTS = [
   ['IH-21', 'a skill marks its target', { targetOf: (cs) => { const at = { unit: null }; cs.timeline.subscribe((ev) => { if (ev.u === 1) at.unit = ev.t; }); return at; } }],
   ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
   ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],
+  ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
+  ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
   ['IH-22', 'the oldest line stands first', { feedLines: (l, s) => feedLines(l, s).reverse() }],
   ['IH-23', 'the list waits for the save', { taskKills: (_cs, x) => x.kills }],
@@ -384,5 +400,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-24 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-25 hold');
 process.exit(reds.length ? 1 : 0);

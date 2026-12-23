@@ -187,7 +187,7 @@ function suppliedHero(hero, since, price) {
  * THE GAINS AFTER A SAVE: the ledger's last record less the last one at or before `atMs` (a saved point): { lx, kills, share, coin }
  * (a record with no `coin` reads its `share`). A save at or past the prediction's last swing leaves nothing; one before the ledger's
  * first record counts from its start. `playedAt(t)`: the heroes and the supplies at an instant (above).
- * @param {Array<{at: number, lx: number, kills: Record<string, number>, share: Record<string, number>, coin?: Record<string, number>}>} ledger
+ * @param {Array<{at: number, lx: number, kills: Record<string, number>, share: Record<string, number>, coin?: Record<string, number>, crew?: {lx: number, coin: Record<string, number>, used: Record<string, number>, bought: Record<string, number>}}>} ledger
  * @param {number} atMs
  */
 export function hudGainsSince(ledger, atMs) {

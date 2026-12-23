@@ -232,10 +232,10 @@ export function mountCharacterStrip(host, o) {
   let noteTimer = 0;
   const glyphs = () => (o.glyphs ? o.glyphs() : {});
 
-  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. */
+  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. The new top bar's sheet keeps its own room for it. */
   function clearLaunchers() {
     const row = doc.querySelector('.hs-launchers');
-    style(host, 'padding-right', row && !row.querySelector('.it-go') ? row.offsetWidth + 8 + 'px' : null);   // the new top bar keeps its right piece a column (iron-top.css)
+    style(host, 'padding-right', row && !ironHud(doc) ? row.offsetWidth + 8 + 'px' : null);
   }
 
   function patch() {

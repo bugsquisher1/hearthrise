@@ -72,7 +72,7 @@ async function check(M) {
   const hero = () => ({ record: { residue: {} }, setResidue(k, v) { this.record.residue[k] = v; } }), two = [hero(), hero()];
   M.sizeStore(two[0], () => two).write('chat', { w: 560.4, h: 300 });
   ok('IC-1', two.every((c) => M.sizeStore(c).read('chat')?.w === 560 && M.sizeStore(c).read('chat').h === 300), 'the next hero has another size of Chat');
-  ok('IC-1', M.heldTop(457, 236, 681).top === 445 && M.heldTop(457, 236, 681).put === 457 && M.heldTop(457, 236, 70).top === 0 && M.heldTop(457, 236, 700).top === 457, 'a box over the menu stands at ' + JSON.stringify(M.heldTop(457, 236, 681)));
+  ok('IC-1', M.heldTop(457, 236, 681).top === 445 && M.heldTop(457, 236, 681).put === 457 && M.heldTop(457, 236, 70).top === 0 && M.heldTop(457, 236, 700).top === 457 && M.heldTop(457, 236, 70, 12).top === 12, 'a box over the menu stands at ' + JSON.stringify(M.heldTop(457, 236, 681)));
   /* IC-2 */
   const withTrade = await socialOf(true, [{ tab: 'w:1', name: 'Tobin', unread: 2 }]), without = await socialOf(false), ids = (s, st = {}) => M.ironChatTabs(s, st).map((x) => x.id).join();
   ok('IC-2', ids(withTrade) === 'all,global,trade,system,w:1', 'the tabs with a Trade room are ' + ids(withTrade));

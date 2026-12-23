@@ -1036,7 +1036,7 @@ async function planRules(base) {
   if (upgradeOf({ read: (k) => ranger[k] }).ops.helmet !== 'leather_helmet') fails.push('AW-21 a ranger with no pick would put on ' + JSON.stringify(upgradeOf({ read: (k) => ranger[k] }).ops));
   /* A TANK IS DRESSED IN HEAVY WHATEVER TAMSIN PAYS IT IN (live 2026-12-23: a Level 34 sword and shield with light picked there; the company's Start took off
      the heavy pieces it had put on by hand). The browser's pick and the server's, over one hero's sections: a worn light piece goes for the heavy one, a
-     worn heavy one stays, a bare slot with only light in the bag still takes it; the same hero without the shield follows the pick. */
+     worn heavy one stays, a bare slot with only medium in the bag still takes it (light costs Melee Accuracy, so it never beats bare); the same hero without the shield follows the pick. */
   {
     const { wearInputOf, pickUpgrades } = await imp('src/core/upgrade-pick.js');
     const TANK = { weapon: 'iron_sword', shield: 'ironbound_shield' };
@@ -1051,7 +1051,8 @@ async function planRules(base) {
       ['worn light, no pick at Tamsin\'s', wears({ ...TANK, helmet: 'adept_helmet' }, { iron_helm: 1 }, null), helm],
       ['worn heavy, light in the bag', wears({ ...TANK, helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({})],
       ['bare, both in the bag', wears(TANK, { iron_helm: 1, adept_helmet: 1 }, 'light'), helm],
-      ['bare, only light in the bag', wears(TANK, { adept_helmet: 1 }, 'light'), both({ helmet: 'adept_helmet' })],
+      ['bare, only light in the bag', wears(TANK, { adept_helmet: 1 }, 'light'), both({})],
+      ['bare, only medium in the bag', wears(TANK, { studded_helmet: 1 }, 'light'), both({ helmet: 'studded_helmet' })],
       ['no shield, light picked', wears({ weapon: 'iron_sword', helmet: 'iron_helm' }, { adept_helmet: 1 }, 'light'), both({ helmet: 'adept_helmet' })],
     ]) if (got !== want) fails.push('AW-21 a tank, ' + what + ', puts on ' + got + ', wanted ' + want);
   }

@@ -152,6 +152,7 @@ export const HUNTS = {
   party_not_warned: 'Drużyna nie dostała ostrzeżenia. {why}',
   enter_anyway_hint: 'Kliknij ponownie, aby iść.',
   bag_near: '{name}: torba {used} z {cap}.',
+  reserve_ends: 'Poniżej rezerwy złota ({keep}) nie kupisz zapasów. Polowanie skończy się, gdy się wyczerpią.',
   plan_anyway_hint: 'Kliknij Ustaw mimo to, aby zaplanować',
   ask_ground: '{ground}: {who}',
   gathering: 'Zbieranie drużyny: {ground}…',

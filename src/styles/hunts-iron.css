@@ -114,7 +114,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .is-iron .hi-seat > .hi-fit { margin-inline: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hi-seat-lv { grid-area: lv; }
-:root[data-ui="iron"] .is-iron .hi-seat-st { grid-area: st; display: flex; justify-content: space-between; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hi-seat-st:not([hidden]) { grid-area: st; display: flex; justify-content: space-between; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hi-seat-st > i { font-style: normal; }
 :root[data-ui="iron"] .is-iron .hi-seat-st > b { font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hi-seat.is-open { display: grid; place-items: center; grid-template: none; }
@@ -485,7 +485,7 @@
   :root[data-ui="iron"] .is-iron .hi-seat-name { margin: calc(-1.5 * var(--m-ap)) calc(-2 * var(--m-ap)) 0 0; font-size: var(--t-micro); }
   :root[data-ui="iron"] .is-iron :is(.hi-seat-lv, .hi-seat-st) { font-size: var(--t-micro); line-height: 1.03; }
   :root[data-ui="iron"] .is-iron .hi-seat-lv { align-self: end; }
-  :root[data-ui="iron"] .is-iron .hi-seat-st { display: grid; align-self: start; gap: 0; }
+  :root[data-ui="iron"] .is-iron .hi-seat-st:not([hidden]) { display: grid; align-self: start; gap: 0; }
 }
 
 /* the Depth bar is read before the picture, and before the warning's sentence, which its tooltip says (hunt-facts.js barFirst) */

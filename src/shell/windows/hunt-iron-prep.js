@@ -13,7 +13,7 @@ import '../../data/text/late/depth.js';
 import '../../data/text/late/ironhud.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { gold, whole } from '../../render/format.js';
+import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { paintName } from '../../render/name-fit.js';
@@ -24,7 +24,7 @@ import { nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf, staminaOf, goldFloorOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
-import { beforeLines, storeBuysOf, supplyCells } from '../hunt-go.js';
+import { beforeLines, reserveWords, storeBuysOf, supplyCells } from '../hunt-go.js';
 import { patchDo } from './hunt-detail.js';
 import { patchRows } from './hunt-facts.js';
 import { staminaWords } from './hunt-strip.js';
@@ -62,12 +62,21 @@ const weakRow = (w) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_
  * setup picked for the hero on screen. A line about tasks is that hero's alone. Pure over the sections.
  */
 export function needsOf(cs, going, hunt, other) {
-  return going.flatMap((h) => {
-    const mine = h === cs;
-    return (beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak) : beforeRow(l) }))
+  const all = going.flatMap((h) => {
+    const mine = h === cs, poor = reserveWords(h), cells = /** @type {any} */ (poor && supplyCells(h, hunt)) || {}, name = nameOf(h) || t('away.your_hero');
+    /* with no gold to buy it, a supply that is out is out for the hunt: the store's price in its cell is no answer */
+    const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
+    return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
       .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
-      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name: nameOf(h) || t('away.your_hero'), mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar }));
+      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar })));
   }).sort((a, b) => Number(b.short) - Number(a.short));
+  /* the same line of several heroes is said once, with their names; of everyone going, with none */
+  const said = new Map();
+  for (const l of all) {
+    const k = l.bar || (l.take && l.take.length) ? l.key : l.label + ':' + l.words, was = said.get(k);
+    if (was) was.names.push(l.name); else said.set(k, Object.assign(l, { names: [l.name] }));
+  }
+  return [...said.values()].map((l) => Object.assign(l, { name: l.names.length === going.length ? '' : listWords(l.names) }));
 }
 
 /* what one food or drink restores to hero `h`: on its cell and its line, and in its tooltip; '' for ammunition, a rune, or a row the server has not sent */
@@ -83,7 +92,7 @@ function cellOf(k, c, who, kind = '', h = null) {
   const n = UNIT[kind] && (own || store) ? amountFor(h, (own || store).id) : 0, gives = givesWords(kind, n), does = givesTip(kind, n);
   if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.n), tone: null, gives,
     tip: tipCard(own.name, sub, does + (own.free ? tipRow(t('depth.carried'), t('hunts.unlimited')) : tipRow(t('depth.carried'), whole(own.n - own.stored)) + (own.stored ? tipRow(t('depth.stored'), whole(own.stored)) : '')) + sells) };
-  if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: 'gold', gives, tip: tipCard(store.name, sub, does + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
+  if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: h && reserveWords(h) ? 'loss' : 'gold', gives, tip: tipCard(store.name, sub, does + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
   return { icon: null, words: t('hunts.f_none'), tone: 'loss', gives: '', tip: tipCard(t('hunts.f_none'), sub, tipLine(t('depth.no_slot_stock'))) };
 }
 
@@ -146,7 +155,7 @@ export function patchHeroes(det, ctx, v) {
     build: () => element(ctx.doc, '<li class="hp-need"><b></b><span></span><span class="hi-line-do"></span></li>'),
     patch: (li, l) => {
       cls(li, 'is-short', l.short);
-      text(li.children[0], [heroes.length > 1 ? l.name : '', l.label].filter(Boolean).join(' · '));
+      text(li.children[0], [l.name, l.label].filter(Boolean).join(' · '));
       text(li.children[1], l.words);
       patchDo(li.children[2], ctx, { take: l.take, bar: l.bar, slot: l.cs.slot }, v.pending, t('hunts.add_to_bar'));
     },

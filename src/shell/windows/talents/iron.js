@@ -47,7 +47,7 @@ const SCRATCH = new WeakMap();
 function scratchOf(cs) {
   let sc = SCRATCH.get(cs);
   if (!sc) {
-    /* view: the weapon shown; sel: the talent picked (or 'havora'); pick: the option looked at; side: the panel's tab; far: at full size;
+    /* view: the weapon shown; sel: the talent picked; pick: the option looked at; side: the panel's tab; far: at full size;
        all: every weapon's tab; plan: the build being planned; pop: the panel over the foot; pulse: the fire's run after a spend */
     sc = { view: null, sel: null, pick: null, side: 'talent', far: false, all: false, find: '', none: false, plan: null, planWhy: '', pop: null, pulse: null, pending: false, msg: '', codeSays: '', codeBad: false, opening: 'due' };
     SCRATCH.set(cs, sc);
@@ -81,7 +81,7 @@ function homeOf(v, sc) {
 function settle(v, sc) {
   if (!sc.view || !COUNTRY_ROADS[sc.view]) sc.view = v.disc && COUNTRY_ROADS[v.disc] ? v.disc : 'hearth';
   if (!v.disc) sc.all = true;
-  if (!sc.sel || (sc.sel !== 'havora' && !NODE_INDEX[sc.sel])) { sc.sel = homeOf(v, sc); sc.pick = null; }
+  if (!sc.sel || !NODE_INDEX[sc.sel]) { sc.sel = homeOf(v, sc); sc.pick = null; }
 }
 function show(sc, id, pick = null) {
   const c = countryAt(id);
@@ -149,7 +149,7 @@ const STANDS = new WeakMap();   // the window's root -> the hero scratch it show
 function fit(root, sc) {
   const view = root.querySelector('.itl-view'), tall = view.clientHeight, short = tall > 0 && tall < PLACE.h, win = root.ownerDocument.defaultView;
   cls(root, 'is-short', short);
-  const at = short ? sc.view + '|' + sc.sel : null, place = short && sc.sel !== 'havora' ? placeOf(sc.view, sc.sel) : null;
+  const at = short ? sc.view + '|' + sc.sel : null, place = short ? placeOf(sc.view, sc.sel) : null;
   if (sc.shown !== at && short) view.scrollTop = place ? Math.max(0, place[1] - tall / 2) : PLACE.h;
   sc.shown = at;
   fitSide(root.querySelector('.itl-side'));
@@ -177,7 +177,7 @@ function take(ctx, sc, v, id, pick, repaint) {
     sc.pick = null;
     if (!after) return '';
     sendPulse(ctx, sc, after, id);
-    /* on to the path's next talent on this weapon, or this ability's next stop; one more bonus rank, a Vow or a borrowed ability keeps the panel where it is */
+    /* on to the path's next talent on this weapon, or this ability's next stop; one more bonus rank or a Vow keeps the panel where it is */
     const next = after.disc ? upcoming(after, 1)[0] : null;
     if (n.move && n.kind !== 'open' && next && countryAt(next.id) === sc.view && NODE_INDEX[next.id].kind !== 'open') sc.sel = next.id;
     else if (n.kind === 'rank') sc.sel = learnHere(after, [n.move]) || id;
@@ -236,7 +236,6 @@ export function actBody(ctx, host, action, ev, el) {
     case 'itl-far': sc.far = el.getAttribute('data-far') === 'true'; repaint(); return true;
     case 'itl-pick':
       sc.far = false;
-      if (id === 'havora') { Object.assign(sc, { sel: id, side: 'talent' }); repaint(); return true; }
       show(sc, id);
       /* while planning, a press on the map adds the talent with the way to it, or takes it out */
       if (sc.plan && el.closest('.itl-map') && toneOf(v, id) !== 'learned') { if (v.planned.has(id) && NODE_INDEX[id].kind !== 'open') planDrop(v, sc, id); else planAdd(v, sc, id, null); }

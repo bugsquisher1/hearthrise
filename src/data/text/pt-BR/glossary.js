@@ -47,7 +47,7 @@ export const GLOSSARY = {
   tip_storage: 'O baú da conta na cidade. Deposite pilhas aqui para liberar espaço na bolsa.',
   word_town_work: 'Serviços',
   word_tally: 'Contagem',
-  tip_tally: 'O quadro de tarefas de caça da Tamsin. Complete os abates, depois receba o ouro.',
+  tip_tally: 'O quadro de tarefas de caça da Tamsin. A tarefa concluída é paga quando o herói volta à cidade.',
   word_runes: 'Runas',
   word_trait: 'Traço',
   tip_trait: 'Um bônus em uma peça Rara de equipamento. Cada área tem bônus próprios.',

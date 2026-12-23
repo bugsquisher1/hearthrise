@@ -11,7 +11,7 @@
 import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { itemName } from '../../widgets/bits.js';
-import { pieceSlotOf } from './doll.js';
+import { pieceSlotOf, suitOf } from './doll.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js';
@@ -20,7 +20,6 @@ import { depositChest } from '../../open-chest.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { pieceName } from '../../piece-words.js';
 import { storeOffWhy } from '../../storage-model.js';
-import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
 
 /* The chest verbs load on need: a Rare goes into a chosen chest only while the new interface's Storage stands open on one, and that window
@@ -61,9 +60,9 @@ function wearPieceIn(st, slot, id, send, say) {
     @returns {undefined} */
 function wearPieceOn(st, id, send, say) {
   const sc = st.sc, p = heldPiece(st, id);
-  const suit = p && st.account && typeof st.account.characters === 'function' ? pieceGoesOn(st.account.characters(), p, st.cs) : null;
+  const suit = p ? suitOf(st, p) : null;
   if (sc.pending || !suit || suit.mine) return;
-  const slot = pieceSlotOf(p);
+  const slot = suit.slot || pieceSlotOf(p);
   const why = wearBlock(suit.cs, p.base, slot, p.id);
   const hunt = huntGear(suit.cs);
   if (why) { say(why, 'slot'); return; }

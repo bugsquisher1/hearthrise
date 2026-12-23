@@ -2,14 +2,14 @@
 // src/shell/windows/town-iron/trophies.js — THE HOUSE'S TROPHIES (?ui=iron): a framed likeness of every creature a hero of the account has brought
 // to the Bestiary's highest rank, Nemesis (owner-approved 2026-12-22). They are looks alone and change no number.
 //
-//   trophiesOf(ctx, again)     [{ id, level, kills }], the highest Level first, from the server's own kill counts (../hunt-log.js); empty until it
+//   trophiesOf(ctx, again)     [{ id, level, by, kills }] (`by`: the hero with the most kills of it), the highest Level first, from the server's own kill counts (../hunt-log.js); empty until it
 //                              has answered. Kills count for each hero apart, as the Bestiary's ranks do: a party's four are never added together
 //   wallHtml / paintWall       the counter's panel: all of them on an oak wall, each a link to its page in the Bestiary; ./trophy-art.js draws the wood and the frames
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS, monsterLevelOf } from '../../../data/monsters.js';
 import { MASTERY, masteryRank } from '../../../data/mastery.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { huntLog } from '../hunt-log.js';
+import { huntLog, mostKills } from '../hunt-log.js';
 import { isMet } from '../../monster-facts.js';
 import { gotoAttr, factsTarget } from '../../goto.js';
 import { monsterName } from '../../widgets/bits.js';
@@ -18,9 +18,7 @@ import { trophyPicture, oak } from './trophy-art.js';
 
 /** The account's trophies; `again` runs once a new answer is in. */
 export function trophiesOf(ctx, again) {
-  const log = huntLog(ctx, again), best = new Map();
-  for (const mine of Object.values(log ? log.kills : {})) for (const [id, n] of Object.entries(mine)) if (n > (best.get(id) || 0)) best.set(id, n);
-  return [...best].filter(([id, n]) => MONSTERS[id] && masteryRank(id, n) >= MASTERY.length && isMet(id)).map(([id, kills]) => ({ id, kills, level: monsterLevelOf(MONSTERS[id]) }))
+  return [...mostKills(ctx, huntLog(ctx, again))].filter(([id, o]) => MONSTERS[id] && masteryRank(id, o.kills) >= MASTERY.length && isMet(id)).map(([id, o]) => ({ id, ...o, level: monsterLevelOf(MONSTERS[id]) }))
     .sort((a, b) => b.level - a.level || b.kills - a.kills);
 }
 

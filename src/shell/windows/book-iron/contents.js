@@ -30,8 +30,8 @@ function pieceFor(slot) {
 
 export function contents(k, box, o) {
   const { sec, rec } = o, lib = k.lib, q = o.q.trim().toLowerCase();
-  const row = (to, name, /** @type {{ pic?: any, faint?: boolean, under?: string, count?: string, pips?: any, hl?: string }} */ r = {}) => {
-    const e = k.page(k.el('button', 'bk-entry-row' + (r.pic ? '' : ' is-plain') + (r.faint ? ' is-faint' : '') + (to[0] === sec && to[1] === o.id ? ' is-on' : ''), r.pic, k.el('span', 'bk-who', k.el('b', '', name), r.under && k.el('small', '', r.under)), k.el('span', 'bk-count', r.count === undefined ? '' : r.count, r.pips)), to[0], to[1]);
+  const row = (to, name, /** @type {{ pic?: any, faint?: boolean, under?: string, waits?: boolean, count?: string, pips?: any, hl?: string }} */ r = {}) => {
+    const e = k.page(k.el('button', 'bk-entry-row' + (r.pic ? '' : ' is-plain') + (r.faint ? ' is-faint' : '') + (r.waits ? ' is-waits' : '') + (to[0] === sec && to[1] === o.id ? ' is-on' : ''), r.pic, k.el('span', 'bk-who', k.el('b', '', name), r.under && k.el('small', '', r.under)), k.el('span', 'bk-count', r.count === undefined ? '' : r.count, r.pips)), to[0], to[1]);
     if (r.hl) attr(e, 'data-hl', r.hl);
     if (to[0] === sec && to[1] === o.id) attr(e, 'aria-current', 'page');
     return e;
@@ -40,7 +40,7 @@ export function contents(k, box, o) {
   const creature = (id) => {
     const c = lib.creatures.get(id), known = rec.known(id), kills = rec.kills(id), rank = rec.rank(id);
     const pips = rec.log && known && k.el('span', 'bk-pips' + (rank >= MASTERY.length ? ' is-all' : ''), ...MASTERY.map((_, i) => k.el('i', rank > i ? 'is-on' : '')));
-    return row(['bestiary', id], c.name, { pic: headOf(k.doc, id, known ? 'color' : 'blot'), under: (c.boss ? t('book.boss') + ', ' : '') + t('book.level_n', { level: whole(c.level) }), faint: !known, count: rec.log && known ? whole(kills) : '', pips });
+    return row(['bestiary', id], c.name, { pic: headOf(k.doc, id, known ? 'color' : 'blot'), under: rec.ready.includes(id) ? t('book.title_waits') : (c.boss ? t('book.boss') + ', ' : '') + t('book.level_n', { level: whole(c.level) }), waits: rec.ready.includes(id), faint: !known, count: rec.log && known ? whole(kills) : '', pips });
   };
   const ground = (id) => { const g = lib.grounds.get(id); return row(['grounds', id], g.name, { count: span(g.band) }); };
   const item = (id, count) => row(['items', id], lib.items.get(id).name, { pic: itemPicture(k.doc, id), ...count });

@@ -38,7 +38,7 @@
 /* the foot: what the window says on the left, its presses on the right; the line has its room whether it speaks or not */
 :root[data-ui="iron"] .sm-foot { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 8px; }
 :root[data-ui="iron"] .sm-foot > .is-wide { flex: 1; }
-:root[data-ui="iron"] .sm-said { flex: 1; min-width: 0; color: var(--k-label); text-wrap: balance; }
+:root[data-ui="iron"] .sm-said { flex: 1; min-width: 0; line-height: 1.15; color: var(--k-label); text-wrap: balance; }
 :root[data-ui="iron"] .sm-said.is-ask { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .sm-said[data-tone="good"] { color: var(--k-gain); }
 :root[data-ui="iron"] :is(.sm-said.is-bad, .sm-said[data-tone="bad"], .sm-ps-say.is-bad) { color: var(--k-loss); }
@@ -55,18 +55,20 @@
 :root[data-ui="iron"] .sm-none { padding: 10px 0 14px; text-align: center; color: var(--k-label); }
 
 /* ── SHARE PLAN ── */
-:root[data-ui="iron"] .sm-ps-line { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 8px; }
+:root[data-ui="iron"] .sm-ps-line { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 8px; }
 :root[data-ui="iron"] .sm-ps-line input.is-none { color: var(--k-count); }
 :root[data-ui="iron"] .sm-ps-line > .is-lead { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .sm-ps-say { min-height: 20px; margin: 3px 4px 4px; font-size: var(--t-micro); line-height: 20px; color: var(--k-count); }
-:root[data-ui="iron"] .sm-ps-table { display: grid; grid-template-columns: auto minmax(0, 1fr) 28px minmax(0, 1fr); }
+:root[data-ui="iron"] .sm-ps-table { display: grid; grid-template-columns: fit-content(236px) minmax(0, 1fr) 28px minmax(0, 1fr); }
 :root[data-ui="iron"] .sm-ps-table > * { padding: 5px 14px 5px 0; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .sm-ps-table > .is-head { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-head); }
 :root[data-ui="iron"] .sm-ps-table > span { color: var(--k-label); }
 :root[data-ui="iron"] .sm-ps-table > b { font-weight: 500; color: var(--k-value); }
 :root[data-ui="iron"] .sm-ps-table > b.is-gold { font-weight: 700; color: var(--k-new); }
 :root[data-ui="iron"] .sm-ps-table > b.is-same { color: var(--k-count); }
-:root[data-ui="iron"] :is(.sm-ps-table > b.is-loss, .sm-ps-table small) { color: var(--k-loss); }
+:root[data-ui="iron"] :is(.sm-ps-table > b.is-loss, .sm-ps-table > b > small) { color: var(--k-loss); }
+:root[data-ui="iron"] .sm-ps-table > span > small { color: var(--k-count); }
+:root[data-ui="iron"] .sm-ps-table > span > small.is-kept { color: var(--k-gain); }
 :root[data-ui="iron"] .sm-ps-table small { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); }
 :root[data-ui="iron"] .sm-ps-table > i { position: relative; }
 :root[data-ui="iron"] .sm-ps-table > i.is-go::before { content: ''; position: absolute; left: 2px; top: calc(50% - 5px); border: 5px solid transparent; border-left: 7px solid var(--k-bronze); }
@@ -91,6 +93,7 @@
 
 /* ── HUD LAYOUT: a row a panel; the row under the pointer and its panel in the World are lit together ── */
 :root[data-ui="iron"] .sm-hl-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 42px 84px; align-items: center; gap: 12px; height: 30px; padding: 0 2px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"]:not(:lang(en)) .sm-hl-row { grid-template-columns: 160px minmax(0, 1fr) 42px 84px; }
 :root[data-ui="iron"] .sm-hl-row:is(:hover, .is-marked) { background: color-mix(in srgb, var(--k-ember-2) 9%, transparent); }
 :root[data-ui="iron"] .sm-hl-row > .sm-mark { padding: 0; height: 100%; white-space: nowrap; }
 :root[data-ui="iron"] .sm-hl-row > b { font-weight: 500; text-align: right; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
@@ -115,9 +118,14 @@
 :root[data-ui="iron"] .sm-ac-under > .sm-said { text-align: right; }
 :root[data-ui="iron"] .sm-ac-under > .ik-row { gap: 10px; }
 :root[data-ui="iron"] .sm-ac-form > h3 { margin-bottom: 6px; font: 700 var(--t-lead)/1.25 var(--f-display); color: var(--k-loss); }
-:root[data-ui="iron"] .sm-ac-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+:root[data-ui="iron"] .sm-ac-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
+:root[data-ui="iron"] .sm-ac-two.is-facts { grid-template-columns: auto auto; gap: 0 20px; }   /* the two lists share the width by their words: Settings holds this page in a narrower window */
 :root[data-ui="iron"] .sm-ac-two > div > .ik-sec:not(:first-child) { margin-top: 10px; }
-:root[data-ui="iron"] .sm-ac-form .ik-row { gap: 10px; }
+:root[data-ui="iron"] .sm-ac-form .ik-row { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; gap: 10px; white-space: normal; }   /* a long label takes a second line before its value does */
+:root[data-ui="iron"] .sm-ac-form .ik-row > :last-child { text-align: right; text-wrap: balance; }
+:root[data-ui="iron"] .sm-ac-town > b { margin-left: 6px; font-weight: 700; }
+:root[data-ui="iron"] .sm-ac-town > .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .sm-ac-town > .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .sm-ac-field { display: block; margin-top: 4px; }
 :root[data-ui="iron"] .sm-ac-field > span { display: block; margin: 0 0 2px 2px; color: var(--k-label); }
 

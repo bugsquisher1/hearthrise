@@ -25,9 +25,10 @@ import { WEST } from '../src/data/world/town/plan.js';
 import { BLEND } from '../src/data/world/town/sites.js';
 import { GROUND_ROWS } from '../src/data/world/town/ground.js';
 import { cropStage, farmCropProps } from '../src/world/town-farm.js';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const atlas = (set) => JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+const atlas = (set) => openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
 
 /** Every problem the town import has, from the given implementation and data (a mutant passes its own). */
 export function problems(env) {

@@ -127,7 +127,7 @@ function plannedBeside(account, seats) {
 const training = (o) => { const h = huntOf(o); return !!h && !h.ended && !!trainingOf(h.huntId); };
 
 /** Each of `heroes` training is sent home (its own Leave, once), then read again (`pause` between reads, at most `tries`) until none trains.
- * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o] */
+ * @param {{pause?: () => Promise<any>, tries?: number}} [o] */
 export async function leaveTraining(heroes, o = {}) {
   const yard = heroes.filter(training);
   if (!yard.length) return { ok: true, none: true };

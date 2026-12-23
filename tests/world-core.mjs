@@ -71,6 +71,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -99,7 +100,7 @@ async function load(base) {
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
-  for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   /* every client module importing ATLAS_SETS (every base-grid set, the worn ones included) (A3) */
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));

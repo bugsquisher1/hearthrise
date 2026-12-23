@@ -445,7 +445,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.catacomb = catSection();
       s.env = Object.assign(clone(BASE_ENV), { hunt: ended, death_log: [{ id: 1, at: new Date().toISOString(), hunt: BONE, session: SID, monster: 'keeper_dunn', xp: 0, xp_lost: 0, saved: 0 }] });
       await replay(page);
-      await page.keyboard.press('l');
+      /* the end card opens by itself; L opens it only where it has not, since on an open one L closes it */
+      if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) await page.keyboard.press('l');
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-card.is-on'), null, 8000);
       const card = await page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -654,7 +655,7 @@ const MUTANTS = [
   ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
   ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
   ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }\n', ''],
-  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
+  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
   ['CT-8 the door\'s boxes stand one under the other, over the column', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot { display: grid;'],
   ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
   ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],

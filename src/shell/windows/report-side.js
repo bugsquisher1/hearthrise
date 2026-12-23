@@ -23,8 +23,8 @@ import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
 import { toldOf } from './report-live.js';
-import { deathsOf, depthOf, idsOf } from './report-cards.js';
-import { cacheOpenHtml, cacheBoxHtml, patchReportCache } from './report-cache.js';
+import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
+import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -32,6 +32,7 @@ import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
 import { heroesOf } from '../away-party.js';
+import { leadPlays } from '../go-ask.js';
 import '../../data/text/late/early.js';
 
 const LOOT_SOCKETS = 12, SHELF = 6;
@@ -56,7 +57,7 @@ export function dressReport(root, ctx) {
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'), make(cacheBoxHtml()));
+  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
   const facts = sec('rp-facts', t('early.nx_stats'));
@@ -145,7 +146,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   prop(q('.rp-kick'), 'hidden', !cur);
   text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? 'summary.live_row' : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
-  const d = depthOf(cur, cards), deep = d ? Math.max(d.deep || 0, d.held || 0) : 0;
+  const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   /* a reason longer than the line takes its own, so nothing divides it from the Depth */
   prop(q('.rp-dot'), 'hidden', (q('.hsum-reason').textContent || '').length > 60);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
@@ -184,8 +185,9 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
       factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('away.ir_none')]]);
     } });
-  const plays = cur && cur.live && falls.length && d && d.from && d.risk && d.from !== d.risk ? d : null;
-  factRow(deaths.querySelector('.rp-after'), doc, plays ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
+  /* the running hunt's Risk after a death: the server's playing hunt, never the report's Depth, which knows only where it stands now */
+  const plays = cur && cur.live && falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null, fell = !!plays && !!plays.from && plays.from !== plays.risk;
+  factRow(deaths.querySelector('.rp-after'), doc, fell ? [[t('early.dc_risk'), t('hunts.stance_' + plays.from) + ' \u2192 ' + t('hunts.stance_' + plays.risk)]] : []);
   /* ── the heroes this hunt does not name ── */
   const others = left.querySelector('.rp-others'), rest = ret ? othersOf(ctx, [...cards.keys()]) : [];
   prop(others, 'hidden', !rest.length);
@@ -193,6 +195,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   /* ── Loot Kept ── */
   const kept = cur ? lootKept(cards, loot, told.loot) : [], sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
   const holds = (r) => r.slots.map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
+  /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
+  const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
   prop(sec2, 'hidden', !kept.length);
   if (!kept.some((r) => r.it === st.loot)) st.loot = ((here && kept.find((r) => holds(r).length)) || kept[0] || { it: null }).it;
   const cells = [...kept.map((r) => Object.assign({ k: r.it }, r))];
@@ -201,19 +205,19 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
     patch: (li, r) => {
       if (!r.it) return;
-      const b = li.firstElementChild, on = r.it === st.loot, gone = here && !cur.live && !holds(r).length;
+      const b = li.firstElementChild, on = r.it === st.loot, gone = here && !cur.live && !holds(r).length, n = count(r);
       cls(b, 'is-sel', on); cls(b, 'is-dep', gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (r.n > 1 ? ' ×' + whole(r.n) : ''), ...r.use, gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
-      text(b.querySelector('.ik-q'), r.n > 1 ? whole(r.n) : '');
+      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
+      text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });
   text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : '');
-  const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [];
+  const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? count(pick) : 0;
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
   const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });
-  text(act.querySelector('b'), pick ? itemName(pick.it) + (pick.n > 1 ? ' ×' + whole(pick.n) : '') : '');
+  text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
   text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || ''));
   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
-  prop(stow, 'hidden', !here || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || !!(cur && cur.live) || !!(st.box && st.box.sc.pending));
+  prop(stow, 'hidden', !here || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || !!(cur && cur.live));
   st.stow = mine;
   /* ── Net Profit and what else is worth a line ── */
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');

@@ -67,7 +67,8 @@ export const shareCodeOf = (cs) => encodePlanCode(heroPlanOf(cs));
 
 /**
  * What a decoded `plan` (core/plan-code.js decodePlanCode's) would change on this hero: one row a part the code carries, in PLAN_PARTS
- * order. `to` and `from` are catalogue words (a build row's are { nodes, spent } and the hero's points); `state` says whether it is sent.
+ * order. `to` and `from` are catalogue words (a build row's are { nodes, spent } and the hero's points; it also carries `learned`, the points this
+ * hero has spent, and `held`, whether those are the code's own); `state` says whether it is sent: a build goes to the plan, never to what is learned.
  */
 export function planChanges(cs, plan) {
   if (!plan) return [];
@@ -87,7 +88,7 @@ export function planChanges(cs, plan) {
   if (plan.nodes) {
     const to = { nodes: plan.nodes, spent: pointsSpent(plan.nodes) };
     const have = roads ? roads.builds[PLAN_KEY] || null : null;
-    rows.push({ part: 'build', to, from: roads ? roads.points : null,
+    rows.push({ part: 'build', to, from: roads ? roads.points : null, learned: roads ? pointsSpent(roads.nodes) : null, held: !!roads && sameBuild(roads.nodes, plan.nodes),
       state: !roads ? 'closed' : have && sameBuild(have, plan.nodes) ? 'same' : 'send' });
   }
   return rows;

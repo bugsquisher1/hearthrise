@@ -5,8 +5,7 @@
 // ../plan-share.js keeps the editor's state and every press (it reads the two fields here by their names). Every value is the server's or the code's own.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
-import { CODE, CODE_ERRORS, decodePlanCode } from '../../../core/plan-code.js';
-import { pointsSpent } from '../../../core/talents.js';
+import { CODE, CODE_ERRORS } from '../../../core/plan-code.js';
 import { shareCodeOf, planChanges } from '../../../session/plan-share.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -23,18 +22,21 @@ const HTML = () => '<div class="sm sm-ps">'
   + '<div class="sm-ps-plan"><div class="sm-ps-table"></div>' + footHtml(IK.btn(t('share.use'), { act: 'ps-use', primary: true })) + '</div></div>';
 
 const cell = (words, tone = '', note = '') => '<b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(words) + (note ? '<small>' + esc(note) + '</small>' : '') + '</b>';
-/* the points this hero's own plan spends now: the row itself carries only what the hero has to spend */
-function ownPoints(code) {
-  const own = code ? decodePlanCode(code) : null;
-  return own && own.ok && own.plan.nodes ? t('share.build_points', { count: pointsSpent(own.plan.nodes) }) : '';
+const points = (count) => (count ? t('share.build_points', { count }) : '');
+/* a code's talents are saved as the hero's plan, which learns nothing by itself: Current is what is learned, and the row says where the code's go */
+function buildHtml(r) {
+  const sends = r.state === 'send', kept = r.state === 'same' && !r.held, past = (sends || kept) && Number.isSafeInteger(r.from) && r.to.spent > r.from;
+  return '<span>' + esc(t('share.part_build')) + (sends || kept ? '<small' + (kept ? ' class="is-kept"' : '') + '>' + esc(t(kept ? 'annex.ps_kept' : 'annex.ps_keeps')) + '</small>' : '') + '</span>'
+    + cell(points(r.learned) || t('annex.none')) + '<i' + (sends ? ' class="is-go"' : '') + '></i>'
+    + (sends || kept ? cell(points(r.to.spent), sends ? 'gold' : '', past ? t('share.build_past') : '') : cell(t('share.state_' + r.state), r.state === 'same' ? 'same' : 'loss'));
 }
-function tableHtml(list, code, partWords) {
+function tableHtml(list, partWords) {
   return ['annex.ps_setting', 'annex.ps_now', '', 'annex.ps_code'].map((k) => '<span class="is-head">' + (k ? esc(t(k)) : '') + '</span>').join('')
     + list.map((r) => {
-      const build = r.part === 'build', now = build ? ownPoints(code) : partWords(r.part, r.from), sends = r.state === 'send';
-      const past = build && sends && Number.isSafeInteger(r.from) && r.to.spent > r.from;
+      if (r.part === 'build') return buildHtml(r);
+      const now = partWords(r.part, r.from), sends = r.state === 'send';
       return '<span>' + esc(t('share.part_' + r.part)) + '</span>' + cell(now || t('annex.none')) + '<i' + (sends ? ' class="is-go"' : '') + '></i>'
-        + (sends ? cell(build ? t('share.build_points', { count: r.to.spent }) : partWords(r.part, r.to), 'gold', past ? t('share.build_past') : '') : cell(t('share.state_' + r.state), r.state === 'same' ? 'same' : 'loss'));
+        + (sends ? cell(partWords(r.part, r.to), 'gold') : cell(t('share.state_' + r.state), r.state === 'same' ? 'same' : 'loss'));
     }).join('');
 }
 
@@ -50,7 +52,7 @@ export function patchShare(host, ctx, sc, partWords) {
   cls(own, 'is-none', !code);
   prop(at('[data-hs-act="ps-copy"]'), 'disabled', !code);
   text(at('[data-hs-act="ps-copy"]'), t(copied ? 'share.copied' : 'share.copy'));
-  text(mine, !code ? t('annex.ps_needs') : sc.copied && !copied ? sc.copied : t('annex.ps_holds'));
+  text(mine, !code ? t('annex.ps_needs') : sc.copied && !copied ? t('annex.ps_copy') : t('annex.ps_holds'));
   const wrong = CODE_ERRORS.includes(sc.error);
   text(said, wrong ? t('share.err_' + sc.error) : '');
   cls(at('.sm-ps-paste').parentNode, 'is-bad', wrong);
@@ -58,7 +60,7 @@ export function patchShare(host, ctx, sc, partWords) {
   cls(read, 'is-lead', !sc.draft);
   attr(at('.sm-ps-plan'), 'hidden', sc.draft ? null : '');
   if (!sc.draft) return;
-  markup(at('.sm-ps-table'), tableHtml(list, code, partWords));
+  markup(at('.sm-ps-table'), tableHtml(list, partWords));
   const use = at('[data-hs-act="ps-use"]');
   prop(use, 'disabled', !sends || sc.pending);
   text(at('.sm-said'), sc.msg || (sends ? t('annex.changes', { count: sends }) : t('share.nothing')));

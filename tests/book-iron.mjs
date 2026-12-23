@@ -21,11 +21,15 @@
 //         every Glossary entry is in the new UI's words, its numbers the game's, and no item is described with a word the game has dropped
 //   BK-9  a Slayer title is offered only when the server has them and THIS hero's own kills reach the rank; the press asks once, at no price and with
 //         no count; a refusal is said and changes nothing; Owned shows only from the server's envelope
+//   BK-10 a title ready to claim is one alert, told once, whose button opens its creature's page; the Book's icon counts it and the index marks it
+//   BK-11 a House trophy another hero earned: its page, which counts this hero's own kills, names that hero and their kills
+//         until it is claimed, and the icon opens the Book on it once. The kills are asked for as the page opens, after a hunt ends, and in a hunt
+//         only when they could have finished a creature there; a server without the titles is asked nothing
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-ground.js src/data/text/book.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js
+// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-ground.js src/data/text/book.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js src/shell/widgets/iron-slayer.js src/shell/widgets/alerts.js src/shell/launcher.js src/shell/slayer-ready.js src/shell/windows/book-iron/contents.js src/shell/windows/hunt-log.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,6 +60,15 @@ const go = (page, sec, id) => page.evaluate(([w, s, i]) => {
 const left = (page) => page.evaluate((w) => document.querySelector(w + '.bk-leaf').innerText.replace(/\s+/g, ' '), W);
 const press = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, W + sel);
 /* the hover card on show, or nothing */
+/* what the right page's foot cuts through now, or (`ms`) in the task of every drawing of it for so long. A study shows in part only when
+   enough of it does to be read as one (page-creature.js STUDY_FROM) */
+const CUT = ([w, ms]) => {
+  const l = document.querySelectorAll(w + '.bk-leaf')[1], look = () => { const foot = l.getBoundingClientRect().bottom; return [...l.querySelectorAll('*')].filter((e) => !e.firstElementChild).filter((e) => { const b = e.getBoundingClientRect(); return b.top < foot - 4 && b.bottom > foot + 4 && (e.className !== 'bk-study' || foot - b.top < 60); }).map((e) => e.className + ' ' + e.textContent.slice(0, 30)); };
+  if (!ms) return look();
+  const all = [];
+  new MutationObserver(() => all.push(...look())).observe(l, { childList: true });
+  return new Promise((done) => { setTimeout(() => done([...new Set(all)]), ms); });
+};
 const TIP = () => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.textContent : ''; };
 const words = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), W + sel);
 const PAGE = (w) => {
@@ -83,6 +96,54 @@ async function pure(base = ROOT) {
   for (const id of LISTS.glossary()) if (!hasText('book.tip_' + id) || old.test(wordOf(id) + ' ' + tipOf(id))) bad('the Glossary\'s old words, ' + id + ':', [wordOf(id), tipOf(id)]);
   for (const n of [RISKS.careful.fallPm, RISKS.steady.fallPm, RISKS.bold.lastPm]) if (!tipOf('risk').includes(' ' + n / 10 + '%')) bad('Risk does not say when each retreats:', tipOf('risk'));
   for (const [id, line] of Object.entries(ITEM_DESC)) if (/inner flame/i.test(line)) bad('a dropped word describes ' + id + ':', line);
+  fails.push(...await titleWatch(imp));
+  /* two heroes who fought the same creature: the trophy is the one's who killed more, by name, at that hero's own count */
+  const { mostKills } = await imp('src/shell/windows/hunt-log.js'), named = { account: { character: (slot) => ({ read: (k) => (k === 'name' ? ['Ada', 'Edda'][slot] : null) }) } };
+  const top = JSON.stringify([...mostKills(named, { kills: { 0: { drain_rat: 12000, rat: 5 }, 1: { drain_rat: 21000 } } })]);
+  if (top !== '[["drain_rat",{"slot":1,"by":"Edda","kills":21000}],["rat",{"slot":0,"by":"Ada","kills":5}]]') bad('BK-11 the trophies are', top);
+  return fails;
+}
+
+/* BK-10's asking: a made-up account over the watch itself, on a clock of its own */
+async function titleWatch(imp) {
+  const { watchTitles, titlesWaiting, SOON_MS, LATER_MS } = await imp('src/shell/widgets/iron-slayer.js'), { shownAlerts } = await imp('src/shell/widgets/alerts.js'), fails = [], bad = (what, v) => fails.push('BK-10 ' + what + ' ' + JSON.stringify(v));
+  const settled = () => new Promise((done) => { setTimeout(done, 5); });
+  const world = (kills, { slayer = true, seen = [], heroes = 1 } = {}) => {
+    const w = { asks: 0, told: [], redraws: 0, now: 1e6, log: { ok: true, kills, found: {} } };
+    const env = (slot) => ({ name: 'Hero' + slot, titles: Object.assign({ worn: null, rows: [] }, slayer ? { slayer: true } : {}), hunt: { session_id: 's' + slot, hunt_id: 'meadowbrook_thicket', ended: false }, hunt_analyzer: { hero: { kills: 100 } } });
+    w.heroes = Array.from({ length: heroes }, (_, slot) => { const e = env(slot); return { slot, env: e, record: { residue: { alerts: { seen } } }, read: (k) => e[k] ?? null }; });
+    w.account = { viewed: 0, characters: () => w.heroes, redraw: () => { w.redraws += 1; }, server: { rpc: async (name) => { if (name === 'hr_hunt_log') w.asks += 1; return { ok: true, body: w.log }; } } };
+    w.look = async (ms = 0) => { w.now += ms; watchTitles(w.account, w.alerts, w.now); await settled(); watchTitles(w.account, w.alerts, w.now); };
+    w.up = []; w.alerts = { list: () => w.up.slice(), dismiss: (key) => { w.up = w.up.filter((a) => a.key !== key); }, say: (cs, c) => { w.told.push(Object.assign({ slot: cs.slot }, c)); w.up.push(Object.assign({ slot: cs.slot, key: 'a' + w.told.length }, c)); } };
+    w.waits = () => (titlesWaiting({ account: w.account, character: w.heroes[0] }) || { n: 0 }).n;
+    return w;
+  };
+  const near = world({ 0: { gray_wolf: 9950, grayjaw: 1 } });
+  await near.look();
+  if (near.asks !== 1 || near.told.length || near.waits()) bad('fifty wolves short, on the first look:', [near.asks, near.told, near.waits()]);
+  near.heroes[0].env.hunt_analyzer.hero.kills = 149; await near.look(LATER_MS + 1);
+  if (near.asks !== 1) bad('49 kills cannot finish 50, and the server was asked', near.asks);
+  near.log = { ok: true, kills: { 0: { gray_wolf: 10000, grayjaw: 1 } }, found: {} };
+  near.heroes[0].env.hunt_analyzer.hero.kills = 150; await near.look(1000);
+  if (near.asks !== 2 || near.told.length !== 1 || near.told[0].page !== 'gray_wolf' || near.told[0].id !== 'title:slayer_gray_wolf' || near.waits() !== 1) bad('the fiftieth wolf:', [near.asks, near.told, near.waits()]);
+  near.heroes[0].env.hunt_analyzer.hero.kills = 9000; await near.look(SOON_MS);
+  if (near.asks !== 2 || near.told.length !== 1) bad('asked or told again a minute later:', [near.asks, near.told.length]);
+  near.heroes[0].env.hunt.ended = true; await near.look(1000);
+  if (near.asks !== 3 || near.told.length !== 1) bad('a hunt that ended is asked for once, and its title is not told again:', [near.asks, near.told.length]);
+  await near.look(LATER_MS * 3);
+  if (near.up.length !== 1 || !near.up[0].stays) bad('the line leaves before it is pressed:', near.up);
+  if (near.asks !== 3) bad('a hero in town is asked for again and again:', near.asks);
+  near.heroes[0].env.titles.rows.push({ id: 'slayer_gray_wolf', words: 'the Gray Wolf Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false });
+  await near.look(1000);
+  if (near.waits() || near.up.length) bad('a claimed title still counts, or its line still stands:', [near.waits(), near.up]);
+  const old = world({ 0: { gray_wolf: 12000 } }, { slayer: false }); await old.look();
+  if (old.asks || old.told.length || old.waits()) bad('a server without the titles:', [old.asks, old.told, old.waits()]);
+  const back = world({ 0: { gray_wolf: 12000 } }, { seen: ['title:slayer_gray_wolf'] }); await back.look();
+  if (back.told.length || back.waits() !== 1) bad('told before, on the next visit:', [back.told, back.waits()]);
+  const party = world({ 0: { gray_wolf: 10000, rat: 10000, drain_rat: 10000 }, 1: { gray_wolf: 10000 } }, { heroes: 2 }); await party.look();
+  if (party.told.length !== 2 || !/2 more titles/.test(party.told[0].text) || /more title/.test(party.told[1].text)) bad('three at once are one line, and each hero has its own:', party.told.map((x) => x.text));
+  const at = shownAlerts({ alerts: { list: () => party.told.map((x) => Object.assign({ key: 'k' + x.slot }, x)).concat({ key: 'k9', slot: 0, kind: 'title', action: 'titles', text: 'other' }) } });
+  if (at.length !== 2 || !/2 heroes/.test(at[0].text)) bad('a party\'s lines on screen, beside a title bought with gold:', at.map((x) => x.text));
   return fails;
 }
 
@@ -201,7 +262,7 @@ async function checks(overrides, shots, opts) {
       }
       await done('BK-3', it);
     }
-    if (runs('BK-9')) await Promise.all(SIZES.map(async (viewport) => {
+    if (runs('BK-9') || runs('BK-11')) await Promise.all(SIZES.map(async (viewport) => {
       const kills = { gray_wolf: 12345, rat: 9999, rat_king: 1000 }, log = { ok: true, kills: { 0: kills, 1: { drain_rat: 20000 } }, found: {} };
       const sale = { id: 'wolfer', words: 'the Wolfslayer', price: 3000, kills: 5000, have: 12345, held: false, worn: false }, first = (titles) => show(viewport, log, { titles: Object.assign({ worn: null, rows: [sale] }, titles) });
       /* a server without the titles (1678 not applied): no reward named, nothing to press */
@@ -211,7 +272,7 @@ async function checks(overrides, shots, opts) {
         const wolf = (await words(old.page, '.bk-leaf')).join(' '), n = await old.page.evaluate((w) => document.querySelectorAll(w + '.bk-claim').length, W);
         await go(old.page, 'bestiary', 'rat');
         const rat = (await words(old.page, '.bk-leaf')).join(' ');
-        if (n || /Gray Wolf Slayer/i.test(wolf) || /Reward Hero Title/i.test(rat)) fails.push('BK-9 a server without the titles is offered them: ' + JSON.stringify([n, rat.slice(0, 400)]));
+        if (n || /Gray Wolf Slayer/i.test(wolf) || /Reward Slayer Title/i.test(rat)) fails.push('BK-9 a server without the titles is offered them: ' + JSON.stringify([n, rat.slice(0, 400)]));
       }
       await done('BK-9', old);
       const it = await first({ slayer: true }), { page, s } = it, asks = () => s.calls.filter((c) => c.name === 'hr_title_buy').map((c) => c.body);
@@ -223,9 +284,14 @@ async function checks(overrides, shots, opts) {
         if (on.join() !== 'gray_wolf,false' || !/Gray Wolf Slayer/i.test(wolf) || fits.over > 1) fails.push('BK-9 the earned title at ' + viewport.width + ': ' + JSON.stringify([on, fits.over, wolf.slice(0, 900)]));
         await go(page, 'bestiary', 'rat');
         const short = await claims(), rat = await text();
-        if (short.length || !/Reward Hero Title/i.test(rat)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, rat.slice(0, 500)]));
+        if (short.length || !/Reward Slayer Title/i.test(rat)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, rat.slice(0, 500)]));
         await go(page, 'bestiary', 'drain_rat');
         if ((await claims()).length) fails.push('BK-9 another hero\'s kills offer this one a title');
+        await shot(page, 'book-iron-other-trophy-' + viewport.width);
+        const hung = await text(), room = await page.evaluate(PAGE, W);
+        if (!/House Trophy \S+ 20,000 Kills/i.test(hung) || room.over > 1) fails.push('BK-11 another hero\'s trophy at ' + viewport.width + ' reads ' + JSON.stringify([room.over, hung.slice(0, 900)]));
+        await go(page, 'bestiary', 'rat_king');
+        if (/House Trophy \S+ [\d,]+ Kill/i.test(await text())) fails.push('BK-11 a trophy nobody has is named');
         /* one press is one question to the server, at no price and with no count; the page changes from its envelope */
         await go(page, 'bestiary', 'gray_wolf');
         s.answer = Object.assign({}, s.answer, { hr_title_buy: () => ({ ok: false, error: 'title_kills', title: 'slayer_gray_wolf', need: 10000, have: 9000 }) });
@@ -234,16 +300,63 @@ async function checks(overrides, shots, opts) {
         const no = await text();
         if (!/Requires more kills/i.test(no) || (await claims()).join() !== 'gray_wolf,false') fails.push('BK-9 a refusal reads ' + no.slice(0, 900));
         s.answer = Object.assign({}, s.answer, { hr_title_buy: (b) => { s.env.titles = { worn: null, slayer: true, rows: [sale, { id: b.p_title, words: 'the Gray Wolf Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] }; return { ok: true }; } });
+        const drawn = page.evaluate(CUT, [W, 1800]);
         await press(page, '.bk-claim');
         await wait(page, (w) => !document.querySelector(w + '.bk-claim'), W, 4000);
         const got = asks(), last = got[1] || {}, now = await text();
         await shot(page, 'book-iron-claimed-' + viewport.width);
+        const sliver = await drawn;
+        if (sliver.length) fails.push('BK-9 the page is drawn with a cut row for a moment at ' + viewport.width + ': ' + JSON.stringify(sliver));
         if (got.length !== 2 || Object.keys(last).sort().join() !== 'p_idem,p_price,p_slot,p_title' || last.p_title !== 'slayer_gray_wolf' || last.p_price !== 0 || last.p_slot !== 0) fails.push('BK-9 the press asked ' + JSON.stringify(got));
-        if ((await claims()).length || !/Hero Title Gray Wolf Slayer Owned/i.test(now)) fails.push('BK-9 the claimed title reads ' + now.slice(0, 900));
+        if ((await claims()).length || !/Slayer Title Gray Wolf Slayer Equip Hero Title/i.test(now)) fails.push('BK-9 the claimed title reads ' + now.slice(0, 900));
+        /* put on where it was claimed: one question naming it, and the page says so from the server's answer */
+        const worn = () => s.calls.filter((c) => c.name === 'hr_title_wear').map((c) => c.body);
+        s.answer = Object.assign({}, s.answer, { hr_title_wear: (b) => { s.env.titles = Object.assign({}, s.env.titles, { worn: b.p_title, rows: s.env.titles.rows.map((x) => Object.assign({}, x, { worn: x.id === b.p_title })) }); return { ok: true }; } });
+        await press(page, '.bk-wear');
+        await wait(page, (w) => !document.querySelector(w + '.bk-wear'), W, 4000);
+        const on2 = await text();
+        if (worn().length !== 1 || worn()[0].p_title !== 'slayer_gray_wolf' || worn()[0].p_slot !== 0 || !/Slayer Title Gray Wolf Slayer Equipped/i.test(on2)) fails.push('BK-9 the title put on: ' + JSON.stringify([worn(), on2.slice(0, 700)]));
         await go(page, 'bestiary', 'rat_king');
         if ((await claims()).join() !== 'rat_king,false') fails.push('BK-9 a boss\'s title takes its own thousand kills: ' + JSON.stringify(await claims()));
       }
       await done('BK-9', it);
+    }));
+    if (runs('BK-10')) await Promise.all(SIZES.map(async (viewport) => {
+      const kills = { rat: 10400, drain_rat: 9999 }, sale = { id: 'ratcatcher', words: 'the Ratcatcher', price: 1500, kills: 2500, have: 100, held: false, worn: false }, title = (held) => ({ worn: null, slayer: true, rows: held ? [sale, { id: 'slayer_rat', words: 'the Giant Rat Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] : [sale] });
+      let asks = 0;
+      /* the log is answered from the first ask on: the page asks seconds after it loads */
+      const log = (pg) => pg.route(/\/rpc\/hr_hunt_log/, (route) => { asks += 1; return route.fulfill({ json: { ok: true, kills: { 0: kills }, found: {} } }); });
+      const it = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await log(pg); }, mutateEnv: (e) => Object.assign(e, account(e), { titles: title(false) }) }), { page, s } = it;
+      s.answer = Object.assign({}, s.answer, { hr_title_buy: () => { s.env.titles = title(true); return { ok: true }; } });
+      const count = () => page.evaluate(() => { const b = document.querySelector('.hs-launchers [data-hs-open="wiki"]'), n = b && b.querySelector('.hs-launch-count'); return n ? n.textContent + '|' + b.getAttribute('aria-label') : ''; });
+      const lines = () => page.evaluate(() => [...document.querySelectorAll('.hw-alert-list > li')].map((l) => l.innerText.replace(/\s+/g, ' ')).filter((x) => /title/i.test(x)));
+      const at = () => page.evaluate((w) => { const e = document.querySelector(w + '.bk-leaf .bk-title'); return e ? e.textContent.trim() : ''; }, W), marked = async () => (await words(page, '.bk-entry-row.is-waits')).join();
+      const shut = async () => { await page.keyboard.press('/'); await wait(page, (w) => !document.querySelector(w), W, 3000); };
+      if (!it.up || !(await wait(page, () => /Slayer/.test((document.querySelector('.hw-alert-list') || {}).textContent || ''), null, 12000))) fails.push('BK-10 no alert at ' + viewport.width + ': ' + JSON.stringify(await lines()));
+      else {
+        await shot(page, 'book-iron-title-alert-' + viewport.width);
+        const said = await lines(), n = await count();
+        if (said.length !== 1 || !/earned the title Giant Rat Slayer/.test(said[0]) || !/Open Bestiary/i.test(said[0])) fails.push('BK-10 the alert reads ' + JSON.stringify(said));
+        if (!/^1\|.*1 Title to Claim/.test(n)) fails.push('BK-10 the Book\'s icon counts ' + n);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('.hw-alert-list button')].find((x) => /Open Bestiary/i.test(x.textContent)); if (b) b.click(); });
+        await wait(page, (w) => !!document.querySelector(w + '.bk-leaf .bk-title'), W, 9000);
+        if (!/giant rat/i.test(await at())) fails.push('BK-10 Open Bestiary opened ' + await at());
+        if (!/Giant Rat Title to Claim/i.test(await marked())) fails.push('BK-10 the index marks ' + await marked());
+        await shot(page, 'book-iron-title-marked-' + viewport.width);
+        if ((await lines()).length) fails.push('BK-10 the alert stands after its press');
+        /* the icon leads to it once, then leaves the player's page alone */
+        await go(page, 'bestiary', 'drain_rat'); await shut(); await openWin(page, '/', 'wiki'); await page.waitForTimeout(400);
+        if (!/giant rat/i.test(await at())) fails.push('BK-10 the marked icon opened ' + await at());
+        await go(page, 'bestiary', 'drain_rat'); await shut(); await openWin(page, '/', 'wiki'); await page.waitForTimeout(400);
+        if (!/drain rat/i.test(await at())) fails.push('BK-10 opened again, the Book left the player\'s page for ' + await at());
+        await go(page, 'bestiary', 'rat'); await page.waitForTimeout(400); await page.click(W + '.bk-claim');
+        await wait(page, (w) => !document.querySelector(w + '.bk-claim'), W, 5000); await page.waitForTimeout(3600);
+        const cut = await page.evaluate(CUT, [W]);
+        if (cut.length) fails.push('BK-10 after the press the page ends on a cut row: ' + JSON.stringify(cut));
+        if (await count() || await marked()) fails.push('BK-10 claimed, and still marked: ' + JSON.stringify([await count(), await marked()]));
+        if (asks !== 1) fails.push('BK-10 the kills were asked for ' + asks + ' times');
+      }
+      await done('BK-10', it);
     }));
     if (runs('BK-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
@@ -286,10 +399,28 @@ const MUTANTS = [
   ['BK-4 the Book keeps four bookmarks', 'src/session/residue.js', ".slice(0, BOOK_MARKS_MAX) : []", ".slice(0, 4) : []"],
   ['BK-5 a creature in Hunts opens its old page', 'src/shell/goto.js', "g.win === 'monster' && uiIron(globalThis.document)", "g.win === 'monster' && false"],
   ['BK-6 a locked chapter doesn\'t say so', 'src/shell/windows/book-iron/page-reading.js', "p.open ? '' : t('book.locked')", "''"],
+  ['BK-11 the page says nothing of another hero\'s trophy', 'src/shell/windows/book-iron/page-creature.js', '...trophyRows(k, c, rec), ', ''],
+  ['pure: BK-11 the trophy names the hero on screen', 'src/shell/windows/hunt-log.js', 'nameOf(ctx.account.character(slot))', 'nameOf(ctx.account.character(0))'],
+  ['pure: BK-11 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
   ['BK-9 a title is offered one rank early', 'src/shell/windows/book-iron/page-creature.js', 'rec.rank(c.id) <= SLAYER', 'rec.rank(c.id) < SLAYER'],
   ['BK-9 a server without the titles is offered them', 'src/session/character-sections.js', 'slayer: t.slayer === true', 'slayer: true'],
+  ['BK-9 a page waits for the window to fit it', 'src/shell/windows/book-iron/book.js', " trimEnds(el.closest('.hs-win'));", ''],
+  ['BK-9 a worn title is offered again', 'src/shell/windows/book-iron/page-creature.js', 'const press = worn ? null : ', 'const press = '],
   ['BK-9 the press turns the page to Owned by itself', 'src/shell/windows/book-iron/page-creature.js', "rec.titles.some((x) => x.id === id && x.held)", "rec.titles.some((x) => x.id === id && x.held) || !!said"],
   ['BK-9 a refusal says nothing', 'src/shell/windows/book-iron/book.js', "said: sc.claim === id ? sc.msg : ''", "said: ''"],
+  ['BK-10 the alert opens the page last read', 'src/shell/widgets/alerts.js', "find: part.page", "find: null"],
+  ['BK-10 the icon counts nothing', 'src/shell/launcher.js', "hud ? hud.titlesWaiting(ctx) : null", "null"],
+  ['BK-10 the marked icon leads nowhere', 'src/shell/windows/book-iron/book.js', "if (sc.look) lead(sc, rec);", ""],
+  ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id);\n", ""],
+  ['BK-10 the index says nothing', 'src/shell/windows/book-iron/contents.js', "waits: rec.ready.includes(id)", "waits: false"],
+  ['BK-10 a page drawn after a press in it keeps a cut row', 'src/shell/windows/book-iron/book.js', " redrawn(p);", ""],
+  ['pure: BK-10 the line fades behind the Hunt Report', 'src/shell/widgets/iron-slayer.js', ", stays: true", ""],
+  ['pure: BK-10 the line stands after the claim', 'src/shell/widgets/iron-slayer.js', "hush(alerts, cs, ready[i]); ", ""],
+  ['pure: BK-10 the server is asked every five minutes', 'src/shell/widgets/iron-slayer.js', ".more >= least(cs, log)", ".more >= 0"],
+  ['pure: BK-10 a hunt that ended is not asked for', 'src/shell/widgets/iron-slayer.js', "if (was.open && was.open !== open) st.ended = true;", ""],
+  ['pure: BK-10 told again on every visit', 'src/shell/widgets/iron-slayer.js', "saved.includes(alertSeenId(idOf(c)))", "false"],
+  ['pure: BK-10 a claimed title still counts', 'src/shell/slayer-ready.js', "&& !held.has(r.id)", ""],
+  ['pure: BK-10 a gold title and a kill title share a line', 'src/shell/widgets/alerts.js', "(a.page ? '|page' : '')", "''"],
   ['BK-7 the new Book opens for everyone', 'src/shell/windows/wiki.js', 'iron = uiIron(ctx.doc), mine = iron ? IRON : door;\n  if (!host) return;', 'iron = true, mine = IRON;\n  if (!host) return;'],
   ['pure: BK-8 a boss asks for as many kills as any other', 'src/data/mastery.js', 'const BOSS_SHARE = 0.1;', 'const BOSS_SHARE = 1;'],
   ['pure: BK-8 the Glossary keeps an old word', 'src/data/text/book.js', "word_slot_order: 'Action Order'", "word_slot_order: 'Slot order'"],
@@ -297,7 +428,7 @@ const MUTANTS = [
 ];
 
 async function main() {
-  const g = { guard: 'tests/book-iron.mjs', green: 'every page of the Book draws at two sizes; kills, ranks, finds and Slayer titles are this hero\'s own; an item lists who drops it; five bookmarks, kept; View in Hunts opens the right ground; the live Book untouched',
+  const g = { guard: 'tests/book-iron.mjs', green: 'every page of the Book draws at two sizes; kills, ranks, finds and Slayer titles are this hero\'s own, claimed and put on there; an item lists who drops it; five bookmarks, kept; View in Hunts opens the right ground; a title to claim is told once and marked; another hero\'s trophy names them; the live Book untouched',
     pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

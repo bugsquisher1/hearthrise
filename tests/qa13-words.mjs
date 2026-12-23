@@ -52,7 +52,8 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inventory/hunt-supplies.js': 'what the hero carries on this hunt already: no press, and the item\'s tip on the pointer',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
   'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
-  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
+  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js huntHold), and a hero short of its Level reads Requires Level; a loot row\'s one press is Deposit',
+  'src/shell/windows/report-stage.js': 'an opened Rare: each hero short of it reads Requires Level N or its skill in place of a verdict (verdictsOf, item-verdicts.js needOf), its Equip off with it',
   'src/shell/windows/recruit.js': 'a starting weapon: any new hero wears it at once',
   'src/shell/windows/cache.js': 'a Cache\'s rewards: gear names the hero it fits (loot-for.js lootForWords), and Equip shows only for one that can wear it',
   'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
@@ -67,6 +68,9 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inspect-iron.js': 'what another player\'s hero wears: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
   'src/shell/windows/inventory/iron-item.js': 'Item Details: Required Level is a row of the item, and a hero short of it reads Cannot Equip with the Level it lacks (rowHtml reqWords), its Equip off with it',
+  'src/shell/windows/training-iron.js': 'the training item beside each skill: a picture of the skill, and the item asks nothing of the hero',
+  'src/shell/windows/training-iron/items.js': 'the training item sold and held: any hero can use it, so its row says its hours, price and limit',
+  'src/shell/windows/tower-iron/chest-view.js': 'what a Hearth Chest can hold and what one gave: no press there equips it (the Inventory and Item Details say what it asks)',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 

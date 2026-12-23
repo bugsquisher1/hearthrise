@@ -99,6 +99,9 @@ export class SocialSession {
       slots: () => (typeof o.account.characters === 'function' ? o.account.characters().map((cs) => cs.slot) : []) });
   }
 
+  /** The line's round trip, ms (Settings, Show FPS and Ping; realtime.js ping). False when there is no line to ask. */
+  ping(onMs) { return !!this._rt && typeof this._rt.ping === 'function' && this._rt.ping(onMs); }
+
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
   _changed() { for (const fn of Array.from(this._listeners)) { try { fn(); } catch (e) { console.error('[social] a listener failed', e); } } }
 

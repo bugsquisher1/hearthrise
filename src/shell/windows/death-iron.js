@@ -34,6 +34,9 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/early.js';
 
 const MINUS = '\u2212';
+/* THE BLESS PRESS BREAKS BEFORE ITS PRICE, never inside a name or an amount (hunting review H75: "Bless Cyrus" over "Vale"); a name past LONG_NAME letters takes the
+   narrower face (early.css), so twenty stand whole */
+const LONG_NAME = 13, held = (words) => String(words).replace(/ /g, '\u00a0'), dashed = (words) => words.replace(' \u2014', '\u00a0\u2014');
 const SAID = new WeakMap();
 const saidOf = (cs) => { let s = SAID.get(cs); if (!s) { s = holdAsks('death', { msg: '', msgAt: null, asked: null, pending: false, more: false }); SAID.set(cs, s); } return s; };
 
@@ -126,7 +129,8 @@ export function patchDeathCard(body, ctx) {
   text(go, on); prop(go, 'hidden', !on); prop(go, 'disabled', sc.pending);
   const bless = q('[data-hs-act="death-bless"]'), cost = blessCost(cs), purse = goldOf(cs), short = cost > 0 && purse !== null && purse < cost ? cost - purse : 0;
   const why = short ? t('early.cb_short', { gold: whole(short) }) : '';
-  text(bless, missing === false ? t('early.dc_blessed') : askStands(sc, 'bless') ? t('controls.sure') : cost ? t('early.dc_bless_for', { name, price: gold(cost) }) : t('early.dc_bless_free', { name }));
+  text(bless, missing === false ? t('early.dc_blessed') : askStands(sc, 'bless') ? t('controls.sure') : dashed(cost ? t('early.dc_bless_for', { name: held(name), price: held(gold(cost)) }) : t('early.dc_bless_free', { name: held(name) })));
+  cls(bless, 'is-long', name.length > LONG_NAME);
   prop(bless, 'hidden', missing === null); prop(bless, 'disabled', sc.pending || missing === false || !!short);
   cls(bless, 'is-primary', !on && missing === true); attr(bless, 'title', why || t('early.dc_bless_tip')); attr(bless, 'data-off-why', why || null);
   text(q('.dc-say'), sc.msg || (missing && why ? why : ''));

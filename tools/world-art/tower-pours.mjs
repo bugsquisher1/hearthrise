@@ -21,6 +21,7 @@ import { TOWER_RULES } from '../../src/data/tower.js';
 import { HUNT_ART_ALIAS } from '../../src/data/monster-art.js';
 import { ATLAS_SETS } from '../../src/data/world/atlas-sets.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 /* THE FLOORS a Tower monster is read on: the stand-in (the Sewer's flags, its median) and the flue's planned soot (shadow 2). */
 export const FLOORS = Object.freeze({ standin: '#3a3a3e', ash: '#8a867d' });
@@ -46,7 +47,7 @@ function index() {
   INDEX = new Map();
   const sets = ATLAS_SETS;
   for (const set of sets) {
-    const m = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+    const m = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
     for (const [id, s] of Object.entries(m.sprites || {})) INDEX.set(id, { set, s });
   }
   return INDEX;

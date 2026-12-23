@@ -31,7 +31,7 @@ import { refusalWords } from '../intent-words.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { isWhisperTab } from '../../social/whispers.js';
-import { linkLabel } from '../../social/chat-lines.js';
+import { linkLabel, partsAt } from '../../social/chat-lines.js';
 import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat-combat.js';
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
@@ -45,6 +45,7 @@ import { playerTargetOf } from '../context-menu.js';
 import { linkHtml } from '../goto.js';
 import { ironHud, drawnHud } from '../widgets/iron-door.js';
 import { t } from '../../render/player-text.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 
 const STATE = new WeakMap();
 /* A tab with no line yet names its own channel (owner 2026-12-22: "No party messages yet."); a whisper or a log tab reads the plain line. */
@@ -117,7 +118,7 @@ const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fr
 
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
-  if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
+  if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(partsAt(l, serverNowOf(ctx.character))) + '</span></li>');
   /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu */
   if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-npc">' + esc(l.name) + '</span>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
   const role = l.role && HUNT_ROLES[l.role] ? l.role : null;
@@ -132,8 +133,9 @@ function lineEl(ctx, l) {
 }
 
 /* A drawn line keeps its words; only the speaker's NAME follows the server's row (hr_chat_row / hr_whisper_row render
-   the hero's current name), so a rename reaches lines already on screen at the next read. */
-function patchName(el, l) {
+   the hero's current name), so a rename reaches lines already on screen at the next read. And a notice's time left runs down. */
+function patchLine(el, l, now) {
+  if (l.reads) text(el.querySelector('.hc-body'), partsAt(l, now).map((p) => p.text).join(''));
   const b = l.system ? null : el.querySelector('.hc-name');
   if (!b || b.getAttribute('data-hs-player-name') === l.name) return;
   attr(b, 'data-hs-player-name', l.name);
@@ -201,11 +203,12 @@ function patchTalk(body, ctx, social, st, iron) {
   const whisper = isWhisperTab(tab);
   const lines = iron ? iron.ironChatLines(social, tab) : whisper ? social.whispers.lines(tab) : social.chat.lines(tab);
   for (const el of body.querySelectorAll('.hc-log.is-talk')) cls(el, 'is-on', el.getAttribute('data-log') === tab);
+  if (iron) iron.turnClean(body, ctx, st);
   const list = logOf(body, tab);
   cls(list, 'is-on', true);
   const atBottom = isPinned(list);
-  const before = list.childElementCount;
-  rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab) : lineEl(ctx, l)), patch: patchName });
+  const before = list.childElementCount, now = serverNowOf(ctx.character);
+  rows(list, lines, { key: (l) => l.id, build: (l) => (iron ? iron.ironLine(lineEl(ctx, l), l, tab, st.clean) : lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });
   const added = list.childElementCount > before;
   const pill = body.querySelector('.hc-pill');
   if (atBottom || st.jump) { list.scrollTop = list.scrollHeight; st.jump = false; prop(pill, 'hidden', true); }

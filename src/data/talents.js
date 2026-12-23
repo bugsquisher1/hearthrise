@@ -5,15 +5,17 @@
 // 19-power-ledger.md (the build slice, cap 14, the ramp), 23-spell-audit.md (the moves pass), 24-content-pipeline.md section 4 (this
 // module's contract: CC-5..CC-7 in tests/content-coherence.mjs read it).
 //
-// THE SAMPLE (17 section 12 step 2, 18 section 9 step 4): the Great Hearth (the free start: Mend's road and the Havora crossing),
-// Shield, Restoration and their border. The rest of the map is rows added here, country by country, each through the library test.
+// THE SAMPLE (17 section 12 step 2, 18 section 9 step 4): the Great Hearth (the free start: Mend's road),
+// Shield and Restoration. The rest of the map is rows added here, country by country, each through the library test.
 //
-// A NODE ROW: { id, kind, country, move?, after: [node ids it touches], n, tip?, options?, effects?, countries?, needs? }
-//   kind      start | rank | crossroads | waystone | open | vow | border (a border town) | hybrid (a hybrid crossroads) | crossing (Havora)
+// A NODE ROW: { id, kind, country, move?, after: [node ids it touches], n, tip?, options?, effects? }
+//   kind      start | rank | crossroads | waystone | open | vow
+//             NO NODE LENDS OR SHARES A MOVE (owner 2026-12-23): a hero casts its own weapon's moves (src/data/abilities.js `disciplines`),
+//             whatever it buys, and every choice and vow belongs to one country
 //   after     a node is bought only when it touches one the hero owns (17 section 2): ANY id of `after` owned. Every id points at an
 //             EARLIER row, so the map is a tree grown out of the start (validate holds it acyclic), and a set of owned nodes is a legal
 //             path exactly when every node has an owned `after` (core/talents.js pathProblems; the server's hr_talent_spend reads the same)
-//   options   a crossroads, hybrid, border or crossing: pick 1 of them ({ id, n, tip, suggested?, effects }). `suggested` is true, or the
+//   options   a crossroads: pick 1 of them ({ id, n, tip, suggested?, effects }). `suggested` is true, or the
 //             plan it suits ('party' | 'solo'): "Spend as suggested" takes it (core/talents.js suggestedPick)
 //   effects   what the node does (a waystone's, a vow's; an option's own `effects`), a list of:
 //               { kind: 'step', raises: 'offense' | 'defense', steps, key, when? }   a POWER LEDGER ROW in the build slice (src/core/power-
@@ -24,7 +26,6 @@
 //                    rules, whole from the start. move '*heal' is every heal move the hero casts. Numbers: cdMs, cdPm, mana, manaPm,
 //                    outPm (permille of what it lands), statusMs (its status lasts longer), holdMs and tauntRadius (the Challenge's hold
 //                    and reach), r and radius and maxHits (tiles, whole), overShieldPm (a heal past full stands as a shield, whole), solo
-//               { kind: 'borrow', move }   a border town's or the crossing's pick: the move is the hero's with any weapon (17 section 3)
 //               { kind: 'react', id, on, do, ... }   A REACTION (src/core/hunt/reactions.js; REACT_ON / REACT_DO below): on a hit, a crit,
 //                    a kill, a hit taken, an ally hit, a fall near the line, a shell broken, a taunt or a taunt lost, the hero casts, resets
 //                    a cooldown, gets mana, heals, shields, lays a status, lands a second hit or carries an overkill. pm x ramp(L)
@@ -35,7 +36,6 @@
 //                    report. The map names none (lane/tuning-pass re-worded the two shield-duration nodes onto +% shield, and every
 //                    country lane/roads-countries added plays). "Every node fires on the dummy analyzer before it ships" (17 section 9):
 //                    TALENT_RULES.live stays false while a node the suggested path takes is held
-//   needs     a hybrid or a hybrid vow: { crossroadsIn: [country, country] } (17 section 6: "Requires a crossroads in both countries")
 //
 // SIZES (17 section 9, 19 section 1). Step rows in steps of DANGER.powerStep (0.35% power a step): a vow +18 on its condition and -8
 // always (a vow's cost gets a key of its own so it always bites: the ledger counts one cost a key). A rank stone and an open road are
@@ -67,8 +67,6 @@ export const TALENT_RULES = Object.freeze({
   pointLevels: Object.freeze(Array.from({ length: POWER_LEDGER.rampLevel - 1 }, (_, i) => i + 2)),
   /* vow slots open at these Levels (17 section 2, R8: 1 at 30, 2 at 50, 3 at 200); every vow reads "Requires Level 30" */
   vowSlots: Object.freeze([30, 50, 200]),
-  /* at most this many borrowed moves, the crossing counted (17 section 3) */
-  maxBorrowed: 2,
   /* an idle point's cost, permille of a step (19 row 2: a third of a Level's step) */
   pointSharePm: 333,
   /* a crossroads offers this many options (17 section 1) */
@@ -94,73 +92,8 @@ export const RANK_BONUS = Object.freeze({
   }),
 });
 
-/* THE BORROW BANDS (17 section 3, priced by value): V0 at full power (held steps), the penalty in permille at a border town and at the
-   Havora crossing (null: not offered there). A move whose V0 is past the last band is re-driven and measured again, never offered.
-   Each band's top lands at or under its cap after its price (4, 7, 10, 10). THE FOURTH BAND (game designer, lane/designer-greater-mend,
-   2026-11-27; 19 L6): V0 20 to 50 lends at a fifth of its power at a border town and never at Havora. It holds Greater Mend (40.3 on 17's
-   cell, a four with no healer): measured at -80% it adds +6.0 held there (roads/e5 n-gm-200) and costs 9.3 beside a healer (m-gm-200: the hammer gives up its Mends) */
-export const BORROW_BANDS = Object.freeze([
-  Object.freeze({ upTo: 4, borderPm: 0, havoraPm: 300 }),
-  Object.freeze({ upTo: 10, borderPm: 300, havoraPm: 500 }),
-  Object.freeze({ upTo: 20, borderPm: 500, havoraPm: null }),
-  Object.freeze({ upTo: 50, borderPm: 800, havoraPm: null }),
-]);
-/* A borrow opens at max(openFloor, openLevel x V / buildStepsMax), rounded up to openRound (17 section 3: "a borrow is never bigger than
-   the build slice allows at that Level"; V after the penalty) */
-export const BORROW_OPEN = Object.freeze({ openFloor: 20, openLevel: POWER_LEDGER.rampLevel, openRound: 10 });
-/* THE RULES OF A BORROWED MOVE (17 section 3 "Rules for a borrowed move", 19 L6; src/core/hunt/talent-rows.js plays them on the move as
-   its borrower casts it, both paths alike):
-     clock   THE HEAL RULE: a borrowed heal shares this move's clock (Mend's: one 6 s cooldown for both, casting either starts it)
-     rate    TRAINING: a borrowed spell pays Magic at this move's rate (Mend's magicXpMult), never its native row's
-   The rest are rules, not numbers: its blow is the native weapon's (src/core/borrow-blow.js), an ally heal or ward reaches as far as its
-   native weapon's role does (the healer's 7 tiles), and its opening Level (borrowBand opensAt) is its gate, never its native skill's unlock. */
-export const BORROW_RULES = Object.freeze({ clock: 'mend', rate: 'mend' });
-
-/* THE MEASURED VALUES (17 section 3's table, 18-roads-review-measured.md, 23-spell-audit.md): V0 in held steps at full power (an offense
-   move: its pace gain / PAY.payStepXp). EVERY ROW IS MEASURED: validate refuses a row that is not a number, so a town never lends a move
-   the Lab has not sized (lane/roads-borrow-values). A move past the last band is measured and never offered (borrowBand null): the town's
-   pick is refused `not_offered` (src/core/talents.js spendProblem, hr_talent_spend_problem). No measured move is
-   past it since the fourth band (lane/designer-greater-mend); the refusal stays for a move measured past 50. */
-/* ONE METHOD FOR EVERY ROW (lane/roads-v0-remeasure, 18-roads-review-measured.md section 7): each move at full power in a four that lacks
-   it, lent by the engine's own borrow (heroSetup `borrowed`: its native weapon's blow), Muster Barrows L60 Steady, held start, 8 seeds x
-   8 h, paired against its base (tools/balance-program/redesign/roads/v0.mjs); where the engine lacks 17's rule the move is measured with
-   it (roads-lend-rules.json: a borrowed shot's own arrows, a borrowed ally heal or ward's native 7 tiles, a taunt from any seat; an unlock
-   in the move's own skill held at the unlock). Offense moves by their pace, defense by held steps. V0 = max(0, held, pace) */
-export const BORROW_VALUES = Object.freeze({
-  challenge: 0,
-  hunters_mark: 0,
-  frost_lance: 0,
-  fireball: 3.8,
-  shelter: 1.4,
-  hoarfrost: 2.7,
-  protective_ward: 18.4,
-  /* UNDER THE HEAL RULE (lane/e5-borrowing, the engine's own borrow on Mend's clock at the healer's 7 tiles; roads/e5/run.sh, v1-climb's
-     base cell, 12 seeds x 8 h): a sword in a four with no healer +40.3 held (pace +29.0 pace steps), was +97.4 before the rule; beside a
-     healer (19 V4's hammer) +7.5. In the fourth band: a fifth of its power at a border, never at Havora (the designer, 19 L6) */
-  greater_mend: 40.3,
-  power_strike: 4.2,
-  flame_strike: 6.3,
-  turning_cut: 11,
-  rend: 7.1,
-  raking_shot: 0,
-  /* under the heal rule (lane/e5-borrowing, as Greater Mend's above): the sword in a four with no healer +2.0 held (+1.8 pace steps) on
-     Mend's clock, 214 casts an hour; was 7.1 before the rule */
-  circle_of_renewal: 2,
-  /* wave 3 (lane/roads-wave3, roads-run.mjs --plan v0w3: same method, 8 seeds x 8 h): Stagger on the sword in S +5.8 held (+2.9% XP, 4.2
-     pace steps, 98.6 casts an hour on Muster's Brutes); Gash on the hammer in M +6.2 held, +11.4% XP = 16.2 pace steps */
-  stagger: 5.8,
-  gash: 16.2,
-});
-
 /* THE COUNTRIES: a weapon's DISCIPLINES id (src/data/abilities.js), or 'hearth' (the Great Hearth: every hero's) */
 export const HEARTH = 'hearth';
-
-/* THE BORDERS, a DATA LIST (17 section 6, R5): a new country adds rows and never cuts one. Each joins two countries; a row whose nodes
-   are written below has them in TALENT_NODES (kind border / hybrid / vow with `countries`). The sample writes Shield · Restoration. */
-export const BORDERS = Object.freeze([
-  ['club', 'dual_axe'], ['dual_axe', 'ranged'], ['ranged', 'destruction'], ['destruction', 'shield'], ['shield', 'restoration'],
-  ['restoration', 'sword'], ['sword', 'club'], ['destruction', 'restoration'], ['sword', 'shield'],
-].map((c) => Object.freeze(c)));
 
 /* THE ROADS OF A COUNTRY, in the order the country's map lays them (17 section 5): the first leaves the Great Hearth, each next one
    leaves the one before at its crossroads I. "Spend as suggested" walks them in this order. */
@@ -182,7 +115,6 @@ const fz = (o) => Object.freeze(o);
 const step = (raises, steps, key, when) => fz({ kind: 'step', raises, steps, key, ...(when ? { when } : {}) });
 const mod = (move, o) => fz({ kind: 'mod', move, ...o });
 const rule = (id) => fz({ kind: 'rule', id });
-const borrow = (move) => fz({ kind: 'borrow', move });
 const react = (id, on, act, o) => fz({ kind: 'react', id, on, do: act, ...(o || {}) });
 const healIn = (pm, when, scope) => fz({ kind: 'heal_in', pm, ...(when ? { when } : {}), ...(scope ? { scope } : {}) });
 const unitRule = (o) => fz({ kind: 'unit', ...o });
@@ -217,7 +149,7 @@ const MOVE_NAMES = fz({
 
 const H = HEARTH;
 
-/* ── THE GREAT HEARTH (17 section 1: every hero owns it; Mend's road and the Havora crossing) ── */
+/* ── THE GREAT HEARTH (17 section 1: every hero owns it; and Mend's road) ── */
 const HEARTH_NODES = [
   node({ id: 'hearth', kind: 'start', country: H, after: [], n: 'The Great Hearth', tip: 'Where every road starts' }),
   ...road(H, 'mend', 'hearth',
@@ -232,9 +164,6 @@ const HEARTH_NODES = [
       opt('light_mend', 'Light Mend', 'Mend: Mana Cost −40% · Healing −20%', [mod('mend', { manaPm: -400, outPm: -200 })], true),
       opt('bright_mend', 'Bright Mend', 'Healing Received +6% at low health', [healIn(60, 'near_fall')])],
     way('Warm Hands', 'Mend +5% healing', [mod('mend', { outPm: 50 })])),
-  /* THE HAVORA CROSSING (17 section 3): any measured move from any country, one price band harsher; its options are BORROW_VALUES' rows
-     that have a Havora band (core/talents.js crossingOptions) */
-  node({ id: 'havora', kind: 'crossing', country: H, after: ['hearth'], n: 'The Havora crossing', tip: 'Use one move from any country with any weapon' }),
 ];
 
 /* ── SHIELD (17 section 5) ── */
@@ -616,107 +545,16 @@ const DESTRUCTION_NODES = [
     effects: [mod('*spell', { outPm: 200, cdPm: 500 })] }),
 ];
 
-/* ── THE SHIELD · RESTORATION BORDER (17 section 6): its road leaves either country's first move road at crossroads I ── */
-const SR = ['shield', 'restoration'];
-const BORDER_NODES = [
-  node({ id: 'border.shield_restoration.town', kind: 'border', countries: SR, after: ['challenge.x1', 'greater_mend.x1'], n: 'Border town',
-    options: [opt('use_greater_mend', 'Use Greater Mend', 'Use Greater Mend with any weapon', [borrow('greater_mend')]),
-      opt('use_shelter', 'Use Shelter', 'Use Shelter with any weapon', [borrow('shelter')])] }),
-  node({ id: 'border.shield_restoration.x', kind: 'hybrid', countries: SR, after: ['border.shield_restoration.town'], n: 'Hybrid crossroads',
-    needs: { crossroadsIn: SR },
-    options: [opt('healing_shelter', 'Healing Shelter', 'Shelter heals 50% of the shield', [mod('shelter', { healOfShieldPm: 500 })], true),
-      opt('guarded_mend', 'Guarded Mend', '+20% Greater Mend on taunting allies', [mod('greater_mend', { tauntingPm: 200 })]),
-      opt('taunting_guard', 'Taunting Guard', 'Challenge: shield of 2% max health per enemy taunted', [react('challenge_shields', 'taunt', 'shield', { pm: 20 })])] }),
-  node({ id: 'border.shield_restoration.vow', kind: 'vow', countries: SR, after: ['border.shield_restoration.x'], n: 'Shield Priest',
-    needs: { crossroadsIn: SR }, tip: 'When you cast Challenge, you heal 3% of your max health. In return, you heal others 3% less.',
-    effects: [react('challenge_self_heal', 'taunt', 'heal', { pm: 30, to: 'self' }), mod('*heal', { outPm: -30 })] }),
-];
-
-/* ── THE OTHER EIGHT BORDERS (17 section 6; game-designer, lane/roads-countries). A border's road leaves both countries' first move road
-   at crossroads I: its town, then its hybrid crossroads, then its hybrid vow. A town's move with no measured V0 (BORROW_VALUES null) is
-   shown and never lent until the Lab measures it; its other move works. Where 17 wrote a hybrid the engine cannot play, or one that
-   repeats a country's own option at no cost, it is re-written to one that joins the two countries ── */
-const useMove = (m) => opt('use_' + m, 'Use ' + MOVE_NAMES[m], 'Use ' + MOVE_NAMES[m] + ' with any weapon', [borrow(m)]);
-function border(a, b, moves, hybrid, vow) {
-  const id = 'border.' + a + '_' + b, C = [a, b];
-  return [
-    node({ id: id + '.town', kind: 'border', countries: C, after: [COUNTRY_ROADS[a][0] + '.x1', COUNTRY_ROADS[b][0] + '.x1'], n: 'Border town', options: moves.map(useMove) }),
-    node({ id: id + '.x', kind: 'hybrid', countries: C, after: [id + '.town'], n: 'Hybrid crossroads', needs: { crossroadsIn: C }, options: hybrid }),
-    node({ id: id + '.vow', kind: 'vow', countries: C, after: [id + '.x'], needs: { crossroadsIn: C }, n: vow.n, tip: vow.tip, effects: vow.effects }),
-  ];
-}
-const MORE_BORDERS = [
-  /* (lane/roads-wave3) Rend and Stagger, as 17 section 6 lays it: the club borrows Rend, the axes Stagger (it lent Rend and Turning Blow,
-     both the axes' own, so an axe paid a point for nothing). Crushing Cuts keys on Stagger, which both sides now cast (23 section 8), and
-     Butcher's cost is a step, so it bites a club that never borrowed Rend too */
-  ...border('club', 'dual_axe', ['rend', 'stagger'],
-    [opt('wide_wounds', 'Wide Wounds', 'Turning Blow: Bleed Stacks +1', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),
-      opt('crushing_cuts', 'Crushing Cuts', 'Stagger: Bleed Stacks +1', [react('stagger_bleed', 'hit', 'status', { of: 'stagger', status: 'bleed' })]),
-      opt('heavy_bleed', 'Heavy Bleed', 'Bleed Damage +15%', [mod('rend', { statusPm: 150 })])],
-    { n: 'Butcher', tip: 'Your critical hits cause Armor Break for 6s. In return, you deal 3% less damage.',
-      effects: [react('butcher_break', 'crit', 'status', { status: 'armor_break' }), step('offense', -8, 'border.club_dual_axe.vow')] }),
-  ...border('dual_axe', 'ranged', ['rend', 'raking_shot'],
-    [opt('barbed_arrows', 'Barbed Arrows', 'On Hit: Bleed Stacks +1 · Per-Target Cooldown 4s',
-      [react('barbed_bleed', 'hit', 'status', { status: 'bleed', clockMs: 4000, per: 'target' })], true),
-      opt('hamstring', 'Hamstring', 'Rend: Chill 2s', [react('rend_chill', 'hit', 'status', { of: 'rend', status: 'chill', ms: 2000 })], 'solo'),
-      opt('skinners_draw', 'Skinner\'s Draw', 'Kills: Mana +3%', [react('skinner_mana', 'kill', 'mana', { pm: 30 })])],
-    { n: 'Blood Trail', tip: 'Your hits add 1 Bleed stack, once every 2s on each target. In return, you deal 3% less damage.',
-      effects: [react('trail_bleed', 'hit', 'status', { status: 'bleed', clockMs: 2000, per: 'target' }), step('offense', -8, 'border.dual_axe_ranged.vow')] }),
-  ...border('ranged', 'destruction', ['hunters_mark', 'frost_lance'],
-    [opt('mana_arrows', 'Mana Arrows', 'Precision Shot: Damage +20% · Mana Cost +6', [mod('precision_shot', { outPm: 200, mana: 6 })], true),
-      opt('frost_arrows', 'Frost Arrows', 'Flame Volley: Chill 2s · Damage −15%',
-        [react('volley_chill', 'hit', 'status', { of: 'flame_volley', status: 'chill', ms: 2000 }), mod('flame_volley', { outPm: -150 })]),
-      opt('hexed_arrows', 'Hexed Arrows', 'Precision Shot: Sapped 6s · Damage −10%',
-        [react('precision_sap', 'hit', 'status', { of: 'precision_shot', status: 'sapped' }), mod('precision_shot', { outPm: -100 })], 'party')],
-    { n: 'Spellbow', tip: 'Your hits Chill the enemy for 2s, once every 4s on each target. In return, you deal 3% less damage.',
-      effects: [react('spellbow_chill', 'hit', 'status', { status: 'chill', ms: 2000, clockMs: 4000, per: 'target' }), step('offense', -8, 'border.ranged_destruction.vow')] }),
-  ...border('destruction', 'shield', ['hoarfrost', 'challenge'],
-    [opt('cold_shoulder', 'Cold Shoulder', 'Frost Slam: Weakened', [mod('frost_slam', { also: 'weakened' })], true),
-      opt('rime_plate', 'Rime Plate', 'Hit in melee: attacker Chilled 2s · once per 6s',
-        [react('rime_chill', 'hit_taken', 'status', { status: 'chill', ms: 2000, melee: true, clockMs: 6000 })], 'solo'),
-      opt('frozen_guard', 'Frozen Guard', 'After Hoarfrost: Damage Taken −3% for 4s', [step('defense', 8, 'frozen_guard', 'cast:hoarfrost:4000')])],
-    { n: 'Winter Guard', tip: 'Your hits leave the enemy Sapped for 4s, once every 6s on each target. In return, you deal 3% less damage.',
-      effects: [react('winter_sap', 'hit', 'status', { status: 'sapped', ms: 4000, clockMs: 6000, per: 'target' }), step('offense', -8, 'border.destruction_shield.vow')] }),
-  ...border('restoration', 'sword', ['circle_of_renewal', 'flame_strike'],
-    [opt('mending_strike', 'Mending Strike', 'Flame Strike heals the lowest-health ally for 25% of damage dealt',
-      [react('flame_mend', 'hit', 'heal', { of: 'flame_strike', pm: 250, to: 'lowest' })], true),
-      opt('mana_strike', 'Mana Strike', 'Power Strike hits: Mana +2%', [react('power_mana', 'hit', 'mana', { of: 'power_strike', pm: 20 })]),
-      opt('second_strike', 'Second Strike', 'After Mend: Damage +4% for 4s', [step('offense', 11, 'second_strike', 'cast:mend:4000')], 'solo')],
-    { n: 'Mending Blade', tip: 'Your hits heal the ally lowest on health for 8% of the damage. In return, you heal 3% less.',
-      effects: [react('blade_mend', 'hit', 'heal', { pm: 80, to: 'lowest' }), mod('*heal', { outPm: -30 })] }),
-  /* (lane/roads-wave3) Stagger for Power Strike: the sword cast both moves this town lent, so it paid a point for nothing */
-  ...border('sword', 'club', ['flame_strike', 'stagger'],
-    [opt('tempered_strikes', 'Tempered Strikes', 'After Turning Blow: Damage +3% for 3s', [step('offense', 8, 'tempered_strikes', 'cast:turning_cut:3000')], true),
-      opt('cutting_weight', 'Swinging Weight', 'Turning Blow: Damage +15% · Mana Cost +2', [mod('turning_cut', { outPm: 150, mana: 2 })]),
-      opt('iron_rhythm', 'Iron Rhythm', 'Turning Blow hits: Mana +0.5%', [react('turn_mana', 'hit', 'mana', { of: 'turning_cut', pm: 5 })])],
-    { n: 'Smith\'s Arm', tip: 'After Turning Blow, you deal 6.5% more damage for 4s. In return, Power Strike takes 2s longer to be ready.',
-      effects: [step('offense', 18, 'smiths_arm', 'cast:turning_cut:4000'), mod('power_strike', { cdMs: 2000 })] }),
-  ...border('destruction', 'restoration', ['frost_lance', 'greater_mend'],
-    [opt('cold_mercy', 'Cold Mercy', 'Frost Lance heals the lowest-health ally for 20% of damage dealt',
-      [react('lance_mend', 'hit', 'heal', { of: 'frost_lance', pm: 200, to: 'lowest' })], true),
-      opt('sick_fire', 'Sick Fire', 'Fireball: Sick 6s · Damage −15%',
-        [react('fireball_sicken', 'hit', 'status', { of: 'fireball', status: 'sickness' }), mod('fireball', { outPm: -150 })], 'party'),
-      opt('still_water', 'Still Water', 'After Hoarfrost: Healing Received +6% for 4s', [healIn(60, 'cast:hoarfrost:4000')])],
-    { n: 'Hedge Healer', tip: 'Mend heals 40% more, and also heals the ally lowest on health for 40% of the amount. In return, you deal 3% less damage.',
-      effects: [mod('mend', { outPm: 400, alsoPm: 400, alsoPick: 'lowest' }), step('offense', -8, 'border.destruction_restoration.vow')] }),
-  ...border('sword', 'shield', ['turning_cut', 'challenge'],
-    [opt('pressing_guard', 'Pressing Guard', 'After Challenge: Damage +4% for 4s', [step('offense', 11, 'pressing_guard', 'cast:challenge:4000')], true),
-      opt('shield_wall', 'Shield Wall', 'While Taunting: Damage +3%', [step('offense', 8, 'shield_wall', 'taunting')]),
-      opt('covering_strike', 'Covering Strike', 'After Flame Strike: Damage Taken −3% for 4s', [step('defense', 8, 'covering_strike', 'cast:flame_strike:4000')], 'solo')],
-    { n: 'Off Tank', tip: 'While enemies are taunted, you take 6% less damage. In return, you deal 3% less damage.',
-      effects: [step('defense', 17, 'off_tank', 'taunting'), step('offense', -8, 'border.sword_shield.vow')] }),
-];
-
 /** EVERY NODE, in map order (a node's `after` always names an earlier row). */
 export const TALENT_NODES = Object.freeze([...HEARTH_NODES, ...SHIELD_NODES, ...RESTORATION_NODES, ...SWORD_NODES, ...CLUB_NODES, ...AXE_NODES,
-  ...RANGED_NODES, ...DESTRUCTION_NODES, ...BORDER_NODES, ...MORE_BORDERS]);
+  ...RANGED_NODES, ...DESTRUCTION_NODES]);
 
 /** The rows by id. */
 export const NODE_INDEX = Object.freeze(Object.fromEntries(TALENT_NODES.map((n) => [n.id, n])));
 
 /* the kinds a node may be, and the ones a player picks an option of */
-export const NODE_KINDS = Object.freeze(['start', 'rank', 'crossroads', 'waystone', 'open', 'vow', 'border', 'hybrid', 'crossing', 'final', 'milepost']);
-export const PICK_KINDS = Object.freeze(['crossroads', 'border', 'hybrid', 'crossing', 'final', 'milepost']);
+export const NODE_KINDS = Object.freeze(['start', 'rank', 'crossroads', 'waystone', 'open', 'vow', 'final', 'milepost']);
+export const PICK_KINDS = Object.freeze(['crossroads', 'final', 'milepost']);
 /* the step channels a node may raise (the engine reads offense and defense on the Danger scale: src/core/hunt/danger.js powerPm) */
 const RAISES = ['offense', 'defense'];
 /* the conditions a step row may hold on (src/core/hunt/talent-rows.js reads each) */
@@ -846,16 +684,12 @@ export function rankBonusProblems(b) {
 }
 
 /** Every problem with the map (or `nodes`, a map of the same shape: a test plants a defective row), as strings. Empty = valid. */
-/** @param {readonly object[]} [nodes] @param {{ moves?: string[], values?: object }} [opts] */
+/** @param {readonly object[]} [nodes] @param {{ moves?: string[] }} [opts] */
 export function validate(nodes = TALENT_NODES, opts = {}) {
   const out = rankBonusProblems(RANK_BONUS);
   const moves = opts.moves || null;   // a test passes the live move ids; the data module imports no ability table
-  /* the borrow values (a test or gen-talents --selftest plants a defective table); every row is a MEASURED V0, so a town never offers a
-     move the Lab has not sized (lane/roads-borrow-values: "never ship silently again") */
-  const values = opts.values || BORROW_VALUES;
-  for (const [m, v] of Object.entries(values)) if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0)) out.push('borrow ' + m + ' has no measured V0 (a borrowable move is measured before any town or the crossing lends it)');
   const seen = new Set();
-  const countries = new Set([HEARTH, ...Object.keys(COUNTRY_ROADS), ...BORDERS.flat()]);
+  const countries = new Set([HEARTH, ...Object.keys(COUNTRY_ROADS)]);
   const optIds = new Set();
   let starts = 0;
   for (const n of nodes) {
@@ -868,14 +702,9 @@ export function validate(nodes = TALENT_NODES, opts = {}) {
     else for (const a of n.after) if (!seen.has(a)) out.push(at + 'after ' + a + ' is not an earlier node (the map grows out of the start)');
     seen.add(n.id);
     if (n.country !== undefined && !countries.has(n.country)) out.push(at + 'country ' + n.country + ' is not a country');
-    if (n.countries !== undefined) {
-      const c = n.countries;
-      if (!Array.isArray(c) || c.length !== 2 || c[0] === c[1] || !BORDERS.some(([a, b]) => (a === c[0] && b === c[1]) || (a === c[1] && b === c[0]))) {
-        out.push(at + 'countries ' + c + ' is not a row of BORDERS'); }
-    }
     if (n.move !== undefined && moves && !moves.includes(n.move)) out.push(at + 'move ' + n.move + ' is not a live move');
-    if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') {
-      const want = n.kind === 'border' ? 2 : TALENT_RULES.options;
+    if (PICK_KINDS.includes(n.kind)) {
+      const want = TALENT_RULES.options;
       if (!Array.isArray(n.options) || n.options.length !== want) out.push(at + 'a ' + n.kind + ' offers ' + want + ' options');
     }
     if (!PICK_KINDS.includes(n.kind) && n.options) out.push(at + 'a ' + n.kind + ' is not picked: no options');
@@ -885,8 +714,6 @@ export function validate(nodes = TALENT_NODES, opts = {}) {
       for (const e of fx) if (e.kind === 'step' && e.steps > 18) out.push(at + 'a vow gains at most 18 steps on its condition');
       for (const e of fx) if (e.kind === 'step' && e.steps < 0 && (e.when || e.key !== n.id)) out.push(at + 'a vow\'s cost holds always, keyed by the vow');
     }
-    if ((n.kind === 'hybrid' || (n.kind === 'vow' && n.countries)) && !(n.needs && Array.isArray(n.needs.crossroadsIn) && n.needs.crossroadsIn.length === 2)) {
-      out.push(at + 'a hybrid needs a crossroads in both countries'); }
     const fxOf = (list, where) => {
       if (list !== undefined && !Array.isArray(list)) { out.push(where + 'effects must be a list'); return; }
       for (const e of list || []) {
@@ -926,11 +753,9 @@ export function validate(nodes = TALENT_NODES, opts = {}) {
             if (!t) out.push(where + 'unit field ' + k + ' is not one the engine reads');
             else if (t === 'flag' ? e[k] !== true : !(Number.isInteger(e[k]) && e[k] > 0 && (t !== 'pm' || e[k] <= 1000))) out.push(where + 'unit ' + k + ' is ' + (t === 'flag' ? 'true' : 'a positive whole number'));
           }
-        } else if (e.kind === 'borrow') {
-          if (!Object.prototype.hasOwnProperty.call(values, e.move)) out.push(where + 'borrow ' + e.move + ' has no row in BORROW_VALUES');
         } else if (e.kind === 'rule') {
           if (typeof e.id !== 'string' || !/^[a-z_]{1,48}$/.test(e.id)) out.push(where + 'a rule names its id');
-        } else out.push(where + 'effect kind ' + e.kind + ' is not step, mod, react, heal_in, unit, borrow or rule');
+        } else out.push(where + 'effect kind ' + e.kind + ' is not step, mod, react, heal_in, unit or rule');
       }
     };
     fxOf(n.effects, at);
@@ -941,7 +766,7 @@ export function validate(nodes = TALENT_NODES, opts = {}) {
       if (o.suggested !== undefined && o.suggested !== true && o.suggested !== 'party' && o.suggested !== 'solo') out.push(at + 'suggested is true, party or solo');
       fxOf(o.effects, at + 'option ' + o.id + ': ');
     }
-    if (n.kind === 'crossroads' || n.kind === 'hybrid') {
+    if (n.kind === 'crossroads') {
       const sug = (n.options || []).filter((o) => o.suggested);
       if (!sug.length) out.push(at + 'a crossroads names its suggested option');
     }
@@ -951,7 +776,6 @@ export function validate(nodes = TALENT_NODES, opts = {}) {
     const mine = nodes.filter((n) => n.move === m);
     if (mine.filter((n) => n.kind === 'rank').length !== 5 || mine.filter((n) => n.kind === 'crossroads').length !== 2) out.push('road ' + country + '/' + m + ': 5 rank stones and 2 crossroads');
   }
-  for (const b of BORROW_BANDS) if (!(b.upTo > 0) || !Number.isInteger(b.borderPm) || (b.havoraPm !== null && !(b.havoraPm >= b.borderPm))) out.push('a borrow band is harsher at Havora');
   return out;
 }
 

@@ -273,6 +273,10 @@ export function liveHpOf(cs, unit, serverMax) {
   return { hp: Math.min(r.hp, maxHp), maxHp };
 }
 
+/** Is blow `ev` a skill (H5): a named ability, or a cast. Here, and not beside the World's clips (hunt-view/clip-hook.js), so the action bar's
+    target frame reads it without bringing the clips with it. */
+export const isSkill = (ev) => !!ev && (ev.type === 'cast' || (typeof ev.ability === 'string' && ev.ability !== 'basic'));
+
 /**
  * A HUNT UNIT'S HERO AS THE SCREEN PLAYS IT NOW: { mana, manaMax, shield, eating, drinking, aggro } at the instant shown, from the running
  * prediction's swings (src/hunt-view/hud-ledger.js), or null (no prediction, no such hero, nothing played yet). As liveHpOf above, for what the

@@ -1,4 +1,3 @@
-// ════════════════════════════════════════════════════════════════════════
 // src/data/lang.js — THE LANGUAGE THE PLAYER READS (lane/pt-br, Tyler 2026-12-17: "I need a Portuguese language toggle").
 //
 // English is written in the source. Another language is a PACK laid over it (src/platform/language.js picks it, src/app/boot.js lays the
@@ -17,7 +16,6 @@
 //   putIn(text, vars)     the {placeholders} `vars` holds filled, the others left for a later put
 //   LANG(), locale()      'en' | 'pt-BR' | 'pl-PL', and what Intl takes
 // tests/lang-pack.mjs fails on any sentence the pack lacks. PURE ESM.
-// ════════════════════════════════════════════════════════════════════════
 
 import { SIGN_IN as PT } from './text/pt-BR/sign-in.js';
 import { SIGN_IN as PL } from './text/pl-PL/sign-in.js';

@@ -15,8 +15,9 @@
 //   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
 //   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
 //   IL-9  a name of 20 letters stands whole in every press of Item Details, and breaks no word of Compare All Stats' first column (T40)
-//   IL-11 beside Storage at 1366 x 768 the bag keeps its four rows on every page of its own: Key Ring and Loot Rules froze the game (T79)
 //   IL-10 an alert never lies over Item Details at 1366 x 768: it waits, and is back once the item closes (T63)
+//   IL-11 beside Storage at 1366 x 768 the bag keeps its four rows on every page of its own: Key Ring and Loot Rules froze the game (T79)
+//   IL-12 a Rare put on in a hunt: Item Details shuts and the Inventory's own line says it is on its way; never the next item with that line in it (H79)
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -231,6 +232,27 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-12')) {
+      const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.pieces.pieces[0].base = 'iron_helm'; e.pieces.pieces.push({ ...e.pieces.pieces[0], id: RARE.replaceAll('4', '5'), base: 'shortbow', slot: 'weapon' }); } });
+      if (!up || !(await openBag(page))) fails.push('IL-12 CONTROL: the hunt\'s Inventory did not open');
+      else {
+        await go(page, B + '[data-piece="' + RARE + '"]');
+        const press = B + '.iv-item.is-on [data-hs-act="primary"]:not([disabled])';
+        if (!(await page.$(press))) fails.push('IL-12 CONTROL: the Rare has no Equip: ' + await page.evaluate((b) => (document.querySelector(b + '.iv-item') || {}).innerText, B));
+        else {
+          await shot(page, 'item-hunt-equip-before');
+          s.env.pieces.pieces = s.env.pieces.pieces.filter((p) => p.id !== RARE);
+          await go(page, press); await page.waitForTimeout(900);
+          await shot(page, 'item-hunt-equip-after');
+          const r = await page.evaluate((b) => { const on = document.querySelector(b + '.iv-item.is-on'), line = [...document.querySelectorAll(b + '.hh-intent-msg')].find((x) => x.textContent && x.getBoundingClientRect().height); return { on: on ? on.innerText.slice(0, 60) : null, line: line ? line.textContent : null }; }, B);
+          if (r.on || !/within a minute/.test(r.line || '')) fails.push('IL-12 after Equip in a hunt the window reads ' + JSON.stringify(r));
+          if (!r.on) await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+          const next = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText : ''; }, B);
+          if (r.on || !/staff/i.test(next) || /within a minute/.test(next)) fails.push('IL-12 the next item opened reads ' + next.replace(/\n/g, ' · '));
+        }
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -252,6 +274,8 @@ const MUTANTS = [
   ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
+  ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

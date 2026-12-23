@@ -120,6 +120,7 @@
 .hs-tally-none { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-micro); color: var(--ink-2); }
 .hs-tally-none[hidden] { display: none; }
 .hs-tally-open .hs-tally-go { font-family: var(--f-ui); letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-ui="iron"] .dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }   /* the death card's Bless over a name of twenty letters (death-iron.js) */
 .hs-tally-open:hover .hs-tally-go { color: var(--ink); }
 .hs-tally-list { min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .hs-tally-row { font-size: var(--t-micro); color: var(--ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
@@ -874,6 +875,14 @@
 :root[data-ui="iron"] :is(.ht-tools > .hh-tool.is-link, .hk-chat .hc-crier-open):hover:not(:disabled) { color: var(--k-btn-sel); background: none; }
 :root[data-ui="iron"] .ht-tools > .hh-tool.is-link:disabled { color: var(--k-btn-off); }
 
+/* the Hearth Chest's four boosts (tower-iron/chest-view.js): a chance over its price in the body face; one the odds don't need reads quieter */
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; }
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost[aria-pressed="true"]:hover:not(:disabled) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] .ic-boost.is-waste:not([aria-pressed="true"]) { opacity: .55; }
+/* the World's one press while a hero trains (idle-banner.js), the kit's plate */
+:root[data-ui="iron"] #panel-world .world-idle-go { min-height: 32px; padding: 0 calc(4.5 * var(--m-ap)) var(--m-ap); border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 4 fill / calc(4 * var(--m-ap)) stretch;
+  font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .05em; color: var(--k-btn); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] #panel-world .world-idle-go:hover { filter: none; color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }
 /* presses a lane drew for its own window (Work on parchment, the Book, Heroes): kept here, the one file that paints a press */
 :root[data-ui="iron"] .mf-book .mf-home a, :root[data-ui="iron"] .mf-book .mf-home button, :root[data-ui="iron"] .mf-book .mf-drop-use :is(a, button) { color: var(--m-ink); text-decoration-color: var(--m-bronze-1); }
 :root[data-ui="iron"] .hw-char-show:disabled { background: none; border-color: transparent; box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--m-bronze-3); opacity: 1; }

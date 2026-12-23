@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { createImage, decodePNG, encodePNG, pixelHash } from './png.mjs';
 import { LIFE_BEAT_FPS } from '../../src/data/world/ambient-life.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = join(ROOT, 'art', 'world', 'townlife');
@@ -204,7 +205,7 @@ function flow(o) {
  */
 function wheel(o) {
   const atlas = decodePNG(readFileSync(join(ROOT, 'assets', 'world', 'atlas-common.png')));
-  const man = JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-common.json'), 'utf8'));
+  const man = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-common.json'), 'utf8')));
   const [sx, sy] = man.sprites[o.of].anims.idle.dirs.s[0];
   const at = (x, y) => { const i = ((sy + y) * atlas.width + sx + x) * 4; return atlas.data[i + 3] >= 128 ? '#' + [0, 1, 2].map((k) => atlas.data[i + k].toString(16).padStart(2, '0')).join('') : null; };
   const [bx, by, w, h] = o.box;
@@ -230,7 +231,7 @@ function wheel(o) {
  */
 function sway(o) {
   const atlas = decodePNG(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.png')));
-  const man = JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.json'), 'utf8'));
+  const man = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.json'), 'utf8')));
   const sp = man.sprites[o.of];
   const [sx, sy] = Object.values(sp.anims)[0].dirs.s[0];
   const [W, H] = sp.frame;
@@ -268,7 +269,7 @@ const TWINS = Object.freeze({
 const PAD = 2;
 function pieceOf(o) {
   const atlas = decodePNG(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.png')));
-  const man = JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.json'), 'utf8'));
+  const man = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets', 'world', 'atlas-' + o.set + '.json'), 'utf8')));
   const sp = man.sprites[o.of];
   const [sx, sy] = Object.values(sp.anims)[0].dirs.s[0];
   const [W, H] = sp.frame;

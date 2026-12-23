@@ -14,6 +14,8 @@
 //   ID-5  the window stands left of the Inventory, else right of it, clear of the party's cards and other windows, and over it only with room on
 //         neither side; it never leaves the World
 //   ID-6  every line is written in three languages
+//   ID-7  a piece put on is never swapped for its neighbor in the bag: the window follows it to its slot once it is there, and shuts while it is
+//         on its way in a hunt or on another hero; a piece sold still hands over to the next one
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -22,6 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import * as Verdicts from '../src/shell/item-verdicts.js';
 import * as Place from '../src/shell/windows/inventory/item-place.js';
+import * as Facts from '../src/shell/windows/inventory/item-facts.js';
 import { roleOfSet } from '../src/shell/bag-model.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
 import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
@@ -67,6 +70,24 @@ export function checks(o = {}) {
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
   for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
+  /* ID-7: a Rare hat between two others; `gone` is the bag after the press, `eq` and `on` what the viewed hero wears by then */
+  const F = { ...Facts, ...o }, pid = (n) => String(n).repeat(8) + '-1111-4111-8111-' + String(n).repeat(12);
+  const row = (n, base, slot = null) => ({ id: pid(n), base, rarity: 'rare', il: 5, traits: [], worn: slot && { slot: 0, equip_slot: slot } });
+  const after = (worn, eq, slot) => {
+    const rows = [row(1, 'steel_helm'), row(2, 'mithril_helm'), row(3, 'maple_bow')], view = { equipment: { helmet: 'steel_helm' }, pieces: { pieces: rows, sell_left: 1, give_left: 1 } };
+    const cs = { slot: 0, read: (k) => view[k] }, sc = { tab: 'bag', query: '', piece: pid(2), worn: null, cursor: null, itNext: null };
+    const st = { cs, sc, group: 'all', shown: [], items: [], qty: new Map(), eq: view.equipment };
+    F.afterIt(st, F.subjectOf(st), worn);
+    view.pieces.pieces = slot === 'gone' ? [rows[0], rows[2]] : [rows[0], row(2, 'mithril_helm', slot), rows[2]];
+    st.eq = view.equipment = { helmet: eq };
+    F.settleNext(st);
+    return sc.worn || sc.piece || sc.cursor || 'shut';
+  };
+  const HAT = { slot: 'helmet' };
+  for (const [what, got, meant] of [['put on in town', after(HAT, 'mithril_helm', 'helmet'), 'helmet'], ['on its way in a hunt', after(HAT, 'steel_helm', 'gone'), 'shut'],
+    ['on its way over one of the same base', after(HAT, 'mithril_helm', 'gone'), 'shut'], ['on another hero', after({ slot: null }, 'steel_helm', 'gone'), 'shut'], ['sold', after(null, 'steel_helm', 'gone'), pid(3)]]) {
+    must('ID-7', got === meant, 'a Rare ' + what + ' leaves the window on ' + got + ', not ' + meant);
+  }
   return bad;
 }
 
@@ -79,6 +100,8 @@ const MUTANTS = [
   ['ID-4', 'the first finger always', { slotFor: () => 'ring1' }],
   ['ID-5', 'it covers the party', { placePane: (f, b, lo, hi, w) => Place.placePane(f, [], lo, hi, w) }],
   ['ID-5', 'always on the left', { placePane: (f, b, lo, hi, w) => ({ side: 'left', x: f.left - w - 4, width: w }) }],
+  ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
+  ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
 ];
 
@@ -90,5 +113,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(red ? 1 : 0);
 }
 for (const b of bad) console.log('✗ ' + b);
-if (!bad.length) console.log('✓ item-details: verdicts, place and words hold');
+if (!bad.length) console.log('✓ item-details: verdicts, place, words and what follows a press hold');
 process.exit(bad.length ? 1 : 0);

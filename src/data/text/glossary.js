@@ -64,7 +64,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_town_work: 'Jobs',
   tip_town_work: 'Work heroes do in town between hunts, up to a set number of hours a day. A job makes goods and trains its skill.',
   word_tally: 'Tally',
-  tip_tally: 'Tamsin\'s board of hunting tasks. Kill the count, then collect the gold.',
+  tip_tally: 'Tamsin\'s board of hunting tasks. A finished task pays when the hero returns to town.',
   /* a bar slot: src/core/hunt/conditions.js pickSlot (a lane each for attacks, abilities and supplies) and runeSupplyOf */
   word_slot_order: 'Slot order',
   tip_slot_order: 'Slot 1 is tried first, then 2, and the first ready slot is used. Attacks, spells and food are each picked separately.',

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/character/iron-titles.js — THE NEW CHARACTER SCREEN'S TITLES (?ui=iron): one row a title: its badge, what earns it with
 // how far this hero is, its price, its press. The kills, the price and what is held are the server's (`titles`); a claim over the pay-first
-// line asks once more on the same button (titles.js actTitles, which sends every press here).
+// line asks once more on the same button (titles.js actTitles, which sends every press here). What the hero holds stands first.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -29,5 +29,5 @@ function rowHtml(r, sc, purse, glyphs) {
 export function patchTitlesTab(root, ctx, sc) {
   const list = titlesOf(ctx.character), purse = goldOf(ctx.character);
   draw(root.querySelector('.ic-titles'), !list ? '<p class="ic-mut" role="status">' + esc(t('sheet.loading_titles')) + '</p>'
-    : list.rows.length ? list.rows.map((r) => rowHtml(r, sc, purse, ctx.glyphs)).join('') : '<p class="ic-mut">' + esc(t('character.no_titles')) + '</p>');
+    : list.rows.length ? list.rows.slice().sort((a, b) => Number(b.held) - Number(a.held)).map((r) => rowHtml(r, sc, purse, ctx.glyphs)).join('') : '<p class="ic-mut">' + esc(t('character.no_titles')) + '</p>');
 }

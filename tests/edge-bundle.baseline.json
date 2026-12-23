@@ -1443,6 +1443,11 @@
         "bytes": 4236450,
         "on": "2026-12-23",
         "why": "the end words of a training session stopped at its Gold Reserve say it was kept"
+      },
+      {
+        "bytes": 4237012,
+        "on": "2026-12-23",
+        "why": "roles.js: a healer keeps the tank in reach and a ranged hero walks round the ring only while a hero of the front row lives (V4-3: three Mages and a healer out-earned every party with a front)"
       }
     ]
   }

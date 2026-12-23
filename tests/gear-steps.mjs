@@ -16,7 +16,7 @@
 //         tooltip shows within a quarter of a point of its steps at the Danger scale's powerStep (the steps are the source)
 //   GS-4  A TRAIT IS A RULE: a name of its own (no item, no other Trait, no filler word), a Trait slot whose equip slots have weight,
 //         offense / defense / heal, a scope, a `when` in the bar's own conditions (a known metric, one of its operators, a value its
-//         picker allows, a known subject, a real effect) and never the always-true one (in_fight: a rule that is always on is a
+//         picker allows, a known subject (or the Trait's own, TRAIT_SUBJECTS, which the rule editor never offers), a real effect) and never the always-true one (in_fight: a rule that is always on is a
 //         number), its best seat a real seat on its own source, a source that is a hunting ground or a Catacomb wing, a tooltip in the
 //         genre style ('+{pct}%' or '−{pct}%' by what it raises, 'Party: ' exactly when party-wide, '{gain}' exactly on a trade, no
 //         sentence, no semicolon, no dash), a trade only on offense, and a Trait that pays for running low (item_qty at most or under)
@@ -60,6 +60,10 @@ import { veryRarePairs } from '../src/core/trait-roll.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* the two grounds 12-targets.md section 7 makes of the Catacombs in wave 2; a Trait may name them before their rows exist */
 const PLANNED_SOURCES = Object.freeze(['catacomb_bone_wing', 'catacomb_flooded_wing']);
+/* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
+   rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
+   one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
+const TRAIT_SUBJECTS = Object.freeze({ allies_below: Object.freeze({ under_65: 'drowned_oath' }) });
 const RAISES = new Set(['offense', 'defense', 'heal']);
 const SCOPES = new Set(['self', 'party']);
 const MOVES = new Set(['area', 'spell', 'ranged']);
@@ -193,6 +197,12 @@ export function problems(d) {
   }
   const covered = new Set(Object.values(G.traitSlots).flat());
   for (const s of slots) if (!covered.has(s)) out.push('GS-4 equip slot ' + s + ' has no Trait slot');
+  for (const [mid, own] of Object.entries(TRAIT_SUBJECTS)) for (const [subject, id] of Object.entries(own)) {
+    const m = metrics.get(mid), t = d.TRAITS[id];
+    if (m && m.subject && Object.prototype.hasOwnProperty.call(m.subject, subject)) out.push('GS-4 the rule editor offers ' + mid + ' ' + subject + ', which only ' + id + ' may use');
+    if (!t || t.when.metric !== mid || t.when.subject !== subject) out.push('GS-4 ' + id + ' no longer uses ' + subject + ': take it out of TRAIT_SUBJECTS');
+    else if (!String(t.tip).includes('below ' + subject.slice(6) + '% health')) out.push('GS-4 ' + id + ': the tooltip does not say ' + subject.slice(6) + '%');
+  }
   for (const [id, t] of Object.entries(d.TRAITS)) {
     const at = 'GS-4 ' + id + ': ';
     const name = String(t.name || '');
@@ -214,7 +224,7 @@ export function problems(d) {
       if (m.value === 'bool' && typeof w.value !== 'boolean') out.push(at + 'a yes/no condition with value ' + w.value);
       if ((m.value === 'pct' || m.value === 'count') && !(Number.isInteger(w.value) && w.value >= m.range[0] && w.value <= m.range[1])) out.push(at + 'value ' + w.value + ' outside ' + m.id + '\'s picker');
       if (m.value === 'effect' && !d.EFFECT_IDS.includes(w.value)) out.push(at + 'an effect condition on ' + w.value + ', no status');
-      if (w.subject !== undefined && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
+      if (w.subject !== undefined && (TRAIT_SUBJECTS[m.id] || {})[w.subject] !== id && !(m.subject && Object.prototype.hasOwnProperty.call(m.subject, w.subject))) out.push(at + 'subject ' + w.subject + ' is not one ' + m.id + ' takes');
       /* running low pays only on a hunt that started well stocked (#36: never "pack 50 arrows and it is always on") */
       if (m.id === 'item_qty' && (w.op === 'lte' || w.op === 'lt')) {
         const sm = t.startMin;
@@ -352,6 +362,10 @@ const MUTANTS = [
   ['GS-4 a wrong operator', (d) => { d.TRAITS.captains_due.when.op = 'gte'; }],
   ['GS-4 a value outside the picker', (d) => { d.TRAITS.last_file.when.value = 140; }],
   ['GS-4 a subject the metric lacks', (d) => { d.TRAITS.floodmark.when.subject = 'everyone'; }],
+  ['GS-4 the rule editor offers a Trait\'s own subject', (d) => { d.METRICS = d.METRICS.map((m) => (m.id === 'allies_below' ? { ...m, subject: { ...m.subject, under_65: '65% health' } } : m)); }],
+  ['GS-4 another Trait on Drowned Oath\'s subject', (d) => { Object.values(d.TRAITS).find((t) => t.when.subject === 'under_60').when.subject = 'under_65'; }],
+  ['GS-4 a Trait subject nobody uses', (d) => { d.TRAITS.drowned_oath.when.subject = 'under_70'; }],
+  ['GS-4 a Trait subject its tooltip misstates', (d) => { d.TRAITS.drowned_oath.tip = d.TRAITS.drowned_oath.tip.replace('65%', '60%'); }],
   ['GS-4 an effect that is no status', (d) => { d.TRAITS.worrier.when.value = 'burning'; }],
   ['GS-4 a source that is nowhere', (d) => { d.TRAITS.file_breaker.source = 'the_moon'; d.TRAITS.file_breaker.best.ground = 'the_moon'; }],
   ['GS-4 sized on another ground', (d) => { d.TRAITS.file_breaker.best.ground = 'catacomb_bone_wing'; }],

@@ -306,6 +306,17 @@ export function arms(M, { root, tmp }) {
     const shape = W.workflowShape(WFT([JOB('x', [A], { head: rep(PUSH, 'needs: release-proven', 'needs: [release-proven]') }), y(CC), z(), night()]));
     return ['release-proven', '[release-proven]', "['release-proven']", '[ release-proven ]'].every(r) && !['[release-proven, perf]', '[perf]', '[]', 'release-proven-2', '[release-proven]x', "['release-proven]"].some(r) && W.runsOnPush(shape.jobs.get('x'));
   });
+  /* Lineups (V4)'s judge waits for the three jobs that measure (2026-12-23) */
+  {
+    const wait = (list, head = PUSH) => rep(head, 'needs: release-proven', `needs: ${list}`);
+    const at = (list, o = {}) => WFT([x(A, B), JOB('y', [CC, DD], { head: wait(list, o.head) }), z(), night()]);
+    const runs = (list, o) => { const { jobs } = W.workflowShape(at(list, o)); return W.runsOnPush(jobs.get('y'), jobs); };
+    arm('OFF-wait', 'a job that waits for others too runs on a push when each of them does; not behind a nightly job, itself, a job that is not there, or without release-proven first', () =>
+      runs('[release-proven, x]') && !['[release-proven, night]', '[release-proven, x, night]', '[release-proven, y]', '[release-proven, nobody]', '[x, release-proven]', '[x, x]'].some((l) => runs(l)) && !runs('[release-proven, x]', { head: NIGHT }));
+    arm('OFF-wait-lost', 'a job that now waits for another push job lost nothing, and its changed step moved; one that now waits for a nightly job lost its commands', () =>
+      !L(at('[release-proven, x]')).length && L(at('[release-proven, night]')).length > 0
+      && !W.workflowDelta(at('[release-proven, x]'), WFT([x(A, B), JOB('y', [CC, N], { head: wait('[release-proven, x]') }), z(), night()]), 'y').why?.includes('a push does not run'));
+  }
   arm('OFF-10', 'the job\'s own if: and needs: are the ones read, not a step\'s', () => { const j = W.workflowShape(BASE).jobs; return W.runsOnPush(j.get('x')) && W.runsOnPush(j.get('y')) && !W.runsOnPush(j.get('night')); });
 
   // ── the files beside smoke.yml ────────────────────────────────────────────
@@ -809,7 +820,12 @@ mut('SM-1', 'a step that only changed jobs is no change', D, SAME, R`if ((old ||
 mut('SM-12', 'a step that moved and changed is no change', D, SAME, R`if ((old && old.cmds.join('\n') === s.cmds.join('\n')) || (from && before.cmds.join('\n') !== s.cmds.join('\n'))) continue;`);
 mut('SM-13', 'a renamed step is no change', D, SAME, R`if ((old && old.cmds.join('\n') === s.cmds.join('\n')) || (!old && [...ja.steps.values()].some((q) => q.cmds.join('\n') === s.cmds.join('\n')))) continue;`);
 mut('SM-14', 'a copied step is no change', D, SAME, R`if ((old && old.cmds.join('\n') === s.cmds.join('\n')) || (from && b.jobs.get(from[0]).steps.has(name))) continue;`);
-mut('OFF-8', 'a step in a job a push does not run is moved like any other', D, R`if (!runsOnPush(jb)) return full(`, R`if (false) return full(`);
+mut('OFF-8', 'a step in a job a push does not run is moved like any other', D, R`if (!runsOnPush(jb, b.jobs)) return full(`, R`if (false) return full(`);
+mut('OFF-wait', 'a job may wait for any job', D, R`jobs.has(id) && runsOnPush(jobs.get(id))`, R`true`);
+mut('OFF-wait', 'release-proven need not be among them', D, R`return list[0] === 'release-proven' && list.slice(1)`, R`return list.length > 0 && list.slice(1)`);
+mut('OFF-wait', 'its if: does not matter', D, R`jobs && pushIf(job) && /^`, R`jobs && /^`);
+mut('OFF-wait-lost', 'the lost commands are read without the other jobs', D, R`runsOnPush(j, shape.jobs) === push`, R`runsOnPush(j) === push`);
+mut('OFF-wait-lost', 'a changed step is read without the other jobs', D, R`if (!runsOnPush(jb, b.jobs)) return full(`, R`if (!runsOnPush(jb)) return full(`);
 mut('SM-11', 'only the first proof of a moved step is re-proved', D, R`proofs: s.cmds.filter(isProofCommand) });`, R`proofs: s.cmds.filter(isProofCommand).slice(0, 1) });`);
 mut('SM-11', 'only --mutate is re-proved', D, R`proofs: s.cmds.filter(isProofCommand) });`, R`proofs: s.cmds.filter((c) => /--mutate/.test(c)) });`);
 mut('SM-11', 'only the first moved step of a job is re-proved', D, R`      moved.push({ job: id, step: name`, R`      if (!moved.length) moved.push({ job: id, step: name`);

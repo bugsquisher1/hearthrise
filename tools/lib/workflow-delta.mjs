@@ -84,8 +84,13 @@ export const idleIf = (id) => `\${{ !cancelled() && needs.release-proven.outputs
 /* The if: of a job a push runs: the one they all carry, or its own idleIf, which skips it only when it has nothing to run. */
 const pushIf = (job) => job.if === PUSH_IF || job.if === idleIf(job.id);
 /** Does a push to release/** or next run this job? An if: or needs: nobody taught this reader is no. needs: names that one job, bare
-    or as a list of it alone (`[release-proven]`, `[ 'release-proven' ]`). */
-export const runsOnPush = (job) => (job.if === undefined && job.needs === undefined) || (pushIf(job) && PUSH_NEEDS.test(String(job.needs)));
+    or as a list of it alone (`[release-proven]`, `[ 'release-proven' ]`). A list with other jobs after it is read only beside `jobs`, the
+    shape's own: the if: holds !cancelled(), so GitHub runs the job however they end, and each must itself be one a push runs. */
+export const runsOnPush = (job, jobs = null) => (job.if === undefined && job.needs === undefined) || (pushIf(job) && PUSH_NEEDS.test(String(job.needs))) || waitsOnPush(job, jobs);
+function waitsOnPush(job, jobs) {
+  const list = jobs && pushIf(job) && /^\[[\w-]+(?:, [\w-]+)+\]$/.test(String(job.needs)) ? job.needs.slice(1, -1).split(', ') : [];
+  return list[0] === 'release-proven' && list.slice(1).every((id) => jobs.has(id) && runsOnPush(jobs.get(id)));
+}
 
 /**
  * smoke.yml in parts: { frame, jobs: Map(id -> { steps: Map(name -> step), order, body, if, needs }), uses }. `steps` are the guard
@@ -176,7 +181,7 @@ const linesOf = (j) => [...[...j.steps.values()].flatMap((s) => s.cmds), ...runL
  * install changed to npm ci on the push jobs only). Shapes in. Pure.
  */
 export function lostSteps(a, b) {
-  const at = (shape, push) => new Set([...shape.jobs.values()].filter((j) => runsOnPush(j) === push).flatMap(linesOf));
+  const at = (shape, push) => new Set([...shape.jobs.values()].filter((j) => runsOnPush(j, shape.jobs) === push).flatMap(linesOf));
   const now = at(b, true); const off = at(b, false); const was = at(a, false);
   return [...at(a, true)].filter((l) => !now.has(l) && off.has(l) && !was.has(l));
 }
@@ -206,7 +211,7 @@ export function workflowDelta(baseText, headText, job) {
       const before = old || from?.[1].steps.get(name) || s;
       if (before.cond !== s.cond) return full(`the step "${name}" of job ${id} changed its if:`);
       if (old && old.cmds.join('\n') === s.cmds.join('\n')) continue;
-      if (!runsOnPush(jb)) return full(`the step "${name}" is new or changed in job ${id}, which a push does not run`);
+      if (!runsOnPush(jb, b.jobs)) return full(`the step "${name}" is new or changed in job ${id}, which a push does not run`);
       moved.push({ job: id, step: name, why: old ? 'changed its run: commands' : `${from ? `moved here from job ${from[0]}` : 'is new to this job'}`, cmds: s.cmds, proofs: s.cmds.filter(isProofCommand) });
     }
   }

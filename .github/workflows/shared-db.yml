@@ -1,0 +1,64 @@
+# ============================================================
+# .github/workflows/shared-db.yml — MAIN'S TEST DATABASE, BUILT ONCE FOR EVERY JOB (2026-12-23)
+#
+# smoke.yml's jobs restore these snapshots (.github/actions/db-cache, which says why and what keeps them honest). They are built again
+# when main's migrations change, on top of the last ones, and from nothing once a day, 40 minutes before the nightly. A red here costs
+# time and nothing else: every job then replays from an older snapshot, or from zero.
+# ============================================================
+name: Shared test database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/schema.sql'
+      - 'supabase/migrations/**'
+      - 'supabase/migration-notes/**'
+      - 'package-lock.json'
+      - 'tests/sql/**'
+      - 'tests/schema-replay.mjs'
+      - 'tests/pglite-template.mjs'
+      - 'tests/_pglite-clock.mjs'
+      - 'tools/shared-db.mjs'
+      - '.github/actions/db-cache/**'
+      - '.github/workflows/shared-db.yml'
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+
+      - name: The snapshots main saved last (not on the daily build, which starts from nothing)
+        if: ${{ github.event_name != 'schedule' }}
+        uses: ./.github/actions/db-cache
+
+      - name: Build
+        run: node tools/shared-db.mjs --warm
+
+      - name: Save
+        uses: actions/cache/save@v4
+        with:
+          path: tests/.pglite-cache
+          key: pglite-chain-${{ hashFiles('package-lock.json') }}-${{ hashFiles('supabase/schema.sql', 'supabase/migrations/**') }}-${{ github.run_id }}-${{ github.run_attempt }}

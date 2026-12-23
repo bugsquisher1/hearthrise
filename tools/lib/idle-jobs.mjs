@@ -14,6 +14,7 @@
 //   IDLE-SWEEP    the run is not a full sweep, and the rule is protected-only
 //   IDLE-BLIND    the diff was read; nothing this push stopped running (`lost`); and the last nightly was read, since a proof it went
 //                 red on is asked again. A rehearsal reads no nightly, and gates nothing
+//   IDLE-NEEDS    a job that waits for another, and hands on or reads its work, is skipped with it or not at all
 //   IDLE-SAME     the gate job works all of it out again on its own machine and must agree (release-proof.mjs gateVerdict)
 // The two answers are an hour or more apart, so both read GitHub and main as they stood at one moment, the PIN: a nightly that ends in
 // between, or a push to main, is not in either.
@@ -22,12 +23,12 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { unwrapGate } from './guard-deps.mjs';
 import { PLAIN_CMD, idleIf, runKey } from './workflow-delta.mjs';
-import { jobIfs } from './release-proof.mjs';
+import { GATE_JOB, PROOF_JOB, jobIfs } from './release-proof.mjs';
 
 /* What a job may hold beside its gated commands: tools to run them with, and pictures of a failure. */
-const USES = new Set(['actions/checkout@v4', 'actions/setup-node@v4', './.github/actions/playwright-chromium', 'actions/upload-artifact@v4']);
+const USES = new Set(['actions/checkout@v4', 'actions/setup-node@v4', './.github/actions/playwright-chromium', './.github/actions/db-cache', 'actions/upload-artifact@v4', 'actions/download-artifact@v4']);
 const SETUP = new Set(['npm install --no-audit --no-fund']);
-const JOB_KEYS = { 'runs-on': /^ubuntu-latest$/, needs: /^release-proven$/, if: /./, 'timeout-minutes': /^\d+$/, steps: /^$/ };
+const JOB_KEYS = { 'runs-on': /^ubuntu-latest$/, needs: /^(release-proven|\[release-proven(, [\w-]+)+\])$/, if: /./, 'timeout-minutes': /^\d+$/, steps: /^$/ };
 const STEP_KEYS = { name: /./, uses: /./, if: /./, run: /./, with: /^$/ };
 
 /** The gated commands of a job whose every line this reader knows: { cmds }, or { why } it must run. Pure. */
@@ -92,6 +93,12 @@ export function idleJobs({ text, jobs, planOf, decide }) {
     const runs = cmds.map((c) => [c, decide(c, plan)]).find(([, d]) => !d || d.run !== false);
     if (runs) busy.set(job, `${runKey(runs[0])}: ${runs[1]?.why}`);
     else idle.set(job, `${cmds.length} command(s), and every one of them waits for the nightly`);
+  }
+  const pairs = jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => (j.needs || []).filter((n) => n !== PROOF_JOB).map((n) => [j.name, n]));
+  const run = (job, other) => { idle.delete(job); busy.set(job, `it works with ${other}, which runs`); };
+  for (let more = true; more;) {
+    more = false;
+    for (const [a, b] of pairs) if (idle.has(a) !== idle.has(b)) { more = true; if (idle.has(a)) run(a, b); else run(b, a); }
   }
   return { idle, busy };
 }

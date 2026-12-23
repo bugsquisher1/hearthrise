@@ -303,12 +303,13 @@ export async function closeReplays() {
  *        it: none of the three harness switches below (open, premium, calendar).
  *        For tests/schema-drift.mjs's second apply, which compares the chain end
  *        with itself after the staged tail runs again.
+ * @param {Function} [opts.onStep] bootChain's: called after each step this replay applies itself.
  * @returns {Promise<{db:any, applied:string[], failures:{file:string,error:string}[],
  *          cache:{restoredAt:number, of:number}}>}  cache: the steps restored from a
  *          snapshot (0 = a cold replay) out of the steps applied.
  */
 export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, fullChain,
-                                   sessionTimeZone = 'UTC', keepClosed = false, liveCalendar = false, raw = false } = {}) {
+                                   sessionTimeZone = 'UTC', keepClosed = false, liveCalendar = false, raw = false, onStep } = {}) {
   const scopeErr = replayScopeError({ patches, upTo, fullChain });
   if (scopeErr) { const e = new Error(scopeErr); e.harness = true; e.replayScope = true; throw e; }
   let PGlite;
@@ -494,6 +495,7 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
       session,
       build0,
       applyStep,
+      onStep,
       onBoot: (d) => { db = d; BOOTED.push(new WeakRef(d)); },   // before anything can throw: closeReplays closes a failed boot too
     });
     db = boot.db;

@@ -125,6 +125,8 @@ function arms({ V, P, I, W, M, parse }) {
   const nightlyRed = { sweeps: [SWEEP(1, '05:00:00', bad('gold', 'Gold proofs'), 'failure')] };
   const cut = { sweeps: [SWEEP(1, '05:00:00', bad('gold', 'Gold proofs', null), 'cancelled')] };
   const late = { sweeps: [SWEEP(2, '08:30:00', bad('gold', 'Gold proofs'), 'failure'), SWEEP(1, '05:00:00', ok())] };
+  const paired = plus('night', 'needs: release-proven', 'needs: [release-proven, gold]');
+  const pairedPlain = paired.replace(`${NIGHT} --mutate`, `${NIGHT} --mutate\n          node tests/town-read.mjs`);
   const wrong = plus('gold', "'|gold|'", "'|look|'");
   return [
     ['IDLE-SKIP', 'the jobs whose proofs wait are named, and no other', () => named() === ALL3],
@@ -141,6 +143,9 @@ function arms({ V, P, I, W, M, parse }) {
     ['IDLE-READ', 'two readers that find other commands keep the job', () => {
       const r = I.idleJobs({ text: TEXT, jobs: parse(plain), planOf: (j) => M.planOf(ENV, j, I.pinnedIo(repo(), I.readPin(first().pin))), decide: M.decide });
       return !r.idle.has('gold') && r.idle.has('look'); }],
+    ['IDLE-NEEDS', 'two jobs that work together wait together', () => named({ text: paired }) === ALL3 && green({ list: ALL3, w: { text: paired } })],
+    ['IDLE-NEEDS', 'a job runs when the job it waits for runs', () => named({ ...edited, text: paired }) === '|look|' && forced({ ...edited, text: paired }, 'night')],
+    ['IDLE-NEEDS', 'a job runs when the job that waits for it runs', () => named({ text: pairedPlain }) === '|look|' && forced({ text: pairedPlain }, 'gold')],
     ['IDLE-RED', 'a proof the last nightly went red on, or was cut off before, keeps its job', () => named(nightlyRed) === '|look|night|' && named(cut) === '|look|night|'],
     ['IDLE-RED', 'forced: its job skipped is red', () => forced(nightlyRed, 'gold') && forced(cut, 'gold')],
     ['IDLE-BLIND', 'no nightly, or one that cannot be read, skips nothing', () => named({ sweeps: [] }) === '' && named({ down: true }) === ''],
@@ -184,6 +189,8 @@ const MUTANTS = [
   ['IDLE-READ', 'a line nobody knows is passed over', IJ, 'if (!m || !Object.hasOwn(keys, key) || !keys[key].test(value)) return { why: `a line this reader does not know (${l.trim()})` };', 'if (!m) continue;'],
   ['IDLE-READ', 'any action is setup', IJ, "if (key === 'uses' && !USES.has(value)) return", 'if (false) return'],
   ['IDLE-READ', 'one reader is enough', IJ, "if (other.join('\\n') !== cmds.join('\\n'))", 'if (false)'],
+  ['IDLE-NEEDS', 'a job that waits for another is skipped alone', IJ, 'if (idle.has(a) !== idle.has(b)) {', 'if (idle.has(b) && !idle.has(a)) {'],
+  ['IDLE-NEEDS', 'a job another waits for is skipped alone', IJ, 'if (idle.has(a) !== idle.has(b)) {', 'if (idle.has(a) && !idle.has(b)) {'],
   ['IDLE-RED', 'the nightly\'s reds are not read', GT, 'Object.assign(plan, { red: redRuns(n, flatSteps(parseWorkflow(text())), n.id), nightly: n.id })', 'Object.assign(plan, { nightly: n.id })'],
   ['IDLE-BLIND', 'an unread nightly is a good one', IJ, 'if (!plan.rehearsal && !plan.nightly) return', 'if (false) return'],
   ['IDLE-BLIND', 'an unread diff is an empty one', IJ, 'if (plan.all) return', 'if (false) return'],

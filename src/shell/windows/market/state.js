@@ -261,10 +261,15 @@ export function readTab(ctx, cs, sc) {
 /** A patch's reads: a tab a press asked for (the alert's Open Trade, a menu) is taken BEFORE the opening read, so that read
     covers it; on a window already open the asked tab reads its own. The bag's stack comes with the Sell tab it was asked on. */
 export function patchReads(ctx, cs, sc, want) {
+  /* A SALE THE SERVER TOLD OF (SocialSession.sales, 1803-market-sale-push.sql): Your Listings are read again; while a read is out, by the paint its
+     answer brings, so a run of sales is never a read each. */
+  const sales = (ctx.account && ctx.account.social && ctx.account.social.sales) || 0, sold = sales !== sc.sales && !sc.busy.has('mine');
+  if (sold) sc.sales = sales;
   const asked = typeof want === 'string' && MARKET_TABS.some(([id]) => id === want), stack = takeStack(cs);
   if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);
   if (asked) sc.tab = want;
   if (sc.fresh) { sc.fresh = false; rereadAll(ctx, cs, sc); } else if (asked) readTab(ctx, cs, sc);
+  if (sold) readMine(ctx, cs, sc);
 }
 
 /** Everything the open window shows, read again. */

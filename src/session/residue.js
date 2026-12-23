@@ -169,6 +169,9 @@ function sanitizeJobsDone(v) {
 
 /** The server time of the last market sale this player was told about (src/shell/market-watch.js). */
 const sanitizeMarketSeen = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+/** The server times of the sales told as they happened since then, oldest first: the next read of the History does not say them again. */
+export const MARKET_TOLD_MAX = 64;
+const sanitizeMarketTold = (v) => [...new Set((Array.isArray(v) ? v : []).filter((at) => Number.isSafeInteger(at) && at > 0))].sort((a, b) => a - b).slice(-MARKET_TOLD_MAX);
 
 export const ALERTS_SEEN_MAX = 64;
 const ALERT_ID = /^[a-z]{1,8}:[A-Za-z0-9_:.-]{1,120}$/;
@@ -362,6 +365,7 @@ const SANITIZERS = Object.freeze({
   marketView: sanitizeMarketView,   // display preference: the market window's category, sort, delivery and source; the server still decides each press
   jobsDone: sanitizeJobsDone,       // display state: how many of each job kind finished, so the Work window folds its help (src/shell/windows/work-why.js); gates and spends nothing
   marketSeen: sanitizeMarketSeen,   // display state: the newest market sale already told (src/shell/market-watch.js); gates and spends nothing
+  marketTold: sanitizeMarketTold,   // display state: the sales told as they happened since that one (src/shell/market-watch.js); gates and spends nothing
   townZoom: sanitizeTownZoom,       // display preference: the viewer's town zoom, one for every hero (src/world/town-zoom.js); gates and spends nothing
   shareReplay: sanitizeSwitch,      // display preference: whether the screen may be recorded, one for every hero (src/session/replay-pref.js); gates and spends nothing
   language: wordPick(LANGUAGE_PICK), // display preference: the language the screen is read in, one for every hero (src/session/language-pick.js); gates and spends nothing

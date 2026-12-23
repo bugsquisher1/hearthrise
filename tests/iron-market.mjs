@@ -21,7 +21,7 @@
 //   IM-8  Escape with the sort list open shuts the list and leaves the Market open
 //   IM-10 a Rare: Match Shop asks what leaves the Shop's price after the cut AND the fee, and the line after a purchase stands whole
 //   IM-11 in Polish and Portuguese at 1366: a long name stays in its own row, the last sale is said whole, and the lists of the Rares end before Refresh
-//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
+//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
@@ -326,10 +326,8 @@ async function watchRule(base) {
       await run(10000); const at = reads; sold = true;
       await run(65000);
       if (quiet !== 1) fails.push('IM-9 with nothing listed the watch read ' + quiet + ' times in two minutes');
-      if (skin) {
-        if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
-        if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
-      } else if (said.length || reads !== quiet + 1) fails.push('IM-9 with the switch off the watch changed: said ' + JSON.stringify(said) + ', reads ' + reads);
+      if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in, switch ' + (skin ? 'on' : 'off') + ': said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
+      if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
       watch.destroy();
     } finally { Date.now = real; }
   }
@@ -368,10 +366,10 @@ const MUTANTS = [
   ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
   ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
-  ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
+  ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],
-  ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
+  ['IM-9 a sale leaves the gold as it was', WATCH, '    if (times.length) cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];
 

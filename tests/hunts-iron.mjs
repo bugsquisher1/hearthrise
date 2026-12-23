@@ -40,7 +40,7 @@
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
-//   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: five items or more stand in view on the Loot page once it scrolls, and nothing runs off sideways
+//   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
@@ -654,7 +654,7 @@ async function checks(overrides, shots, opts) {
           return { read: at.length, room: Math.round(v.height), wide, sides: sides.slice(0, 4) };
         }, W);
         await shot(page, 'hunts-iron-laptop-' + tab + '-' + lang);
-        if ((tab === 'loot' && r.read < 5) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+        if ((tab === 'loot' && r.read < 7) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
       }
       await done('HU-26', it);
     }

@@ -28,14 +28,17 @@ const qtyOf = (bag, id) => (bag || []).reduce((n, l) => (l && l.id === id ? n + 
 /** The runes of the slot's spell's family the bag (the server's rows, { id, qty }) holds, lowest tier first:
     [{ id, name, have, ticked, locked, needs }], `locked` when the hero's level in the spell's skill (the server's
     skills; unknown = not locked) has not reached its version. [] for a slot that spends no rune. */
-export function carriedRunes(a, bag, skills) {
+export function carriedRunes(a, bag, skills) { return runeTiers(a, bag, skills).filter((r) => r.have > 0); }
+
+/** Every tier of the spell's family, carried or not, lowest first: carriedRunes' rows and `level`, what the tier's version takes in the spell's skill. */
+export function runeTiers(a, bag, skills) {
   const sup = runeSupplyOf(a);
   if (!sup) return [];
   const skill = abilitySkill(ABILITIES[a.id]);
   const lv = skills && skills[skill] && Number.isInteger(skills[skill].level) ? skills[skill].level : null;
-  return sup.runes.filter((id) => qtyOf(bag, id) > 0).map((id) => {
+  return sup.runes.map((id) => {
     const need = versionLevel(runeTierOf(ITEMS[id]), skill);
-    return { id, name: itemName(id), have: qtyOf(bag, id), ticked: sup.own.includes(id), locked: lv !== null && lv < need, needs: skillName(skill) + ' ' + need };
+    return { id, name: itemName(id), have: qtyOf(bag, id), ticked: sup.own.includes(id), locked: lv !== null && lv < need, level: need, needs: skillName(skill) + ' ' + need };
   });
 }
 

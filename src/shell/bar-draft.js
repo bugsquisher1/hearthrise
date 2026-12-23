@@ -45,7 +45,7 @@ export function moveOffWeapon(discipline, abilityId) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, go: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -79,9 +79,14 @@ function openSlotFrom(cs, i, bar, kind) {
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.tab = !cur && kind ? kind : null;
   s.from = JSON.stringify(slotForSave(s.draft));
-  s.ask = false;
+  s.ask = false; s.go = null;
   s.error = null;
   s.msg = '';
+}
+
+/** Open another slot of the bar the open one belongs to, the host's draft or the server's bar (?ui=iron: windows/action-iron/strip.js). */
+export function openOther(cs, i, kind) {
+  openSlotFrom(cs, i, editBar(cs), kind);
 }
 
 /** The bar the open slot belongs to, in the wire shape: the host's draft, else the server's bar. */
@@ -103,7 +108,7 @@ export function hosted(cs) { return HOST.has(cs); }
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.ask = false; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.ask = false; s.go = null; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -373,9 +378,14 @@ export function keepInHost(cs) {
  */
 export function mayShutSlot(cs) {
   const s = draftOf(cs);
-  if (HOST.has(cs) || s.pending || s.open === null || !s.draft || !s.draft.action || !s.draft.action.id || JSON.stringify(slotForSave(s.draft)) === s.from) return true;
-  s.ask = true;
+  if (HOST.has(cs) || s.pending || !slotChanged(cs)) return true;
+  s.ask = true; s.go = null;
   return false;
+}
+/** Does the open slot hold a pick or a condition its Save would change? */
+export function slotChanged(cs) {
+  const s = draftOf(cs);
+  return s.open !== null && !!s.draft && !!s.draft.action && !!s.draft.action.id && JSON.stringify(slotForSave(s.draft)) !== s.from;
 }
 
 /** Cancel: a host's slot goes back to what it held when it opened (keepInHost may have written it since), then the slot closes. */

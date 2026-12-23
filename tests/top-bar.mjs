@@ -639,7 +639,7 @@ const MUTANTS = [
   /* the card docked in the World's right column (1440x900): its own rule steps it left of the open menu */
   ['the docked coach card stays under the open menu', 'src/styles/shell.css', '.is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
   ['the open menu is never measured, so the card cannot dock clear', 'src/shell/launcher-menu.js', '  if (!id) return;\n  dockClear(el);\n', '  if (!id) return;\n'],
-  ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus();\n", ''],
+  ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus(had.startsWith('[data-focus') ? { preventScroll: true } : undefined);\n", ''],
   ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
   ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "return name + (key ? ' (' + key + ')' : ''); };", "return 'Saved setups: switch or save'; };"],

@@ -20,6 +20,8 @@ export const barSays = Object.freeze({
   foodWhen: (v) => t(v.other ? 'ironhud.coach_food_when_both' : 'ironhud.coach_food_when', v),
   /** Own food before the shop's: the shop's percent is `higher`, or stands `first`. */
   foodOrder: (v, higher, first) => t(higher && first ? 'ironhud.coach_food_order_both' : higher ? 'ironhud.coach_food_when' : 'ironhud.coach_food_order', v),
+  /** Configure Action's list of abilities. */
+  tab: () => t('ironhud.abilities'),
   juice: (item) => t('ironhud.coach_juice', { item }),
   /** What the ring stands on for `card`: the slot's socket in Supplies (it opens every rule of it), or for a free slot its group's Add Ability cell. */
   ring: (card) => [BAR + '.hi-sup[data-slots~="' + card.barSlot + '"]', BAR + '.hi-gp.is-' + (card.id === 'add_skill' ? 'r' : 'l') + ' .hb-slot.is-plus'],

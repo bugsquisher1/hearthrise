@@ -326,7 +326,7 @@ async function configure(open, shot, fails) {
   await act(page, 'd-stance', '[data-val="balanced"]');
   s.calls.length = 0;
   await page.click(W + '.ld-cell[data-tip^="slot."]');
-  await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page .ca-foot'), W);
+  await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page .cfa-foot'), W);
   await page.waitForTimeout(200);
   await shot(page, 'loadouts-configure-action');
   const now = await there();
@@ -336,19 +336,19 @@ async function configure(open, shot, fails) {
   if (back.page || !back.ld || !/Unsaved/.test(await says(page) || '')) fails.push('LD-10 Back does not return to the loadout as it was left: ' + JSON.stringify([back, await says(page)]));
   if (wrote(s).length) fails.push('LD-10 a look at a slot sent ' + JSON.stringify(wrote(s)));
   const tab = async (grp) => {
-    await page.click(W + '.ld-cell.is-plus[data-grp="' + grp + '"]'); await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page .ca-tab[aria-selected="true"], ' + w.trim() + ' > .is-page .ca-tab.is-on'), W);
-    const on = await page.evaluate((w) => { const e = document.querySelector(w.trim() + ' > .is-page').querySelector('.ca-tab[aria-selected="true"], .ca-tab.is-on'); return e ? e.getAttribute('data-tab') : null; }, W);
+    await page.click(W + '.ld-cell.is-plus[data-grp="' + grp + '"]'); await wait(page, (w) => !!document.querySelector(w.trim() + ' > .is-page [data-x="tab"][aria-selected="true"]'), W);
+    const on = await page.evaluate((w) => { const e = document.querySelector(w.trim() + ' > .is-page').querySelector('[data-x="tab"][aria-selected="true"]'); return e ? e.getAttribute('data-tab') : null; }, W);
     await page.click(W.trim() + ' > .hs-win-head .hs-back'); await page.waitForTimeout(200);
     return on;
   };
   /* one size: an empty slot, a food picked, a spell with three tests; Save stays in it */
-  const size = () => page.evaluate((w) => { const e = document.querySelector(w.trim()), b = e.getBoundingClientRect(), v = e.querySelector('.is-page .ca-foot [data-x="save"]'), g = v && v.getBoundingClientRect(); return [Math.round(b.width) + 'x' + Math.round(b.height), !g || (g.top > b.top && g.bottom < b.bottom)]; }, W);
+  const size = () => page.evaluate((w) => { const e = document.querySelector(w.trim()), b = e.getBoundingClientRect(), v = e.querySelector('.is-page .cfa-foot [data-x="save"]'), g = v && v.getBoundingClientRect(); return [Math.round(b.width) + 'x' + Math.round(b.height), !g || (g.top > b.top && g.bottom < b.bottom)]; }, W);
   const sizes = [await size()], P = W.trim() + ' > .is-page ';
-  await page.click(W + '.ld-cell.is-plus[data-grp="supplies"]'); await wait(page, (p) => !!document.querySelector(p + '.ca-row'), P); await page.waitForTimeout(250); sizes.push(await size());
-  await page.click(P + '.ca-row >> nth=1'); await page.waitForTimeout(250); sizes.push(await size());
-  await page.click(P + '.ca-tab[data-tab="spells"]'); await page.click(P + '.ca-row >> nth=2'); await page.click(P + '[data-x="add"]'); await page.click(P + '[data-x="add"]'); await page.waitForTimeout(250); sizes.push(await size());
+  await page.click(W + '.ld-cell.is-plus[data-grp="supplies"]'); await wait(page, (p) => !!document.querySelector(p + '[data-x="pick"]'), P); await page.waitForTimeout(250); sizes.push(await size());
+  await page.click(P + '[data-x="pick"] >> nth=1'); await page.waitForTimeout(250); sizes.push(await size());
+  await page.click(P + '[data-x="tab"][data-tab="spells"]'); await page.click(P + '[data-x="pick"] >> nth=2'); await page.click(P + '[data-x="add"]'); await page.click(P + '[data-x="add"]'); await page.waitForTimeout(250); sizes.push(await size());
   if (new Set(sizes.map(([z]) => z)).size !== 1 || sizes.some(([, ok]) => !ok)) fails.push('LD-10 the window changes size as a slot is filled: ' + JSON.stringify(sizes));
-  await page.click(P + '[data-x="cancel"]:visible'); await page.waitForTimeout(250);
+  await page.click(P + '[data-x="cancel"]'); await page.waitForTimeout(250);
   const tabs = [await tab('supplies'), await tab(await page.evaluate((w) => document.querySelector(w + '.ld-cell.is-plus:not([data-grp="supplies"])').getAttribute('data-grp'), W)), await tab('supplies')].join();
   if (tabs !== 'food,spells,food') fails.push('LD-10 an empty tile under Supplies, then one under an ability group, then Supplies again, open on ' + tabs);
   await close(r, fails, 'LD-10');

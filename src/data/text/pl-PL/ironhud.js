@@ -101,7 +101,7 @@ export const IRONHUD = {
   gives: '+{n} {what}',
   split: '{now} od razu, {rest} w {secs} s',
   at_once: 'Od razu',
-  over_time: 'W ciągu {secs}s',
+  over_time: 'W ciągu {secs} s',
   per_hundred: 'Cena za 100 ({what})',
   is_met: 'Spełnione',
   not_met: 'Niespełnione',

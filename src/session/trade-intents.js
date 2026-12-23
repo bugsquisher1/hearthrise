@@ -20,6 +20,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { replaceQuote } from './job-quotes.js';
+import { openJobOf } from './trade-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -86,7 +87,7 @@ export async function landTradeJob(account, cs) {
 /** Stop the job of each of `heroes`, one Stop each, in order; a job already settled is no refusal, any other stops there with the server's word. */
 export async function stopTradeJobs(account, heroes) {
   for (const h of heroes) {
-    const r = await endTradeJob(account, h, true);
+    const job = openJobOf(h), r = await endTradeJob(account, h, !(job && job.due));   // a finished job is collected, not stopped
     if (!r.ok && r.error !== 'no_job') return r;
   }
   return { ok: true };

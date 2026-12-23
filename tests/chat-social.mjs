@@ -100,6 +100,11 @@
 //   RB-2  ONE GLOBAL'S RULES (31-1): the slow mode's refusal reads the server's whole seconds, and a busy room tightens (the data's steps rise)
 //   RT-2  every chat join is a PRIVATE broadcast topic (2026-12-26-chat-broadcast.sql): chat:<channel> for a public
 //         channel, the account's own chat:inbox:<uid> for its party's lines and its whispers; no postgres_changes
+//   RJ-1  A TOPIC THE SERVER CLOSED IS JOINED AGAIN (2026-12-23: a paid Town Crier line never reached its own player's other screen):
+//         after a wait that grows while it keeps closing, on a token that still lasts, still one join a topic, the catch-up asked; a
+//         topic this client left stays left, and one that only errored is the library's to rejoin
+//   RJ-2  ...on the REAL supabase-js over an in-process socket: a server's phx_close on all three topics and a dropped socket each end
+//         with every topic joined once, the next line heard once, and a leave joins nothing
 //   RC-1  A RECONNECT CATCHES UP: every (re)join re-reads the history once per burst and ADDS what the socket
 //         missed (chat and whispers), keeping what is shown, never re-subscribing
 //   BL-2  a pushed PUBLIC line from a blocked player is not shown (the server filters reads and inbox pushes)
@@ -201,6 +206,100 @@ function fakeRealtime() {
   return rt;
 }
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
+
+/* supabase-js as the page loads it, over a socket in this process: the server half of a Phoenix channel, no port and no network. */
+async function realClient() {
+  const box = { exports: {} };
+  new Function('module', 'exports', (await readFile(join(ROOT, 'src/vendor/supabase-js-2.103.0.umd.js'), 'utf8')) + '\nif (!module.exports.createClient) module.exports = supabase;')(box, box.exports);
+  const net = { joins: [], topics: new Map(), sock: null };
+  class Sock {
+    constructor() { this.readyState = 0; net.sock = this; net.topics.clear(); setTimeout(() => { if (this.readyState === 0) { this.readyState = 1; this.onopen({}); } }, 0); }
+    say(ref, answers, topic, event, payload) { setTimeout(() => { if (this.readyState === 1) this.onmessage({ data: JSON.stringify([ref, answers, topic, event, payload]) }); }, 0); }
+    send(text) {
+      const [ref, id, topic, event] = JSON.parse(text);
+      const old = net.topics.get(topic);
+      if (event === 'phx_join') {
+        if (old) this.say(old, null, topic, 'phx_close', {});   // Phoenix closes the older of two joins on one socket
+        net.joins.push(topic); net.topics.set(topic, ref);
+      }
+      this.say(ref, id, topic, 'phx_reply', { status: 'ok', response: {} });
+      if (event === 'phx_leave') { net.topics.delete(topic); this.say(ref, id, topic, 'phx_close', {}); }
+    }
+    close(code) { if (this.readyState === 3) return; this.readyState = 3; if (this.onclose) this.onclose({ code: code || 1000 }); }
+  }
+  net.shut = (topic) => { const ref = net.topics.get(topic); net.topics.delete(topic); net.sock.say(ref, null, topic, 'phx_close', {}); };
+  net.push = (topic, event, payload) => { if (net.topics.has(topic)) net.sock.say(net.topics.get(topic), null, topic, 'broadcast', { type: 'broadcast', event, payload }); };
+  const client = box.exports.createClient('http://127.0.0.1:9', 'k', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    realtime: { transport: Sock, reconnectAfterMs: () => 5 } });
+  return { client, net };
+}
+
+async function rejoins(M, fail) {
+  // RJ-1
+  {
+    const chans = [], timers = [], auths = [], waits = [];
+    let t = 0, token = 'new', joins = 0;
+    const client = { realtime: { setAuth: (x) => auths.push(x) }, removeChannel: (ch) => { ch.gone = true; ch.status('CLOSED'); },
+      channel: (topic) => { const ch = { topic, events: {}, on: (k, f, cb) => { ch.events[f.event] = cb; return ch; }, subscribe: (cb) => { ch.status = cb; return ch; } }; chans.push(ch); return ch; } };
+    const r = M.rt.createSocialRealtime(client, () => token, { fresh: async () => token, delay: (n) => { waits.push(n); return n; }, now: () => t,
+      setTimer: (fn) => { timers.push(fn); return fn; }, clearTimer: (fn) => { if (timers.includes(fn)) timers.splice(timers.indexOf(fn), 1); } });
+    const due = async () => { for (const fn of timers.splice(0)) await fn(); };
+    const got = [];
+    const leave = r.chat(UID, ['global', 'system'], (x) => got.push(x && x.id), () => joins++);
+    const last = () => chans.filter((c) => c.topic === 'chat:global').at(-1);
+    const first = last();
+    first.status('SUBSCRIBED');
+    first.status('CHANNEL_ERROR'); first.status('TIMED_OUT');
+    if (timers.length) fail('RJ-1 a topic that only errored is joined a second time, over the library\'s own rejoin');
+    t = 1000; auths.length = 0; first.status('CLOSED');
+    if (chans.length !== 2 || timers.length !== 1) fail('RJ-1 a topic the server closed waits on ' + timers.length + ' timers (want 1) after ' + chans.length + ' joins (want 2)');
+    await due();
+    if (last() === first || auths.at(-1) !== 'new') fail('RJ-1 a topic the server closed is never joined again on the token held now: chat is silent until a reload');
+    if (r.bindings() !== 2) fail('RJ-1 the rejoined topic is counted twice: ' + r.bindings());
+    last().status('SUBSCRIBED');
+    if (joins !== 2) fail('RJ-1 the rejoin asked ' + (joins - 1) + ' catch-ups (want 1): the lines sent meanwhile never show');
+    if (last().events.lines) last().events.lines({ payload: { lines: [{ id: 'crier' }] } });
+    if (got.join() !== 'crier') fail('RJ-1 a line on the rejoined topic reached ' + JSON.stringify(got));
+    /* closed again at once, then no token for a while: the wait grows, nothing joins without one; a join that stood a minute starts over */
+    last().status('CLOSED'); token = null; const n = chans.length;
+    await due();
+    if (chans.length !== n) fail('RJ-1 a topic is joined with no token that lasts');
+    token = 'newer'; await due(); last().status('SUBSCRIBED');
+    t += 60000; last().status('CLOSED');
+    if (waits.join() !== '1,2,3,1') fail('RJ-1 the tries waited as numbers ' + waits.join() + ' (want 1,2,3,1)');
+    /* the leave comes while Global's token is out and System waits for its turn */
+    const asking = timers.splice(0).map((fn) => fn());
+    const left = chans.length;
+    chans[1].status('CLOSED'); leave();
+    await Promise.all(asking);
+    if (chans.length !== left || timers.length || r.bindings() !== 0) fail('RJ-1 a topic this client left is joined again: ' + (chans.length - left) + ' joins, ' + timers.length + ' waiting, ' + r.bindings() + ' held');
+    const once = r.chat(UID, ['global'], () => {}); last().status('SUBSCRIBED'); once();
+    if (timers.length) fail('RJ-1 a leave\'s own CLOSED sets a rejoin going');
+  }
+  // RJ-2
+  {
+    const { client, net } = await realClient();
+    const r = M.rt.createSocialRealtime(client, () => 'jwt', { fresh: async () => 'jwt', delay: () => 5 });
+    const until = async (ok) => { for (let i = 0; i < 400 && !ok(); i++) await new Promise((go) => setTimeout(go, 5)); return ok(); };
+    const settle = () => new Promise((go) => setTimeout(go, 60));
+    const all = ['realtime:chat:global', 'realtime:chat:system', 'realtime:chat:inbox:' + UID];
+    const got = [];
+    let joins = 0;
+    const offs = [r.chat(UID, ['global', 'system'], (x) => got.push(x && x.id), () => joins++), r.whispers(UID, () => {}, () => joins++)];
+    const every = () => all.every((x) => net.topics.has(x));
+    const hears = async (id) => { net.push(all[0], 'lines', { lines: [{ id }] }); await until(() => got.includes(id)); await settle(); return got.filter((x) => x === id).length; };
+    if (!(await until(() => every() && joins === 3)) || (await hears('a')) !== 1) fail('RJ-2 HARNESS the client never joined its three topics: ' + net.joins.join());
+    net.joins.length = 0; for (const x of all) net.shut(x);
+    if (!(await until(() => every() && joins === 6))) fail('RJ-2 after the server closed them, the topics joined are ' + (Array.from(net.topics.keys()).join() || 'none'));
+    if ((await hears('b')) !== 1 || net.joins.length !== 3) fail('RJ-2 after the server\'s close a line is heard ' + got.filter((x) => x === 'b').length + ' times over ' + net.joins.length + ' joins (want 1 over 3)');
+    net.joins.length = 0; net.sock.close(1006);
+    if (!(await until(() => every() && joins === 9)) || (await hears('c')) !== 1 || net.joins.length !== 3) fail('RJ-2 after a dropped socket a line is heard ' + got.filter((x) => x === 'c').length + ' times over ' + net.joins.length + ' joins (want 1 over 3)');
+    net.joins.length = 0; for (const off of offs) off();
+    await settle();
+    if (net.joins.length || net.topics.size) fail('RJ-2 a client that left its topics joined ' + net.joins.join() + ' and holds ' + net.topics.size);
+    client.realtime.disconnect();
+  }
+}
 
 async function pureRules(M) {
   const fails = [];
@@ -433,7 +532,7 @@ async function pureRules(M) {
       channel: (topic, opts) => { const ch = { topic, opts, events: {}, status: null, on: (t, f, cb) => { ch.events[t + ':' + (f && f.event)] = cb; return ch; },
         subscribe: (cb) => { ch.status = cb; return ch; } }; chans.push(ch); return ch; } };
     const live = () => chans.filter((c) => !c.gone).length;
-    const r = M.rt.createSocialRealtime(client, () => 'jwt');
+    const r = M.rt.createSocialRealtime(client, () => 'jwt', { fresh: async () => 'jwt', delay: () => 1 });
     const cap = M.chans.CHAT_LIMITS.realtimeBindingsMax;
     const got = [];
     let joins = 0;
@@ -479,6 +578,7 @@ async function pureRules(M) {
     on('chat:inbox:' + UID, 'clan')({ payload: { t: 'clan', kind: 'invite', clan: 'Probe Wardens', tag: 'PWD', clan_id: 'eeeeeeee-0000-4000-8000-0000000000e1', by: 'Kell' } });
     if (JSON.stringify(words) !== JSON.stringify([{ kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', clanId: null, by: 'Kell' }, { kind: 'invite', clan: 'Probe Wardens', tag: 'PWD', clanId: 'eeeeeeee-0000-4000-8000-0000000000e1', by: 'Kell' }])) fail('CN-1 the inbox clan words reached their listener as ' + JSON.stringify(words));
   }
+  await rejoins(M, fail);
   // RC-1: A RECONNECT CATCHES UP. Every (re)join re-reads the history once per burst and ADDS what the socket
   //       missed, keeping what is shown; a whisper inbox (re)join does the same with hr_whispers_recent
   // BL-2: a pushed PUBLIC line from a player this account blocked is not shown (the server filters reads and pushes
@@ -2119,7 +2219,14 @@ const PURE_MUTANTS = [
   ['a chat topic is joined as a public channel', 'src/social/realtime.js', "client.channel(topic, { config: { private: true } })", 'client.channel(topic)'],
   ['the inbox is a shared party topic', 'src/social/realtime.js', "if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));\n          continue;",
     "const ch = join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined); leaves.push(() => leave(ch));\n          continue;"],
-  ['a rejoin tells nobody', 'src/social/realtime.js', "ch.subscribe((status) => { if (status === 'SUBSCRIBED') onJoin(); });", 'ch.subscribe(() => {});'],
+  ['a rejoin tells nobody', 'src/social/realtime.js', 'upAt = now(); onJoin(); }', 'upAt = now(); }'],
+  ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],
+  ['[RJ-1] a topic that errored is joined twice', 'src/social/realtime.js', "else if (status === 'CLOSED') again();", 'else again();'],
+  ['[RJ-1] a leave rejoins by its own CLOSED', 'src/social/realtime.js', 'if (ch !== mine) return;', ''],
+  ['[RJ-1] a topic left while its token was out is joined', 'src/social/realtime.js', '        if (!live.has(leave)) return;\n', ''],
+  ['[RJ-1] a leave forgets the waiting rejoin', 'src/social/realtime.js', '      clearTimer(timer);\n', ''],
+  ['[RJ-1] a rejoin asks with no token', 'src/social/realtime.js', 'if (t) open(); else again();', 'open();'],
+  ['[RJ-1] a topic that keeps closing never waits longer', 'src/social/realtime.js', 'delay(++tries)', 'delay(1)'],
   ['a reconnect never catches up', 'src/social/chat-store.js', '    this._caught = () => this._catchUpSoon();\n', '    this._caught = () => {};\n'],
   ['every join reads the history', 'src/social/chat-store.js', '    if (this._catch.soon) return;\n', ''],
   ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",

@@ -1478,6 +1478,11 @@
         "bytes": 4251041,
         "on": "2026-12-23",
         "why": "vf72nq 9f0a86d721: a tank who comes back into a running hunt is walked to the leader (src/core/hunt/movement.js, +8 lines)"
+      },
+      {
+        "bytes": 4251745,
+        "on": "2026-12-23",
+        "why": "lane/v0340-settle-split: combat-sim.js stampCertain, the certain ends land first at every boundary inside a window too, so one window and its cut list read the same party (nightly 2026-12-23 settle-properties SPLIT; +704 bytes, mostly the why)"
       }
     ]
   }

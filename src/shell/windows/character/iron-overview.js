@@ -37,6 +37,7 @@ function patchDoll(root, cs, glyphs) {
   const name = nameOf(cs) || '', title = root.querySelector('.ic-title');
   text(root.querySelector('.ic-name'), name);
   cls(root.querySelector('.ic-name'), 'is-long', name.length > 6);
+  cls(root.querySelector('.ic-name'), 'is-full', name.length > 13);
   text(title, wornTitleOf(cs) || '');
   for (const b of root.querySelectorAll('.ic-doll > .ik-sock')) {
     const slot = b.getAttribute('data-slot'), id = eq[slot] || null, piece = pieces[slot] || null, label = (DOLL.find(([k]) => k === slot) || [])[1];

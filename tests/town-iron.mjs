@@ -192,6 +192,9 @@ async function houseRules(open, fails) {
     /* where a creature's material drops reads whole on its line: the place, never cut off behind the names of who drops it */
     const from = await m.page.evaluate((e) => [...document.querySelectorAll(e + '.ti-mat small > *')].map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), w('house'));
     if (!from.some(([x]) => /^Dropped at [A-Z]/.test(x)) || from.some(([, fits]) => !fits)) fails.push('TI-3 a material\'s source reads ' + JSON.stringify(from));
+    /* the longest source there is ("Only a harder hunt at … summons the …") keeps to one line too */
+    const tall = await m.page.evaluate((e) => { const x = document.querySelector(e + '.ti-mat small > *'), was = x.textContent, h0 = x.parentElement.clientHeight; x.textContent = was + ' ' + was + ' ' + was; const h = x.parentElement.clientHeight; x.textContent = was; return [h0, h]; }, w('house'));
+    if (tall[0] !== tall[1]) fails.push('TI-3 a long source makes its line ' + tall[1] + ' px tall, not ' + tall[0]);
     if (bare !== all || said !== all) fails.push('TI-3 the four materials in view read ' + JSON.stringify([bare, said]));
   }
   await m.ctx.close();

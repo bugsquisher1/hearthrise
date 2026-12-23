@@ -44,6 +44,8 @@ export const PARTY = {
   seat_died: 'Nie żyje',
   bold_pick: '{who} wybiera Śmiałe, więc {name} może tu zginąć.',
   bold_pick_bare: '{who} wybiera Śmiałe, więc {name} może tu zginąć i nie ma Błogosławieństwa.',
+  bold_by: '{who} wybiera Śmiałe. Bohaterowie mogą zginąć podczas tego polowania.',
+  bold_by_bare: '{who} wybiera Śmiałe. Bohaterowie mogą zginąć podczas tego polowania. Bez Błogosławieństwa: {names}.',
   split: '{names} polują w tym samym miejscu ({ground}), ale każdy osobno. W drużynie zejdą głębiej i każdy dostanie więcej XP i złota.',
   split_tank: '{name} skupia na sobie uwagę wrogów.',
   split_healer: '{name} leczy całą drużynę.',

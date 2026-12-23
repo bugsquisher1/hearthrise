@@ -205,6 +205,8 @@
 :root[data-ui="iron"] .hd-trip > div:not([hidden]) ~ div:not([hidden]) { border-left: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .hd-trip span { display: flex; justify-content: center; align-items: center; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hd-trip, .hd-read) i { font-style: normal; }
+:root[data-ui="iron"] .hd-trip i { white-space: normal; }
+:root[data-ui="iron"] .hd-trip:not(.is-one) > div:not([hidden]) { display: grid; grid-template-rows: 1fr auto; }
 :root[data-ui="iron"] .hd-trip b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hd-trip [data-read="start"] b { color: var(--k-ember-3); }
 :root[data-ui="iron"] .dp-bar { width: max-content; cursor: pointer; }
@@ -443,6 +445,7 @@
   :root[data-ui="iron"] .is-iron :is(.hd-head, .hd-intro) { margin-bottom: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-intro { line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-trip { margin: var(--m-ap) 0 calc(.5 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hd-trip > div { flex-basis: auto; }
   :root[data-ui="iron"] .is-iron .hd-trip b { line-height: 1.1; }
   :root[data-ui="iron"] .is-iron .hd-note { margin: 0 0 calc(.5 * var(--m-ap)); line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-read { margin: 0; line-height: 1.1; }

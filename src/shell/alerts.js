@@ -54,7 +54,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
 import { SOUND_CUE } from '../data/sound-switches.js';
-import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
+import { alertsResidueOf as residueOf, alertShown, partsOf } from './alert-prefs.js';
 export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
@@ -63,7 +63,7 @@ import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, boldPickLine, dressedLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -169,7 +169,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log, ...partyEndFold(cs, h),
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log: log || runsOn(cs, home), ...partyEndFold(cs, h),
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
@@ -240,8 +240,8 @@ export function createAlertCenter(account, opts) {
   const caughtUp = (cs) => !heardWhenLeft.has(cs.slot) || cs.receivedAt !== heardWhenLeft.get(cs.slot);
   let n = 0;
 
-  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
-  const faded = (a) => { const ms = a.stays ? 0 : (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
+  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock), as is every line shown as one with it (partsOf) */
+  const faded = (a) => { const ms = a.stays ? 0 : a.fadeMs || (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && partsOf(alerts, a).every((o) => Number.isFinite(o.born) && sinceLoad() - o.born >= ms); };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   /* hidden (leaving hidden, until shown): nothing judged, no stamp renewed; the viewed hero streams on awayAfterMs and was judged early (live v0.3.12) */
@@ -323,10 +323,10 @@ export function createAlertCenter(account, opts) {
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
     if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
-    const fadeMs = c.stays ? 0 : kind.fadeMs;   // `stays`: a line that waits for its press, whatever its kind (widgets/iron-slayer.js)
+    const fadeMs = c.stays ? 0 : c.fadeMs || kind.fadeMs;   // `stays`: a line that waits for its press, whatever its kind (widgets/iron-slayer.js); `fadeMs`: its own time (fallen.js)
     if (fadeMs) {
       const key = alerts[0].key;
-      const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));
+      const fade = /** @type {any} */ (setTimeout(() => { const a = alerts.find((x) => x.key === key), parts = a ? partsOf(alerts, a) : []; if (!a || parts.some((o) => o.born > a.born)) return; for (const o of parts) alerts.splice(alerts.indexOf(o), 1); changed(); }, fadeMs));
       if (fade && typeof fade.unref === 'function') fade.unref();   // a fade never holds a process open (Node's tests; a browser's timer has no unref)
     }
     /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS), nor the

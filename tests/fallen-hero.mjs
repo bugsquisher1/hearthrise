@@ -22,6 +22,7 @@
 //   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
 //   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes once their hunt is over: its report
 //             tells the death, and that hero's own screen still does (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
+//   FH-GONE   under ?ui=iron "is on the way back to the party" goes after its time; it stood beside the finished Hunt Report (review 2026-12-23)
 // The server's half, the browser closed: tests/party-flow.mjs PF-FALLEN.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -161,6 +162,23 @@ const RULES = {
     off();
     return at.join() === 'true,true,false,false,false' || 'the card stands ' + at.join();
   },
+  'FH-GONE': async (M) => {
+    const keep = globalThis.document, press = async (iron) => {
+      const w = world({ seat: true, home: false }), said = [];
+      w.tyler.enterHunt = async () => ({ ok: true });
+      globalThis.document = { documentElement: { getAttribute: (k) => (k === 'data-ui' && iron ? 'iron' : null) } };
+      try { await M.F.rejoinAndSay({ account: w.account, alerts: { say: (_cs, c) => said.push(c) } }, w.tyler, M.F.wayBackOf(w.account, w.tyler)); } finally { if (keep === undefined) delete globalThis.document; else globalThis.document = keep; }
+      return { w, c: said[0] };
+    };
+    const iron = await press(true), live = await press(false);
+    if (!iron.c || !(iron.c.fadeMs >= 5000 && iron.c.fadeMs <= 20000) || !live.c || live.c.fadeMs) return 'the line lasts ' + JSON.stringify([iron.c, live.c]);
+    const centre = M.AL.createAlertCenter(iron.w.account), stands = () => centre.list().filter((a) => a.id === iron.c.id).length;
+    centre.say(iron.w.tyler, { ...iron.c, fadeMs: 40 });
+    const at = [stands()];
+    await new Promise((r) => { setTimeout(r, 120); });
+    at.push(stands());
+    return at.join() === '1,0' || 'the line stands ' + at.join() + ', want 1 then 0';
+  },
   'FH-SEAT': async (M) => {
     const w = world(), falls = [{ at: 60, from: 5, to: 0, pm: 0, monster: 'sump_slime', name: 'Piet' }];
     w.alma.sections.hunt = hunt(9, { tally: { report: { v: 1, falls } } });
@@ -192,6 +210,8 @@ const MUTANTS = [
   ['FH-PRESS', 'src/session/party-home.js', "    if (!r || !r.ok) return r || { ok: false, error: 'refused' };\n    if (out(cs))", '    if (out(cs))'],
   ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],
   ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
+  ['FH-GONE', 'src/shell/fallen.js', '{ fadeMs: BACK_FADE_MS }', 'null'],
+  ['FH-GONE', 'src/shell/alerts.js', 'c.stays ? 0 : c.fadeMs || kind.fadeMs', 'c.stays ? 0 : kind.fadeMs'],
   ['FH-SEAT', 'src/shell/fallen.js', "m.ended.why !== 'died'", 'false'],
   ['FH-SEAT', 'src/shell/widgets/party-panel.js', "!!m.killer || (!!m.ended && m.ended.why === 'died'", "!!m.killer || (!!m.ended && m.ended.why === 'left'"],
   ['FH-SEAT', 'src/shell/widgets/bits.js', "'death.slain_short' : key", 'key : key'],

@@ -70,7 +70,8 @@ function topLevel(list) {
 function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
   const el = () => { const a = {}; return { setAttribute: (k, v) => { a[k] = String(v); }, getAttribute: (k) => (k in a ? a[k] : null), removeAttribute: (k) => { delete a[k]; } }; };
   const links = [];
-  const head = { appendChild: (l) => { links.push(l); l.remove = () => links.splice(links.indexOf(l), 1); } };
+  const head = { insertBefore: (l, at) => { links.splice(at ? links.indexOf(at) : links.length, 0, l); l.parentNode = head;
+    Object.defineProperty(l, 'nextSibling', { configurable: true, get: () => links[links.indexOf(l) + 1] || null }); l.remove = () => { links.splice(links.indexOf(l), 1); l.parentNode = null; }; } };
   const doc = { documentElement: el(), body: el(), head, createElement: () => el(),
     querySelector: (q) => (q === 'link[data-ui-sheet="iron"]' ? links.find((l) => l.getAttribute('data-ui-sheet') === 'iron') || null : null) };
   const kept = { [UI_SKIN_KEY]: stored };
@@ -80,7 +81,8 @@ function fakePage({ stored = 'iron', search = '', phone = false } = {}) {
     matchMedia: (q) => (q === MOBILE_QUERY ? mq : { matches: false, addEventListener() {} }),
     CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } }, dispatchEvent: (e) => { told.push(e.type + ':' + e.detail); return true; } };
   const state = () => ({ html: doc.documentElement.getAttribute('data-ui'), body: doc.body.getAttribute('data-ui'), sheets: links.length, iron: uiIron(doc) });
-  return { win, state, told, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length };
+  return { win, state, told, phone(on) { mq.matches = on; for (const fn of mq.heard.slice()) fn({ matches: on }); }, heard: () => mq.heard.length,
+    add(name) { const l = el(); l.setAttribute('data-ui-sheet', name); head.insertBefore(l, null); }, order: () => links.map((l) => l.getAttribute('data-ui-sheet')).join() };
 }
 const drawsNothing = (s) => s.html === null && s.body === null && s.sheets === 0 && s.iron === false;
 const drawsIron = (s) => s.html === 'iron' && s.body === 'iron' && s.sheets === 1 && s.iron === true;
@@ -159,6 +161,9 @@ function checks(o = {}) {
   if (!drawsNothing(ph.state()) || ph.told.length !== 2) fail('US-7', 'the window back under the phone query must draw today\'s game again and tell the page, drew ' + JSON.stringify([ph.state(), ph.told]));
   const desk = fakePage({ phone: false });
   if (mount(desk.win) !== 'iron' || !drawsIron(desk.state())) fail('US-7', 'a desktop with the switch on must draw the new interface, drew ' + JSON.stringify(desk.state()));
+  /* small and large again, the sheet is back where it stood, before the ones that add to it (T133: the action bar and the dock hid until a reload) */
+  desk.add('iron-hud'); desk.phone(true); desk.phone(false);
+  if (desk.order() !== 'iron,iron-hud') fail('US-7', 'after a phone-sized window iron.css must stand before the HUD\'s own sheet, the order is ' + desk.order());
   const off = fakePage({ stored: null, phone: false });
   mount(off.win); off.phone(true); off.phone(false);
   if (!drawsNothing(off.state()) || off.told.length) fail('US-7', 'with the switch off a size change must draw nothing and tell nobody, drew ' + JSON.stringify([off.state(), off.told]));
@@ -180,10 +185,11 @@ function selftest() {
   /* a class some docked row still takes its width from (one with a width of its own never reads it, and no plain S row is left) */
   const sized = SHELL_WINDOWS.find((r) => r.size && r.size !== 'l' && !r.ironWidth && !r.modal && !r.home && !r.resizable);
   say(!!sized && has(checks({ ironWidth: (s, w) => (s === sized.size ? 300 : ironWidth(s, w)) }), 'US-4'), 'US-4: a width the manager does not draw is red');
-  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
+  say(has(checks({ wmAt: (w, h, on, rows) => wmAt(w, h, on, rows.map(({ ironWidth: own, besideWidth: bw, shortWidth: sw, ...r }) => r)) }), 'US-4'), 'US-4: a window manager that forgets a row\'s own width is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: undefined }) }), 'US-7'), 'US-7: a switch that never asks the phone query is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, matchMedia: (q) => { const m = w.matchMedia(q); return { matches: m.matches, addEventListener() {} }; } }) }), 'US-7'), 'US-7: a switch that reads the phone once and never follows it is red');
   say(has(checks({ mount: (w) => mountUiSkin({ ...w, dispatchEvent: () => true }) }), 'US-7'), 'US-7: a redraw the page never hears of is red');
+  say(has(checks({ mount: (w) => { const put = w.document.head.insertBefore; w.document.head.insertBefore = (l) => put(l, null); return mountUiSkin(w); } }), 'US-7'), 'US-7: iron.css put back last, over the HUD\'s own sheet, is red');
   const laid = (f) => ({ wmAt: (...a) => { const wm = wmAt(...a); const lay = wm.layout; wm.layout = () => lay().map(f); return wm; } });
   say(has(checks(laid((m) => Object.assign(m, { aside: false }))), 'US-8'), 'US-8: a Hunt Report left centred under the Inventory it opened is red');
   say(has(checks(laid((m) => Object.assign(m, { aside: !!m.modal }))), 'US-8'), 'US-8: a centred window that steps aside alone is red');

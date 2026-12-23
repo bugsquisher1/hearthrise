@@ -1400,9 +1400,14 @@
         "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
       },
       {
-        "bytes": 4222412,
+        "bytes": 4223424,
         "on": "2026-12-23",
-        "why": "the early ground Levels merged onto set/v0.3.39: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+145 bytes over the set)"
+        "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
+      },
+      {
+        "bytes": 4223626,
+        "on": "2026-12-23",
+        "why": "the early ground Levels on set/v0.3.39 fbd18137d8: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+202 bytes over the set)"
       }
     ]
   }

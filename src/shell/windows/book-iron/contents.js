@@ -6,6 +6,7 @@
 // A creature this hero has never killed shows as a silhouette with no count; with no kill log every one shows plainly.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/book.js';
+import '../../../data/text/late/depth.js';
 import { t } from '../../../render/player-text.js';
 import { whole } from '../../../render/format.js';
 import { attr } from '../../../render/paint.js';

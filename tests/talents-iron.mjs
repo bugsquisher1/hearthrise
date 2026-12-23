@@ -220,6 +220,7 @@ async function checks(overrides, shots, opts) {
         const saves = () => sent(s, 'hr_talent_build_save').map((c) => c.body);
         const [one] = saves(), id = NEXT;
         if (saves().length !== 1 || one.p_hunt !== 'hero' || !one.p_nodes || !one.p_nodes[id]) fails.push('TI-5 Save Build sent ' + JSON.stringify(saves()));
+        await page.waitForFunction((q) => /19\s+Talents/i.test((document.querySelector(q) || {}).innerText || ''), W + '.itl-pop', { timeout: 6000 }).catch(() => {});
         if (!/19 Talents/i.test(await said(page, '.itl-pop'))) fails.push('TI-5 the saved build reads ' + await said(page, '.itl-pop'));
         await press(page, act('itl-use'), 900);
         const use = sent(s, 'hr_talent_spend_plan').map((c) => c.body);

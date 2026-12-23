@@ -31,6 +31,7 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { whole, gold, sepHtml, SEP_PART, withSeps, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tally.js';
@@ -131,10 +132,14 @@ export function onceWords(shared) {
   return names.length ? t('tally.once', { items: names.join(', ') }) : '';
 }
 
-/** How many of her ten strokes are cut for a count: a tenth each, all ten once done. Pure. */
-export function cutMarks(kills, target, done) {
-  return done ? MARKS : Math.max(0, Math.min(MARKS, Math.floor((kills / target) * MARKS)));
+/** How many of her ten strokes are cut for a count: a tenth each, all ten once done. `marks`: fewer strokes than ten (marksFor). Pure. */
+export function cutMarks(kills, target, done, marks = MARKS) {
+  return done ? marks : Math.max(0, Math.min(marks, Math.floor((kills / target) * marks)));
 }
+
+/** The strokes a task of `target` kills is drawn with: ten, but under the new interface one a kill for a count below ten (town review T124: ten
+    marks beside "0 / 5"). Pure. */
+export const marksFor = (target, iron) => (iron && target < MARKS ? target : MARKS);
 
 /* "6 h" or "20 m" until the server's day ends (src/session/tally-sections.js, where the HUD reads it too) */
 export { resetWords };
@@ -216,7 +221,7 @@ function entryHtml(h) {
   const task = esc(h.task);
   return '<li class="ht-entry" data-task="' + task + '"><span class="ht-face"></span><span class="ht-entry-top"><b></b><span class="ht-count"><b></b> <small></small></span></span>'
     + marksHtml() + '<span class="ht-pocket"></span><p class="ht-get"></p>'
-    + '<span class="ht-foot"><span class="ht-where"></span><span class="ht-tools"><label class="ht-keep"><input type="checkbox" data-hs-act="keep" data-task="' + task + '"><span></span></label>'
+    + '<span class="ht-foot"><span class="ht-where"></span><span class="ht-acts"><label class="ht-keep"><input type="checkbox" data-hs-act="keep" data-task="' + task + '"><span></span></label>'
     + '<button type="button" class="hh-tool" data-hs-act="drop" data-task="' + task + '"></button></span></span></li>';
 }
 
@@ -253,8 +258,8 @@ function patchEntry(li, h, st) {
   text(li.querySelector('.ht-entry-top > b'), labelOf(h.task));
   text(li.querySelector('.ht-count b'), whole(h.kills));
   text(li.querySelector('.ht-count small'), '/ ' + whole(h.target));
-  const cut = cutMarks(h.kills, h.target, h.done);
-  li.querySelectorAll('.ht-five i').forEach((s, i) => cls(s, 'is-cut', i < cut));
+  const marks = marksFor(h.target, uiIron(st.doc)), cut = cutMarks(h.kills, h.target, h.done, marks);
+  li.querySelectorAll('.ht-five i').forEach((s, i) => { cls(s, 'is-cut', i < cut); prop(s, 'hidden', i >= marks); });
   cls(li, 'is-done', h.done);
   const offer = st.board.find((r) => r.task === h.task) || null;
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);

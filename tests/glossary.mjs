@@ -11,6 +11,7 @@
 //   GL-4  every window's ? lists rows, not only a sentence: a window with a ? has at least one word, and its fold lists exactly its rows
 //   GL-5  the words the blind play found nobody explains (8b.1 finding 10, the lane's 12-row sample) each have a row, even where a
 //         line opens on them ("Depth climbs by itself") or says them in lower case ("buy a hunting block"), which GL-3 cannot see
+//   GL-6  under ?ui=iron no window's ? names Hunt prep, a window the new interface calls Loadouts (review 2026-12-23)
 //
 //   node tests/glossary.mjs             the guard
 //   node tests/glossary.mjs --selftest  each planted defect must turn its own check red
@@ -144,6 +145,15 @@ export function checkWindows(rows, windows, head = headHtml) {
   return bad;
 }
 
+/* GL-6 */
+export function checkIron(windows, head = headHtml) {
+  const keep = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } });
+  try { return windows.filter((w) => /Hunt prep/i.test(head(w, {}, false).split('hs-win-help')[1] || '')).map((w) => w.id + ': its ? sends the player to Hunt prep'); } finally {
+    if (keep === undefined) delete globalThis.document; else globalThis.document = keep;
+  }
+}
+
 const book = () => ({ skills: new Set(skillPages().map((p) => p.id)), grounds: new Set(groundPages().map((p) => p.id)),
   formulas: new Set(formulaPages().map((p) => p.id)), words: new Set(wordPages().map((p) => p.id)),
   traits: new Set(['carry_over', 'reroll', ...traitPages().map((p) => p.id)]) });
@@ -156,6 +166,7 @@ function runAll(o = {}) {
     'GL-3': checkLines(rows, o.lines || linesOf(), namesOf()),
     'GL-4': checkWindows(rows, o.windows || SHELL_WINDOWS, o.head),
     'GL-5': checkMust(rows),
+    'GL-6': checkIron(o.windows || SHELL_WINDOWS, o.head),
   };
 }
 
@@ -179,6 +190,7 @@ function selftest() {
     ['GL-3', 'a sentence after a title-case label naming a word with no row', { lines: [...linesOf(), 'Party Roles: one Crossroads for every hunt'] }],
     ['GL-5', 'the Depth row gone', { rows: GLOSSARY.filter((r) => r.id !== 'depth').map((r) => ({ ...r, windows: [] })), windows: [] }],
     ['GL-4', 'a window whose ? is only a sentence', { windows: [{ id: 'planted', label: 'Planted', help: 'windows.help_hunts' }] }],
+    ['GL-6', 'a ? that names Hunt prep', { head: () => '<div class="hs-win-help"><dd>Set the order in Hunt prep.</dd>' }],
     ['GL-4', 'a ? that lists nothing', { head: () => '<button type="button" class="hs-help">?</button>' }],
   ];
   let escaped = 0;

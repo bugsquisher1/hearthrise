@@ -109,7 +109,7 @@ async function pure(base) {
     const line = (risk, level) => {
       const small = [el(), el()], press = Object.assign(el({ 'data-risk': risk }), { querySelectorAll: () => small });
       const box = Object.assign(el(), { querySelectorAll: () => [press], querySelector: (q) => (/note|depth|gold|die/.test(q) ? el() : null) });
-      PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
+      PANE.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: cs({ danger: { risk, limit: 20, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
       return small.map((e) => e.textContent).join(' · ');
     };
     const reads = [['careful', 54, 'No Death · Retreats'], ['careful', 55, 'No Death · Shallow'], ['bold', 30, 'Death Risk · Rares +25%'], ['bold', 60, 'Death Risk · Rares +25%'],

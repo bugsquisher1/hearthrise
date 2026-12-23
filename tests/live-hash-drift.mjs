@@ -795,6 +795,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over three bodies' },
   '1716-plain-over-rare.sql': { patches: ['hr_apply', 'hr_hunt_equip'],
     why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
+  '1821-depth-limit.sql': { patches: ['hr_danger_freeze', 'hr_danger_prove', 'hr_danger_end_stamp', 'hr_danger_view', 'hr_hunt_instance_read', 'hr_hunt_report_ok', 'hr_hunt_report_add', 'hr_store_step'],
+    why: 'the same loop as 1705, over the eight bodies its list names, each md5-pinned; its other functions are plain create or replace' },
 };
 
 /**

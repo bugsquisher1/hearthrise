@@ -72,16 +72,6 @@ export const DEPTH_TEXT = Object.freeze({
   pen_rule: 'A death can cost a Level, but never more than {hours} hours of hunting XP. Blessings reduce the loss.',
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
-  limit: 'Depth Limit',
-  limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die, and after a death the rest of the hunt is on Steady.',
-  higher_risk: 'Higher Death Risk',
-  limit_less: 'Lower Depth Limit',
-  limit_more: 'Raise Depth Limit',
-  limit_now: 'Depth Limit {n} this hunt',
-  best_depth: 'Deepest Held',
-  best_depth_tip: 'The deepest Depth every one of your heroes here has held in a fight.',
-  last_death: 'Last Death',
-  death_at: 'Depth {n}, {ago}',
 
   /* THE CREATURES TAB */
   spawns: 'Spawns',
@@ -188,7 +178,6 @@ export const DEPTH_TEXT = Object.freeze({
   short_steady: 'Balanced progression',
   short_bold: 'Push deeper',
   no_deaths: 'No Deaths',
-  death_possible: 'Death Possible',
   about_careful: 'Prioritizes survival and retreats early.',
   about_steady: 'Balances progression and safety. Heroes cannot die.',
   about_bold: 'Pushes deeper at the risk of death.',

@@ -11,8 +11,6 @@
 // Deepest Held (a pull fought there with no fall back) is the lowest among this account's heroes going, Last Death the latest of theirs: both the server's records of the ground. The limit is the
 // leader's (the server refuses a follower's), and a hunt keeps the one it started with. Only the player moves it.
 // ════════════════════════════════════════════════════════════════════════
-import '../../data/text/late/depth.js';
-import '../../data/text/late/crew.js';
 import { text, prop, attr } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';

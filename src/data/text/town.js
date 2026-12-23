@@ -39,6 +39,27 @@ export const TOWN_TEXT = Object.freeze({
     strip_party: '{name}, party of {size}',
     strip_tag: '[{tag}] {name}, party of {size}',
   }),
+  crew: Object.freeze({
+    /* a party's last death on a ground (windows/depth-limit.js) and every list of people */
+    ago_m: '{n}m ago',
+    ago_h: '{n}h ago',
+    ago_d: '{n}d ago',
+    ago_w: '{n}w ago',
+  }),
+  depth: Object.freeze({
+    /* THE DEPTH LIMIT on the Risk pick, which today's Hunts window draws too (windows/depth-limit.js, company-pane.js) */
+    limit: 'Depth Limit',
+    limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die, and after a death the rest of the hunt is on Steady.',
+    higher_risk: 'Higher Death Risk',
+    limit_less: 'Lower Depth Limit',
+    limit_more: 'Raise Depth Limit',
+    limit_now: 'Depth Limit {n} this hunt',
+    best_depth: 'Deepest Held',
+    best_depth_tip: 'The deepest Depth every one of your heroes here has held in a fight.',
+    last_death: 'Last Death',
+    death_at: 'Depth {n}, {ago}',
+    death_possible: 'Death Possible',
+  }),
   farm: Object.freeze({
     loading: 'Loading the farm…',
   }),

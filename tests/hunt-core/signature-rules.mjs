@@ -810,7 +810,7 @@ const cases = {
   'ice-stokes-fire': (M) => {
     /* #24 Stoker's Ring (reshaped, lane/designer-sig-batch4: the echo on a chilled target read 0.2 pace steps, its moment rare): an Ice rune
        spell's cast Stokes its caster, and its next Fire rune spell casts 45% stronger and spends it; a Fire spell's own cast Stokes nothing */
-    const play = (worn, first) => {
+    const play = (worn, first, next = 'fireball') => {
       const u = H(M, 1, 10, 3, 'mage', { mana: 9000, maxMana: 9000, maxHit: 60 });
       const m = E(M, 10, 0, 12, 3, 2, { hp: 90000, maxHp: 90000 }), n = E(M, 11, 0, 12, 4, 2, { hp: 90000, maxHp: 90000 });
       const inst = fight(M, [u, m, n]);
@@ -820,10 +820,10 @@ const cases = {
       const sc = sc2(M, 65);
       M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
       const stoked = stacksOf(u, 'stoked').length, onMonster = stacksOf(m, 'stoked').length;
-      inst.heroes = { 1: entry(M, ['fireball'], 8) }; u.cds = {}; u.lanes = {};
+      inst.heroes = { 1: entry(M, [next], 8) }; u.cds = {}; u.lanes = {};
       M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
       const cast = (id) => sc.events.filter((e) => e.type === 'cast' && e.ability === id);
-      return { stoked, onMonster, spent: stacksOf(u, 'stoked').length, first: cast(first).length, power: cast('fireball').map((e) => e.power) };
+      return { stoked, onMonster, spent: stacksOf(u, 'stoked').length, first: cast(first).length, power: cast(next).slice(next === first ? 1 : 0).map((e) => e.power) };
     };
     const w = play(true, 'frost_lance'), p = play(false, 'frost_lance'), f = play(true, 'fireball');
     if (w.first !== 1 || p.first !== 1 || w.power.length !== 1 || p.power.length !== 1 || !(p.power[0] > 0)) return 'CONTROL: the casts ' + JSON.stringify([w, p]);
@@ -831,6 +831,10 @@ const cases = {
     if (w.power[0] !== Math.floor((p.power[0] * 1450) / 1000)) return 'the next Fireball cast at ' + w.power[0] + ' (want 45% over ' + p.power[0] + ')';
     if (w.spent) return 'Stoked was not spent on the Fireball';
     if (f.stoked) return 'a Fireball (a Fire rune spell) Stoked its caster';
+    /* the late halves of the Wand's pairs change rune: Hailfall (Ice) answers to Fireball's name and Ember Dart (Fire) to Frost Lance's */
+    const dart = play(true, 'hailfall', 'ember_dart'), bare = play(false, 'hailfall', 'ember_dart'), ice = play(true, 'hailfall', 'hailfall'), iceBare = play(false, 'hailfall', 'hailfall');
+    if (dart.stoked !== 1 || dart.power[0] !== Math.floor((bare.power[0] * 1450) / 1000) || dart.spent) return 'an Ember Dart after a Hailfall cast at ' + dart.power[0] + ' (want 45% over ' + bare.power[0] + '), Stoked ' + dart.stoked + ' then ' + dart.spent;
+    if (ice.power[0] !== iceBare.power[0] || !ice.spent) return 'a Hailfall (an Ice rune spell) spent its own Stoked: ' + ice.power[0] + ' over ' + iceBare.power[0];
     return null;
   },
   'rune-save': (M) => {
@@ -2023,7 +2027,8 @@ const mutants = [
   { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },
   /* (lane/designer-sig-batch4) the Ring at the 60% that read 15.6 pace steps on Pyre Field, over the band (45% read 12.5) */
-  { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])", "castPm: 600,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },
+  { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castElement: 'ember'", "castPm: 600,\n    castElement: 'ember'"]] },
+  { name: 'the Stoker\'s Ring reads a spell\'s name', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castElement: 'ember'", "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },
   { name: 'the Stoker\'s Ring Stokes on a Fire spell', case: 'ice-stokes-fire', edits: [[SG, "{ on: 'cast', family: 'ice', do: 'boon', to: 'self', status: 'stoked' }", "{ on: 'cast', do: 'boon', to: 'self', status: 'stoked' }"]] },
   { name: 'a saved rune is paid anyway', case: 'rune-save', edits: [[AB, '  if (save && save.drop) pick = Object.assign({}, pick, { lines: pick.lines.slice(1), saved: pick.lines[0].id });\n', '']] },
   /* (lane/designer-sig-batch4: the Candle saves every Ice rune spell, so no shipped row reads the count; the count's mutant "the Candle's

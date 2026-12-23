@@ -50,7 +50,8 @@
 //                 the one reader). guard (optional): an element; a HERO's resistance to it lowers the hero's cut by the same percent,
 //                 fixed as the stack lands: cut = floor(healCutPm.hero x taken / 1000). A monster's cut is never guarded
 //   castPm       permille MORE of what its unit's next cast of a move in `castOf` (a list of move ids) lands, and the stack is spent on
-//                 that cast (abilities.js fire: the cast's output, as a version's step, so a hit and a heal both read it; 15 #16). Fixed
+//                 that cast (abilities.js fire: the cast's output, as a version's step, so a hit and a heal both read it; 15 #16). Fixed.
+//                 `castElement` in castOf's place: a rune spell of that element
 // A MODIFIER (no effect of its own):
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
@@ -226,9 +227,10 @@ export const STATUSES = Object.freeze({
   steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['greater_mend']) }),
   /* STOKED (15 #24 Stoker's Ring, lane/designer-sig-batch4: "Ice rune spells: your next Fire rune spell deals 45% more damage"): Kindled's
-     key, a hero's next cast raised, on the three Fire rune spells, spent on it; 30 s to use it */
+     key, a hero's next cast raised, on a Fire rune spell, spent on it; 30 s to use it. By its element and not its name: Hailfall, an Ice spell,
+     answers to Fireball's (abilities.js `pair`) and spent on itself what it had just laid */
   stoked: Object.freeze({ id: 'stoked', name: 'Stoked', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 450,
-    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley']) }), // (their own weapons' rows too: abilities.js isMove)
+    castElement: 'ember' }),
   /* WHETTED (15 Troll Picker's Hooks, lane/signatures-batch-5: "Gash hits 3 or more: your next Rend deals 40% more damage"): Kindled's key,
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
@@ -266,7 +268,7 @@ const ID = /^[a-z0-9_]{1,32}$/;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once', 'countsAs', 'unseen', 'pierces']);
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm. */
 export function effectsOf(row) {
   const out = [];
@@ -312,7 +314,8 @@ export function validateStatus(row) {
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */
   if (row.castPm !== undefined && (!Number.isInteger(row.castPm) || row.castPm <= 0 || row.castPm > 1000)) out.push(at + 'castPm must be an integer 1..1000');
-  if ((row.castPm === undefined) !== (row.castOf === undefined)) out.push(at + 'castPm and castOf come together (the share and the moves that spend it)');
+  if ((row.castPm === undefined ? 0 : 1) !== (row.castOf === undefined ? 0 : 1) + (row.castElement === undefined ? 0 : 1)) out.push(at + 'castPm and castOf (or castElement) come together (the share and the moves that spend it)');
+  if (row.castElement !== undefined && !isElement(row.castElement)) out.push(at + 'castElement is an element');
   if (row.castOf !== undefined && !(Array.isArray(row.castOf) && row.castOf.length && row.castOf.every((m) => typeof m === 'string' && ID.test(m)))) out.push(at + 'castOf is a list of move ids');
   /* ONCE: a blow's effect (more or less dealt, or, on a hero, taken: Braced), spent on the next blow; one side a row, nothing that ticks,
      slows or lies on the ground */

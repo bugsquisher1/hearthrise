@@ -42,7 +42,7 @@ import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
 import { isHero, isEnemy } from './sides.js';
 import { cheb } from './grid.js';
-import { isMove } from '../../data/abilities.js';
+import { ABILITIES, isMove } from '../../data/abilities.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -110,13 +110,14 @@ export function spendOnce(unit, sc, side = 'dealtPm') {
 }
 
 /**
- * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled): `unit`'s strongest live stack whose row names `move` is spent now, and
+ * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled; `castElement`, Stoked): `unit`'s strongest live stack whose row names `move` is spent now, and
  * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). abilities.js fire reads it.
  */
+const raises = (r, move) => (r.castOf ? r.castOf.some((m) => isMove(move, m)) : !!ABILITIES[move] && !!ABILITIES[move].rune && ABILITIES[move].element === r.castElement);
 export function spendCastPm(unit, move, sc) {
   const list = stacksOf(unit);
   let st = null;
-  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && r.castOf.some((m) => isMove(move, m)) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
+  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && raises(r, move) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
   if (!st) return 0;
   const spent = st;
   unit.statuses = list.filter((s) => s !== spent);

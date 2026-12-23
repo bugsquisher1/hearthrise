@@ -2070,6 +2070,7 @@ async function leaveArm(db, M, path) {
 
   /* (3) A DOOMED HERO (NO-DODGE-LEVERS's wolves: its death some 25 s and more in) */
   await inTx(db, async () => {
+    await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [4000]);
     await pinNow(BASE);
     const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
     const same = (s) => JSON.stringify([s.events, s.deaths, s.death_xp, s.level_xp, s.session.end_reason, s.session.ended_at]);
@@ -3355,7 +3356,7 @@ const DB_ARMS = {
   'CARRY-HORIZON': async (db, M) => {
     const problems = [];
     const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
-    const SEED = 3000;   // p06's dying control on this ground: Level 5, the death at +43,600 ms (+19,000 ms before lane/engine-movement)
+    const SEED = 4000;   // p06's dying control on this ground, Level 5 (3000 until 2026-12-23: there Stand Fast now keeps the hero alive)
     const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
     const exec = makeExec(db);
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
@@ -5386,8 +5387,8 @@ const DB_ARMS = {
     } });
     const disc = await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]);
     const lv = M.XP.charLevelFromXp(Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [UID])));
-    /* a hand build off the recommended route: the Hearth's Mend road whole first (no bar casts it), then the weapon's road */
-    const routeBuilt = TL.spendAlong({}, [...TL.suggestedOrder('hearth', 'party'), ...TL.suggestedOrder(disc, 'party')], TL.suggestedOpen(disc), lv);
+    /* a hand build off the recommended route: the weapon's roads walked last to first */
+    const routeBuilt = TL.spendAlong({}, [...TL.roadsFor(disc)].reverse().flatMap((m) => TL.suggestedOrder(disc, 'party').filter(([id]) => id.startsWith(m + '.'))), TL.suggestedOpen(disc), lv);
     const WAYS = {
       'Start over': { nodes: TL.spendSuggested({}, disc, 'party', lv), auto: 'party', plan: null, after: {},
         press: ["select public.hr_talent_auto_set(0, null, $1::uuid)", 'select public.hr_talent_reset(0, 0, $1::uuid)'] },

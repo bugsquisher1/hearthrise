@@ -61,7 +61,7 @@ export function joinCards(main, list) {
   return Object.assign(out, { xpH: hourly(out.xp), balanceH: hourly(out.balance), rawXpH: null, goldH: null, wasteH: null,
     lvFrom: began ? began.lvFrom : null, lvTo: ended ? ended.lvTo : null, ups: [...ups.values()].filter(([, from, to]) => to > from),
     loot: tally(parts.map((c) => c.loot), 1), supplies: tally(parts.map((c) => c.supplies), 2), standing: tally(parts.map((c) => c.standing), 1),
-    first: [...new Set(parts.flatMap((c) => c.first || []))] }, last.live ? { live: true, since: last.since } : null);
+    first: [...new Set(parts.flatMap((c) => c.first || []))] }, last.live ? { live: true, since: last.since, saved: last.saved } : null);
 }
 
 /** Each own hero's card of this hunt, by slot: the hero on screen's `cur`, then its party's (`mates`, ../party-result.js mateCardsOf). A card is of the
@@ -98,7 +98,7 @@ export function findsOf(ctx, cards, { loot, rares, newest }) {
   const own = [...cards].map(([slot, c]) => ({ hero: hero(slot), c })).filter((x) => x.hero).map(({ hero: o, c }) => ({ hero: o, name: nameOf(o) || '', loot: c.loot || [], c }));
   const seen = new Set(rares.map((x) => x.p.id)), more = own.flatMap((x) => idsOf(x.c).flatMap((id) => piecesFoundIn(x.hero, id)).map((p) => ({ p, by: x.hero === cs ? '' : x.name }))).filter((x) => !seen.has(x.p.id));
   const mine = own.find((x) => x.hero === cs);
-  return { loot: !joined ? loot : topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || ''), rares: rares.concat(more) };
+  return { loot: !joined ? loot : topLoot(newest ? [cs, ...crewOf(peers, cs)] : [], mine ? mine.loot : [], own.filter((x) => x !== mine), nameOf(cs) || '', cs.slot), rares: rares.concat(more) };
 }
 
 /** The deaths a hero's card keeps, each with who struck it down from the account's death log. */

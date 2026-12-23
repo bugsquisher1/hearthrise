@@ -90,11 +90,11 @@ function patchInvites(root, ctx, sc, inv) {
 }
 
 /** A FULL PARTY SAYS WHAT AN INVITE WILL DO BEFORE IT GOES OUT (first-hour audit 2026-12-18; 1238-party-join-with.sql): its own newest heroes make
-    room at the friend's Join, in town only; with none of its own to step out it is full. '' while a seat is free. Display only. Pure. */
-export function fullWords(account, cs) {
+    room at the friend's Join, in town only; with none of its own to step out it is full. '' while a seat is free. `made`: the window's own words for the room made. Display only. Pure. */
+export function fullWords(account, cs, made) {
   const room = friendRoomOf(account, cs);
   if (!room.full) return '';
-  return !room.steppable ? refusalText({ error: 'party_full' }) : room.hunting ? refusalText({ error: 'party_hunting', verb: 'party_invite' }) : t('party.invite_full');
+  return !room.steppable ? refusalText({ error: 'party_full' }) : room.hunting ? refusalText({ error: 'party_hunting', verb: 'party_invite' }) : made || t('party.invite_full');
 }
 
 /** What a sent invite says: who makes room for the friend, as the right-click Invite says it (menu-providers.js), or that it went. `bare`: only that it

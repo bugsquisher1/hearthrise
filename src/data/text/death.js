@@ -12,6 +12,7 @@ export const DEATH_TEXT = Object.freeze({
   title: '{name} died',
   title_in: '{name} died in {ground}',
   title_by: '{name} was killed by {monster} in {ground}',
+  slain_by: '{name} was slain by {monster} in {ground}',   // ?ui=iron: the word its death card uses
   killed: 'Killed by {monster}',
   lost: 'You lost {xp}.',
   lost_none: 'You lost no XP.',

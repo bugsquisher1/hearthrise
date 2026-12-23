@@ -35,8 +35,8 @@
 :root[data-ui="iron"] .is-told .rr-cols, :root[data-ui="iron"] .rr-cols.is-staged { grid-template-columns: minmax(0, 1fr) calc(330 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .is-staged > .rr-left { position: relative; contain: size; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-5 * var(--m-ap)); padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }   /* its bar's room is always kept, in the space beside the stage: a bar that came took 10 px from the rows, their lines broke anew and the window's height with them (H93). As tall as the stage (its size contained, so it never sizes the stage) and its own scroll, ending on a whole task (window-fit.js trimEnds): a task cut mid-sentence read as clipped (walkthrough 2026-12-22) */
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
-:root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-rares, .hsum-loot) { display: none; }
-:root[data-ui="iron"] .rr-left > .rp-seals { order: 0; }
+:root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-rares, .hsum-loot, .hsum-series, .hsum-loss) { display: none; }
+:root[data-ui="iron"] .rr-left > :is(.rp-boss, .rp-seals) { order: 0; }
 :root[data-ui="iron"] .rr-left > .rp-deaths { order: 1; }
 :root[data-ui="iron"] .rr-left > .rp-loot { order: 2; }
 :root[data-ui="iron"] .rr-left > .rp-net { order: 3; }
@@ -275,6 +275,7 @@
 /* why Hunt Again is off is one more fact; a press's answer or its question takes the facts' place */
 :root[data-ui="iron"] .is-told .hsum-foot:not(.is-said) > .hh-intent-msg { padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-told .hsum-foot.is-said > .rp-purse { display: none; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-asking > .hh-intent-msg { justify-self: end; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-said > .hsum-actions { grid-row: 1; }
 /* its code still on its way: neither today's card nor its presses show for that moment */
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }

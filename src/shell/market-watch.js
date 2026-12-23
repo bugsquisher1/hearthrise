@@ -55,7 +55,9 @@ export function mountMarketWatch(win, account, alerts) {
     const seen = seenOf();
     const { rows, newest } = noticesSince(history, seen);
     if (rows.length) {
-      for (const n of noticeLines(rows, !told)) alerts.say(cs, { id: 'market:' + n.key + '.' + n.at, kind: 'market', session: null, item: n.item, text: n.text });
+      /* the first read after a load is not a return: a player who only reloaded was told "while you were away" of a sale they were playing through
+         (town review). The new interface says the sale itself, true either way. */
+      for (const n of noticeLines(rows, !told && !iron())) alerts.say(cs, { id: 'market:' + n.key + '.' + n.at, kind: 'market', session: null, item: n.item, text: n.text });
       cs.setResidue('marketSeen', newest);
       cs.load();
     }

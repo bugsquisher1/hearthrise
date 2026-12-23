@@ -35,6 +35,8 @@ import { huntOf } from '../session/hunt-sections.js';
 import { piecesOf, foundNowOf } from '../session/piece-sections.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+import { shownLevel } from './iron-stats.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
@@ -75,11 +77,12 @@ export function whereWords(p) {
     : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
 }
 /* A PIECE'S ITEM LEVEL (playtest 2026-12-20: a Rare read "Item Level 0"): the server's when it says one over 0, else its base item's (Signature
-   pieces and older rows carry none), else null, so no line ever says 0 */
+   pieces and older rows carry none), else null, so no line ever says 0. The new interface reads gear the catalogue gives no Level as
+   Item Level 1, as it does the same piece without a Trait (iron-stats.js shownLevel) */
 export function pieceLevel(p) {
   if (p && Number.isInteger(p.il) && p.il > 0) return p.il;
-  const il = p && typeof p.base === 'string' ? itemLevelOf(ITEMS[p.base]) : 0;
-  return il > 0 ? il : null;
+  const it = p && typeof p.base === 'string' ? ITEMS[p.base] : null, il = it ? itemLevelOf(it) : 0;
+  return il > 0 ? il : it && it.slot && typeof document !== 'undefined' && uiIron(document) ? shownLevel(il) : null;
 }
 export const levelWords = (p) => { const il = pieceLevel(p); return il ? t('item.piece_item_level', { level: whole(il) }) : ''; };
 

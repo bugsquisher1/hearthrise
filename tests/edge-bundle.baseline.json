@@ -1413,6 +1413,11 @@
         "bytes": 4184019,
         "on": "2026-12-23",
         "why": "cut locked in (440 bytes)"
+      },
+      {
+        "bytes": 4187783,
+        "on": "2026-12-23",
+        "why": "the training limits: the engine reads a session's target level and names the two new ends, gold_reserve and target_level (S-218)"
       }
     ]
   }

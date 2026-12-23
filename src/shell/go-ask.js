@@ -98,6 +98,14 @@ function floorAskOf(o, lead) {
   return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
+/** Whose press starts this hero's party in the Tower or the Catacombs, off the account's open heroes: the hero itself with no party or while it leads,
+    its leader when that is one of the account's own (the Hunts window lets any own hero choose too), null when another account's hero leads. */
+export function starterOf(cs, peers) {
+  const p = partyMembershipOf(cs);
+  if (!p || p.isLeader) return cs;
+  return (peers || []).find((o) => { const q = partyMembershipOf(o); return !!q && q.id === p.id && q.isLeader; }) || null;
+}
+
 /** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, any other
     press (a lone Enter, a seat back into its party's hunt) the hero alone. Pure over the sections. */
 export function goingOwn(peers, cs, party, rejoining) {

@@ -119,7 +119,7 @@ async function presses({ fails, open, shot, runs }) {
       server(s, o, () => opened([{}], { tower_cinders: 50 }, 0));
       await more(page, 2);
       const f = await foot(page);
-      if (f.open || !f.why || f.says !== 'Need 110 more Cinders for this boost. No key is used.' || f.presses.join() !== 'Reduce to 2,Use ×1.7,Open 3 Chests (off)') fails.push('HC-3 with 840 of 950 Cinders the foot reads ' + JSON.stringify(f));
+      if (f.open || !f.why || f.says !== 'Need 110 more Cinders for this boost.' || f.presses.join() !== 'Reduce to 2,Use ×1.7,Open 3 Chests (off)') fails.push('HC-3 with 840 of 950 Cinders the foot reads ' + JSON.stringify(f));
       await page.$eval(C + '[data-hs-act="ic-open"]', (e) => { e.disabled = false; e.click(); });
       await page.waitForTimeout(300);
       if (opens(s).length) fails.push('HC-3 a boost the Cinders do not cover was sent: ' + JSON.stringify(opens(s)));

@@ -394,6 +394,12 @@ async function pureRules(M, base) {
     cs.timeline.ingest({ events: [{ id: 's1:302', type: 'slot_dry', atMs: 1760702399970, u: me, item: 'cooked_shrimp', next: 'salted_shrimp', slot: 2 }] }, 0);
     const out = centre.list().filter((a) => a.id.startsWith('out:'));
     if (out.length !== 1 || !/’s Cooked Shrimp ran out: slot 2 \(Salted Shrimp\) takes over\.$/.test(out[0].text)) return 'the run-out alert read ' + JSON.stringify(out.map((a) => a.text));
+    /* the new action bar numbers no slot (?ui=iron; hunting review H123) */
+    const was = globalThis.document;
+    /** @type {any} */ (globalThis).document = { documentElement: { getAttribute: () => 'iron' } };
+    const iron = M.AL.runOutOf(cs, { type: 'slot_dry', key: 'k', u: me, item: 'cooked_shrimp', next: 'salted_shrimp', slot: 2 });
+    if (was === undefined) delete /** @type {any} */ (globalThis).document; else globalThis.document = was;
+    if (!iron || !/’s Cooked Shrimp ran out\. Salted Shrimp is used next\.$/.test(iron.text)) return 'on the new action bar the run-out reads ' + JSON.stringify(iron);
     cs.timeline.ingest({ events: [{ id: 's1:303', type: 'slot_dry', atMs: 1760702399980, u: me, item: 'thin_turnip_juice', next: null, slot: null }] }, 0);
     const none = M.AL.runOutOf(cs, { type: 'slot_dry', key: 'k', u: me, item: 'cooked_trout', next: null, slot: null });
     return (none && /Cooked Trout ran out, and no slot takes over/.test(none.text)) || 'with no takeover the line read ' + JSON.stringify(none);
@@ -1191,7 +1197,7 @@ async function pureRules(M, base) {
       return marks.join() + '|' + said.join();
     };
     const got = [await press({ ok: false, error: 'invite_expired' }, true), await press({ ok: false, error: 'party_full' }, false), await press({ ok: true, joined: ['Wren'] }, true)];
-    const want = ['Invitation expired|Mira invites Wren to their party. Invitation expired', 'Party full|', '|Wren joined the party'];
+    const want = ['Invitation expired|Mira invites Wren to their party. Invitation expired', 'Party full|', '|Wren joined the party.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the toast\'s Join reads ' + JSON.stringify(got);
   });
 
@@ -1355,7 +1361,7 @@ async function pureRules(M, base) {
     if (!sent[0].startsWith('hr_hunt_leave_join:') || args.p_slot !== 0 || args.p_invite !== INV || JSON.stringify(args.p_bring) !== '[3,1,2]'
         || JSON.stringify(args.p_leave) !== '[3]' || typeof args.p_idem !== 'string' || Object.keys(args).length !== 5) return 'the Join from a hunt sent ' + sent[0] + ' (want the invite, the bring list healer first, and the mate that comes home)';
     if (!r.ok || r.cameHome !== true || r.joined.join() !== 'H0,H3' || r.pending) return 'the Join from a hunt read ' + JSON.stringify(r);
-    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
+    if (M.PW.joinedWords(r) !== 'H0 and H3 joined the party.') return 'the Join from a hunt reads ' + JSON.stringify(M.PW.joinedWords(r));
     if (!['load:1', 'load:2'].every((x) => log.slice(log.indexOf('sweep')).includes(x))) return 'the company left hunting was not read when the plan finished: ' + JSON.stringify(log);
     /* still walking home when the page stops reading: pending (the server joins when they are home), nothing more sent */
     log.length = 0; plan = null; reads = 0;
@@ -3277,7 +3283,7 @@ const PURE_MUTANTS = [
   ['Bring pulls a hero out of a hunting pair (UI-FRIEND)', 'src/session/party-sections.js', "if ((mine && mine.id === p.id) || p.anyHunting) return false;", "if (mine && mine.id === p.id) return false;"],
   ['Bring pulls a hero away from a friend (UI-FRIEND)', 'src/session/party-sections.js', "  return ids.size === 1;\n}", "  return true;\n}"],
   ['the Lead press names no seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "() => giveLead(ctx.account, ctx.character, seat)", "() => giveLead(ctx.account, ctx.character, 0)"],
-  ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
+  ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', !leads);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
   ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot,', 'ctx.goTo(Number.isInteger(a.go) ? a.go : a.slot,'],
@@ -3324,6 +3330,7 @@ const PURE_MUTANTS = [
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
   ['a slot item in the bag reads as out of stock', 'src/shell/low-supply.js', 'const stock = (id) => have.get(id) || 0;', 'const stock = () => 0;'],
   ['the run-out line names no takeover', 'src/shell/hunt-event-alerts.js', "  const then = typeof ev.next === 'string' && Number.isInteger(ev.slot)", '  const then = false'],
+  ['the new action bar\'s run-out line names a slot number (H123)', 'src/shell/hunt-event-alerts.js', "? 'shell.next_used' : 'shell.slot_takes_over'", "? 'shell.slot_takes_over' : 'shell.slot_takes_over'"],
   ['another hero raises the run-out line', 'src/shell/hunt-event-alerts.js', ' || ev.u !== h.hero.unit) return null;', ') return null;'],
   ["a party member's rare drop alerts this hero", 'src/shell/hunt-event-alerts.js', '  if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;\n', '  if (!h) return null;\n'],
   ['a rare whose owner is unproven alerts this hero (the ended party hunt, March 2026-11-14)', 'src/shell/hunt-event-alerts.js', 'if (me === null || !Number.isInteger(ev.u) || ev.u !== me) return null;', 'if (!h || (me !== null && Number.isInteger(ev.u) && ev.u !== me)) return null;'],

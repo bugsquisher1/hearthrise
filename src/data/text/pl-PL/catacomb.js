@@ -58,5 +58,5 @@ export const CATACOMB = {
   alert_home: 'Drużyna wróciła do miasta. {member} pada i wraca z Katakumb bez utraty XP.',
   end_rooms: 'Oczyszczone komnaty: {rooms}',
   again_off: 'Otwórz Płonącą Wieżę i kliknij Wejdź w zakładce Katakumby.',
-  descend_again: 'Zejdź znowu',
+  descend_again: 'Zejdź ponownie',
 };

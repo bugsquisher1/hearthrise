@@ -51,10 +51,11 @@ export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<l
   + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + itemIconHtml(ctx.glyphs, icon) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
   + '"><b></b>' + (o.two ? '<small></small>' : '') + '</span>' + cells.map(([k, c, h]) => '<span class="' + (c || '') + '" data-c="' + k + '">' + (h || '') + '</span>').join('') + '</li>');
 export const cell = (li, k) => li.querySelector('[data-c="' + k + '"]');
+const LONG = 20;   // letters a name holds on one line over its small line; a longer one takes that line's place (iron-market.css .is-long)
 export function setRow(li, name, small, on, dim) {
   text(li.querySelector('.mk-nm > b'), name);
   const s = li.querySelector('.mk-nm > small');
-  if (s) text(s, small);
+  if (s) { text(s, small); cls(li, 'is-long', name.length > LONG); }
   if (on !== undefined) { cls(li, 'is-sel', on); attr(li, 'aria-selected', String(on)); }
   cls(li, 'is-dim', !!dim);
 }

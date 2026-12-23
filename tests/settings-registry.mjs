@@ -26,6 +26,8 @@ async function check(base) {
   const must = (ok, msg) => { if (!ok) errs.push(msg); };
   try { D.validateSettings(); } catch (e) { errs.push(e.message); }
   must(D.SETTINGS.length > 0 && D.SETTINGS.every((r) => r.category && r.help && r.label), 'every row needs a category, a label and a help line');
+  /* A key's name never holds two verbs in a row ("Open Configure Action", text pass 2026-12-23). */
+  must(D.SETTINGS.some((r) => r.id === 'key.configure-action' && r.label === 'Configure Action Window') && !D.SETTINGS.some((r) => /^Open Configure /.test(r.label)), 'a key names its window with two verbs in a row');
   /* Search finds a row by its help text (not its label). */
   const probe = D.SETTINGS.find((r) => r.id === 'panel.analyzer');
   must(probe && !/loot/i.test(probe.label) && M.search(D.SETTINGS, 'gold and loot').some((r) => r.id === probe.id) && !M.search(D.SETTINGS, 'zzqx').length, 'search must find a row by its help text and nothing for nonsense');
@@ -190,6 +192,7 @@ async function check(base) {
 
 const MUTANTS = [
   { name: 'the several-windows switch offered on a phone', file: 'src/data/settings.js', from: "visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),", to: '', want: 'hidden on a phone' },
+  { name: 'a key named with two verbs', file: 'src/data/settings.js', from: "/^Configure /.test(w.label) ? w.label + ' Window' : ", to: '', want: 'two verbs in a row' },
   { name: 'a row with no help', file: 'src/data/settings.js', from: "help: 'How solid every window and panel looks.'", to: "help: ''", want: 'help' },
   { name: 'a display toggle that does not persist', file: 'src/shell/settings-model.js', from: "ctx.character.setResidue('combatText'", to: "ctx.character.setResidue('zzText'", want: 'persist' },
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },

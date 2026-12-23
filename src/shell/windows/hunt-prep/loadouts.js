@@ -272,7 +272,7 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'role') return () => tip(t('annex.ld_role'), t('annex.ld_role_sub'), WAYS.map(([r, w]) => [roleName(r), w()]));
   if (kind === 'new') return () => tip(t('annex.ld_new'), '', [saves, [t('annex.ld_cost'), t('annex.ld_free')], [t('annex.ld_limit'), whole(s.count)]].concat(only));
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));
-  if (kind === 'sold') return () => tip(t('annex.ld_sold'), s.on ? s.on.name : '', [[t('annex.ld_overwrite'), t('annex.ld_sold_v')]]);
+  if (kind === 'sold') return () => tip(s.on ? s.on.name : t('annex.ld_sold'), '', [[t('annex.ld_sold'), t('annex.ld_sold_v')]]);
   if (kind === 'in-use') { const x = s.list.find((k) => k.inUse); return () => tip(t('annex.ld_in_use'), x ? x.name : '', [[t('annex.ld_gear'), t('annex.ld_gear_v')]]); }
   if (kind === 'bar-only') return () => tip(t('annex.ld_bar_only'), s.on ? s.on.name : '', [[t('annex.ld_in_use'), t('annex.ld_bar_only_v')]]);
   if (kind === 'basic') return () => tip(t('annex.ld_basic'), s.on ? basicPress(s.view, sc.draft, gearOf(s.cs, sc)).weapon : '', [[t('annex.ld_replaces'), t('annex.ld_replaces_v')]]);

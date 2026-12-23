@@ -1142,8 +1142,8 @@ async function pureRules(M) {
       rt.clanWord({ kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', clanId: null, by: 'Kell' });
       for (let i = 0; i < 5; i++) await tick();
       const inv = said.find((c) => c.kind === 'claninvite'), out = said.find((c) => c.kind === 'clan');
-      if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
-      if (!out || out.text !== 'Kell removed you from [PWD] Probe Wardens') fail('CN-2 a removal said ' + JSON.stringify(out));
+      if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens.' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
+      if (!out || out.text !== 'Kell removed you from [PWD] Probe Wardens.') fail('CN-2 a removal said ' + JSON.stringify(out));
       if (reads() !== r0 + 1) fail('CN-2 a removal re-read the channels ' + (reads() - r0) + ' time(s), want once (QA 15 B: the Clan tab stood until a reload)');
       /* the server's not_in_clan on a send heals the tab too, with or without the push */
       soc.chat.clan = 'clan:eeeeeeee-0000-4000-8000-0000000000e1';

@@ -75,7 +75,7 @@ export function loadLiveEngine() {
    inertly. The engine's other methods are left out: their readers ask `typeof engine.x === 'function'` first. */
 /** @type {Readonly<LiveEngine>} */
 const IDLE = Object.freeze({
-  running: () => false, ended: () => false, stalled: () => false, failed: () => null, end: () => null, seededUntil: () => null,
+  running: () => false, ended: () => false, stalled: () => false, failed: () => null, end: () => null, bossFell: () => null, seededUntil: () => null,
   seed: () => false, stop() {}, catchingUp: () => false, behindMs: () => 0,
   openCasts: () => [], sameSetup: () => false, peersStale: () => false, reconcile: () => 'unknown', check: () => 'unknown',
   worldAt: () => null, selfUnit: () => null, catchUpSlice: () => null, advance: () => 0, reseed: () => null,
@@ -123,6 +123,14 @@ export class LiveLink {
     this._endAsked = null;
     this._endN = 0;   // the answers short of it: each one backs the next ask off, a start point's too
     this._denied = false;
+    /* A boss's kill on screen that no save holds yet (its instant, ms), the last one noted, the answers short of it, and whether one was the
+       floor's (_noteBoss). */
+    /** @type {number | null} */
+    this._boss = null;
+    /** @type {number | null} */
+    this._bossNoted = null;
+    this._bossN = 0;
+    this._bossLook = false;
     /* Was this character's last engine ask answered by a commit (afterCommit)? */
     this._commit = false;
     /* The hero units the server's poses listed while a prediction was held (_lost). */
@@ -193,6 +201,7 @@ export class LiveLink {
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
     this._pending = null; this._posed.clear(); this._commit = false;
     this._end = this._endAsked = null; this._denied = false;
+    this._boss = this._bossNoted = null;
   }
 
   /* A HERO THAT LEFT (QA pass 10: a member gone home fought on in the prediction for up to a poll): the server's pose listed it and no longer
@@ -244,6 +253,7 @@ export class LiveLink {
     if (asked === true && this.want) this._tries = body.hunt_check ? 1 : this._tries + 1;   // a commit just landed: the very next ask finds the floor (hunt-settle.js askOf)
     if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
     this._settledEnd(asked === true);
+    this._settledBoss(asked === true, body);
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
     const now = this._tl.serverNowAt(this._now());
@@ -351,7 +361,11 @@ export class LiveLink {
    * prediction off the server's world, one that failed, or a start point wanted: the ask saves now (the floor then answers the
    * start point from the saved world).
    */
-  confirming() { return this._end !== null ? 'end' : this.failure === null && !this.want && !this._joining && this.engine.running(); }
+  confirming() {
+    if (this._end !== null) return 'end';
+    const on = this.failure === null && !this.want && !this._joining && this.engine.running();
+    return on && this._boss !== null && this._bossLook ? 'end' : on;
+  }
 
   /** Is the ask due now the second half of one a commit just answered (ask-pacer.js)? The floor holds its start point. */
   afterCommit() { return this.want && this._commit; }
@@ -365,6 +379,7 @@ export class LiveLink {
    */
   missed() {
     if (this.joining() || this._dry()) this.want = true;
+    if (this._boss !== null) this._bossN++;
     if (this.want) this._tries++; else if (this.engine.running()) this._short++;
   }
 
@@ -391,10 +406,12 @@ export class LiveLink {
    * How soon to ask for a start point (ms), or null for the ordinary poll: liveAskMs doubling per
    * answer that brought none, up to the ordinary poll, and never before the hunt's first boundary
    * (`huntFromMs`, the session's hunt_from: until it the floor answers not_due with no start point).
+   * A boss's kill no save holds yet (_noteBoss) is asked about the same way, on its own count.
    */
   askDelayMs(huntFromMs) {
-    if (!this.want) return null;
-    const back = SESSION_CONFIG.liveAskMs * 2 ** Math.max(0, this._tries - 1);
+    if (!this.want && this._boss === null) return null;
+    const tries = Math.min(this.want ? this._tries : Infinity, this._boss !== null ? this._bossN : Infinity);
+    const back = SESSION_CONFIG.liveAskMs * 2 ** Math.max(0, tries - 1);
     const now = this._tl.serverNowAt(this._now());
     const until = Number.isFinite(huntFromMs) && now !== null ? huntFromMs - now + SESSION_CONFIG.liveAskMs : 0;
     return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));
@@ -452,6 +469,7 @@ export class LiveLink {
     const n = this._advance(clientNow, now);
     this._noteDry();
     this._noteEnd(now);
+    this._noteBoss(now);
     return n;
   }
 
@@ -508,6 +526,29 @@ export class LiveLink {
     if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }
     this._end = null;
     if (this.engine.ended()) this._denied = this.want = true;
+  }
+
+  /*
+   * A BOSS'S DEATH ON SCREEN IS SAVED THEN (Tyler 2026-12-23: his loot came with the next save, a minute on). The poll is asked early, still as a
+   * confirm: past the floor the server finds the kill due (hunt-settle.js savesNow) and saves it, mostly from the run it already holds. Inside the
+   * floor (a start point, or a save that landed just before him) the next ask says `end`, which looks for it there. Asked until the server has
+   * settled past the kill: saved, or checked and never there. Once a kill; nothing is shown before the answer.
+   */
+  _noteBoss(now) {
+    const at = this.failure === null ? this.engine.bossFell() : null;
+    if (at === null || at === this._bossNoted || now < at) return;
+    this._bossNoted = at;
+    if (this.settledToMs > at) return;
+    this._boss = at; this._bossN = 0; this._bossLook = false;
+    this._asked?.();
+  }
+
+  _settledBoss(asked, body) {
+    if (this._boss === null) return;
+    if (this.settledToMs > this._boss) { this._boss = null; return; }
+    if (!asked) return;
+    this._bossN++;
+    this._bossLook = this._bossLook || !!body.hunt_live || body.accrued === true;
   }
 
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */

@@ -165,7 +165,7 @@ export const TOWN_TEXT = Object.freeze({
     end_passed: 'Passed',
     /* "What happened" on a climb's card and in its Just now (death-explain.js words): a Tower fall costs nothing, so it never says "died". */
     fell: '{name} was knocked out',
-    fell_blow: 'Killing Blow',
+    fell_blow: 'The last blow',
     alert_spat: '{name} was knocked out in the Burning Tower and lost no XP.',
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
     alert_home: 'Your party returned to town. {member} was knocked out and lost no XP.',

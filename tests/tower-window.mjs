@@ -31,7 +31,7 @@
 //         server's key row), the dark above the best and only there, gold ticks to the next landing, you at your best and your party's
 //         seats at theirs (the section's party), no rank and no rival with no field (a rank and rivals when it sends one; "#1,000+" and
 //         the rivals when its place is past the board's depth, 2027-04-30-tower-board.sql `over`); the column
-//         as label rows (Best Floor, Next Key = the server's key for the next landing, Kill XP, Death penalty, Uses, Time limit). A start
+//         as label rows (Best Floor, Next key = the server's key for the next landing, Kill XP, Death penalty, Uses, Time limit). A start
 //         is picked by tapping a landing or in the Start Floor select, one pick, only the checkpoints the server lists (each said as the
 //         floor the climb starts on; the highest picked; a landing over the record is no press); Enter sends ONE hr_tower_start naming
 //         only the slot, the picked checkpoint (p_landing) and a key
@@ -328,7 +328,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!(await openTower(page))) fails.push('TW-2 the Havora door opened no Tower window');
       else {
         let v = await climbView(page);
-        /* the column: only what a player acts on, label and value (the mode's own pay, the rules), Best Floor, Next Key (the server's key
+        /* the column: only what a player acts on, label and value (the mode's own pay, the rules), Best Floor, Next key (the server's key
            row for the next landing) and a tick a floor toward it; no rank with no field */
         /* "Kill XP" says of what (audit 2026-11-18 A5: a bare "37.5%") */
         if (!v || v.rows.join(' | ') !== 'Kill XP: 37.5% of hunting | Death Penalty: None | Uses: Stamina, supplies | Time Limit: 3m per floor'
@@ -340,7 +340,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Not on the Action Bar: Cooked Shrimp ×5 | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
-          fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
+          fails.push('TW-2 Best Floor / Next key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));
         /* the gold waiting on the way to the first key (1365): the next landing the hero has not cleared */
         if (!v || v.first !== 'Floor 30: 11,000 gp') fails.push('TW-2 the first-climb gold reads ' + JSON.stringify(v && v.first));
         if (!v || v.starts.join() !== '0,10,20*' || v.optionText.join() !== 'Floor 1,Floor 11,Floor 21') fails.push('TW-2 the Start Floor select reads ' + JSON.stringify(v && [v.starts, v.optionText]));
@@ -355,7 +355,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (!v || !v.darks.length || v.darks.find((d) => d.step === '1').bottom !== lbl(20).y - 7 * 8) fails.push('TW-2 the dark starts off the best: ' + JSON.stringify(v && [v.darks, lbl(20)]));
         if (!v || v.ticks.join() !== 'lit,lit,lit,lit,lit,lit,lit,dark,dark') fails.push('TW-2 the ticks to the next key read ' + JSON.stringify(v && v.ticks));
         /* each landing's words: its floor and metal, the picked start's tag, the next key's; only the server's checkpoints are presses */
-        if (!v || lbl(10).words !== '10 Bronze' || lbl(40).words !== '40 Silver' || lbl(0).words !== '1' || lbl(20).tag !== 'Start 21' || lbl(30).tag !== 'Next Key'
+        if (!v || lbl(10).words !== '10 Bronze' || lbl(40).words !== '40 Silver' || lbl(0).words !== '1' || lbl(20).tag !== 'Start 21' || lbl(30).tag !== 'Next key'
           || v.labels.filter((l) => l.press).map((l) => l.floor).sort((a, b) => a - b).join() !== '0,10,20')
           fails.push('TW-2 the landing words and presses read ' + JSON.stringify(v && v.labels));
         if (!v || v.marks.join() !== 'you:Tyler:Floor 27') fails.push('TW-2 the heroes on the tower read ' + JSON.stringify(v && v.marks));
@@ -391,7 +391,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page);
       {
         const w = await climbView(page), at = (f) => (w && w.labels.find((l) => l.floor === f)) || {};
-        if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next Key' || at(20).tag !== '' || at(20).words !== '20')
+        if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next key' || at(20).tag !== '' || at(20).words !== '20')
           fails.push('TW-2 a best of 16 under a first key at Floor 40 reads ' + JSON.stringify(w && [w.next, w.pips, at(20), at(40)]));
         /* a landing another hero of the account cleared pays nothing here (1591): the server's `first_paid`, never this hero's best */
         s.tower = Object.assign(section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 70 } }), { first_paid: 30 });
@@ -663,7 +663,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const past = await page.evaluate(async () => {
         const v = document.querySelector('script[type=module][src*="?v="]')?.src.split('?v=')[1] || '';
         const TS = await import('/src/shell/tower-stage.js?v=' + v), st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), h = st.clientHeight;
-        TS.scrollToFloor(st, { labels: [{ y: 120, tag: 'Next Key' }, { y: 400 }], y: () => 130 + h * 0.45, H: 2000 }, 5);
+        TS.scrollToFloor(st, { labels: [{ y: 120, tag: 'Next key' }, { y: 400 }], y: () => 130 + h * 0.45, H: 2000 }, 5);
         return st.scrollTop;
       });
       if (Math.abs(past - 154) > 1) fails.push('TW-12 the opening scroll stops inside a label: at ' + past + ', not 154');
@@ -788,7 +788,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* (lane/d-tower-chests) the Trait the key's weapon of the hero's own type always carries (traits.js fixedOn), after its bonus (the bow's is
          File Breaker since lane/d-tower-dials 2026-12-11), at rank II: the Bronze key's first landing is Level 40, where rank II opens
          (gear-steps.js rankFrom, lane/v0312-grounds-design) */
-      if (c.tip !== 'Equipped Weapon Type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon Bonus: +1 Combat Skill\nBow Trait: File Breaker II\nKey Warden: 0.2%')
+      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon Bonus: +1 Combat Skill\nBow Trait: File Breaker II\nKey Warden: 0.2%')
         fails.push('TW-4 the key\'s inside reads ' + JSON.stringify(c.tip));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-4 Use/Use All with keys in town read ' + JSON.stringify([c.use, c.all]));
       if (shots) { await page.waitForTimeout(700); await page.screenshot({ path: join(shots, 'tower-chest-desktop-1440x900.png') }); }
@@ -1033,14 +1033,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const face = await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-face'); return c ? c.getAttribute('data-face-of') : 'none'; });
       if (face !== 'outfit_knight|4.9.3.0') fails.push('TW-6 the end card\'s face reads ' + JSON.stringify(face));
       /* the run drawn: 21 to 32 up the stack (12 floors at 8 CSS px), the hero at the top, New Best over the old best, the key's landing */
-      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors Cleared: 21 to 32 | Knocked out: Floor 33 | XP Lost: None | First-Clear Reward: 5,000 gp | Key Limit Reached: Not Dropped: 1'
+      if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors Cleared: 21 to 32 | Knocked out: Floor 33 | XP Lost: None | First-Clear Reward: 5,000 gp | Key limit reached: 1 not dropped'
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
       if (!got || got.keys.join() !== 'Bronze Key x1 | Floor 30' || got.run !== 12 * 8 || got.marks.join() !== 'you:Floor 32'
         || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Previous Best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));
       if (!got || got.again !== 'hidden' || got.tower !== 'on:Open Chest' || got.climb !== 'on:Climb Again') fails.push('TW-6 the card\'s presses read ' + JSON.stringify(got));
       /* THE KEYS THIS CLIMB EARNED (Andy 2026-11-19: one climb minted 18 keys a hero and the chest's 6 opens left 12, which read as keys the
-         chest gave back): the box says Keys Earned, and each kind the landings it came from on this run, never only the highest */
-      if (!got || got.keysHead !== 'Keys Earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys Earned');
+         chest gave back): the box says Keys earned, and each kind the landings it came from on this run, never only the highest */
+      if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
       /* a popup may open a beat after the card on a slow machine (run 50594901280 read it too early) */
       if (await wait(page, () => !!document.querySelector('[data-hs-win="death"]'), null, 1500)) fails.push('TW-6 the death popup opened for the Tower');
       /* QA pass 15 B: a death on Floor 69 read only "New best": the card's head names how the climb ended, like every end card */
@@ -1055,7 +1055,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await endCard(page);
       await wait(page, () => document.querySelectorAll('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-key').length === 2, null, 8000);
       got = await cardOf();
-      if (!got || got.keys.join() !== 'Bronze Key x3 | Floors 10 to 30,Silver Key x1 | Floor 40' || got.keysHead !== 'Keys Earned')
+      if (!got || got.keys.join() !== 'Bronze Key x3 | Floors 10 to 30,Silver Key x1 | Floor 40' || got.keysHead !== 'Keys earned')
         fails.push('TW-6 a climb past four landings says its keys ' + JSON.stringify(got && [got.keysHead, got.keys]));
       /* a climb that set no record (the server's best_before null): no New Best, no old best, no Rank or Passed (its board place is no news); with no key, Climb again is the press */
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { keys: [], withheld: 0, first_gold: 0 }) });
@@ -1204,12 +1204,12 @@ async function checks(overrides, shots, { arm = null } = {}) {
     const { CHEST_KEYS } = await import(pathToFileURL(join(ROOT, 'src/data/chests.js')).href);
     const ST = await import(pathToFileURL(join(ROOT, 'src/shell/tower-stage.js')).href);
     const at = (best) => { const s = section({ best, checkpoints: [0] }); s.chest.keys.forEach((k) => { k.from = (CHEST_KEYS.find((x) => x.id === k.key) || {}).from; }); return read(s); };
-    const first = CHEST_KEYS[0].from, tag = (tw) => ST.climbLabels(tw, 0).filter((l) => l.tag === 'Next Key').map((l) => l.floor + ' ' + l.word).join();
+    const first = CHEST_KEYS[0].from, tag = (tw) => ST.climbLabels(tw, 0).filter((l) => l.tag === 'Next key').map((l) => l.floor + ' ' + l.word).join();
     if (!(first > 20)) fails.push('TW-2 CONTROL: the first key stands at Floor ' + first);
     for (const [best, want] of [[0, first], [16, first], [first - 1, first], [first, first + 10], [300, null]]) {
       const tw = at(best), got = P.nextKeyLanding(tw);
       if (got !== want || (want !== null && !P.keyForLanding(tw, got))) fails.push('TW-2 from a best of ' + best + ' the next key is at Floor ' + got + ', want ' + want);
-      if (tag(tw) !== (want === null ? '' : want + ' Bronze')) fails.push('TW-2 from a best of ' + best + ' the tower says Next Key at "' + tag(tw) + '"');
+      if (tag(tw) !== (want === null ? '' : want + ' Bronze')) fails.push('TW-2 from a best of ' + best + ' the tower says Next key at "' + tag(tw) + '"');
     }
   }
   const lb = (bb) => read(section({ last: { session: SID, start: 21, top: 32, floors: 12, keys: [], best_before: bb } })).last.bestBefore;
@@ -1236,7 +1236,7 @@ const MUTANTS = [
   ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],
   ['TW-2 a hero\'s marker says a bare floor number again', 'src/shell/tower-stage.js', "h.floor > 0 ? t('tower.mark_floor', { floor: whole(h.floor) }) : ''", 'whole(h.floor)'],
   /* TW-6, the keys a climb earned (lane/a-tower-andy: Andy 2026-11-19 read 18 keys from one climb as keys the chest gave back) */
-  ['TW-6 the end card\'s keys are headed Keys, not Keys Earned', 'src/shell/tower-end-card.js', "esc(t('tower.end_keys_head'))", "esc(t('tower.keys_head'))"],
+  ['TW-6 the end card\'s keys are headed Keys, not Keys earned', 'src/shell/tower-end-card.js', "esc(t('tower.end_keys_head'))", "esc(t('tower.keys_head'))"],
   ['TW-6 a kind\'s keys name only its highest landing', 'src/shell/tower-end-card.js',
     "k.from < k.landing ? t('tower.end_key_floors', { from: whole(k.from), to: whole(k.landing) }) : t('tower.start_floor', { floor: k.landing })", "t('tower.start_floor', { floor: k.landing })"],
   ['TW-6 a kind\'s lowest landing is not kept', 'src/shell/tower-words.js', ' had.from = Math.min(had.from, m.landing); }', ' }'],

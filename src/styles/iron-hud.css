@@ -684,6 +684,7 @@
 :root[data-ui="iron"][data-hud-slim] .hi-gp.is-supplies > .hi-gh { transform: translateX(6px); }
 :root[data-ui="iron"][data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }   /* clear of the corner braces, as above */
 :root[data-ui="iron"][data-hud-slim] .hi-dock { bottom: 152px; }
+:root[data-ui="iron"][data-hud-slim] .ht-fact.is-clock > .ht-k { display: none; }   /* a narrow screen says the time alone, as a short one does (T167) */
 :root[data-ui="iron"][data-hud-slim] .hi-dock-s { grid-template-columns: repeat(6, 52px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-c:nth-child(n) { --dock-over: 0px; --dock-up: 0px; }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -699,6 +700,11 @@
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
 :root[data-ui="iron"][data-flash="off"] .is-levelup :is(.hi-clasps, .hi-trail > .is-wave) { animation: none; }
 @keyframes hi-soft { from { opacity: 0; } to { opacity: 1; } }
+/* half a screen: the plate stands past the Party, so a long name in its middle ran under the gold ("Gąszcz Meadowbrook" at 955): it starts at the plate's left (T167) */
+@container hud (max-width: 1060px) {
+  :root[data-ui="iron"][data-hud-slim] .ht-bar.is-iron { align-items: flex-start; }
+  :root[data-ui="iron"][data-hud-slim] .ht-bar.is-iron > .ht-ground { padding: 0 4px; letter-spacing: .02em; }
+}
 /* the feed where the action bar leaves it little (1366 to 1600 px wide): a long name takes a second row, never an ellipsis */
 @container hi-feed (max-width: 289px) {
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 0; }

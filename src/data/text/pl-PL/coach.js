@@ -153,7 +153,7 @@ export const COACH = {
   sewer_role_healer: 'Uzdrowiciel ({name})',
   sewer_challenge_title: 'Wyzwanie',
   sewer_challenge_any: 'Wyzwanie zmusza pobliskich wrogów do atakowania tanka.',
-  sewer_challenge: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {tank} zamiast reszty drużyny. Kliknij kartę tego bohatera, aby zobaczyć Wyzwanie na pasku akcji.',
+  sewer_challenge: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {tank} zamiast reszty drużyny. Kliknij kartę tego bohatera, aby zobaczyć je na pasku akcji.',
   sewer_challenge_me: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {tank} zamiast reszty drużyny. Umiejętność używana jest automatycznie.',
   sewer_gear_title: 'Wyposażenie',
   sewer_gear: 'Z potworów wypada wyposażenie. Otwórz Ekwipunek i wybierz przedmiot, aby go porównać. Zielone statystyki są lepsze.',

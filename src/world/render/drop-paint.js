@@ -23,7 +23,7 @@ export function createDropPaint(o) {
   const iconOf = (id, rare) => {
     if (!icons.has(id)) {
       icons.set(id, null);
-      heldImage(o.doc, PIXEL_DIR + id + '.png').then((img) => { icons.set(id, outlined(img, rare ? 'drop-rare' : 'float-loot')); o.landed(); }, () => {});
+      heldImage(o.doc, id === LOOT_FALL.coins ? LOOT_FALL.coinsArt : PIXEL_DIR + id + '.png').then((img) => { icons.set(id, outlined(img, rare ? 'drop-rare' : 'float-loot')); o.landed(); }, () => {});
     }
     return icons.get(id);
   };

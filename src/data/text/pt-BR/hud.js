@@ -172,7 +172,7 @@ export const HUD = {
   an_close: 'Fechar o analisador de caçada',
   an_wait: 'Coletando dados…',
   an_ended: 'Última Caçada',
-  ir_online: '{n} online',
+  ir_online: { one: '{n} jogador online', other: '{n} jogadores online' },
   ir_retreats: 'Recuos',
   ir_carried: 'Em mãos',
   ir_left: 'Restam cerca de {time}',

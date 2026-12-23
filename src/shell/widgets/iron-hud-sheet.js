@@ -5,8 +5,8 @@
 // pieces hidden until it is read (.hi-bar and its kin), so no unstyled HUD is ever seen.
 // ════════════════════════════════════════════════════════════════════════
 const STAMP = new URL(import.meta.url).search;
-/* the HUD's rules, then the see-through Chat's and the Tasks list's */
-const SHEETS = [['iron-hud', new URL('../../styles/iron-hud.css', import.meta.url).href + STAMP], ['iron-chat', new URL('../../styles/iron-chat.css', import.meta.url).href + STAMP]];
+/* the HUD's rules, the see-through Chat's and the Tasks list's, then the top bar's */
+const SHEETS = [['iron-hud', new URL('../../styles/iron-hud.css', import.meta.url).href + STAMP], ['iron-top', new URL('../../styles/iron-top.css', import.meta.url).href + STAMP], ['iron-chat', new URL('../../styles/iron-chat.css', import.meta.url).href + STAMP]];
 
 /** Ask `doc` for the HUD's stylesheets, once. */
 export function hudSheet(doc) {

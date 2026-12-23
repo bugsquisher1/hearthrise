@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "1570a1c368c844fb",
+ "authored": "f7e8a811a15a876f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 927,
-  "typed": 38016,
-  "files": 370,
-  "lever": 344,
-  "notLever": 583,
+  "bindings": 930,
+  "typed": 38080,
+  "files": 371,
+  "lever": 345,
+  "notLever": 585,
   "unclaimed": 0
  },
  "problems": [],
@@ -5316,14 +5316,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5390,14 +5390,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5459,14 +5459,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5534,14 +5534,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5611,14 +5611,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5677,14 +5677,14 @@
     "mentions": [
      "tests/_alpha-windows.mjs",
      "tests/alpha-windows-work.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/monster-formula.mjs",
-     "tests/hunt-live.mjs",
-     "tests/instant-press.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11607,16 +11607,16 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/_social-scenes.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs"
+     "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 92,
+    "mentionCount": 95,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12367,7 +12367,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 142,
+    "mentionCount": 145,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12465,7 +12465,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 142,
+    "mentionCount": 145,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15390,7 +15390,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 142,
+    "mentionCount": 145,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15798,16 +15798,16 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/_social-scenes.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs",
-     "tests/balance-grade.mjs"
+     "tests/area-spells-server.mjs"
     ],
-    "mentionCount": 92,
+    "mentionCount": 95,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17255,10 +17255,16 @@
      "line": 104,
      "text": "levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),",
      "binding": "WORK_BENCHES"
+    },
+    {
+     "file": "src/data/bench-goods.js",
+     "line": 6,
+     "text": "export const WORK_BENCH_GOODS = Object.freeze({",
+     "binding": "WORK_BENCH_GOODS"
     }
    ],
-   "definition": "a bench tier opens its trade's recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold); tier 1 is owned",
-   "range": "the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1614, generated by tools/gen-work-benches.mjs)",
+   "definition": "a bench tier opens its trade's recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold), and from tier 2 bars, planks and one hunted part (src/data/bench-goods.js: about 9, 16, 25 and 35 work-hours of bars and planks); tier 1 is owned",
+   "range": "the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1675, generated by tools/gen-work-benches.mjs)",
    "touches": "the sink that replaces the job fee; how fast a batch works, never its yield or its trade XP an hour",
    "outcomes": [],
    "formulas": [],
@@ -17272,7 +17278,7 @@
     "asserts": [
      {
       "file": "tests/work-benches.mjs",
-      "what": "WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing",
+      "what": "WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing; WB-GOODS: a tier takes its goods once, one short takes nothing",
       "reads": [
        "WORK_BENCHES"
       ]
@@ -18013,10 +18019,10 @@
      "tests/first-rare.mjs",
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/sewer.mjs",
-     "tests/level-curve.mjs",
-     "tests/needs-you.mjs"
+     "tests/iron-top.mjs",
+     "tests/level-curve.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18244,19 +18250,19 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 55,
+     "line": 57,
      "text": "xpPerHour: 36000,",
      "binding": "TRAINING_RULES"
     },
     {
      "file": "src/data/training.js",
-     "line": 47,
+     "line": 49,
      "text": "const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });",
      "binding": "FEE_HOURS_PM"
     },
     {
      "file": "src/data/training.js",
-     "line": 171,
+     "line": 175,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
     }
@@ -18287,9 +18293,11 @@
     ],
     "mentions": [
      "tests/balance-guard.mjs",
-     "tests/combat-training.mjs"
+     "tests/combat-training.mjs",
+     "tests/say-why.mjs",
+     "tests/work-iron.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18330,7 +18338,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 112,
+     "line": 116,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -22982,6 +22990,34 @@
    "typed": 6,
    "bindings": 1
   },
+  "src/data/bench-goods.js#WORK_BENCH_GOODS": {
+   "pin": "count",
+   "keys": [
+    "barge_nail",
+    "bear_pelt",
+    "bowmans_fletching",
+    "crow_quill",
+    "cutters_tongs",
+    "dawn_bar",
+    "dented_copper_pot",
+    "duskwood_plank",
+    "ice_shard",
+    "iron_bar",
+    "magic_essence",
+    "oak_plank",
+    "pike_ferrule",
+    "rake_tine",
+    "rune_bar",
+    "silk_thread",
+    "snare_wire",
+    "steel_bar",
+    "willow_plank",
+    "wolf_pelt",
+    "yew_plank"
+   ],
+   "typed": 39,
+   "bindings": 1
+  },
   "src/data/factions.js#FACTION_STOCK": {
    "pin": "count",
    "keys": [
@@ -23109,11 +23145,10 @@
    "keys": [
     "hourMs",
     "hpFloorPm",
-    "maxHours",
     "minLevel",
     "xpPerHour"
    ],
-   "typed": 5,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/training.js#FEE_HOURS_PM": {

@@ -46,8 +46,8 @@ function order(amount, made, lot, max, needs, at, secsEach, gold = 0) {
 /* Cooking sits 1,000 XP under Level 13, so the 438-shrimp job's ~13,140 XP must raise it: the board's Then row says to which Level */
 const COOK_XP = tradeXpTable()[12] - 1000, THEN = 'Level 12 to ' + tradeLevel(COOK_XP + 13140);
 const WORK = { tool: { life_ms: 12 * HOUR, price: 4850 }, trades: { cooking: { tier: 1, pace: 1000, worn_ms: 3 * HOUR, tools: 0, tool_gold: 0 }, smithing: { tier: 1, pace: 1000, worn_ms: 13 * HOUR, life_ms: 15 * HOUR, tools: 0, tool_gold: 0 }, fishing: { tier: 1, pace: 1000, worn_ms: 15 * HOUR, life_ms: 15 * HOUR, tools: 1, made: 1, tool_gold: 0, stock: 1 } },
-  benches: [{ trade: 'cooking', tier: 1, top: 5, pace_pm: 1000, level: 12, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false } },
-    { trade: 'smithing', tier: 1, top: 5, pace_pm: 1000, level: 24, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true } },
+  benches: [{ trade: 'cooking', tier: 1, top: 5, pace_pm: 1000, level: 12, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false, goods: { iron_bar: 45, silk_thread: 120 } } },
+    { trade: 'smithing', tier: 1, top: 5, pace_pm: 1000, level: 24, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true, goods: { iron_bar: 60, oak_plank: 30, wolf_pelt: 150 } }, later: [{ tier: 3, opens: 41, price: 530000, pace_pm: 1100, goods: { steel_bar: 110 } }] },
     { trade: 'woodcrafting', tier: 1, top: 4, pace_pm: 1000, level: 1, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false } },
     { trade: 'runecutting', tier: 1, top: 3, pace_pm: 1000, level: 1, next: { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: false } }] };
 function account(e, { orders = true, lit = true } = {}) {
@@ -186,17 +186,35 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('WK-4')) for (const lit of [true, false]) {
-      const { ctx, page, s, up, errors } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { lit }) });
+      const { ctx, page, s, up, errors } = await open({ viewport: lit ? { width: 1366, height: 768 } : { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => {
+        account(e, { lit });
+        Object.assign(e, { skill_inputs: { from: ['bag', 'storage'] }, bank: { iron_bar: 60, oak_plank: 45, wolf_pelt: 100 } });
+        e.inventory.wolf_pelt = 20;
+      } });
       if (!up || !(await openWork(page))) { fails.push('WK-4 the Work window did not open'); await ctx.close(); continue; }
-      s.answer = { hr_bench_buy: (b) => { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; s.env.trade_jobs.work = JSON.parse(JSON.stringify(WORK)); s.env.trade_jobs.work.benches[1].tier = 2; s.env.trade_jobs.work.benches[1].next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false }; return Object.assign({ ok: true, charged: { gold: b.p_price } }, s.next()); } };
+      s.answer = { hr_bench_buy: (b) => { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; s.env.trade_jobs.work = JSON.parse(JSON.stringify(WORK)); s.env.trade_jobs.work.benches[1].tier = 2; s.env.trade_jobs.work.benches[1].next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false }; delete s.env.trade_jobs.work.benches[1].later; return Object.assign({ ok: true, charged: { gold: b.p_price } }, s.next()); } };
       await click(page, '[data-hs-act="wtiers"]', 400);
       const tiers = await page.$$eval(W + '.wk-bench[data-trade]', (rows) => rows.map((r) => r.getAttribute('data-trade') + ':' + Array.from(r.querySelectorAll('.wk-tc')).map((c) => (c.classList.contains('is-own') ? '*' : '') + (c.querySelector('button') ? '!' : '') + c.querySelector('.wk-tc-state').textContent).join(',')));
       await shot(page, 'work-iron-tiers-' + (lit ? 'lit' : 'dark'));
       if (lit) {
-        if (tiers.join('|') !== 'cooking:*Owned,Cooking 21 · 150,000 gp,Cooking 41,Cooking 61,Cooking 81|smithing:*Owned,!Upgrade · 150,000 gp,Smithing 41,Smithing 61,Smithing 81|woodcrafting:*Owned,Woodcrafting 21 · 150,000 gp,Woodcrafting 41,Woodcrafting 61|runecutting:*Owned,Runecutting 21 · 150,000 gp,Runecutting 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
+        if (tiers.join('|') !== 'cooking:*Owned,!Cooking 21 · 150,000 gp,Cooking 41,Cooking 61,Cooking 81|smithing:*Owned,!Upgrade · 150,000 gp,Smithing 41 · 530,000 gp,Smithing 61,Smithing 81|woodcrafting:*Owned,Woodcrafting 21 · 150,000 gp,Woodcrafting 41,Woodcrafting 61|runecutting:*Owned,Runecutting 21 · 150,000 gp,Runecutting 41') fails.push('WK-4 the tiers read ' + tiers.join('|'));
         await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
-        const ask = await page.$eval(W + '.wk-tiers-ask', (e) => e.textContent);
-        if (!/^Buy the Sturdy Forge for 150,000 gp\?/.test(ask) || asked(s, 'hr_bench_buy').length) fails.push('WK-4 Buy asked ' + JSON.stringify(ask) + ' and sent ' + asked(s, 'hr_bench_buy').length);
+        /* its materials: Required, Owned over the bag and Storage, Missing; one short holds the yes and says which, the next envelope frees it */
+        const table = () => page.$eval(W + '.wk-tiers-ask', (e) => { const y = e.querySelector('[data-hs-act="confirm-yes"]'); return Array.from(e.querySelectorAll('tr')).slice(1).map((x) => Array.from(x.children).map((c) => c.textContent).join('|')).join(' / ') + ' ' + (!y ? 'no question' : y.disabled ? y.getAttribute('data-off-why') : 'on'); });
+        const short = await table();
+        if (short !== 'Iron Bars|60|60|0 / Oak Planks|30|45|0 / Wolf Pelts|150|120|30 Needs 150 Wolf Pelts, have 120') fails.push('WK-4 a tier 30 Wolf Pelts short reads ' + short);
+        await shot(page, 'work-iron-tier-short');
+        s.env.bank.wolf_pelt = 130;
+        await pushEnvelope(page, s);
+        const full = await table();
+        if (full !== 'Iron Bars|60|60|0 / Oak Planks|30|45|0 / Wolf Pelts|150|150|0 on') fails.push('WK-4 a tier with every material reads ' + full);
+        /* the next tier under its Level: its materials can be read, its yes is off */
+        await click(page, '[data-hs-act="wtier"][data-trade="cooking"]', 300);
+        const low = await table();
+        if (low !== 'Iron Bars|45|60|0 / Silk Thread|120|0|120 Requires Cooking Level 21') fails.push('WK-4 a tier under its Level reads ' + low);
+        await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
+        const ask = await page.$eval(W + '.wk-tiers-ask .hw-confirm-q', (e) => e.textContent);
+        if (ask !== 'Buy the Sturdy Forge for 150,000 gp and these materials?' || asked(s, 'hr_bench_buy').length) fails.push('WK-4 Buy asked ' + JSON.stringify(ask) + ' and sent ' + asked(s, 'hr_bench_buy').length);
         await shot(page, 'work-iron-tier-ask');
         await click(page, '[data-hs-act="confirm-no"]', 300);
         if (asked(s, 'hr_bench_buy').length) fails.push('WK-4 Cancel bought it');
@@ -298,7 +316,10 @@ const MUTANTS = [
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */
-    ['WK-4 a dark bench sells its next tier', 'src/shell/windows/work-iron/benches.js', "next: b ? b.next : null, lit: !!w", "next: b ? b.next : { tier: 2, opens: 21, open: true, price: 150000, pacePm: 1100 }, lit: true"],
+    ['WK-4 a material short leaves the yes on', 'src/shell/windows/work-iron/benches.js', "return lack ? t(", "return false ? t("],
+    ['WK-4 a tier\'s materials are not drawn', 'src/shell/windows/work-iron/benches.js', "(goods.length ? '<table", "(false ? '<table"],
+    ['WK-4 only the next tier has a price', 'src/session/job-quotes.js', '.filter((x) => x.tier !== null && x.price !== null)', '.slice(0, 0)'],
+    ['WK-4 a dark bench sells its next tier', 'src/shell/windows/work-iron/benches.js', "next: b ? b.next : null, later: b ? b.later : [], lit: !!w", "later: [], next: b ? b.next : { tier: 2, opens: 21, open: true, price: 150000, pacePm: 1100 }, lit: true"],
     ['WK-5 the live window draws the rack', 'src/shell/windows/work.js', "if (ctx && ctx.doc && uiIron(ctx.doc)) return", "if (ctx && ctx.doc) return"],
     ['WK-7 a press while on sends the skill again', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);", "skill = view.trainSkill || TRAINING_SKILLS[0];"],
     ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],

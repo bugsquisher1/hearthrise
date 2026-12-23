@@ -38,11 +38,11 @@ export const whoHtml = (heroes, picked) => '<div class="sp-who" role="group">' +
 /** Facts two to a line: [label, value, IK.row options]. */
 export const pairsHtml = (list) => '<div class="sp-pairs">' + list.map(([k, v, o]) => IK.row(k, v, o)).join('') + '</div>';
 
-/** The counter's question, its facts and its two answers. `ask`: { q, rows: [[label, value]], yes }. The coach rings its answer (data-coach-hook). */
+/** The counter's question, its facts and its two answers. `ask`: { q, rows: [[label, value]], yes, off }; `off`: why the yes is off, '' or absent when it is on. The coach rings its answer (data-coach-hook). */
 export const askHtml = (ask) => '<div class="hw-confirm is-on sp-ask" role="alertdialog" aria-label="' + esc(ask.q) + '"><p class="hw-confirm-q">' + esc(ask.q) + '</p>'
   + (ask.note ? '<p class="hw-confirm-note">' + esc(ask.note) + '</p>' : '') + (ask.rows || []).map(([k, v]) => IK.row(k, v)).join('')
   + '<div class="hw-confirm-do">' + IK.btn(t('controls.cancel'), { act: 'confirm-no' })
-  + '<button type="button" class="hw-primary is-on" data-hs-act="confirm-yes" data-coach-hook="sell-confirm">' + esc(ask.yes) + '</button></div></div>';
+  + '<button type="button" class="hw-primary is-on" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"' + (ask.off ? ' disabled data-off-why="' + esc(ask.off) + '"' : '') + '>' + esc(ask.yes) + '</button></div></div>';
 
 /** The line the last press answered with. */
 export const saidHtml = (words) => '<p class="sp-said" role="status" aria-live="polite">' + esc(words || '') + '</p>';

@@ -86,6 +86,8 @@ const MUTANTS = [
   ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],
   ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.feeBack) ? 'work.job_last_none'"],
   ['a free job says its fee came back', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  return t(n(r.refunded) ? 'work.job_last_none'"],
+  ['a free job says its fee came back', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  return t(n(r.refunded) ? 'work.job_last_none'"],
+  ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.feeBack) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.feeBack) ? 'work.job_last_none'"],
   ['the window skips the stopped-job line', 'src/shell/windows/work-jobs.js', "nothingMadeWords(last) || t('work.job_last',", "t('work.job_last',"],
   ['the running job reads as a refusal again', 'src/shell/windows/work-iron.js', "  prop(run, 'hidden', !job);", "  prop(run, 'hidden', true);"],
   ['the running card\'s bar never moves', 'src/shell/windows/work-iron.js', "(span - left) / span", "0"],

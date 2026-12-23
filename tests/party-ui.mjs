@@ -1411,6 +1411,18 @@ async function pureRules(M, base) {
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
     await M.PH.homeThenInvite({ userId: UID, characters: () => [home0], server: ia.server }, home0, { name: 'Bryn' }, { pause: async () => {}, tries: 1 });
     if (log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join() !== 'hr_hunt_party_invite_player,byname') return 'an invite in town sent ' + JSON.stringify(log);
+    /* a hero that hides is no player by id (1653-hidden-hero-doors.sql): the name the menu holds is asked next, once, in town and from a hunt */
+    const hides = { userId: UID, characters: () => [home0], server: server((n, a) => (a.p_target ? { ok: false, error: 'no_player' } : { ok: true, now: true, invited: 'Bryn' })) };
+    const sentBy = () => log.filter((x) => !x.startsWith('load:')).map((x) => x.slice(0, x.indexOf(':'))).join();
+    log.length = 0;
+    await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player,byname') return 'a hidden hero with a name, in town, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const hr = await M.PH.homeThenInvite({ ...hides, characters: () => [lone] }, lone, { id: F, slot: 2, name: 'Bryn' }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_leave_invite,hr_hunt_leave_invite' || hr.invited !== 'Bryn') return 'a hidden hero with a name, from a hunt, sent ' + JSON.stringify(log);
+    log.length = 0;
+    const none = await M.PH.homeThenInvite(hides, home0, { id: F, slot: 2 }, { pause: async () => {}, tries: 1 });
+    if (sentBy() !== 'hr_hunt_party_invite_player' || none.error !== 'no_player') return 'a hidden hero with no name sent ' + JSON.stringify(log);
     /* the stepped-out pair: one line in both names, opening the leader's Hunts */
     const PAIR = '77777777-0000-4000-8000-000000000011';
     const note = { id: '88888888-0000-4000-8000-000000000012', kind: 'room', who: 'Bryn', hunt: null, risk: null };

@@ -64,7 +64,6 @@ export const BENCH_TEXT = Object.freeze({
   tier_owned: 'Owned',
   tier_buy: 'Buy for {gold}',
   tier_speed: '+{pct}% speed',
-  tier_ask: 'Buy the {tier} {bench} for {gold}?',
   tier_buying: 'Buying…',
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',

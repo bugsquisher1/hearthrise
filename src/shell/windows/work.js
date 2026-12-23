@@ -24,6 +24,7 @@ import '../../data/text/late/wiki.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
 import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine, holdTyped, answerLine } from './work-jobs.js';
+import { actBench } from './work-bench.js';
 import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
@@ -41,7 +42,7 @@ const IRON = bodyLoader(new URL('./work-iron/body.js', import.meta.url).href + n
 const HALLMARK = paneDoor(new URL('./hallmark-pane.js', import.meta.url).href + new URL(import.meta.url).search);
 const DAY_MS = 86400000;
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs', cat: null, pick: null }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs', cat: null, pick: null }, { hallmark: null, wblockConfirm: null, benchAsk: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton: the work day, the Jobs list, the bought work, the trades, the press's answer. */
 export function renderWork(ctx) {
@@ -131,7 +132,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   /* A PRESS ON A START THAT IS OFF (QA pass 14: "Job started" stood over a press that started nothing): its why replaces the window's line, as
      the Shop's Buy does (breaker BR3). Nothing is sent. */
   if (ev.type === 'pointerdown') {
-    const why = (action === 'work-go' || action === 'tjob-collect') && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
+    const why = ['work-go', 'tjob-collect', 'tjob-bench'].includes(action) && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) sayOff(sc, repaint, why);
     /* ...and a Start pressed over a count typed and not yet in is taken now (work-jobs.js holdTyped: the row moves under the press) */
     else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);
@@ -150,6 +151,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   if (action.indexOf('wblock-') === 0 || action === 'time-rule') return actTimeRule(ctx, action, el, sc, repaint);
   const pane = action.indexOf('hallmark-') === 0 ? HALLMARK.shown(body.querySelector('.hw-hallmark')) : null;
   if (pane) return pane.actHallmarkPane(ctx, action, el, sc, repaint);
+  if (action.indexOf('tjob-bench') === 0) return actBench(ctx, action, el, sc, repaint);
   if (action === 'work-go' || action.indexOf('tjob-') === 0) return actJobsPane(ctx, action, el, sc, repaint);
   return false;
 };

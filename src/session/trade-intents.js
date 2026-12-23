@@ -7,6 +7,7 @@
 //                                                   moved price is refused (quote_changed), never paid
 //   endTradeJob(account, cs, early)                 ONE hr_trade_job_end(p_slot, p_early, p_idem): collect a finished job (early false: the
 //                                                   server answers not_due until its own clock says it is done) or stop it now (early true)
+//   buyBench(account, cs, trade, tier, price)       ONE hr_bench_buy: the next tier of a workstation (1502-work-benches.sql)
 //   landTradeJob(account, cs)                       ONE hr_trade_job_land(p_slot): the running job's finished tries go to Storage now, the
 //                                                   job left running (1365-job-landing.sql). No press: town-poll.js landDoneTries asks it, and a
 //                                                   second ask lands nothing, so it has no key and no pending state

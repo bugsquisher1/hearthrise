@@ -226,6 +226,12 @@
 :root[data-ui="iron"] .wk-house-p { display: block; width: calc(48 * var(--m-ap)); height: calc(30 * var(--m-ap)); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .wk-tiers-ask { position: sticky; bottom: 0; }
 :root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
+/* what the pressed tier takes besides gold: a row a good, its three counts in columns, over its question */
+:root[data-ui="iron"] .wk-goods { width: 100%; border-collapse: collapse; background: var(--k-body); font: 500 var(--t-small)/1.4 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-goods th { padding: var(--m-ap) calc(3 * var(--m-ap)); font-weight: 500; text-align: left; }
+:root[data-ui="iron"] .wk-goods tr:first-child > th { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .08em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-goods td, :root[data-ui="iron"] .wk-goods tr:first-child > th + th { width: 18%; padding: var(--m-ap) calc(3 * var(--m-ap)); text-align: right; }
+:root[data-ui="iron"] .wk-goods td.is-off { color: var(--k-loss); }
 
 /* ── SHORT SCREENS (1366×768): the lower window, everything a step tighter; the Workstations rows at half-size art. TALL ONES: the taller one ── */
 @media (max-height: 899px) {

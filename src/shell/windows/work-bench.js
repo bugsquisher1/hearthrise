@@ -31,7 +31,7 @@ export function goodsRows(next, held) {
 export function goodsHtml(rows) {
   if (!rows.length) return '';
   const cell = (n, off) => '<td' + (off ? ' class="is-off"' : '') + '>' + whole(n) + '</td>';
-  return '<tr><th scope="col">' + ['bench_goods', 'bench_required', 'bench_owned', 'bench_missing'].map((k) => esc(t('work.' + k))).join('</th><th scope="col">') + '</th></tr>'
+  return '<tr><th scope="col">' + [t('work.bench_goods'), t('work.bench_required'), t('work.bench_owned'), t('work.bench_missing')].map(esc).join('</th><th scope="col">') + '</th></tr>'
     + rows.map((r) => '<tr data-item="' + r.id + '"><th scope="row">' + esc(itemNameFor(r.id, r.need)) + '</th>' + cell(r.need) + cell(r.have) + cell(r.missing, r.missing > 0) + '</tr>').join('');
 }
 

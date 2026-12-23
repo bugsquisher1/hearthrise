@@ -651,6 +651,9 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* A workstation's next tier (1502-work-benches.sql): the same words anywhere. */
+  bench_complete: 'This workstation is at its top tier',
+  bench_out_of_order: 'Workstation tiers are bought in order',
   /* The town mounts (1569): the same words anywhere. */
   mount_owned: 'Mount already owned',
   mount_not_owned: 'Mount not owned',

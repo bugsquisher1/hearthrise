@@ -99,11 +99,13 @@ export const ITEM_TEXT = Object.freeze({
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
   carry_asks: 'Used to carry Traits over',
+  bench_asks: 'Used to upgrade workstations',
   imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',
   place_tempering: 'Tempering',
+  place_bench: 'Workstations',
   sell_it: 'Sell it at the shop',
   keep_only: 'Shop won\'t buy it',
   ammo_rune: 'Used by spells',

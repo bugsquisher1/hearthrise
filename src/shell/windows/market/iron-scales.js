@@ -8,7 +8,8 @@
 // the loop runs only while something moves.
 //   makeScales(host, plate)          the scene in `host`: { lay(short), weigh(load), kick(n) }
 //     lay(short)                     fits the canvas to the host; `short` the 1366 x 768 height
-//     weigh({ key, icon, qty, total, price, typical, left, right, mid, midHead })   puts goods and gold on the pans; null empties them
+//     weigh({ key, icon, qty, total, price, typical, left, few, right, mid, midHead })   puts goods and gold on the pans; null empties them.
+//                                    `few` stands under the left pan where `left`, the goods' long name, has no room beside the plate
 //     kick(n)                        a push on the beam: a trade the server just answered
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../../render/motion.js';
@@ -57,7 +58,7 @@ function pic(doc, url, then) {
   img.src = url;
 }
 
-const MAX = 11, FRONT = 24;
+const MAX = 11, FRONT = 24, PLATE = 57;   // PLATE: half the plate's width
 /** The scales in `host`, with the weighmaster's plate under them. */
 export function makeScales(host, plate) {
   const doc = host.ownerDocument, view = doc.defaultView;
@@ -66,7 +67,7 @@ export function makeScales(host, plate) {
   text(host.querySelector('.mk-plate'), plate);
   /* a: beam tilt in art px at the pan (left up is +), v its speed, t where it wants to rest; s/sv each pan's swing on its cords; drop: goods
      falling into the pan; coins: on the pan now, coinT: filling to. One step is 1/60 s. */
-  const S = { a: 0, v: 0, t: 0, s: [0, 0], sv: [0, 0], drop: 0, dv: 0, coins: 0, coin0: 0, coinT: 0, fall: 0, raf: 0, last: 0, w: 0, h: 0, hy: 0, arm: 0, cord: 0, key: '', icon: null, px: false, qty: 0, total: 0, level: true, said: '' };
+  const S = { a: 0, v: 0, t: 0, s: [0, 0], sv: [0, 0], drop: 0, dv: 0, coins: 0, coin0: 0, coinT: 0, fall: 0, raf: 0, last: 0, w: 0, h: 0, hy: 0, arm: 0, cord: 0, key: '', icon: null, px: false, qty: 0, total: 0, level: true, said: '', left: '', few: '', goods: '' };
   const still = () => motionReduced(view);
   /** @type {{ weights?: HTMLImageElement, inkwell?: HTMLImageElement }} */
   const art = {};
@@ -87,7 +88,7 @@ export function makeScales(host, plate) {
     r(0, ct + 7, w, 1, p.void); r(0, ct + 8, w, 2, BZ[2]); r(0, ct + 8, w, 1, BZ[1]); r(0, ct + 10, w, 1, BZ[4]); r(0, ct + 11, w, 13, p.front); r(0, ct + 11, w, 1, p['front-lo']);
     for (let x = cx % 58; x < w; x += 58) { r(x, ct + 11, 1, 13, p['front-lo']); r(x + 1, ct + 12, 1, 12, p['front-hi']); }
     r(0, ct + 23, w, 1, p.void);
-    r(cx - 57, ct + 12, 114, 11, p.void); r(cx - 56, ct + 13, 112, 9, BZ[2]); r(cx - 56, ct + 13, 112, 1, BZ[0]); r(cx - 56, ct + 13, 1, 9, BZ[1]); r(cx - 56, ct + 21, 112, 1, BZ[3]);
+    r(cx - PLATE, ct + 12, PLATE * 2, 11, p.void); r(cx - 56, ct + 13, 112, 9, BZ[2]); r(cx - 56, ct + 13, 112, 1, BZ[0]); r(cx - 56, ct + 13, 1, 9, BZ[1]); r(cx - 56, ct + 21, 112, 1, BZ[3]);
     for (const x of [cx - 54, cx + 53]) r(x, ct + 17, 1, 1, BZ[4]);
     /* shadows on the stone: wide and faint while a pan hangs high, small and dark as it comes down */
     for (const s of [-1, 1]) {
@@ -212,6 +213,15 @@ export function makeScales(host, plate) {
     for (const { n, x, y } of [{ n: 'left', x: cx - S.arm, y: yc }, { n: 'right', x: cx + S.arm, y: yc }, { n: 'mid', x: cx, y: (S.hy + 27) * 2 }]) { style(cap(n), 'left', x * 2 + 'px'); style(cap(n), 'top', y + 'px'); }
     style(host.querySelector('.mk-plate'), 'left', cx * 2 + 'px'); style(host.querySelector('.mk-plate'), 'top', (S.h - 11) * 2 + 'px');
   }
+  /* what the left pan holds: read again only when the words or the width change. The sheet's head says the whole name right under it */
+  function goods() {
+    const c = cap('left'), said = [S.left, S.few, S.w].join('|');
+    if (said === S.goods || !S.w) return;
+    S.goods = said;
+    text(c, S.left);
+    const room = 4 * Math.min(Math.floor(S.w / 2) - S.arm, S.arm - PLATE - 2);
+    if (c.offsetWidth > room) text(c, S.few);
+  }
   return {
     lay(short) {
       const w = Math.floor(host.clientWidth / 2), h = short ? 124 : 154;
@@ -220,10 +230,10 @@ export function makeScales(host, plate) {
       S.cord = h - FRONT - MAX - 9 - (S.hy + 5);
       cv.width = w * 2; cv.height = h * 2;
       style(host, 'height', h * 2 + 'px');
-      place(); draw();
+      place(); goods(); draw();
     },
     weigh(o) {
-      text(cap('left'), o ? o.left : ''); text(cap('right'), o ? o.right : '');
+      S.left = o ? o.left : ''; S.few = o ? o.few || '' : ''; goods(); text(cap('right'), o ? o.right : '');
       text(cap('mid').firstChild, o ? o.midHead || '' : ''); text(cap('mid').lastChild, o ? o.mid || '' : ''); prop(cap('mid').firstChild, 'hidden', !(o && o.midHead));
       const said = o ? [o.key, o.qty, o.total, o.price, o.typical].join('|') : '';
       if (said === S.said) return;

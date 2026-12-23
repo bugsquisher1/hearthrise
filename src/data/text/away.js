@@ -69,6 +69,10 @@ export const AWAY_TEXT = Object.freeze({
   lead_bag_full_party: 'Your party returned to town with full bags.',
   lead_outgrown_one: '{name} outgrew the ground.',
   lead_outgrown_party: 'Your party outgrew the ground.',
+  lead_event_over_one: 'The event ended.',
+  lead_event_over_party: 'The event ended.',
+  boss_points: 'Event Points: {n}.',
+  boss_ready: 'Event Points: {n}. Claim rewards in Hunts.',
   lead_ended_one: '{name}\'s hunt ended.',
   lead_ended_party: 'Your party\'s hunts ended.',
   /* THE CARD IN SENTENCES (Tyler 2026-12-20, "this is confusing"; src/shell/away-party.js). now_* what a hero is doing now, beside its name ({job} "Mine
@@ -101,6 +105,10 @@ export const AWAY_TEXT = Object.freeze({
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
   /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
   got_gold_yard: 'Training cost {fee}.',
+  /* a Burning Tower climb of the absence, in the Tower's own words (away-party.js climbOf) */
+  got_climb: 'Floors cleared: {from} to {to}.',
+  got_climb_gold: 'First-clear reward: {gold}.',
+  got_climb_keys: 'Keys earned: {keys}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
@@ -120,6 +128,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
+  /* ...said after the first thing that does need the player (a row of Needs You, in its own words) */
+  next_more: 'There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
   /* ...and what an idle hero can do meanwhile, said after either (the press is Pick a new job) */
   next_rest_work: 'Jobs use no stamina.',
@@ -205,7 +215,6 @@ export const AWAY_TEXT = Object.freeze({
   train_cost: 'Costs {fee} gp an hour, for up to {hours} hours. If you run out of gold, your hero waits in town.',
   train_cost_open: 'Costs {fee} gp an hour until you stop it. If you run out of gold, your hero waits in town.',
   train_level: 'The yard opens at Level {level}.',
-  train_party: 'Leave the party to train.',
   after_hunting: 'You can change this when the hunt ends.',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
@@ -213,6 +222,7 @@ export const AWAY_TEXT = Object.freeze({
   then_job: 'After this, your hero goes back to {doing}.',
   then_job_left: 'After this, your hero goes back to {doing} ({n} left).',
   then_work: 'When stamina runs out, your hero repeats the last job: {job}.',
+  then_work_event: 'When the event ends or stamina runs out, your hero goes back to the last job: {job}.',
   then_train: 'After this, your hero trains {skill} at the yard.',
   /* ...and once it happened: the hero is back at that job (src/shell/after-hunt.js), on the summary and the away card */
   went_job: 'Back to {doing}',

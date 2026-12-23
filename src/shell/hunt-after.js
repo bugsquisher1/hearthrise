@@ -9,7 +9,7 @@
 //                        is the server's choice; a hero with no job to go back to reads Wait in town, because that is
 //                        what will happen. `note` is the line under the control for the picked one.
 //   thenWords(cs)        the running hunt's own plan (frozen at Enter), for the analyzer: "After this: back to working on
-//                        Cooked Shrimp, 12 left."
+//                        Cooked Shrimp, 12 left." In the world boss's room the last town job also starts when his event closes (1801-world-boss-after.sql).
 //   afterDoneWords(...)  what came of the ended hunt's choice, for the summary and the away card, or '' when the older
 //                        after-hunt words (src/shell/after-hunt.js) already say it.
 // A TOWN JOB (kind trade_job, 1575-stamina-to-work.sql) is named by its recipe in all three, and says when it starts: when stamina runs out.
@@ -20,8 +20,11 @@ import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf } from '../session/training-sections.js';
-import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
+import { townActivityWords, huntName } from '../session/party-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { trainingOf as trainingHuntOf } from '../data/training.js';
+import { WORLD_BOSS } from '../data/world-boss.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -52,9 +55,8 @@ export function afterPick(value) {
 const underYard = (tr) => !!tr.rate && tr.rate.minLevel !== null && tr.rate.level !== null && tr.rate.level < tr.rate.minLevel;
 
 /* The line under a training choice: what it costs and for how long, or why the hero would wait instead. */
-function trainNote(tr, skill, party) {
+function trainNote(tr, skill) {
   const q = tr.quotes.find((x) => x.skill === skill);
-  if (party) return t('away.train_party');
   if (!q) return '';
   /* no longest session (Tyler 2026-12-21): it runs until the player stops it or the gold runs out */
   if (!tr.maxHours) return t('away.train_cost_open', { fee: whole(q.feeH) });
@@ -69,7 +71,6 @@ export function afterChoices(cs) {
   const a = huntAfterOf(cs);
   if (!a) return null;
   const tr = trainingOf(cs);
-  const party = !!partyMembershipOf(cs);
   const doing = doingOf(a.job), work = workOf(a.job);
   const options = [];
   const notes = {};
@@ -80,13 +81,13 @@ export function afterChoices(cs) {
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });
       notes[row.id] = a.job.left !== null ? t('away.note_job_left', { n: whole(a.job.left) }) : t('away.note_job');
-    /* NO YARD FOR A SEAT (first-day playthrough 2026-12-13 F10: "Train Melee at the yard" offered to a party hero, who then idled under "heading to
-       the yard"): the server's yard quote refuses a hero in a party, so a party hero is offered none */
-    } else if (row.runs === 'training' && tr && row.place === 'yard' && !underYard(tr) && !party) {
+    /* A PARTY'S HERO TOO: since 1687-job-then-train.sql the server trains a hero in a party on its own, so its yard choice is offered, priced and
+       said like any other (played 2026-12-23: the page read "Wait in town" while the server sent it to the yard for gold) */
+    } else if (row.runs === 'training' && tr && row.place === 'yard' && !underYard(tr)) {
       for (const skill of tr.skills) {
         const v = afterValue(row.id, skill);
         options.push({ value: v, label: t('away.opt_train', { skill: skillName(skill) }) });
-        notes[v] = trainNote(tr, skill, party);
+        notes[v] = trainNote(tr, skill);
       }
     }
   }
@@ -96,19 +97,26 @@ export function afterChoices(cs) {
   const picked = options.some((o) => o.value === want) ? want : (wait ? wait.value : '');
   const fell = picked !== want && AFTER_INDEX[a.choice] ? AFTER_INDEX[a.choice].runs : null;
   /* a yard choice the hero is under the Level of (a death took one) waits in town, and says from which Level the yard takes it */
-  const note = fell === 'job' ? t('away.note_no_job') : fell === 'training' && party ? t('away.train_party') : fell === 'training' && tr && underYard(tr) ? t('away.train_level', { level: tr.rate.minLevel }) : notes[picked] || '';
+  const note = fell === 'job' ? t('away.note_no_job') : fell === 'training' && tr && underYard(tr) ? t('away.train_level', { level: tr.rate.minLevel }) : notes[picked] || '';
   return { options, picked, note };
 }
 
 /* A plan as a label ("After this: wait in town"), from a choice, its skill and the job it would go back to. A hunt and a training session read
    the same: the label names no session, so a yard session never says "hunt" (lane/a-training-leftovers). */
-function planWords(choice, skill, job) {
+function planWords(choice, skill, job, event) {
   const row = AFTER_INDEX[choice];
   const doing = doingOf(job), work = workOf(job);
-  if (row && row.runs === 'job' && work) return t('away.then_work', { job: work });
+  if (row && row.runs === 'job' && work) return t(event ? 'away.then_work_event' : 'away.then_work', { job: work });
   if (row && row.runs === 'training' && skill) return t('away.then_train', { skill: skillName(skill) });
   if (row && row.runs === 'job' && doing) return job.left !== null ? t('away.then_job_left', { doing, n: whole(job.left) }) : t('away.then_job', { doing });
   return t('away.then_wait');
+}
+
+/* The town job that starts after the running session. A training session spends no stamina, and only spent stamina, or Mossback's event closing
+   (1801), starts the last one (1575). */
+function jobAfter(cs, a) {
+  const h = huntOf(cs);
+  return a.job && a.job.kind === 'trade_job' && h && trainingHuntOf(h.huntId) ? null : a.job;
 }
 
 /** The running session's plan as a row's value ("Wait in town", "Train Melee at the yard"): the Hunts window's own option words, so one
@@ -116,17 +124,16 @@ function planWords(choice, skill, job) {
 export function thenValue(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  const row = AFTER_INDEX[a.now.choice], doing = doingOf(a.job);
+  const row = AFTER_INDEX[a.now.choice], doing = doingOf(jobAfter(cs, a));
   if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
   if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
   return t('away.opt_wait');
 }
 
-/** The running session's own plan, or '' when none runs or the server has not said. Pure. */
+/** The running session's own plan, or '' when none runs or the server has not said (played on v0.3.40: the yard said "When stamina runs out ..."). Pure. */
 export function thenWords(cs) {
   const a = huntAfterOf(cs);
-  if (!a || !a.now) return '';
-  return planWords(a.now.choice, a.now.skill, a.job);
+  return a && a.now ? planWords(a.now.choice, a.now.skill, jobAfter(cs, a), (huntOf(cs) || {}).huntId === WORLD_BOSS.hunt) : '';
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */
@@ -153,10 +160,9 @@ export function afterDoneWords(cs, id, name) {
   /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
-  /* ...a hero in a party waits in town whatever the yard was asked (the server's quote refuses it): never "heading to the yard" while it idles */
   /* the last town job (1575-stamina-to-work.sql): on the way, begun, or why it did not begin */
   if (d.kind === 'trade_job') return workDoneWords(d, name);
-  if (d.state === 'pending') return t(partyMembershipOf(cs) ? 'away.done_party' : 'away.done_pending', { name, skill });
+  if (d.state === 'pending') return t('away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
   if (d.why === 'chose_wait') return t('away.card_idle', { name });
   if (d.why === 'insufficient_gold' && d.fee !== null) return t(d.purse !== null ? 'away.done_gold_purse' : 'away.done_gold', { name, fee: whole(d.fee), purse: d.purse !== null ? gold(d.purse) : '' });

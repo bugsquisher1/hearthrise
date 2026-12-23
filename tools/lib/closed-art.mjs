@@ -21,9 +21,9 @@ import { pathToFileURL } from 'node:url';
 export async function closedSheets(root, opened = []) {
   const at = (p) => import(pathToFileURL(join(root, p)).href);
   await at('src/world/hunt-maps.js');   // the hunting grounds' maps join the town's (src/world/hunt-door.js)
-  const [sets, maps, mapc, bookm, scenes, terrain, { atlasPaths }] = await Promise.all([at('src/data/world/atlas-sets.js'), at('src/data/world/maps/index.js'),
+  const [sets, maps, mapc, bookm, scenes, terrain, { atlasPaths, openManifest }] = await Promise.all([at('src/data/world/atlas-sets.js'), at('src/data/world/maps/index.js'),
     at('src/world/core/map-compile.js'), at('src/world/core/book.js'), at('src/world/scene-sets.js'), at('src/data/world/terrain.js'), at('src/data/world/art-budget.js')]);
-  const manifests = Object.fromEntries(sets.ATLAS_SETS.map((s) => [s, JSON.parse(readFileSync(join(root, atlasPaths(s).manifest), 'utf8'))]));
+  const manifests = Object.fromEntries(sets.ATLAS_SETS.map((s) => [s, openManifest(JSON.parse(readFileSync(join(root, atlasPaths(s).manifest), 'utf8')))]));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES,
     lights: terrain.LIGHTS, terrains: book.terrains };

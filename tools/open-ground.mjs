@@ -2,25 +2,29 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/open-ground.mjs — OPEN A STAGED HUNTING GROUND, ALL OF IT, ON THE TREE IT SHIPS WITH (the designer, 2026-12-23).
 //
-//   node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN>
-//   node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN> --pay <in.json>[,<in.json>]   then, once its pay is measured: the pay rows and the
-//                                                                                              gold estimate's own file, the next number after the rest
+//   node tools/open-ground.mjs <ground>[,<ground>] [--from <NNNN>]
+//   node tools/open-ground.mjs <ground>[,<ground>] --pay <in.json>[,<in.json>]   then, once its pay is measured: the pay rows and the
+//                                                                                gold estimate's own file, the next number after the rest
+//
+// ITS FILES COME LAST. They refill whole lists, so they take the numbers after every other file on the tree, and --from may only name a higher
+// one: on 2026-12-23 an opening numbered 1721 to 1729 stood under another lane's 1793, which refilled the hunt list without the two grounds,
+// and both stood in Hunts and refused every party (tests/migration-names.mjs NAME-5).
 //
 // A ground stays staged until the owner says yes, and its server files carry whole catalogues, so an opening written weeks early is stale by
 // the day it ships. This writes the opening on the tree in hand instead:
 //   1  its ground cache: name, line and icon (OPENINGS below; tools/world-art/cache-pours-2026-12-23.mjs draws the icon from art already owned)
 //   2  the numbers it moves on open grounds (tools/new-ground.mjs --open) and the Traits that were lent until it opened (traits.js movesTo)
-//   3  the pack opened and its own rows (tools/pack.mjs ship), then the seven whole-catalogue files, numbered from --from, each STAGED
+//   3  the pack opened and its own rows (tools/pack.mjs ship), then the seven whole-catalogue files, each STAGED
 //   4  the derived files: gear, drop hours, language packs, levers, preloads, the restore census
 // It applies nothing and measures nothing. It ends by naming what is still owed: the pay rows (redesign/ground-pay.mjs), the safety row, the edge
 // ceiling with its reason, the tests. Run it on a clean tree and read the diff.
 // Exit 0 written · 1 refused · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { nextMigrationName, registerNew } from './lib/apply-order.mjs';
+import { nextMigrationName, registerNew, seqOfName } from './lib/apply-order.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIG = join(ROOT, 'supabase', 'migrations'), NOTES = join(ROOT, 'supabase', 'migration-notes');
@@ -61,12 +65,17 @@ const quote = (/** @type {string} */ s) => '\'' + s.replace(/'/g, '\\\'') + '\''
 
 const imp = (/** @type {string} */ p) => import(pathToFileURL(join(ROOT, p)).href);
 const { OPENING_MOVES } = await imp('src/data/danger.js'), { TRAITS } = await imp('src/data/traits.js'), { GROUND_PACKS } = await imp('src/data/grounds/index.js');
-const argv = process.argv.slice(2), ids = (argv[0] || '').split(',').filter(Boolean), from = Number(argv[argv.indexOf('--from') + 1]);
-if (!ids.length || argv.indexOf('--from') < 0 || !(from > 0)) die('usage: node tools/open-ground.mjs <ground>[,<ground>] --from <NNNN>', 2);
+const argv = process.argv.slice(2), ids = (argv[0] || '').split(',').filter((g) => g && !g.startsWith('--'));
+if (!ids.length) die('usage: node tools/open-ground.mjs <ground>[,<ground>] [--from <NNNN>] [--pay <in.json>]', 2);
 for (const g of ids) {
   if (!OPENINGS[g]) die(g + ' has no opening written (OPENINGS): it is open already, or its cache has no name yet');
   if (!existsSync(join(ROOT, 'src/data/grounds', g, 'pack.js'))) die(g + ' is not a pack');
 }
+/* the numbers: after every file that is not this opening's own (a second run finds the first run's and keeps them) */
+const seqs = (/** @type {boolean} */ own) => readdirSync(MIG).filter((f) => (f.includes('-open-' + ids[0].replace(/_/g, '-') + '-') || ids.some((g) => f.endsWith('-pack-' + g + '.generated.sql'))) === own)
+  .map(seqOfName).filter((n) => n !== null).sort((a, b) => a - b);
+const free = Math.max(...seqs(false)) + 1, from = argv.includes('--from') ? Number(argv[argv.indexOf('--from') + 1]) : seqs(true)[0] || free;
+if (!(from >= free)) die('--from ' + from + ' stands under a file already on this tree (' + (free - 1) + '): this opening refills whole lists, so its files come last. Use ' + free + ' or higher');
 const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPLIED (' + ids.join(' and ') + ' opened, tools/open-ground.mjs): the whole ';
 const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, before the edge deploy. Undo: the file it replaces, applied again.';
 /** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
@@ -110,6 +119,7 @@ for (const g of ids) {
         + ' (src/data/danger.js OPENING_MOVES, written by the design that built the ground). The band stands as measured. Before it: ' + pins.grounds[og].hand });
       return JSON.stringify(pins, null, 1) + (s.endsWith('\n') ? '\n' : '');
     });
+    node('tools/gen-drop-hours.mjs', '--write');   // a moved kill rate moves every chance written from hours on that ground (DF-1)
   }
   /* the last move made leaves the list empty, and the lever registry names no list that holds no number */
   if (/OPENING_MOVES = Object\.freeze\(\{\s*\}\)/.test(readFileSync(join(ROOT, 'src/data/danger.js'), 'utf8'))) edit('tools/balance-program/levers/world.mjs', (s) => s.replace(', home(DZ + \'#OPENING_MOVES\', \'keys\')', ''));

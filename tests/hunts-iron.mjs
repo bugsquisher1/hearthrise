@@ -38,6 +38,7 @@
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
+//   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
@@ -72,7 +73,7 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '' } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
@@ -80,6 +81,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
     members: (alone ? kit.slice(0, 1) : kit).map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
+  if (home) Object.assign(e.party, { hunt: home, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
@@ -88,6 +90,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (events) {
     const at = (h) => new Date(Date.parse(e.now) + h * 3600e3).toISOString();
     e.live_events = [{ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(-6), ends: at(60), live: true, lit: true }];
+    e.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };   // his panel carries "When the hunt ends", as in the game
     e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
       marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
   }
@@ -113,7 +116,7 @@ const pick = async (page, hunt) => {
 const drawn = (page) => wait(page, (w) => document.querySelectorAll(w + '.hmap-pin').length > 2 && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000);
 const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), W + sel);
 /* what the page asked the server to do, the reads left out */
-const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
+const acts = (s, from) => s.calls.slice(from).filter((c) => !/^hr_(load|boot|account|put_client|town_here|ground_presence)|_(poll|view|quotes?|records?)$|^hr-accrue$/.test(c.name) || (c.body && /start|stop|leave|enter/.test(c.body.verb || ''))).map((c) => c.name + ' ' + ((c.body && c.body.verb) || ''));
 
 const LOOK = (w) => {
   const root = document.querySelector(w + '.hw-hunts'), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar').getBoundingClientRect();
@@ -293,6 +296,17 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }));
+    if (runs('HU-25')) {
+      const it = await show(SIZES[0], { level: 10, home: 'mosslight_glade' }), { page } = it;
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-25 CONTROL: the window did not open');
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'hunts-iron-member-home');
+        const r = await page.evaluate((w) => { const up = (s) => [...document.querySelectorAll(w + s)].filter((e) => e.getClientRects().length); return { warned: up('.hf-threat').length, death: up('.hf-threat [data-k="death"]').map((e) => e.textContent), lit: up('.hf-risk-go[aria-pressed="true"]').map((e) => e.dataset.risk), go: up('.hw-hunt-enter')[0]?.textContent.trim() }; }, W);
+        if (JSON.stringify(r) !== JSON.stringify({ warned: 1, death: [], lit: [], go: 'Join' })) fails.push('HU-25 a member home while another player\'s heroes hunt on reads ' + JSON.stringify(r));
+      }
+      await done('HU-25', it);
+    }
     if (runs('HU-14')) {
       const it = await show(SIZES[0], { now: 'mosslight_glade' }), { page } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-14 CONTROL: the window did not open over a fight');
@@ -653,6 +667,7 @@ async function checks(overrides, shots, opts) {
       for (const events of [false, true]) {
         const it = await show(SIZES[0], { events }), { page } = it, tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
         if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-23 CONTROL: the window did not open'); await it.ctx.close(); continue; }
+        if (events) await page.waitForSelector(W + '.hw-boss', { timeout: 20000 }).catch(() => {});   // his panel's words load after the window: a busy machine read the first tab before them
         for (const k of TABS) {
           await tab(k);
           const r = await page.evaluate((w) => {
@@ -663,6 +678,10 @@ async function checks(overrides, shots, opts) {
           }, W);
           if (r.up !== events || (events && (!r.left || r.presses.join() !== 'Claim Rewards,Enter' || r.grounds < 2))) fails.push('HU-23 on ' + k + ' ' + (events ? 'with' : 'without') + ' the event the window reads ' + JSON.stringify(r));
         }
+        /* the ground's own event is the first line of its page: it stood under the depths and the records, below the page's edge at 1440x900 (seen 2026-12-23) */
+        await tab('overview');
+        const said = await page.evaluate((w) => { const e = document.querySelector(w + '.hw-hd-event'), v = document.querySelector(w + '.hw-hd-page').getBoundingClientRect(), b = e && e.getBoundingClientRect(); return e ? { text: e.textContent, first: b.height > 0 && b.top >= v.top - 1 && b.top < v.top + 40 } : null; }, W);
+        if (events ? !said || !said.first || !/^\+25% Rare Drop Chance this weekend Ends in /.test(said.text) : said) fails.push('HU-23 the ground\'s page says of its weekend ' + JSON.stringify(said));
         await shot(page, 'hunts-iron-events-' + events);
         await tab('loot');
         await page.click(W + '.hl-tab[data-tab="rares"]');
@@ -711,6 +730,8 @@ const MUTANTS = [
   ['HU-15 a Start pressed while the Risk is saved is lost', 'src/shell/windows/hunts.js', 'sc.saving.enter = hunt;', ''],
   ['HU-15 a second Risk pressed while the first is saved is lost', 'src/shell/windows/company-pane.js', 'sc.saving.risk = risk;', ''],
   ['HU-15 a Start goes though the Risk was refused', 'src/shell/windows/company-pane.js', 'if (r.ok && held.enter)', 'if (held.enter)'],
+  ['HU-25 the member\'s own Steady is lit', 'src/shell/windows/company-pane.js', 'live.risk : o.back ? null : plan', 'live.risk : plan'],
+  ['HU-25 the warning says no death can come', 'src/shell/windows/hunt-facts.js', "prop(death, 'hidden', !!v.unsaid);", ''],
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
   ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
@@ -756,6 +777,8 @@ const MUTANTS = [
   ['HU-10 a kill the party shared counts once a hero', 'src/shell/windows/hunt-iron-page.js', '((log && log.kills[cs.slot]) || {})[m.id] || 0', 'Object.values((log && log.kills) || {}).reduce((n, k) => n + (k[m.id] || 0), 0)'],
   ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
   ['HU-23 the world boss stands on one tab alone', 'src/shell/windows/hunts-iron.js', "</p>' + v.event", "</p>'"],
+  ['HU-23 his two presses take a row each and one ground is left in view', 'src/styles/hunts-iron.css', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: flex;', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: grid;'],
+  ['HU-23 the weekend stands under the depths and the records', 'src/shell/windows/hunt-iron-page.js', "'<div class=\"hw-hd-events\"></div>' + nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml()", "nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml() + '<div class=\"hw-hd-events\"></div>'"],
   ['HU-23 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],

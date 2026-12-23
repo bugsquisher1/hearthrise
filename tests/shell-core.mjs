@@ -1467,7 +1467,7 @@ async function runTests(mods) {
     slot: 0, writes: [], record: { residue: { awaySeen: { s: 's-1', at: T0, xp: XP.charXpForLevel(10), lv: 10, gold: 0, kills: 0 } } },
     setResidue(f, v) { this.writes.push([f, v]); return true; },
     serverNow: () => now,
-    read: (k) => ({ name: 'Wrenna', state, level: { xp: XP.charXpForLevel(11), level: 11, into: 0, need: 1 }, stamina: { ms: now - END, max_ms: 8 * H },
+    read: (k) => ({ name: 'Wrenna', state, level: { xp: XP.charXpForLevel(11), level: 11, into: 0, need: 1 }, stamina: { ms: now - END + (o.left || 0), max_ms: 8 * H },
       hunt: { session_id: o.session || 's-1', hunt_id: o.hunt || 'meadowbrook_thicket', ended: o.open !== true,
         session: o.open ? {} : { end_reason: reason, ended_at: iso(END) }, hero: {}, pose: { units: [] } },
       inventory: o.inventory || null, hunt_settings: o.settings || null,
@@ -1533,21 +1533,28 @@ async function runTests(mods) {
      gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
      the away card alike. */
   t('R3p a party end names the party rule, never the gathering tip', () => {
-    const BOX = PT.t('away.next_party');
+    const BOX = PT.t('away.next_party'), LEFT = { left: 2 * H };   // two hours of stamina left when the party came home
     /* the switch by its own label and pick, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
     ok(BOX.includes(PT.t('away.line_falls')) && BOX.includes(PT.t('away.line_hunt_on')), 'the line names the switch as the party board labels it: ' + BOX);
     for (const reason of ['party_member_left', 'party_member_died']) {
-      eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason), 's-1'), BOX, 'the end card after ' + reason);
-      const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason)) || {}).text || '';
+      eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 's-1'), BOX, 'the end card after ' + reason);
+      const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason, LEFT)) || {}).text || '';
       ok(away.includes(BOX.replace(/\.$/, '') + ' · ') && !/When the hunt ends/.test(away), 'the away card after ' + reason + ': ' + away);
       /* R3p-member (QA pass 9): the switch is the leader's, so a member is never told to flip it (its leader's Leave brought the party home
          under All come home, the setting the party picked); the leader still is */
       const seated = (cs, self) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'party' ? { id: '22222222-2222-4222-8222-222222222222', max: 4,
         open: false, leader_seat: 0, self_seat: self, leave_together: true, members: [{ seat: 0, name: 'Bramwell' }, { seat: 1, name: 'Wrenna' }] } : r(k)) }); };
-      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason), 1), 's-1'), '', 'R3p-member a member\'s end card after ' + reason);
-      const said = (AR.awayRecapOf(seated(wrenna(NOW, idleSince(END), reason), 1)) || {}).text || '';
+      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 1), 's-1'), '', 'R3p-member a member\'s end card after ' + reason);
+      const said = (AR.awayRecapOf(seated(wrenna(NOW, idleSince(END), reason, LEFT), 1)) || {}).text || '';
       ok(!said.includes(BOX) && !/When the hunt ends/.test(said), 'R3p-member a member\'s away card after ' + reason + ': ' + said);
-      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason), 0), 's-1'), BOX, 'R3p-member the leader\'s end card after ' + reason);
+      eq(AH.endCardAfter(seated(wrenna(END + MIN, idleSince(END + 8000), reason, LEFT), 0), 's-1'), BOX, 'R3p-member the leader\'s end card after ' + reason);
+      /* R3p-dry (played 2026-12-23): with the rest out of stamina too, "The rest hunt on" would have hunted nobody. The stamina end's line, to every hero */
+      for (const [now, own] of [[END + MIN, 0], [NOW, 0], [NOW, 50 * MIN]]) {
+        for (const seat of [0, 1]) {
+          const card = AH.endCardAfter(seated(wrenna(now, idleSince(END), reason, { left: own }), seat), 's-1');
+          ok(card.endsWith(STAMINA_NEXT) && !card.includes(BOX), 'R3p-dry seat ' + seat + ' with ' + own / MIN + ' min left after ' + reason + ': ' + card);
+        }
+      }
     }
   });
   /* R3t (walk row 7): a 12-hour yard session ended "Set a longer hunt next time, up to the stamina you have." Training uses no stamina
@@ -1646,6 +1653,9 @@ async function runTests(mods) {
     const on = (huntId) => HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'wait', skill: null, job: null, now: { session: 's-9', choice: 'wait', skill: null } },
       training: TR, hunt: { session_id: 's-9', hunt_id: huntId } })[k] });
     eq(on('mill_cellar'), 'After this, your hero waits in town.', 'then: a hunt\'s own plan');
+    /* ...and it spends no stamina, which is what starts the last town job again (played on v0.3.40, 2026-12-23) */
+    eq(HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'job', skill: null, job: WORK, now: { session: 's-9', choice: 'job', skill: null } },
+      training: TR, hunt: { session_id: 's-9', hunt_id: 'training_yard_melee' } })[k] }), 'After this, your hero waits in town.', 'then: training repeats no town job');
     ok(![on('training_yard_melee'), on('training_house_defense')].some((w) => !w || /hunt/i.test(w)), 'then: never "hunt" for a training session: ' + JSON.stringify([on('training_yard_melee'), on('training_house_defense')]));
     /* what came of the ended hunt's choice */
     const came = (done, id = 's-1') => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done } }), id, 'Wrenna');
@@ -1658,14 +1668,15 @@ async function runTests(mods) {
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
     eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
     eq(came({ state: 'started', skill: 'melee' }, 's-0'), '', 'another hunt\'s summary says nothing of this one');
-    /* A PARTY HERO (first-day playthrough 2026-12-13 F10: "Train Melee at the yard" offered, then "heading to the yard" while he idled): the yard's
-       quote refuses a hero in a party, so it is offered none, a yard pick the server holds waits in town saying why, and a pending one is no walk */
+    /* A PARTY'S HERO TRAINS TOO (1687-job-then-train.sql; played 2026-12-23: the page read "Wait in town" while the server sent it to the yard for
+       gold): offered, priced and said like any other hero's */
     const PARTY = { id: '11111111-0000-4000-8000-0000000000aa', self_seat: 1, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Bramwick' }, { seat: 1, name: 'Wrenna' }] };
     const seat = (after) => ({ read: (k) => ({ hunt_after: after, training: TR, party: PARTY })[k] });
-    const inParty = HA.afterChoices(seat({ choice: 'train', skill: 'melee', job: null }));
-    eq(JSON.stringify(inParty.options.map((o) => o.value)) + ' · ' + inParty.picked + ' · ' + inParty.note, '["wait"] · wait · Leave the party to train.', 'a party hero\'s choices');
+    const pick = { choice: 'train', skill: 'melee', job: null }, inParty = HA.afterChoices(seat(pick)), alone = HA.afterChoices(hero(pick));
+    ok(inParty.options.some((o) => o.value === 'train:melee') && inParty.picked === 'train:melee' && /122 gp an hour/.test(inParty.note), 'a party hero\'s choices: ' + JSON.stringify(inParty));
+    eq(JSON.stringify(inParty), JSON.stringify(alone), 'a party hero\'s choices are a hero\'s own');
     eq(HA.afterDoneWords(seat({ choice: 'wait', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done: { state: 'pending', skill: 'melee', place: 'yard' } } }), 's-1', 'Wrenna'),
-      'Wrenna waited in town. Leave the party to train.', 'a party hero\'s yard pick never reads as heading there');
+      'Wrenna is heading to the yard to train Melee.', 'a party hero on its way to the yard');
   });
 
   /* ── R3g-R3j: THE RETURN NEVER LIES OR GOES SILENT (full-game audit 2026-11-18, A2 A6 A22 A23; src/shell/away-recap.js) ── */
@@ -2430,13 +2441,14 @@ const MUTANTS = [
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "job.kind !== 'trade_job') return null;", to: "job.kind) return null;" },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", to: '' },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  const d = a && a.last && a.last.session === id ? a.last.done : null;\n", to: "  const d = a && a.last ? a.last.done : null;\n" },
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n  return planWords(", to: "  if (!a) return '';\n  return planWords(" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "return a && a.now ? planWords(", to: "return a ? planWords(" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "h && trainingHuntOf(h.huntId) ? null : a.job;", to: "a.job;" },
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
   /* newcomer audit 2026-12-05: the yard offered under its Level */
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !party) {" },
-  /* ...and no yard choice for a party hero (first-day playthrough 2026-12-13 F10) */
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !underYard(tr)) {" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard') {" },
+  /* ...and none for a party's hero, which the server trains (1687-job-then-train.sql) */
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard' && !underYard(tr) && !cs.read('party')) {" },
   /* W17: rise (Hunt prep rises over the bar whenever it needs the room, Coordinator review 2026-11-17) */
   { test: 'W17', file: 'src/shell/window-manager.js', from: '(rise || cap < DOCK_ROOM_PX)', to: '(cap < DOCK_ROOM_PX)' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: 'over: true, rise: true,', to: 'over: true,' },
@@ -2607,7 +2619,7 @@ const MUTANTS = [
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
-  { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },
+  { test: 'R3l', file: 'src/shell/windows/away.js', from: "(atJob && go === 'summary'), bless: blessOf(cs, f) };", to: "(atJob && go === 'summary'), bless: '' };" },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');", to: '' },
   { test: 'R3l', file: 'src/shell/away-recap.js', from: ": h.ended && h.endReason === 'died' ? h.sessionId : null },", to: ': null },' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: "  const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)", to: '  const why = false ? goldOutWords(s, floor)' },
@@ -2696,6 +2708,9 @@ const MUTANTS = [
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party',", to: ',' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: next === 'away.next_party' && !leads ? null : next };", to: 'next };' },
+  /* R3p-dry: the party tip where nobody had stamina to hunt on with, and the stamina line where the hero had */
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: 'if (false) next' },
+  { test: 'R3p', file: 'src/shell/after-hunt.js', from: "if (next === 'away.next_party' && h.dry) next", to: "if (next === 'away.next_party') next" },
   /* R6y (QA pass 9; fit bar C2): an away line is never saved as told when it comes up, only when it is closed */
   { test: 'R6', file: 'src/shell/alerts.js', from: " && c.kind !== 'away') keepSeenByAll(", to: ') keepSeenByAll(' },
   { test: 'R3t', file: 'src/shell/after-hunt.js', from: "  if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };\n", to: '' },
@@ -2706,7 +2721,7 @@ const MUTANTS = [
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: ' && !named.has(r.id));', to: ');' },
   { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, at, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, at, name, null, ' },
   /* R3s (audit 2026-11-19 L4): the return with stamina short offers the open stamina-free loops, by the server's sections */
-  { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (staminaShort(cs)) {', to: '    if (false) {' },
+  { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (!atJob && staminaShort(cs)) {', to: '    if (false) {' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'true;' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'r.level >= r.minLevel;' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'return !!f && f.cap > 0;', to: 'return true;' },

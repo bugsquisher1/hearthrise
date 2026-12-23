@@ -234,6 +234,9 @@ export function recordTrail(inst) {
  * only inside the regroup's reach: standing past it, the pull cycle waited for the
  * follower and the follower for the leader, until the hunt ended (2026-12-22, a
  * healer eight tiles out on the Slake, its slot nine tiles off round a corner).
+ * A TRAIL THAT DOES NOT LEAD TO THE LEADER: a slot is at most trailSpacing·i tiles off along it, so one out of the regroup's
+ * reach is on another leader's trail (the tank left mid-hunt and came back in at the entrance). The party stood on those slots, the
+ * regroup waited for it, and the hunt ended no_fight (2026-12-23). It walks to the leader himself until it is in reach.
  */
 export function followTrail(inst) {
   const k = leaderOf(inst);
@@ -247,10 +250,11 @@ export function followTrail(inst) {
     const idx = t.length - 1 - i * HUNT_TUNING.trailSpacing;
     if (idx < 0) continue;
     const [tx, ty] = t[idx];
-    if (u.x === tx && u.y === ty) continue;
+    const cut = cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;
+    if (!cut && u.x === tx && u.y === ty) continue;
     if (cheb(u, k) <= HUNT_TUNING.regroupRadius && dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y)) { if (u.path.length) clearGoal(u); continue; }
     if (u.repathMs > 0 && u.path.length) continue;
-    setGoal(inst, u, tx, ty);
+    if (cut) setGoal(inst, u, k.x, k.y); else setGoal(inst, u, tx, ty);
     u.repathMs = HUNT_TUNING.followRepathMs;
   }
 }

@@ -149,7 +149,7 @@ export function weigh(v, o) {
   if (!o) { v.scales.weigh(null); return; }
   const off = o.price > 0 && o.typical > 0 ? Math.round((o.price / o.typical - 1) * 100) : null;
   v.scales.weigh({ key: typeof o.id === 'string' ? o.id : o.id.base, icon: iconUrl(v.ctx, o.id), px: true, qty: o.qty, total: o.total, price: o.price, typical: o.typical,
-    left: o.one || !o.qty ? o.name : whole(o.qty) + ' ' + itemNameFor(o.id, o.qty), right: o.total ? gp(o.total) : '',
+    left: o.one || !o.qty ? o.name : whole(o.qty) + ' ' + itemNameFor(o.id, o.qty), few: o.one || !o.qty ? '' : whole(o.qty), right: o.total ? gp(o.total) : '',
     midHead: off ? whole(Math.abs(off)) + '%' : '', mid: off === null ? (o.one || o.quiet ? '' : t('market.mi_no_sales')) : off ? t(off < 0 ? 'market.mi_below' : 'market.mi_above') : t('market.mi_at') });
 }
 

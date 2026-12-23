@@ -34,7 +34,7 @@ import { WORLD_BOSS } from '../data/world-boss.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
-import { isRareItem } from '../shell/hunt-ground-facts.js';
+import { isRareItem, isRareOnly } from '../shell/hunt-ground-facts.js';
 import { t } from '../render/player-text.js';
 import { gold as gp, hoursWords } from '../render/format.js';
 
@@ -208,13 +208,14 @@ const each = (r) => (Number.isFinite(r.value) && r.count > 0 ? r.value / r.count
 
 /**
  * TOP LOOT, BEST FIRST (designer re-read 2026-11-11: Bones, Rat Tail and Wheat led by count, and the Iron Platebody and the Alpha
- * Fangs never got a line): gear and Rares first, then the most each one is worth at the shop's bid (the server's, hunt-sections.js's
+ * Fangs never got a line): gear and Rares first, a find that is Rare wherever it drops over everyday gear (play 2026-12-23: a night's Wasp
+ * Sting sold for less than six Fine Bronze pieces, and the card keeps six), then the most each one is worth at the shop's bid (the server's, hunt-sections.js's
  * row value; a row the shop has no bid for comes after), then the most of it. Display order only.
  * @param {{item:string, count:number, value?:number|null}[]} rows
  * @returns {{item:string, count:number, value?:number|null}[]}
  */
 export function rankLoot(rows) {
-  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
+  return (rows || []).slice().sort((a, b) => (Number(isCache(b.item)) - Number(isCache(a.item))) || (standout(b.item) - standout(a.item)) || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item))) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
 /** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */

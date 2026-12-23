@@ -189,8 +189,8 @@ const MUTANTS = [
   ['a line row skips its steps', 'src/data/world/dressing/dress.js', 'for (let i = 0; i <= n; i += every) {', 'for (let i = 0; i <= n; i += every + 1) {'],
   ['a beneath row lays one tile too high', 'src/data/world/dressing/dress.js', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy;', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy - 1;'],
   ['the map index shows the undressed maps', 'src/data/world/maps/index.js', 'Object.freeze(AUTHORED_MAPS.map(dressed))', 'Object.freeze(AUTHORED_MAPS)'],
-  /* the line carries the Saltings since its dressing joined (lane/v0312-grounds) */
-  ['a ground loses its dressing', 'src/data/world/dressing/index.js', ' mosslight_glade, muster_barrows, ox_road,', ' mosslight_glade, ox_road,'],
+  /* the line carries the Saltings since its dressing joined (lane/v0312-grounds), the Ox Road and Quickthorn Maze since theirs (383c9f3abf, dc26189f06) */
+  ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, muster_barrows, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n', '  meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade, ox_road, pyre_field, quickthorn_maze, sallow_moss, the_icehouse, the_saltings,\n'],
   ['the floor picks its plain tile for every cell', 'src/world/core/ground-variety.js', '  return h % VARIETY.micro;', '  return 0;'],
 ];
 

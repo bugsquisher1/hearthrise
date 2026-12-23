@@ -313,6 +313,16 @@ async function runTests(M) {
       [null, null, null], 'another session\'s loot, a card with loot already, or none: nothing');
   });
 
+  /* S10b (play 2026-12-23: a Mage's first night found a Wasp Sting and no card said so): the card keeps six finds, and a piece that is Rare
+     wherever it drops is one of them, however little the shop pays for it */
+  await t('S10b a night\'s named find is on the card, over everyday gear the shop pays more for', () => {
+    const everyday = ['leather_body_fine', 'bronze_platelegs_fitted', 'apprentice_body_reinforced', 'bronze_platebody_reinforced', 'bronze_helm_fine', 'leather_body_fitted', 'bronze_platelegs'];
+    const rows = [...everyday.map((item, i) => ({ item, count: 1, value: 90 - i })), { item: 'cache_wickstead', count: 5, value: 2700 }, { item: 'wasp_sting', count: 1, value: 22 }, { item: 'bones', count: 273, value: 273 }];
+    const card = { id: 'sess-ws', hunt: 'wickstead', at: 1, reason: 'stamina', ms: 60000, loot: [], supplies: [], bag: [], deaths: [], kills: 1, xp: 10, gold: 0, lootValue: 0 };
+    const late = MD.withLateLoot(card, { session: { id: 'sess-ws' }, hero: { loot: rows, lootValue: 4, supplies: [] } });
+    eq(late && late.loot.slice(0, 3), [['cache_wickstead', 5], ['wasp_sting', 1], ['leather_body_fine', 1]], 'the sealed cache, the named find, then the dearest everyday piece');
+  });
+
   /* S8 (the designer's coherence pass 2026-11-15, walk rows 5 and 7): an hour of Defense at the yard read "You left the hunt. Monsters 0,
      Level XP 0, Gold 0 gp" and left out the Defense 18 to 20 and the 176 g; its 12-hour end read "The hunt reached its time limit." */
   await t('S8 a training session\'s card is the skill it gave and the fee it cost, from the server, in the yard\'s own words', () => {
@@ -1494,6 +1504,11 @@ async function runTests(M) {
     /* never the shelf order: an earlier shelf's dearer rung loses to a later shelf's cheaper one (the Tempering shelf, the old earlier-and-dearer
        row here, left with lane/tp-im-steps; the chest's shelf stands before the bag's) */
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
+    /* A FULL BAG SENT THE HERO HOME (played 2026-12-23: 627,000 gp, and a 150,000 gp dummy was named over 20 bag spaces for 3,000): room first */
+    const rich = { ...all, home: deedHome(true), purse: 627000 };
+    eq([shelf(rich).kind, shelf({ ...rich, full: true }).kind], ['dummy', 'bag'], 'small change waits, but not after a hunt a full bag ended');
+    eq(shelf({ ...rich, full: true, purse: 900 }).kind, 'bag', 'CONTROL: short of the rung, it is still the nearest');
+    eq(shelf({ ...rich, full: true, bagGrow: { ...grow, next: null } }).kind, 'dummy', 'no rung left: the shelf as before');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
     eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
@@ -1726,10 +1741,27 @@ async function runTests(M) {
     eq([gone.live.points, gone.card().points, gone.card().reason], [300, 420, 'event_over'], 'the live report, the stored one, and what ended it');
     const h = M.HS.huntOf(gone.cs);
     eq([M.MD.endWords(gone.card().reason), PE.whyEnded(h), AH.endedAlone(h.endReason)], ['Event ended', 'Event ended', true], 'the summary, the alert, and an end nobody pressed');
-    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, null, 'no tip to pick a When the hunt ends choice, which the event\'s end does not start');
+    eq(AH.afterHuntOf({ active_kind: 'idle' }, { ended: true, endedAtMs: 1000, endReason: h.endReason, huntId: 'mill_pond' }, 61000 * 60, null).next, 'away.next_gather', 'the tip that names When the hunt ends, which the event\'s end starts (1801)');
+    /* the running hunt's own plan: in his room the last job starts when the event ends too, elsewhere when stamina runs out */
+    const HF = await import(u('src/shell/hunt-after.js'));
+    const plan = (hunt) => HF.thenWords({ read: (k) => ({ hunt: { hunt_id: hunt, session_id: SID, session: { id: SID, phase: 'hunting' } }, hunt_after: { choice: 'job', grace_s: 60, job: { kind: 'trade_job', id: 'ore_b0', left: 1 }, now: { session: SID, choice: 'job' } } })[k] });
+    eq([plan('mill_pond'), plan('mill_cellar')], ['When the event ends or stamina runs out, your hero goes back to the last job: Mine Copper Ore.', 'When stamina runs out, your hero repeats the last job: Mine Copper Ore.'], 'the running hunt\'s plan');
+    /* a companion\'s end in the seconds the event was sending them home is the event\'s; one while he still stands is the companion\'s */
+    const WS = await import(u('src/session/world-boss-sections.js')), wb = (home) => ({ read: () => ({ last: { session: SID, points: 1, home } }) });
+    eq(['left', 'party_member_left', 'died'].map((x) => WS.endReasonOf(wb(HOME), SID, x)).concat(WS.endReasonOf(wb(null), SID, 'party_member_left')), ['event_over', 'event_over', 'died', 'party_member_left'], 'whose end it was');
     eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
     eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    /* ...and why it is off: while he is here, where the way in is; after his event, that it ended */
+    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt again is off');
+    /* THE RETURN CARD (played 2026-12-23: 11 h 37 min against him said only what the supplies cost): what ended the hunts, said once for a four of
+       whom one has gone on to train, and the account's points with whether a reward waits */
+    const AP = await import(u('src/shell/away-party.js'));
+    const homeCs = (slot, o = {}) => ({ slot, read: (k) => ({ hunt: { session_id: SID + slot, hunt_id: 'mill_pond', ended: true, session: { end_reason: 'left' } },
+      world_boss: { live: false, min_level: 13, marks: [], points: 9178, due: o.due || 0, last: o.other ? null : { session: SID + slot, points: 9178, home: HOME } } })[k] });
+    const four = [0, 1, 2, 3].map((slot) => ({ slot, session: SID + slot, facts: { name: 'H' + slot, kills: 5 } })), eachCs = (o) => (a) => homeCs(a.slot, o);
+    eq([AP.endedLineOf(four.slice(0, 1), eachCs()), AP.endedLineOf(four, eachCs()), AP.endedLineOf(four, (a) => (a.slot === 2 ? homeCs(9) : homeCs(a.slot)))], ['The event ended.', 'The event ended.', 'The event ended.'], 'what ended them, once');
+    eq([AP.bossLineOf(four, eachCs()), AP.bossLineOf(four, eachCs({ due: 2 })), AP.bossLineOf(four, eachCs({ other: true }))], ['Event Points: 9,178.', 'Event Points: 9,178. Claim rewards in Hunts.', ''], 'its points line');
     /* a Leave pressed while he stands is a Leave */
     const own = await play({ session: SID, points: 420, home: null });
     eq([own.card().reason, own.card().points], ['left', 420], 'a pressed Leave');
@@ -1777,8 +1809,15 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: "[{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]", to: '[]' },
   { test: 'WB-1', file: 'src/hunt-view/summary-recorder.js', from: ' fillEvent(cs, s);', to: '' },
   { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
+  /* the return card repeats one event's end for every hero, has no words for it, or leaves the points out; Hunt again sends the player to a door that has gone */
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "return Array.from(new Set(out)).join(' ');", to: "return out.join(' ');" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "'bag_full', 'outgrown', EVENT_OVER]", to: "'bag_full', 'outgrown']" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: "b.due > 0 ? 'away.boss_ready' : 'away.boss_points'", to: "'away.boss_points'" },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: '(a) => bossHuntOf(heroOf(a), a.session)', to: "(a) => bossHuntOf(heroOf(a), heroOf(a).read('world_boss').last.session)" },
+  { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: '(worldBossOf(cs) || {}).live ?', to: 'true ?' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
-  { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
+  { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: " || why === 'party_member_left'", to: '' },
+  { test: 'WB-1', file: 'src/shell/hunt-after.js', from: "event ? 'away.then_work_event' : 'away.then_work'", to: "'away.then_work'" },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
   { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: '.sort((a, b) => b.bid - a.bid)', to: '' },
@@ -1866,6 +1905,7 @@ const MUTANTS = [
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
+  { test: 'S10b', file: MODEL, from: ' || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item)))', to: '' },
   { test: 'S10', file: MODEL, from: '  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;', to: '  return null;' },
   { test: 'A2', file: RECORDER, from: "const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };", to: "const ex = { deaths: [] };" },
   /* the level line (L1, L2) */
@@ -1978,6 +2018,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T5', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

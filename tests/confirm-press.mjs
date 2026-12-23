@@ -274,7 +274,7 @@ async function checks(overrides, shots, opts = {}) {
       /* CP-DRY: a hero with no Stamina is home at the first save, so both presses ask first and the next one goes (played 2026-12-23) */
       const tired = await open({ mutateEnv: (e) => { homeFrom(IN)(e); e.state.level_xp = charXpForLevel(20); e.stamina = { ...e.stamina, ms: 0 }; } });
       if (tired.up) {
-        const went = () => sent(tired.s, 'hr_hunt_enter').length, dry = /^Enter anyway \| .*\S ran out of stamina\. .*Press again to go\.$/;
+        const went = () => sent(tired.s, 'hr_hunt_enter').length, dry = /^Enter Anyway \| .*\S ran out of stamina\. .*Press again to go\.$/;
         if (!(await wait(tired.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(tired.page, 'l', 'hunt-summary');
         await press(tired.page, S + '[data-hs-act="again"]', 'CP-DRY', { ms: 500 });
         const again = await says(tired.page, S + '[data-hs-act="again"]', S + '.hh-intent-msg');

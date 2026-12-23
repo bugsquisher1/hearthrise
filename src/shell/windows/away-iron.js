@@ -67,6 +67,12 @@ const NEXT = '<section class="ir-next" hidden><h4 class="hw-ledger-head is-on ir
   + '<dl class="ir-rows"><div class="ir-row ir-ground"><dt></dt><dd></dd></div><div class="ir-row ir-time"><dt></dt><dd></dd></div><div class="ir-row ir-first"><dt></dt><dd></dd></div></dl>'
   + '<table class="ir-roster"><thead><tr><th scope="col"></th><th scope="col" class="is-num"></th><th scope="col"></th></tr></thead><tbody></tbody></table></section>';
 
+/** A hunter's state now, one word: still out, at the job its hunt's end sent it to (1795; played 2026-12-23: today's card said "In town." over heroes at work), or in town. */
+export function stateWordOf(cs, a) {
+  const now = cs ? awayNowOf(cs, a) : null;
+  return !now ? '' : !now.ended ? t(now.training ? 'away.ir_st_train' : 'away.ir_st_busy') : t(openJobOf(cs) ? 'away.ir_st_work' : 'away.ir_st_town');
+}
+
 /** The heroes the next hunt is about: the server plan's when it has come, else the heroes the card's lines name. */
 function heroesFor(ctx, list) {
   const plan = carryPlanFor(ctx);
@@ -99,8 +105,6 @@ export function patchIronAway(root, ctx, { list, best }) {
   /* one table for the party (owner 2026-12-22, the return is "confusing"): who, doing what, stamina left, gold; the Levels gained stand above it */
   const n = nextHuntOf(heroesFor(ctx, list)), nextAt = (r) => n.rows.find((x) => x.name === r.name) || null;
   const res = resultsOf(list).rows, heroAt = (a) => ctx.peers().find((p) => p.slot === a.slot) || null;
-  const stateWord = (a) => { const cs = heroAt(a), now = cs ? awayNowOf(cs, a) : null;
-    return !now ? '' : !now.ended ? t(now.training ? 'away.ir_st_train' : 'away.ir_st_busy') : t('away.ir_st_town'); };
   prop(pt, 'hidden', !res.length);
   text(pt.querySelector('.ir-party-h span'), t('away.ir_party'));
   text(pt.querySelector('.ir-party-h small'), n.now && n.ground ? huntName(n.ground) : '');
@@ -113,7 +117,7 @@ export function patchIronAway(root, ctx, { list, best }) {
       const a = list.find((x) => x.key === r.key);
       text(tr.children[0], r.name);
       const x = nextAt(r), lead = !!x && x.first, low = !!x && (x.st === 'rest' || x.st === 'short');
-      text(tr.children[1], lead ? t('away.ir_first') : low ? t('away.ir_st_' + x.st) : a ? stateWord(a) : '');
+      text(tr.children[1], lead ? t('away.ir_first') : low ? t('away.ir_st_' + x.st) : a ? stateWordOf(heroAt(a), a) : '');
       cls(tr, 'is-first', lead);
       text(tr.children[2], x && x.ms !== null ? spanWords(x.ms) : '–');
       text(tr.children[3], r.gold === null ? '–' : goldWords(r.gold));

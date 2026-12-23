@@ -3,7 +3,7 @@
   "class": "brute",
   "style": "s1",
   "material": "native",
-  "lift": 4,
+  "lift": 1,
   "source": "sir_yew.png",
   "anchor_px": [
     32,

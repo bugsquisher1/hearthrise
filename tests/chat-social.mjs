@@ -185,11 +185,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore };
 }
 
 /* ── PURE ── */
@@ -357,6 +357,15 @@ async function pureRules(M) {
     social.chat.party = null;
     walk.push(M.chatWin.openTabOf(tabs(false), social, 'party'));
     if (walk.join() !== 'global,party,global,global') fail('CW-PARTY Chat opens alone, in a new party, after Global was picked, out again on ' + walk.join());
+    /* a party of the account's own heroes is nobody to talk to: Global, until a friend sits in it (played on v0.3.40, 2026-12-23) */
+    const own = { chat: { party: 'party:aaaaaaaa-0000-4000-8000-000000000002', alone: true }, chatTab: null }, first = M.chatWin.openTabOf(tabs(true), own, null);
+    own.chatTab = first; own.chat.alone = false;
+    const joined = M.chatWin.openTabOf(tabs(true), own, first);
+    if (first + ',' + joined !== 'global,party') fail('CW-PARTY with the account\'s own heroes alone, then with a friend, Chat opens on ' + first + ',' + joined);
+    const uid = 'aaaaaaaa-0000-4000-8000-0000000000e1', ids = (a) => ({ read: (k) => (k === 'party_people' ? a.map((user, seat) => ({ seat, user, slot: seat, name: 'N' + seat })) : undefined) });
+    const alone = (a) => Object.getOwnPropertyDescriptor(M.chatStore.ChatStore.prototype, 'alone').get.call({ _account: { userId: uid }, character: () => ids(a) });
+    const read = [alone([uid, uid]), alone([uid, 'aaaaaaaa-0000-4000-8000-0000000000e2']), alone([])];
+    if (read.join() !== 'true,false,false') fail('CW-PARTY own heroes alone, with a friend, nobody sent: alone reads ' + read.join());
   }
   // CW-8d, the rule itself: the window manager's calls in, its closes and opens out
   {
@@ -2082,7 +2091,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       await page.press('.hc-field', 'Enter');
       if (!await wait(page, () => /No player by that name/.test((document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent || ''), null, 3000)) fails.push('WH-NAME [' + tag + '] an unknown name says ' + JSON.stringify(await msg()));
       const asked = s.calls.slice(w0).filter((c) => c.name === 'hr_whisper_send').map((c) => c.body.p_target);
-      if (asked.join() !== 'Nobody') fails.push('WH-NAME [' + tag + '] "/w Nobody" asked the server for ' + JSON.stringify(asked) + ', want the name');
+      if (asked.join() !== 'Nobody are,Nobody') fails.push('WH-NAME [' + tag + '] "/w Nobody are you there" asked the server for ' + JSON.stringify(asked) + ', want the two-word name, then the first word');
       await page.evaluate((uid) => window.__hub.send('chat:inbox:' + uid, { t: 'whisper', line: { id: '00000000-0000-4000-8000-00000000f0b' + Math.floor(Math.random() * 9), from_id: 'aaaaaaaa-0000-4000-8000-0000000000c8',
         from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
       if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
@@ -2384,6 +2393,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['[CW-PARTY] a party of own heroes opens Chat on Party', 'src/shell/windows/chat.js', '(!social.chat.alone && social.chat.party) || null', 'social.chat.party || null'],
+  ['[CW-PARTY] a friend in the party reads as nobody', 'src/social/chat-store.js', 'seats.every((p) => p.id === this._account.userId)', 'true'],
   /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
   ['[SNAP-1] the social side reads its own over the start read', 'src/social/social-session.js',
     "const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;", 'const boot = null;'],
@@ -2541,7 +2552,8 @@ const PAGE_MUTANTS = [
   ['[WH-6] the top of the log asks for nothing', 'src/shell/windows/chat.js', 'if (list.scrollTop < 40) TOPS.get(list)();', ''],
   ['[WN-3] a drawn event notice stands still', 'src/shell/windows/chat.js', "  if (l.reads) text(el.querySelector('.hc-body'), partsAt(l, now).map((p) => p.text).join(''));\n", ''],
   ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), (at.left !== DOCK_EDGE && !uiIron(doc)) || (at.max !== null && at.max < minH))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
-  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
+  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body, ...(two ? { two } : {}) };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
+  ['[WH-NAME] a two-word name is only its first word', 'src/shell/windows/chat.js', 'wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null', 'null'],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
   ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],
   /* QA pass 9 */

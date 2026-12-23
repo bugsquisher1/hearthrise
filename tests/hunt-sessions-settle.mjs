@@ -7028,7 +7028,7 @@ const MUTANTS = [
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask reads without the mark', file: join(FN, 'hunt-settle.js'),
     from: "  const [read] = got ? [got] : await (mode === 'settle' && o.live === true && o.watch !== false", to: '  const [read] = got ? [got] : await (false' },
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask\'s save marks nothing (the mark lags the record it answered)', file: join(FN, 'hunt-settle.js'),
-    from: "        watch: mode === 'settle' && o.live === true ? { user, slot } : null,", to: '        watch: null,' },
+    from: "        watch: mode === 'settle' && o.live === true ? { user, slot } : null, tick: mode === 'tick' });", to: "        watch: null, tick: mode === 'tick' });" },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] a confirm always saves (no flush)', file: join(FN, 'hunt-settle.js'),
     from: "if (o.confirm === true && mode === 'settle' && !degraded && flushDue(plan, p.out) === null) {", to: 'if (false) {' },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] the flush never comes due', file: join(FN, 'hunt-settle.js'),

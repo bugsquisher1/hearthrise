@@ -21,6 +21,9 @@
 //             tier past it (before, the Thicket paid a Level 110 four most)
 //   GA-STEP   THE NEXT GROUND IS A STEP UP (lane/ladder-10-30, 12-targets C-11 at the same Level): past the band of a ground that fades (DANGER_GROUNDS fadeSteps), the
 //             starter four back at its hold is told MOVE_ON_PM of that ground's hour or more by the next tier's ground whose band holds it, at every Level it does
+//   GA-NIGHT  A FIRST NIGHT IN THE SEWER STILL PAYS (2026-12-23): its band tops at 9 and a twelve-hour night started at 7 ends at 15 or 16, so its fade is what a new
+//             account finds in the morning. The four back at its hold four Levels past the top is told FIRST_NIGHT_PM of the hour it had at the top or more (at
+//             fadeSteps 55 a night from Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold), and the Thicket is told more at every Level of its band past 9
 //   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-126 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
 //             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
 //             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
@@ -54,6 +57,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
 export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
+/* what a four's hour at the Sewer keeps four Levels past its band: 976 of 1000 told at fadeSteps 10, 400 at 55 */
+export const FIRST_NIGHT_PM = 800;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };
@@ -62,7 +67,8 @@ const floorOf = (g) => DANGER_GROUNDS[g].floorStep;
 const holdOf = (g, L, shape = 'four') => { const r = GROUND_PAY[g][shape]; return (r.find((x) => x[0] >= L) || r[r.length - 1])[7]; };
 export const CELLS = Object.freeze([
   ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead'].map((g) => ['GA-NEW', g, 15, 'four', 'given', floorOf(g)]),
-  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade'].map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
+  /* the Quickthorn Maze (18 to 27) joins them the day it opens: a new four at 20 is then sent there */
+  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade', 'quickthorn_maze'].filter((g) => !HUNT_INDEX[g].staged).map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
   ['GA-NEW', 'muster_barrows', 60, 'four', 'given', floorOf('muster_barrows')],
   ['GA-NEW', 'wickstead', 12, 'pair', 'given', floorOf('wickstead')],
   ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 12, s, 'given', floorOf('wickstead')]),
@@ -148,6 +154,10 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
     }
   }
   if (stepped < 20) red.push('GA-STEP CONTROL: ' + stepped + ' Levels judged');
+  /* GA-NIGHT: the Sewer four Levels past its band, and the Thicket over it */
+  const sewer = 'millrace_sewer', thicket = 'meadowbrook_thicket', edge = HUNT_INDEX[sewer].band[1], late = held4(sewer, edge + 4), early = held4(sewer, edge);
+  if (!(late * 1000 >= early * FIRST_NIGHT_PM)) red.push(`GA-NIGHT a four at ${edge + 4} in the Sewer is told ${Math.round(late)}, at ${edge} it was told ${Math.round(early)}`);
+  for (let L = edge + 1; L <= HUNT_INDEX[thicket].band[1]; L++) if (!(held4(thicket, L) > held4(sewer, L))) red.push(`GA-NIGHT a four at ${L} is told ${held4(sewer, L)} in the Sewer, ${held4(thicket, L)} in the Thicket`);
   /* GA-SOLO: every lone role and the pair against the four, at its hold, on both bars, Level by Level through the band */
   let lone = 0;
   for (const g of SOLO_HELD) {
@@ -209,6 +219,9 @@ export function mutants(w, files) {
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
     ['an outgrown ground keeps its band top\'s pay past it (no fade, lane/ladder-10-30)', 'GA-STEP', [(h, c) => (Number.isInteger((DANGER_GROUNDS[h] || {}).fadeSteps) && c.level > DANGER_GROUNDS[h].topLevel ? payPm(h, { ...c, level: DANGER_GROUNDS[h].topLevel }) : payPm(h, c)), advise, w, files]],
+    /* THE FIRST NIGHT, PLANTED: the Sewer at fadeSteps 55 (400 of its top's hour at Level 13), and a Sewer that never fades */
+    ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
+    ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1400, net: 1150 } : p)), advise, w, files]],
     /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
     ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['a pair on Bellstone Cut is paid 1.5 of the four\'s head', 'GA-SOLO', [(h, c) => { const p = payPm(h, c); if (!p || h !== 'bellstone_cut' || c.size !== 2) return p; const f = payPm(h, { ...c, size: 4, own: c.own ? 4 : 0 }); return { ...p, net: Math.round(f.net * 1.5) }; }, advise, w, files]],

@@ -231,8 +231,8 @@ async function checks() {
       const H = 3600000, xp = skillXpForLevel('melee', 10);
       const tr = { maxHours: null, quotes: [{ skill: 'melee', xpH: 30000, feeH: 1300 }], run: { skill: 'melee', where: 'yard', since: 0, reserve: null } };
       const all = runLeftOf(tr, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      const kept = runLeftOf({ ...tr, run: { ...tr.run, reserve: 30000 } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      if (!all || !kept || !kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
+      const kept = runLeftOf({ ...tr, run: { ...tr.run, stop: { hours: null, level: null, reserve: 30000 } } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      if (!all || !all.gold || !kept || kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
     }
     /* TR-13 (the window) */
     {
@@ -261,7 +261,7 @@ async function checks() {
     }
     /* TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23: a Level 16 healer's window stood on Melee 1, one press from paying for it) */
     {
-      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start training (56 gp/h)'], ['shortbow', 'ranged', 'Start training (80 gp/h)'], [null, 'melee', 'Start training (272 gp/h)']]) {
+      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start Training (56 gp/h)'], ['shortbow', 'ranged', 'Start Training (80 gp/h)'], [null, 'melee', 'Start Training (272 gp/h)']]) {
         if (weapon && !ITEMS[weapon]) { fails.push('harness: no item ' + weapon); continue; }
         const s = world({ weapon });
         const { ctx, page } = await open(s);
@@ -322,6 +322,20 @@ async function checks() {
         await labelsOnly(page, 'after Stop');
       }
       if (errors.length) fails.push('TR-2 console: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    /* TR-13 THE RUN KEEPS SAYING IT (played on v0.3.40, 2026-12-23: Start said the gold to keep, and "until the gold runs out" did not) */
+    for (const [reserve, want] of [[2600, 'Gold to keep: 2,600 gp'], [null, '']]) {
+      const yard = Object.assign(clone(BASE_ENV.hunt), { session_id: '00000000-0000-4000-a000-0000000000b1', hunt_id: 'training_yard_melee', ended: false });
+      yard.session = { id: yard.session_id, hunt: 'training_yard_melee', phase: 'hunting' };
+      const run = { skill: 'melee', where: 'yard', since: iso(Date.now() - 20 * 60000), fee_h: 272, paid: 272 };
+      const { ctx, page, errors } = await open(world({ hunt: yard, training: SECTION({ run: reserve ? { ...run, stop: { reserve } } : run }) }));
+      if (!await openTraining(page)) fails.push('TR-13 the Training window did not open on a running yard session');
+      else {
+        const keeps = await q(page, '.tw-run-keeps');
+        if (keeps !== want) fails.push('TR-13 a run that keeps ' + reserve + ' reads ' + JSON.stringify(keeps));
+      }
+      if (errors.length) fails.push('TR-13 the run\'s console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     /* TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423: the sheet stands above the action bar while the yard runs, 275 px, and the sticky

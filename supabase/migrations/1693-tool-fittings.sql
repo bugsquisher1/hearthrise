@@ -49,8 +49,8 @@ begin
     raise exception 'PRECONDITION: a job cannot pass a pace of 1200 (apply 1691-tool-fittings-trade-formulas-catalogue.generated.sql first)'; end if;
   -- the bodies restated whole are 1523's, 1645's and 1676's, or this file's own: another file's change is never overwritten blind
   for r in select p.oid::regprocedure::text as sig, md5(replace(p.prosrc, chr(13), '')) as m, strpos(p.prosrc, 'TOOL-FITTINGS (1693') > 0 as mine
-             from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_work_town_of', 'hr_work_view', 'hr_trade_order_bound', 'hr_trade_order_roll') loop
-    if not r.mine and r.m <> all (array['21e74f25c2d9242b9c33a6b497b96f4d', 'b51b98cc66cf8aba55f391c67ad5160d', 'b46a55a9912a13b98aa5727c570e9de7', '6193d6834f008b9c7068437a2d8ad1d8']) then
+             from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_work_town_of', 'hr_work_view', 'hr_trade_order_bound', 'hr_trade_order_roll', 'hr_trade_job_quote') loop
+    if not r.mine and r.m <> all (array['21e74f25c2d9242b9c33a6b497b96f4d', 'b51b98cc66cf8aba55f391c67ad5160d', 'b46a55a9912a13b98aa5727c570e9de7', '6193d6834f008b9c7068437a2d8ad1d8', '2c654065c154a71d9fbbdcc1a3056a67']) then
       raise exception 'PIN: % moved since 1693 was cut from it; re-derive it', r.sig; end if;
   end loop;
 end $mig$;
@@ -206,6 +206,38 @@ begin
   return r || jsonb_build_object('last', (select jsonb_object_agg(k, (r->>k)::bigint - (w->>k)::bigint) from unnest(array['plain', 'fine', 'master', 'returned']) k));
 end $fn$;
 
+-- the start's decision: 1523 had patched it already, so it is written out whole (tests/patch-chain-guard.mjs)
+create or replace function public.hr_trade_job_quote(p_user uuid, p_slot int, p_recipe text, p_count int)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare r public.hr_trade_recipes%rowtype; g record; v_full jsonb; v_one jsonb; v_w jsonb; v_pace int; v_fee bigint;
+begin
+  -- K1 (1073-k1-job-slice.sql): THE START'S DECISION WITHOUT A WRITE (header §3): the gates (hr_trade_open_of, the list's own), then the
+  -- count and its price. Refusals in the spec's order, after `busy`.
+  select * into r from public.hr_trade_recipes where recipe = p_recipe;
+  if not found then return jsonb_build_object('ok', false, 'error', 'bad_recipe', 'why', 'not_a_recipe'); end if;
+  select * into g from public.hr_trade_open_of(p_user, p_slot, p_recipe);
+  if g.refusal is not null then return g.refusal; end if;
+  /* p_count null: how many the day allows, no count priced */
+  if p_count is null then return jsonb_build_object('ok', true, 'level', g.lv, 'count_cap', g.cap, 'stop', g.stop_at); end if;
+  if p_count < 1 or p_count > g.cap then
+    return jsonb_build_object('ok', false, 'error', 'count_cap', 'count_cap', g.cap); end if;
+  -- WORK-BENCHES (1502-work-benches.sql): lit, no fee, the bench's pace and the tools this start replaces
+  -- WORK-TOOLS (1523-work-tools.sql): `made` of them come from Storage
+  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit_yield` and `fit_xp` are what its fitting gives this recipe
+  v_w := public.hr_work_town_of(p_user)->r.trade;
+  v_pace := coalesce((v_w->>'pace')::int, 1000);
+  v_fee := case when v_w is null then public.hr_trade_job_fee(r.kind, r.band, p_count) else 0 end;
+  v_full := public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, v_pace, p_count, 1000000000000);
+  v_one := public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, v_pace, 1, 1000000000000);
+  return jsonb_build_object('ok', true, 'recipe', r.recipe, 'kind', r.kind, 'trade', r.trade,
+    'stage', (select k.stage from public.hr_trade_kinds k where k.kind = r.kind), 'face', r.face, 'band', r.band,
+    'rung', r.rung, 'r_level', r.r_level, 'level', g.lv, 'count', p_count, 'count_cap', g.cap, 'fee', v_fee,
+    'spent_ms', (v_full->>'spent_ms')::bigint, 'attempt_ms', (v_one->>'spent_ms')::bigint, 'inputs', r.inputs,
+    'ends_at', least(now() + ((v_full->>'spent_ms')::bigint * interval '1 millisecond'), g.stop_at))
+    || case when v_w is null then '{}'::jsonb else jsonb_build_object('pace', v_pace, 'fit_yield', public.hr_work_fit_yield(v_w, g.lv, r.r_level), 'fit_xp', v_w->'xp', 'work', jsonb_build_object('tools', v_w->'tools', 'made', v_w->'made', 'fit', public.hr_work_fit_for(v_w, g.lv, r.r_level), 'tool_gold', v_w->'tool_gold',
+              'gold', v_fee + (v_w->>'tool_gold')::bigint)) end;
+end $fn$;
+
 -- ── §4 THE JOB BODIES, SPLICED ───────────────────────────────────────────────
 -- (function, times, the text that is there, the text that replaces it). A body already carrying the mark is this file's own and is left alone; any
 -- other must hold each text exactly that often, so an edit of 1645 stops this file instead of being dropped by it.
@@ -213,7 +245,7 @@ do $mig$
 declare r record; v_def text; v_sig text;
 begin
   foreach v_sig in array array['public.hr_trade_quotes_of(uuid,integer,text)', 'public.hr_trade_order_row(uuid,integer,text,integer,jsonb,bigint,bigint,bigint,timestamptz,jsonb,bigint)',
-                                   'public.hr_trade_job_quote(uuid,integer,text,integer)', 'public.hr_trade_order_decide(uuid,integer,text,bigint)',
+                                   'public.hr_trade_order_decide(uuid,integer,text,bigint)',
                                    'public.hr_trade_job_count_quote(integer,text,integer)', 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
                                    'public.hr_trade_job_close(uuid,integer,timestamptz,boolean)', 'public.hr_trade_job_land(integer)', 'public.hr_trade_jobs_view(uuid,integer)'] loop
     v_def := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
@@ -237,14 +269,7 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `made` counts the success i
 $n$),
       ('hr_trade_order_row', 1, $o$'made', p_work->'made',$o$, $n$'made', p_work->'made', 'fit', public.hr_work_fit_for(p_work, p_level, r.r_level),$n$),
       ('hr_trade_order_row', 1, $o$(v_max % v_out)::int, v_out, 1000000000000);$o$, $n$(v_max % v_out)::int, v_out, 1000000000000, public.hr_work_fit_yield(p_work, p_level, r.r_level));$n$),
-      -- the start's decision
-      ('hr_trade_job_quote', 1, $o$  v_w := public.hr_work_town_of(p_user)->r.trade;
-$o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit_yield` and `fit_xp` are what its fitting gives this recipe
-  v_w := public.hr_work_town_of(p_user)->r.trade;
-$n$),
-      ('hr_trade_job_quote', 1, $o$jsonb_build_object('pace', v_pace, 'work',$o$,
-       $n$jsonb_build_object('pace', v_pace, 'fit_yield', public.hr_work_fit_yield(v_w, g.lv, r.r_level), 'fit_xp', v_w->'xp', 'work',$n$),
-      ('hr_trade_job_quote', 1, $o$'made', v_w->'made',$o$, $n$'made', v_w->'made', 'fit', public.hr_work_fit_for(v_w, g.lv, r.r_level),$n$),
+      -- the start's decision by amount
       ('hr_trade_order_decide', 1, $o$  q := public.hr_trade_job_quote(p_user, p_slot, p_recipe, 1);
 $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `made` counts the success its fitting adds
   q := public.hr_trade_job_quote(p_user, p_slot, p_recipe, 1);

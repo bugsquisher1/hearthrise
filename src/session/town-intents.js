@@ -27,6 +27,13 @@ function quoteOf(q) {
   return Object.freeze({ n: int(q.n) || 0, perDay: int(q.per_day), price: int(q.price), seconds: int(q.seconds), bookS: int(q.book_s),
     bookedS: int(q.booked_s) || 0, last: word(q.last) });
 }
+/* A round's party damage (1629-round-bonus.sql): what it adds, the hours each round of the day adds, and how long the account's hours still run by the
+   server's own clock; null while its switch is off. */
+function bonusOf(b, nowMs) {
+  if (!isObj(b) || int(b.pm) === null || !Array.isArray(b.hours)) return null;
+  const until = int(b.until_ms);
+  return Object.freeze({ pm: b.pm, hours: Object.freeze(b.hours.map(int)), leftMs: until !== null && nowMs !== null ? Math.max(0, until - nowMs) : 0 });
+}
 function mineOf(m) {
   if (!isObj(m) || !word(m.show)) return null;
   return Object.freeze({ show: m.show, fromMs: int(m.from_ms), untilMs: int(m.until_ms), behind: word(m.behind) });
@@ -39,12 +46,25 @@ function crierOf(c) {
     mutedUntil: typeof c.muted_until === 'string' && c.muted_until ? c.muted_until : null });
 }
 
+/* Who fed the fire and who bought the rounds (1535-hearth-offerings.sql, 1626-havora-remembers.sql): `by` is null for a hero who hides. Null while the
+   server sends no such list: the window then draws none, it never reads an empty one out of silence. */
+function rowsOf(list, ok) {
+  if (!Array.isArray(list)) return null;
+  return Object.freeze(list.filter((r) => isObj(r) && int(r.from_ms) !== null && int(r.until_ms) !== null && ok(r)).map((r) => Object.freeze({
+    by: typeof r.by === 'string' && r.by ? shownName(r.by) : null, fromMs: r.from_ms, untilMs: r.until_ms, flame: word(r.flame), item: word(r.item) })));
+}
+function offeringsOf(o) {
+  const recent = isObj(o) ? rowsOf(o.recent, (r) => !!word(r.flame)) : null, queued = isObj(o) ? rowsOf(o.queued, (r) => !!word(r.flame)) : null;
+  return recent && queued ? Object.freeze({ recent, queued }) : null;
+}
+
 /** That answer, checked field by field and frozen; null when it is not the server's shape (the window then says so, it never invents a price). Pure. */
 export function parseSinks(b) {
   if (!isObj(b) || b.ok !== true) return null;
   const powder = quoteOf(b.powder), round = quoteOf(b.round);
   if (!powder || !round) return null;
-  return Object.freeze({ hunting: b.hunting === true, level: int(b.level), powder, round, mine: isObj(b.powder) ? mineOf(b.powder.mine) : null, crier: crierOf(b.crier) });
+  return Object.freeze({ hunting: b.hunting === true, level: int(b.level), powder, round, bonus: bonusOf(b.round.bonus, int(b.now_ms)), mine: isObj(b.powder) ? mineOf(b.powder.mine) : null, crier: crierOf(b.crier),
+    nowMs: int(b.now_ms), offerings: offeringsOf(b.offerings), rounds: rowsOf(b.rounds, () => true) });
 }
 
 /** The window's read: { ok: true, sinks } or { ok: false, error }. */
@@ -103,7 +123,7 @@ export function parseWorks(b) {
   if (stageAt.some((v) => v === null)) return null;
   return Object.freeze({ project: b.project, name: typeof b.name === 'string' ? say(b.name) : '', total: b.total, goal: b.goal, left: int(b.left) || 0, stage: b.stage, stageAt: Object.freeze(stageAt),
     finished: b.finished === true, minGift: int(b.min_gift), perDay: int(b.per_day), givenToday: int(b.given_today) || 0, leftToday: int(b.left_today) || 0, maxGift: int(b.max_gift) || 0,
-    lastGift: int(b.last_gift), gold: int(b.gold) || 0, place: int(b.place), plaque: plaqueOf(b.plaque) });
+    lastGift: int(b.last_gift), gold: int(b.gold) || 0, place: int(b.place), plaque: plaqueOf(b.plaque), finishedMs: int(b.finished_ms) });
 }
 
 /** The Works tab's read: { ok: true, works } or { ok: false, error }. */

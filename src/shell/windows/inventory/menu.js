@@ -3,6 +3,7 @@
 import { kindOf, equipSlotFor, namedFuelOf, cookOf, storeSpent } from '../../bag-model.js';
 import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
+import { tw } from './iron-words.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock, loadsAmmo } from './state.js';
@@ -15,6 +16,9 @@ import { tradingShut } from '../market-door.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { nameOf } from '../../../session/item-sections.js';
+
+/** The new interface's own menu (?ui=iron): iron-menu.js puts its drawing here when it loads with the Inventory. */
+export const MENU = { draw: null };
 
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:
@@ -48,10 +52,10 @@ export function menuHtml(ctx, st, id) {
   const sellWhy = locked ? '' : !st.shop ? t('bag.shop_loading') : !st.shop.bids.has(id) ? t('bag.shop_wont') : storeSpent(st.shop, id) ? storeWords(st.shop.store) : '';
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
   const lockedWhy = locked ? t('bag.locked_first') : '';
-  h += item('m-sell', t('controls.sell_now'), !locked && !sellWhy, '', lockedWhy || sellWhy);
+  h += item('m-sell', tw('controls.sell_now'), !locked && !sellWhy, '', lockedWhy || sellWhy);
   /* trading off by the server's last market answer: one plain off line, never a press into a paused Weighhouse (market-door.js tradingShut) */
   if (tradingShut(st.cs)) h += item('m-market', t('bag.trading_later'), false, ' data-off-why="' + esc(t('bag.trading_later')) + '"', '');
-  else h += item('m-market', t('controls.list_on_market'), !locked, '', lockedWhy);
+  else h += item('m-market', tw('controls.list_on_market'), !locked, '', lockedWhy);
   h += giveHtml(st, item);
   h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
   h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
@@ -61,10 +65,10 @@ export function menuHtml(ctx, st, id) {
   const rule = st.rules ? (st.rules.loot[id] || 'keep') : null;
   const bids = st.shop ? st.shop.bids : null;
   const choice = ([v, w]) => {
-    const why = planBlock(id, v, bids) || (st.rules ? '' : t('bag.plans_loading'));
+    const why = planBlock(id, v, bids) || (st.rules ? '' : tw('bag.plans_loading'));
     return item('m-rule', w, !!st.rules && !why, ' data-rule="' + v + '" aria-pressed="' + (rule === v) + '"', why);
   };
-  for (const [group, words] of [['plan', t('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
+  for (const [group, words] of [['plan', tw('bag.loot_plan')], ['pickup', t('bag.on_pickup')]]) {
     h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
       + choicesFor(id).filter((c) => c[2] === group).map(choice).join('') + '</span>';
   }

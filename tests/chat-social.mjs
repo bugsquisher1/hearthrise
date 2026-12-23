@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js
+// mutant-anchors: src/social/ src/shell/window-drag.js src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -43,6 +43,8 @@
 //         marker the hunt's name; in a player's line a hunt marker stays as typed
 //   WN-2  A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql) names the piece as a link carrying it (its standing, base, Traits or
 //         Signature, so its card reads as the piece), each Trait by name and rank; its markers are a notice's only
+//   WN-3  A LIVE EVENT'S NOTICE, written with a day and time in UTC, says how long is left and counts down on screen; once that time has
+//         come it says what happened. Never a clock time, never UTC (owner, 2026-12-22)
 //   RB-1  WORLD_NOTICES.rare_drop (src/data/chat-channels.js) is the migration's seeded rule
 //   MN-1  THE MENU lists the data rows its providers allow, in row order: Trade
 //         never (hidden until its lane); no Message or Block on yourself; a
@@ -75,12 +77,12 @@
 //   ON-1  PLAYERS ONLINE (tracker r16; Tyler 2026-11-18; OP-1, 12-targets 20): the players, their heroes and the seven lines by
 //         activity come with hr_social_poll's answer (online_players, online, online_by), ONE request a poll naming the account's
 //         open character slots, replaced together by each answer; a refused, malformed or contradictory answer (lines that are not
-//         whole numbers adding up to the heroes, more players than heroes) reads "— online" with no lines, never the last numbers
+//         whole numbers adding up to the heroes, more players than heroes) reads "— players online" with no lines, never the last numbers
 //   ON-2  [page] the counter reads the server's "1 player online" at 12 px or more, on
 //         screen, overlapping no other widget; off by default on a phone
 //   ON-4  [page] the server's lines ("Heroes 3", "Hunting 1", "In town 2") show on hover and on keyboard focus, in order, a line at
 //         0 left out, on top, inside the screen, the counter's box unmoved; none without; the widget itself reads
-//         "6 players online" with its lines, then "— online" and no lines when the answer fails
+//         "6 players online" with its lines, then "— players online" and no lines when the answer fails
 //   ON-5  a hero that opens is stamped open at once, one poll for all that open together (the server pushes only to a stamped hero)
 //   ON-3  a page hidden past the grace keeps its account online for its friends: a slower poll, inside the server's online
 //         window on any timer the browser gives it, naming no hero (a hero nobody watches is not stamped watched); shown
@@ -356,6 +358,17 @@ async function pureRules(M) {
     if (a.steps('chat', false, true)) fail('CW-8d a Chat the player opened in this hunt steps aside when cramped');
     a.pass(false); a.pass(true);
     if (!a.steps('chat', false, true)) fail('CW-8d the Chat opened in the last hunt counts as opened in this one');
+    /* ?ui=iron: a reload (a new account object, the tab's store kept) finds the Chat the player opened in this hunt, cramped or not, until they shut it */
+    const tab = new Map(), hunting = (id) => ({ slot: 0, record: hero.record, setResidue: hero.setResidue, read: (k) => (k === 'hunt' ? { session_id: id, hunt_id: 'millrace_sewer' } : undefined) });
+    const load = (id, skin) => { ctx.account = {}; ctx.character = hunting(id); ctx.doc = { documentElement: { getAttribute: () => skin, dataset: { ui: skin } }, defaultView: { HearthriseStorage: { session: { get: (k) => tab.get(k) ?? null, set: (k, v) => tab.set(k, v), remove: (k) => tab.delete(k) } } } }; return make(); };
+    a = load('s1', 'iron'); if (a.asked(row)) fail('CW-8d a Chat nobody opened counts as asked for');
+    a.pass(true); a.keep('chat', true);
+    a = load('s1', 'iron'); if (!a.asked(row)) fail('CW-8d a reload shuts the Chat the player opened in the hunt');
+    a.pass(true); if (a.steps('chat', false, true)) fail('CW-8d after a reload the Chat opened in this hunt steps aside');
+    a = load('s2', 'iron'); a.asked(row); a.pass(true); if (!a.steps('chat', false, true)) fail('CW-8d after a reload the Chat opened in the last hunt stands cramped in the next');
+    if (load('s1', null).asked(row)) fail('CW-8d today\'s interface keeps the Chat over a reload');
+    a = load('s1', 'iron'); a.asked(row); a.pass(true); a.keep('chat', false);
+    if (load('s1', 'iron').asked(row) || tab.size) fail('CW-8d a Chat the player shut is back after a reload');
   }
   // CL-1
   const l = lineOf(row({ from_role: 'healer', created_at: '2026-10-18T09:05:00Z' }), { tz: 'utc' });
@@ -396,6 +409,18 @@ async function pureRules(M) {
     if (!spoof || spoof.system) fail('WN-1 a player\'s line with the notice\'s role reads as a notice');
     const said = lineOf(row({ body: 'meet in [[hunt:mill_cellar]]' }));
     if (!said || said.system || said.parts.map((x) => x.text || '').join('') !== 'meet in [[hunt:mill_cellar]]') fail('WN-1 a player\'s hunt marker became ' + JSON.stringify(said && said.parts));
+    /* WN-3: A LIVE EVENT'S NOTICE (hr_live_events_announce writes "until Monday at 22:00 UTC") says how long is left, by the server's clock at
+       each draw, and once that time has come what happened: never a clock time (owner, 2026-12-22). The date form crosses the year. */
+    const town = (body, created_at) => lineOf(row({ channel: 'system', from_id: null, from_name: 'Havora', from_level: null, from_weapon: null, body, created_at }));
+    const at3 = (l, now) => M.lines.partsAt(l, Date.parse(now)).map((x) => x.text).join('');
+    const on3 = town('Hearthrise: +25% Level XP until Monday at 22:00 UTC', '2026-12-25T22:00:20Z'), next3 = town('Hearthrise over. Next: Friday 22 January at 22:00 UTC', '2026-12-28T22:00:20Z');
+    const pond = town('Mossback is at the Mill Pond until Monday at 22:00 UTC', '2026-12-25T22:00:20Z'), glade = town('Mosslight Glade Weekend: +25% Rare Drop Chance until Monday at 22:00 UTC', '2026-12-25T22:00:20Z');
+    for (const [l, now, want] of [[on3, '2026-12-25T22:00:20Z', 'Hearthrise: +25% Level XP. Ends in 3d.'], [on3, '2026-12-28T18:35:00Z', 'Hearthrise: +25% Level XP. Ends in 3h 25m.'],
+      [on3, '2026-12-28T22:00:00Z', 'Hearthrise started: +25% Level XP.'], [next3, '2026-12-29T22:00:00Z', 'Hearthrise ended. Starts again in 24d.'], [next3, '2027-01-23T00:00:00Z', 'Hearthrise ended.'],
+      [pond, '2026-12-28T21:15:00Z', 'Mossback is at the Mill Pond. Leaves in 45m.'], [glade, '2026-12-27T22:00:00Z', 'Mosslight Glade Weekend: +25% Rare Drop Chance. Ends in 1d.']])
+      if (at3(l, now) !== want) fail('WN-3 at ' + now + ' the event\'s notice reads ' + JSON.stringify(at3(l, now)) + ', want ' + JSON.stringify(want));
+    if (/UTC|Havora/.test(on3.parts.map((x) => x.text).join(''))) fail('WN-3 the notice as it came reads ' + JSON.stringify(on3.parts));
+    if (said.reads || n.reads || M.lines.partsAt(said, 1) !== said.parts) fail('WN-3 a line with no time to come is read again at each draw');
     /* WN-2: A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql, the server's words from the piece's own row) reads "Mira found a Rare:
        [Mithril Sword] (File Breaker I).": the piece a link carrying itself (its standing, base and Traits, so its card is the piece's), each
        Trait its name and rank; a Signature by its own name; the markers are a notice's only (a player's line keeps them as typed) */
@@ -746,6 +771,11 @@ async function pureRules(M) {
     if (!bren || M.fwin.doingWords(bren) !== 'Online, mining') fail('FR-1 a friend mining online reads ' + JSON.stringify(bren && M.fwin.doingWords(bren)));
     f.apply({ friends: [{ id: OTHER, name: 'Hunter', online: false, doing: { kind: 'hunting', hunt: 'mill_cellar' } }], incoming: [], outgoing: [] });
     if (!/^Hunting in /.test(M.fwin.doingWords(f.friends()[0]))) fail('FR-1 a friend hunting with the game closed reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
+    /* ONE NAME A FRIEND (1586-friend-main-hero.sql): the row's name is the account's first hero; another hero's doings name that hero, and only then */
+    f.apply({ friends: [{ id: OTHER, name: 'Robin Vale', online: true, doing: { kind: 'working', trade: 'mining', name: 'Kett' } }], incoming: [], outgoing: [] });
+    if (M.fwin.doingWords(f.friends()[0]) !== 'Online, mining (Kett)') fail('FR-1 a friend whose second hero mines reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
+    f.apply({ friends: [{ id: OTHER, name: 'Robin Vale', online: true, doing: { kind: 'town', name: 7 } }], incoming: [], outgoing: [] });
+    if (M.fwin.doingWords(f.friends()[0]) !== 'Online, in town') fail('FR-1 a friend in town with a malformed hero name reads ' + JSON.stringify(M.fwin.doingWords(f.friends()[0])));
     /* The person is ONE hero: the server's slot rides it (the menu targets that hero); a malformed one is no slot. */
     f.apply({ friends: [{ id: OTHER, name: 'Wren Ashby', slot: 1, online: true, doing: { kind: 'town' } }], incoming: [{ id: UID, name: 'Me', slot: 'x' }] });
     if (f.friends()[0].slot !== 1 || f.incoming()[0].slot !== null) fail('FR-1 a person slot reads ' +JSON.stringify([f.friends()[0], f.incoming()[0]]));
@@ -828,7 +858,7 @@ async function pureRules(M) {
     if (M.online.onlineWords(soc.online.shown()) !== '1 player online' || lines() !== '[]') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()) + ' ' + lines());
     answer = { online: null, online_players: null, online_by: null };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
+    if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— players online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
     answer = { online: 1, online_players: 'many', online_by: BY({ town: 1 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
     if (soc.online.count !== null) fail('ON-1 a malformed count was shown: ' + soc.online.count);
@@ -1075,7 +1105,7 @@ async function pureRules(M) {
     const c1 = chats();
     rt.clanWord(M.rt.clanWordOf({ payload: { t: 'clan', kind: 'accepted', clan: 'Probe Wardens', tag: 'PWD', clan_id: E, by: 'Kell' } }));
     for (let i = 0; i < 5; i++) await tick();
-    if (JSON.stringify(said.map((a) => a.text)) !== '["Cole asked to join [PWD] Probe Wardens","Kell accepted your request to join [PWD] Probe Wardens"]') fail('CN-5 the pushes said ' + JSON.stringify(said.map((a) => a.text)));
+    if (JSON.stringify(said.map((a) => a.text)) !== '["Cole asked to join [PWD] Probe Wardens","Kell accepted the request to join [PWD] Probe Wardens"]') fail('CN-5 the pushes said ' + JSON.stringify(said.map((a) => a.text)));
     if (c1 !== c0 || chats() !== c0 + 1) fail('CN-5 the yes re-read the channels ' + (chats() - c1) + ' time(s), want once (the Clan tab), and a request ' + (c1 - c0) + ', want none');
     watch.destroy(); soc.destroy();
     const row = { id: 'dddddddd-0000-4000-8000-0000000000d1', channel: CLAN, from_id: null, from_name: 'Bram', body: 'claimed leadership of the clan. Kell was away for 15 days.', created_at: '2026-12-22T10:00:00Z' };
@@ -1307,7 +1337,7 @@ async function combatTab(browser, base, vp) {
 /* every hero's residue of one burst rides one put (src/session/residue-put.js): what a put asked, merged */
 const putOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {}));
 
-/* CW-12 CHAT STARTS SMALL, AND OPENS BY THE PLAYER'S PICK (Tyler 2026-10-22, lane/a-chat-opens: a new account found only "— online" in that
+/* CW-12 CHAT STARTS SMALL, AND OPENS BY THE PLAYER'S PICK (Tyler 2026-10-22, lane/a-chat-opens: a new account found only "Players Online: —" in that
    corner; 02-architecture.md 8b.4, lane/ux-first-screen-2: full size it covered a quarter of the town with "No messages yet"). A new account's
    desktop screen comes up with Chat small (its plate of the last lines at the bottom left, no window); a press on the plate opens it at its home
    with the caret in its field, ONE pick (on), and the plate goes. A reload then comes up with Chat open at its home, the caret left in the World
@@ -1421,9 +1451,19 @@ async function startOpen(browser, base) {
       if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000)) fails.push('CW-12 [' + tag + '] Enter did not open Chat with the caret');
       const again = await picksBy(page, s, 3);
       if (JSON.stringify(again) !== '[true,false,true]') fails.push('CW-12 [' + tag + '] opening Chat again put the picks ' + JSON.stringify(again));
+      s.recent = [row({ channel: 'system', from_id: null, from_name: 'Havora', from_level: null, from_weapon: null, body: 'Hearthrise: +25% Level XP until Saturday at 17:00 UTC', created_at: '2026-10-17T12:00:00Z' })];   // five hours on the stub's server clock
       await page.reload({ waitUntil: 'load' });
       await enter(page);
       if (!(await look(page)).open) fails.push('CW-12 [' + tag + '] opened again by the player, a reload did not bring Chat back');
+      /* WN-3 on screen: the drawn notice counts down by the clock, and says it started once the end has passed */
+      await page.click('[data-hs-win="chat"] .ha-tab[data-tab="system"]');
+      const says = (re) => wait(page, (src) => new RegExp(src).test((document.querySelector('[data-hs-win="chat"] .hc-log.is-on .is-system .hc-body') || {}).textContent || ''), re, 4000);
+      const later = (ms) => page.evaluate((add) => { for (const o of [Date, performance]) { const was = o.now.bind(o); o.now = () => was() + add; } }, ms);
+      if (!(await says('^Hearthrise: \\+25% Level XP\\. Ends in (5h|4h 59m)\\.$'))) fails.push('WN-3 [' + tag + '] the event\'s notice does not say how long is left: ' + JSON.stringify(await page.$$eval('[data-hs-win="chat"] .hc-log.is-on .hc-line', (l) => l.map((e) => e.textContent))));
+      await later(3600000);
+      if (!(await says('Ends in (4h|3h 59m)\\.$'))) fails.push('WN-3 [' + tag + '] an hour later the drawn notice has not counted down');
+      await later(5 * 3600000);
+      if (!(await says('^Hearthrise started: \\+25% Level XP\\.$'))) fails.push('WN-3 [' + tag + '] past its end the drawn notice still counts');
     } finally { await ctx.close(); }
   }
   return fails;
@@ -1432,8 +1472,10 @@ async function startOpen(browser, base) {
 /* CW-8d (see the head). */
 async function asideInHunt(browser, base) {
   const fails = [];
-  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt */
-  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 768, asked: true }]) {
+  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt. This fixture's panel
+     has no leader's rows and its foot ("Supplies are paid per hero.", 2026-12-21) is one line, not two, so its column runs out of room 16 px
+     lower than the game QA played: 752 px plays the cramped column QA met at 768 (the CONTROL below holds it under 160 px) */
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 752, asked: true }]) {
     const tag = vp.width + 'x' + vp.height;
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
@@ -1577,7 +1619,9 @@ async function fullParty(browser, base, shots) {
     /* the tips start folded in this fixture: the player presses the tab (Chat is open and asked for, so the column has no room) */
     const tab = await page.$('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]');
     if (tab) { await tab.click({ timeout: 3000 }).catch(() => fails.push('CW-8c a press on the folded tip did not land')); await page.waitForTimeout(500); }
-    await page.setViewportSize({ width: 1280, height: 800 });   // a Steam Deck: the analyzer stands under the hunt bar, beside the strip
+    /* a Steam Deck's width: the analyzer stands under the hunt bar, beside the strip; 784 px high, not 800, as the panel's foot is one line (see CW-8d's
+       1366x752): the column keeps under 120 px below the four-seat panel, so the card has no room in it (the CONTROL below) */
+    await page.setViewportSize({ width: 1280, height: 784 });
     await page.waitForTimeout(900);
     const cards = await page.evaluate(() => {
       const host = document.querySelector('[data-hs-widget="hunt-topbar"]');
@@ -1676,7 +1720,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             fails.push('ON-4 [' + tag + '] on ' + how + ' the lines read ' + JSON.stringify(x) + ' (box at rest ' + JSON.stringify(rest.box) + ')');
           }
         }
-        // The widget itself, with the answer present and then failed: "6 players online" and its lines, then "— online" and NO lines
+        // The widget itself, with the answer present and then failed: "6 players online" and its lines, then "— players online" and NO lines
         // (a failed answer never leaves the last lines up).
         const dash = await page.evaluate(async () => {
           const W = await import('/src/shell/widgets/online.js');
@@ -1689,7 +1733,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           host.remove();
           return out;
         });
-        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— online', lines: [] }, { n: '6 players online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— online', lines: [] }])) {
+        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— players online', lines: [] }, { n: '6 players online', lines: ['Heroes 14', 'Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— players online', lines: [] }])) {
           fails.push('ON-4 [' + tag + '] the widget with no answer, an answer, then a failed one reads ' + JSON.stringify(dash));
         }
       }
@@ -1970,7 +2014,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!insp) fails.push('CW-4 [' + tag + '] Inspect did not show the worn sword');
         if (reached) fails.push('CW-4 [' + tag + '] a press on the menu reached the World (' + reached + ')');
         if (shots) await page.screenshot({ path: join(shots, 'inspect-' + tag + '.png') });
-        /* QA pass 16: an action against another player asks once: Block reads Sure? and its question, sends nothing; a closed menu forgets it (on the
+        /* QA pass 16: an action against another player asks once: Block reads Confirm and its question, sends nothing; a closed menu forgets it (on the
            desktop: the phone's long press is SH-1's, tests/phone-touch.mjs) */
         if (!phone) {
         const blocks = () => s.calls.filter((c) => c.name === 'hr_block_set').length, b0 = blocks();
@@ -1981,11 +2025,11 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
         await page.waitForTimeout(300);
         const said = await blockSays();
-        if (!/^Sure\? \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
+        if (!/^Confirm \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] a menu opened again still asks its Block');
-        /* ...and a question nobody answers is asked no more (2026-12-18: the party's Remove read Sure? for good): as every other, armed-ask.js's
+        /* ...and a question nobody answers is asked no more (2026-12-18: the party's Remove read Confirm for good): as every other, armed-ask.js's
            30 s, run here in 300 ms; the next press asks again and sends nothing */
         await page.evaluate(() => { const real = window.setTimeout; window.__realTimeout = real; window.setTimeout = (fn, ms, ...a) => real(fn, ms === 30000 ? 300 : ms, ...a); });
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
@@ -1993,7 +2037,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!aged) fails.push('CW-4 [' + tag + '] a Block nobody answered still reads ' + JSON.stringify(await blockSays()));
         await page.evaluate(() => { window.setTimeout = window.__realTimeout; });
         await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
-        if (!/^Sure\?/.test(await blockSays()) || blocks() !== b0) fails.push('CW-4 [' + tag + '] after its question aged, a press of Block reads ' + JSON.stringify(await blockSays()) + ' and sent ' + (blocks() - b0));
+        if (!/^Confirm/.test(await blockSays()) || blocks() !== b0) fails.push('CW-4 [' + tag + '] after its question aged, a press of Block reads ' + JSON.stringify(await blockSays()) + ' and sent ' + (blocks() - b0));
         await page.keyboard.press('Escape');
         }
       }
@@ -2176,14 +2220,15 @@ const PURE_MUTANTS = [
   ['[WH-3] the tab a press opened keeps an older name', 'src/social/whispers.js', '    if (name) c.name = name;\n', ''],
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
+  ['a reload shuts the Chat opened in the hunt (CW-8d)', 'src/shell/start-open.js', "    if (v) tab.set(KEPT, v);", '    if (!v) tab.set(KEPT, v);'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
   ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
   ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
   ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],
   ['the Chat opened in this hunt steps aside cramped (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || now === id || (', ' || ('],
-  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      was = hunting;\n      now = '';\n", '      was = hunting;\n'],
+  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      now = hunting && kept()[1] && kept()[1] === huntId() ? kept()[0] : '';\n", ''],
   ['a Chat shut in a hunt stays shut in town (CW-8d)', 'src/shell/start-open.js', '      if (!was) keepStart(', '      keepStart('],
-  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { ASKED.set(key(), id); now = id; }\n', ''],
+  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { note(id, true); now = id; }\n', ''],
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
@@ -2202,6 +2247,8 @@ const PURE_MUTANTS = [
   ['a block leaves the lines up', 'src/social/blocks.js', "    if (on === true && who) this._onBlocked(who.id);\n", ''],
   ['an unknown id becomes a link', 'src/social/chat-lines.js', "else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });", "else if (kind === 'item') out.push({ item: id });"],
   ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare',", "const NOTICE_ONLY = new Set(['rare',"],
+  ['[WN-3] an event past its end still counts down', 'src/data/server-words.js', 'ms !== null && ms > o.now ?', 'ms !== null ?'],
+  ['[WN-3] a time next year reads as last year\'s', 'src/data/server-words.js', 'return on(year) < at ? on(year + 1) : on(year);', 'return on(year);'],
   ['a System row reads as a player line', 'src/social/chat-lines.js', "if (!whisper && row.channel === 'system') {", 'if (false) {'],
   ['WN-2 a dropped piece\'s Traits stay off its link', 'src/social/chat-lines.js', "      piece = part.piece ? part : null;\n", "      piece = null;\n"],
   ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
@@ -2277,12 +2324,14 @@ const PURE_MUTANTS = [
   ['a nudge inside the gap reads at once (FR-NUDGE)', 'src/social/social-session.js', 'Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs())', '0'],
   ['an older read\'s answer replaces a newer one (FR-NUDGE)', 'src/social/social-session.js', '    if (seq < this._readShown) return true;\n', ''],
   ['a destroyed session keeps its inbox nudge (FR-NUDGE)', 'src/social/social-session.js', '    if (this._offNudge) this._offNudge();\n', ''],
+  ['a friend\'s other hero is not named (FR-1)', 'src/shell/windows/friends.js', "at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at", 'at'],
   ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
   ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
-  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < RESIZE_MIN.h))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
+  ['[WN-3] a drawn event notice stands still', 'src/shell/windows/chat.js', "  if (l.reads) text(el.querySelector('.hc-body'), partsAt(l, now).map((p) => p.text).join(''));\n", ''],
+  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < minH))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
   ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
   ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],
@@ -2338,10 +2387,10 @@ const PAGE_MUTANTS = [
   ['a refused Unblock is silent (FR-2)', 'src/shell/windows/friends.js', "settle(ctx, body, st, actBlocks(ctx, body, el), '');", 'actBlocks(ctx, body, el);'],
   ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
   ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
-  ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', 'build: (l) => lineEl(ctx, l), patch: patchName });', 'build: (l) => lineEl(ctx, l), patch: () => {} });'],
+  ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', ': lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });', ': lineEl(ctx, l)), patch: () => {} });'],
   ['Chat starts full on a new account (CW-12)', 'src/shell/start-open.js', 'defaultOn: !row.peek', 'defaultOn: true'],
   ['the plate of Chat stands over its open window (CW-12)', 'src/shell/widgets/chat-peek.js', "prop(b, 'hidden', ctx.wm.isOpen('chat'));", "prop(b, 'hidden', false);"],
-  ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));', '  void startShut;'],
+  ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row)));', '  void startShut;'],
   ['Chat open at start takes the caret (CW-12)', 'src/shell/windows/chat.js', "if (ctx.wm.takeCaret('chat') && can", 'if (can'],
   ['Enter closes the open Chat (CW-12)', 'src/shell/window-manager.js', 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', 'return toggle(r.id);'],
   ['the player\'s close of Chat is not kept (CW-12)', 'src/shell/window-manager.js', '    if (rows.get(id).startsOpen) keep(id, false);\n', ''],

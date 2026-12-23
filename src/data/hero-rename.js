@@ -2,8 +2,9 @@
 // src/data/hero-rename.js — CHANGING A HERO'S NAME (Tyler 2026-10-22: "Name
 // change should cost a lot of gold (first choice is free)").
 //
-// The first name is chosen free when the hero is made (hr_create_hero). Every
-// later change is ONE server purchase, hr_hero_rename, paid in gold by the hero
+// The first name is chosen free when the hero is made (hr_create_hero), and each
+// hero's FIRST CHANGE of it is free too (owner 2026-12-22, 1648-first-rename-free.sql).
+// Every later change is ONE server purchase, hr_hero_rename, paid in gold by the hero
 // being renamed: a gold sink. The server prices it from this table
 // (supabase/migrations/2026-12-04-hero-rename.sql hr_hero_rename_rule;
 // tests/hero-rename.mjs holds the two equal); the client only shows the price.

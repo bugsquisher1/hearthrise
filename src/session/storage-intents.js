@@ -26,6 +26,7 @@ import { refusalOf } from './refusal.js';
 const ITEM = /^[a-z0-9_]{1,64}$/;
 /** The most one press names: the server's per-call cap (2027-04-13-bank-move-many.sql c_max_items). */
 export const MANY_MAX = 1000;
+const CHEST = /^[a-z0-9_]{1,40}$/;
 const newIdem = () => globalThis.crypto.randomUUID();
 
 /** A list of distinct item ids the server would take: 1..MANY_MAX, each an id, none twice. */
@@ -53,13 +54,14 @@ function ask(account, cs, verb, send, after, onOk) {
 /**
  * Many WHOLE stacks between `cs`'s bag and the account's Storage (deposit | withdraw), all or nothing.
  * @param {string[]} items the stack ids, in the shown order
+ * @param {string|null} [chest] a deposit's chest, for a kind Storage does not hold yet (1540-storage-chests-apart.sql; a full one passes it to the next with room)
  * @returns {Promise<{ok:true, count:number}|{ok:false, error:string, verb:string, item?:string, index?:number}>}
  */
-export function moveStorageMany(account, cs, items, dir) {
-  const verb = 'bank_move_many';
-  if (!idList(items) || (dir !== 'deposit' && dir !== 'withdraw')) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+export function moveStorageMany(account, cs, items, dir, chest) {
+  const verb = 'bank_move_many', into = dir === 'deposit' && chest ? { chest } : null;
+  if (!idList(items) || (into && !CHEST.test(String(chest))) || (dir !== 'deposit' && dir !== 'withdraw')) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return ask(account, cs, verb,
-    () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => ({ item, dir })), p_idem: newIdem() }),
+    () => account.server.rpc('hr_bank_move_many', { p_slot: cs.slot, p_items: items.map((item) => Object.assign({ item, dir }, into)), p_idem: newIdem() }),
     () => cs.resync(),
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
 }

@@ -52,7 +52,7 @@ const SCREENS = Object.freeze({
     links: [['create', say('Create an account')], ['forgot', say('Forgot password?')]] },
   create: { title: say('Create an account'), fields: ['email', 'newPassword', 'confirm'], submit: say('Create account'),
     links: [['sign-in', say('Back to sign in')]] },
-  forgot: { title: say('Reset your password'), fields: ['email'], submit: say('Send reset link'),
+  forgot: { title: say('Reset Password'), fields: ['email'], submit: say('Send reset link'),
     links: [['sign-in', say('Back to sign in')]] },
   'set-password': { title: say('Choose a new password'), fields: ['newPassword', 'confirm'], submit: say('Save password'), links: [] },
 });
@@ -104,7 +104,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     const tick = () => {
       const left = Math.ceil((until - Date.now()) / 1000);
       press.disabled = left > 0;
-      press.textContent = left > 0 ? RESEND + ' (' + left + ' s)' : RESEND;
+      press.textContent = left > 0 ? RESEND + ' (' + say('{s}s', { s: left }) + ')' : RESEND;
       if (left > 0 && press.isConnected) setTimeout(tick, 1000);
     };
     tick();

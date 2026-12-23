@@ -126,6 +126,25 @@ export const PUBLISH = Object.freeze([
   'assets/brand/share-hunt.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
   'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
+  'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
+  'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
+  'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
+  'assets/ui/iron/market/*.png',                             // the new interface's Market: the weights and the inkwell on the weighmaster's counter (iron-scales.js)
+  'assets/ui/iron/talents/*.png',                            // the new interface's Talents: the marks, plates, lock and ember (src/shell/windows/talents/iron-art.js)
+  'assets/ui/iron/character/*.png',                          // the new interface's Character screen: the hero's niche, the combat skills (iron-character.css)
+  'assets/ui/iron/hud/*.png',                                // the new interface's Hunting HUD: medallion, hearth fire, sockets, plates (iron-hud.css)
+  'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)
+  'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)
+  'assets/ui/iron/town/*.png',                               // the new interface's Farm, House and Havora: the props their scenes stand up (src/data/world/town-props.js)
+  'assets/ui/iron/tower/*.webp',                             // the new interface's Burning Tower: the chimney, the two wings, the Keepers (iron-tower.css)
+  'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
+  'assets/ui/iron/social/*.png',                             // the new interface's Party, Friends, Clan and Leaderboards: banners, campfire, lantern post, clan cloths, steps (iron-social.css)
+  'assets/ui/iron/work/*.png',                               // the new interface's Work: the nine trades' signs, the five gathering places, the workstation tiers (iron-work.css)
+  'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
+  'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
+  'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
+  'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
+  'assets/ui/iron/depth/*.png',                              // Hunting Depth's pictures: each ground's own setting (tools/make-depth-scenes.mjs)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)
   'assets/world/atlas-*.png', 'assets/world/atlas-*.json',   // the world atlases and their manifests
@@ -162,8 +181,11 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-18 to 32 MB: v0.3.20 is 30.66 MB as copied, 27.12 MB as served (six grounds' bodies and painted floors, 2.5 MB);
    v0.3.17's deploy step took 7 s at 24.29 MB served (run 50151100489).
    Raised 2026-12-18 to 34 MB: 32.15 MB as copied with Portuguese and Polish (1.5 MB of texts, loaded only in that language);
-   v0.3.20's deploy step took 6 s at 27.11 MB served (run 50306991716). */
-export const SITE_BUDGET_BYTES = 34 * 1024 * 1024;
+   v0.3.20's deploy step took 6 s at 27.11 MB served (run 50306991716).
+   Raised 2026-12-22 to 36 MB: the ?ui=iron build is 34.42 MB as copied (v0.3.35's 33.99 plus the new Shop, Storage and Character windows:
+   189 KB of modules, 47 KB of stylesheets, 63 KB of words in three languages, 120 KB of art after a lossless recompression that saved 15 KB);
+   v0.3.36's deploy step took 15 s at 30.84 MB served (run 50972688406). */
+export const SITE_BUDGET_BYTES = 36 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read
@@ -189,6 +211,10 @@ function walk(root, tops) {
   return out.sort();
 }
 
+/** CHANGELOG.md as the site serves it: its newest release alone, all the notice board reads (src/app/iron/notices.js). Pure. */
+export const newestNotes = (text) => (/^## v[\s\S]*?(?=^## v|$(?![\s\S]))/m.exec(text) || [text])[0];
+const NOTES = 'CHANGELOG.md';
+
 /** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
 export function publishSet(root = ROOT, rows = PUBLISH) {
   const res = rows.map(globRe), hit = new Set(), files = new Map();
@@ -197,9 +223,28 @@ export function publishSet(root = ROOT, rows = PUBLISH) {
     const rowsHit = res.map((r, k) => (r.test(rel) ? k : -1)).filter((k) => k >= 0);
     if (!rowsHit.length) continue;
     for (const k of rowsHit) hit.add(k);
-    files.set(rel, statSync(join(root, rel)).size);
+    files.set(rel, rel === NOTES ? Buffer.byteLength(newestNotes(readFileSync(join(root, rel), 'utf8'))) : statSync(join(root, rel)).size);
   }
+  for (const f of unasked(files, (p) => readFileSync(join(root, p), 'utf8'))) files.delete(f);
   return { files, dead: rows.filter((_, k) => !hit.has(k)), repo };
+}
+
+/** The modules no page reaches: the engine's and the tools' own (src/core, src/data), 320 KB the site sent and no player's browser asks for.
+ *  Followed with SITE-2's and SITE-4's own reader from every page's tags and the worker, so what those rules hold, this keeps. Pure. */
+export function unasked(files, read) {
+  const scripts = Array.from(files.keys()).filter((f) => f.startsWith('src/') && f.endsWith('.js')), kept = new Set(), queue = [];
+  const tops = Array.from(new Set(Array.from(files.keys()).filter((f) => f.includes('/')).map((f) => f.split('/')[0])));
+  const keep = (f) => { if (f && !kept.has(f) && f.endsWith('.js') && files.has(f)) { kept.add(f); queue.push(f); } };
+  for (const page of Array.from(files.keys()).filter((f) => /^[^/]+\.html$/.test(f))) for (const m of read(page).matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/g)) keep(local(m[1], ''));
+  keep('sw.js');
+  while (queue.length) {
+    const f = queue.pop();
+    if (f.startsWith(VENDOR)) continue;
+    const got = scanJs(f, read(f), tops);
+    for (const [, p] of got.imports) keep(p);
+    for (const p of got.named) if (/\.[A-Za-z0-9]{1,5}$/.test(p)) keep(p); else if (p.startsWith('src/') && p.length > 4) for (const x of scripts) if (x.startsWith(p)) keep(x);
+  }
+  return scripts.filter((f) => !kept.has(f));
 }
 
 /** What the data rows say the game draws: the icons and atlases by path, and which item art set is live. */
@@ -219,8 +264,8 @@ export async function artFacts(root = ROOT) {
 }
 
 // ── THE READERS ──────────────────────────────────────────────────────────
-const STATIC_RE = /^[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
-const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+const STATIC_RE = /(?:^|;)[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+const BARE_RE = /(?:^|;)[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const URL_RE = /\bnew URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
 const BLIND_RE = /\bnew URL\(\s*(?!['"])([^,()]+?)\s*,\s*import\.meta\.url\s*\)/g;   // SITE-12: an address no reader here can follow
@@ -321,6 +366,7 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
   }
   problems.push(...stampProblems(site, all));
   for (const p of all) if (isLegalPage(p) && /<!--|-->/.test(site.read(p))) problems.push('SITE-14 ' + p + ' is served with an HTML comment in it: those are the notes to the owner and the lawyer (stripComments takes them out as the file is copied).');
+  if (site.files.has(NOTES) && (site.read(NOTES).match(/^## v/gm) || []).length !== 1) problems.push('SITE-14 ' + NOTES + ' is served with more or less than its newest release (newestNotes cuts it as the file is copied).');
   return { problems, needs, bytes };
 }
 
@@ -582,7 +628,8 @@ function prepare(out) {
 
 /** A file as the site serves it: a module or page with the release stamp written on (SITE-9), anything else as it is. */
 const served = (rel, version) => (stampKind(rel) ? Buffer.from(stampFile(rel, readFileSync(join(ROOT, rel), 'utf8'), version))
-  : isLegalPage(rel) ? Buffer.from(stripComments(readFileSync(join(ROOT, rel), 'utf8'))) : null);
+  : isLegalPage(rel) ? Buffer.from(stripComments(readFileSync(join(ROOT, rel), 'utf8')))
+    : rel === NOTES ? Buffer.from(newestNotes(readFileSync(join(ROOT, rel), 'utf8'))) : null);
 
 export const DELIVERIES = Object.freeze(['bundle', 'minify', 'plain']);
 const sizes = (out) => new Map(walk(out, null).filter((f) => f !== MARKER).map((f) => [f, statSync(join(out, f)).size]));
@@ -727,7 +774,7 @@ function leftOut(every) {
 async function selftest() {
   /* the site as the build writes it: every module and page stamped at the release (the source may carry stamps or not) */
   const plan = publishSet(), { version } = readBuild(ROOT), raw = reader(ROOT), facts = await artFacts();
-  const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : stampFile(p, raw(p), version));
+  const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : p === NOTES ? newestNotes(raw(p)) : stampFile(p, raw(p), version));
   const clean = audit({ ...plan, read }, facts);
   /* a real file one reader asks for: one that no other reader also asks for when there is such a file, so the named rule stands alone */
   const pick = (rule, via) => {
@@ -750,6 +797,7 @@ async function selftest() {
     ['the real publish set', { ...plan, read }, facts, undefined, null],
     hole('a file a page tag names is missing', 'SITE-1', 'tag'),
     hole('a statically imported module is missing', 'SITE-2', 'import'),
+    ['a module imported second on its line is missing', grown(host, "\nimport { a } from './" + posix.basename(host) + "'; import { b } from './never-built.js';\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     ['a module behind a literal import() is missing', grown(host, "\nimport('./never-built.js');\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     ['a module behind new URL(…, import.meta.url) is missing', grown(host, "\nexport const BODY = new URL('./never-built.js?v=1', import.meta.url).href;\n"), facts, undefined, 'SITE-2', near + 'never-built.js'],
     hole('a stylesheet url() is missing', 'SITE-3', 'url()'),
@@ -772,6 +820,7 @@ async function selftest() {
     ['build-info names two releases (cache is not version)', served('src/build-info.js', (t) => t.replace(/(cache:\s*')[^']*'/, "$10.0.1'")), facts, undefined, 'SITE-9', 'says cache'],
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
     ['a policy page served with its notes', served('legal/PRIVACY_POLICY.md', () => raw('legal/PRIVACY_POLICY.md')), facts, undefined, 'SITE-14', 'legal/PRIVACY_POLICY.md'],
+    ['the changelog served with every old release', served(NOTES, () => raw(NOTES)), facts, undefined, 'SITE-14', NOTES],
     ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-hunt.jpg')), facts, undefined, 'SITE-13', 'share-hunt.jpg'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],

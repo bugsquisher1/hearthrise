@@ -21,6 +21,9 @@ import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { bodyLoader } from '../../body-loader.js';
+import { lazySheet } from '../../lazy-sheet.js';
 import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, formOff, stackPick } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
@@ -29,9 +32,15 @@ import { ledgerHtml, patchLedger, actLedger } from './ledger.js';
 import { t } from '../../../render/player-text.js';
 import { leaveAsks } from '../../armed-ask.js';
 
+/* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
+const stamp = new URL(import.meta.url).search;
+const IRON = bodyLoader(new URL('./iron.js', import.meta.url).href + stamp, 'controls.loading',
+  lazySheet(new URL('../../../styles/iron-market.css', import.meta.url).href + stamp, 'iron-market'));
+
 /** The skeleton (built once per opening). An opening reads the server again. */
 export function renderMarket(ctx) {
   if (ctx && ctx.character) marketScratch(ctx.character).fresh = true;
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-mk is-iron"></div>';
   return '<div class="hw-mk">'
     + '<p class="hw-mk-greet"><span>' + t('market.aldous_pell_weighmaster') + '</span><b class="hw-gold hw-mk-purse"></b></p>'
     + '<div class="hw-tabs" role="tablist">' + MARKET_TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>').join('')
@@ -53,6 +62,12 @@ renderMarket.patch = function patchMarket(body, ctx) {
   const sc = marketScratch(cs);
   patchReads(ctx, cs, sc, ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('market') : null);
   const root = body.querySelector('.hw-mk');
+  if (root.classList.contains('is-iron')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('market')); return; }
+    if (!root.firstElementChild) IRON.body.buildIron(root, ctx);
+    IRON.body.patchIron({ cs, sc, root, ctx, off: formOff(sc), offWhy: blockWords(sc) });
+    return;
+  }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   const purse = goldOf(cs);
@@ -103,6 +118,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     return true;
   }
   const o = { ctx, cs, sc, body, repaint };
+  if (IRON.body && IRON.body.actIron(o, action, ev, el)) return true;
   return actBrowse(o, action, ev, el) || actSell(o, action, ev, el) || actOffers(o, action, ev, el) || actLedger(o, action, ev, el) || false;
 };
 

@@ -78,6 +78,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
   hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
+  hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
+  hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
   hr_put_client_states: 'the allowlisted display residue of every open hero of the account, one put a burst (src/session/residue-put.js; CharacterSession.flushResidue)',
   hr_frame_rebase: 'the next pushed frame to one of the caller\'s own heroes is whole: a join, or a delta with no copy to build on; one slot, deletes only its own push memo, no value (CharacterSession._rebase; 1076-frame-delta.sql)',
@@ -97,6 +99,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_training_gear_buy: 'buy one training item from the Arms Master: the slot, the item id and the price the player saw, with a fresh key; the server prices it from its catalogue, refuses quote_changed, a bound row and past the account\'s day (training-intents.js buyGear; 2027-04-23-training-gear.sql)',
   hr_training_gear_open: 'open one sealed training item of the hero\'s into its bank for that skill: the slot and the item id, with a fresh key; the server takes it from the bag or Storage (training-intents.js openGear)',
   hr_training_gear_switch: 'the hero\'s own "Use the training item" switch for one skill: the slot, a skill id and on/off, with a fresh key; no value (training-intents.js useGear)',
+  hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1654-job-then-train.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
   hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt again card)',
@@ -167,11 +170,16 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hall_work_buy: 'MONEY: the next of the hall\'s works at the server\'s quote, once the hall holds every deed and rung; the price the player saw is compared, never charged (hall-works-intents.js buyHallWork; 1099-hall-work-buy.sql, its purchase 1102-hall-works-plan.sql)',
   hr_weapon_glow_buy: "MONEY: a hero's next gold glow tier at the server's quote (that hero's Level); the price the player saw is compared, never charged (weapon-glow-intents.js; 1101-weapon-glow.sql)",
   hr_weapon_glow_pick: 'a SETTING: which owned glow a hero shows, or none; moves no gold (weapon-glow-intents.js; 1101-weapon-glow.sql)',
+  hr_mount_buy: 'MONEY: a town mount for the account at the server\'s catalogue price; the price the player saw is compared, never charged (mount-intents.js buyMount; 1569-mounts.sql, dark until `mounts`)',
   hr_mount_pick: 'a SETTING: which owned mount a hero rides in town, or none; moves no gold (mount-intents.js pickMount; 1569-mounts.sql)',
   /* THE KIT TRADES' JOBS (1073-k1-job-slice.sql; src/session/trade-intents.js), dark until `trade_jobs`: the recipe and count the server quoted, its fee echoed */
   hr_trade_job_quotes: 'the Work window\'s quotes for this hero: the slot and nothing else; a read, the server\'s numbers, never a price (job-quotes.js askJobQuotes; 1073-k1-job-slice.sql)',
   hr_trade_job_count_quote: 'a job row\'s Amount: the slot, the recipe and a count; a read, the server clamps the count to the list\'s own and answers its own quote, never a price (job-quotes.js pickCount; 1128-job-amount.sql)',
   hr_trade_job_start: 'MONEY: start a kit-trade job, a catalogue recipe for the count the server quoted (a work day at most), the fee checked; the inputs and the fee leave at the start (trade-intents.js startTradeJob)',
+  /* THE ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the new Work screen, src/shell/windows/work-iron/): an amount of the goods, not tries */
+  hr_trade_order_quote: 'a job row\'s Amount as goods: the slot, the recipe and an amount; a read, the server brings the amount to a whole lot at most its max and answers its own order, never a price (job-quotes.js pickAmount)',
+  hr_trade_order_start: 'MONEY: start a kit-trade job for an amount of its goods as the server\'s order quoted it; the gold the player saw (the fee and the tools) is compared, never charged (trade-intents.js startTradeOrder)',
+  hr_bench_buy: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price the player saw is compared, never charged (trade-intents.js buyBench; 1502-work-benches.sql, dark until `work_benches`)',
   hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
   /* The gold sinks (Tyler 2026-11-04): a slot, a catalogue id and the QUOTE the player saw; the server counts, prices and refuses quote_changed. */
@@ -187,6 +195,10 @@ export const CLIENT_RPCS = Object.freeze({
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
+  hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',
+  hr_piece_auto_open: 'the account\'s Auto Open on or off; on also opens what waits; no gold, item or owner moves (rare-open.js setAutoOpen)',
+  hr_piece_store: 'the account\'s own free, opened pieces into Storage or out, all or none, in town only; the server re-proves each, no gold moves (piece-intents.js storePieces; 1512-rare-storage.sql)',
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
@@ -227,6 +239,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hero_colors_view: 'what a color save costs this hero right now; the read of the Outfit tab, moves nothing (hero-color-intents.js readColorsPrice)',
   hr_hero_colors_set: 'this hero\'s four dye indices at the quoted price; never a color value (hero-color-intents.js saveHeroColors; 2027-03-05-hero-colors.sql)',
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
+  hr_storage_chest_put: 'move stored stacks and the account’s Rares into one of its Storage chests, value-neutral, all or nothing (storage-chests.js putInChest; 1540-storage-chests-apart.sql)',
+  hr_storage_chest_name: 'name one of the account’s Storage chests, or restore its own name; only the account reads it (storage-chests.js nameChest)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',
@@ -288,6 +302,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_social_state: 'friends, asks and blocks, and this account’s presence stamp, a read (SocialSession.reread)',
   hr_inspect: 'another player’s worn items, a read (inspectOf)',
   /* Clans (1041-social-clans.sql, FB-12): an id, a typed name or tag, a policy, a rank and, to found one, the price the server quoted and a fresh key. */
+  hr_friend_heroes: 'a friend’s heroes, or the one hero a friend request names, a read when that player is picked in Friends (friends.js askHeroes)',
+  hr_friend_mark: 'this account’s own favorite mark and private note on a friend; the answer is the marks as kept (friends.js mark)',
   hr_clan_roster: 'the account’s clan and its members, or the invites waiting for it, a read (clan-intents.js readRoster)',
   hr_clan_browser: 'the clans by name or tag, members first, a read (clan-intents.js browse)',
   hr_clan_found: 'found a clan at the server’s quoted price from the account’s purse; a name, a tag, open or invite only, the slot and a fresh key (clan-intents.js found)',

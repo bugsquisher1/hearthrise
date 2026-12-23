@@ -21,7 +21,7 @@ function menuEl(doc) {
   let el = doc.querySelector('.hw-menu');
   if (el) return el;
   el = doc.createElement('div');
-  el.className = 'hw-menu';
+  el.className = 'hw-menu ik';   // .ik: under the new interface its presses are the kit's (shell.css)
   el.setAttribute('role', 'menu');
   el.setAttribute('aria-label', t('panes.item_actions'));
   el.addEventListener('click', (e) => {

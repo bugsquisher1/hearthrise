@@ -24,11 +24,12 @@ import { refusalText } from '../../intent-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldWords } from '../../market-model.js';
 import { slotPicks } from '../../market-pieces.js';
-import { WANT_RARITIES, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
+import { WANT_PICKS, wantHold, wantedLine, placedWords, canceledWords, nobodyWords } from '../../market-wanted.js';
 import { slotTraits, nameOf } from '../../../render/source-names.js';
 import { suggested } from './sell.js';
 import { rereadAll, holdGesture, dropGesture } from './state.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 
 const RANKS = Object.freeze([1, 2, 3]);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III']);
@@ -69,6 +70,14 @@ function wantWhy(v, s, qty, each, hold) {
   return '';
 }
 
+/** The form's first price for `id`: the catalogue's, inside the server's bounds, a number no other account can steer. */
+export function wantFill(sc, id, s) {
+  const f = sc.wform;
+  if (f.filled === id) return;
+  const sug = suggested(id, s);
+  f.item = id; f.qty = '1'; f.each = sug === null ? '' : String(sug); f.filled = id;
+}
+
 /** Paint the item page's Wanted: the lead of an item nobody sells, and the form when it is shown (`on`). */
 export function patchWant(root, v, page, s, on) {
   const { sc, ctx } = v;
@@ -78,8 +87,7 @@ export function patchWant(root, v, page, s, on) {
   if (!on || !listable) return;
   const id = page.id, f = sc.wform;
   const g = sc.gesture && sc.gesture.kind === 'want' && sc.gesture.item === id ? sc.gesture : null;
-  /* the first price is the catalogue's, inside the server's bounds: a number no other account can steer */
-  if (f.filled !== id) { const sug = suggested(id, s); f.item = id; f.qty = '1'; f.each = sug === null ? '' : String(sug); f.filled = id; }
+  wantFill(sc, id, s);
   const qtyEl = foot.querySelector('[data-hs-act="mw-qty"]'), eachEl = foot.querySelector('[data-hs-act="mw-each"]');
   if (ctx.doc.activeElement !== qtyEl) prop(qtyEl, 'value', g ? String(g.qty) : f.qty);
   if (ctx.doc.activeElement !== eachEl) prop(eachEl, 'value', g ? String(g.each) : f.each);
@@ -108,12 +116,12 @@ async function runWant(o) {
   const g = sc.gesture && sc.gesture.kind === 'want' && sc.gesture.item === f.item ? sc.gesture
     : holdGesture(sc, { kind: 'want', item: f.item, qty: whole0(f.qty), each: whole0(f.each), key: marketKey() });
   sc.pending = true;
-  sc.msg = t('market.want_placing');
+  sc.msg = mw('market.want_placing');
   repaint();
   let r;
   try { r = await marketWantPlace(ctx.account, cs, { item: g.item, qty: g.qty, maxEach: g.each, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.want_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   dropGesture(sc);
   if (r.ok) { sc.msg = placedWords(r); f.open = null; f.filled = null; } else sc.msg = refusalText(r, cs);
   repaint();
@@ -129,8 +137,8 @@ export function pieceWantHtml() {
     + '<div class="hw-mk-pwform" hidden><div class="hw-hd-page"><p class="hw-mk-lead-p">' + esc(t('market.want_piece_head')) + '</p>'
     + '<div class="hw-mk-field"><label for="hw-mk-pwslot">' + esc(t('market.want_slot')) + '</label><select id="hw-mk-pwslot" class="hh-select" data-hs-act="mw-pslot">'
     + '<option value="">' + esc(t('market.want_pick_slot')) + '</option>' + opts(slotPicks().filter(([val]) => val)) + '</select></div>'
-    + '<div class="hw-mk-field"><label for="hw-mk-pwrar">' + esc(t('market.want_rarity')) + '</label><select id="hw-mk-pwrar" class="hh-select" data-hs-act="mw-prarity">'
-    + opts(WANT_RARITIES.map((r) => [r, t('item.rarity_' + r)])) + '</select></div>'
+    + '<div class="hw-mk-field"' + (WANT_PICKS.length > 1 ? '' : ' hidden') + '><label for="hw-mk-pwrar">' + esc(t('market.want_rarity')) + '</label><select id="hw-mk-pwrar" class="hh-select" data-hs-act="mw-prarity">'
+    + opts(WANT_PICKS.map((r) => [r, t('item.rarity_' + r)])) + '</select></div>'
     + '<div class="hw-mk-field hw-mk-pwtr"><label>' + esc(t('market.want_traits')) + '</label><span class="hw-mk-chips hw-mk-pwtraits" role="group" aria-label="' + esc(t('market.want_traits')) + '"></span></div>'
     + '<div class="hw-mk-field"><label>' + esc(t('market.want_rank')) + '</label><span class="hw-mk-chips" role="group" aria-label="' + esc(t('market.want_rank')) + '">'
     + RANKS.map((n) => '<button type="button" class="hh-seg" data-hs-act="mw-prank" data-rank="' + n + '" aria-pressed="false">' + ROMAN[n] + '</button>').join('') + '</span></div>'
@@ -189,12 +197,12 @@ async function runPieceWant(o) {
   const g = sc.gesture && sc.gesture.kind === 'pwant' ? sc.gesture
     : holdGesture(sc, { kind: 'pwant', slot: p.slot, traits: p.traits.slice(), rank: p.rank, rarity: p.rarity, max: whole0(p.max), key: marketKey() });
   sc.pending = true;
-  sc.msg = t('market.want_placing');
+  sc.msg = mw('market.want_placing');
   repaint();
   let r;
   try { r = await marketWantPiecePlace(ctx.account, cs, { slot: g.slot, traits: g.traits, minRank: g.rank, rarity: g.rarity, max: g.max, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.want_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   dropGesture(sc);
   if (r.ok) { sc.msg = placedWords(r); sc.wform.piece = null; } else sc.msg = refusalText(r, cs);
   repaint();
@@ -237,12 +245,12 @@ async function runCancel(o, id) {
   const keys = sc.wform.keys;
   if (!keys.has(id)) keys.set(id, marketKey());
   sc.pending = true;
-  sc.msg = t('market.want_canceling');
+  sc.msg = mw('market.want_canceling');
   repaint();
   let r;
   try { r = await marketWantCancel(ctx.account, cs, id, keys.get(id)); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.want_lost'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.want_lost'); repaint(); return; }
   keys.delete(id);
   sc.msg = r.ok ? canceledWords(r.canceled) : refusalText(r, cs);
   repaint();
@@ -259,12 +267,12 @@ export function actWanted(o, action, ev, el) {
   if (action === 'mw-each' && ev.type === 'input') { f.each = el.value.slice(0, 12); repaint(); return false; }
   if (action === 'mw-pmax' && ev.type === 'input') { if (f.piece) { f.piece.max = el.value.slice(0, 12); repaint(); } return false; }
   if (action === 'mw-pslot' && ev.type === 'change') { if (f.piece) { f.piece.slot = el.value; f.piece.traits = []; repaint(); } return false; }
-  if (action === 'mw-prarity' && ev.type === 'change') { if (f.piece && WANT_RARITIES.includes(el.value)) { f.piece.rarity = el.value; repaint(); } return false; }
+  if (action === 'mw-prarity' && ev.type === 'change') { if (f.piece && WANT_PICKS.includes(el.value)) { f.piece.rarity = el.value; repaint(); } return false; }
   if (ev.type !== 'click' || !/^mw-/.test(action)) return false;
   if (action === 'mw-open') { f.open = sc.pick; sc.msg = ''; repaint(); return true; }
   if (action === 'mw-back') { f.open = null; sc.msg = ''; repaint(); return true; }
   if (action === 'mw-post') { if (!sc.pending && !el.disabled && f.item) runWant(o); return true; }
-  if (action === 'mw-popen') { f.piece = { slot: sc.rares.slot || '', rarity: WANT_RARITIES.includes(sc.rares.rarity) ? sc.rares.rarity : 'rare', traits: [], rank: 1, max: '' }; sc.msg = ''; repaint(); return true; }
+  if (action === 'mw-popen') { f.piece = { slot: sc.rares.slot || '', rarity: WANT_PICKS.includes(sc.rares.rarity) ? sc.rares.rarity : 'rare', traits: [], rank: 1, max: '' }; sc.msg = ''; repaint(); return true; }
   if (action === 'mw-pclose') { f.piece = null; if (sc.gesture && sc.gesture.kind === 'pwant') dropGesture(sc); repaint(); return true; }
   if (action === 'mw-ptrait' && f.piece) {
     const id = el.getAttribute('data-trait');

@@ -18,7 +18,7 @@
 //   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
 //   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way
 //   leaveHunt()        the leave INTENT (hr_hunt_leave), re-read the same way
-//   moveStorage(i,n,d) the ACCOUNT storage INTENT (hr_bank_move), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js
+//   moveStorage(i,n,d,chest?) the ACCOUNT storage INTENT (hr_bank_move; a deposit can name its chest), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js
 //   edgeIntent(v, f)   an item intent through the engine (equip, sell, buy, eat; edge-intents.js): names and counts only
 //   lockItem / setLootRule / savePreset / applyPreset   the bag rules and the hunt presets: one intent each, re-read (many locks at once: storage-intents.js)
 //   leaveParty / kickSeat / inviteByName / answerInvite / restartHunt   the party and hunt-again intents, re-read the same way (party-intents.js startPartyHunt re-reads every own seat)
@@ -301,10 +301,10 @@ export class CharacterSession {
   }
 
   /** Bag to or from the ACCOUNT's storage (hr_bank_move; deposit | withdraw), re-read; refused: ONE bounded resync first. */
-  async moveStorage(item, qty, dir) {
+  async moveStorage(item, qty, dir, chest) {
     if (this._closed || !ITEM.test(String(item)) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000 || (dir !== 'deposit' && dir !== 'withdraw')) return { ok: false, error: 'bad_intent' };
     return this.intents.track('bank_move', async () => {
-      return this._settled(await this._server.rpc('hr_bank_move', { p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }));
+      return this._settled(await this._server.rpc('hr_bank_move', Object.assign({ p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }, chest && dir === 'deposit' ? { p_chest: chest } : null)));
     });
   }
 
@@ -427,13 +427,13 @@ export class CharacterSession {
     return this._ask('blessing_buy', () => this._server.rpc('hr_blessing_buy', { p_slot: this.slot, p_tier: tier, p_price: quotedPrice, p_idem: newIdem() }));
   }
 
-  /** Change this hero's name at the price the `rename` section quoted (Tyler 10-22: the first name is free,
-      a new one costs a lot of gold). The server checks the name rules, that nobody has it, the hunt and the
+  /** Change this hero's name at the price the `rename` section quoted (0 for each hero's first rename, a lot of
+      gold after it: 1648-first-rename-free.sql). The server checks the name rules, that nobody has it, the hunt and the
       price, and refuses `quote_changed` rather than charge another sum. */
   async renameHero(name, quotedPrice) {
     const n = String(name || '').trim().replace(/\s+/g, ' ');
     if (this._closed || n.length < 3 || n.length > 20) return { ok: false, error: 'bad_name' };
-    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 1) return { ok: false, error: 'bad_intent' };
+    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 0) return { ok: false, error: 'bad_intent' };
     return this._ask('hero_rename', () => this._server.rpc('hr_hero_rename', { p_slot: this.slot, p_name: n, p_price: quotedPrice, p_idem: newIdem() }));
   }
 
@@ -446,7 +446,7 @@ export class CharacterSession {
   }
 
   /* ONE ASK, tracked (intent-ledger.js) from the send to the re-read envelope: the press shows it in flight (press-ack.js). */
-  _ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true)); }
+  _ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true), this.slot); }
 
   /* An intent's answer: on ok the server's result (`carries`: the engine's body IS the whole envelope; else re-read, resync'd if that did not
      land). REFUSED (A20): a refusal carrying the whole character is the record (envelope.js E7), else the one rule (quoted-ask.js afterRefusal). */

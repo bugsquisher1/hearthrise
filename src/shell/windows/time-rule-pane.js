@@ -10,9 +10,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { workBlockOf, timeRuleOf } from '../../session/time-sections.js';
 import { goldOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { setTimeRule } from '../../session/time-intents.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
-import { whole, gold, hoursWords } from '../../render/format.js';
+import { whole, gold, dayLeft, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
@@ -41,7 +42,16 @@ export function patchTimeRule(root, cs, sc, kind) {
     attr(b, 'hidden', n > r.perDay ? '' : null);
     prop(b, 'disabled', sc.pending);
   }
-  text(line.querySelector('.hw-time-rule-note'), r.upTo && r.boughtToday ? t('work.rule_bought', { n: whole(r.boughtToday) }) : '');
+  text(line.querySelector('.hw-time-rule-note'), r.upTo ? ruleNote(r, goldOf(cs)) : '');
+}
+
+/* WHAT THE RULE WAITS FOR (systems audit item 12: a player's rule bought nothing for days and no screen said why): it buys only while the purse
+   holds the block's price and the server's reserve. Shown whenever the rule is on, with the shortfall said first when the purse is under it. */
+function ruleNote(r, purse) {
+  const done = r.boughtToday ? t('work.rule_bought', { n: whole(r.boughtToday) }) : '';
+  if (r.reserve === null || r.price === null || r.boughtToday >= r.upTo) return done;
+  const p = { need: gold(r.price + r.reserve), reserve: gold(r.reserve) };
+  return [done, t(purse !== null && purse < r.price + r.reserve ? 'work.rule_short' : 'work.rule_needs', p)].filter(Boolean).join('. ');
 }
 
 /** The work block's skeleton (inside the Work window, under the work-day line). */
@@ -65,7 +75,8 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const quote = pane.querySelector('.hw-wblock-quote');
   const ask = pane.querySelector('[data-hs-act="wblock-ask"]');
-  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs) }) : t('work.block_used', { max: whole(q.perDay) }));
+  const left = dayLeft(serverNowOf(cs));
+  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs), left }) : t('work.block_used', { max: whole(q.perDay), left }));
   else {
     text(quote, t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote', { hours: hoursWords(q.blockMs), price: gold(q.price),
       n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) }));

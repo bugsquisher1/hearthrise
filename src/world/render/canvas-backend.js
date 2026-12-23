@@ -14,6 +14,7 @@
 // A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, PB-IDLE). THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer).
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../render/motion.js';
 import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
@@ -29,6 +30,7 @@ import { paintStub } from '../stub-atlas.js';
 import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
+import { createDropPaint } from './drop-paint.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -106,7 +108,7 @@ export function createCanvasBackend(o) {
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
   let lastCam = null, camFrom = null, insetSince = -Infinity, insetHeard = false;
-  const reduceMotion = () => !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
   let plateHits = [];
@@ -430,12 +432,14 @@ export function createCanvasBackend(o) {
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
+  const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
   /* Screen-resolution marks: the target square, HP bars, damage floats, then
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
+    drawDrops(ctx, list.drops || [], at);
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
@@ -508,7 +512,7 @@ export function createCanvasBackend(o) {
     /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
-    aims(list, at, nameTop);
+    aims(list, at, nameTop); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
     /* A float never prints over another or a name (core/plates.js stackFloats): each is measured where it would stand, a heavy one at
        its pop's size, every laid plate standing first 2 px higher; one that would touch rises clear. budgetFloats (ART_DIRECTION 11):
        3 over a unit, 8 on screen, the latest kept. */
@@ -523,12 +527,12 @@ export function createCanvasBackend(o) {
       const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
       const foot = y - lift;
       if (face) {
-        const tf = wt.scale(face, zs), most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
+        const tf = wt.scale(face, zs) + step, most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
         const w = wt.width(f.text, face) * room;
         return { f, face, x, k: tf + (pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? most : 0), box: { l: x - w / 2, r: x + w / 2, t: foot - wt.height(face) * room, b: foot, age: f.age } };
       }
       const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
-      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
+      const px = Math.round((1 + step * 0.4) * grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
       const reach = Math.round(px * (f.heavy ? HIT_WEIGHT.pop / pop : 1));
       ctx.font = '800 ' + reach + 'px ' + (css('--f-ui') || 'sans-serif');
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
@@ -586,11 +590,11 @@ export function createCanvasBackend(o) {
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
-    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {});
+    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}, inset.medal ? { medal: art(inset.medal) } : {});
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, from: camFrom, sinceMs: t0 - insetSince });
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike

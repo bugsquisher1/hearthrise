@@ -38,10 +38,15 @@ const PRESSED = ['button', 'a', 'summary', 'input', '[role]'].join();
 /* `el` is `was` drawn again: the same tag, first class and data-* words, one at least (a menu's line that closed is no picked hunt, WF-8) */
 const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
 const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
-/** Follow `doc`'s pointer presses (once a document). */
+/* THE FOCUS THE PLAYER STEPS (Tab, an arrow, Home, End): by document, while such a key is down. The rest is put by a window that opens, a press or the page. */
+const STEP = /^(Tab|Arrow.*|Home|End)$/, STEPS = new WeakMap();
+/** Did the player's own step just move the focus? A tooltip opens on that focus alone. */
+export const stepped = (doc) => STEPS.get(doc) === true;
+/** Follow `doc`'s pointer presses and focus steps (once a document). */
 export function watchHand(doc) {
   if (HAND.has(doc)) return;
   HAND.set(doc, null);
+  for (const type of ['keydown', 'keyup', 'pointerdown']) doc.addEventListener(type, (e) => { STEPS.set(doc, type === 'keydown' && STEP.test(e.key)); }, true);
   doc.addEventListener('pointerdown', (e) => { HAND.set(doc, e.target && e.target.closest ? e.target.closest(PRESSED) : null); }, true);
   doc.addEventListener('keydown', (e) => { if (e.key === 'Tab') HAND.set(doc, null); }, true);
   doc.addEventListener('focusin', (e) => { const h = HAND.get(doc); if (h && h !== e.target && !h.contains(e.target)) HAND.set(doc, !h.isConnected && redrawn(h, e.target) ? e.target : null); }, true);

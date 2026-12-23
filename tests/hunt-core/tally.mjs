@@ -135,7 +135,8 @@ const cases = {
       const P = await loadPlay(root);
       return HUNTS.map(([hunt, L, roles]) => {
         const wins = [];
-        P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, onWindow: (out) => {
+        /* (Balanced: a tank's default is Defensive since 2026-12-22, and the lone one must die here) */
+        P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, options: () => ({ stance: 'balanced' }), onWindow: (out) => {
           const { faults, members, ...rest } = out;
           wins.push({ out, faults: faults || [], value: JSON.stringify({ ...rest, members: members.map(({ analyzer, ...m }) => m) }) });
         } });

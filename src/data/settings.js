@@ -41,7 +41,7 @@
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { HUD_WIDGETS } from './hud-widgets.js';
 import { SHELL_WINDOWS } from './shell-windows.js';
-import { HOTKEYS } from './hunt-hud.js';
+import { HOTKEYS, USE_LINES } from './hunt-hud.js';
 import { SOCIAL_SETTINGS } from './social-settings.js';
 import { HELP_NOTES } from './how-to-play.js';
 import { PANEL_ALPHA } from './panel-alpha.js';
@@ -159,6 +159,16 @@ const LOOK_ROWS = [row({
   bind: Object.freeze({ store: 'switch', field: STACK_WINDOWS.field, sw: STACK_WINDOWS }),
   /* a phone shows one sheet at a time whatever the switch says, so it is not offered there (critic audit 2026-12-21) */
   visibleWhen: (ctx) => !(ctx && typeof ctx.isPhone === 'function' && ctx.isPhone()),
+}), row({
+  /* USE LINES (owner 2026-12-22, src/data/hunt-hud.js): the marks on the new action bar's rings; offered only where that bar is drawn (?ui=iron) */
+  id: 'ui.useLines',
+  category: 'interface',
+  label: USE_LINES.label,
+  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party retreats.',
+  type: 'toggle',
+  default: USE_LINES.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: USE_LINES.field, sw: USE_LINES }),
+  visibleWhen: (ctx) => !!ctx?.iron && ctx.iron(),
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per
@@ -190,7 +200,7 @@ const SOUND_ROWS = [row({
 
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */
 const LAYOUT_ROW = row({
-  id: 'ui.hudWindow', category: 'interface', label: 'HUD layout',
+  id: 'ui.hudWindow', category: 'interface', label: 'HUD Layout',
   help: 'Fade a panel, put back one you moved, or reset them all.',
   type: 'action', open: 'hud',
 });
@@ -209,7 +219,7 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
 /* ── Controls: every window's key, then the shell's own (display only: hunts play themselves) ── */
 const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && w.key).map((w) => row({
   id: 'key.' + w.id, category: 'controls', label: 'Open ' + w.label,
-  help: 'Press this key to open or close the ' + w.label + ' window.',
+  help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label + ' window.',
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row(Object.assign({
   id: 'key.shell' + i, category: 'controls', label: k.does,
@@ -224,7 +234,7 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   help: 'Read your hero\'s story so far, then every skill, hunting ground and formula.',
   type: 'action', open: 'wiki',
 }), row({
-  id: 'help.report', category: 'help', label: 'Report a problem',
+  id: 'help.report', category: 'help', label: 'Report a Problem',
   help: 'Tell the team what went wrong.',
   type: 'action', open: 'report',
 }), row({
@@ -242,11 +252,11 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
 
 /* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
-  id: 'account.data', category: 'account', label: 'Download my data',
-  help: 'You get everything the game keeps about your account, as a file.',
+  id: 'account.data', category: 'account', label: 'Download Data',
+  help: 'Download all account data as one file.',
   type: 'action', open: 'account',
 }), row({
-  id: 'account.delete', category: 'account', label: 'Delete account',
+  id: 'account.delete', category: 'account', label: 'Delete Account',
   help: 'Deletes your account and every hero. You have ' + ACCOUNT_GRACE_DAYS + ' days to change your mind.',
   type: 'action', open: 'account',
 })];

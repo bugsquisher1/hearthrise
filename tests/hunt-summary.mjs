@@ -166,7 +166,7 @@ async function runTests(M) {
     ok(r2.add({ key: 'i:5.0', type: 'dmg', atMs: 5, u: 101, t: 1, amount: 1 }) && !r2.add({ key: 'i:5.0', type: 'dmg', atMs: 5, u: 101, t: 1, amount: 1 }), 'a key is kept once');
   });
 
-  await t('D3 only the last 10 s is blamed, and no rule events means no rule clause', () => {
+  await t('D3 only the last 10s is blamed, and no rule events means no rule clause', () => {
     const plain = STREAM.filter((e) => e.type !== 'rule_wait');
     const f = EX.explainDeaths(recorded(plain, MD).events(), { whoOf }).deaths[0];
     ok(!f.lines[0].includes('99'), 'the 15 s old blow is not blamed: ' + f.lines[0]);
@@ -187,7 +187,7 @@ async function runTests(M) {
     for (const r of END_ORDER) ok(/^[A-Z][^]*\S$/.test(MD.endWords(r)) && MD.endWords(r) !== 'Hunt ended', r + ' has its own words (a label, Tyler 2026-11-14)');
     ok(MD.endWords('nonsense') === 'Hunt ended', 'an unknown reason still reads');
     /* out of stamina: why, how it comes back, and what the hero has now (panel 2026-11-01: "Your stamina ran out." and nothing else) */
-    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. You have 5 h 46 min back now, and you get 1 h of stamina back every hour.', 'the stamina end says what is rested');
+    eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', 5 * 3600000 + 46 * 60000), MD.END_WORDS.stamina + '. Stamina now: 5h 46m. It recovers 1h every hour.', 'the stamina end says what is rested');
     eq(MD.END_WORDS.stamina, 'Ran out of stamina', 'the stamina end says why');
     eq(MD.reasonWords({ reason: 'stamina' }, 'Pip', null), MD.END_WORDS.stamina, 'an older hunt, or a server that has not said: no number');
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
@@ -203,7 +203,7 @@ async function runTests(M) {
     ok(!('fell' in HR.reportFacts(rep, { reason: 'boss_time', hunt: 'millrace_sewer_called' })), 'another end names no fall');
     const card = SUM.sanitizeSummaries([{ id: 'sess-room', hunt: 'millrace_sewer_called', at: 1, reason: 'fell_back', ms: 1, report: facts }])[0];
     eq(card.report.fell, ['Bram', 217, 'rat_king_called'], 'the card keeps it');
-    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back when Rat King took Bram to 21% health', 'Fell back'], 'the end card');
+    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Retreated when Rat King took Bram to 21% health', 'Party Retreated'], 'the end card');
     eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost with the boss at 94% HP', 'the losing line reads it as a loss');
   });
 
@@ -296,7 +296,7 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party came home. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Your party returned to town. A party member was knocked out and lost no XP.', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
@@ -333,7 +333,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (12 h reached)', 'the 12-hour end');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an older session at the 12-hour end there was: training has no last hour since Tyler 2026-12-21 (1649)');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -518,7 +518,7 @@ async function runTests(M) {
     const card = M.REC.summariesOf(cs)[0];
     eq(card && card.standing, [['first_flame', 11 * H]], 'the card holds First Flame +11 h and nothing for the side the hunt did not raise');
     const W = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    eq(W.resultOf(card).ups, ['First Flame Standing +11 h'], 'the card\'s line');
+    eq(W.resultOf(card).ups, ['First Flame Standing +11h'], 'the card\'s line');
     eq(MD.standingLine('sess-8', cs.record.residue.huntStart, { first_flame: 12 * H }), [], 'another session\'s stamp gives no line');
     eq(MD.standingLine('sess-9', { s: 'sess-9', lv: 5, sk: {} }, { first_flame: 12 * H }), [], 'a stamp from before the factions gives no line');
     const S = M.RES.sanitizeResidueField('huntStart', { s: 'sess-9', lv: 5, sk: {}, fx: { first_flame: -1, 'x y': 3, last_ember: 5 } });
@@ -643,6 +643,12 @@ async function runTests(M) {
     /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
     ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
     ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
+    /* critic iron-play P2-12: once it has been on screen it no longer opens by itself on a load, and its way back (the hunt bar) stays */
+    const seen = await reload(cs);
+    M.REC.summarySeen(seen);
+    const after = await reload(seen);
+    ok(!M.REC.takeFresh(after), 'a summary already on screen does not open again on the next load');
+    ok(!M.REC.summaryDone(after, 'sess-9'), '...and keeps its way back until it is closed');
     /* a switch to a hero whose hunt had already ended opens nothing, seen or not (playtest loop 5: the four heroes' cards, one a press) */
     const passed = await reload(cs);
     const mate = await reload(cs);
@@ -712,10 +718,18 @@ async function runTests(M) {
   const plan = UP.upgradePlan({ equipment: { weapon: 'bronze_sword' }, bag, skills: { defense: { level: 1 }, melee: { level: 1 } }, level: 5 });
   const steps = (over) => TN.townSteps(Object.assign({ plan, bag, rules, bids, blessings, purse: 100, did: new Map() }, over || {}));
 
+  /* T-FIN3 (final walkthrough 2026-12-22): Sell Spare Gear asks first and its question names the pieces; a paid Blessing asks by its price; a free one never */
+  await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
+    const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
+    eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
+    eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
+  });
+
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {
     const r = steps();
     eq(r.steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'the four steps, in the order a player does them');
-    eq(r.steps.map((s) => s.title), ['Equip 2 better pieces', 'Sell 2 stacks for 246 gp', 'Deposit 1 stack worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
+    eq(r.steps.map((s) => s.title), ['Equip Upgrades (2)', 'Sell 2 stacks for 246 gp', 'Deposit 1 stack worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
     eq(r.steps.map((s) => s.verb), ['Equip', 'Sell', 'Deposit', 'Bless'], 'the presses are the glossary\'s words');
     const sell = r.steps[1];
     /* the LOOT PLAN's rule, Dispatch loot's own (Coordinator 2026-11-11): never a locked stack (Sticky Core), the kit (Shrimp) or a stack with no bid (Bones) */
@@ -729,19 +743,20 @@ async function runTests(M) {
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
-    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'It\'s free below Level 30.'], 'Bless names the tiers not on');
+    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'Free below Level 30'], 'Bless names the tiers not on');
     /* ONE LINE ON WHAT A BLESSING DOES (L03, retention R6), from the server's tier rows: each tier's permille counts the ones under it, so the top
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
-    eq(steps({ blessings: said }).steps[3].words, 'A Blessing cuts the XP a death costs by 75%. One death uses it up. It\'s free below Level 30.', 'Bless says what a Blessing does');
+    /* ...as the row's hover, the price its one fact (critic iron-play P1-4: three sentences under one row) */
+    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free below Level 30', 'A Blessing cuts the XP a death costs by 75%. One death uses it up.'], 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
-      'A Blessing cuts the XP a death costs by 75%. One death uses it up. It costs 2,000 gp.', '...and what the ones not on cost');
+      'Cost 2,000 gp', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
     const one = steps({ blessings: { tiers: [{ tier: 1, price: 0, held: false, permille: 750 }], freeUntil: 30 } }).steps.find((s) => s.id === 'bless');
-    eq(one && [one.title, one.verb], ['Not blessed', 'Bless'], 'one Blessing reads Not blessed, its press Bless');
+    eq(one && [one.title, one.verb], ['Receive a Blessing', 'Bless'], 'one Blessing is the objective Receive a Blessing, its press Bless (owner 2026-12-22: never Blessed, the hero\'s status)');
     /* QA pass 9 F4: once pressed and on, the done row said the state it was pressed in ("Not blessed · Done") */
-    const on = steps({ blessings: { tiers: [{ tier: 1, price: 90, held: true, permille: 300 }], freeUntil: null }, did: new Map([['bless', 'Not blessed']]) }).steps.find((s) => s.id === 'bless');
-    eq(on && [on.done, on.title], [true, 'Blessed'], 'a Blessing bought from the card reads Blessed, done');
+    const on = steps({ blessings: { tiers: [{ tier: 1, price: 90, held: true, permille: 300 }], freeUntil: null }, did: new Map([['bless', 'Receive a Blessing']]) }).steps.find((s) => s.id === 'bless');
+    eq(on && [on.done, on.title], [true, 'Receive a Blessing'], 'a Blessing bought from the card keeps its objective, done (the objective is never "Blessed", owner 2026-12-22)');
     /* one sale's worth of lines: 70 planned stacks sell 64 now, the rest on the next press */
     const many = Array.from({ length: 70 }, (_, i) => ({ id: 'stack_' + i, qty: 1 }));
     const r70 = steps({ bag: many, rules: { locked: new Set(), loot: Object.fromEntries(many.map((x) => [x.id, 'sell'])) }, bids: new Map(many.map((x) => [x.id, 3])) });
@@ -750,7 +765,7 @@ async function runTests(M) {
     /* Bless only while the purse covers the next tier (the server prices each); a purse not read reads as enough */
     const dear = { tiers: [{ tier: 1, price: 500, held: true }, { tier: 2, price: 900, held: false }, { tier: 3, price: 1400, held: false }], freeUntil: null };
     eq(steps({ blessings: dear, purse: 100 }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'short of the next Blessing, no Bless step');
-    eq(steps({ blessings: dear, purse: 900 }).steps[3].title + ' · ' + steps({ blessings: dear, purse: 900 }).steps[3].words, 'Bless II and III · It costs 2,300 gp.', 'the purse covers the next');
+    eq(steps({ blessings: dear, purse: 900 }).steps[3].title + ' · ' + steps({ blessings: dear, purse: 900 }).steps[3].words, 'Bless II and III · Cost 2,300 gp', 'the purse covers the next');
     eq(steps({ blessings: dear, purse: null }).steps.length, 4, 'a purse not read yet is not a refusal');
     /* after a hunt whose death costs nothing (the Tower: QA gate 2026-11-17, the climb's card upsold Bless I/II/III) there is no Bless step */
     eq(steps({ free: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'no Bless step after a free-death mode');
@@ -772,7 +787,7 @@ async function runTests(M) {
   await t('T2 the first open step is the one gold press, else Hunt again', () => {
     eq(steps().primary, 'equip', 'Equip first');
     eq(steps({ plan: { ops: {}, picks: [] } }).primary, 'sell', 'with nothing to wear, Sell');
-    const did = new Map([['equip', 'Equip 2 better pieces'], ['sell', 'Sell 2 stacks for 246 gp']]);
+    const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 stacks for 246 gp']]);
     const r = steps({ plan: { ops: {}, picks: [] }, bag: bag.filter((x) => x.id !== 'rat_tail' && x.id !== 'sticky_core'), rules: { locked: new Set(), loot: { wolf_pelt: 'deposit' } }, did });
     eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')), r.primary], [['equip:done', 'sell:done', 'deposit', 'bless'], 'deposit'], 'past the done rows, the first open step');
   });
@@ -927,6 +942,33 @@ async function runTests(M) {
     }
   });
 
+  await t('T12c the Level 15 step (fit-bar v0.3.36 C3): from Level 12 Next buy names a ring to choose, then the second, then earrings, then nothing, and the server sells each', async () => {
+    const { NB } = M;
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const JP = await import(pathToFileURL(join(ROOT, 'src/data/journeyman-pieces.js')).href);
+    const IT = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS;
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const worn = { weapon: 'iron_warhammer', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt',
+      cape: 'traveler_cape', necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const buy = (over, level = 15, purse = 60000, bag = []) => NB.nextBuy({ purse, equipment: { ...worn, ...over }, prefer: 'heavy', chosen: 'heavy', shop: { offers, bids: new Map() },
+      skills: { melee: { level: 15, xp: 0 }, defense: { level: 15, xp: 0 } }, level, bag, bank: [], dummy: null, home: null });
+    const say = (r) => r && [r.kind, r.title, r.words, r.place && r.place.item];
+    eq(say(buy({})), ['perk', 'Next buy: Ring with a perk (14,000 gp)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'two Level 10 rings on');
+    eq(say(buy({}, 12)), ['perk', 'Next buy: Ring with a perk (14,000 gp, Level 15)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'three Levels before, a goal');
+    eq(buy({}, 11), null, 'four Levels before, nothing yet');
+    eq((say(buy({}, 15, 9000)) || [])[2], 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through). Need 5,000 gp more.', 'a short purse saves for it');
+    eq((say(buy({ ring1: 'flint_ring' })) || [])[2], 'Bellows Ring (Surge) or Sickle Ring (Follow-through)', 'one worn: the same perk twice is no choice');
+    eq((say(buy({ ring1: 'flint_ring', ring2: 'bellows_ring' })) || [])[2], 'Anvil Studs (Steady) or Lantern Drops (Focus)', 'both rings on: the earrings');
+    eq(buy({ ring1: 'flint_ring', ring2: 'bellows_ring', earrings: 'lantern_drops' }), null, 'all on: nothing, no perk is traded for another');
+    eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next buy: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
+    for (const id of JP.JOURNEYMAN_PIECES) {
+      const r = SBUY.resolveOffer('supply.' + id);
+      ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 14000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
+    }
+    ok(JP.JOURNEYMAN_PIECES.every((id) => IT[id].reqLv === 15 && Object.keys(IT[id].jewelPerks).length === 1), 'each is worn from Level 15 and has one perk');
+  });
+
   await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
     const { NB } = M;
     /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
@@ -958,7 +1000,7 @@ async function runTests(M) {
     ok(deed('homestead') - 21590 < 30000 / 2, 'the House is under half an hour of a four\'s pay past the weapon: ' + (deed('homestead') - 21590));
 
     /* DAY TWO: Level 15, the critic's 341,023, the House owned and the hero geared. Never small change: a dearer rung the purse covers holds the line */
-    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet', necklace: 'wolfbone_torc' };
+    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'anvil_studs', ring1: 'flint_ring', ring2: 'sickle_ring', necklace: 'wolfbone_torc' };
     const sk15 = { melee: { level: 15, xp: 0 }, defense: { level: 12, xp: 0 } };
     const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
     const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
@@ -973,7 +1015,7 @@ async function runTests(M) {
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
-    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'The Shop sells it for ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp.', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
     const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
     eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
@@ -1073,7 +1115,7 @@ async function runTests(M) {
     eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Buy it in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
     eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
@@ -1082,7 +1124,7 @@ async function runTests(M) {
     ok(after && (after.kind === 'gear' || after.kind === 'weapon'), 'the House owned: power leads the card again, ' + JSON.stringify(after && after.title));
     const sg = goals(owned);
     const hall = sg.find((g) => g.kind === 'hall');
-    eq(hall && hall.title, 'Gold covers: Hall work (' + workGold.toLocaleString('en-US') + ' gp)', 'the Shop names the next work the purse covers: ' + JSON.stringify(sg.map((g) => g.title)));
+    eq(hall && hall.title, 'Affordable: Hall work (' + workGold.toLocaleString('en-US') + ' gp)', 'the Shop names the next work the purse covers: ' + JSON.stringify(sg.map((g) => g.title)));
     ok(sg.length <= 3 && sg[0].kind !== 'hall', 'at most three rows, the buy first');
     eq(goals({ ...owned, purse: workGold - 1 }).filter((g) => g.kind === 'hall'), [], 'a work the purse does not cover: no hall row');
     eq(goals({ ...owned, works: null }).filter((g) => g.kind === 'hall'), [], 'no hall_works section: no hall row');
@@ -1185,14 +1227,14 @@ async function runTests(M) {
     eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, nor the Seam Jasper Band over a worn Banded Signet, and no starter piece named as a find');
     const noGl = { ...rune }; delete noGl.gloves;
     const g100 = at100({ equipment: noGl, shop: shop(['leather_gloves', 160], ['fang_studs', 195]) });
-    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Rune Gauntlets (heavy gloves)', 'rune_gauntlets', { kind: 'hunt', hunt: 'pyre_field' }],
+    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Emberforged Gauntlets (heavy gloves)', 'ember_gauntlets', { kind: 'hunt', hunt: 'the_tanyards' }],
       'Level 100, gloves bare: the gloves its Level wears and the ground that drops them, not the Shop\'s Leather Gloves');
     const noEar = { ...tank }; delete noEar.earrings;
     const sk40 = { defense: { level: 40, xp: 0 }, melee: { level: 40, xp: 0 } };
     const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
     eq(e40 && [e40.kind, e40.title], ['gear', 'Next buy: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
     const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
-    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Fang Studs (earrings)', { kind: 'shop', item: 'fang_studs' }], 'a bare earrings slot is read as armor is');
+    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Anvil Studs (earrings)', { kind: 'shop', item: 'anvil_studs' }], 'a bare earrings slot is read as armor is');
   });
 
   await t('T6 THE NEXT GROUND: back from a ground the Hunts list no longer recommends, the card names the step up it does, by the server\'s Levels, and Show opens it', async () => {
@@ -1223,31 +1265,34 @@ async function runTests(M) {
     const bandOf = (id) => 'Levels ' + HUNT_INDEX[id].band[0] + '–' + HUNT_INDEX[id].band[1];
     const at7 = await home('mill_cellar', 7);
     /* ONE KIND OF HUNT (Tyler 2026-12-12): the Sewer is no party ground, so a hero at 7 is sent where its hour pays most, the Sewer */
-    eq(ground(at7), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Level 7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
-      'the Cellar at the server\'s Level 7: the Sewer, the Hunts list\'s Recommended ground, its Show opening it');
+    eq(ground(at7), ['Next Hunting Ground', 'The Sewer · ' + bandOf('millrace_sewer'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+      'the Cellar at the server\'s Level 7: the Sewer, the Hunts list\'s Recommended ground, its Show opening it (owner 2026-12-22: "Next Hunting Ground" over the ground and its band, never "recommended for" the heroes\' Levels)');
     ok(at7.primary !== 'ground', 'it points, so it is never the gold press');
     const ids = at7.steps.map((s) => s.id), gi = ids.indexOf('ground');
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
     /* the server's Level, never one worked out here: a block saying Level 3 over the fixture's level_xp (a Level 7's) keeps the Cellar the advice */
     eq(ground(await home('mill_cellar', 3)), null, 'at Level 3 the Cellar is still the advice: no line');
     /* (Wickstead opens at Level 10 since 2026-12-12, level-curve C6) */
-    eq(ground(await home('mill_cellar', 10))[0], 'Next ground: Wickstead', 'at Level 10 the list recommends Wickstead, and so does the card');
+    eq(ground(await home('mill_cellar', 10)).slice(0, 2), ['Next Hunting Ground', 'Wickstead · ' + bandOf('wickstead')], 'at Level 10 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
     eq(ground(await home('the_burning_tower', 30)), null, 'the Tower is no ground of the list');
     /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
-       of 6 within TIE_PM on one floor, so the name decides, as hunt-list.js bestPaid and its SQL twin do) */
+       within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
     /* ...but a NEW four, never below, goes to the Sewer first (hunt-list.js firstFour, v0.3.26): the place the coach sends it */
-    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+    eq(ground(await home('mill_cellar', 7, party)), ['Next Hunting Ground', 'The Sewer · ' + bandOf('millrace_sewer'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
       'a new party of four at 6 and 7: the Sewer first');
-    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer')), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
-      'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
+    /* been there before, the pay decides: the Sewer at 6 and 7, the Thicket at 8 and 9 (the early order pays, danger.js 2026-12-22) */
+    const later = { ...party, members: party.members.map((m) => ({ ...m, level: m.level + 2 })) };
+    eq(ground(await home('mill_cellar', 7, party, 'millrace_sewer'))[1], 'The Sewer · ' + bandOf('millrace_sewer'), 'a party of four at 6 and 7 that knows the Sewer: still the Sewer');
+    eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next Hunting Ground', 'Meadowbrook Thicket · ' + bandOf('meadowbrook_thicket'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+      'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Your hero outgrew this ground at Level 5, so the hunt ended by itself', 'an outgrown Cellar names its Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'You\'ve outgrown this hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
@@ -1262,17 +1307,17 @@ async function runTests(M) {
       'outgrown with chores open: the next ground is the press, named for the foot, and every chore is still listed');
     eq(chores(false).primary, 'equip', 'CONTROL: any other end keeps the first chore as the press');
     /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a, 1053-recruits.sql): the Cellar outgrown with the server's recruit
-       press ready says the Path's own line word for word, its press opens All characters (the press is there), and the next ground stays as the
-       second press, "Go on alone"; a later ground says the summary's line with the recruits' Level */
+       press ready says the recruits' Level as a fact (critic iron-play P1-4), its press opens All characters (the press is there), and the next
+       ground stays as the second press, "Go on alone" */
     const partyCard = (o) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Brenna is too strong for the Mill Cellar now. Three recruits are ready to join, and the Sewer needs a party.', 'Recruit your party', 'navProfile',
-        { kind: 'recruits' }, 'Hunt on at Meadowbrook Thicket'],
-      'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
+      ['party', '3 recruits ready', 'Recruit Starting Level: 5', 'Recruit Party', 'navProfile',
+        { kind: 'recruits' }, 'Next Hunting Ground'],
+      'the first Level 5 with the recruits ready: Recruit your party, then the Next Hunting Ground, its press Go (never "Hunt on at", owner 2026-12-22)');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
-      'Brenna outgrew Meadowbrook Thicket. 3 recruits are ready at Level 8, and the Sewer is best with a party.', 'a later ground says the recruits\' Level');
+      'Recruit Starting Level: 8', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
     /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: a lone hero's Go on alone opened Hunts on the Thicket, and Tamsin's
        wolves, Sell and Bless never had a turn): its press is "Go", a walk through town, never a link straight to Hunts; the plain Next ground
@@ -1287,7 +1332,7 @@ async function runTests(M) {
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
       ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
-    eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next ground: The Sewer'],
+    eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next Hunting Ground'],
       'a hero in a full party gets no Recruit your party and no Go on alone');
     /* friends playthrough 2026-12-13 F6: a member home from the outgrown Cellar read a gold "Go to Meadowbrook Thicket" its leader's pick kept it from */
     const led = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
@@ -1445,7 +1490,7 @@ async function runTests(M) {
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
     const refill = { available: true, why: null, price: 1600, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
-    eq(see(shelf({ refill })), ['refill', 'Next buy: Hunting block (1,600 gp)', '+2 h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
+    eq(see(shelf({ refill })), ['refill', 'Next buy: Hunting block (1,600 gp)', '+2h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
     eq(targetOf({ kind: 'services' }), { win: 'shop', tab: 'services', find: null }, 'Show opens the Shop\'s Services');
     eq(shelf({ refill: { ...refill, available: false, price: null } }), null, 'none to buy: nothing');
     /* POWER FIRST: a Shop piece Equip upgrades would put on stays ahead of the whole shelf (the designer's order) */
@@ -1497,7 +1542,7 @@ async function runTests(M) {
     const dummy = { hasHome: true, nextPrice: 150000, busy: null };
     const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
     eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
-      ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
+      ['block', 'Hunting block (53,616 gp)', '+2h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
     eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
       'a purse short of both: the nearest goal with what it needs, and no block');
     eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
@@ -1651,10 +1696,10 @@ async function runTests(M) {
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
   await t('PT-1 the summary names the hunt gain Profit and keeps its labels in the text home', async () => {
     const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
-    eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit per hour'], 'the gain labels');
+    eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit/h'], 'the gain labels');
     ok(W.t('hud.an_raw_xp_h').length <= 40, 'the base XP row is a short label: ' + W.t('hud.an_raw_xp_h'));
     ok(!/'Balance/.test(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8')), 'the summary spells a Balance label of its own');
-    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2 h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2 h' }));
+    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2h', left: '4h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2h', left: '4h' }));
   });
 
   return fails;
@@ -1675,8 +1720,9 @@ async function load(base) {
 
 const MUTANTS = [
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
-  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
-  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!seenCard(cs, s.id)) a.fresh = s.id; return; }' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: 'return f !== null && f !== a.passed;', to: 'return f !== null;' },
   { test: 'T10', file: CHORES, from: '? s.per[0].slot : me;', to: '? me : me;' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
@@ -1699,7 +1745,7 @@ const MUTANTS = [
   { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
-  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },
+  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route))));', to: ": t('controls.hunt_again')));" },
   { test: 'A8', file: RECORDER, from: 'factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));', to: 'factsOf(cs, huntReportOf(cs), s))));' },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];", to: "return p ? p.seats.map((s) => s.role) : [roleIdOf(cs)];" },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : ", to: 'return ' },
@@ -1779,18 +1825,18 @@ const MUTANTS = [
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
   { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
-  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: advice.levels.slice(0, 1) }' },
+  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: [] }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
   /* audit 2026-11-19 L2: the chores went back ahead of the next ground on an outgrown card (its gold row under the sticky foot) */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return", to: "  if (o && o.outgrown && !first && out.some((s) => s.id === 'ground')) return" },
   { test: 'T6', file: MODEL, from: "  if (summary.reason === 'outgrown') return null;\n", to: '' },
-  { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });", to: '' },
+  { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');", to: '' },
   { test: 'T6', file: HLIST, from: '!(advice.row.band[0] > was.band[0])) return null;', to: 'false) return null;' },
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
-  { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
+  { test: 'T12', file: NEXT, from: 'level: level + WEAPON_AHEAD,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find', to: 'level,\n    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });\n  const p = plan.picks.find' },
   { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
@@ -1808,7 +1854,8 @@ const MUTANTS = [
   /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
      the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows," },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, perkRows, roomRows, chestRows," },
+  { test: 'T12c', file: NEXT, from: "fitsLevel(ITEMS[id], level)) && !c.ids.some((id) => inBag(o, id)));", to: "fitsLevel(ITEMS[id], level)));" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null,", to: 'refill: huntBlockOf(cs),' },
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
@@ -1863,9 +1910,8 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'pool.filter((id) => fitsLevel(ITEMS[id], level))', to: 'pool.filter(() => true)' },
   { test: 'T5', file: NEXT, from: '.concat(jewelSlots().filter((s) => !eq[s]))', to: '' },
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
-  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));", to: '' },
-  { test: 'T3', file: TOWN, from: "done: true, title: step.doneTitle || did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
-  { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
+  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
+  { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

@@ -6,8 +6,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { prop, text } from '../../render/paint.js';
 import { bodyLoader } from '../body-loader.js';
+import { towerSheet } from '../lazy-sheet.js';
 
-const card = bodyLoader(new URL('../tower-end-card.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const card = bodyLoader(new URL('../tower-end-card.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading', towerSheet);
 
 /** The card's place in the summary, hidden for a hunt that is no climb. */
 export const climbCardHtml = () => '<section class="hsum-climb" hidden><p class="hh-empty is-on" role="status"></p></section>';

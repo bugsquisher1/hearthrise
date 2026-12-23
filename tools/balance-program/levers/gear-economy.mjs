@@ -61,6 +61,13 @@ export const GEAR_ECONOMY = [
     touches: 'a hero from Level 20 until its first Steel drop', out: [...KILL], f: ['C-GEAR-WEAPON'],
     perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
     ev: 'CONFIRMED (playtest loop 2, 2026-12-20: a Level 17 hero with 315,000 gp found nothing to buy or chase)' }),
+  L('gear.journeyman', 'equipment', 'content', 'The Level 15 rings and earrings (the Shop\'s gold step before Level 20)', {
+    at: [at('src/data/journeyman-pieces.js', 'export const JOURNEYMAN ='), at('src/data/journeyman-pieces.js', 'const ROWS =')],
+    def: 'three rings and two pairs of earrings, each one plain jewel perk at tier 2, worn from Level 15 at item Level 25; sold in the armory at SHOP_ARMORY hours of wage, one hour each',
+    range: 'item Level over the Level 10 jewelry\'s and under Steel\'s 40; the perk\'s tier 1 to 3',
+    touches: 'a hero from Level 15 until its Level 30 jewelry, and what gold buys from Level 11 to 19', out: [...KILL], f: ['C-JEWEL-PERKS'],
+    perturb: P('no reference kit wears one: tools/gen-ref-hero.mjs holds them out, so no monster follows them'),
+    ev: 'CONFIRMED (fit-bar-v0.3.36.md C3: gold bought nothing from Level 11 to 19; measured +5.1% XP an hour a head over the Level 10 jewelry, 12-targets 36)' }),
   L('gear.special-attributes', 'equipment', 'content', 'Special attributes on chest gear', {
     at: [at('src/data/special-attributes.js', 'export const SPECIAL_ATTRIBUTES'), at('src/data/special-attributes.js', 'export const SPECIAL_TIERS')],
     def: 'one attribute a piece at a size by gear tier (resistance 100 a tier capped 400; +skill 1..3 capped 6; crit 0.06..0.10 capped 0.60 ...)',
@@ -186,7 +193,7 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (19-power-ledger.md section 2 rule 2)' }),
   L('ledger.ramp-slices', 'equipment', 'global', 'The power ledger: the ramp and the slice caps', {
     at: [at('src/data/power-ledger.js', 'rampLevel: 200,'), at('src/data/power-ledger.js', 'buildStepsMax: 14,'), at('src/data/power-ledger.js', 'consumableStepsMax: 6,'), at('src/data/power-ledger.js', 'temperStepsMax: 5,'), at('src/data/power-ledger.js', 'clanStepsMax: 4,')],
-    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows, borrows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
+    def: 'ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it',
     range: 'rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax 5 to 8 (21 D-1); temperStepsMax 5',
     touches: 'how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/danger.mjs', 'ledger: the caps at Levels 10 to 400, the clamp, the power step']], testReads: ['POWER_LEDGER', 'LEDGER_SLICES'],
@@ -200,30 +207,21 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunt-core/status-effects.mjs', 'aura-party-rule: reach, one per key, the ally\'s cap, the power step, never cast']], testReads: ['AURAS'],
     perturb: NP('not-built', 'no move names an aura yet (the Wraps stay hidden); the Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json)'),
     ev: 'MEASURED (roads-run.mjs --plan e3, lane/e2-e3-statuses)' }),
-  /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules,
-     the borrow bands and near fall-back are its dials. All dark behind TALENT_RULES.live */
-  L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, borrowed moves, the idle point\'s cost', {
-    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,')],
-    def: 'one point a Level from pointFrom; vows at vowSlots Levels; at most maxBorrowed borrowed moves; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice)',
-    range: 'pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); 2 borrows (17 section 3); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
+  /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules
+     and near fall-back are its dials. All dark behind TALENT_RULES.live */
+  L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, the idle point\'s cost', {
+    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,'), at('src/data/talents.js', 'outPm: 10, full: 5, pastPm: 50,')],
+    def: 'one point a Level from pointFrom; vows at vowSlots Levels; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice); a rank on a move the hero casts gives that move RANK_BONUS (rankGives): outPm permille of its hit, heal or shield, or its byMove row, and past full ranks pastPm permille of it, never ramped',
+    range: 'RANK_BONUS outPm 10, full 5, pastPm 50 (owner 2026-12-22, gentler past the rank stones after two-hour hunts: 19 row 2); pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
     touches: 'how much a hero loses by not spending, how many vows a build holds and when', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/talents.mjs', 'path-rules, idle-points, walk-through']], testReads: ['TALENT_RULES'],
     perturb: NP('not-built', 'dark behind TALENT_RULES.live; the Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs'),
     ev: 'STATED (17-talent-tree.md v3 section 2, 19-power-ledger.md row 2)' }),
-  L('roads.borrow-bands', 'equipment', 'global', 'The Roads: borrowing priced by value, and the Level a borrow opens at', {
-    at: [at('src/data/talents.js', 'Object.freeze({ upTo: 50, borderPm: 800, havoraPm: null }),', { count: 2 }), at('src/data/talents.js', 'openFloor: 20, openLevel'), at('src/data/talents.js', '  shelter: 1.4,')],
-    def: 'a borrowed move\'s penalty by its V0 band at a border town or the Havora crossing; it opens at max(openFloor, rampLevel x V / buildStepsMax) rounded up to openRound, V after the penalty (src/core/talents.js borrowBand)',
-    range: 'bands 4 / 10 / 20 / 50 held steps at 0 / -30 / -50 / -80% (border) and -30 / -50 / none / none (Havora), 17 section 3 and 19 L6 (the fourth band, lane/designer-greater-mend); BORROW_VALUES every row a measured V0 on one method, the engine\'s own borrow (validate refuses a missing one): challenge 0, hunters_mark 0, frost_lance 0, fireball 3.8, shelter 1.4, hoarfrost 2.7, protective_ward 18.4, power_strike 4.2, flame_strike 6.3, turning_cut 11, rend 7.1, raking_shot 0, and the borrowed heals under the heal rule (lane/e5-borrowing, Mend\'s clock): circle_of_renewal 2, greater_mend 40.3, in the fourth band so lent at -80% from Level 120 at a border town (lane/roads-borrow-values, lane/roads-v0-remeasure)',
-    touches: 'which hybrid builds exist at which Level, and how much a borrowed move adds', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'borrow-opens, town-values']], testReads: ['BORROW_VALUES'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live'),
-    ev: 'MEASURED (18-roads-review-measured.md sections 3, 7 and 7c, 23-spell-audit.md; tools/balance-program/redesign/roads/v0.mjs, roads/e5/sum.mjs)' }),
   L('roads.nodes', 'equipment', 'content', 'The Roads sample\'s nodes: crossroads, waystones and vows, in steps and move modifiers', {
     at: [at('src/data/talents.js', "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),"), at('src/data/talents.js', "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),"),
-      at('src/data/talents.js', "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),"), at('src/data/talents.js', "effects: [react('challenge_self_heal', 'taunt', 'heal', { pm: 30, to: 'self' }), mod('*heal', { outPm: -30 })] }),"),
-      at('src/data/talents.js', "options: [opt('healing_shelter', 'Healing Shelter', 'Shelter heals 50% of the shield', [mod('shelter', { healOfShieldPm: 500 })], true),"),
-      /* (lane/roads-countries) the whole map: one anchor in each country and the borders */
-      at('src/data/talents.js', "opt('heavy_strike', 'Heavy Strike',"), at('src/data/talents.js', "opt('wide_turn', 'Wide Turn',"), at('src/data/talents.js', "opt('deep_cuts', 'Deep Cuts',"), at('src/data/talents.js', "opt('aimed_shot', 'Aimed Shot',"), at('src/data/talents.js', "opt('chilling_lance', 'Chilling Lance',"), at('src/data/talents.js', "opt('wide_wounds', 'Wide Wounds',"),
+      at('src/data/talents.js', "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),"),
+      /* (lane/roads-countries) the whole map: one anchor in each country */
+      at('src/data/talents.js', "opt('heavy_strike', 'Heavy Strike',"), at('src/data/talents.js', "opt('wide_turn', 'Wide Turn',"), at('src/data/talents.js', "opt('deep_cuts', 'Deep Cuts',"), at('src/data/talents.js', "opt('aimed_shot', 'Aimed Shot',"), at('src/data/talents.js', "opt('chilling_lance', 'Chilling Lance',"),
       /* (lane/roads-wave3) wave 3's three roads */
       at('src/data/talents.js', "opt('riposte', 'Riposte',"), at('src/data/talents.js', "opt('long_stagger', 'Long Stagger',"), at('src/data/talents.js', "opt('deep_gash', 'Deep Gash',")],
     def: 'each node\'s effects at full size: step rows in the build slice (x ramp, the net clamped at buildStepsMax x ramp) and move modifiers (numbers x ramp, tiles whole); a vow +18 on its condition and -8 always; and the engine pieces (lane/talent-effects): a heal over time, healing received, per-target output, more targets, a status\'s strength, mana returns, reactions with their clocks and caps, unit rules (src/data/talents.js MOD_FX, REACT_ON / REACT_DO, UNIT_FIELDS; src/core/hunt/heal-rules.js, reactions.js) (src/data/talents.js, src/core/talents.js grantsOf)',
@@ -253,6 +251,26 @@ export const GEAR_ECONOMY = [
     tests: [['tests/flame-rules.mjs', 'FR-1 to FR-6: the table, both paths, the curve, the burn, the stoke rule, the top rank']], testReads: ['FLAME', 'FLAME_LEVELS', 'FLAME_FUEL'],
     perturb: NP('not-built', 'no roller reads luck until lane/drop-formula (wave 4); the switch inner_flame is off'),
     ev: 'STATED (21 section 1.2; fuelRef ASSUMED until F1)' }),
+  L('loot.ground-weekend', 'equipment', 'exception-intentional', 'A ground weekend: Rares come likelier on one ground', {
+    at: [at('src/data/live-events.js', "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"), at('src/data/live-events.js', "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"),
+      at('src/data/live-events.js', "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s own floor')],
+    names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES'],
+    def: 'for 72 hours in every 28 days one ground\'s Rare, Very Rare, Signature and Rare band rolls x pm / 1000, read by each kill\'s own time (src/core/hunt-rewards.js findsOf); three grounds take turns, each back after 84 days. Pity is not sped up, so over long play a Rare comes about 14 to 15% likelier',
+    range: 'permille 1100..1250 (LIVE_EVENT_TYPES.ground_finds.range), never stacked, one ground at a time',
+    touches: 'how often a four on that ground finds a Rare; no coin, no XP, no other drop', out: [], f: [],
+    tests: [['tests/live-events.mjs', 'LE-FIND, LE-FINDS, LE-FINDSDB: the size, a four in play, the server settle']], testReads: ['ground_finds', 'liveFinds'],
+    perturb: NP('not-in-runs', 'no run schedules an event; the switch event_ground_finds is off'),
+    ev: 'MEASURED (tests/live-events.mjs LE-FIND: x1.14 over 8M kills with pity)' }),
+  L('event.world-boss-marks', 'equipment', 'exception-intentional', 'The world boss: his pool, his marks and what they pay', {
+    at: [at('src/data/world-boss.js', '  pointsPartyHour: 1000,'), at('src/data/world-boss.js', '  fallPoints: 27,'), at('src/data/world-boss.js', '  poolFloorHours: 12, poolHoursEach: 3,'),
+      at('src/data/world-boss.js', 'export const WORLD_BOSS_BUFF = freeze({ damagePm: 50 });')],
+    rows: rows('the three marks (party hours, buff days, the cloak) and the four cuts of the Mossback Cloak', [home('src/data/world-boss.js#WORLD_BOSS_MARKS', 'count'), home('src/data/world-boss.js#WORLD_BOSS_CLOAK_CUTS', 'keys')]),
+    def: 'a party hour on Steady is worth pointsPartyHour; the pool is the larger of poolFloorHours and poolHoursEach an account active that week, the second part moved by at most resizeMaxPm a window. An account\'s own points pay 2, 6 and 12 party hours once each: damagePm more damage for its heroes for 7 days, a cloak, 7 more days',
+    range: 'damagePm 20 to 50; marks inside a 72 h window\'s hunting days; a cloak is its plain twin plus one attribute, never a higher tier (tests/world-boss-db.mjs WB-DATA)',
+    touches: 'kill speed on every ground for up to 14 days of every 28, for an account that hunts him 12 hours', out: KILL, f: ['P31'],
+    tests: [['tests/world-boss-db.mjs', 'WB-DATA, WB-PAID, WB-BUFF: the data in SQL, each mark once, the buff\'s size on the account\'s heroes alone']], testReads: ['WORLD_BOSS', 'WORLD_BOSS_MARKS', 'WORLD_BOSS_BUFF', 'WORLD_BOSS_CLOAK_CUTS'],
+    perturb: NP('not-in-runs', 'no run schedules an event; the switch event_world_boss is off'),
+    ev: 'STATED (docs/design/overhaul/review/06-designer-rulings-w1.md section 2; fallPoints MEASURED, tools/balance-program/world-boss.mjs)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
     at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
     def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
@@ -492,6 +510,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunting-blocks.mjs', 'the wage twin at every step, the day, two blocks at x1.5 priced on the wage, the third refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/stamina-day.mjs models the day'),
     ev: 'MEASURED (lane/w-wage 2026-11-22, tools/balance-program/redesign/w/fit.mjs: the first block costs 2.0x the gross gold its 2 h pay on Steady at Levels 60, 63 and 70)' }),
+  L('econ.house-block-off', 'economy', 'global', 'What a larger house takes off a hunting block', {
+    at: [at('src/data/homestead-tiers.js', 'const HOUSE_BLOCK_OFF_PM =')],
+    def: 'permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)',
+    range: '0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block\'s band floor',
+    touches: 'what a deed past the House is worth to a company that buys hunting', out: [], f: ['E43'],
+    tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
+    perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),
+    ev: 'CONFIRMED (systems audit 2026-12-22 item 11: no deed past the House bought since December 19)' }),
   L('econ.work-block', 'economy', 'global', 'Bought town-work block price', {
     at: [at('src/data/time-blocks.js', 'work: Object.freeze({ blockMin: 120, perDay: 4, growthNum: 3, growthDen: 2, priceHourPm: 500 }),')],
     def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 1.0, 1.5, 2.25 and 3.375 hours of the hero\'s wage; each adds 2 h to today\'s town-work cap, 4 a day, refused when today cannot use it whole',
@@ -638,17 +664,17 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'STATED (09-crafting.md section 4.7)' }),
   L('econ.work-benches', 'economy', 'global', 'The four workbenches: tier prices and speed (dark)', {
-    at: [at('src/data/trades.js', 'levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),')],
-    def: 'a bench tier opens its trade\'s recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold); tier 1 is owned',
-    range: 'the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1501, generated by tools/gen-work-benches.mjs)',
+    at: [at('src/data/trades.js', 'levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),'), at('src/data/bench-goods.js', 'export const WORK_BENCH_GOODS = Object.freeze({')],
+    def: 'a bench tier opens its trade\'s recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold), and from tier 2 bars, planks and one hunted part (src/data/bench-goods.js: about 9, 16, 25 and 35 work-hours of bars and planks); tier 1 is owned',
+    range: 'the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1675, generated by tools/gen-work-benches.mjs)',
     touches: 'the sink that replaces the job fee; how fast a batch works, never its yield or its trade XP an hour', out: [], f: [],
-    tests: [['tests/work-benches.mjs', 'WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing']], testReads: ['WORK_BENCHES'],
+    tests: [['tests/work-benches.mjs', 'WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing; WB-GOODS: a tier takes its goods once, one short takes nothing']], testReads: ['WORK_BENCHES'],
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'MEASURED (tools/balance-program/redesign/sinks/town-benches.mjs; 09-crafting.md section 4.19)' }),
   L('econ.work-tool', 'economy', 'global', 'The company tool\'s life and price (dark)', {
     at: [at('src/data/trades.js', 'export const WORK_TOOL = Object.freeze({ hours: TRADE_LEVERS.tool.hours, madeHours: TRADE_LEVERS.tool.hours * (1 + TRADE_LEVERS.tool.lifeRung),')],
-    def: 'one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.1875 hours of the top hero\'s wage (2,425 gold at Level 1, 4,395 at 150); the first is owned. A made one (Smithing, trade Level 11) works 15 hours and goes into use first',
-    range: 'life RULED (Tyler 2026-11-22): 12 hours; the price the game designer 2026-12-22 (09 4.19). SQL: hr_work_tool, hr_work_tool_price (1501, generated), hr_trade_tools (1522, generated)',
+    def: 'one tool a trade for the whole company works 12 hours and is replaced at the next start for 0.375 hours of the top hero\'s wage (4,850 gold at Level 1, 8,790 at 150); the first is owned. A made one (Smithing, trade Level 11) works 15 hours and goes into use first',
+    range: 'life RULED (Tyler 2026-11-22): 12 hours; the price RULED (the owner 2026-12-22, 09 4.19). SQL: hr_work_tool, hr_work_tool_price (1614, generated), hr_trade_tools (1522, generated)',
     touches: 'a small standing gold cost of every trade\'s work, gathering included', out: [], f: [],
     tests: [['tests/work-benches.mjs', 'WB-WEAR: wear is worked time; WB-TOOL: a worn tool is charged once; WB-MADE: a made one is used first, once, for 15 hours']], testReads: ['WORK_TOOL'],
     perturb: NP('outside-hunt', 'a gold sink of town work'),
@@ -714,12 +740,12 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (25-factions.md section 2.4 starting values)' }),
   L('econ.mount-price', 'economy', 'content', 'The town mounts\' prices', {
     at: [at('src/data/mounts.js', 'export const MOUNTS = Object.freeze([')],
-    def: 'one gold price a mount: 4,000 / 6,000 / 8,000 / 10,000, paid once for the whole account; a look ridden in town only, 0 power steps',
-    range: 'whole gold; cheap (Tyler 2026-12-14), all under an hour\'s wage of a Level 12 four. SQL twin hr_mounts (1568, generated from this table), charged by hr_mount_buy (1569, S-178)',
-    touches: 'a once-per-account looks sink, 28,000 gold for all four; no fight, XP or clock reads it', out: [], f: [],
+    def: 'hours of one hero\'s wage at a Level, as a list price: 180 h at 20, 365 h at 60, 625 h at 100, 1,065 h at 150 (2.5M / 6M / 12M / 25M gold), paid once for the whole account; a look ridden in town only, 0 power steps',
+    range: 'a long-term goal, spread well apart (Tyler 2026-12-22: "way more expensive"; replaces "cheap"). SQL twin hr_mounts (1617, generated from this table), charged by hr_mount_buy (1569, S-178, S-200)',
+    touches: 'a once-per-account looks sink, 45.5M gold for all four; no fight, XP or clock reads it', out: [], f: [],
     tests: [['tests/mounts-buy.mjs', 'the price is charged once, and a price the player did not see is refused']], testReads: ['MOUNTS', 'mounts.js'],
     perturb: NP('outside-hunt', 'a mount is bought in town, never by a cell'),
-    ev: 'STATED (lane/mounts 2026-12-22 starting values)' }),
+    ev: 'STATED (starting values, 2026-12-22: about 55 / 100 / 170 / 300 hunted hours of a party of four with its running costs paid: live 19 to 22 December for the first, the gold ledger for the rest)' }),
   L('econ.reset-price', 'economy', 'global', 'Talent reset price', {
     at: [at('src/data/talent-reset.js', '  hoursPm: 500,'), at('src/data/talent-reset.js', '  growthNum: 2,'), at('src/data/talent-reset.js', '  perDay: 16,'), at('src/data/talent-reset.js', '  freeUntilLevel: 40,')],
     def: 'every reset under Level freeUntilLevel is free, any number of times, and none is counted; from it a paid reset costs ceil(hoursPm / 1000 x wage(levelStep(L)) x (growthNum / growthDen)^n), n the resets paid that UTC day (src/core/wage.js resetPrice); a hero\'s first ever and Premium\'s first of the day are free and not counted; perDay is a blast radius',
@@ -731,7 +757,7 @@ export const GEAR_ECONOMY = [
   L('econ.town-sinks', 'economy', 'content', 'Town sinks (powder, rounds, criers, setup slots, colors, the House dummy)', {
     at: [at('src/data/gold-sinks.js', 'export const SINK_RULES')],
     rows: rows('the rename price', [home('src/data/hero-rename.js#HERO_RENAME', 'count')]),
-    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 2k..10k, rounds 5k..20k, criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
+    def: 'price ladders in milli-hours of wage at step 1, as list prices (27 E-6; src/data/wage.js wageLadder): powder 5k..25k, rounds 20k..60k with bonusHours 4, 12, 20 of bonusPm 1050 party damage (behind the switch round_bonus; pricesBefore 2k..10k and 5k..20k until then), criers 1k..16k, the House dummy 150k..600k; hero colors 1,500 + 50 a Level (a Level formula the server prices in hr_sink_price, not yet the wage)',
     range: 'whole; per-day caps. S-3 a: setup slots priced as ruled 11-05',
     touches: 'gold out', out: [], f: ['E36'],
     tests: [['tests/setup-slots.mjs', 'the slot ladder']], testReads: ['SINK_RULES'],

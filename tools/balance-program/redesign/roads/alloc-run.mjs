@@ -173,7 +173,7 @@ const report = { seeds: SEEDS, hours: HOURS, risk: RISK, four: FOUR, wallS: Math
 for (const c of cells) {
   const start = await heldStart(ROOT, c.ground);
   const seeds = Array.from({ length: SEEDS }, (_, s) => readSeed(out[c.id + '#' + s], start));
-  report.cells[c.id] = { ...c, grants: { mods: c.grants.mods, held: c.grants.held.length, borrowed: c.grants.borrowed, idle: c.grants.idle },
+  report.cells[c.id] = { ...c, grants: { mods: c.grants.mods, held: c.grants.held.length, idle: c.grants.idle },
     held: seeds.map((x) => r1(x.held)), heldMean: r1(mean(seeds.map((x) => x.held))), deaths: seeds.reduce((a, x) => a + x.deaths, 0),
     xpMean: Math.round(mean(seeds.map((x) => x.xp)) || 0) };
 }

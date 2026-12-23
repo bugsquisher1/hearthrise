@@ -89,6 +89,7 @@ function stepWorld(world, swingCtx, track, events) {
   /* xpMultOf: the per-hero XP multiplier hook (xp-share.js; server-read, absent = 1). */
   const sc = { atMs, dtMs: HUNT_TUNING.stepMs, swing: world.swing, rng: swingCtx.rng,
     ...(typeof swingCtx.xpMultOf === 'function' ? { xpMultOf: swingCtx.xpMultOf } : {}),
+    ...(typeof swingCtx.accountOf === 'function' ? { accountOf: swingCtx.accountOf } : {}),   // whose hero a unit is (xp-share.js accountHook)
     emit: (ev) => { events.push(ev); }, track: (st) => { track.push(st); } };
   /* A DEATH STOPS THE SWING (Tyler 2026-10-19): the swing stops at the sub-step a hero dies. Its hunt ends
      at the next boundary (in a boss room every member's: combat-sim.js cascadeFrom; elsewhere a death sends

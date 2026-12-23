@@ -6,7 +6,7 @@
 // preselected, bigger or first by design. "Not now" is always there and costs nothing: the hero hunts every ground the same, and the
 // Faction tab in Character offers the choice again.
 // WHEN: the server's `factions` section says can_join (it counted the Krell kill, the hero has no side, the switch is on), and the
-// prompt was not answered "Not now" for this hero. That answer is display state: `faction:join` in the residue's `alerts.seen` (the
+// prompt was not answered "Not now" for any hero of the account. That answer is display state: `faction:join` in the residue's `alerts.seen` (the
 // death popup's own dismissal list), so a reload or another device doesn't ask again; the tab still does.
 // The Join press ASKS FIRST (the faction QA 2026-11-19 #2): "Join the First Flame?", the side lock that starts now and a swap's cost,
 // Confirm or Back. Confirm is ONE intent (src/session/faction-intents.js); the side shows only from the re-read envelope, and the prompt
@@ -20,15 +20,24 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
+import { withKeys } from '../key-map.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { sideName, sideMotto, faceOf, said, waitWords, spanWords } from '../faction-words.js';
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the road to Morrow with a camp on each side (./faction-join-iron.js), fetched the first time it is drawn. The
+   presses below stay the only ones that send anything. */
+const IRON = bodyLoader(new URL('./faction-join-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 /** The dismissal id in the residue's alerts.seen. */
 const JOIN_SEEN = 'faction:join';
 const SCRATCH = new WeakMap();
-/* pending/msg: the one Join in flight and its answer; ask: the side whose Join is asking for a Confirm, else null */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('faction-join', { pending: false, msg: '', ask: /** @type {string|null} */ (null) }, { ask: null }); SCRATCH.set(cs, s); } return s; };
+/* pending/msg: the one Join in flight and its answer; sent: a Join was pressed here; ask: the side whose Join is asking for a Confirm, else null */
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('faction-join', { pending: false, msg: '', sent: false, ask: /** @type {string|null} */ (null) }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const alertsOf = (cs) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts; return r && typeof r === 'object' ? r : {}; };
 /* "Not now" on this page: an envelope that lands before the residue put can't bring the prompt back. */
 const DISMISSED = new WeakSet();
@@ -39,8 +48,12 @@ function joinDismissed(cs) {
   return DISMISSED.has(cs) || (Array.isArray(seen) && seen.includes(JOIN_SEEN));
 }
 
-/** Should the prompt open by itself for this hero now? */
-const joinDue = (cs) => { const f = factionOf(cs); return !!f && f.canJoin && !joinDismissed(cs); };
+/** Should the prompt open by itself for this hero now? ONE CHOICE FOR EVERY HERO (hr_faction_join): a side any of them stands on, or a "Not now" to any of
+ *  them, answers it for all. A hero not viewed since still holds the reading from before the join, so its own section alone asked again (town review T52). */
+const joinDue = (ctx) => {
+  const cs = ctx.character, f = factionOf(cs), all = ctx.peers ? ctx.peers().concat(cs) : [cs];
+  return !!f && f.canJoin && !all.some((o) => { const g = factionOf(o); return joinDismissed(o) || (!!g && !!g.side); });
+};
 
 /* Record "Not now" (display state only), sent at once so a reload right after doesn't ask again. */
 function dismiss(cs) {
@@ -58,6 +71,7 @@ const TERMS = Object.freeze(['cost', 'rewards', 'lock']);
 
 /** The skeleton (built once per opening). */
 export function renderFactionJoin(ctx) {
+  if (uiIron(ctx.doc)) return '<div class="hfx-join is-iron ti ti-join"></div>';
   const later = t('factions.later');
   return '<div class="hfx-join"><p class="hfx-lead">' + esc(t('factions.join_lead')) + '</p>'
     + '<p class="hfx-terms">' + TERMS.map((k) => '<span data-term="' + k + '"></span>').join('<br>') + '</p>'
@@ -66,7 +80,7 @@ export function renderFactionJoin(ctx) {
     + '<button type="button" class="hh-tool is-link" data-hs-act="fx-join-back">' + esc(t('factions.press_back')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<ul class="hfx-sides"></ul>'
-    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(keylessOn(ctx) ? withoutKeys(later) : later) + '</small>'
+    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(keylessOn(ctx) ? withoutKeys(later) : withKeys(later)) + '</small>'
     + '<button type="button" class="hh-tool" data-hs-act="fx-not-now">' + esc(t('factions.not_now')) + '</button></div></div>';
 }
 
@@ -75,6 +89,11 @@ renderFactionJoin.patch = function patchFactionJoin(body, ctx) {
   const f = factionOf(cs);
   const sc = scratchOf(cs);
   const root = body.querySelector('.hfx-join');
+  if (root.classList.contains('is-iron')) {
+    const again = () => { if (body.isConnected !== false) renderFactionJoin.patch(body, ctx); };
+    if (IRON.body) IRON.body.patchIron(root, ctx, sc, again); else { text(root, IRON.words()); IRON.load(again); }
+    return;
+  }
   rows(root.querySelector('.hfx-sides'), f ? f.sides : [], {
     key: (s) => s,
     build: (s) => element(ctx.doc, '<li class="hfx-side is-' + esc(s) + '">'
@@ -113,7 +132,11 @@ renderFactionJoin.patch = function patchFactionJoin(body, ctx) {
   text(root.querySelector('[data-hs-act="fx-not-now"]'), f && f.side ? t('factions.close') : t('factions.not_now'));
 };
 
+/* the new drawing alone answers the pointer (its tooltips) */
+Object.defineProperty(renderFactionJoin, 'events', { get: () => (IRON.body ? ['mouseover', 'mouseout'] : []) });
+
 renderFactionJoin.act = function actFactionJoin(ctx, body, action, ev, el) {
+  if (IRON.body && IRON.body.actIron(ctx, ev, el)) return true;
   if (ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
@@ -132,7 +155,7 @@ renderFactionJoin.act = function actFactionJoin(ctx, body, action, ev, el) {
   const side = action === 'fx-join' ? el.getAttribute('data-side') : sc.ask;
   if (!f || !f.canJoin || !f.sides.includes(side) || sc.pending) return true;
   if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }
-  sc.ask = null;
+  sc.ask = null; sc.sent = true;
   runIntent(sc, repaint, () => joinFaction(ctx.account, cs, side), t('factions.busy_join'), () => t('factions.joined', { side: sideName(side) }), cs);
   return true;
 };
@@ -144,7 +167,10 @@ renderFactionJoin.follow = function followFactionJoin(ctx) {
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
   let showing = false;
   const check = () => {
-    if (!joinDue(cs) || ctx.wm.isOpen('faction-join')) return;
+    const open = ctx.wm.isOpen('faction-join'), f = factionOf(cs);
+    /* it opened on an old reading and the server has a side by now (joined on another device): nobody pressed Join here, so nothing is said */
+    if (open && showing && f && f.side && !scratchOf(cs).sent) ctx.wm.close('faction-join');
+    if (open || !joinDue(ctx)) return;
     showing = true;
     ctx.wm.open('faction-join');
   };

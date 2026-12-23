@@ -12,7 +12,7 @@
 //   TW-1  dark (the switch off, as before 1142): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
 //   TW-2  lit: a new hero reads "Opens at Level 15" and no rows; a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
 //         quote, hr_temper_rank_quote) and Temper for that gold
-//   TW-3  the first press asks (Sure?, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
+//   TW-3  the first press asks (Confirm, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
 //         answer; the slots now short of salts say how many more and link where they are made
 //   TW-4  a reload keeps Temper 1 (the server's hero_temper), the purse moved by exactly the fee
 //   TW-5  no console errors, nothing left the machine
@@ -106,7 +106,7 @@ try {
   if (shots) await a.shot('temper-asked');
   await page.waitForTimeout(700);
   await page.click('.hw-temper-row[data-slot="weapon"] [data-hs-act="temper"]');
-  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 41 });
+  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 42, plus: 2 });
   const said = t('shop.temper_done', { slot: 'Weapon', rank: 1 });
   /* the row moves with the answer's envelope, the line with the answer's words a moment after */
   await page.waitForFunction(([want, line]) => { const e = document.querySelector('.hw-temper-row[data-slot="weapon"] .hw-temper-now'), m = document.querySelector('.hw-temper-msg');
@@ -115,7 +115,7 @@ try {
   const done = r.rows.find((x) => x.slot === 'weapon'), body = r.rows.find((x) => x.slot === 'body');
   step('TW-3 the next press tempers the weapon to 1, from the answer', done.now === plus && done.next === t('shop.temper_next_at', { level: 80 }) && done.btnHidden
     && r.msg === said, JSON.stringify(done) + ' | ' + r.msg);
-  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^You need \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
+  step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^Requires \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper for [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
   if (shots) await a.shot('temper-done');
   /* the section where the smith's crier link brings it (its data-hs-find): the slots short of salts, in view */
   if (shots) { await page.evaluate(() => document.querySelector('.hw-temper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await a.shot('temper-short'); }

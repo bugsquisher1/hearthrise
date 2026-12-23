@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-benches.mjs — WORK WITH NO JOB FEE: A BENCH IS SOLD AND A TOOL REPLACED BY THE SERVER ONLY, AND NOTHING MOVES WHILE DARK
-//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*; docs/design/redesign/09-crafting.md section 4.19).
+//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*, 1614 and 1615 full-price-tools*, 1662, 1675 and 1676 bench-*; docs/design/redesign/09-crafting.md section 4.19).
 //
 //   node tests/work-benches.mjs            the guard (every arm)
 //   node tests/work-benches.mjs --only WB-MADE,WB-TOOL [--mutate]   those arms alone
@@ -23,6 +23,8 @@
 //               and its price; a trade with no bench has no gate
 //   WB-BUY      every bench bought to its top: each press takes the catalogue's price once, journals it once, answers the envelope with the hero's
 //               next version and the next tier; past the top is bench_complete
+//   WB-GOODS    (1676-bench-goods.sql) every tier shows its goods and takes them once, bag then Storage; one of any good short, or one gold short, moves
+//               nothing; its key again takes none; a hero with an unpaid stretch of hunt is settled first
 //   WB-FORGE    a forged price, a skipped tier, a tier under its trade Level, a trade with no bench, a purse one gold short and anon move nothing; the
 //               short press's key buys once the purse holds the price; another account's benches do not move
 //   WB-REPLAY   one key pressed twice buys once; the same key for another tier is intent_mismatch; a second press that waited on the locks (the
@@ -39,6 +41,15 @@
 //               two due and one in stock take it and buy one; one in a bag is not taken; one gone from Storage before the start, or while it
 //               waited, is quote_changed and moves nothing
 //   WB-CLOSED   a bench tier or a trade's tool the catalogue lost shuts its recipes past Level 20, never opens them
+//   WA-DARK     (1645-work-amounts.sql) dark, both amount verbs are not_open and no row has an `order`
+//   WA-EXACT    for every recipe that ships: the lot is the fewest goods whose inputs are whole; an amount takes its goods' exact share of the inputs, and
+//               its time and XP are that share of a batch's, worked out here from core/trades.js's levers; whole batches are the job bound itself
+//   WA-BOTH     600 Turnip Juice, page open, landed on the way, and browser closed: 600 turnips, 600 juices, the same XP, wear and work day
+//   WA-STOP     an order stopped at every kind of instant, landed first or not: what it used and what it gave back are what it took, for a sure and a failing recipe
+//   WA-MAX      `max` is the materials in the bag and Storage, the work day left or the purse's tool, to the good; `max` starts and one lot more does not
+//   WA-FORGE    part of a lot, 0, a negative, a huge amount, a forged price, another key's amount, anon: refused and nothing moves; a key pressed twice starts once
+//   WB-GIFT     (1662-bench-gift.sql) the first lighting gives tier 2 to who is at Level 21 or more in a workstation's trade, once and at no gold; a Level
+//               reached later, the switch off and on, a tier already held and a trade with no workstation get nothing
 //   WB-ORDER    a Wanted order for a tool is not_tradeable while dark and takes no gold; lit it is placed
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -56,6 +67,7 @@ import { HARNESS as H } from './hunt-sessions-settle.mjs';
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const T = await mod('src/core/trades.js');
 const { WORK_BENCHES, WORK_TOOL } = await mod('src/data/trades.js');
+const { WORK_BENCH_GOODS } = await mod('src/data/bench-goods.js');
 const { wageListPrice, wage } = await mod('src/data/wage.js');
 const { toolPrice } = await mod('tools/gen-work-benches.mjs');
 
@@ -88,7 +100,30 @@ async function as(db, uid, sql, params, role = 'authenticated') {
   finally { await db.query("select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true)"); }
 }
 const buy = (db, u, trade, tier, price, key = idem(), role) => as(db, u, 'select public.hr_bench_buy(0, $1, $2, $3::bigint, $4::uuid)', [trade, tier, String(price), key], role);
+const goodsOf = (trade, tier) => WORK_BENCH_GOODS[trade][tier - 2];
+/* exactly a tier's goods, one of each in slot 0's bag and the rest in Storage, less `short` {item: n}; what was held of them is gone */
+async function stock(db, u, trade, tier, short = {}) {
+  for (const [item, need] of Object.entries(goodsOf(trade, tier))) {
+    const n = need - (short[item] || 0);
+    await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [u, item]);
+    await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [u, item]);
+    if (n > 0) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [u, item]);
+    if (n > 1) await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3)', [u, item, n - 1]);
+  }
+}
+const goodsHeld = async (db, u, trade, tier) => js((await q(db, `select item_id, sum(qty)::int as n from (select item_id, qty from public.player_inventory where user_id = $1 union all
+  select item_id, qty from public.account_bank where user_id = $1) x where item_id = any ($2) group by 1 order by 1`, [u, Object.keys(goodsOf(trade, tier))])).map((r) => [r.item_id, r.n]));
 const start = (db, u, recipe, count, gold, key = idem(), slot = 0) => as(db, u, 'select public.hr_trade_job_start($1, $2, $3, $4::bigint, $5::uuid)', [slot, recipe, count, String(gold), key]);
+const order = (db, u, recipe, amount, gold, key = idem(), role) => as(db, u, 'select public.hr_trade_order_start(0, $1, $2::bigint, $3::bigint, $4::uuid)', [recipe, amount, String(gold), key], role);
+const ask = (db, u, recipe, amount) => as(db, u, 'select public.hr_trade_order_quote(0, $1, $2::bigint)', [recipe, amount]);
+const JUICE = RECIPES.find((r) => r.id === 'drink_b0');
+/* AN AMOUNT BY HAND: the fewest goods whose inputs are whole, and the time and XP of n goods as n/out of a batch, in whole numbers */
+const lotOf = (r) => { for (let n = 1; ; n++) if (Object.values(r.inputs).every((per) => (per * n) % r.out === 0)) return n; };
+function timeOf(r, level, pace, n) {
+  const per = BigInt(T.speedPm(level)) * BigInt(pace) * BigInt(r.out), work = BigInt(CAT.kinds[r.kind].ownUh) * BigInt(HOUR) * BigInt(n);
+  const ms = Number((work + per - 1n) / per);
+  return { ms, xp: Math.floor((ms * T.xpPm(level, r.R)) / 1000000) };
+}
 const end = (db, u, early, slot = 0) => as(db, u, 'select public.hr_trade_job_end($1, $2, $3::uuid)', [slot, early, idem()]);
 const read = (db, u, slot = 0) => as(db, u, 'select public.hr_trade_job_quotes($1)', [slot]);
 const quote = (db, u, recipe, count, slot = 0) => one(db, 'select public.hr_trade_job_quote($1, $2, $3, $4)', [u, slot, recipe, count]);
@@ -124,7 +159,7 @@ async function company(db, { level = 21, heroes = 1, gold = 50000000 } = {}) {
   await db.query('insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name', [u, 'Bencher ' + seq]);
   for (let s = 0; s < heroes; s++) {
     if (s > 0) await pressMade((sql) => db.query(sql), u);
-    const name = 'Bench' + String.fromCharCode(97 + (seq % 26)) + String.fromCharCode(97 + s);
+    const name = 'Bench' + String.fromCharCode(97 + (seq % 26), 97 + Math.floor(seq / 26) % 26) + String.fromCharCode(97 + s);
     const h = await as(db, u, 'select public.hr_create_hero($1, $2, $3::jsonb, $4::uuid)', [s, name, '{"head": 13, "body": 5, "legs": 3, "feet": 0}', idem()]);
     if (!h || h.ok !== true) throw new Error('HARNESS: hr_create_hero answered ' + js(h));
   }
@@ -213,6 +248,7 @@ const ARMS = {
       for (let tier = 2; tier <= top; tier++) {
         const g = await purse(db, u), v0 = Number(await one(db, 'select version::text from public.player_state where user_id = $1 and slot = 0', [u]));
         const seen = ((await read(db, u)).work.benches.find((b) => b.trade === trade) || {}).next || {};
+        await stock(db, u, trade, tier);
         const v = await buy(db, u, trade, tier, seen.price);
         const bench = v && v.work && v.work.benches.find((b) => b.trade === trade);
         if (seen.price !== priceOf(tier) || seen.opens !== opensAt(tier)) p.push(`${trade} tier ${tier} is shown as ${js(seen)}, want ${priceOf(tier)} from Level ${opensAt(tier)}`);
@@ -224,6 +260,43 @@ const ARMS = {
       const past = await buy(db, u, trade, top + 1, 9999999);
       if (!past || past.error !== 'bench_complete') p.push(`${trade} past its top answered ${err(past)}`);
     }
+    return p;
+  },
+
+  'WB-GOODS': async (db) => {
+    const p = [];
+    const u = await company(db, { gold: 100000000 });
+    await lit(db);
+    for (const [trade, top] of Object.entries(TOP)) {
+      await setTrade(db, u, trade, 99);
+      for (let tier = 2; tier <= top; tier++) {
+        const goods = goodsOf(trade, tier), bench = (await read(db, u)).work.benches.find((b) => b.trade === trade) || {}, seen = bench.next || {}, g = await purse(db, u);
+        if (js(Object.entries(seen.goods || {}).sort()) !== js(Object.entries(goods).sort())) p.push(`${trade} tier ${tier} shows the goods ${js(seen.goods)}, want ${js(goods)}`);
+        /* every tier after the next one, with its Level, price and goods */
+        const later = (bench.later || []).map((l) => [l.tier, l.opens, l.price, js(Object.entries(l.goods).sort())].join()).join(' '), after = Array.from({ length: top - tier }, (_, i) => tier + 1 + i);
+        if (later !== after.map((l) => [l, opensAt(l), priceOf(l), js(Object.entries(goodsOf(trade, l)).sort())].join()).join(' ')) p.push(`${trade} tier ${tier} shows the tiers after it as ${later}`);
+        for (const item of Object.keys(goods)) {
+          await stock(db, u, trade, tier, { [item]: 1 });
+          const had = await goodsHeld(db, u, trade, tier), v = await buy(db, u, trade, tier, priceOf(tier));
+          if (!v || v.error !== 'insufficient_item' || !v.detail || v.detail.item_id !== item || v.detail.have !== goods[item] - 1 || v.detail.need !== goods[item]) p.push(`${trade} tier ${tier} one ${item} short answered ${err(v)} ${js(v && v.detail)}`);
+          if (await purse(db, u) !== g || await goodsHeld(db, u, trade, tier) !== had) p.push(`${trade} tier ${tier} one ${item} short moved something`);
+        }
+        await stock(db, u, trade, tier); await setPurse(db, u, priceOf(tier) - 1);
+        const full = await goodsHeld(db, u, trade, tier), poor = await buy(db, u, trade, tier, priceOf(tier));
+        if (!poor || poor.error !== 'insufficient_gold' || await goodsHeld(db, u, trade, tier) !== full) p.push(`${trade} tier ${tier} one gold short answered ${err(poor)} or took a good`);
+        await setPurse(db, u, g);
+        const key = idem(), v = await buy(db, u, trade, tier, priceOf(tier), key);
+        if (!okd(v) || await goodsHeld(db, u, trade, tier) !== '[]' || !v.charged || js(Object.entries(v.charged.items || {}).sort()) !== js(Object.entries(goods).sort())) { p.push(`${trade} tier ${tier} answered ${err(v)}, left ${await goodsHeld(db, u, trade, tier)}`); break; }
+        await stock(db, u, trade, tier);
+        const again = await buy(db, u, trade, tier, priceOf(tier), key);
+        if (!again || again.replayed !== true || await goodsHeld(db, u, trade, tier) !== full) p.push(`${trade} tier ${tier}'s key again took its goods again`);
+      }
+    }
+    /* a hero whose hunt has an unpaid stretch: the bag feeds it, so it is paid first */
+    await db.query("update public.player_state set active_kind = 'combat', active_id = 'mill_cellar', accrued_to = now() - interval '1 hour' where user_id = $1 and slot = 0", [u]);
+    await db.query("delete from public.account_work_benches where user_id = $1 and trade = 'cooking'", [u]); await stock(db, u, 'cooking', 2);
+    const busy = await buy(db, u, 'cooking', 2, priceOf(2));
+    if (!busy || busy.error !== 'settle_first') p.push('a hero with an unpaid hunt answered ' + err(busy));
     return p;
   },
 
@@ -249,6 +322,7 @@ const ARMS = {
     await refuse('a trade with no bench', 'bad_trade', () => buy(db, u, 'mining', 2, price));
     await refuse('anon', null, () => buy(db, u, 'cooking', 2, price, idem(), 'anon'));
     await setPurse(db, u, price - 1);
+    await stock(db, u, 'cooking', 2);
     const key = idem(), short = await moved(db, u);
     const v = await buy(db, u, 'cooking', 2, price, key);
     if (!v || v.error !== 'insufficient_gold' || await moved(db, u) !== short) p.push('one gold short answered ' + err(v) + ' or moved something');
@@ -264,6 +338,7 @@ const ARMS = {
     const u = await company(db, { level: 99 });
     await lit(db);
     const key = idem(), g = await purse(db, u);
+    await stock(db, u, 'cooking', 2);
     await buy(db, u, 'cooking', 2, priceOf(2), key);
     const again = await buy(db, u, 'cooking', 2, priceOf(2), key);
     if (!again || again.replayed !== true || await purse(db, u) !== g - priceOf(2)) p.push('the key again answered ' + err(again) + ', the purse ' + (await purse(db, u) - g));
@@ -287,14 +362,14 @@ const ARMS = {
       const u = await company(db);
       await lit(db);
       const slow = await quote(db, u, R1.id, 6);
-      await buy(db, u, 'cooking', 2, priceOf(2));
+      await stock(db, u, 'cooking', 2); await buy(db, u, 'cooking', 2, priceOf(2));
       const xp0 = await tradeXp(db, u);
       const qt = await quote(db, u, R2.id, 5);
       const s = await start(db, u, R2.id, 5, 0);
       if (!okd(s) || !slow) { p.push('a free job on tier 2 answered ' + err(s)); continue; }
       await db.query("update public.trade_jobs set seed = 4242 where user_id = $1", [u]);
       /* a tier bought while it runs (Level 41 and gold in hand) moves nothing of this job; the XP is put back */
-      const mid = await db.query('savepoint wb_mid').then(async () => { await setTrade(db, u, 'cooking', 41); const v = await buy(db, u, 'cooking', 3, priceOf(3)); await setTrade(db, u, 'cooking', 21); return v; });
+      const mid = await db.query('savepoint wb_mid').then(async () => { await setTrade(db, u, 'cooking', 41); await stock(db, u, 'cooking', 3); const v = await buy(db, u, 'cooking', 3, priceOf(3)); await setTrade(db, u, 'cooking', 21); return v; });
       if (!okd(mid)) p.push('tier 3 while a job runs answered ' + err(mid));
       const job = await lastJob(db, u), had = await bank(db, u, job.face);
       const b = T.jobBound(CAT.kinds[R2.kind], R2.rung, 21, { count: 5, elapsedMs: 1e12, toolPm: 1050 });
@@ -499,6 +574,182 @@ const ARMS = {
     return p;
   },
 
+  'WA-DARK': async (db) => {
+    const u = await company(db), before = await moved(db, u);
+    const s = await order(db, u, JUICE.id, 600, 0), a = await ask(db, u, JUICE.id, 600), l = await read(db, u);
+    const p = [];
+    if (!s || s.error !== 'not_open' || !a || a.error !== 'not_open' || await moved(db, u) !== before) p.push('dark, the start answered ' + err(s) + ', the quote ' + err(a) + ', or something moved');
+    if (!okd(l) || l.recipes.some((r) => 'order' in r)) p.push('dark, a row of the jobs read has an order');
+    return p;
+  },
+
+  'WA-EXACT': async (db) => {
+    const p = [];
+    const u = await company(db);
+    await db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) select $1::uuid, t.trade, (select xp from public.hr_trade_xp where level = 99) from (select distinct trade from public.hr_trade_kinds) t on conflict (user_id, trade_id) do update set xp = excluded.xp', [u]);
+    await lit(db);
+    for (const t of Object.keys(TOP)) await setTier(db, u, t, TOP[t]);
+    const rows = (await read(db, u)).recipes;
+    for (const r of RECIPES) {
+      const row = rows.find((x) => x.id === r.id), o = row && row.order, lot = lotOf(r);
+      if (!okd(o) || o.lot !== lot || o.max % lot) { p.push(`${r.id}'s order reads ${js(o)}, want lot ${lot}`); continue; }
+      for (const n of [lot, r.out + lot, 3 * r.out, 4 * r.out + (Math.floor(r.out / lot / 3) || 0) * lot]) {
+        if (n > o.max) continue;
+        const d = await one(db, 'select public.hr_trade_order_decide($1, 0, $2, $3::bigint)', [u, r.id, n]);
+        const w = timeOf(r, 99, d.pace, n);
+        const needs = Object.fromEntries(Object.entries(r.inputs).map(([k, per]) => [k, per * n / r.out]));
+        if (!okd(d) || d.spent_ms !== w.ms || Object.entries(needs).some(([k, v]) => d.needs[k] !== v) || Object.keys(d.needs).length !== Object.keys(needs).length) p.push(`${n} of ${r.id} takes ${js([d.spent_ms, d.needs, d.error])}, want ${js([w.ms, needs])}`);
+        const b = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, 1000000000000)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out]);
+        if (b.xp !== w.xp || b.attempts !== Math.ceil(n / r.out)) p.push(`${n} of ${r.id} is worth ${js(b)}, want ${w.xp} XP`);
+        const early = await one(db, 'select public.hr_trade_order_bound($1, $2, 99, $3, $4, $5, $6, $7::bigint)', [r.kind, r.rung, d.pace, d.count, d.tail, r.out, w.ms - 1]);
+        if (early.attempts !== b.attempts - 1) p.push(`${n} of ${r.id} is done a millisecond early`);
+      }
+    }
+    return p.slice(0, 6);
+  },
+
+  'WA-BOTH': async (db) => {
+    const p = [], got = [];
+    const inp = Object.keys(JUICE.inputs)[0];
+    for (const how of ['open', 'landed', 'closed']) {
+      const u = await company(db);
+      await lit(db);
+      const had = [await bank(db, u, inp), await bank(db, u, JUICE.face)], xp0 = await tradeXp(db, u);
+      const a = await ask(db, u, JUICE.id, 600), s = await order(db, u, JUICE.id, 600, 0);
+      if (!okd(a) || !okd(a.order) || a.order.amount !== 600 || a.order.made !== 600 || !okd(s)) { p.push(how + ': 600 asked reads ' + js(a) + ', started ' + err(s)); continue; }
+      const w = timeOf(JUICE, 21, 1000, 600), t0 = Date.parse(at('10:00'));
+      const v = await one(db, 'select public.hr_trade_jobs_view($1, 0)', [u]);
+      if (v.job.amount !== 600 || Date.parse(v.job.ends_at) !== t0 + w.ms || a.order.spent_ms !== w.ms) p.push(how + ': the job on screen reads ' + js(v.job) + ', want 600 in ' + w.ms);
+      if (how === 'landed') for (const m of [0.3, 0.7, 1]) {
+        await pin(db, t0 + Math.floor(w.ms * m));
+        const l = await as(db, u, 'select public.hr_trade_job_land(0)', []);
+        if (!okd(l) || (await bank(db, u, JUICE.face)) - had[1] !== Math.min(4, Math.floor(600 * m / JUICE.out)) * JUICE.out) p.push('a landing at ' + m + ' put ' + ((await bank(db, u, JUICE.face)) - had[1]) + ' in Storage');
+      }
+      await pin(db, t0 + w.ms - 1);
+      if (how === 'open') { const e = await end(db, u, false); if (!e || e.error !== 'not_due') p.push('a millisecond early the end answered ' + err(e)); }
+      await pin(db, t0 + w.ms + (how === 'closed' ? 40 * MIN : 0));
+      const told = how === 'closed' ? await sweep(db) : await end(db, u, false);
+      const j = await lastJob(db, u);
+      const row = { end: j.end_reason, used: had[0] - await bank(db, u, inp), made: (await bank(db, u, JUICE.face)) - had[1], xp: (await tradeXp(db, u)) - xp0, worn: await worn(db, u),
+        day: Number(await one(db, 'select work_ms::text from public.player_state where user_id = $1 and slot = 0', [u])), said: j.result && [j.result.amount, j.result.plain] };
+      const want = { end: 'done', used: 600, made: 600, xp: w.xp, worn: w.ms, day: w.ms, said: [600, 600] };
+      if (JSON.stringify(row) !== JSON.stringify(want)) p.push(how + ': answered ' + js(told) + ', left ' + js(row) + ', want ' + js(want));
+      const led = await one(db, "select sum(qty)::int from public.player_ledger where user_id = $1 and meta->>'reason' = 'trade_out'", [u]);
+      if (led !== 600) p.push(how + ': the ledger says ' + led + ' were made');
+      got.push(JSON.stringify(row));
+    }
+    if (new Set(got).size > 1) p.push('open, landed and closed differ: ' + got.join(' '));
+    return p;
+  },
+
+  'WA-STOP': async (db) => {
+    const p = [];
+    const FAIL = RECIPES.find((r) => r.id === 'meal_b1');
+    for (const r of [JUICE, FAIL]) for (const f of [0, 0.1, 0.5, 0.97, 0.9999, 1]) for (const land of [false, true]) for (const seed of [7, 4242]) {
+      const u = await company(db), inp = Object.keys(r.inputs)[0], n = 2 * r.out + 9;
+      await setTrade(db, u, 'cooking', Math.max(r.R, 1));
+      await lit(db);
+      const had = [await bank(db, u, inp), await bank(db, u, r.face)], xp0 = await tradeXp(db, u);
+      const s = await order(db, u, r.id, n, 0);
+      if (!okd(s)) { p.push(r.id + ' answered ' + err(s)); continue; }
+      await db.query('update public.trade_jobs set seed = $2 where user_id = $1', [u, seed]);
+      const lv = (await lastJob(db, u)).level, w = timeOf(r, lv, 1000, n), ms = Math.floor(w.ms * f);
+      await pin(db, Date.parse(at('10:00')) + ms);
+      if (land) await as(db, u, 'select public.hr_trade_job_land(0)', []);
+      const e = await end(db, u, true);
+      const whole = T.settleJob(CAT.kinds[r.kind], r.rung, lv, { count: 3, elapsedMs: 1e12, seed }), two = T.settleJob(CAT.kinds[r.kind], r.rung, lv, { count: 2, elapsedMs: ms, seed });
+      const done = ms >= w.ms, worked = done ? n : two.attempts * r.out;
+      const all2 = T.settleJob(CAT.kinds[r.kind], r.rung, lv, { count: 2, elapsedMs: 1e12, seed });
+      const made = done ? all2.plain * r.out + (whole.plain - all2.plain) * 9 : two.plain * r.out;
+      const row = [had[0] - await bank(db, u, inp), (await bank(db, u, r.face)) - had[1], (await tradeXp(db, u)) - xp0], want = [worked, made, done ? w.xp : two.xp];
+      if (!okd(e) || js(row) !== js(want)) p.push(`${n} of ${r.id} stopped at ${f}${land ? ', landed first' : ''}, seed ${seed}: used, made and XP ${js(row)}, want ${js(want)} (${err(e)})`);
+    }
+    return p.slice(0, 6);
+  },
+
+  'WA-MAX': async (db) => {
+    const p = [];
+    const u = await company(db), inp = Object.keys(JUICE.inputs)[0];
+    await setTrade(db, u, 'smithing', 21);
+    await lit(db);
+    const max = async (id) => ((await read(db, u)).recipes.find((x) => x.id === id) || {}).order;
+    const stock = (item, n) => db.query('update public.account_bank set qty = $3 where user_id = $1 and item_id = $2', [u, item, n]);
+    const day = (await max(JUICE.id)).max, stop = 8 * HOUR;
+    if (timeOf(JUICE, 21, 1000, day).ms > stop || timeOf(JUICE, 21, 1000, day + 1).ms <= stop) p.push('a full work day holds ' + day + ' juices, not the most 8 hours do');
+    const past = await order(db, u, JUICE.id, day + 1, 0);
+    if (!past || past.error !== 'count_cap' || !past.order || past.order.max !== day) p.push('one past the day answered ' + js(past));
+    await stock(inp, 450);
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 50) on conflict (user_id, slot, item_id) do update set qty = 50', [u, inp]);
+    const o = await max(JUICE.id);
+    if (!okd(o) || o.max !== 500 || o.needs[inp] !== 500) p.push('450 in Storage and 50 in the bag read ' + js(o));
+    await stock('bronze_bar', 3);
+    const three = await max('honing_stone_b0');
+    await db.query("delete from public.account_bank where user_id = $1 and item_id = 'bronze_bar'", [u]);
+    const none = await max('honing_stone_b0');
+    if (!okd(three) || three.max !== 45 || three.lot !== 15) p.push('three bars make ' + js(three) + ', want 45 whetstones');
+    if (!none || none.error !== 'short_inputs' || none.lot !== 15 || none.needs.bronze_bar !== 1) p.push('no bars read ' + js(none) + ', want short_inputs and what one lot needs');
+    const before = await moved(db, u);
+    const over = await order(db, u, JUICE.id, 501, 0);
+    if (!over || over.error !== 'short_inputs' || await moved(db, u) !== before) p.push('501 from 500 turnips answered ' + err(over) + ' or moved something');
+    await pin(db, Date.parse(at('10:00')));
+    await db.query("update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1", [u, DAY, 8 * HOUR - 2 * MIN]);
+    const late = await max(JUICE.id);
+    if (!okd(late) || timeOf(JUICE, 21, 1000, late.max).ms > 2 * MIN || timeOf(JUICE, 21, 1000, late.max + 1).ms <= 2 * MIN) p.push('two minutes left in the day read ' + js(late));
+    await freshDay(db, u);
+    await setWorn(db, u, 'cooking', LIFE);
+    const tool = await toolGold(db, u);
+    await setPurse(db, u, tool - 1);
+    if ((await max(JUICE.id)).error !== 'insufficient_gold') p.push("a purse short of the worn tool reads " + js(await max(JUICE.id)));
+    await setPurse(db, u, tool);
+    const all = await order(db, u, JUICE.id, 500, (await max(JUICE.id)).work.gold);
+    if (!okd(all) || await purse(db, u) !== 0 || await bank(db, u, inp) !== 0 || await worn(db, u) !== 0) p.push('the whole max answered ' + err(all) + ', purse ' + await purse(db, u));
+    return p;
+  },
+
+  'WA-FORGE': async (db) => {
+    const p = [];
+    const u = await company(db);
+    await setTrade(db, u, 'smithing', 21);
+    await lit(db);
+    const before = await moved(db, u);
+    const refuse = async (what, code, fn) => { const v = await fn(); if (!v || v.ok === true || (code && v.error !== code) || await moved(db, u) !== before) p.push(what + ' answered ' + err(v) + ', want ' + code + ', or moved something'); return v; };
+    const part = await refuse('40 whetstones', 'bad_amount', () => order(db, u, 'honing_stone_b0', 40, 0));
+    if (part.lot !== 15) p.push('part of a lot does not say the lot: ' + js(part));
+    for (const n of [0, -600, 100000001, null]) await refuse(n + ' juices', 'bad_amount', () => order(db, u, JUICE.id, n, 0));
+    await refuse('99999999 juices', 'count_cap', () => order(db, u, JUICE.id, 99999999, 0));
+    await refuse('a gold the server did not say', 'quote_changed', () => order(db, u, JUICE.id, 600, 5));
+    await refuse('no recipe', 'bad_recipe', () => order(db, u, 'nothing_b0', 600, 0));
+    await refuse('a recipe past its bench', 'bench_locked', () => order(db, u, R2.id, 100, 0));
+    await refuse('anon', null, () => order(db, u, JUICE.id, 600, 0, idem(), 'anon'));
+    await refuse('the start under both verbs', null, () => as(db, u, 'select public.hr_trade_job_begin(0, $1, 5, 600, 0, $2::uuid)', [JUICE.id, idem()]));
+    const key = idem();
+    const a = await order(db, u, JUICE.id, 600, 0, key), held = await moved(db, u), b = await order(db, u, JUICE.id, 600, 0, key), c = await order(db, u, JUICE.id, 700, 0, key), d = await start(db, u, JUICE.id, 5, 0, key);
+    if (!okd(a) || !okd(b) || b.replayed !== true || !c || c.error !== 'intent_mismatch' || !d || d.error !== 'intent_mismatch' || await moved(db, u) !== held) p.push('one key pressed for 600, 600, 700 and 5 batches answered ' + [a, b, c, d].map(err).join(', '));
+    const busy = await order(db, u, JUICE.id, 10, 0);
+    if (!busy || busy.error !== 'busy') p.push('a second order while one runs answered ' + err(busy));
+    return p;
+  },
+
+  'WB-GIFT': async (db) => {
+    const out = [], SW = "update public.hr_flags set enabled = $1, opened_at = null where key = 'work_benches'";
+    /* a world whose switch was never lit, whatever an arm before did */
+    await db.exec('alter table public.hr_flags disable trigger hr_bench_gift'); await db.query(SW, [false]); await db.exec('alter table public.hr_flags enable trigger hr_bench_gift');
+    const a = await company(db), b = await company(db);
+    for (const [u, t, l] of [[a, 'cooking', 21], [a, 'smithing', 45], [a, 'runecutting', 20], [a, 'mining', 60], [b, 'cooking', 20], [b, 'smithing', 21]]) await setTrade(db, u, t, l);
+    await setTier(db, b, 'smithing', 3); await setPurse(db, a, 1000);
+    const tiers = async (u) => JSON.stringify(Object.fromEntries((await q(db, 'select trade, tier from public.account_work_benches where user_id = $1 order by trade', [u])).map((r) => [r.trade, r.tier])));
+    const rows = () => one(db, "select count(*)::int from public.player_ledger where user_id in ($1, $2) and intent like 'work\\_bench\\_gift:%' and gold = 0", [a, b]);
+    await lit(db);
+    if (await tiers(a) !== '{"cooking":2,"smithing":2}') out.push('WB-GIFT Cooking 21, Smithing 45, Runecutting 20 and Mining 60 were given ' + await tiers(a));
+    if (await tiers(b) !== '{"smithing":3}') out.push('WB-GIFT a held tier 3 and Cooking 20 read ' + await tiers(b));
+    if (await purse(db, a) !== 1000 || await rows() !== 2) out.push('WB-GIFT the purse reads ' + await purse(db, a) + ' and the journal ' + await rows() + ' gifts');
+    const at = await one(db, "select opened_at::text from public.hr_flags where key = 'work_benches'");
+    for (const t of ['cooking', 'woodcrafting']) await setTrade(db, b, t, 30);
+    await lit(db, false); await lit(db); await db.query(SW, [false]); await db.query(SW, [true]);
+    if (await tiers(b) !== '{"smithing":3}' || await rows() !== 2) out.push('WB-GIFT a Level reached after the first lighting was given ' + await tiers(b));
+    if (!at || await one(db, "select opened_at::text from public.hr_flags where key = 'work_benches'") !== at) out.push('WB-GIFT the moment moved');
+    return out;
+  },
   'WB-ORDER': async (db) => {
     const p = [];
     const u = await company(db, { level: 99 });
@@ -525,7 +776,7 @@ async function run(db, only) {
   return problems;
 }
 
-const BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)';
+const GIFT = 'public.hr_bench_gift()', BUY = 'public.hr_bench_buy(integer,text,integer,bigint,uuid)', START = 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)';
 const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_trade_job_quote(uuid,integer,text,integer)', TOWN = 'public.hr_work_town_of(uuid)';
 const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
@@ -542,8 +793,8 @@ const MUTANTS = [
   { arm: 'WB-FORGE', name: 'the trade Level is not asked for', fn: BUY, find: 'when v_level < n.opens then', repl: 'when false then' },
   { arm: 'WB-FORGE', name: 'a short purse keeps the key claimed', fn: BUY, find: '    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;\n', repl: '' },
   { arm: 'WB-REPLAY', name: 'the key is not read again under the locks', fn: BUY, find: "answers the first one's decision (2027-04-19-key-under-lock.sql).\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);", repl: 'cut\n  v_r := null;' },
-  { arm: 'WB-BOTH', name: "the start drops the bench's pace", fn: START, find: "coalesce((v_q->>'pace')::int, 1000), now(),", repl: '1000, now(),' },
-  { arm: 'WB-BOTH', name: 'the settle rolls at the base pace', fn: CLOSE, find: 'j.pace, j.count, v_ms, j.seed)', repl: '1000, j.count, v_ms, j.seed)' },
+  { arm: 'WB-BOTH', name: "the start drops the bench's pace", fn: START, find: "coalesce((v_q->>'pace')::int, 1000), v_tail, now(),", repl: '1000, v_tail, now(),' },
+  { arm: 'WB-BOTH', name: 'the settle rolls at the base pace', fn: CLOSE, find: 'j.pace, j.count, j.tail, j.out, v_ms, j.seed)', repl: '1000, j.count, j.tail, j.out, v_ms, j.seed)' },
   { arm: 'WB-BOTH', name: 'the fee is still charged', fn: QUOTE, find: 'else 0 end;', repl: 'else 1 end;' },
   { arm: 'WB-WEAR', name: 'the wear is a flat amount', fn: CLOSE, find: 'values (p_user, j.trade, v_ms)', repl: 'values (p_user, j.trade, 60000)' },
   { arm: 'WB-TOOL', name: 'the tools due are not read again under the depot key', fn: START, find: "  if v_q ? 'work' and (", repl: "  if false and v_q ? 'work' and (" },
@@ -559,6 +810,29 @@ const MUTANTS = [
   { arm: 'WB-MADE', name: 'a made tool gone from Storage is used all the same', fn: START, find: "if not found then raise exception using errcode = 'HRJ14', message = 'trade job: the made tools left Storage'; end if;", repl: 'null;' },
   { arm: 'WB-CLOSED', name: 'a lost tier opens the recipe', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier", repl: "(v_w->r.trade->>'tier')::int < bn.tier" },
   { arm: 'WB-ORDER', name: 'orders for a tool are taken while dark', fn: ORDER, find: "  if not public.hr_flag_on('work_benches')\n", repl: '  if false\n' },
+  { arm: 'WA-DARK', name: 'an amount starts while dark', fn: 'public.hr_trade_order_start(integer,text,bigint,bigint,uuid)', find: "if not public.hr_flag_on('work_benches') then", repl: 'if false then' },
+  { arm: 'WA-EXACT', name: 'a short batch takes a whole batch of time', fn: 'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint)', find: '(p_count - 1) * p_out + p_tail', repl: 'p_count * p_out' },
+  { arm: 'WA-EXACT', name: 'inputs are counted by the whole batch', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'e.value::bigint * p_amount / v_out', repl: 'e.value::bigint * v_n' },
+  { arm: 'WA-BOTH', name: 'a short batch lands whole', fn: CLOSE, find: 'then v_out - j.tail else 0 end;', repl: 'then 0 else 0 end;' },
+  { arm: 'WA-BOTH', name: 'a landing lands the short batch whole', fn: 'public.hr_trade_job_land(integer)', find: 'j.count - case when j.tail > 0 then 1 else 0 end, v_ms, j.seed)', repl: 'j.count, 1000000000000, j.seed)' },
+  { arm: 'WA-STOP', name: 'a stop hands back a whole batch for the short one', fn: CLOSE, find: 'l.per * v_cut * case when v_unused > 0 then 1 else', repl: 'l.per * v_cut * case when v_unused > 0 then 0 else' },
+  { arm: 'WA-STOP', name: 'the short batch never fails', fn: 'public.hr_trade_order_roll(text,integer,integer,integer,integer,integer,integer,bigint,bigint)', find: "(r->>k)::bigint - (w->>k)::bigint)", repl: "case k when 'plain' then 1 else 0 end)" },
+  { arm: 'WA-MAX', name: 'the most goods stop at whole batches', fn: 'public.hr_trade_order_row(uuid,integer,text,integer,jsonb,bigint,bigint,bigint,timestamp with time zone,jsonb,bigint)', find: 'v_max := v_max - v_max % v_lot;', repl: 'v_max := v_max - v_max % v_out;' },
+  { arm: 'WA-MAX', name: 'an amount past the work day starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'if p_amount > v_cap then', repl: 'if false then' },
+  { arm: 'WA-FORGE', name: 'part of a lot starts', fn: 'public.hr_trade_order_decide(uuid,integer,text,bigint)', find: 'or p_amount % v_lot <> 0 then', repl: 'then' },
+  { arm: 'WA-FORGE', name: 'the amount is not in the key', fn: START, find: "'a' || p_amount end", repl: "'a' end" },
+  { arm: 'WB-GOODS', name: 'the goods are shown and not taken', fn: BUY, find: 'public.hr_materials_take(v_uid, p_slot, n.goods, true)', repl: "public.hr_materials_take(v_uid, p_slot, '{}'::jsonb, true)" },
+  { arm: 'WB-GOODS', name: 'Storage is not read', fn: BUY, find: 'n.goods, true)', repl: 'n.goods, false)' },
+  { arm: 'WB-GOODS', name: 'goods short are let through', fn: BUY, find: "if coalesce(v_take->>'ok', 'false') <> 'true' then", repl: 'if false then' },
+  { arm: 'WB-GOODS', name: 'one gold short keeps the goods', fn: BUY, find: "raise exception using errcode = 'HRJ16', message = 'work bench: gold'; end if;", repl: 'return public.hr_state_of(v_uid, p_slot) || v_take; end if;' },
+  { arm: 'WB-GOODS', name: 'the tiers after the next one start one late', fn: 'public.hr_work_view(uuid)', find: 'l.tier > b.tier + 1', repl: 'l.tier > b.tier + 2' },
+  { arm: 'WB-GOODS', name: 'the read hides the goods', fn: 'public.hr_work_view(uuid)', find: "'goods', n.goods, ", repl: '' },
+  { arm: 'WB-GOODS', name: 'a hunt is not settled first', fn: BUY, find: 'v_r := public.hr_settle_first_of(v_uid, p_slot);', repl: 'v_r := null;' },
+  { arm: 'WB-GIFT', name: 'every lighting gives', fn: GIFT, find: 'or old.opened_at is not null then', repl: 'then' },
+  { arm: 'WB-GIFT', name: 'the moment can be cleared', fn: GIFT, find: 'new.opened_at := old.opened_at; return new;', repl: 'return new;' },
+  { arm: 'WB-GIFT', name: 'Level 20 is given one', fn: GIFT, find: '>= b.opens', repl: '>= b.opens - 1' },
+  { arm: 'WB-GIFT', name: 'the third tier is given', fn: GIFT, find: 'where b.tier = 2 and', repl: 'where b.tier = 3 and' },
+  { arm: 'WB-GIFT', name: 'a held tier is taken down', fn: GIFT, find: 'on conflict (user_id, trade) do nothing', repl: 'on conflict (user_id, trade) do update set tier = 2' },
   { arm: 'WB-OPEN', name: 'a lit switch keeps an old fee', fn: CLOSE, find: '  if v_unused > 0 and j.fee > 0 then', repl: "  if v_unused > 0 and j.fee > 0 and not public.hr_flag_on('work_benches') then" },
 ];
 
@@ -567,6 +841,8 @@ async function main() {
   /* the server's clock reads hr.test_now, so an arm can pass time */
   await H.pinDice(db);
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+  /* the one gift of 1662 is spent before any arm lights the switch, so an arm's tiers are its own; WB-GIFT opens a world where it is not */
+  await lit(db); await lit(db, false);
   const oi = process.argv.indexOf('--only'), only = oi > 0 ? process.argv[oi + 1].split(',') : null;
   if (process.argv.includes('--mutate')) {
     const clean = await run(db, only);

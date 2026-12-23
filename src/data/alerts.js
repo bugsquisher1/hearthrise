@@ -15,7 +15,7 @@
 //            bag, 'restart' sends the restart intent, 'show'
 //            switches to the character, 'join' accepts a party invite,
 //            'party' opens the Party window, 'chat' the conversation, 'friends' the Friends window, 'training' the Training window,
-//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab,
+//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab, 'book' the Bestiary on the line's creature (src/shell/widgets/iron-slayer.js),
 //            'group' puts the own heroes of the line in one party (src/shell/own-party.js), 'offers' the Market window's Trade tab, 'bless' the Shop on Services (a friend's Bold pick, party-end-lines.js boldPickLine)
 //   decline  a second button's words (the invite's Decline), or none
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
@@ -35,7 +35,7 @@
 /** @type {readonly AlertKind[]} */
 export const ALERT_KINDS = Object.freeze([
   /* share: a second button that makes the find's card (src/shell/share-card.js), a PNG the player copies or saves. */
-  Object.freeze({ id: 'rare', label: 'Rare drops', glyph: 'uiGem', action: 'bag', button: 'Open your inventory', share: 'Share' }),
+  Object.freeze({ id: 'rare', label: 'Rare drops', glyph: 'uiGem', action: 'bag', button: 'Open Inventory', share: 'Share' }),
   Object.freeze({ id: 'death', label: 'Deaths', glyph: 'uiSkull', action: 'show', button: 'See the hunt' }),
   /* Only a hero set to end its hunt on empty can run out (the store pays per use otherwise): show that hunt. */
   Object.freeze({ id: 'low', label: 'Low supplies', glyph: 'uiWarn', action: 'show', button: 'See the hunt', fadeMs: 30000 }),
@@ -47,14 +47,15 @@ export const ALERT_KINDS = Object.freeze([
   /* PARTY_SPEC §1.3: an invite reaches a stranger anywhere in the game, Join / Decline (the server's party_invites). */
   Object.freeze({ id: 'invite', label: 'Party invites', glyph: 'uiPeople', action: 'join', button: 'Join', decline: 'Decline' }),
   /* What another player's move did to this hero (2027-02-18-party-truth.sql party_notices): said no, removed it, closed the party, left. */
-  Object.freeze({ id: 'party', label: 'Party news', glyph: 'uiPeople', action: 'party', button: 'Open your party', fadeMs: 30000 }),
+  Object.freeze({ id: 'party', label: 'Party news', glyph: 'uiPeople', action: 'party', button: 'Open Party', fadeMs: 30000 }),
   /* A friend's stamina running low, and the leader about to take the party somewhere above this hero's level. */
-  Object.freeze({ id: 'partywarn', label: 'Party warnings', glyph: 'uiWarn', action: 'party', button: 'Open your party', fadeMs: 120000 }),
+  Object.freeze({ id: 'partywarn', label: 'Party warnings', glyph: 'uiWarn', action: 'party', button: 'Open Party', fadeMs: 120000 }),
   /* Own heroes out on one ground, each alone (src/shell/own-party.js): up while it is so; Invite all puts them in one party, a close is kept. */
   Object.freeze({ id: 'split', label: 'Heroes hunting apart', glyph: 'uiPeople', action: 'group', button: 'Invite all' }),
   /* Tamsin paid a tally (2026-12-23-tally-tasks.sql): her gold and her pick, once per payment the server made. */
-  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed */
-  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 60000, merge: 'tally.paid_heroes' }),
+  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed;
+     it lasts as long as every other news line (copy-tonight QA #7: it stood twice as long, over the next hunt) */
+  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open Inventory', fadeMs: 30000, merge: 'tally.paid_heroes' }),
   /* Another hero of this party took a tally task (1177-tally-party.sql tally_party.asks): Take / No thanks, this hero's one answer. It waits. */
   Object.freeze({ id: 'tallyask', label: 'Party tally offers', glyph: 'navBounty', action: 'tallytake', button: 'Take', decline: 'No thanks', merge: 'tally.ask_heroes' }),
   /* The Weighhouse (market design 2026-10-24): a sale, or goods back in Storage, batched per minute (src/shell/market-watch.js). */
@@ -75,9 +76,13 @@ export const ALERT_KINDS = Object.freeze([
   /* "Spend as suggested" placed points at a level-up (src/shell/talent-news.js; fast-forward playtest 2026-12-06: it spent with no word). ONE LINE
      FOR THE PARTY (02-architecture.md 8b.4: a party Level stacked four toasts, and a hero's next Level a second one): its lines stand as one,
      and a hero's next Level REPLACES its last line (`replaces`; re-read 2026-12-11: the Level 5 line stood at Level 10) */
-  Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'Open Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
+  Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'View Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
-  Object.freeze({ id: 'work', label: 'Job done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
+  Object.freeze({ id: 'work', label: 'Job done', glyph: 'uiHourglass', action: 'bag', button: 'Open Inventory', fadeMs: 30000 }),
+  /* An Equip pressed in a hunt that the hunt's end came before (town-news.js notWornWatch, review 2026-12-23 H88): the item is back in the bag. */
+  Object.freeze({ id: 'notworn', label: 'Items not equipped', glyph: 'uiShield', action: 'bag', button: 'Open Inventory', fadeMs: 120000, merge: 'bag.not_worn_heroes' }),
+  /* Crops stand ready on the account's field (src/shell/farm-news.js; new-player test 2026-12-22: only the Farm window said so). */
+  Object.freeze({ id: 'crops', label: 'Crops ready', glyph: 'uiSprout', action: 'farm', button: 'Open Farm', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */
   Object.freeze({ id: 'title', label: 'Titles earned', glyph: 'navCharacter', action: 'titles', button: 'Open Titles', fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),
   /* A Game Master took a hero's name back (town-news.js renameNewsOf, 1325-mod-force-rename-heroes.sql): the Characters window on it. It waits. */

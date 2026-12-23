@@ -20,8 +20,8 @@
 //   LP-5  THE GLOSSARY: a game word is always the same Portuguese word (tools/lang/glossary.json terms).
 //   LP-6  TYPE: no straight quote, no semicolon, no em dash that the English lacks, no double space, no tag; edges as the English's.
 //   LP-7  THE TABLES FILE: src/app/word-tables.js imports every module whose words are put in place, and no other (--write).
-//   LP-8  NAMES: every hunting ground's article is known (src/data/text/pt-BR/articles.js) or it is listed there as taking none. In Polish every ground
-//         and every boss has its forms (src/data/text/pl-PL/cases.js) and every item's noun its counts (plurals.js).
+//   LP-8  NAMES: every hunting ground's and every monster's article is known (src/data/text/pt-BR/articles.js), or the ground is listed there as
+//         taking none. In Polish every ground and every boss has its forms (src/data/text/pl-PL/cases.js) and every item's noun its counts (plurals.js).
 //   LP-9  THE PAGE IN PORTUGUESE (a process of its own): the tables stand, differ from English in words alone, are frozen, and the readers answer:
 //         plurals, decimals, "no Porão do Moinho", a server's line; and in English nothing of it runs.
 //   LP-10 tools/lang/not-read.mjs: every rule still matches something.
@@ -31,6 +31,8 @@
 //         plural(n, 'time', 'times')); glossary.js keeps its forms, which only tests read. It is a { one, other } text row, so it has its translation.
 //   LP-13 THE FORMS IN A SENTENCE (Polish, src/data/lang.js formsIn and bend): every "[one|few|many]" holds three, every "{name:form}" asks for a form there
 //         is, and a data row that holds either is filled by a reader that knows them (say, fill, putIn: FILLED lists each), never by a bare replace().
+//   LP-14 A DENIED TEST SAYS SO: every yes/no test of the Action Bar (condition-metrics.js) reads differently with its "not", in English and in the language,
+//         in its sentence and its tooltip (bar-draft.js denied: 'walka trwa' and "Target winding up" read the same both ways until 2026-12-22).
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language pack - the game reads in Portuguese and in Polish, whole
 // ci-run: node tools/mutant-gate.mjs node tests/lang-pack.mjs --selftest
@@ -53,10 +55,10 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 /** @type {Record<string, any>} */
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
-    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
-  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
+    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'Recomeça em 4\u00a0d 4\u00a0h' } },
+  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many', 'f'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
-    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
+    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'Powrót za 4\u00a0d 4\u00a0h' } },
 };
 
 /* ── THE PAGE IN ANOTHER LANGUAGE, in a process of its own (the language is picked once a process) ── */
@@ -107,7 +109,7 @@ async function shapeOf(code) {
     dec: L.say('{n}', { n: 2.5 }), whole: F.whole(22800), short: F.short(34500), many: manyName(ITEMS.bronze_bar.n), five: manyName(ITEMS.bronze_bar.n, 5), list: L.joinWords(['A', 'B', 'C']),
     pool: (await import(at('src/data/armour-weights.js'))).wornWeights({ body: 'bronze_platebody' })[0].text,
     zero: t('hunts.range_under', { count: 0 }), jobs: jobRecipes().length,
-    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 3 January at 22:00 UTC'),
+    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 03 January at 22:00 UTC', { at: Date.UTC(2026, 11, 13, 22), now: Date.UTC(2026, 11, 30, 17, 30), left: F.timeLeft }),
   };
   process.stdout.write(JSON.stringify({ strings, frozen, says }));
 }
@@ -120,7 +122,7 @@ const bare = (s) => s.replace(/\{[^}]*\}/g, '·');
 const FORM = /\[[^[\]|]*(?:\|[^[\]|]*)+\]/g;   // "[one|few|many]" in a Polish sentence
 const digits = (s) => (bare(s).match(/\d+/g) || []).map(Number).sort((a, b) => a - b).join();
 /** Every fault in the pack against the texts. Pure, so the selftest can plant one. `world`: { TEXT, src (a Set of English keys), rows, say, glossary, lang (a LANGS row), cases }. */
-export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled }) {
+export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, lang, cases, filled, yesNo }) {
   const out = [], same = new Set(glossary.same), terms = Object.entries(glossary.terms).map(([en, pt]) => [new RegExp('(?<![\\w-])' + en + '(?![\\w-])'), pt.map((p) => p.toLowerCase()), en]);
   for (const en of door.keys()) if (!own(signIn, en) && !own(signIn, keyOf(en))) out.push('LP-2 the sign-in screen says ' + JSON.stringify(en) + ' before the game loads: its ' + lang.name + ' goes in sign-in.js');
   const pair = (where, en, pt, numbers = true, one = en) => {
@@ -163,6 +165,11 @@ export function faults({ door, signIn, TEXT, wants, rows, src, glossary, keyOf, 
     if (asks(src[key]) && !filled.some((k) => (typeof k === 'string' ? k === en : k.test(where)))) out.push('LP-13 ' + where + ' holds forms, and no reader that knows them is named for it (FILLED): ' + JSON.stringify(en));
   }
   for (const key of Object.keys(src)) if (!asked.has(key)) out.push('LP-2 the pack holds a sentence nothing asks for: ' + JSON.stringify(key));
+  const deniable = (s, is) => new RegExp(' (' + is + ') ').test(s);
+  for (const en of yesNo) {
+    if (!deniable(en, TEXT.bar.cond_is)) out.push('LP-14 its "not" is lost in English: ' + JSON.stringify(en));
+    if (src[en] && !deniable(src[en], rows['bar.cond_is'])) out.push('LP-14 its "not" is lost in ' + lang.name + ': ' + JSON.stringify(src[en]));
+  }
   return out;
 }
 
@@ -187,8 +194,10 @@ async function world(code) {
   const { SIGN_IN } = await import(at(text + 'sign-in.js'));
   const door = sayTexts(ROOT, [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/"modulepreload" href="([^"?]+)/g)].map((m) => m[1]).filter((f) => !f.includes('/text/')));
   const { keyOf } = await import(at('src/data/lang.js'));
+  const { METRICS } = await import(at('src/data/condition-metrics.js'));
+  const yesNo = METRICS.filter((m) => m.value === 'bool').flatMap((m) => (m.tip ? [m.say, m.tip] : [m.say]));
   const cases = lang.forms ? lang.forms : [], filled = [...says.keys(), ...FILLED];
-  return { code, lang, door, signIn: SIGN_IN.src, cases, filled, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
+  return { code, lang, door, signIn: SIGN_IN.src, cases, filled, yesNo, TEXT, wants, rows: PACK.rows, src: { ...PACK.src, ...SIGN_IN.src }, glossary: JSON.parse(readFileSync(join(ROOT, 'tools/lang', lang.glossary), 'utf8')), keyOf, data, tables, PACK, SIGN_IN };
 }
 
 const run = (code) => {
@@ -242,6 +251,8 @@ async function nameFaults(w) {
     const NO_ARTICLE = ['Wickstead'];   // names that take none
     const { ART } = await import(at('src/data/text/pt-BR/articles.js'));
     for (const h of Object.values(HUNT_INDEX)) { const n = w.src[h.name]; if (n && !own(ART, n) && !NO_ARTICLE.includes(n)) out.push('LP-8 ' + n + ' has no article in src/data/text/pt-BR/articles.js'); }
+    const { MONSTERS } = await import(at('src/data/monsters.js'));
+    for (const m of Object.values(MONSTERS)) { const n = w.src[m.name]; if (n && !own(ART, n)) out.push('LP-8 the monster ' + n + ' has no article in src/data/text/pt-BR/articles.js'); }
     for (const n of Object.keys(ART)) if (!names.has(n)) out.push('LP-8 no text is written ' + n);
     return out;
   }
@@ -327,6 +338,9 @@ if (process.argv.includes('--selftest')) {
     plant('a text left in English', 'LP-4', (c) => { c.rows['satchel.sold'] = c.TEXT.satchel.sold; }),
     plant('an English word left', 'LP-4', (c) => { c.rows['satchel.sold'] = 'Vendido the.'; }),
     plant('another word for Stamina', 'LP-5', (c) => { const [k] = Object.entries(c.TEXT.prep).find(([, v]) => typeof v === 'string' && /\bStamina\b/.test(v) && !/\{/.test(v)) || []; c.rows['prep.' + k] = 'Energia'; }),
+    plant('a yes/no test with no word to deny', 'LP-14', (c) => { c.src['the fight is on'] = 'luta em andamento'; }),
+    plant('the same in Polish', 'LP-14', (c) => { c.src['the fight is on'] = 'walka trwa'; }, pl),
+    plant('an English tooltip that reads the same denied', 'LP-14', (c) => { c.yesNo = [...c.yesNo, 'Target winding up']; }),
     plant('a semicolon', 'LP-6', (c) => { c.rows['satchel.sold'] = 'Vendido; pronto.'; }),
     plant('a row with no Polish', 'LP-1', (c) => { delete c.rows['hunts.level_band']; }, pl),
     plant('an English word left in Polish', 'LP-4', (c) => { c.rows['satchel.sold'] = 'Sprzedano the.'; }, pl),
@@ -336,8 +350,9 @@ if (process.argv.includes('--selftest')) {
     plant('a form asked for in Portuguese', 'LP-13', (c) => { c.rows['hunts.lead_hunting'] = c.rows['hunts.lead_hunting'].replace('{ground}', '{ground:w}'); }),
   ];
   const bent8 = await nameFaults({ ...pl, src: { ...pl.src, 'Mill Cellar': 'Nowa Piwnica', 'Bronze Bar': 'Brązowe Coś' } });
-  const red8 = bent8.length >= 2 && !(await nameFaults(pl)).length;
-  console.log((red8 ? '  ok   ' : '  RED  ') + 'a ground with no forms, an item with no counts -> LP-8');
+  const beast8 = await nameFaults({ ...w, src: { ...w.src, 'Rat King': 'Rato Coroado' } });
+  const red8 = bent8.length >= 2 && !(await nameFaults(pl)).length && beast8.some((f) => /monster Rato Coroado/.test(f)) && !(await nameFaults(w)).length;
+  console.log((red8 ? '  ok   ' : '  RED  ') + 'a ground with no forms, an item with no counts, a monster with no article -> LP-8');
   const en = run('en'), pt = run('pt-BR');
   const bent = { ...pt, strings: pt.strings.map(([p, v], i) => [p, i === 7 ? 'Outra Coisa' : v]) };
   const red9 = pageFaults(en, bent, {}, w.keyOf, w.lang).length > 0 && pageFaults(en, { ...pt, frozen: 3 }, w.src, w.keyOf, w.lang).length > 0;

@@ -9,6 +9,7 @@
 //   marketBrowse(cs, { items, after, limit })                          a read: items for sale, or the named ones
 //   marketItem(cs, item)                                               a read: one item's asks, line and last sales
 //   marketMine(cs)                                                     a read: own listings, history, today's caps
+//   mineNow(cs)                                                        its last answer to this hero, whoever asked: { at, body }, or null
 // A Rare, Very Rare or Signature is ONE server row, listed and bought as itself (1271-market-pieces.sql):
 //   marketPieceList(account, cs, { piece, ask, key })                  one free piece of the account at the seller's ask
 //   marketPieceBuy(account, cs, { listing, max, key })                 one piece listing; `max` the ask shown (it can only refuse)
@@ -102,10 +103,15 @@ export function marketItem(cs, item) {
 }
 
 /** This account's own listings, its 30 days of market history and today's counts against the caps. */
-export function marketMine(cs) {
+export async function marketMine(cs) {
   if (!usable(cs)) return refuse();
-  return cs.edgeIntent('market_mine', {}, true);
+  const r = await cs.edgeIntent('market_mine', {}, true);
+  if (r && r.ok && r.body) MINE.set(cs, { at: Date.now(), body: r.body });
+  return r;
 }
+const MINE = new WeakMap();   // a hero -> the last answer it was given
+/** The account's market as this hero was last told it: the sale watch and the open window read one answer, whichever of them asked. */
+export const mineNow = (cs) => MINE.get(cs) || null;
 
 /** List one free piece of the account (its server id) at `ask` gold: the seller's own price, which the server bounds by its band. */
 export function marketPieceList(account, cs, o) {

@@ -17,16 +17,16 @@ export const TRAINING_TEXT = Object.freeze({
   lead_run: '{name} is training {skill}.',
   lead_run_left: '{name} is training {skill} and stops in {time}.',
   lead_run_gold: '{name} is training {skill} until the gold runs out in {time}.',
-  press_start_fee: 'Start training ({gold} gp/h)',
+  press_start_fee: 'Start Training ({gold} gp/h)',
   gear_use_left: 'Use {item} at 200% XP ({time} left)',
   /* under the yard's Level: what it is and when it opens, alone in the window */
   lead_locked: 'The Training Yard opens at Level {level} and trains a skill for gold.',
 
   /* The choices. */
   skill_head: 'Skill',
-  where_head: 'Where',
+  where_head: 'Location',
   where_yard: 'Training Yard',
-  where_house: 'Home dummy',
+  where_house: 'Home',
 
   /* The picked skill's quote, every number the server's. */
   fee: '{gold} gp/h',
@@ -34,12 +34,14 @@ export const TRAINING_TEXT = Object.freeze({
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
   to_level: '{skill} {level} within {hours}',
-  max_hours: 'Max session: {hours} h',
-  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
-  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
+  max_hours: 'Max session: {hours}h',
+  covers: 'Gold covers {hours} of {max}h, paid hourly in advance',
+  covers_all: 'Gold covers the full {max}h, paid hourly in advance',
+  covers_open: 'Gold covers {hours}h, paid hourly in advance',
+  covers_week: 'Gold covers more than a week, paid hourly in advance',
 
   /* The press and its answer. */
-  press_start: 'Start training',
+  press_start: 'Start Training',
   busy_start: 'Starting…',
   busy_stop: 'Stopping…',
   started: 'Training started',
@@ -52,7 +54,9 @@ export const TRAINING_TEXT = Object.freeze({
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
-  ended_hours: 'Training ended ({hours} h reached)',
+  ended_hours: 'Training ended ({hours}h reached)',
+  ended_target_level: 'Training ended (target level reached)',
+  ended_gold_reserve: 'Training ended (Gold Reserve reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
   /* THE AWAY LINE (src/shell/away-recap.js) and THE ALERT (src/shell/alerts.js) for a training session. {at} the bar's place words,
@@ -75,51 +79,25 @@ export const TRAINING_TEXT = Object.freeze({
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
-  in_party: 'You can\'t train in a party. Open Social, go to Party and press Leave party.',
+  in_party: 'Unavailable while in a party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',
   low_level: 'Requires Level {need}',
   dummy_busy: 'Dummy in use by {who}',
 
   /* THE TRAINING ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14): labels, the server's numbers, and one card line. */
-  gear_head: 'Training item',
-  gear_use: 'Use {item}',
   /* {item} is the catalogue's name with its size, "Training Sword (12 h)" (src/data/training.js). */
-  gear_bound: '{item}, bound',
-  gear_confirm: '{item}: {price} gp',
-  gear_in_bag: '{count} in bag',
-  gear_in_storage: '{count} in Storage',
-  gear_price: '{gold} gp',
-  gear_price_short: '{gold} gp, need {short} more',
   /* what the day's count counts (audit 2026-11-18 A14: "Daily limit: 0/10" named nothing) */
-  gear_today: 'Bought today: {today} / {max}',
-  gear_card: 'Effect: 200% {skill} XP while training',
   gear_closed: 'Not for sale yet',
   press_buy: 'Buy',
   press_open: 'Open',
-  busy_buy: 'Buying…',
-  busy_open: 'Opening…',
-  bought: 'Bought {item}',
-  opened: 'Opened {item}',
   gear_short: 'Not enough gold (need {price}, have {purse})',
   gear_limit: 'Daily limit reached ({max}/{max})',
   gear_still_open: 'Training item already active',
   gear_none_held: 'None in bag or Storage',
 
   /* THE HOUSE DUMMY (the House window). */
-  dummy_head: 'Training dummy',
-  dummy_lead: 'Train at home with no hourly fee. You get one dummy per account.',
-  dummy_owned: 'Unlocked',
-  dummy_locked: 'Locked',
-  dummy_next: 'Next unlock: {price} gp',
   dummy_all: 'All skills unlocked',
-  dummy_needs_home: 'Requires the {home}',
-  dummy_short: 'The next unlock costs {price} gp and you have {purse}.',
-  /* under the House's own price line */
-  dummy_need: 'Need {gold} more',
-  dummy_in_use: 'In use: {who}',
-  dummy_confirm: 'Unlock {skill} on the dummy for {price} gp?',
-  dummy_buying: 'Unlocking…',
-  dummy_bought: 'Dummy now trains {skill}',
+  dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
 
   /* A span of time. */
   time_hours: { one: '{count} hour', other: '{count} hours' },
@@ -131,7 +109,7 @@ export const TRAINING_TEXT = Object.freeze({
      figure the server's last stop for it, as the result block's labels (its level line is the summary's "Defense 12 → 14"). {skill} the skill's name. */
   card_xp: '{skill} XP',
   card_fee: 'Paid at the yard',
-  card_again: 'Train again',
+  card_again: 'Train Again',
   card_again_title: 'Open Training',
 
   /* THE HUNT BAR AND THE ANALYZER WHILE A HERO TRAINS (src/shell/training-now.js): what it does, where, and the server's figures.
@@ -149,9 +127,9 @@ export const TRAINING_TEXT = Object.freeze({
   an_level: '{skill} level {level}',
   an_xp_h: '{skill} XP per hour',
   an_xp_h_item: '{xp} at 200%',
-  an_fee_h: 'Fee per hour',
+  an_fee_h: 'Fee per Hour',
   an_fee_house: 'None at home',
-  an_paid: 'Paid so far',
+  an_paid: 'Total Paid',
 
   /* THE COACH'S "WHAT NEXT" WHILE A HERO TRAINS (src/data/hunt-tutorial.js nextGoal): the trained skill's next level, the server's hours. */
   coach_next: 'Next: {skill} {level} within {hours}',

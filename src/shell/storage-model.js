@@ -15,15 +15,19 @@
 //                                nothing changed (no write)
 //   materialsToStore(bag, bank, depot, locked)  what "Deposit all materials"
 //                                names: { ids, left } (audit 2026-11-18 A8)
+//   matchingIds(bag, bank, locked)              what Deposit Matching Items names (?ui=iron)
 //   queuePress(queue, press)     a press made while another is out joins the
 //                                queue, merged with one on the same stack
 //   nextBatch(queue)             what the queue sends next: { take, rest }
 //   storeAwayWords(cs)           why a move is off while the hero's session is open: the hunt's
 //                                "Storage is in town", or at the yard "Stop training to use Storage"
+//   storeOffWhy(cs)              storeAwayWords while that session is open, else ''
 // ════════════════════════════════════════════════════════════════════════
 import { BAG_CATS, BAG_SORTS, kindOf } from './bag-model.js';
+import { ITEMS } from '../data/items.js';
 import { busyWords } from './training-words.js';
 import { t } from '../render/player-text.js';
+import { huntOf } from '../session/hunt-sections.js';
 
 /**
  * WHY STORAGE IS OFF WHILE THE HERO IS OUT, IN THE PLAYER'S TERMS (post-140 audit C7, Storage's half): the server refuses every bank move during
@@ -33,6 +37,12 @@ import { t } from '../render/player-text.js';
  */
 export function storeAwayWords(cs) {
   return busyWords(cs, t('bag.storage_away'), 'training.busy_storage');
+}
+
+/** Why nothing goes into Storage or out of it now, or '' in town: the server refuses both while the hero's session is open. */
+export function storeOffWhy(cs) {
+  const h = huntOf(cs);
+  return h && !h.ended ? storeAwayWords(cs) : '';
 }
 
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -90,6 +100,14 @@ export function materialsToStore(bag, bank, depot, locked) {
     else if (room > 0) { ids.push(r.id); room--; } else left++;
   }
   return { ids, left };
+}
+
+/* a thing worn, ammunition aside: a second Iron Sword in the bag is as often the next hero's as a spare */
+const isWorn = (id) => !!(ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot !== 'ammo');
+/** DEPOSIT MATCHING ITEMS: the Inventory's stacks of what Storage already holds, never gear and never a locked one: each joins its stack, so none needs room. */
+export function matchingIds(bag, bank, locked) {
+  const held = new Set(bank.map((r) => r.id));
+  return bag.filter((r) => held.has(r.id) && !isWorn(r.id) && !(locked && locked.has(r.id))).map((r) => r.id);
 }
 
 /**

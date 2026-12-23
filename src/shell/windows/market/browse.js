@@ -36,10 +36,10 @@ import { pieceTitle } from '../../market-news.js';
 import { bidsWords } from '../../market-wanted.js';
 import { wantFootHtml, wantOpenHtml, wantShown, patchWant, wantLead, pieceWantHtml, patchPieceWant, actWanted } from './wanted.js';
 import { t } from '../../../render/player-text.js';
+import { mw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 const SEARCH_MAX = 50;
-const LOST_WORDS = t('market.no_answer_safe_to_press_again');
 
 /** The Browse pane's skeleton. */
 export function browseHtml(ctx) {
@@ -84,14 +84,14 @@ function rowLi(ctx, id) {
 }
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
-function listOf(sc, view) {
-  const ids = sc.query ? searchIds(sc.query, SEARCH_MAX) : sc.forSale || [];
+export function listOf(sc, view) {
+  const ids = sc.query ? searchIds(sc.query, SEARCH_MAX, sc.events) : sc.forSale || [];
   const known = ids.map((id) => sc.known.get(id)).filter(Boolean);
   return browseRows(known, { cat: sc.query ? 'all' : view.cat, sort: view.sort });
 }
 
 /* The count the player asked for, from a chip or the box. */
-function wanted(sc, asks, purse) {
+export function wantedCount(sc, asks, purse) {
   if (sc.want === 'all') return planBuy(asks, Infinity).available;
   if (sc.want === 'afford') return mostAffordable(asks, purse);
   return sc.want;
@@ -148,7 +148,7 @@ function patchBuy(root, v, page) {
   const view = viewOf(cs);
   const g = sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === page.id ? sc.gesture : null;
   const buy = root.querySelector('.hw-mk-buy');
-  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wanted(sc, asks, purse);
+  const n = g ? g.lines.reduce((s, l) => s + l.qty, 0) : wantedCount(sc, asks, purse);
   const plan = g ? { lines: g.lines, qty: n, total: g.lines.reduce((s, l) => s + l.qty * l.each, 0), available: n } : planBuy(asks, n);
   cls(buy, 'is-on', plan.available > 0 || !!g);
   for (const b of buy.querySelectorAll('[data-hs-act="mk-want"]')) {
@@ -160,9 +160,11 @@ function patchBuy(root, v, page) {
   if (ctx.doc.activeElement !== box) prop(box, 'value', String(plan.qty || ''));
   prop(box, 'disabled', v.off || !!g);
   const sel = buy.querySelector('[data-hs-act="mk-deliver"]');
-  const heroBag = t('market.s_bag', { nameOf: nameOf(cs) || t('market.this_hero') });
+  const heroBag = t('market.s_bag');
   const opt = sel.querySelector('option[value="bag"]');
   text(opt, heroBag);
+  /* whose Inventory: the hero on screen's, by name (four heroes, one Market) */
+  attr(sel, 'title', t('market.s_bag_of', { nameOf: nameOf(cs) || t('market.hero') }));
   prop(sel, 'value', g ? g.deliver : view.deliver);
   prop(sel, 'disabled', v.off || !!g);
   const left = purse === null ? null : purse - plan.total;
@@ -218,7 +220,8 @@ function patchPage(root, v) {
   /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
   text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
-  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
+  /* each its own sentence: the flavor line had no stop of its own and ran into "Dropped by" (critic 2026-12-21 P1-8) */
+  text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).map((x) => (/[.!?]$/.test(x) ? x : x + '.')).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const s = page ? page.item : sc.known.get(id) || null;
   const sample = page ? priceSample(page) : null;
@@ -330,12 +333,13 @@ async function runBuy(o, plan, deliver) {
     g.lines.shift();
   }
   sc.pending = false;
-  if (stop && answerLost(stop)) { sc.msg = LOST_WORDS; repaint(); return; }
+  if (stop && answerLost(stop)) { sc.msg = mw('market.no_answer_safe_to_press_again'); repaint(); return; }
   dropGesture(sc);
+  if (g.bought) sc.iron.kick = 3;
   const done = g.bought ? t('market.bought_for_2', { bought: whole(g.bought), item: itemNameFor(item, g.bought), spent: goldWords(g.spent) }) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
-  sc.msg = !stop ? done + (g.deliver === 'storage' ? t('market.sent_to_storage') : t('market.sent_to_bag'))
-    : raced && g.bought ? t('market.the_rest_sold_first', { done })
+  sc.msg = !stop ? done + (g.deliver === 'storage' ? mw('market.sent_to_storage') : mw('market.sent_to_bag'))
+    : raced && g.bought ? mw('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;
   repaint();
@@ -362,7 +366,8 @@ export function actBrowse(o, action, ev, el) {
   }
   if (action === 'mk-search' && ev.type === 'input') {
     sc.query = el.value.slice(0, 40);
-    searchSoon(ctx, cs, sc, searchIds(sc.query, SEARCH_MAX));
+    sc.events = !!cs.read('world_boss');
+    searchSoon(ctx, cs, sc, searchIds(sc.query, SEARCH_MAX, sc.events));
     repaint();
     return false;
   }
@@ -399,7 +404,7 @@ export function actBrowse(o, action, ev, el) {
   if (action === 'mk-buy') {
     const page = sc.page && sc.page.id === sc.pick ? sc.page : null;
     if (!page || sc.pending || el.disabled) return true;
-    const plan = planBuy(page.asks, wanted(sc, page.asks, goldOf(cs)));
+    const plan = planBuy(page.asks, wantedCount(sc, page.asks, goldOf(cs)));
     if (!plan.qty && !sc.gesture) return true;
     if (buyStep(sc, page.id, plan) === 'ask') { sc.buyAsk = { item: page.id, qty: plan.qty, total: plan.total }; sc.msg = ''; repaint(); return true; }
     runBuy(o, plan, viewOf(cs).deliver);
@@ -414,16 +419,16 @@ export async function cancelListing(o, listing) {
   /* a single piece goes back to the account's Rares, named as its listing named it (1271-market-pieces.sql: cancelled.to 'pieces') */
   const piece = ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece || null;
   sc.pending = true;
-  sc.msg = t('market.taking_it_back');
+  sc.msg = mw('market.taking_it_back');
   repaint();
   let r;
   try { r = await marketCancel(ctx.account, cs, listing, cancelKey(sc, listing)); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = t('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
+  if (answerLost(r)) { sc.msg = mw('market.no_answer_safe_to_press_cancel_again'); repaint(); return; }
   sc.cancels.delete(listing);
   const c = r.ok && r.receipt ? r.receipt : null;
-  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? t('shop.piece_cancelled', { name: pieceTitle(piece) }) : t('shop.piece_cancelled_plain'))
-    : c && c.item_id ? t('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : t('market.canceled_back_in_storage_2');
+  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? mw('shop.piece_cancelled', { name: pieceTitle(piece) }) : mw('shop.piece_cancelled_plain'))
+    : c && c.item_id ? mw('market.canceled_back_in_storage', { qty: whole(c.qty), item: itemNameFor(c.item_id, c.qty) }) : mw('market.canceled_back_in_storage_2');
   repaint();
   await rereadAll(ctx, cs, sc);
 }

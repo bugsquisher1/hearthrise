@@ -2,7 +2,7 @@
 // src/session/live-event-sections.js — THE LIVE EVENTS AS THE SERVER STATES THEM (supabase/migrations/2027-03-22-live-events.sql §3).
 //
 // Reads the envelope's `live_events` section (hr_live_events_view, 1043-hearthrise.sql): the next window of every event within one
-// cycle (28 days) whose switch (hr_feature_switches: event_xp_bonus, event_world_boss) is on for this account. THE SWITCH IS THE SERVER'S: a switch off for
+// cycle (28 days) whose switch (hr_feature_switches: event_xp_bonus, event_world_boss, event_ground_finds) is on for this account. THE SWITCH IS THE SERVER'S: a switch off for
 // everyone answers null, and null is no event at all, so a half-built or switched-off event shows nothing anywhere.
 // Every envelope replaces the section; nothing here holds a number of its own. The dial (`pm`), the window (`starts`, `ends`)
 // and the scope are the server's rows, bounded and nothing more. What a dial does is the server's (the settle). A world boss's row has
@@ -12,7 +12,7 @@
 
 /* More rows than any week holds: a malformed section can't make the plate a wall. */
 const MAX_ROWS = 12;
-const DIALS = new Set(['xpPm']);
+const DIALS = new Set(['xpPm', 'findPm']);
 const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : null);
 const at = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 

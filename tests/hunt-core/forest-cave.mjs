@@ -46,6 +46,7 @@ import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const V = sourceQuery(ROOT);
 const NEW = ['meadowbrook_thicket', 'coppercap_warrens', 'mosslight_glade', 'wickstead'];
@@ -76,7 +77,7 @@ async function load(root) {
 
 function sprites(M) {
   const out = {};
-  for (const set of M.sets.ATLAS_SETS) Object.assign(out, JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8')).sprites);
+  for (const set of M.sets.ATLAS_SETS) Object.assign(out, openManifest(JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8'))).sprites);
   return out;
 }
 
@@ -242,7 +243,7 @@ const cases = {
      server catalogues (so hr_hunt_enter refuses it). Opening = art lands + the flag goes, together. */
   'staged-until-art': async (M) => {
     const terrains = {};
-    for (const set of M.sets.ATLAS_SETS) Object.assign(terrains, JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8')).terrain || {});
+    for (const set of M.sets.ATLAS_SETS) Object.assign(terrains, openManifest(JSON.parse(readFileSync(join(M.root, 'assets/world/atlas-' + set + '.json'), 'utf8'))).terrain || {});
     const listed = new Set((await import(pathToFileURL(join(M.root, 'src/shell/hunt-list.js')).href + V)).huntRows().map((r) => r.hunt));
     const gh = await import(pathToFileURL(join(M.root, 'tools/gen-hunts.mjs')).href);
     const gs = await import(pathToFileURL(join(M.root, 'tools/gen-hunt-sessions.mjs')).href);
@@ -333,9 +334,10 @@ cases['shop-outfits-defense'] = async (M) => {
      book premium), so the free drop is always the better deal once it can drop. Each must be a weapon some walked ground drops plainly (the
      armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
-  const { wage } = await imp('src/data/wage.js');
+  const { wageListPrice } = await imp('src/data/wage.js');
   const { bandedFrom } = await imp('src/data/banded-weapons.js');
   const { bandedArmorFrom } = await imp('src/data/banded-armor.js');
+  const { JOURNEYMAN_PIECES } = await imp('src/data/journeyman-pieces.js');
   const dropsPlain = new Set();
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
@@ -344,13 +346,19 @@ cases['shop-outfits-defense'] = async (M) => {
     /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
        wins: the family's (or the weight and slot's) next plain piece a walked ground drops is the better one, by item Level */
     const iron = bandedFrom(o.item) || bandedArmorFrom(o.item);
-    if (iron) {
+    if (JOURNEYMAN_PIECES.includes(o.item)) {
+      /* THE LEVEL 15 STEP (src/data/journeyman-pieces.js, 2026-12-22): rings and earrings, the slots no monster fills, so it undercuts no drop; every
+         piece the slot has past it is the better one by item Level */
+      const it = ITEMS[o.item], beyond = Object.values(ITEMS).filter((x) => x.slot === it.slot && x.reqLv > it.reqLv && Number.isInteger(x.step));
+      if (!['ring', 'earrings'].includes(it.slot) || dropped.has(keyOf(o.item))) bad.push(o.item + ': a Level 15 piece in a slot a walked ground drops');
+      if (!beyond.length || !beyond.every((x) => x.iL > it.iL)) bad.push(o.item + ': a Level 15 piece that is not under the next one of its slot');
+    } else if (iron) {
       /* gloves and a belt are no ground's regular drop, so armor is held under the plain ladder's own next step */
       const it = ITEMS[o.item], pool = it.type === 'armor' ? Object.keys(ITEMS).filter((id) => Number.isInteger(ITEMS[id].step) && !ITEMS[id].cutOf && !ITEMS[id].statsAs) : [...dropsPlain];
       const next = pool.map((id) => ITEMS[id]).filter((x) => x.slot === it.slot && x.weaponType === it.weaponType && x.armourClass === it.armourClass && !!x.twoHanded === !!it.twoHanded && (x.iL || 0) > ITEMS[iron].iL);
       if (!next.length || !next.every((x) => x.iL > it.iL)) bad.push(o.item + ': a banded piece that is not under the next one of its kind a walked ground drops');
-    } else if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
-    if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
+    } else if (!dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
+    if (o.price !== armoryPrice(o.item) || o.price < wageListPrice(1000, Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
   }
   for (const o of gear) if (!SHOP_ARMORY.items.includes(o.item) && dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');
   const armour = (o) => !!ARMOUR_WEIGHT[ITEMS[o.item].armourClass] || Number(ITEMS[o.item].defB) > 0;
@@ -485,7 +493,9 @@ cases['harder-pays-more'] = async (M) => {
      lone tank levels faster on the Ash Gardens than on the Tanyards; hunting, he is stopped at the Ash Gardens' last depth in minutes and goes on
      climbing on the Tanyards. So these grounds' climb is read from the hour a lone tank makes once he is back at his own hold, as measured on the real settle
      (src/data/ground-pay.js, whose cells tests/ground-advice.mjs plays again). */
-  const ON_DEPTHS = ['the_tanyards'];
+  /* GALLOWGATE TOO, AND THE FOUR (the fight defaults, 2026-12-22): a lone tank's default stance is Defensive now, and in the half hour at no depth he
+     levels 3% faster on Charwood. Where he hunts, Gallowgate pays 620 permille of the hours table to Charwood's 360, and a four 1050 to 550. */
+  const ON_DEPTHS = ['the_tanyards', 'gallowgate'];
   const { payPm } = await imp('src/core/gold-estimate.js');
   const floorOf = (g) => M.hunts.HUNT_INDEX[M.grounds.OPEN_GROUNDS[g].hunt].band[0];
   const climbs = [...CLIMB, ...M.packs.filter((p) => M.grounds.OPEN_GROUNDS[p.id]).map((p) => {
@@ -494,9 +504,13 @@ cases['harder-pays-more'] = async (M) => {
   }).filter(Boolean)];
   for (const [L, roles, low, high, fullSet] of climbs) {
     if (ON_DEPTHS.includes(high)) {
-      const [a, b] = [low, high].map((g) => payPm(g, { level: L, size: 1, role: 'tank', own: 0, open: 4000 }));
-      console.log('    a lone tank at L' + L + ' back at his hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
-      if (!(a && b && b.xp > a.xp)) bad.push('a lone tank at L' + L + ' at his hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+      /* (the Tanyards' four is not held: at 95 alone, the Ash Gardens' last band Level, it reads 1139 there and 1100 here, and the Tanyards lead from 96
+         on, as they did before the defaults moved: 1096 and 1070) */
+      for (const [size, who] of [[1, 'a lone tank'], ...(high === 'gallowgate' ? [[4, 'a party of 4']] : [])]) {
+        const [a, b] = [low, high].map((g) => payPm(g, { level: L, size, role: 'tank', own: 0, open: 4000 }));
+        console.log('    ' + who + ' at L' + L + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
+        if (!(a && b && b.xp > a.xp)) bad.push(who + ' at L' + L + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+      }
       continue;
     }
     const a = hour(low, L, roles, fullSet), b = hour(high, L, roles, fullSet), who = roles.length > 1 ? 'a party of ' + roles.length : 'a lone ' + roles[0];
@@ -558,7 +572,7 @@ const mutants = [
     edits: [['src/data/monsters.js', 'hp: 81, atk: 23, aim: 52, evasion: 23, def: 8, xp: 346,', 'hp: 81, atk: 84, aim: 52, evasion: 23, def: 8, xp: 346,'], ['src/data/monsters.js', 'hp: 90, atk: 24, aim: 54, evasion: 25, def: 9,', 'hp: 90, atk: 88, aim: 54, evasion: 25, def: 9,']] },
   { name: 'the fixture back on the client\'s compiled collision mask', case: 'sim-plays-the-server-map',
     edits: [['tests/hunt-core/fixtures/play-ground.mjs', "const { gridOfMap } = await import(u('src/core/hunt-ground.js'));",
-      "const [MAPS, TER, MC, SETS, GRID, FS] = await Promise.all(['src/data/world/maps/index.js', 'src/data/world/terrain.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js', 'src/core/hunt/grid.js'].map((p) => import(u(p))).concat(import('node:fs'))); const sprites = {}; for (const s of SETS.ATLAS_SETS) Object.assign(sprites, JSON.parse(FS.readFileSync(join(root, 'assets/world/atlas-' + s + '.json'), 'utf8')).sprites); const gridOfMap = (mapId) => { const map = MC.compileMap(MAPS.mapRowOf(mapId), { materials: TER.MATERIALS, sprites, openClasses: TER.OPEN_CLASSES, lights: {} }); return GRID.makeGrid(map.w, map.h, (x, y) => map.mask[y * map.w + x] === 0, (x, y) => { const m = TER.MATERIALS[map.ground[y * map.w + x]]; return !!(m && m.solid && !m.flat); }); };"]] },
+      "const [MAPS, TER, MC, SETS, GRID, AB, FS] = await Promise.all(['src/data/world/maps/index.js', 'src/data/world/terrain.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js', 'src/core/hunt/grid.js', 'src/data/world/art-budget.js'].map((p) => import(u(p))).concat(import('node:fs'))); const sprites = {}; for (const s of SETS.ATLAS_SETS) Object.assign(sprites, AB.openManifest(JSON.parse(FS.readFileSync(join(root, 'assets/world/atlas-' + s + '.json'), 'utf8'))).sprites); const gridOfMap = (mapId) => { const map = MC.compileMap(MAPS.mapRowOf(mapId), { materials: TER.MATERIALS, sprites, openClasses: TER.OPEN_CLASSES, lights: {} }); return GRID.makeGrid(map.w, map.h, (x, y) => map.mask[y * map.w + x] === 0, (x, y) => { const m = TER.MATERIALS[map.ground[y * map.w + x]]; return !!(m && m.solid && !m.flat); }); };"]] },
   { name: 'one walkable tile short on the map the run plays', case: 'sim-plays-the-server-map',
     edits: [['tests/hunt-core/fixtures/play-ground.mjs', "grid = gridOfMap(ground.map);", "grid = (() => { const g = gridOfMap(ground.map), walk = g.walk.slice(); walk[walk.indexOf(1)] = 0; return { ...g, walk }; })();"]] },
   /* tripled since the income dial (lane/d-supply-prices): the food a lone tank buys at the floor did not shrink with its coin, so doubled no longer
@@ -593,12 +607,16 @@ const mutants = [
   { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,540,670,10,690,940,-60,161]', '[[95,540,670,10,600,940,-60,161]']] },
+    edits: [['src/data/ground-pay.js', '[[95,540,640,-20,700,930,-90,161]', '[[95,540,640,-20,600,930,-90,161]']] },
+  { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
+    edits: [['src/data/ground-pay.js', 'four: [[157,1020,1080,800,1050,1050,740,89]', 'four: [[157,1020,1080,800,500,1050,740,89]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */
   { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
+  { name: 'a Level 15 ring as good as the next one of its slot', case: 'shop-outfits-defense',
+    edits: [['src/data/journeyman-pieces.js', 'iL: 25,', 'iL: 40,'], ['src/data/gear-stats.generated.js', '"flint_ring": f({ iL: 25,', '"flint_ring": f({ iL: 40,']] },
   { name: 'a banded weapon as good as the Steel one a ground drops', case: 'shop-outfits-defense',
     edits: [['src/data/gear-stats.generated.js', '"banded_sword": f({ iL: 30,', '"banded_sword": f({ iL: 40,']] },
   { name: 'the Shop sells a helmet the Thicket wolves drop', case: 'shop-outfits-defense',

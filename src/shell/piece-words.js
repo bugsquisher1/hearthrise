@@ -18,7 +18,9 @@
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
-//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh
+//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
+//                         `cue`: a sealed Very Rare or Signature is a big moment, with a chime of its own (sounds.js `find`) and its words in
+//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -41,6 +43,8 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
+/* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
+export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
 export function standingWord(p) {
@@ -79,19 +83,23 @@ export function pieceLevel(p) {
 }
 export const levelWords = (p) => { const il = pieceLevel(p); return il ? t('item.piece_item_level', { level: whole(il) }) : ''; };
 
-/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at }]. */
+/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at, cue, find }]. */
 export function pieceNewsOf(cs, told, who, nowMs) {
   const sec = piecesOf(cs);
   if (!sec || !cs) return [];
   const h = huntOf(cs);
   const open = h && !h.ended ? h.sessionId : null;
-  const fresh = sec.pieces.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
+  const held = sec.pieces.concat(sec.sealed);
+  const fresh = held.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
     && Number.isFinite(nowMs) && Number.isFinite(p.atMs) && nowMs - p.atMs <= PIECE_NEWS_MS);
   const all = new Map([...foundNowOf(cs), ...fresh].map((p) => [p.id, p]));
-  const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
-    id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
-    text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
+  const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => { const place = p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : ''; return {
+    id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
+    /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: t('away.card_summary'),
+      ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
+      : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
+    hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({
@@ -99,4 +107,13 @@ export function pieceNewsOf(cs, told, who, nowMs) {
     text: t('item.piece_given_by', { standing: standingWord(p), by: p.given.by, hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
     hero: who, place: '', at: p.given.atMs }));
   return [...found, ...gifts];
+}
+
+/** Is a drop moment's line for `piece` over: its seal broken, or the piece worn, sold or given (final walkthrough 2026-12-22 #17: "Rare Seal for Una"
+ *  and its badge stood on after the piece was opened and worn)? Read on the account's newest list `sec` (piecesOf); false with none read. Pure. */
+export function pieceNewsOver(sec, piece) {
+  if (!sec || !piece || typeof piece.id !== 'string') return false;
+  if (piece.unopened) return !sec.sealed.some((p) => p.id === piece.id);
+  const p = sec.pieces.find((x) => x.id === piece.id);
+  return !p || !!p.worn;
 }

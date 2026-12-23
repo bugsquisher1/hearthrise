@@ -5,12 +5,13 @@
 // tab per open conversation (WHISPER below), made when one starts.
 //   id           the tab id (and the store's key for its lines)
 //   label        the tab's word
-//   send         the channel KIND hr_chat_send takes (global | party | clan),
+//   send         the channel KIND hr_chat_send takes (global | trade | party | clan),
 //                or null for a read-only tab
 //   placeholder  the input's words: who you are talking to
-//   needs        'party' shows the tab only while the character is in a party;
-//                'clan' only while the account is in a clan (the server's answer
-//                names the clan's channel: hr_chat_recent's `clan`)
+//   needs        'party' shows the tab only in a party, 'clan' in a clan, 'trade'
+//                once the server holds the room (1639): each named by its key
+//                in hr_chat_recent's answer
+//   iron         true: ?ui=iron's chat only
 //   unread       false: the tab never shows an unread dot (the combat log
 //                streams for as long as a hunt runs)
 // The server names the concrete channel (the party, the clan): the client
@@ -24,17 +25,19 @@
  * @typedef {object} ChatTab
  * @property {string} id
  * @property {string} label
- * @property {'global'|'party'|'clan'|null} send
+ * @property {'global'|'trade'|'party'|'clan'|null} send
  * @property {string} placeholder
- * @property {'party'|'clan'} [needs]
+ * @property {'party'|'clan'|'trade'} [needs]
+ * @property {true} [iron]
  * @property {false} [unread]
  */
 
 /** @type {ReadonlyArray<Readonly<ChatTab>>} */
 export const CHAT_TABS = Object.freeze([
   Object.freeze({ id: 'global', label: 'Global', send: 'global', placeholder: 'Message everyone…' }),
+  Object.freeze({ id: 'trade', label: 'Trade', send: 'trade', placeholder: 'Trade', needs: 'trade', iron: true }),
   Object.freeze({ id: 'party', label: 'Party', send: 'party', placeholder: 'Message the party…', needs: 'party' }),
-  Object.freeze({ id: 'clan', label: 'Clan', send: 'clan', placeholder: 'Message your clan…', needs: 'clan' }),
+  Object.freeze({ id: 'clan', label: 'Clan', send: 'clan', placeholder: 'Message the clan…', needs: 'clan' }),
   Object.freeze({ id: 'system', label: 'System', send: null, placeholder: 'Game notices, alerts and drops' }),
   Object.freeze({ id: 'combat', label: 'Combat', send: null, placeholder: 'Combat log', unread: false }),
 ]);
@@ -110,7 +113,7 @@ export const FRIEND_LINK = Object.freeze({ newAccountHours: 24 });
 /* THE WORDS A SLOW MODE REFUSAL READS (the server's `wait_s`). */
 /* A '/' command's refusals in the chat field (src/social/chat-commands.js): short labels, a hint each. */
 export const COMMAND_WORDS = Object.freeze({
-  whisper_usage: 'Whisper: /w Name message',
+  whisper_usage: 'Whisper: /w Name message. Use quotes for a name with a space: /w "First Last" message',
   whisper_unknown: 'Player not found · Right-click a name, then Message',
   chat_unknown_command: 'Unknown command · Whisper: /w Name message',
 });

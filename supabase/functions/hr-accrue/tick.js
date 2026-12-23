@@ -81,7 +81,7 @@ import {
   CHANNEL as ARTISAN_CHANNEL, sessionFromRoster as artisanSessionFromRoster, settleArtisanSession,
 } from './tick-artisan.js';
 /* HUNT SESSIONS (lane C2): the one settle, and the body's `hunts` selectors. */
-import { settleHunt, parseHunts, engineBudget, HUNT_ENGINE_BUDGET_MS } from './hunt-settle.js';
+import { settleHunt, parseHunts, engineBudget, workerFull, HUNT_ENGINE_BUDGET_MS } from './hunt-settle.js';
 import { dbRetryCode, scrubText } from './edge-faults.js';
 /* THE CHAIN CARRIER, ONE DEFINITION, SHARED WITH THE OFFLINE GUARDS
    (the offline guards import the same module — AWAY-12).
@@ -1184,8 +1184,8 @@ export async function runTick(opts) {
        backlog never drained). No settle STARTS once it is spent: the rest are `deferred` (reason cpu_budget), owed on
        their unmoved clocks, leased to this body until the lease ends; the roster orders a body most behind first
        (2027-02-04-tick-span.sql): the longer an instance waits, the earlier it rides, and a body's head always runs.
-       `opts.engineBudgetMs` / `opts.engineClock` are the guard's seams; index.ts passes neither. */
-    const engine = engineBudget(Number.isFinite(opts.engineBudgetMs) ? opts.engineBudgetMs : HUNT_ENGINE_BUDGET_MS, opts.engineClock);
+       `opts.engineBudgetMs` / `opts.engineClock` / `opts.swingClock` / `opts.worker` are the guards' seams; index.ts passes none. */
+    const engine = engineBudget(Number.isFinite(opts.engineBudgetMs) ? opts.engineBudgetMs : HUNT_ENGINE_BUDGET_MS, opts.engineClock, opts.swingClock, opts.worker);
     /* ONE SETTLE AN INSTANCE A FIRE (2027-02-02-settle-cost.sql). A party's members ride one body (the roster packs an
        instance whole); the first one's landed settle settles them all and says whom (hunt-settle.js `covers`). A later
        selector of any of them is not re-read: it is `nothing`, `instance_settled`. A backlog past the span cap is the
@@ -1216,6 +1216,13 @@ export async function runTick(opts) {
         deferredIds.push(sel.session);
         continue;
       }
+      /* the worker, not this body, is out of CPU (hunt-settle.js THE WHOLE WORKER'S CPU): another call's saves ran here */
+      const noRoom = () => {
+        hunts.deferred = (hunts.deferred || 0) + 1;
+        hunts.reasons.cpu_worker = (hunts.reasons.cpu_worker || 0) + 1;
+        deferredIds.push(sel.session);
+      };
+      if (workerFull(engine)) { noRoom(); continue; }
       let v;
       try {
         /* `opts.atMs`: the guard's clock seam (each window ends there instead of at the server's now, clamped to it;
@@ -1226,6 +1233,7 @@ export async function runTick(opts) {
         /* the read itself failed (no instance in hand): the message scrubbed (edge-faults.js), the next fire tries again */
         v = { outcome: 'refused', reason: (dbRetryCode(e) ? 'db_retry:' + dbRetryCode(e) : 'error:' + scrubText((e && e.message) || e)).slice(0, 70) };
       }
+      if (v.reason === 'cpu_worker') { noRoom(); continue; }
       if (Array.isArray(v.covers)) for (const c of v.covers) covered.add(c);
       if (Array.isArray(v.faultCovers)) for (const c of v.faultCovers) faulted.add(c);
       const k = v.outcome === 'paid' ? 'settled' : (v.outcome in hunts ? v.outcome : 'refused');

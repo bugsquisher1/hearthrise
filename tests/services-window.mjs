@@ -128,7 +128,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (errors.length) fails.push('SV-1 console errors: ' + errors.join(' | ').slice(0, 300));
         // SV-2
         const quote = await txt(page, '.hw-stam-quote');
-        if (quote !== 'You can buy 1 more today. Each one costs more than the last.') fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
+        if (quote !== 'Available Today: 1') fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
         /* the quote stands under its stamina line on the tab's 8 px rhythm (visual pass 2: a bare paragraph, the browser's 16 px above and below) */
         const gap = await page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '.hw-stam-now'), b = document.querySelector(p + '.hw-stam-quote');
           return a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
@@ -151,7 +151,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* audit 2026-11-30 P4-b: the held tier said "Owned" twice (its line and its button) */
         if ((rows[0].t.match(/owned/gi) || []).length !== 1) fails.push('SV-3 the owned tier says Owned ' + (rows[0].t.match(/owned/gi) || []).length + ' times: ' + JSON.stringify(rows[0].t));
         const note = await txt(page, '.hw-bless-note');
-        if (note !== 'Blessings are free below Level 30.') fails.push('SV-3 the note reads ' + JSON.stringify(note));
+        if (note !== 'Free Below Level 30') fails.push('SV-3 the note reads ' + JSON.stringify(note));
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]', 'SV-3');
         /* SV-12 (audit 2026-11-29b B-10): a paid Blessing asks first, at the server's price; nothing is sent until the confirmation */
         await page.waitForTimeout(150);
@@ -181,7 +181,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const shown = () => sv.page.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-all"]'); return b ? { hidden: b.parentNode.hidden, off: b.disabled, t: b.textContent } : null; });
         const before = await shown();
-        if (!before || before.hidden || before.off || before.t !== 'Bless all') fails.push('SV-11 Bless all with two missing reads ' + JSON.stringify(before));
+        if (!before || before.hidden || before.off || before.t !== 'Bless All') fails.push('SV-11 Bless all with two missing reads ' + JSON.stringify(before));
         await press(sv.page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-all"]', 'SV-11');
         await sv.page.waitForTimeout(150);
         if (sent(sv.s, 'hr_blessing_buy').length) fails.push('SV-12 Bless all bought on one press');
@@ -230,6 +230,24 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await rv.ctx.close();
       }
     }
+    { // SV-15
+      /* THE RULE SAYS WHAT IT WAITS FOR (systems audit item 12): on, it buys only while the purse holds a block's price and the server's reserve;
+         no screen said so, and a player's rule bought nothing for days. Off, it says nothing. */
+      const waits = async (auto, gold) => {
+        const s = clone(SECTIONS);
+        Object.assign(s.time_blocks.hunt, { available: true, price: 330000, reserve: 275000, auto });
+        s.state = Object.assign(clone(BASE_ENV.state), { gold });
+        const rv = await open(s);
+        const on = rv.opened && await wait(rv.page, () => { const l = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule'); return !!l && !l.hidden; }, null, 4000);
+        const said = on ? await rv.page.evaluate(() => document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule-note').textContent) : null;
+        await rv.ctx.close();
+        return said;
+      };
+      const set = { up_to: 1, max_price: null, bought: 0 };
+      const short = await waits(set, 238000), rich = await waits(set, 900000), off0 = await waits(null, 238000), done = await waits({ ...set, bought: 1 }, 238000);
+      if (short !== 'Not enough gold to buy. Needs 605,000 gp in the purse, so 275,000 gp is always left' || rich !== 'Buys only when the purse holds 605,000 gp or more, keeping 275,000 gp in reserve'
+          || off0 !== '' || done !== 'Bought today: 1') fails.push('SV-15 the daily rule reads ' + JSON.stringify([short, rich, off0, done]));
+    }
     {
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('SV-5 the Services tab did not open without the sections');
@@ -258,6 +276,7 @@ const MUTANTS = [
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Temper head sits on Bless all again (SV-13)', 'src/styles/windows.css', '.hw-services > .hw-temper-host { margin-top: 12px; }\n', ''],
+  ['the daily rule never says what it waits for (SV-15)', 'src/shell/windows/time-rule-pane.js', "if (r.reserve === null || r.price === null || r.boughtToday >= r.upTo) return done;", 'return done;'],
   ['the daily block presses are slivers again (SV-14)', 'src/styles/windows.css', '.hw-time-rule .hh-seg { min-width: 40px; }\n', ''],
   ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '.hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num,', '.hs-win .hh-select, .hs-win .hh-num,'],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',

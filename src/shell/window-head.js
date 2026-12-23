@@ -24,20 +24,24 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { attr, text, cls } from '../render/paint.js';
 import { keyLabel, glyphSvg } from './launcher.js';
+import { keyOf } from './key-map.js';
 import { keylessOn } from './key-words.js';
 import { wordsOf } from '../data/glossary.js';
 import { glossListHtml, pressGloss } from '../render/gloss.js';
+import { IK } from '../render/iron-kit.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
-/* A pending confirmation outranks the window's own primary: it is the question the player was just asked. */
-const CONFIRM = '.hw-confirm, [role="alertdialog"], .is-confirm';
+/* A pending confirmation outranks the window's own primary: it is the question the player was just asked. So does the item just picked (?ui=iron:
+   the Item Details window beside the Inventory, inventory/iron-item.js). */
+const CONFIRM = '.hw-confirm, [role="alertdialog"], .is-confirm, .iv-item';
 const ZONE_RANK = Object.freeze({ confirm: 0, body: 1, coach: 2 });
 
 /** A window's help line: its row's sentence, then "H opens this window." when there is a key to press. Pure. */
 export function helpLine(row, touch) {
   if (!row || !row.help) return '';
-  const key = row.key && !row.noShortcut && !touch ? ' ' + t('windows.key_line', { key: keyLabel(row.key) }) : '';
+  const key = row.key && !row.noShortcut && !touch ? ' ' + t('windows.key_line', { key: keyLabel(keyOf(row)) }) : '';
   return t(row.help) + key;
 }
 
@@ -50,7 +54,19 @@ export function keysHtml(row, touch) {
 }
 
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
-export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx));
+/* under ?ui=iron every frame also carries the kit's corner fire (src/render/iron-kit.js; iron.css IRON · kit); the switch off draws today's band only */
+export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) + (uiIron(ctx.doc) ? IK.fire() : '');
+
+/** Every open window's band with the keys as they are now (the player changed one: play-prefs.js). */
+export function patchHeadKeys(ctx) {
+  const rows = ctx.wm.rows(), touch = keylessOn(ctx);
+  for (const box of ctx.doc.querySelectorAll('.hs-win[data-hs-win]')) {
+    const row = rows.find((r) => r.id === box.getAttribute('data-hs-win')), chip = box.querySelector(':scope > .hs-win-head .hs-key'), line = box.querySelector(':scope > p.hs-win-help, :scope > .hs-win-help > p');
+    if (!row || !row.key) continue;
+    if (chip) chip.outerHTML = keyChip(keyOf(row));
+    if (line) text(line, helpLine(row, touch));
+  }
+}
 
 /** A window's game words under its ?: the glossary list of every row that names this window. Pure. */
 export const wordsHtml = (row) => (row ? glossListHtml(wordsOf(row.id).map((w) => w.id)) : '');
@@ -74,7 +90,7 @@ export function headHtml(row, glyphs, touch) {
     + '<button type="button" class="hs-back" data-hs-back="' + id + '" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
-    + (row.key ? keyChip(row.key) : '')
+    + (row.key ? keyChip(keyOf(row)) : '')
     + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('coach.close_card', { title: row.label })) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
     + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
       : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');
@@ -164,4 +180,17 @@ export function oneGold(frame) {
   }));
   const keep = pickGold(list);
   plates.forEach((b, i) => cls(b, 'is-second', list[i].shown && i !== keep));
+}
+
+/** ?ui=iron: a title too long for its centred plate (a small window's "The Great Hearth", "Training Yard", "Leaderboard": the walkthrough
+    2026-12-22 read "The Gr") takes the long plate (iron.css .hs-win-head.is-long): the free rail beside the cells, the name onto its caps,
+    so a title is never cut. Decided once a name and width, by the centred plate's own overflow; read on the display tick with oneGold. */
+export function fitTitle(frame) {
+  const head = frame.querySelector(':scope > .hs-win-head'), title = head && head.querySelector(':scope > .hs-win-title');
+  if (!title) return;
+  const key = title.textContent + '|' + head.clientWidth;
+  if (head.getAttribute('data-fit') === key) return;
+  head.classList.remove('is-long');
+  head.classList.toggle('is-long', title.scrollWidth > title.clientWidth + 1);
+  head.setAttribute('data-fit', key);
 }

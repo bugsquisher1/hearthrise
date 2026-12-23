@@ -15,6 +15,7 @@ export const HERO_LINES = Object.freeze({
   'found {item} in {hunt}.': 'found {item} in {hunt}.',
   'found a {rarity}: {item} ({traits}).': 'found a {rarity}: {item} ({traits}).',
   'found a {rarity}: {item}.': 'found a {rarity}: {item}.',
+  'found a {rarity} Seal.': 'found a {rarity} Seal.',
   'found the {item} in the Hearth Chest ({key})': 'found the {item} in the Hearth Chest ({key})',
   'fed the Great Hearth a {item}.': 'fed the Great Hearth a {item}.',
   'threw {show} on the Great Hearth.': 'threw {show} on the Great Hearth.',
@@ -23,16 +24,26 @@ export const HERO_LINES = Object.freeze({
   'called out {boss} alone and brought him down.': 'called out {boss} alone and brought him down.',
 });
 
-/** The town's line, its name in it. */
+/** The town's line, its name in it. The server writes a live event's line once, with the day and time in UTC (hr_live_events_announce): it reads as how
+    long is left ({left}), worked out from the line's own moment, and as PAST_LINES has it once that time has come. Never a clock time (owner, 2026-12-22). */
 export const TOWN_LINES = Object.freeze({
   'The Weighhouse Hall has its footings.': 'The Weighhouse Hall has its footings.',
   'The Weighhouse Hall has its frame.': 'The Weighhouse Hall has its frame.',
   'The Weighhouse Hall has its walls.': 'The Weighhouse Hall has its walls.',
   'The Weighhouse Hall is finished.': 'The Weighhouse Hall is finished.',
-  'Havora Hearthrise: +{pct}% Level XP until {when}': 'Havora Hearthrise: +{pct}% Level XP until {when}',
-  'Havora Mossback is at the Mill Pond until {when}': 'Havora Mossback is at the Mill Pond until {when}',
-  'Havora Hearthrise over. Next: {when}': 'Havora Hearthrise over. Next: {when}',
-  'Havora Mossback went back up the brook. Next: {when}': 'Havora Mossback went back up the brook. Next: {when}',
+  'Havora Hearthrise: +{pct}% Level XP until {when}': 'Hearthrise: +{pct}% Level XP. Ends in {left}.',
+  'Havora Mossback is at the Mill Pond until {when}': 'Mossback is at the Mill Pond. Leaves in {left}.',
+  'Havora Hearthrise over. Next: {when}': 'Hearthrise ended. Starts again in {left}.',
+  'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook. Returns in {left}.',
+  'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend: +{pct}% Rare Drop Chance. Ends in {left}.',
+  'Havora {ground} Weekend over': '{ground} Weekend ended.',
+});
+export const PAST_LINES = Object.freeze({
+  'Havora Hearthrise: +{pct}% Level XP until {when}': 'Hearthrise started: +{pct}% Level XP.',
+  'Havora Mossback is at the Mill Pond until {when}': 'Mossback came to the Mill Pond.',
+  'Havora Hearthrise over. Next: {when}': 'Hearthrise ended.',
+  'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook.',
+  'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend started: +{pct}% Rare Drop Chance.',
 });
 
 /** The server's line in a clan's chat (hr_clan_claim), the new leader's name in it. */
@@ -41,16 +52,13 @@ export const CLAN_LINES = Object.freeze({
   '{name} claimed leadership of the clan.': '{name} claimed leadership of the clan.',
 });
 
-/** The server's names inside a line, and its days and months ("Sunday at 22:00 UTC", "Sunday 3 January at 22:00 UTC"). */
+/** The server's names inside a line. */
 export const NOTICE_NAMES = Object.freeze({
   'the Rat King': 'the Rat King', 'Chief Coppercap': 'Chief Coppercap', 'a boss': 'a boss', Rare: 'Rare', 'Very Rare': 'Very Rare', Signature: 'Signature',
   /* hr_town_show writes a powder's id with a capital; players read its name (gold-sinks.js SHOW_FLAMES) */
   Cinnabar: 'Emberdust', Quicklime: 'Frostsalt', Borax: 'Verdant Ash',
-  Sunday: 'Sunday', Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday',
-  January: 'January', February: 'February', March: 'March', April: 'April', May: 'May', June: 'June', July: 'July', August: 'August',
-  September: 'September', October: 'October', November: 'November', December: 'December', 'Name hidden': 'Name hidden',
+  'Name hidden': 'Name hidden',
 });
-export const WHEN_WORDS = Object.freeze({ day: '{day} at {time} UTC', date: '{day} {n} {month} at {time} UTC' });
 
 /** The name the server gives a setup nobody has named ("Preset 1"); one a player typed stands as it is. */
 loc(['Preset 1']);
@@ -61,21 +69,34 @@ export const shownName = (name) => (name === 'Name hidden' ? say(name) : name);
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const named = (v) => (own(NOTICE_NAMES, v) ? NOTICE_NAMES[v] : say(v));
-function whenWords(v) {
-  const m = /^([A-Z][a-z]+)(?: (\d{1,2}) ([A-Z][a-z]+))? at (\d\d:\d\d) UTC$/.exec(v);
-  return m ? fill(m[2] ? WHEN_WORDS.date : WHEN_WORDS.day, { day: named(m[1]), n: m[2], month: m[3] ? named(m[3]) : '', time: m[4] }) : v;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], WEEK_MS = 7 * 86400000;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** The instant (ms) the server wrote as "Sunday at 22:00 UTC" or "Sunday 03 January at 22:00 UTC" in a line of `at`: the first such time from that
+    moment on. Null for words that name none. Pure. */
+export function whenMs(v, at) {
+  const m = /^([A-Z][a-z]+)(?: (\d{1,2}) ([A-Z][a-z]+))? at (\d\d):(\d\d) UTC$/.exec(v), from = new Date(at);
+  if (!m || !DAYS.includes(m[1]) || (m[3] && !MONTHS.includes(m[3])) || Number.isNaN(from.getTime())) return null;
+  const year = from.getUTCFullYear(), hour = Number(m[4]), min = Number(m[5]);
+  if (!m[3]) {
+    const ms = Date.UTC(year, from.getUTCMonth(), from.getUTCDate() + (DAYS.indexOf(m[1]) - from.getUTCDay() + 7) % 7, hour, min);
+    return ms < at ? ms + WEEK_MS : ms;
+  }
+  const on = (y) => Date.UTC(y, MONTHS.indexOf(m[3]), Number(m[2]), hour, min);
+  return on(year) < at ? on(year + 1) : on(year);
 }
 const shape = (key) => new RegExp('^' + key.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{([a-z]+)\\?\}/g, '(?<$1>.+?)') + '$');
 
 /** `body` (a HERO_LINES or TOWN_LINES line as the server wrote it) in the player's language, English too: a powder's name isn't its id. Its [[item:…]] marks stay
-    for the reader. */
-export function noticeLine(table, body) {
+    for the reader. A line that names a time needs `o`: when it was written (`at`), the server's clock (`now`) and how a length reads (`left`). */
+export function noticeLine(table, body, o) {
   for (const key of Object.keys(table)) {
     const m = shape(key).exec(body);
     if (!m) continue;
     const vars = {};
-    for (const [k, v] of Object.entries(m.groups || {})) vars[k] = k === 'when' ? whenWords(v) : v.startsWith('[[') || k === 'pct' ? v : named(v);
-    return fill(table[key], vars);
+    for (const [k, v] of Object.entries(m.groups || {})) if (k !== 'when') vars[k] = v.startsWith('[[') || k === 'pct' ? v : named(v);
+    if (!m.groups || !m.groups.when) return fill(table[key], vars);
+    const ms = o ? whenMs(m.groups.when, o.at) : null;
+    return ms !== null && ms > o.now ? fill(table[key], Object.assign(vars, { left: o.left(ms - o.now) })) : fill(PAST_LINES[key], vars);
   }
   return body;
 }

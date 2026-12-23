@@ -39,6 +39,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = '2027-05-05-hearth-moods.sql';
@@ -549,7 +550,7 @@ const ARMS = {
     if (!(AL.EMITTERS.great_hearth || []).some((e) => e.clip === MOODS.SMOKE_CLIP)) out.push('the Great Hearth gives off no ' + MOODS.SMOKE_CLIP);
     /* the shipped plume, poured: exactly its ladder's three colours (the chest's black and dark greens), the air untouched */
     const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
-    const atlas = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-townlife.json'), 'utf8')).sprites[MOODS.SMOKE_CLIP];
+    const atlas = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-townlife.json'), 'utf8'))).sprites[MOODS.SMOKE_CLIP];
     const img = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-townlife.png')));
     const [w, h] = atlas.frame, cells = atlas.anims.idle.dirs.s;
     const px = new Uint8ClampedArray(w * h * cells.length * 4);
@@ -566,7 +567,7 @@ const ARMS = {
     if (MOODS.SMOKE_BURST.ms !== turn) out.push(`the puff lasts ${MOODS.SMOKE_BURST.ms} ms, the plume turns in ${turn}`);
     if (MOODS.SMOKE_BURST.ms / MOODS.SMOKE_BURST.risePx !== 1000 / AL.LIFE_BEAT_FPS) out.push('the puff does not rise a whole pixel a life beat');
     /* the locks' flash: the chest's whole flash clip (tools/world-art/tower-art.mjs FLASH), on every layer the town seats the chest on */
-    const flash = (JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-townlife.json'), 'utf8')).sprites.hearth_chest || { anims: {} }).anims[MOODS.CHEST_FLASH.anim];
+    const flash = (openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-townlife.json'), 'utf8'))).sprites.hearth_chest || { anims: {} }).anims[MOODS.CHEST_FLASH.anim];
     if (!flash || MOODS.CHEST_FLASH.ms !== (flash.dirs.s.length * 1000) / flash.fps) out.push(`the flash lasts ${MOODS.CHEST_FLASH.ms} ms, the chest's clip ${flash ? (flash.dirs.s.length * 1000) / flash.fps : 'is missing'}`);
     if ([...MOODS.CHEST_FLASH.layers].sort().join() !== [...X.SITES.CHEST_LAYERS].sort().join()) out.push('the flash names ' + MOODS.CHEST_FLASH.layers.join() + ', the chest sits on ' + X.SITES.CHEST_LAYERS.join());
     /* none of it reaches the edge */

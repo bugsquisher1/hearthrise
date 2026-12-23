@@ -50,7 +50,7 @@ function through(id, gate) {
 }
 
 /* the draft that plans `picks` in that order, each with the bonus after it, over the build held; then whatever else the old draft planned
-   past the weapon's own skills (a Vow or a borrowed skill from the map) */
+   past the weapon's own skills (a Vow from the map) */
 function build(nodes, picks, old, disc) {
   let b = normalize(nodes);
   const order = [];

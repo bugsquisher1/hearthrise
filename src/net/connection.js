@@ -23,7 +23,7 @@ const LOST_FOR_MS = 20000;
 const RECHECK_EVERY_MS = 1000;
 
 export const CONNECTION_WORDS = Object.freeze({
-  held: say('I couldn\'t connect. I\'m checking your last press…'),
+  held: say('Connection lost. Checking whether your last action went through…'),
   lost: say('No connection. Your heroes keep hunting. Reconnecting…'),
   slow: say('Slow connection. Still trying…'),
   loadingLost: say('No connection. Your heroes keep hunting, and the world loads by itself when you\'re back online.'),

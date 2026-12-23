@@ -78,7 +78,7 @@ import { say, pageLang } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AUTH_COPY = Object.freeze({
   badEmail: say('Enter the email address for your account.'),
@@ -89,33 +89,33 @@ export const AUTH_COPY = Object.freeze({
   samePassword: say('That\'s the password you have now. Pick a new one.'),
   mismatch: say('The two passwords don\'t match.'),
   signInFailed: say('That email and password don\'t match an account.'),
-  notConfirmed: say('Your email isn\'t confirmed yet. Open the link I sent you, then sign in.'),
+  notConfirmed: say('Confirm your email using the link in your inbox, then sign in.'),
   signUpSent: say('Check your email for a link to finish creating your account. It can land in spam. If you already have an account, sign in instead.'),
   emailRefused: say('That email address can\'t be used. Check it, or use a different one.'),
   rateLimited: say('There\'ve been too many tries just now. Try again in a minute.'),
   /* the auth server's own limits on email: so many an hour for everyone, and a short wait between two to one address ({wait}, its own seconds) */
-  emailLimit: say('A lot of people are joining right now, so I can\'t send your email yet. Try again in an hour.'),
+  emailLimit: say('Too many email requests right now. Try again in an hour.'),
   emailSoon: say('It\'s too soon to send another email. Try again in {wait}.'),
   signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
   signUpFailed: say('Your account couldn\'t be created. Try again.'),
   resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
-  linkExpired: say('That email link has expired or was already used. Sign in below, and I\'ll offer a new one if you still need it. For a password reset, press Forgot your password.'),
+  linkExpired: say('This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.'),
   linkSent: say('A new link is on its way. It can land in spam.'),
   passwordSet: say('Your new password is saved. You\'re signed in.'),
   passwordFailed: say('That reset link has expired. Ask for a new one from the sign-in screen.'),
-  network: say('I couldn\'t connect. Check your connection and try again.'),
+  network: say('Couldn\'t connect. Check your connection and try again.'),
   signedOut: say('You were signed out. Sign in again.'),
   loadFailed: say('Hearthrise couldn\'t finish loading. Check your connection and reload the page.'),
   /* the Reconnecting screen (src/app/boot.js showReconnecting) */
   reconnecting: say('Reconnecting'),
-  reconnectLine: say('I couldn\'t connect. I\'m trying again…'),
+  reconnectLine: say('Couldn\'t connect. Retrying…'),
   signInAgain: say('Sign in again'),
   /* the sign-in screen's Credits page (src/app/legal-reader.js) */
   credits: say('Credits'),
 });
 
-const fail = (message) => ({ ok: false, message });
-const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
+export const fail = (message) => ({ ok: false, message });
+export const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
 const isRetryable = (e) => isNetwork(e) || (!!e && e.name === 'AuthRetryableFetchError');
 
 /* supabase-js error.code -> the AUTH_COPY line. An email that already has an account is answered
@@ -147,13 +147,13 @@ function emailLimitCopy(error) {
   return waitOf(error) ? 'emailSoon' : 'emailLimit';
 }
 /* The line `key` as said for `error` (the wait in the server's own seconds). */
-const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
+export const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
 /** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
 export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
 
 /** The AUTH_COPY key that answers a refused auth call (by error.code, then status, then message), or null when it is unknown. */
-function authErrorCopy(error) {
+export function authErrorCopy(error) {
   if (!error) return null;
   if (isNetwork(error)) return 'network';
   const code = typeof error.code === 'string' ? error.code : '';
@@ -303,9 +303,12 @@ export function createAuth(o) {
       for (const k of cfg.retiredAuthKeys) store.remove(k);
     }
     if (o.tab) { o.tab.remove(cfg.tabKey); o.tab.remove(cfg.openKey); }
+    if (o.device) o.device.remove(cfg.openKey);   // the heroes this device played last (account-session.js lastOpen)
   }
 
   return {
+    /** The auth client itself, for the login's own changes (src/session/account-login.js, which loads with Settings). */
+    client: auth, redirectTo: o.redirectTo,
     refresh,
     /** The last refresh() kept a stored login it could not renew because the auth server was not reached (see refresh). */
     unreachable: () => unreachable && !session,

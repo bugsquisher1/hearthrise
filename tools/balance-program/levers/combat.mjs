@@ -266,7 +266,7 @@ export const COMBAT = [
     flags: [flag('contradictory', 'The Catacombs\' mode row is a copy of the Tower\'s, marked ASSUMED', '44 P-X15, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
   L('level.xp-event', 'level-scaling', 'exception-intentional', 'The Hearthrise XP weekend and its fire', {
-    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250])'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
+    at: [at('src/data/live-events.js', "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire'"), at('src/data/live-events.js', 'range: Object.freeze([1100, 1250]),  // the Hearthrise\'s floor'), at('src/data/hearthrise.js', 'fireShare: 250, fireDayCapShares: 4')],
     names: ['LIVE_EVENTS', 'LIVE_EVENT_TYPES', 'HEARTHRISE_FIRE'],
     def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
@@ -464,9 +464,9 @@ export const COMBAT = [
     perturb: NP('not-built', 'no played bar slots Parry or Stagger yet: both are the player\'s picks, off every default bar (23 section 9 step 8 re-runs the move table)'),
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
-    at: [at('src/data/rule-subjects.js', 'const SPARE_MANA = '), at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
-    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
-    def: 'the default bar\'s triggers: cast spare spells at 70% mana, Sickness when the lowest ally is at 70% and mana at 78% ...',
+    at: [at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
+    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count')]),
+    def: 'the default bar\'s triggers: Frost Lance and Hoarfrost whenever they are ready (no mana gate, 2026-12-22), Sickness when the lowest ally is at 70% and mana at 78% ...',
     range: 'percent 0..100',
     touches: 'mana sustainability and damage of every cell (the cells play the default bar)', out: [...KILL, 'suppliesPerH'], f: ['C-MANA'],
     perturb: P('a player can change it; the cells play the default'),
@@ -700,4 +700,12 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
     ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
+  L('amount.ammo-steps', 'base-damage', 'global', 'What arrows, bolts and whetstones add on a scaled ground', {
+    at: [at('src/data/amount.js', 'ammoSteps: Object.freeze({')],
+    def: 'steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0',
+    range: 'steps, rising with the tier, never over conditionalStepsMax (20, one tier)',
+    touches: 'whether bought or made ammo pays for itself, so the Work jobs that make it have a buyer', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/item-truth.mjs', 'IT-1 an arrow and a whetstone add the steps their row says']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits carry the free ammo'),
+    ev: 'MEASURED (fours on 20 open grounds, 3 seeds, before and after, 2026-12-22: paid ammo 0 to +8% XP an hour, no deaths)' }),
 ];

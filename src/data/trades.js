@@ -78,8 +78,8 @@ export const TRADE_LEVERS = Object.freeze({
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */
   store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),
   /* 09 3.7, 4.7 (Tyler 2026-11-22: "tools break after 12 hours of use"): the Shop's tool lasts toolHours work-hours, each rung adds
-     lifeRung of that; a made tool is one rung up (WORK_TOOL). It holds toolWork work-hours of goods (09 4.19: half an hour) */
-  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 0.5 }),
+     lifeRung of that; a made tool is one rung up (WORK_TOOL). It holds toolWork work-hours of goods (09 4.19: an hour) */
+  tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1 }),
   /* 09 5.4 THE COVER RULE: a hero who uses a hunting stream's sinks fully burns cover hour-units for each hour-unit that hero drops
      (an hour-unit is what one hunted hero-hour drops, 13-market 3.2). A hunted input is a share of its stream's cover, never a count */
   cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),
@@ -171,7 +171,8 @@ const BASE_KINDS = {
      JUDGMENT, out of v0.3.0 (20 section 2) */
   camp_pot: freeze({ trade: 'cooking', stage: 'make', line: 'draught', split: 1, effect: 4, opens: 5, from: [share('grain', 1)], hunted: [hunted('common_part', 1)], rolls: 'step', ships: 'later' }),
   /* DURABLE WORK (21 2.2: half a Temper rank is kits at the piece's band; v0.3.0 has no salvage, so no scrap here yet) */
-  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 3, from: [share('bar', 1)], ships: 'v030' }),
+  /* rung 2, Smithing 11: Temper's first rank opens at hero Level 15 (temper.js firstAt), and rung 3 asked Smithing 21 of its salts */
+  temper_kit: freeze({ trade: 'smithing', stage: 'make', budget: 'temperKit', opens: 2, from: [share('bar', 1)], ships: 'v030' }),
   /* TOOLS (09 3.7, 4.19): a smithed head on a haft from Woodcrafting, "the arrow turned around". SHIPS 'tools': their jobs open with the
      server's switch hr_flags 'work_benches' (1522-work-tools.sql) and are in no list while it is off */
   haft: freeze({ trade: 'woodcrafting', stage: 'make', budget: Object.freeze({ of: 'tool', share: 0.5 }), opens: 2, from: [share('shaft', 1)], ships: 'tools' }),

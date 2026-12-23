@@ -15,6 +15,7 @@
 //
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
 import { prop, attr, text, cls, style } from '../../render/paint.js';
 import { whole, chance, listWords, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -27,8 +28,7 @@ import { wordOf, tipOf } from '../../render/gloss.js';
 import { chronicleOf } from '../chronicle-model.js';
 import { levelOf } from '../../session/character-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
-import { linkHtml, targetOf, gotoAttr } from '../goto.js';
-import { factsTarget } from './monster.js';
+import { linkHtml, targetOf, gotoAttr, factsTarget } from '../goto.js';
 import { traitsHtml, patchTraits, actTraits } from './wiki-traits.js';
 import { LINEUP_SPRITE } from './hunt-detail.js';
 import { creatureArt, drawCreature } from '../../render/creature-sprite.js';
@@ -110,8 +110,10 @@ function groundHtml(gl, g) {
     + esc(d.from ? t('wiki.drop_from', { monster: d.from }) : t('wiki.drop_here')) + '</small></span><span class="hw-hd-odds">' + esc(chance(d.chance)) + '</span></li>').join('');
   return page('grounds', g.id, g.name, (g.band ? '<p class="wk-sub">' + esc(t('wiki.band', { lo: g.band[0], hi: g.band[1] })) + '</p>' : '')
     + (g.theme ? '<p class="wk-text">' + esc(g.theme) + '</p>' : '')
+    + '<dl class="mf-facts wk-ground-facts">' + (g.rating === null ? '' : fact(t('wiki.ground_rating'), dec(Math.round(g.rating * 10) / 10)))
+    + fact(t('wiki.ground_deals'), listWords(g.deals.map((e) => t('monster.el_' + e)), Infinity)) + '</dl>'
     + '<h5 class="wk-h">' + esc(t('wiki.monsters')) + '</h5><ul class="hw-hd-lineup wk-lineup">' + mons + '</ul>'
-    + '<h5 class="wk-h">' + esc(t('wiki.drops')) + ' <small>' + esc(t('monster.per_kill')) + '</small></h5>'
+    + '<h5 class="wk-h">' + esc(t('wiki.drops')) + ' <small>' + esc(t('monster.per_kill_party')) + '</small></h5>'
     + (drops ? '<ul class="wk-list">' + drops + '</ul>' : '<p class="wk-text">' + esc(t('wiki.no_drops')) + '</p>'));
 }
 
@@ -119,12 +121,23 @@ function groundHtml(gl, g) {
    A tougher monster's own factor is listed by value, never by its tier's number: no page shows a monster's tier, and a
    monster's page names its hunt's Tier (Normal, Dangerous, Deadly), a different thing (Tyler 2026-11-17, kill the class). */
 const factors = (vals, word) => listWords([...new Set(vals)].sort((a, b) => a - b).map(word), Infinity, t('wiki.or'));
+/* a Rating, to a tenth */
+const tenth = (n) => dec(Math.round(n * 10) / 10);
 function formulaWords(f) {
   const T = f.terms, I = f.example.inputs, r = f.example.result;
   switch (f.id) {
     case 'hit': return { name: t('wiki.hit_name'),
       words: t('wiki.hit_words', { base: T.base, weak: extra(T.weak), min: pc(T.min), max: pc(T.max) }),
       example: t('wiki.hit_example', { level: I.level, monster: I.monster, evasion: whole(I.evasion), result: pc(r) }) };
+    case 'blow': return { name: t('wiki.blow_name'),
+      words: t('wiki.blow_words', { ...Object.fromEntries(Object.entries(T.swings).map(([k, v]) => [k, pc(v)])), hp: T.hp, per: T.per, step: T.step, weak: T.weak, lo: pc(1 - T.spread), hi: pc(1 + T.spread) }),
+      example: t('wiki.blow_example', { mine: tenth(I.rating), ground: I.name, theirs: tenth(I.ground), level: I.level, result: whole(r) }) };
+    case 'rating': return { name: t('wiki.rating_name'),
+      words: t('wiki.rating_words', { over: T.over, under: T.under, skill: T.skill }),
+      example: t('wiki.rating_example', { level: I.level, il: I.il, skill: I.skill, result: tenth(r) }) };
+    case 'mon_blow': return { name: t('wiki.mon_blow_name'),
+      words: t('wiki.mon_blow_words', { share: pc(T.share), hp: T.hp, per: T.per, step: T.step }),
+      example: t('wiki.mon_blow_example', { monster: I.monster, base: whole(I.base), ground: I.name, theirs: tenth(I.ground), me: I.me, mine: tenth(I.rating), result: whole(r) }) };
     case 'max': return { name: t('wiki.max_name'),
       words: t('wiki.max_words', { lvl: T.lvl, str: T.str, flat: T.flat, cut: T.cut, weak: extra(T.weak) }),
       example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };
@@ -138,7 +151,7 @@ function formulaWords(f) {
       words: t('wiki.death_words', { share: pc(T.share), hours: T.hours, cuts: listWords(T.cuts.map((pm, i) => t('wiki.death_cut', { pct: pm / 10, count: i + 1 })), Infinity) }),
       example: t('wiki.death_example', { level: I.level, xp: whole(I.xp), result: whole(r), blessed: whole(f.example.blessed) }) };
     case 'party_xp': return { name: t('wiki.party_xp_name'),
-      words: t('wiki.party_xp_words', { kills: T.kills, party: T.party, step: Math.round(T.step * 1000) / 10 }),
+      words: t('wiki.party_xp_words', { kills: T.kills, party: T.party, coop: T.coop, step: Math.round(T.step * 1000) / 10 }),
       example: t('wiki.party_xp_example', { ground: I.ground, heroes: I.heroes, lo: I.lo.level, lo_need: whole(I.lo.need), lo_hours: hoursWord(I.lo.hours),
         result: whole(r), hi: I.hi.level, hi_need: whole(I.hi.need), hi_hours: hoursWord(I.hi.hours), other: whole(f.example.other) }) };
     default: return null;
@@ -198,7 +211,9 @@ export function renderWiki(ctx) {
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="wk-search" placeholder="'
     + esc(t('wiki.search')) + '" aria-label="' + esc(t('wiki.search')) + '" autocomplete="off"></span></div>'
     + '<div class="hw-tabs" role="tablist">' + WIKI_SECTIONS.map((s) => '<button type="button" role="tab" class="hw-tab" data-hs-act="wk-tab" data-tab="' + s + '" aria-selected="false">'
-      + esc(t(SECTION_WORD[s])) + '</button>').join('') + '</div>'
+      + esc(t(SECTION_WORD[s])) + '</button>').join('')
+    /* the new interface (?ui=iron): the Bestiary, the two-page field guide (./monster.js), is the Book's first chapter */
+    + (uiIron(ctx.doc) ? '<button type="button" class="hw-tab wk-bestiary" data-hs-open="monster">' + esc(t('monster.ix_head')) + '</button>' : '') + '</div>'
     + '<p class="hs-note wk-none" hidden></p>'
     + WIKI_SECTIONS.map((s) => '<section class="wk-sec" data-wk-sec="' + s + '"><h3 class="hw-hd-h wk-sec-h">' + esc(t(SECTION_WORD[s])) + '</h3>' + secs[s].join('') + '</section>').join('')
     + '</div>';

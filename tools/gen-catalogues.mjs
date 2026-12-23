@@ -236,7 +236,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    Practice Blade. ORDER: after 1435 and 1457; before 1461 (the bids). EDGE: before the engine. */
 /* 1520-work-tools-items-catalogue (09-crafting 4.19, 2026-12-22): 1458 is APPLIED history and this forward file carries it whole. Ten rows are
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1520-work-tools-items-catalogue.generated.sql');
+/* 1592-journeyman-items-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1520 is STAGED before it and this forward file carries it
+   whole. Five rows are added, the Level 15 rings and earrings; no row moves. ORDER: first of the four journeyman files. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1592-journeyman-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1785,7 +1787,7 @@ end $$;
 const { defaultSettings } = await imp('src/core/hunt/roles.js');
 const { HUNT_ROLES: ROLE_ROWS } = await imp('src/data/hunt-roles.js');
 const { PARTY } = await imp('src/data/party.js');
-const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '2027-01-25-hunt-role-defaults.generated.sql');
+const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1621-party-styles-role-defaults.generated.sql');
 const ROLE_IDS = Object.keys(ROLE_ROWS).sort();
 const optsOf = (d) => ({ chase: d.chase, distance: d.dist, stance: d.stance, target_mode: d.tmode });
 /* THE SERVER'S RULE (hr_hunt_role_default, 2027-01-25-town-defaults.sql), stated once more here so it can be proved. */
@@ -1836,8 +1838,10 @@ const sqlRoleDefaults = `-- ═════════════════�
 -- (solo = alone; party = a party with a Melee seat; party_nomelee = one without), read
 -- through hr_hunt_role_default. Server-only.
 --
--- APPLY ORDER: after 2027-01-20-tutorial-facts.sql (and any 01-22..01-24 file); BEFORE
---              2027-01-25-town-defaults.sql, whose §0 refuses without it. SAFE TO RE-RUN (create or replace).
+-- THE STYLES (the decision audit, 2026-12-22): the tank Defensive, everyone else Offensive (src/data/rule-subjects.js
+-- ROLE_DEFAULTS). Restates 2027-01-25-hunt-role-defaults.generated.sql, which stays as applied.
+--
+-- APPLY ORDER: the sequence in this file's name, with the hr-accrue that plays the same defaults. SAFE TO RE-RUN.
 -- ════════════════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_role_defaults()

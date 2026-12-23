@@ -14,7 +14,7 @@
 //
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // Every number is src/shell/monster-facts.js's, read from the rows the server's catalogue is generated
-// from; this module types none. One set of numbers for every group size (Tyler 2026-11-08). Every word is a row of src/data/text/monster.js.
+// from; this module types none. They are the opened ground's, at this hero's depth and in its party. Every word is a row of src/data/text/monster.js.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, attr, cls, element } from '../../render/paint.js';
 import { chance, whole, listWords } from '../../render/format.js';
@@ -25,8 +25,14 @@ import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-s
 import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
+import { depthAt } from '../ground-fight.js';
 import { equipmentOf } from '../../session/item-sections.js';
+import { levelOf } from '../../session/character-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { dangerOf } from '../../session/danger-sections.js';
 import { targetOf, placesParts, patchParts } from '../goto.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { indexHtml, patchIndex, bestiaryIndex } from './monster-index.js';
 
 const WIN = targetOf({ kind: 'monster', id: 'x' }).win;
 /* The world's one density (ART_DIRECTION §2): every art pixel is 2x2 screen px, facing the player. */
@@ -37,18 +43,16 @@ const asked = new Set();
 
 const SCRATCH = new WeakMap();
 /* `id`: the monster on this character's page. `from`: the ground (hunt id) its page was opened from, or null. `facts`: its facts as last worked out. */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, wornKey: null }; SCRATCH.set(cs, s); } return s; };
-
-/** The link that opens monster `id`'s page (src/shell/goto.js linkHtml, gotoAttr); `hunt`, the ground it was opened from, picks
-    whose numbers the page states (a link's `find`, taken by this page as it opens, never a row to ring). */
-export const factsTarget = (id, hunt = null) => ({ win: WIN, tab: id, find: hunt || null });
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, key: null }; SCRATCH.set(cs, s); } return s; };
 
 const fact = (key, label) => '<div class="mf-fact"><dt>' + esc(t(label)) + '</dt><dd data-fact="' + key + '"></dd></div>';
 const head = (label, per) => '<h4 class="hw-hd-h">' + esc(t(label)) + (per ? ' <small class="hw-hd-per ' + per + '"></small>' : '') + '</h4>';
 
 /** The page's skeleton (built once per opening); the labels are the text home's, the values are patched in. */
-export function renderMonster() {
-  return '<article class="mf">'
+export function renderMonster(ctx) {
+  /* the new interface (?ui=iron): the two-page field guide, the grounds' index on the left page (./monster-index.js), this page on the right */
+  const iron = !!(ctx && uiIron(ctx.doc));
+  return (iron ? '<div class="mf-book">' + indexHtml() : '') + '<article class="mf">'
     + '<p class="hs-note mf-none"><span class="mf-none-words"></span> <span class="mf-none-go"></span></p>'
     + '<div class="mf-page">'
     + '<header class="mf-head"><span class="mf-stand"><canvas class="mf-sprite" aria-hidden="true"></canvas></span>'
@@ -56,11 +60,11 @@ export function renderMonster() {
     + '<div class="mf-id"><h3 class="mf-name"></h3><p class="mf-kind"></p></div></header>'
     + head('monster.h_homes') + '<ul class="mf-homes"></ul>'
     + head('monster.h_fight') + '<dl class="mf-facts">'
-    + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('deals', 'monster.deals')
+    + fact('depth', 'monster.depth') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit') + fact('swing', 'monster.swing') + fact('casts', 'monster.casts') + fact('deals', 'monster.deals')
     + fact('weak', 'monster.weak') + fact('takes', 'monster.takes') + '</dl>'
     + head('monster.h_kill') + '<dl class="mf-facts">' + fact('xp', 'monster.xp') + fact('gold', 'monster.gold') + '</dl>'
     + head('monster.h_drops', 'mf-per') + '<ul class="mf-drops"></ul><p class="mf-note mf-nodrops"></p>'
-    + '</div></article>';
+    + '</div></article>' + (iron ? '</div>' : '');
 }
 
 const homeHtml = () => '<li class="mf-home"><span class="mf-home-go"></span><small class="mf-home-how"></small></li>';
@@ -107,16 +111,22 @@ renderMonster.patch = function patchMonster(body, ctx) {
   const sc = scratchOf(cs);
   /* a creature's link named a monster (goto.js): only one a player can meet gets a page */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab(WIN) : null;
-  /* the same press named the ground it was opened from (factsTarget's find), spent here: no row of this page is rung for it */
+  /* the same press named the ground it was opened from (goto.js factsTarget's find), spent here: no row of this page is rung for it */
   const from = want && typeof ctx.wm.takeFind === 'function' ? ctx.wm.takeFind(WIN) : null;
   if (want && isMet(want) && (want !== sc.id || from !== sc.from)) {
     if (want !== sc.id) body.scrollTop = 0;
     sc.id = want; sc.from = from; sc.facts = null;
   }
-  /* the drops are this hero's own (lootFitOf over the server's worn set): a change of worn set reads them again */
-  const worn = equipmentOf(cs) || null, wornKey = JSON.stringify(worn);
-  if (sc.wornKey !== wornKey) { sc.wornKey = wornKey; sc.facts = null; }
-  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn);
+  /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
+  const worn = equipmentOf(cs) || null, party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null;
+  const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size });
+  /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
+  const book = body.querySelector('.mf-book');
+  if (book && !sc.id) { const g = bestiaryIndex()[0]; if (g) sc.id = g.monsters[0].id; }
+  const key = JSON.stringify([worn, size, level, sc.id && dangerOf(cs)]);
+  if (sc.key !== key) { sc.key = key; sc.facts = null; }
+  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn, atOf);
+  if (book) patchIndex(book, ctx, sc.id);
   const f = sc.id ? sc.facts : null;
   const root = body.querySelector('.mf');
   prop(root.querySelector('.mf-none'), 'hidden', !!f);
@@ -140,17 +150,20 @@ renderMonster.patch = function patchMonster(body, ctx) {
     },
   });
   const set = (key, words) => text(root.querySelector('[data-fact="' + key + '"]'), words);
+  const show = (key, words) => { set(key, words); prop(root.querySelector('[data-fact="' + key + '"]').parentElement, 'hidden', !words); };
+  show('depth', f.depth ? t('monster.depth_value', { depth: f.depth.at, of: f.depth.of }) : '');
+  show('casts', listWords(f.casts, Infinity));
   set('hp', whole(f.hp));
   set('max_hit', whole(f.maxHit));
   set('swing', t('monster.swing_value', { secs: f.swingMs / 1000 }));
-  set('deals', elWord(f.deals));
+  set('deals', listWords(f.deals.map(elWord), Infinity));
   const weak = f.weak && hasText('monster.weak_' + f.weak.weapon) ? t('monster.weak_' + f.weak.weapon, { pct: f.weak.damagePct, acc: f.weak.accuracyPct }) : '';
-  set('weak', weak);
-  prop(root.querySelector('[data-fact="weak"]').parentElement, 'hidden', !weak);
+  show('weak', weak);
   set('takes', takesWords(f.elements));
   set('xp', whole(f.xp));
   set('gold', f.gold[0] === f.gold[1] ? t('monster.gold_one', { lo: whole(f.gold[0]) }) : t('monster.gold_value', { lo: whole(f.gold[0]), hi: whole(f.gold[1]) }));
-  text(root.querySelector('.mf-per'), f.drops.length ? t('monster.per_kill') : '');
+  text(root.querySelector('[data-fact="gold"]').parentElement.querySelector('dt'), t(size > 1 ? 'monster.gold_party' : 'monster.gold'));
+  text(root.querySelector('.mf-per'), f.drops.length ? t(size > 1 ? 'monster.per_kill_hero' : 'monster.per_kill') : '');
   rows(root.querySelector('.mf-drops'), f.drops, {
     key: (d) => f.id + ':' + d.id,
     build: (d) => element(ctx.doc, dropHtml(ctx, d)),
@@ -163,4 +176,16 @@ renderMonster.patch = function patchMonster(body, ctx) {
     },
   });
   text(root.querySelector('.mf-nodrops'), f.drops.length ? '' : t('monster.no_drops'));
+};
+
+/* the field guide's index (the new interface only): a name opens its page */
+renderMonster.act = function actMonster(ctx, body, action, ev, el) {
+  if (action !== 'mf-pick' || ev.type !== 'click') return false;
+  const sc = scratchOf(ctx.character), id = el.getAttribute('data-id');
+  if (!isMet(id) || id === sc.id) return true;
+  sc.id = id; sc.from = null; sc.facts = null;
+  const page = body.querySelector('.mf');
+  if (page) page.scrollTop = 0;
+  ctx.refresh(WIN);
+  return true;
 };

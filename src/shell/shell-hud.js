@@ -6,10 +6,12 @@
 // follows (hud.js FOLD_RULES): the hero has no party (`alone`) and the screen is narrower than the fold width
 // (`narrow`, tokens.css --hud-fold-below). Display only: gates and spends nothing.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../render/ui-skin.js';
 import { HUD_WIDGETS } from '../data/hud-widgets.js';
 import { createHud, residueStore } from './hud.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { summaryDone } from '../hunt-view/summary-recorder.js';
+import { outOf } from './fallen.js';
 import { heroIsAlone } from './widgets/party-panel.js';
 
 /** A hunt is running on this shell's character (not over, its summary aside): its bar's controls are in play. Display only. */
@@ -37,11 +39,14 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     if (!h || !h.ended) return true;
     /* ...and none while that summary is open: the bar would hold only a Summary press for the window already on
        screen (first-hour playtest 10-29 #10: on a phone, its ground's name given way to the sheet, an empty box). */
-    return id === 'hunt-topbar' && !summaryDone(opts.character, h.sessionId) && !wm.isOpen('hunt-summary');
+    /* ?ui=iron: while its party hunts on without it the plate stays, summary closed or not: it holds Rejoin Party (hunting review H70) */
+    const back = uiIron(host.document) && !!outOf(opts.account, opts.character);
+    return id === 'hunt-topbar' && (back || !summaryDone(opts.character, h.sessionId)) && !wm.isOpen('hunt-summary');
   };
   return createHud({
     widgets: HUD_WIDGETS,
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
+    iron: () => uiIron(host.document),
     store: residueStore(opts.character),
     inHunt: huntUp,
     alone: () => heroIsAlone(opts.character, opts.account),

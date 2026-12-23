@@ -361,6 +361,17 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-20 (lane/hunt-drops-3, ground caches 1438), A ROW MEANT TO MOVE THEM: warrens-4's world moved at settle 10 (kills 254 as
    pinned); the other four held whole. Cause, proved on this tree with hunt-grounds.js joining no CACHE_DROPS row (every pin held, exit 0): the
    Warrens' sealed cache is one more drop row on its own die, so the stream after it moves. */
+/* RE-PINNED 2026-12-22 (systems audit item 15, the owner's yes), A RULE MEANT TO MOVE IT: muster-steps-4 only, at settle 4 with its 187 kills as
+   pinned. A walking boss on the Muster pays 7.6 of a Level share and every other kill 0.9 (src/data/danger.js bossXpPm, restXpPm), and the heroes'
+   Levels move their rolls. Green on the commit before that change, red from it. */
+/* RE-PINNED 2026-12-22 (systems audit items 1, 4, 5, 8), RULES MEANT TO MOVE IT: muster-steps-4 only (kills 188 as pinned at settle 4), the
+   four off the scale held whole. On the scale a critical hit, a weakness and a bane weapon each count under their own cap instead of sharing the
+   gear's one, and the ranger's arrows add their tier's steps (src/core/hunt/amount.js strikeSteps, AMOUNT.ammoSteps). */
+/* RE-PINNED 2026-12-23 (the decision audit, the owner's "Yes, both"), DEFAULTS MEANT TO MOVE THEM: all five from settle 1 (kills warrens-4
+   254 -> 281, glade-4 537 -> 594, glade-1-kite 148 -> 151, sewer-2 111 -> 114, muster-steps-4 187 -> 195). Cause: a hero nobody set stands
+   Defensive as the tank and Offensive as anyone else (1621), and the Mage's two 70% mana gates are out (1620; src/data/rule-subjects.js).
+   Proved on this tree with those two put back: every world, timeline and tally held at all 60 settles. Warrens-4's and glade-4's run totals
+   alone still moved there: the fixture's bill now lists its buys by name (play-ground.mjs byName). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -567,8 +578,8 @@ const mutants = [
     before: () => { globalThis.__parityRolls = 0; } },
   /* the amount pipeline (lane/stage3-pipeline): one blow on the scale one point higher moves muster-steps-4's pin */
   { name: 'one pipeline blow on the scale is one point higher', only: ['muster-steps-4'],
-    edits: [['src/core/hunt/amount.js', '  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps)));\n',
-      "  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioOf(steps))) + (++globalThis.__pipeBlows === 40 ? 1 : 0);\n"]],
+    edits: [['src/core/hunt/amount.js', '  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps)));\n',
+      "  const n = Math.max(1, Math.round(base * mult * (roll / 1000) * ratioAt(steps))) + (++globalThis.__pipeBlows === 40 ? 1 : 0);\n"]],
     before: () => { globalThis.__pipeBlows = 0; } },
   /* the optimizations, each broken (lane/r-engine-profile): every one must move the pin, or the pin does not hold it */
   { name: 'a ranged hero\'s spot search forgets the monsters beside a tile (roles.js besideNear)', only: ['glade-4'],

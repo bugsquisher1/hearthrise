@@ -27,7 +27,7 @@
 //         It dies on Bold (Coppercap Warrens): on the Danger scale Careful and Steady fall back before a death (RD-Q3 a)
 //   AR-11 THE CELLAR OUTGROWN (the board's 2026-11-19 complete balance look, change 1; hunt-grounds.js endsAtLevel): a fresh hero's Cellar ends
 //         at Level 5 with the page closed; the card says why ("Ground outgrown"), its press is Go to the next ground (audit 2026-11-19 L2), never
-//         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with "Hunt on at" the next ground beside it
+//         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with the Next Hunting Ground beside it
 //   AR-12 THE NIGHT AFTER (audit 2026-11-29 R-01, lane L2): the same Cellar ends itself at Level 5 WITH THE HUNT VIEWED, the player closes the
 //         game for ten hours: one card says the hero waited in town and why the hunt ended, with no figure, and its press is the next ground
 //         (AR-11 is the other path, the browser closed). Before R-01 this return said nothing at all (the casual's day 3, the phone's night).
@@ -77,15 +77,16 @@ const enter = async (account) => {
   return p;
 };
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
+/* Work by its key: its bar button may stand in the Town menu */
 const startWork = async (p, row) => {
-  if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.click('[data-hs-open="skills-trade"]');
+  if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.keyboard.press('g');
   /* the Jobs board (work-jobs.js): the job's category, its line, then its card's Start */
   await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
   await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
   await p.page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
   await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]');
   await p.page.waitForSelector('.hw-jobs-now.is-on');
-  await p.page.click('[data-hs-open="skills-trade"]');
+  await p.page.keyboard.press('g');
   await p.page.waitForFunction(() => !document.querySelector('[data-hs-win="skills-trade"]'));
 };
 /* A real goodbye: the tab closes, the stamp and the debounce go on the way out. A minute after the last stamp, as a real close is. */
@@ -188,6 +189,11 @@ try {
       await page.fill('.hero-name', 'Hidda');
       await page.click('.hero-way[data-hero-set="club"]');
       await page.click('.hero-confirm');
+      /* a new hero stands at the Hearth (owner 2026-12-22), so the walk opens Hunts and enters the Cellar itself */
+      await page.waitForSelector('.hs-launchers');
+      await page.click('[data-hs-open="hunts"]');
+      await page.click('.hw-hunt[data-hunt="mill_cellar"]');
+      await page.click('.hw-hunt-enter');
       await page.waitForSelector('[data-hs-act="leave"]');
       const uid = (await world.db.query('select id from auth.users where email = $1', [h.email])).rows[0].id;
       const last = 'select ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
@@ -224,8 +230,8 @@ try {
       step('CONTROL AR-13 the tab was hidden for real, then shown', hid === 'hidden' && seen === '["hidden","visible"]', JSON.stringify({ hid, seen }));
       const said = card ? Array.from(card.matchAll(/Reached Level (\d+)/g), (m) => Number(m[1])).sort((a, b) => a - b) : [];
       const held = (await levels()).sort((a, b) => a - b);
-      step('AR-13 a page hidden four hours comes back to its card within 35 s, every hero\'s Level the server\'s',
-        !!card && /Away 4 h/.test(card) && said.length === 4 && JSON.stringify(said) === JSON.stringify(held),
+      step('AR-13 a page hidden four hours comes back to its card within 35s, every hero\'s Level the server\'s',
+        !!card && /Away 4h/.test(card) && said.length === 4 && JSON.stringify(said) === JSON.stringify(held),
         JSON.stringify({ after, said, held, card: card && card.slice(0, 400) }));
       tab.close();
     } finally { h.close(); }
@@ -239,7 +245,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel Catch Shrimp\. Done in 1 h \d+ min\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Done in 1h \d+m\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -292,7 +298,7 @@ try {
     const p = await open('stopper');
     await p.createHero('Stopper');
     await startWork(p, 'fish_b0');
-    await p.page.click('[data-hs-open="skills-trade"]');
+    await p.page.keyboard.press('g');
     await p.page.click('[data-hs-act="tjob-stop"]');
     await p.page.waitForFunction(() => !document.querySelector('.hw-jobs-now.is-on'));
     await leave(p, 'idle');
@@ -342,7 +348,7 @@ try {
     const q = await enter('nightowl');
     const line = await cardOf(q, 30000);
     await q.shot('ar6c-eight-hours');
-    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line }));
+    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /Away 8h/.test(line), JSON.stringify({ running, line }));
     await q.close();
   }
 
@@ -359,7 +365,7 @@ try {
     const q = await enter('wren');
     const line = await cardOf(q, 30000);
     await q.shot('ar6d-level-one');
-    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line, stamp }));
+    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /Away 8h/.test(line), JSON.stringify({ running, line, stamp }));
     await q.close();
   }
 
@@ -430,7 +436,7 @@ try {
     /* Tyler 27-1 (2026-11-20, src/shell/carry-on.js): Carry on is the card's ONE gold press for the account; the hero's block keeps Hunt again */
     step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt again the hero\'s own under Details, nothing beside it',
       /* the row's gold is what the purse kept (audit 2026-11-18 A6) */
-      !!line && /^Away 14 h \d+ min Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
+      !!line && /^Away 14h \d+m Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
       && !!beside.hero && /^Cardy Meadowbrook Thicket/.test(beside.hero) && /Out of stamina/.test(beside.hero)
       && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt again', JSON.stringify({ line, beside }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-go"]');
@@ -518,11 +524,11 @@ try {
     const summary = await q.page.waitForFunction(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); return w ? w.innerText.replace(/\s+/g, ' ') : null; }, null, { timeout: 30000 })
       .then((h) => h.jsonValue(), () => null);
     /* a fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053; back-in-town.js `party`): the summary's foot
-       leads with Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
+       leads with Recruit your party, and the next ground stays as its own row, "Next Hunting Ground" */
     step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
-      !!summary && /outgrew this ground at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
+      !!summary && /You've outgrown this hunting ground\./.test(summary) && /Next Hunting Ground/.test(summary) && /Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
-        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit your party'
+        return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit Party'
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),
       summary);
     await q.close();
@@ -546,8 +552,8 @@ try {
     const line = await cardOf(q, 30000);
     const gold = await q.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="away"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     await q.shot('ar12-night-after');
-    step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
-      !!line && /Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
+    step('AR-12 the night after is told: away 10h, in town, why the hunt ended, no figure, and the next ground is its press',
+      !!line && /Away 10h \d+m/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
       && JSON.stringify(gold) === '["Go to The Sewer"]', JSON.stringify({ line, gold }));
     /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A card is read when it is
        CLOSED (fit bar C2, src/shell/away-recap.js THE CARD STAYS: a page left with it up keeps it for the next load), so the player presses OK;

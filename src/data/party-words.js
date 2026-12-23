@@ -22,6 +22,9 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   lead: '{who} gave {name} the lead',
   /* a friend joined with their share and this hero stepped out to make room; it stays grouped with the rest that did (1238-party-join-with.sql) */
   room: '{who} joined, so {name} stepped out to make room',
+  /* the leader was away and a friend of theirs leads now (1587-friends-stay-grouped.sql); a friend's Carry on took this hero hunting (1588) */
+  led: '{who} now leads the party',
+  brought: '{who} started a hunt at {ground} with {name}',
   /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
@@ -38,20 +41,20 @@ const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', 
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
    home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
 const CAME_HOME_BECAUSE = loc(Object.freeze({
-  stamina: 'Your party came home. {member} ran out of stamina.',
-  gold_out: 'Your party came home. {member} is down to the gold they wanted to keep.',
-  heals_out: 'Your party came home. {member} ran out of healing food.',
-  ammo_out: 'Your party came home. {member} ran out of ammunition.',
-  runes_out: 'Your party came home. {member} ran out of runes.',
-  rule: 'Your party came home. {member} hit a stop rule.',
-  hours: 'Your party came home. {member} hit their time limit.',
-  no_fight: 'Your party came home. {member} couldn\'t land a hit.',
+  stamina: 'Your party returned to town. {member} ran out of stamina.',
+  gold_out: 'Your party returned to town. {member} reached the Gold Reserve.',
+  heals_out: 'Your party returned to town. {member} ran out of healing food.',
+  ammo_out: 'Your party returned to town. {member} ran out of ammunition.',
+  runes_out: 'Your party returned to town. {member} ran out of runes.',
+  rule: 'Your party returned to town. {member} hit a stop rule.',
+  hours: 'Your party returned to town. {member} hit their time limit.',
+  no_fight: 'Your party returned to town. {member} couldn\'t land a hit.',
   /* the world's kills are the whole party's, so the line names the span, not a member */
-  no_kills: 'Your party came home. Nobody got a kill in ' + NO_KILL_END_MIN + ' min.',
-  outgrown: 'Your party came home. {member} outgrew this ground.',
+  no_kills: 'Your party returned to town. No kills in ' + NO_KILL_END_MIN + 'm.',
+  outgrown: 'Your party returned to town. {member} outgrew this ground.',
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
-  bag_full: 'Your party came home. {member}’s bag is full.',
-  server: 'Your party came home. The game had to stop {member}’s hunt.',
+  bag_full: 'Your party returned to town. {member}’s bag is full.',
+  server: 'Your party returned to town. The game had to stop {member}’s hunt.',
 }));
 
 /** "Party came home · Mira out of stamina" for a hero a friend's end sent home; '' for any other end. Pure. */
@@ -82,7 +85,7 @@ export const andWords = (names) => joinWords(names);
 export function staminaLowWords(member, ms, hero, together) {
   const min = Math.max(1, Math.ceil(ms / 60000));
   const names = [].concat(hero).filter(Boolean);
-  const low = say('{names}: {min} min of stamina left', { names: andWords([].concat(member)), min });
+  const low = say('{names}: {min}m of stamina left', { names: andWords([].concat(member)), min });
   return low + (together && names.length ? say({ one: ', then {names} comes home too', other: ', then {names} come home too' }, { count: names.length, names: andWords(names) }) : '');
 }
 

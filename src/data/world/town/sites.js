@@ -136,9 +136,10 @@ export const SCENERY = Object.freeze([
    object, the tiles where the hero stands near it, and the tiles over which the framing eases off.
    THE GREAT HEARTH (Tyler's UI audit 2026-11-18: centred on a new hero, 1440x900 cut off its chimney, banner and crest, the
    town's best picture): from the counters (y37) down to the fuel stands (y50), Tamsin's yard (x102) to the east flank (x128),
-   easing off over the field and past the flanks */
+   easing off over the field and past the flanks. `cuts`: where the World's top may cut it when its top does not fit: over the banner's rod, else under its
+   tail (px under its top), never through it */
 export const SHOWPIECES = Object.freeze([
-  Object.freeze({ id: 'great_hearth', x: 112, y: 45, near: Object.freeze([102, 37, 27, 14]), fade: 6 }),
+  Object.freeze({ id: 'great_hearth', x: 112, y: 45, near: Object.freeze([102, 37, 27, 14]), fade: 6, cuts: Object.freeze([58, 138]) }),
 ]);
 
 /* the ways out of town onto a hunting ground's map: the mill's cellar hatch, the sewer grate */

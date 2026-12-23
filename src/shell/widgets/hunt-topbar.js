@@ -13,7 +13,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole } from '../../render/format.js';
+import { clock, whole, lengthWords, timeLeft } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -30,9 +30,18 @@ import { tipOf } from '../../render/gloss.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
-import { huntGains } from '../hud-predict.js';
-import { ownPartyOut, leaveOwnParty } from '../../session/party-home.js';
+import { taskKills } from '../hud-predict.js';
+import { ownPartyOut } from '../../session/party-home.js';
+import { leaveNow } from '../return-report.js';
 import { leaveOwnWord } from './party-leave.js';
+import { ironHud, drawnHud } from './iron-door.js';
+import { huntReportOf } from '../../session/report-sections.js';
+import { depthFacts } from '../../hunt-view/hunt-report.js';
+import { causeLine } from '../hunt-report.js';
+import { HUNT_REPORT } from '../../data/hunt-report.js';
+import { hudSheet } from './iron-hud-sheet.js';
+import { bossOf } from './boss-bar.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
@@ -59,8 +68,68 @@ export function leavingLine(cd, waitedMs, state) {
 /** Does the bar only point back at an ended hunt (no training)? On a phone it folds to its Summary press (hunt.css .is-last). Pure. */
 export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
 
+/* ══ IRON · hud: THE PLACE BANNER (?ui=iron, src/render/ui-skin.js; prototype docs/design/ui-overhaul/P/ .sh-place). The same parts under the
+   same classes, so the one patch below fills both: the place's name over one row of label and value facts (Risk, Depth and its ladder, the
+   held task, Session), and the hunt's three presses in a compartment of their own. Display only: every value is the patch's, the server's. ══ */
+function ironTopbar(hud) {
+  const fact = (cls, key, val) => '<span class="ht-fact ' + cls + '"><span class="ht-k">' + t(key) + '</span>' + val + '</span>';
+  return '<div class="ht-bar is-iron hi-piece" role="group" aria-label="' + t('hud.top_aria') + '">'
+    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
+    + '<div class="ht-facts">'
+    + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
+    + hud.depthHtml()
+    + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
+    + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
+    + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
+    + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
+    + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
+    + '<div class="ht-tools">'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
+    + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
+    + '<span class="ht-leave-own" hidden></span>'
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
+    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
+    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
+}
+
+/** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
+    `danger` section, as depthMark reads it. Pure. */
+export function ironMarks(cs, hunt) {
+  const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
+  const at = p ? depthOf(hunt, p.step) : null;
+  return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
+}
+/** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
+    the server's report counts them (1057-danger-falls.sql; the report keeps the last HUNT_REPORT.fallsMax, so that many reads "12+") and the
+    Hunt Report's own cause line for the fact's tooltip; null with none, or off the Danger scale. Pure. */
+export function fellOf(cs, hunt) {
+  const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
+  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step, from: p.from }) : null;
+  if (!f || !f.n) return null;
+  const crew = partyMembershipOf(cs);
+  return { count: f.n >= HUNT_REPORT.fallsMax ? t('hud.fell_back_more', { n: f.n }) : String(f.n), why: causeLine(f, !!crew && crew.seats.length > 1) };
+}
+function patchIron(el, cs, h, train) {
+  const m = !train && h && !h.ended ? ironMarks(cs, h.huntId) : ironMarks(null, null);
+  const fell = !train && h && !h.ended ? fellOf(cs, h.huntId) : null, fb = el.querySelector('.ht-fell');
+  text(fb, fell ? fell.count : '');
+  attr(fb.parentElement, 'title', fell ? fell.why : null);
+  const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
+  text(mark, m.risk);
+  attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));
+  cls(mark, 'is-after', m.after);
+  text(depth, m.depth);
+  drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
+  /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
+  const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
+  cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));
+}
+
 /** The skeleton (built once). */
-export function renderHuntTopbar() {
+export function renderHuntTopbar(ctx) {
+  const hud = ironHud(ctx && ctx.doc);
+  if (hud) { hudSheet(ctx.doc); return ironTopbar(hud); }
   return '<div class="ht-bar" role="group" aria-label="' + t('hud.top_aria') + '">'
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
        "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt analyzer reads Details and Leave hunt
@@ -105,18 +174,21 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
-  text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
+  const iron = ironHud(ctx.doc);
+  if (iron) { patchIron(el, ctx.character, h, train); iron.patchWayBack(el, ctx); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
+  else text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
   const clk = el.querySelector('.ht-clock');
-  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : clock(ms));
-  attr(clk, 'title', left ? t('training.bar_left_title') : t('hud.top_clock'));
+  if (iron) text(clk.previousElementSibling, t(left ? 'work.ir_left' : 'hud.ir_duration'));
+  text(clk, left ? (iron ? timeLeft(train.leftMs) : t('training.bar_left', { time: clock(train.leftMs) })) : ms === null ? '' : iron ? lengthWords(ms) : clock(ms));
+  attr(clk, 'title', left ? t('training.bar_left_title') : t(iron ? 'hud.ir_duration' : 'hud.top_clock'));
   const fee = el.querySelector('.ht-fee');
   text(fee, train && train.feeH !== null ? t('training.bar_fee', { gold: whole(train.feeH) }) : '');
   prop(fee, 'hidden', !(train && train.feeH !== null));
   prop(el.querySelector('.ht-hunt-word'), 'hidden', !!train);
-  text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : 'hud.top_details_word'));
+  text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : iron ? 'hud.top_details_aria' : 'hud.top_details_word'));
   patchTowerBar(el.querySelector('.ht-tower'), ctx.character, h);
   patchSteps(el, ctx.character, train || !h || h.ended ? null : h.huntId);
   /* "No connection, nothing sent" is over once the server answers again (audit 2026-12-18: it stood on the bar for good) */
@@ -125,15 +197,13 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && !train;
   const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
-  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || sure || !!own);
+  /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
+  const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
+  prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || swap || !!own);
   text(leave.querySelector('.ht-leave-own'), own || '');
-  prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || sure);
-  prop(leave.querySelector('.ht-leave-sure'), 'hidden', !sure);
+  prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
+  if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
-  attr(leave, 'aria-label', says);
-  attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
-  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device
@@ -141,7 +211,15 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const over = !h || h.ended;
   const asked = leave.hasAttribute('data-pending');
   const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);
-  const leaving = asked || cd !== null;
+  const leaving = asked || cd !== null, going = iron && leaving && !over;
+  /* ?ui=iron: the line stands in the plate itself, at the plate's own width (it read Leave Hunt, gray, beside "Leaving in 5s") */
+  if (iron && going !== !!leave.style.minWidth) leave.style.minWidth = going ? leave.offsetWidth + 'px' : '';
+  if (going) for (const w of leave.querySelectorAll('span:not(.ht-leaving)')) prop(w, 'hidden', true);
+  if (iron) prop(leave.querySelector('.ht-leave-q'), 'hidden', going);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  attr(leave, 'aria-label', going ? null : says);
+  attr(leave, 'title', going ? null : keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
+  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   const line = el.querySelector('.ht-leaving');
   /* The wait is timed from the last moment the line had a countdown to show. */
   if (!leaving || over) LEAVE_SINCE.delete(el);
@@ -156,7 +234,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));
   const details = el.querySelector('[data-hs-act="details"]');
   attr(details, 'aria-label', t(train ? 'training.bar_details' : 'hud.top_details_aria'));
-  prop(details, 'hidden', over);
+  /* ?ui=iron: the Analyzer made small still shows its headline, so its press is here only while the HUD layout hides it */
+  prop(details, 'hidden', over || (iron && ctx.hud.layoutOf('analyzer').visible));
   attr(details, 'aria-pressed', String(analyzerOpen(ctx)));
   prop(el.querySelector('.ht-clock'), 'hidden', over);
   /* The tutorial card hangs UNDER this bar while a hunt is open (the launcher's would cover Leave hunt). */
@@ -182,8 +261,7 @@ export function taskLine(cs, hunt) {
   const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
   const row = x ? tallyTask(x.task) : null;
   if (!x || !row) return '';
-  const since = x.done ? 0 : huntGains(cs)?.kinds[row.monster] || 0;
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: Math.max(x.kills, Math.min(x.target - 1, x.kills + since)), of: x.target });
+  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
 }
 
 /**
@@ -209,9 +287,11 @@ export function groundSteps(cs, hunt) {
 
 function patchSteps(el, cs, hunt) {
   const task = el.querySelector('.ht-task'), steps = el.querySelector('.ht-steps');
-  const line = taskLine(cs, hunt);
-  text(task, line);
-  prop(task, 'hidden', !line);
+  if (task) {
+    const line = taskLine(cs, hunt);
+    text(task, line);
+    prop(task, 'hidden', !line);
+  }
   const s = groundSteps(cs, hunt);
   prop(steps, 'hidden', !s);
   if (!s) return;
@@ -240,6 +320,8 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (actCoach(ctx, el, action, ev)) return;
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
+  if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
+  if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */
   if (action === 'details') {
@@ -264,7 +346,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   track('leave_hunt_clicked');
   attr(btn, 'data-pending', true);
   renderHuntTopbar.patch(el, ctx);
-  const r = ownPartyOut(ctx.account, ctx.character).length > 1 ? await leaveOwnParty(ctx.account, ctx.character) : await ctx.character.leaveHunt();
+  const r = await leaveNow(ctx);
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
   text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));

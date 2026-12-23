@@ -45,7 +45,6 @@ export const BATTLE = {
   the_hunt: 'a caçada',
   walking_to_s: 'Andando até {name} ({left} s)',
   level_3: 'Nível {lv}',
-  min: '{math} min',
   eats: '{who} come {item}',
   drinks: '{who} bebe {item}',
   why_gold: 'ouro',

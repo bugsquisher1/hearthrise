@@ -7,6 +7,9 @@
 // browser's live view pay a kill by its own combat time, never by when the settle ran (the designer's rule 2), viewed or not.
 // No window holds the instant: 1000, the row as written. A malformed window is no window (the server's numbers, never repaired here).
 //
+// A GROUND WEEKEND'S DIAL (1583-ground-weekends.sql hr_live_find_windows, the member read's `live_finds`) is the same shape and the same read:
+// how much likelier a Rare is on the ground its row names, by the kill's own time (findMultFor; hunt-rewards.js).
+//
 // PURE ESM, dual-runtime. No clock, no randomness: the instant is the kill's (xp-share.js passes sc.atMs).
 // ============================================================
 
@@ -32,4 +35,19 @@ export function xpMultFor(sides, windowsOf) {
     const hit = live.find(([s]) => s.member && s.member.unitId === (hero && hero.id));
     return hit ? pmAt(hit[1], atMs) / 1000 : 1;
   };
+}
+
+/** THE PER-HERO RARE FIND HOOK (hunt-rewards.js `ctx.findMultOf(hero, atMs)`): the same read over each member's ground weekend windows. */
+export const findMultFor = xpMultFor;
+
+/**
+ * A TAVERN ROUND'S PARTY DAMAGE HOOK (combat-sim.js `ctx.dmgPmOf(members, atMs)`; owner 2026-12-22; 1629-round-bonus.sql hr_round_windows): each
+ * member's windows are its own account's bought hours, and the largest one that holds `atMs` among the members handed in (the party standing at
+ * that instant) covers all of them, once: two buyers in one party are worth one. Permille of a hero's damage; 1000 with none. Null when no
+ * member has a window, so a party that bought nothing runs exactly as before.
+ */
+export function partyDmgFor(sides, windowsOf) {
+  const live = new Map((sides || []).map((s) => [String(s.mi.key), windowsOf(s)]).filter(([, w]) => Array.isArray(w) && w.length));
+  if (!live.size) return null;
+  return (members, atMs) => members.reduce((pm, m) => Math.max(pm, live.has(String(m.key)) ? pmAt(live.get(String(m.key)), atMs) : 1000), 1000);
 }

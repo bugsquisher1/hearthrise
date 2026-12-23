@@ -11,7 +11,7 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-20",
+  "measured": "2026-12-22",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
@@ -38,10 +38,15 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 11,
+      "count": 18,
       "files": {
         "app.css": 2,
         "carry.css": 1,
+        "iron-hud.css": 2,
+        "iron-shop.css": 1,
+        "iron-talents.css": 1,
+        "iron-town.css": 2,
+        "iron.css": 1,
         "roads.css": 1,
         "shell.css": 3,
         "tower.css": 1,
@@ -50,6 +55,38 @@
       },
       "spellings": [
         "(prefers-reduced-motion: reduce)"
+      ]
+    },
+    {
+      "query": "(max-height: 899px)",
+      "count": 11,
+      "files": {
+        "heroes.css": 1,
+        "hunts-iron.css": 1,
+        "iron-hud.css": 1,
+        "iron-inventory.css": 1,
+        "iron-market.css": 1,
+        "iron-shop.css": 1,
+        "iron-storage.css": 1,
+        "iron-town.css": 1,
+        "iron-work.css": 1,
+        "iron.css": 1,
+        "report.css": 1
+      },
+      "spellings": [
+        "(max-height: 899px)"
+      ]
+    },
+    {
+      "query": "(min-width: 1600px) and (min-height: 960px)",
+      "count": 3,
+      "files": {
+        "iron-shop.css": 1,
+        "iron-work.css": 1,
+        "report.css": 1
+      },
+      "spellings": [
+        "(min-width: 1600px) and (min-height: 960px)"
       ]
     },
     {
@@ -111,6 +148,16 @@
       },
       "spellings": [
         "(min-width: 1900px)"
+      ]
+    },
+    {
+      "query": "(min-width: 2300px) and (min-height: 1200px)",
+      "count": 1,
+      "files": {
+        "hunts-iron.css": 1
+      },
+      "spellings": [
+        "(min-width: 2300px) and (min-height: 1200px)"
       ]
     },
     {

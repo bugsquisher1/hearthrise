@@ -22,6 +22,7 @@ import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
 import { partyPeersOf, inviteOwn, joinWith, invitePlayer, leaveThenJoin, leaveThenInvite } from './party-intents.js';
 import { ownPlanOf } from './leave-then-sections.js';
 import { huntOf } from './hunt-sections.js';
+import { trainingOf } from '../data/training.js';
 import { dangerOf } from './danger-sections.js';
 import { nameOf } from './item-sections.js';
 
@@ -38,7 +39,8 @@ export function partyOutOf(account, cs) {
   if (!p) return null;
   const mine = partyPeersOf(account, cs).filter((o) => o && o.status !== 'closed');
   const seats = new Set(mine.map((o) => (partyMembershipOf(o) || {}).me).filter(Number.isInteger));
-  const own = mine.filter(out);
+  /* a hero training after its job is not out: the party's Start sends it home itself (party-intents.js leaveTraining; town review T66) */
+  const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));
   const others = p.seats.filter((s) => s.hunting && !seats.has(s.seat)).map((s) => s.name);
   if (!own.length && !others.length) return null;
   const playing = own.map((o) => (dangerOf(o) || {}).playing).find(Boolean) || null;
@@ -175,12 +177,19 @@ export async function homeThenJoin(account, cs, invite, o = {}) {
  * Social, Friends, Invite again). `target`: { id, slot } or { name }, as the menu holds it. A hero in town sends the plain invite. A hero out
  * hunting sends ONE intent (party-intents.js leaveThenInvite, 1268-leave-then.sql): the server brings it home first only when the invite needs
  * it (no party yet: the first invite makes the party, in town) and invites once it is, page open or closed; its answer then carries `cameHome`.
+ * A hero that hides is `no_player` by id (1653-hidden-hero-doors.sql); one whose name the menu holds (it spoke in chat) is asked again by name.
  * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
  */
 export async function homeThenInvite(account, cs, target, o = {}) {
   const t = target && typeof target === 'object' ? target : {};
-  if (!out(cs)) return UUID.test(String(t.id)) ? invitePlayer(account, cs, t.id, Number.isInteger(t.slot) ? t.slot : null) : cs.inviteByName(t.name);
-  const r = await leaveThenInvite(account, cs, t);
+  const byId = UUID.test(String(t.id)), named = byId && typeof t.name === 'string' && t.name.trim().length >= 3;
+  if (!out(cs)) {
+    if (!byId) return cs.inviteByName(t.name);
+    const a = await invitePlayer(account, cs, t.id, Number.isInteger(t.slot) ? t.slot : null);
+    return named && a.error === 'no_player' ? cs.inviteByName(t.name) : a;
+  }
+  let r = await leaveThenInvite(account, cs, t);
+  if (named && r.error === 'no_player') r = await leaveThenInvite(account, cs, { name: t.name });
   return r.ok && r.pending ? planEnd(account, cs, [cs], o) : r;
 }
 

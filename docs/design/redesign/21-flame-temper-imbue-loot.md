@@ -15,7 +15,7 @@
 | System | The design in one line | Power ledger (`19`) | Server size |
 |---|---|---|---|
 | **Inner Flame** | One flame a company. Remains burn into height, height is Rare luck, height burns down only while heroes hunt, and what burns down is Flame Level, which is room | 0 steps. Luck, under `kitSpreadMax` | M. One company row, one burn verb, the drop roll reads one number |
-| **Temper** | Five ranks a gear slot, owned by the hero's slot. Each rank is +1 item Level on whatever that slot wears. Ranks open every 40 Levels. A new tier re-seats them for a share of their price | Temper slice, 5 steps on a whole kit | M. One table, two verbs |
+| **Temper** | Five ranks a gear slot, owned by the hero's slot. Each rank is +2 item Levels on whatever that slot wears (2026-12-22; it was 1, and the hit rounded it away). Ranks open every 40 Levels. A new tier re-seats them for a share of their price | Temper slice, 5 steps on a whole kit | M. One table, two verbs |
 | **Carry-over** | An Artificing job moves a piece's Traits onto a plain base of the same slot and the same or a higher tier. The old piece is destroyed | 0 new steps. Moves Traits inside the gear slice | M. One verb on the piece table (wave 4) |
 | **Imbuements** | Three a hero: an Edge on the weapon, a Ward on the body, a Leech on the helmet. Made by Artificing from a rare part of another ground and Remains. Each lasts 20 hunted hours while worn | Consumable slice, 2 steps each | M. Piece columns, one apply verb, new conditions |
 | **Personal loot** | Each hero rolls its own drops on every kill it was at, at 1 / (heroes at the kill) of the row's chance. No rare roll, no turns. Coin stays an even split | 0 steps. Per-hero pity narrows the luck spread | M. Replaces the party split's item half |
@@ -171,7 +171,7 @@ The Hearth window, one panel. The return card, one line. The hall, the fire.
 
 ### 2.2 Temper: rules and numbers
 
-- **A rank is +1 item Level on the slot** (`temperIlPerRank` 1, fixed by `19`'s 5-step budget). It adds to the piece's item Level inside the gear part, at the slot's weight. A whole kit at rank 5 is +5 steps (`19` row 4). It never counts for the wear check (`wearAhead`).
+- **A rank is +2 item Levels on the slot** (`src/data/temper.js` ilPerRank; systems audit 2026-12-22 item 16: at 1, one rank on a whole kit was under half a step and rounded to nothing. Blows now read part steps). It adds to the piece's item Level inside the gear part, at the slot's weight. A whole kit at rank 5 is +10 steps (`19` row 4). It never counts for the wear check (`wearAhead`).
 - **Ranks open by hero Level:** rank r at Level `temperRankEvery` x r: 40, 80, 120, 160, 200 (D-2).
 - **Price, in hours of wage at the worn piece's item step.** A full Temper is `temperHours` 3 hours of wage a piece on average, 39 for a whole kit of 13 slots, weighted by slot (`GEAR_STEPS.slotPm`) so a ring rank costs what it is worth: a slot's full Temper is `39 x slotPm / 1000` (weapon 7.8, ring 1.95). Ranks 1 to 5 take 1, 2, 3, 4 and 5 fifteenths of it. Half is Temper kits (Smithing goods at the piece's band, `09` chain 3), half is a fee, burned (`temperKitShare` 0.5).
 - **Re-seat at a new tier.** A slot's ranks are seated on a tier. A piece of a higher tier in that slot leaves the ranks unseated, and they count 0, until re-seated for `temperCarry` x the ranks' full price at the new item step. The plan's rule `Re-seat Temper · up to N hours of wage` (default on, N = the price at reference) does it at the next town stop, so nobody presses it (first principle). A piece of the same or a lower tier keeps them seated.
@@ -484,7 +484,7 @@ No new client verb. The settle credits each hero's bag with its own drops (`hr_h
 
 ### 7.1 How it plays
 
-- **Temper.** From Level 40 the smith tempers each gear slot, one rank every 40 Levels. A rank is one item Level on whatever that slot wears, so a whole kit at rank 5 is 5 Levels of power and never more. Each rank takes gold and that piece's band of Tempering Salts, which your company's Smithing mixes from three bars of the same metal. Iron's salts temper Iron, Steel's temper Steel, and so on to Dawnsteel.
+- **Temper.** From Level 40 the smith tempers each gear slot, one rank every 40 Levels. A rank is two item Levels on whatever that slot wears, so a whole kit at rank 5 is 10 Levels of power and never more. Each rank takes gold and that piece's band of Tempering Salts, which your company's Smithing mixes from three bars of the same metal. Iron's salts temper Iron, Steel's temper Steel, and so on to Dawnsteel.
 - **Imbuements.** From about Level 45 an Artificing hero makes an imbuement from five of one body's part and four Remains. You get one Edge, one Ward and one Leech a hero. Each one works on its own ground's problem (a Brute Edge on Muster's knights, a Fire Ward on Krell's Hold) and lasts 20 hunted hours. Three imbuements fill your hero's consumable room, so a damage meal on top of them adds nothing, and the hero card says so.
 
 ### 7.2 Rulings made here
@@ -830,7 +830,7 @@ No dial inside its band reaches the Mana Leech's coin bar. The owning dial (`lee
 ### 12.1 How it plays
 
 - The smith's crier sends a hero from Level 40 to Services at the Shop, and its link brings the Temper section into view. While the server's `temper_steps` switch is off the section is not drawn at all.
-- Each worn piece is a row: `Weapon · Temper 0 / 5 · Item Level 40`, then `Next: Temper 1 · +1 item Level` and `Needs 3 Fine Tempering Salts (3 held)`, and the press `Temper for 3,929 gp`, every number the server's quote. The first press asks `Temper Weapon to 1? · 3 Fine Tempering Salts · 3,929 gp · Gold left: 46,071 gp`, the second tempers it, and the row moves only with the server's answer.
+- Each worn piece is a row: `Weapon · Temper 0 / 5 · Item Level 40`, then `Next: Temper 1 · +2 item Levels` and `Needs 3 Fine Tempering Salts (3 held)`, and the press `Temper for 3,929 gp`, every number the server's quote. The first press asks `Temper Weapon to 1? · 3 Fine Tempering Salts · 3,929 gp · Gold left: 46,071 gp`, the second tempers it, and the row moves only with the server's answer.
 - A slot wearing a higher tier reads `Not seated` and offers `Re-seat for 2,979 gp`. A rank the hero's Level does not open yet reads `Next rank at Level 80`. Short of salts the row says `Need 2 more Fine Tempering Salts` and links `Made with Smithing 21`. While hunting the press is off and says `Leave the hunt to temper`.
 
 ### 12.2 What is built

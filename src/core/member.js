@@ -30,7 +30,7 @@ import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { BASIC_EFFECT_SHARE } from '../data/supply-basics.js';
 import { LANE_OF } from './hunt/conditions.js';
 import { gearPartPm } from './hunt/danger.js';
-import { defenseGearPm } from './hunt/amount.js';
+import { defenseGearPm, ammoStepsOf } from './hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { skillLevelPm } from './bands.js';
 import { resistProfile } from './elements.js';
@@ -150,6 +150,13 @@ export function heroSnapshot(state, c) {
      armor and ward ratings by weight, the weapon's top share of a reference health (data/amount.js blowTopBp), the crit chance and a
      damage food's bonus, each turned into conditional steps there. Every hero carries them; off the scale nothing reads them. */
   const dg = defenseGearPm(c.equipment, c.items, c.temperSteps);
+  /* THE AMMO'S STEPS on the scale (data/amount.js ammoSteps), and TEMPER'S OWN PART of the three ratings for the grounds off it (amount.js
+     chainSteps: they read no item Level), each only on a hero that has it */
+  const ammo = c.equipment && c.equipment.ammo, ammoRow = ammo && c.items ? c.items[ammo] : null;
+  /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
+  const ammoSt = ammoRow && ammoRow[(c.profile || DEFAULT_PROFILE).strengthBonusField] > 0 ? ammoStepsOf(ammo) : 0;
+  const bare = c.temperSteps ? defenseGearPm(c.equipment, c.items, null) : null;
+  const temperPm = bare ? { offense: gearPm - gearPartPm(c.equipment, c.items, null), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm } : null;
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
   const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, wt) ? AMOUNT.blowTopBp[wt] : AMOUNT.blowTopBp.neutral;
   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
@@ -158,7 +165,9 @@ export function heroSnapshot(state, c) {
     gearPm,
     skillGapPm,
     armorGearPm: dg.armorPm, wardPm: dg.wardPm, blowBp, critPm, buffDmgPm,
-    ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
+    ...(ammoSt ? { ammoSt } : {}), ...(temperPm && temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
+    /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
+    ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
     ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };
 }
 
@@ -423,12 +432,8 @@ export function memberSide(mi, ctx) {
         ...(typeof h.risk === 'string' && h.risk ? { risk: h.risk, danger: Number.isInteger(h.danger) ? h.danger : 0 } : {}),
         hold: Number.isInteger(h.hold) ? h.hold : null,
         leaveTogether: h.leaveTogether === true,
-        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the moves of another weapon the bar may hold and the build the settle
-           grants at every boundary (combat-sim.js syncUnit). Without them here a borrowed move never read its native blow and no build
-           reached the engine: both only on a hero that has them */
-        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),
-        /* a borrow handed whole with its price (heroSetup `lentPm`, the Lab's seam): only on a hero handed one */
-        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),
+        /* THE ROADS (src/core/talents.js; hunt-spawn.js heroSetup): the build the settle grants at every boundary (combat-sim.js
+           syncUnit), only on a hero that has one */
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
         /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
         ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),
@@ -514,7 +519,8 @@ const STORE_SHOT_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
 /* A shot's key in the frozen `shots` table: the item it spent and its share (1000 = carried, whole). */
 const shotKey = (ammo, sharePm) => String(ammo) + '|' + (Number.isInteger(sharePm) && sharePm >= 0 && sharePm < 1000 ? sharePm : 1000);
 /* One roll against a monster, as the frozen row keeps it (frozenSide gives it back in playerCombatRolls' shape). */
-const vsRow = (r) => ({ accuracy: finiteOr(r.accuracy, 0), critChance: finiteOr(r.critChance, 0), damageMult: finiteOr(r.weak && r.weak.damageMult, 1) });
+const vsRow = (r) => ({ accuracy: finiteOr(r.accuracy, 0), critChance: finiteOr(r.critChance, 0), damageMult: finiteOr(r.weak && r.weak.damageMult, 1),
+  ...(r.weak && r.weak.baneMult > 1 ? { baneMult: r.weak.baneMult } : {}) });
 
 /** The skills whose LEVEL the engine reads for a hero running `slots` (heroSlots rows): each ability's own skill (its unlock and rune version;
     a status's tick is a share of the caster's blow, statuses.js blowPm, and reads no skill). */
@@ -543,7 +549,7 @@ function shotItemsOf(hero) {
 
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
    and its own heal (selfHealPm), so its HP climbs in the browser as on the server. */
-const jewelSnap = (snap) => ({ ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}),
+const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}),
   ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 
@@ -580,7 +586,7 @@ export function frozenOf(side, kinds, atMs, monsters) {
   const session = {};
   for (const k of FROZEN_SESSION_KEYS) if (hs[k] !== undefined) session[k] = hs[k];
   return { hp: m.state.playerHp, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana, regenPm: m.state.regenPm,
-    snap: { ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...(snap.wornCutPm ? { wornCutPm: snap.wornCutPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
+    snap: { ...(snap.ammoSt ? { ammoSt: snap.ammoSt } : {}), ...(snap.temperPm ? { temperPm: snap.temperPm } : {}), ...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ...(snap.wornCutPm ? { wornCutPm: snap.wornCutPm } : {}), ...jewelSnap(snap), gearPm: snap.gearPm || 0,
       skillGapPm: snap.skillGapPm || 0,
       armorGearPm: snap.armorGearPm || 0, wardPm: snap.wardPm || 0, blowBp: snap.blowBp || 0, critPm: snap.critPm || 0,
       buffDmgPm: snap.buffDmgPm || 0,
@@ -604,7 +610,7 @@ export function frozenSide(row) {
   const snap = f.snap || { acc: 0, maxHit: 1, def: 0, armour: null };
   const vs = f.vs || {};
   const shots = f.shots && typeof f.shots === 'object' ? f.shots : {};
-  const rolled = (v) => ({ accuracy: v.accuracy, critChance: v.critChance, weak: { damageMult: v.damageMult } });
+  const rolled = (v) => ({ accuracy: v.accuracy, critChance: v.critChance, weak: { damageMult: v.damageMult, baneMult: v.baneMult || 1 } });
   const member = {
     key: row.key, seat: row.seat, unitId: Number.isInteger(row.unitId) ? row.unitId : null, hs, state, fx: {},
     family: f.family, armoured: f.armoured === true, shield: f.shield === true,

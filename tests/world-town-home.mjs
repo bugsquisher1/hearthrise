@@ -64,6 +64,7 @@ import { join, dirname, posix } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -77,7 +78,7 @@ async function load(base) {
     'src/world/core/facing.js', 'src/world/choreo.js',
   ].map(imp));
   const manifests = {};
-  for (const set of sets.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of sets.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES,
     lights: terrain.LIGHTS, terrains: book.terrains };
@@ -232,9 +233,9 @@ function check(M) {
     const r3 = M.home.furnish('home_cottage', { kitchen: 3 }, null);
     const r0 = M.home.furnish('home_cottage', {}, null);
     ok('F', got(r2) === want(2) && got(r3) === want(3), 'Kitchen 2 then 3 must show exactly those rungs\' pieces');
-    const cellar = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.cellar.rungs;
-    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'cellar' && p.x === cellar[0][0].x && p.y === cellar[0][0].y),
-      'an empty home shows no kitchen piece, and an unbuilt Cellar its signpost on the first piece\'s tile');
+    const garden = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.garden.rungs;
+    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'garden' && p.x === garden[0][0].x && p.y === garden[0][0].y),
+      'an empty home shows no kitchen piece, and an unbuilt Garden its signpost on the first piece\'s tile');
     /* QA pass 11: the deed's sign stood on the lamp's head. Its picture shares no pixel with any other the home can draw (the map's own objects, every
        rung of every room, the chests and the dummy) */
     const frameOf = (o) => { const s = M.book.sprites[o.id], f = s && s.frame, a = s && s.anchor; return f ? [o.x * T + T / 2 - a[0], (o.y + 1) * T - 1 - a[1], f[0], f[1]] : null; };
@@ -276,14 +277,14 @@ function check(M) {
     // HearthriseRooms global and showed no rooms whatever was bought). A stub hr_home_view answer,
     // read the way world-boot reads it (homeOf → homeEnv), furnishes exactly its rungs.
     const room = (id, name, level) => ({ room: id, name, level, rungs: 5, opens: 0, rung_name: null, next: null });
-    const section = { tier: 1, tiers: [], rooms: [room('kitchen', 'Kitchen', 2), room('library', 'Library', 1), room('trophy', 'Trophy Room', 1), room('cellar', 'Cellar', 0)] };
+    const section = { tier: 1, tiers: [], rooms: [room('kitchen', 'Kitchen', 2), room('library', 'Library', 1), room('trophy', 'Trophy Room', 1), room('garden', 'Back Garden', 0)] };
     const env = M.home.homeEnv(M.homeSec.homeOf({ read: (k) => (k === 'home' ? section : undefined) }));
     const lib = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.library.rungs[0][0];
     const fromServer = M.home.furnish('home_cottage', env.rooms, null, env.roomName);
     ok('F', env.tier === 1 && got(fromServer) === want(2) && fromServer.some((p) => p.ref && p.ref.room === 'library' && p.id === lib.id && p.x === lib.x && p.y === lib.y),
       'the server\'s home section (Kitchen 2, Library 1) must furnish those rungs: ' + JSON.stringify(env.rooms));
-    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'cellar' && p.plate && p.plate.text === 'Cellar'), 'an unbuilt room\'s signpost carries the server\'s room name');
-    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
+    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Back Garden'), 'an unbuilt room\'s signpost carries the server\'s room name');
+    ok('F', M.home.furnish('home_cottage', {}, null, M.home.homeEnv({ ...section, rooms: [] }).roomName).some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
     const none = M.home.homeEnv(M.homeSec.homeOf({ read: () => undefined }));
     ok('F', none.tier === null && Object.keys(none.rooms).length === 0, 'no home section is no rooms and an unknown property rung');
     /* HW-DRAWN: a work is sold only once it is drawn */
@@ -338,6 +339,11 @@ function check(M) {
     ok('H', opens('house', 'kitchen') === 'house' && opens('room', 'kitchen') === 'house', 'a home room\'s signpost and piece open the House screen, got ' + opens('house', 'kitchen') + ' / ' + opens('room', 'kitchen'));
     ok('H', opens('house', 'garden') === 'farm' && opens('room', 'garden') === 'farm', 'the Garden\'s signpost and pieces open the Farm, got ' + opens('house', 'garden') + ' / ' + opens('room', 'garden'));
     ok('H', M.pane.tapWindowOf('house', {}, seen) === null && M.pane.tapWindowOf('keeper', { window: 'settings' }, seen) === null, 'a tap naming no room, or a window no station names, opens nothing');
+    /* THE FIRE (town review 2026-12-23): under the new interface a press on it opens the Great Hearth's own window while the server sends it; the
+       chest on its ledge, today's interface and a hero without that window keep the Tower */
+    const lit = { read: (k) => (k === 'flame' || k === 'tower' ? {} : null) }, dark = { read: (k) => (k === 'tower' ? {} : null) }, fire = M.stations.TAP_OPENS.great_hearth;
+    const fires = [M.pane.tapWindowOf('keeper', fire, lit, true), M.pane.tapWindowOf('keeper', { window: 'tower', tab: 'chest' }, lit, true), M.pane.tapWindowOf('keeper', fire, dark, true), M.pane.tapWindowOf('keeper', fire, lit)];
+    ok('H', fires.join() === 'hearth,tower,tower,tower', 'the fire, its chest, the fire with no Remains to burn, and the fire in today\'s interface open ' + fires.join());
     const walk = M.steer.tapAction(town, { tile: [11, 9], hits: [{ id: 'hero', tx: 11, ty: 9, ref: null }] }, o);
     ok('H', walk.kind === 'walk' && walk.to.join() === '11,9', 'open ground is a walk');
     const exit = M.steer.tapAction(cottage, { tile: [22, 12], hits: [] }, o);
@@ -598,6 +604,7 @@ function plantIn(dir, rel, edits) {
 
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
+  ['H', 'the fire opens the Tower under the new interface', 'src/app/world-pane.js', [["if (iron && kind === 'keeper'", "if (false && kind === 'keeper'"]]],
   ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
   ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/maps/home_cottage.js', [["{ id: 'lamppost', x: 14, y: 10 }", "{ id: 'lamppost', x: 14, y: 9 }"]]],
   ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],
@@ -626,7 +633,7 @@ const MUTANTS = [
   ['H', 'the hatch starts the hunt', 'src/world/world-boot.js', [["    hunt: (id) => emit('entrance', { hunt: id }),", "    hunt: (id) => { win.startHunt(id); return emit('entrance', { hunt: id }); },"]]],
   ['S', 'a corner-cutting walk', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
   ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['      const at = steer.step(now);', '      if (steer.restMs(now) >= 3000) steer.walkTo(map.stations.combat || map.start, now, false);\n      const at = steer.step(now);']]],
-  ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(pick.tile, now, true);", '']]],   // every station opens a window since the bench cut
+  ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(besideOf(pick, act), now, true);", '']]],   // every station opens a window since the bench cut
   ['S', 'a hunt ends where the hero stood before it', 'src/world/world-boot.js', [['walk = null; lastWalk = null; keys.clear(); forgetPos(G);', 'walk = null; lastWalk = null; keys.clear();']]],
   ['S', 'forgetPos forgets nothing', 'src/world/store.js', [['  delete worldOf(G).pos;', '  void worldOf(G);']]],
   ['K', 'a held key takes one step and stops', 'src/world/steer-local.js', [['const next = legs.shift() || heldStep(fx, fy);', 'const next = legs.shift() || (leg ? null : heldStep(fx, fy));']]],

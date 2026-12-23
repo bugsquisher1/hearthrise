@@ -36,8 +36,10 @@ export function bandOf(row) {
  * cannot be made "more than certain", and letting a buff scale it would
  * silently turn a guarantee into a multi-roll.
  *
- * @param {{ id?: string, ch: number }} row
+ * @param {{ id?: string, ch: number, band?: string }} row
  * @param {{ dropMult?: number, dropBuff?: number, featuredMult?: number, depthPm?: number, share?: number }} [mods]
+ *   featuredMult  a ground weekend's dial at the kill (src/core/live-events.js findMultFor): the Rare band's rows alone, never a Trophy,
+ *            a key, a cache or plain loot. Absent: 1
  *   depthPm  the Danger scale's depth on the kill's own table, permille (src/core/hunt/danger.js dangerDial dropPm; absent off the scale)
  *   share    PERSONAL LOOT (src/core/hunt/took-part.js, hunt-rewards.js): the heroes rolling this kill, each at 1 / share of the row's whole
  *            chance after every multiplier and the cap, a guarantee's too, so the kill's expected drops are the row's in any party
@@ -54,7 +56,7 @@ function wholeDropChance(row, m) {
   if (row.ch >= 1) return Math.min(1, row.ch);
   const dropMult = m.dropMult == null ? 1 : m.dropMult;
   const dropBuff = m.dropBuff || 0;
-  const featured = m.featuredMult == null ? 1 : m.featuredMult;
+  const featured = m.featuredMult == null || row.band !== 'rare' ? 1 : m.featuredMult;
   const depth = Number.isFinite(m.depthPm) && m.depthPm > 0 ? m.depthPm / 1000 : 1;
   return Math.min(0.95, row.ch * dropMult * (1 + dropBuff) * featured * depth);
 }

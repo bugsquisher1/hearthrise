@@ -119,7 +119,7 @@ const SEQUENCE_REFS = Object.freeze({ 'public.hunt_session_tally': ['ledger_hwm'
 const PRE_NAMES = Object.freeze({ hrsr_role_of: 'hr_hunt_role_of', hrsr_role_view: 'hr_role_view', hrsr_sections: 'hr_state_sections_of' });
 /* Bodies a LATER file moved on purpose. Their old pre-image would undo that file, not the settle-cost lanes (party-truth's why a
    friend's end sent a hero home; the cut's gold kind, the bench tax's line gone), so the "before" image holds the body as the chain ended, taken before any plant. */
-const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql', hr_gold_kind: '1079-one-town-work-cut.sql', hr_social_party_view: '2027-03-05-hero-colors.sql',
+const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql', hr_gold_kind: '1079-one-town-work-cut.sql', hr_social_party_view: '1651-party-people-names.sql',
   /* a bundle outfit (the Sweep's Coat) is owned only by the hero that used its bundle: the plan cache's SQL pre-image owns it for everyone */
   hr_outfit_owned: '2027-04-30-sweeps-coat.sql',
   /* each setup says what it fights as and whether its gear is on (a setup switches mid-hunt, bar only): the plan cache's pre-image says neither */
@@ -326,9 +326,14 @@ async function main() {
     /* SB-4's mutants, planted after the files: a converted helper that answers one key differently (the hero's base HP:
        the reads move), and one the COMMIT runs that stamps a hunt's gold under another kind (only the written rows move). */
     const sb4Mutants = [
-      ['helperAnswersMoved', 'a restated helper answers base HP + 1', `create or replace function public.hr_hunt_limit(p_key text) returns integer language plpgsql stable
-      set search_path = public, pg_catalog as $m$ begin return (select value from public.hr_hunt_limits where key = p_key)
-        + case when p_key = 'hp_base' then 1 else 0 end; end $m$;`, (d) => d.some((k) => !k.startsWith('rows ') && k !== 'commit')],
+      ['helperAnswersMoved', 'a restated helper answers base HP + 1', () => {
+        const file = readFileSync(join(ROOT, 'supabase', 'migrations', '1628-settle-leaf-functions.sql'), 'utf8').replace(/\r\n/g, '\n');
+        const at = file.indexOf('create or replace function public.hr_max_hp(');
+        const ddl = file.slice(at, file.indexOf('$function$;', at) + 11);
+        const moved = ddl.replace('floor((v_base + v_per', 'floor((v_base + 1 + v_per');
+        if (at < 0 || moved === ddl) throw new Error('settle-budget: 1628 no longer states hr_max_hp over v_base');
+        return moved;
+      }, (d) => d.some((k) => !k.startsWith('rows ') && k !== 'commit')],
       /* the trigger stamps every gold row's kind with it: an allowed kind, so the commit lands and only its rows move */
       ['commitHelperMoved', 'the commit\'s gold-kind helper files hunt loot as a sale', () => {
         const ddl = backToSql('hr_gold_kind')();

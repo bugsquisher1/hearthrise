@@ -722,8 +722,8 @@ async function huntArms(mutate, M) {
       ok(!c.bad.length && c.purse === 300 + c0 + c1 - bill.gold && c.purse >= 300, `G5: the chain ${JSON.stringify(c.bad)}; purse ${c.purse}, expected ${300 + c0 + c1 - bill.gold}`);
     }
     for (const door of ['tick', 'settle']) {
-      /* the rest of the hunt: the browser closed (the tick, to 10 min), then watched (the player's settle, to now) */
-      const v = await M.HS.settleHunt(door === 'tick' ? { exec: d.exec, user: u, slot: 0, mode: 'tick', grounds: {}, atMs: from + 10 * 60000 }
+      /* the rest of the hunt: the browser closed (the tick, to 4 min: the party outgrows the Cellar seconds later), then watched (the player's settle, to now) */
+      const v = await M.HS.settleHunt(door === 'tick' ? { exec: d.exec, user: u, slot: 0, mode: 'tick', grounds: {}, atMs: from + 4 * 60000 }
         : { exec: d.exec, user: u, slot: 1, mode: 'settle', bucket: null, project: true, live: true, grounds: {} });
       say(`G5 ${door}: ${v && v.outcome}; purse ${await d.purse(u)}`);
       ok(v && v.outcome === 'paid', `G5 ${door}: the party's settle answered ${JSON.stringify(v && { outcome: v.outcome, reason: v.reason })}`);

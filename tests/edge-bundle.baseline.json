@@ -1303,6 +1303,116 @@
         "bytes": 4145143,
         "on": "2026-12-22",
         "why": "set/v0.3.37 merge: armor and mana fixes (+5,895 B, AMOUNT.cutSteps, capes, protection) raised on claude/project-thread-0syooh from an older base; their raise and the talent-test raise (practice.js) did not add"
+      },
+      {
+        "bytes": 4147847,
+        "on": "2026-12-22",
+        "why": "set/v0.3.38: featured weekends (+2,699 B, live find windows in core) on top of the v0.3.37 armor and talent-test raises"
+      },
+      {
+        "bytes": 4148229,
+        "on": "2026-12-22",
+        "why": "set/v0.3.38: playing with a friend (combat-sim shared Cellar end at Level 5, carry-on into a friend's hero) on top of weekends"
+      },
+      {
+        "bytes": 4148523,
+        "on": "2026-12-22",
+        "why": "merge: weekends + friend play + mounts with new-player part 2 (Wickstead danger.js) and v0.3.37 reds fixes (talent-test rewardSwing move)"
+      },
+      {
+        "bytes": 4153654,
+        "on": "2026-12-22",
+        "why": "the Level 15 rings and earrings (journeyman-pieces.js, their gear stats), which the settle reads off a worn hero, and the house's block discount in homestead-tiers.js"
+      },
+      {
+        "bytes": 4155398,
+        "on": "2026-12-22",
+        "why": "the co-op bonus (owner 2026-12-22): PAY.friendPay and the engine counting the accounts of the living heroes at a kill (xp-share.js accountsOf, accountHook)"
+      },
+      {
+        "bytes": 4167465,
+        "on": "2026-12-22",
+        "why": "the systems audit fixes merged onto set/v0.3.38 (49eb2b2d31): ammo, bane and Trait terms in the open grounds' damage, signature-chance.js, killWeight's boss pay, the follower walk-back, the last town job after stamina"
+      },
+      {
+        "bytes": 4182538,
+        "on": "2026-12-22",
+        "why": "merge: Mossback's room, points and damage mark (world-boss.js, EVENT_GROUNDS, perks.js worldBossBuff) on top of the systems audit fixes"
+      },
+      {
+        "bytes": 4184941,
+        "on": "2026-12-22",
+        "why": "A Tavern round's 5% party damage (S-206): the member's bought hours in the settle and the start point, the hook in the engine, the round's hours in gold-sinks.js"
+      },
+      {
+        "bytes": 4188627,
+        "on": "2026-12-22",
+        "why": "each talent rank strengthens its own ability (talents.js RANK_BONUS and rankGives, owner 2026-12-22)"
+      },
+      {
+        "bytes": 4192376,
+        "on": "2026-12-22",
+        "why": "Under-level heroes read gear and skill instead of Level alone, and Careful and Steady never lose a hero (danger.js stanceSave), owner 2026-12-22"
+      },
+      {
+        "bytes": 4196014,
+        "on": "2026-12-22",
+        "why": "the three named finds (items, drops, a Signature, a bane in a move's blow, Bone Wing's kill rate)"
+      },
+      {
+        "bytes": 4211792,
+        "on": "2026-12-22",
+        "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4215899,
+        "on": "2026-12-22",
+        "why": "Bold's finds and harder blows, the pity lift, the new default settings, on the set with the hunt look-ahead"
+      },
+      {
+        "bytes": 4216080,
+        "on": "2026-12-22",
+        "why": "the Slake's fade past Level 65"
+      },
+      {
+        "bytes": 4216241,
+        "on": "2026-12-22",
+        "why": "the Mill Cellar's health note and its advice rows"
+      },
+      {
+        "bytes": 4219916,
+        "on": "2026-12-23",
+        "why": "the whole worker's CPU meter, saves sharing a worker are cut or deferred before its 2 s (hunt-settle.js), on the fight defaults"
+      },
+      {
+        "bytes": 4220299,
+        "on": "2026-12-23",
+        "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4220935,
+        "on": "2026-12-23",
+        "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
+      },
+      {
+        "bytes": 4222267,
+        "on": "2026-12-23",
+        "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4222846,
+        "on": "2026-12-23",
+        "why": "the new UI copy joined with set/v0.3.39 fc25bab571: training has no longest session (13w51h, trainingStopMs) and workstation prices in goods (1675); no new module"
+      },
+      {
+        "bytes": 4184459,
+        "on": "2026-12-23",
+        "why": "cut locked in (38387 bytes)"
+      },
+      {
+        "bytes": 4184019,
+        "on": "2026-12-23",
+        "why": "cut locked in (440 bytes)"
       }
     ]
   }

@@ -48,9 +48,11 @@ import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
 import { jobFaces, IMBUE_JOBS, TRADES, toolItemOf } from './trades.js';
+import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
+import { WORLD_BOSS_TROPHY, WORLD_BOSS_CLOAKS } from './world-boss.js';
 import { HUNT_INDEX } from './hunts.js';
 import { TRAINING_GEAR_ITEMS } from './training.js';
 import { CHEST_KEYS, CATACOMB_KEYS, HEARTH_CHEST_KEYS, CINDERS, CHEST_OUTFITS } from './chests.js';
@@ -58,7 +60,7 @@ import { STEP_MATERIALS } from './gear-tiers.js';
 import { STEP_TRAIT_PIECES, TRAIT_BASE_HOLDS } from './slot-ladders.js';
 import { basePiecesOf } from './base-drops.js';
 import {
-  cropProductIds, seedIds, combatDropIds,
+  seedIds, combatDropIds,
 } from './item-authority.js';
 
 /* THE TRAIT CRAFT'S DOOR (09-crafting.md 4.13, the bench cut): Artificing's Trait craft, after v0.3.0, sets a Trait on each HELD base
@@ -80,6 +82,9 @@ export { ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS };
    still contains `needle`, so a row here cannot outlive the code it describes. */
 export const CODED_SOURCES = Object.freeze({
   burnt_food:    Object.freeze({ label: 'a burnt cook', file: 'src/data/core-model.js', needle: "BURNT_ITEM = 'burnt_food'" }),
+  /* the world boss's claw and cloaks: his chest pays them (1562-world-boss.sql), nothing drops them */
+  ...Object.fromEntries([WORLD_BOSS_TROPHY, ...WORLD_BOSS_CLOAKS].map((r) => [r.id, Object.freeze({ label: 'the world boss reward (hr_world_boss_claim)',
+    file: 'supabase/migrations/1562-world-boss.sql', needle: 'create or replace function public.hr_world_boss_claim(' })])),
   /* dungeon_scrip and hearth_token were cut whole with the old dungeons, the scrip and the bond (2026-11-20, plan L10). */
 });
 
@@ -120,23 +125,23 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   'cistern_venom_gland', 'knotted_tails',
   /* Mosslight Glade's five (lane c-ground-16-31), the same promise; and Rook's Whistle, the glade's rare, a
      collector's piece like the Alpha Fang and the Crown Shard until the roster gives the rares a job. */
-  'crow_quill', 'snare_wire', 'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
+  'sluice_crust', 'rooks_moss_charm', 'rooks_whistle',
   /* The Cellar's and the Warrens' imbuement items (loot bands phase C, the same promise), and the two boss Trophies: collector's
      pieces until the Trophy Room wall hangs boss trophies (it hangs Bestiary mounts only today). */
-  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'dented_copper_pot', 'foremans_lash', 'coppercaps_tallow',
-  'rat_kings_crown', 'coppercaps_cauldron',
+  'giant_rat_hide', 'hive_wasp_stinger', 'glowing_copper_fleck', 'skulkers_shiv', 'foremans_lash', 'coppercaps_tallow',
+  'rat_kings_crown', 'coppercaps_cauldron', 'mossbacks_claw',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
   'granary_whisker', 'loft_web', 'torn_company_badge',
   /* the boar and the bear (lane b-unsourced-items): their imbuement items */
   'orchard_boar_tusk', 'brook_bear_tooth',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
-  'green_rivet', 'barge_nail', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
+  'green_rivet', 'mudlark_hook', 'color_cord', 'pike_band', 'ford_weed', 'ledger_leaf', 'toll_token',
   /* the Muster Barrows' four (lane/b-muster-barrows), the Pyre Field's five (lane/b-pyre-field) and Krell's Hold's five (lane/b-krells-hold-pack), the same promise */
   'coffin_nail', 'urn_shard', 'sergeant_spur', 'hasks_coin',
-  'pike_ferrule', 'rake_tine', 'kennel_tag', 'shroud_pin', 'warrant_seal',
+  'kennel_tag', 'shroud_pin', 'warrant_seal',
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
-  'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
+  'deserters_buckle', 'jackdaw_hoard', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
@@ -151,7 +156,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'burnt_food',
   /* the Charwood's five (the designer, 2026-12-15), the same promise */
   'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
   /* the Icehouse's five (the designer, 2026-12-15), the same promise */
-  'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  'sleet_ball', 'pikemans_tabard', 'coldwell_key',
   /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
   'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
@@ -237,7 +242,7 @@ const OPEN_BODY_DROPS = new Set(Object.values({ ...OPEN_GROUNDS, ...OPEN_HALL_GR
 /* every good made ONLY by a job of a band no open ground opens: no open body, crop, listed Shop row or kit has it, and no job of an open band */
 function stagedJobGoods() {
   const deepest = deepestBandOf(OPEN_GROUNDS), jobs = jobFaces();
-  const other = new Set([...OPEN_BODY_DROPS, ...Object.values(CROPS).map((c) => c.prod), ...Object.keys(START_INVENTORY), ...jobs.filter((j) => j.band <= deepest).map((j) => j.output),
+  const other = new Set([...OPEN_BODY_DROPS, ...Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod), ...Object.keys(START_INVENTORY), ...jobs.filter((j) => j.band <= deepest).map((j) => j.output),
     ...SHOP_OFFERS.filter((o) => o && SHOP_LISTED_OFFER_IDS.has(o.id)).flatMap((o) => (o.grant || []).map((g) => g && g.id)),
     ...Object.keys(CODED_SOURCES)]);
   return [...new Set(jobs.filter((j) => j.band > deepest).map((j) => j.output).filter((id) => ITEMS[id] && !other.has(id)))];
@@ -441,7 +446,7 @@ export function recipeInputs(r) {
 /** id -> [source labels]. */
 export function itemSources() {
   const m = new Map();
-  addSet(m, cropProductIds(), 'harvested');
+  addSet(m, new Set(Object.values(CROPS).filter((c) => !('retired' in c)).map((c) => c.prod)), 'harvested');
   addSet(m, combatDropIds(), 'monster drop');
   /* (no bench row makes anything: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill, 2026-12-05) */
   /* the HELD Trait bases (slot-ladders.js TRAIT_BASE_HOLDS): a door on paper until Artificing's Trait craft ships (UNREACHABLE.traitBase) */
@@ -494,6 +499,8 @@ export function itemUses() {
   for (const j of jobFaces({ tools: true })) for (const id of j.inputs) push(m, id, j.trade + ' job input');
   /* a trade's tool (09-crafting 4.19): a start of that trade takes a made one when the last is worn out (1522-work-tools.sql) */
   for (const t of Object.keys(TRADES)) push(m, toolItemOf(t), 'worn out by ' + t);
+  /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
+  for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
   for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');
   addSet(m, seedIds(), 'planted');
   addSet(m, HEARTHFIND_ITEMS, 'a Hearthfind set piece');

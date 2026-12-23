@@ -41,10 +41,12 @@ import { STANCE_IDS } from './danger-sections.js';
 import { t } from '../data/player-text.js';
 import { heroVitalsOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { TOWN_NAME } from '../data/world/town/plan.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
+const OUTFIT = /^[a-z0-9_]{1,32}$/;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : t('link.adventurer'));
@@ -78,6 +80,8 @@ function seatOf(s, hunt, at, now) {
     staminaLowMs: num(s.stamina_low_ms) !== null && s.stamina_low_ms >= 0 ? s.stamina_low_ms : null,
     /* 1093-party-rule.sql: while the party hunts on, how this seat's own hunt ended (the rest are told) */
     ended: s.hunting === true ? null : endedOf(s.ended, hunt),
+    /* what the seat's hero wears and its colors, as the hunt draws it; null: its role's own */
+    outfit: isObj(s.outfit) && typeof s.outfit.id === 'string' && OUTFIT.test(s.outfit.id) ? s.outfit.id : null, dye: isObj(s.outfit) ? dyeKeyOf(s.outfit.colors) : null,
   };
 }
 
@@ -139,6 +143,8 @@ export function partyPeopleOf(cs) {
     out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });
     /* glow: the weapon glow tier the hero shows (1104-weapon-glow-seen.sql hr_social_party_view), or null */
     out.get(p.seat).glow = glowKeyOf(p.glow);
+    /* player: the name another account's player is known by (1651-party-people-names.sql), or null: the new interface's Party writes it on the banner */
+    out.get(p.seat).player = typeof p.player === 'string' && p.player.trim() ? p.player.trim().slice(0, 24) : null;
   }
   return out;
 }
@@ -150,7 +156,10 @@ export function invitesOf(cs) {
   const out = [];
   for (const i of v.slice(0, 16)) {
     if (!isObj(i) || typeof i.id !== 'string' || !UUID.test(i.id)) continue;
-    out.push({ id: i.id, hunt: typeof i.hunt === 'string' && HUNT.test(i.hunt) ? i.hunt : null, from: name(i.from) });
+    out.push({ id: i.id, hunt: typeof i.hunt === 'string' && HUNT.test(i.hunt) ? i.hunt : null, from: name(i.from),
+      /* 1651-party-people-names.sql: share, the seats a Join would give this account now; can, the slots of its heroes free to come; bar, why nobody can. Each null: not said */
+      share: Number.isInteger(i.share) && i.share >= 0 ? Math.min(i.share, 4) : null, can: Array.isArray(i.can) ? i.can.slice(0, 8).filter((n) => Number.isInteger(n) && n >= 0 && n <= 5) : null,
+      bar: i.bar === 'party_full' || i.bar === 'party_hunting' ? i.bar : null });
   }
   return out;
 }
@@ -174,11 +183,11 @@ export function huntName(id) { return (id && HUNT_INDEX[id] && HUNT_INDEX[id].na
 /* A town activity in words, by the server pointer's kind. The one town pointer left is a training session: a job is the trade_jobs
    section's, never a pointer, and the Great Hearth's fuel runs (the last artisan pointer) retired with the old Inner Flame skill
    (lane/cloud-retire-flame-skill, 2026-12-05). */
-const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });
+const TOWN_KIND_WORDS = Object.freeze({ training: () => t('link.training') });
 
 /** The town activity the server's pointer names ("training"), or null when there is none. Pure. */
 export function townActivityWords(st) {
-  return isObj(st) && Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind) ? TOWN_KIND_WORDS[st.active_kind] : null;
+  return isObj(st) && Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind) ? TOWN_KIND_WORDS[st.active_kind]() : null;
 }
 
 /* A fight's line: "Hunting in Mill Cellar", or a training session's own ("Training Melee at the Training Yard"): a yard session is a
@@ -203,7 +212,7 @@ export function assignmentOf(cs) {
   /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
   const job = !st.active_kind || st.active_kind === 'idle' ? openJobOf(cs) : null;
   if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
-  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle') };
+  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle', { town: TOWN_NAME }), short: t('link.idle') };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
   return { kind: 'busy', where: null, text: t('link.in_town', { what }) };
 }

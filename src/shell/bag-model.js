@@ -42,18 +42,18 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js';
+import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js';
-import { weightOf } from '../core/upgrade-pick.js';
+import { t } from '../render/player-text.js'; import { ironStat } from './iron-stats.js';
+import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
-import { bandOf } from '../core/drops.js';
-import { REVEAL_BANDS } from '../data/loot-bands.js';
+import { isRareRow, isRareItem } from '../core/rare-items.js';
 import { dec, fold } from '../data/lang.js';
+import { perkSwaps } from '../render/source-names.js';
 
 /* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
    kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
@@ -106,10 +106,10 @@ const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQU
 /** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
 
-let HOME_SPENDS = null;
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
    room: homestead-tiers.js), and the storage chests. */
 const heldRoomRung = (o) => (o.grant || []).some((g) => g && HELD_HOME_ROOMS.some((r) => g.id === 'room:' + r));
+let HOME_SPENDS = null;
 function homeSpends() {
   if (HOME_SPENDS) return HOME_SPENDS;
   HOME_SPENDS = new Set();
@@ -127,9 +127,8 @@ export const temperSpends = (id) => TEMPER_SPENDS.has(id);
 /* the parts an imbuement row names (src/data/imbue-rules.js), read once */
 let PARTS = null;
 /**
- * Is this item kept for a use the game plans but has not built? An imbuement's part: a body's part that an imbuement row names
- * (src/data/imbue-rules.js) is a Material and never bulk-sold, while the Artificing bench that makes it is dark. A part no row names is
- * Junk and sells (lane/tp-im-steps, 2026-11-26: the old field promised every part an imbuement). From the rows, so a new row files its part.
+ * Is this item kept for a use the game plans but has not built? A body's part that an imbuement row names (src/data/imbue-rules.js) is a
+ * Material and never bulk-sold while the Artificing bench is dark; a part no row names is Junk and sells. From the rows, so a new row files its part.
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
 let CARRY_PARTS = null;
@@ -143,17 +142,12 @@ function carryParts() {
 }
 /** Is this item one Carry over spends? */
 export const carrySpends = (id) => carryParts().has(id);
-/** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
-export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
+export const benchSpends = (id) => BENCH_GOODS.includes(id);   // does a workstation tier take this item?
+/** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
+export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 
-/** A Rare row: a revealed band (a Rare or Trophy row), not a server-only surprise. */
-export const isRareRow = (d) => !!d && d.lucky !== true && d.salvage !== true && d.ch < 1 && REVEAL_BANDS.includes(bandOf(d));
-let RARE_ITEMS = null;
-/** Is this item a Rare somewhere (the Hunts page's own test, and the away card's "Best find")? From the rows, built once. */
-export function isRareItem(id) {
-  if (!RARE_ITEMS) { RARE_ITEMS = new Set(); for (const m of Object.values(MONSTERS)) for (const d of (m && m.drops) || []) if (isRareRow(d)) RARE_ITEMS.add(d.id); }
-  return RARE_ITEMS.has(id);
-}
+/* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
+export { isRareRow, isRareItem };
 let EVERYDAY = null;
 /** Is this item a Rare wherever it drops (Rook's Whistle), not a ground's everyday piece as well (the Iron Helm: Rare on the Thicket's den mother, Scarce in the Glade)? */
 export function isRareOnly(id) {
@@ -407,7 +401,8 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions. */
+/* Stat keys in reading order, with their words; `pct` values are fractions. The three damage numbers say where they count: on the open
+   grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
@@ -418,13 +413,13 @@ const STATS = Object.freeze([
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
-const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
-const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
+const resistLabel = (k) => { const v = { element: t('monster.el_' + k) }; return ironStat('resist', v) || t('item.resist_taken', v); };
 const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
 const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
@@ -434,10 +429,10 @@ export function baneKindName(cls) {
   return row ? row.name : String(cls);
 }
 /* A PIECE'S BANE (`bane`: { class, mult } or a list; any worn slot, src/core/bane.js baneIndex), one line a kind in bane.js's order, its value
-   the ENGINE's clamped multiplier less one (baneMultFor): "Damage to Vermin monsters +10%". A side-grade's worth is its attribute: left off the
+   what the engine's clamped multiplier (baneMultFor) lands on an open ground (upgrade-pick.js banePctOf): "Damage to Vermin monsters +7%". A side-grade's worth is its attribute: left off the
    compare, Kingstooth read as "−1 Melee damage" against the Iron Sword and nothing else (lane/a-compare-lines 2026-11-16, re-landed by
    lane/a-honesty-rescue). The key is the field and its class (`bane.vermin`), as a resistance's is (`resistPm.ember`). */
-const baneValue = (it, cls) => (it ? baneMultFor(cls, baneIndex({ piece: 'it' }, { it })) - 1 : 0);
+const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piece: 'it' }, { it }))) / 100 : 0);
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
 /** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
@@ -447,7 +442,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -461,7 +456,7 @@ export function statLines(id) {
 }
 
 /** The change wearing `id` instead of `worn` makes, stat by stat: [{ label, delta, text }]. An attribute only one of the two carries is
-    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+10% Damage to Vermin monsters"). */
+    a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters"). */
 export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
@@ -476,7 +471,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);
@@ -486,12 +481,10 @@ export function compare(id, worn, hero) {
     const d = baneValue(a, c) - baneValue(b, c);
     if (Math.abs(d) > 1e-9) out.push({ label: baneLabel(c), delta: d, text: (d > 0 ? '+' : '−') + pctWords(Math.abs(d)) });
   }
-  return out.concat(vitalsSwap(id, worn, hero));
+  return out.concat(perkSwaps(a, b), vitalsSwap(id, worn, hero));
 }
 
-/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7: Studded vs a worn Platebody said nothing of the health the heavy piece gave): heavy
-   pieces raise max health, light ones max mana (src/core/vitals.js, the engine's formula), so with the hero's Level and worn set known the
-   compare says each change. Nothing without them. Pure. */
+/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7), by the engine's formula (src/core/vitals.js), when the hero's Level and worn set are known. Pure. */
 function vitalsSwap(id, worn, hero) {
   const it = ITEMS[id];
   if (!hero || !Number.isInteger(hero.level) || !it || !it.slot) return [];
@@ -502,8 +495,8 @@ function vitalsSwap(id, worn, hero) {
   const hp = maxHpFor(hero.level, then.heavy) - maxHpFor(hero.level, now.heavy);
   const mp = maxManaFor(hero.level, then.light) - maxManaFor(hero.level, now.light);
   const out = [];
-  if (hp) out.push({ label: t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
-  if (mp) out.push({ label: t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
+  if (hp) out.push({ label: ironStat('hp') || t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
+  if (mp) out.push({ label: ironStat('mana') || t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
   return out;
 }
 

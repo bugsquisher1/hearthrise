@@ -6,6 +6,7 @@
 // (lane/a-next-steps; the designer's handoff, board "2026-11-15 The audit's balance findings" F8 and F12: gear ahead as power):
 //   weapon   the Shop's armory weapon of the hero's family it wears within WEAPON_AHEAD Levels (designer 2026-12-11), covered: gear's, ahead of the rest;
 //            short: on the shelf, so the nearest names it with how much more it needs
+//   perk     a ring or earrings with a perk of the player's choosing (perkRows), covered: after the weapon; short: on the shelf
 //   gear     a Shop piece Equip upgrades would put on (upgrade-plan.js upgradePlan, the one plan every Equip press uses,
 //            over the worn set after the bag's own upgrades go on): a weapon first, then a bare slot, then the cheapest, never one the bag holds. Its weight rule
 //            is the plan's (weightFits, designer ruling 2b of 2026-11-18): a bare slot any weight, a worn piece off the
@@ -42,7 +43,7 @@ import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
 import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
-import { wherePlaces } from './item-lore.js';
+import { wherePlaces, perkNames } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -119,8 +120,9 @@ export function gearPicks(o) {
   return picks.map((p) => Object.assign({}, p, { gold: price.get(p.id), offer: offer.get(p.id) }));
 }
 
-/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
-export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+/** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
+    instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
+export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => (Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })) : []);
 
 function gearBuy(o) {
   const p = gearPicks(o)[0];
@@ -153,6 +155,25 @@ function weaponRows(o) {
   const w = what(itemName(p.id), price.get(p.id), now ? null : it.reqLv || 1);
   return [{ kind: 'weapon', gold: price.get(p.id), what: w, title: buyLine(w),
     words: gains && p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) }) : '', icon: p.id, place: { kind: 'shop', item: p.id } }];
+}
+
+/* A PERK TO CHOOSE (2026-12-22, src/data/journeyman-pieces.js): the Shop's rings and earrings that each beat what the slot wears and trade off
+   among themselves (upgrade-plan.js `choices`), within WEAPON_AHEAD Levels as the weapon is. Equip upgrades never breaks that tie, so gearBuy never
+   names one; this names the slot and its perks and the player picks. Rings first. None while the bag holds one of them. */
+function perkRows(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].jewelPerks && Number.isSafeInteger(x.price));
+  if (level === null || !offers.length) return [];
+  const price = new Map(offers.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: level + WEAPON_AHEAD,
+    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const open = plan.choices.filter((c) => !c.keeps && c.ids.every((id) => price.has(id) && fitsLevel(ITEMS[id], level)) && !c.ids.some((id) => inBag(o, id)));
+  const c = open.find((x) => ITEMS[x.ids[0]].slot === 'ring') || open[0];
+  if (!c) return [];
+  const id = [...c.ids].sort((a, b) => (price.get(a) - price.get(b)) || (a < b ? -1 : 1))[0], it = ITEMS[id];
+  const w = what(t(it.slot === 'ring' ? 'summary.name_perk_ring' : 'summary.name_perk_earrings'), price.get(id), meets(it, o.skills, level) ? null : it.reqLv);
+  return [{ kind: 'perk', gold: price.get(id), what: w, title: buyLine(w), words: listWords(c.ids.map((x) => itemName(x) + ' (' + perkNames(x) + ')'), 3, 'or'), icon: id,
+    place: { kind: 'shop', item: id } }];
 }
 
 /* Every armor row for a slot, by weight, built once from the catalogue (a new piece's row joins with no code). */
@@ -219,8 +240,8 @@ function findPiece(o) {
    { kind, gold, title, words, icon, glyph, place }. A rung that needs a material, a property tier or a free dummy the hero has not got is
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
-/* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
-const named = (name, price) => { const w = what(name, price); return { what: w, title: buyLine(w) }; };
+/* { name, what, title } of a shelf rung: its name, its name and price, and the Next buy line over them. */
+const named = (name, price) => { const w = what(name, price); return { name, what: w, title: buyLine(w) }; };
 
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {
@@ -303,7 +324,7 @@ function ringRows(o) {
 }
 
 /* Every shelf, in the order a tie of one price goes. */
-const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows, refillRows]);
+const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows, refillRows]);
 
 /* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
    rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
@@ -312,7 +333,7 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
- *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, the purse covering it (weaponRows)
+ *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, then a perk to choose, the purse covering it (weaponRows, perkRows)
  *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers worth a twentieth of it (then
  *      the small change), its materials in hand (a refill after 4)
  *   3. else the deed the purse covers, with the materials it waits on
@@ -341,6 +362,8 @@ export function nextBuy(o) {
   /* the armory's weapon the hero grows into, once the purse covers it: power before comfort, as gearBuy */
   const ahead = weaponRows(o)[0];
   if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;
+  const perk = perkRows(o)[0];
+  if (perk && perk.gold <= o.purse && !small(perk)) return perk;
   if (deed) return deed;
   const fronts = [];
   SHELF.forEach((read, rank) => {
@@ -371,6 +394,15 @@ function inputsOf(cs, plan) {
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
     refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
+}
+
+/** What gold buys outside the Shop, for the new Shop's Savings Goals: the House's next deed first, then every other rung cheapest first
+    ({ name, gold, place }), [] with no purse read. */
+export function savingsOf(cs) {
+  const o = inputsOf(cs, null);
+  if (!Number.isSafeInteger(o.purse)) return [];
+  const rest = [roomRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows].flatMap((read) => read(o)).sort((a, b) => a.gold - b.gold);
+  return deedRows(o).concat(rest);
 }
 
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */

@@ -8,16 +8,20 @@
 // ci-step: client-guards | A fallen hero - who killed it, what it does now, one press back to its party
 // ci-run: node tests/fallen-hero.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fallen-hero.mjs --mutate
-// mutant-anchors: src/shell/fallen.js src/session/party-home.js src/shell/alerts.js src/shell/widgets/party-panel.js
+// mutant-anchors: src/shell/fallen.js src/session/party-home.js src/shell/alerts.js src/shell/widgets/party-panel.js src/shell/death-popup.js
 // mutant-writes-tree: no — mutants plant into a temp copy of src/
 //
 //   FH-WORDS  the line is one headline (who, to what, where) and where the hero is now; the panel adds the food the bar is out of
 //   FH-LIST   seat kept or let go, in town or hunting alone, the hero is listed on its own screen and its party mates'; back in the party, or
 //             with a death older than the party's hunt, it is not
+//   FH-OUT    the plate in town names the hunt its party is on without it: it fell or it left, its seat kept or let go; never its own running hunt, a party
+//             in town, nor one whose heroes are on their way home (hunting review H70)
 //   FH-PRESS  the press is the server's own verbs in order: plan in, leave, seat, enter the party's hunt; its seat kept, only the enter;
 //             the party home, only the seat; a refusal stops it
 //   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
 //   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
+//   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes once their hunt is over: its report
+//             tells the death, and that hero's own screen still does (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
 // The server's half, the browser closed: tests/party-flow.mjs PF-FALLEN.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,7 +36,7 @@ const T = (m) => new Date(Date.UTC(2026, 11, 19, 20, m)).toISOString();
 
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href);
-  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js') };
+  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js'), DP: await u('src/shell/death-popup.js') };
 }
 
 /* One hero's sections as the server sends them. */
@@ -97,6 +101,17 @@ const RULES = {
     if (names(back, back.tyler)) bad.push('back in the hunt he is still listed');
     return !bad.length || bad.join(' | ');
   },
+  'FH-OUT': async (M) => {
+    const bad = [], left = (w) => { w.tyler.sections.death_log = []; w.tyler.sections.hunt = hunt(1, { ended: 3, why: 'left' }); }, home = (w) => { w.alma.leaveAt = () => 1; }, back = (w) => { w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); };
+    for (const [n, o, want, then] of [['fell, seat let go', {}, SEWER], ['fell, seat kept', { seat: true }, SEWER], ['hunting alone', { solo: true }, null], ['the party home', { home: true }, null], ['seated in town', { seat: true, home: true }, null],
+      ['left, seat kept', { seat: true }, SEWER, left], ['left, seat gone', {}, null, left], ['Alma on her way home', { seat: true }, null, home],
+      ['...his seat let go', {}, null, home], ['Alma home, his own read older', { seat: true }, null, back]]) {
+      const w = world(o); if (then) then(w);
+      const way = M.F.outOf(w.account, w.tyler);
+      if ((way && way.hunt) !== want) bad.push(n + ': ' + JSON.stringify(way && way.hunt));
+    }
+    return !bad.length || bad.join(' | ');
+  },
   'FH-PRESS': async (M) => {
     const bad = [];
     for (const [n, o, want] of [['hunting alone', { solo: true }, 'hr_hunt_party_invite_own,leave,hr_hunt_party_invite_own,enter ' + SEWER], ['in town', {}, 'hr_hunt_party_invite_own,enter ' + SEWER],
@@ -127,6 +142,19 @@ const RULES = {
     }
     return true;
   },
+  'FH-CARD': async (M) => {
+    const w = world({ seat: true }), open = new Set(), subs = [], told = [];
+    w.alma.subscribe = (fn) => { subs.push(fn); return () => {}; };
+    const wm = { isOpen: (id) => open.has(id), comesBack: () => false, open: (id) => { open.add(id); told.forEach((f) => f()); }, close: (id) => { open.delete(id); told.forEach((f) => f()); }, subscribe: (f) => { told.push(f); return () => {}; } };
+    const doc = { documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } };
+    const off = M.DP.followDeaths({ character: w.alma, account: w.account, wm, doc, alerts: { list: () => [] }, peers: () => [w.alma, w.tyler] });
+    const say = () => subs.forEach((f) => f());
+    const at = [open.has('death')]; say(); at.push(open.has('death'));
+    w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); w.alma.sections.party = party(0, [seat(0, 'Alma', false), seat(1, 'Tyler', false, 'died')]); w.tyler.sections.party = party(1, w.alma.sections.party.members);
+    say(); at.push(open.has('death'), M.DP.deathSeen(w.tyler, sid(1))); say(); at.push(open.has('death'));
+    off();
+    return at.join() === 'true,true,false,false,false' || 'the card stands ' + at.join();
+  },
   'FH-SEAT': async (M) => {
     const w = world(), falls = [{ at: 60, from: 5, to: 0, pm: 0, monster: 'sump_slime', name: 'Piet' }];
     w.alma.sections.hunt = hunt(9, { tally: { report: { v: 1, falls } } });
@@ -139,10 +167,14 @@ const RULES = {
 };
 
 const MUTANTS = [
+  ['FH-CARD', 'src/shell/death-popup.js', "if (showing && !d && showing.cs !== cs", 'if (false'],
   ['FH-WORDS', 'src/shell/fallen.js', "monster ? t('death.title_by'", "false ? t('death.title_by'"],
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
   ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],
   ['FH-LIST', 'src/shell/widgets/party-panel.js', ' && !fallenOf(account, cs).length', ''],
+  ['FH-OUT', 'src/shell/fallen.js', ' && o.leaveAt() === null', ''],
+  ['FH-OUT', 'src/shell/fallen.js', 'return o ? out(o) : s.hunting;', 'return s.hunting;'],
+  ['FH-OUT', 'src/shell/fallen.js', ': way && !out(way.mate)', ': false'],
   ['FH-PRESS', 'src/session/party-home.js', '    if (out(cs)) {\n      const home', '    if (false) {\n      const home'],
   ['FH-PRESS', 'src/session/party-home.js', "    if (!r || !r.ok) return r || { ok: false, error: 'refused' };\n    if (out(cs))", '    if (out(cs))'],
   ['FH-RISK', 'src/shell/go-ask.js', 'risk = how.risk || riskOn(cs, hunt)', 'risk = riskOn(cs, hunt)'],

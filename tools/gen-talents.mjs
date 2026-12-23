@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tools/gen-talents.mjs — GENERATE THE SERVER'S ROADS CATALOGUE (lane/roads-sample, systems, 2026-11-23;
-//   docs/design/redesign/17-talent-tree.md v3 section 11: "the server checks every node, link, pick, borrowed and vow count against its
+//   docs/design/redesign/17-talent-tree.md v3 section 11: "the server checks every node, link, pick and vow count against its
 //   catalogue"; 24-content-pipeline.md 3.8: "a generated catalogue plus drift guard is owed with L8").
 //
 // The map is src/data/talents.js and its rules src/core/talents.js; this writes the tables the server's Talents verbs read
 // (1064-roads-sample.sql), so no node, link or price is typed twice:
-//   hr_talent_rules        one row: live (THE SWITCH), point_from, vow_slots, max_borrowed, saved_builds_max
-//   hr_talent_nodes        every node: kind, country or countries, move, after (the nodes it touches), needs (a hybrid's two countries)
-//   hr_talent_options      every pickable option: its node, its id, and for a border town or the crossing the move it lends and the Level
-//                          that move opens at (src/core/talents.js borrowBand; null when it is not offered there)
+//   hr_talent_rules        one row: live (THE SWITCH), point_from, vow_slots, max_borrowed (0), saved_builds_max
+//   hr_talent_nodes        every node: kind, country, move, after (the nodes it touches)
+//   hr_talent_options      every pickable option: its node and its id
 //   hr_talent_suggest      "Spend as suggested" per (discipline, plan): the order src/core/talents.js suggestedOrder walks, never a vow
 //   hr_talent_open         per discipline: the open road the suggested rule spends into past the order
 //   hr_talent_disciplines  a worn set's role key (hr_hunt_weapon_of) to its discipline (src/data/hunt-roles.js ROLE_KEYS)
+//
+// NO TALENT LENDS ANOTHER WEAPON'S MOVE (owner 2026-12-23): the border towns, hybrids, hybrid Vows and the Havora crossing are gone. The
+// columns they used stay on the tables, empty (max_borrowed 0; countries, needs, borrow and opens_at null), because the server's checks
+// read them (1064 hr_talent_spend_problem and its later copies): every one of those checks passes on an empty column.
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; new rows are a new sequence file (OUT_NAME).
 //
@@ -25,10 +28,9 @@
 // ci-run: node tools/gen-talents.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-talents.mjs --selftest
 //
-// REFUSES (throws, nothing written): a map src/data/talents.js validate() refuses (a BORROW_VALUES row that is not a measured V0 among
-// them: a town never lends an unsized move); a border town that lends nothing (every move it names without a band, so its pick is refused
-// not_offered and its hybrid sits behind a point that buys nothing; lane/roads-borrow-values); a suggested order the rules cannot walk
-// from an empty build to its end (every step legal at a Level that has the points); an id outside [a-z_0-9.].
+// REFUSES (throws, nothing written): a map src/data/talents.js validate() refuses; a node or option that lends a move (a border, hybrid or
+// crossing kind, a second country, a need, a borrow effect); a suggested order the rules cannot walk from an empty build to its end (every
+// step legal at a Level that has the points); an id outside [a-z_0-9.].
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,8 +50,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    THE OPEN MOVE FIRST (lane/v0324-fix-gear, 2026-12-18): 1351-talents-open-move-first-catalogue, the first road is never a move with an
    unlock Level (a club: Power Strike before Turning Cut, locked until Melee 5).
    OWN WEAPON FIRST (lane/talents-anywhere-path, 2026-12-21 owner report): 1492-talents-own-road-first-catalogue, a weapon's own countries'
-   roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it). */
-export const OUT_NAME = '1492-talents-own-road-first-catalogue.generated.sql';
+   roads before any other's (a sword: Flame Strike and Parry before the Club's Turning Blow; two axes: Gash before it).
+   NO BORROWED MOVES (owner 2026-12-23): 1687-talents-no-borrowing-catalogue, the 28 nodes that lent another weapon's move are gone and no
+   suggested step moves. 1688-talents-no-borrowing.sql then hands back the points of any build that held one. */
+export const OUT_NAME = '1687-talents-no-borrowing-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -62,6 +66,8 @@ async function load(root) {
 
 const ID = /^[a-z_][a-z_0-9.]{0,63}$/;
 const q = (s) => (s === null || s === undefined ? 'null' : "'" + String(s).replace(/'/g, "''") + "'");
+/* the kinds and effects that lent another weapon's move, retired 2026-12-23 */
+const LENDING_KINDS = Object.freeze(['border', 'hybrid', 'crossing']);
 const arr = (a) => (a && a.length ? 'array[' + a.map(q).join(', ') + ']::text[]' : 'null::text[]');
 
 /** The catalogue's rows, refused on a defect. */
@@ -70,24 +76,14 @@ export function rowsOf(d) {
   if (bad.length) throw new Error('gen-talents: the map is refused: ' + bad.join('; '));
   const nodes = d.nodes.map((n, i) => {
     if (!ID.test(n.id)) throw new Error('gen-talents: node id ' + n.id);
-    return { id: n.id, kind: n.kind, country: n.country ?? null, countries: n.countries || null, move: n.move ?? null, after: n.after,
-      needs: (n.needs && n.needs.crossroadsIn) || null, seq: i + 1 };
+    if (LENDING_KINDS.includes(n.kind) || n.countries || n.needs) throw new Error('gen-talents: node ' + n.id + ' lends another weapon\'s move');
+    return { id: n.id, kind: n.kind, country: n.country ?? null, move: n.move ?? null, after: n.after, seq: i + 1 };
   });
   const options = [];
-  for (const n of d.nodes) {
-    const mine = [];
-    for (const o of d.T.optionsOf(n)) {
-      if (!ID.test(o.id)) throw new Error('gen-talents: option id ' + o.id);
-      const b = o.effects.find((e) => e.kind === 'borrow');
-      const band = b ? d.T.borrowBand(b.move, n.kind === 'crossing' ? 'havora' : 'border') : null;
-      mine.push({ node: n.id, id: o.id, borrow: b ? b.move : null, opensAt: band ? band.opensAt : null });
-    }
-    /* A TOWN THAT LENDS NOTHING (lane/roads-borrow-values): every move it names unmeasured or past the last band, so its pick is refused
-       not_offered and its hybrid sits behind a point no hero can buy; or, if a hand edit let one through, a point that buys nothing */
-    if (n.kind === 'border' && !mine.some((o) => o.borrow && o.opensAt !== null)) {
-      throw new Error('gen-talents: border town ' + n.id + ' lends nothing (' + mine.map((o) => o.borrow).join(', ') + ': no measured value inside the bands)');
-    }
-    options.push(...mine);
+  for (const n of d.nodes) for (const o of d.T.optionsOf(n)) {
+    if (!ID.test(o.id)) throw new Error('gen-talents: option id ' + o.id);
+    if (o.effects.some((e) => e.kind === 'borrow')) throw new Error('gen-talents: option ' + n.id + ':' + o.id + ' lends another weapon\'s move');
+    options.push({ node: n.id, id: o.id });
   }
   const suggest = [], open = [];
   for (const disc of d.DISCIPLINE_IDS) {
@@ -111,14 +107,14 @@ export function rowsOf(d) {
   }
   const disciplines = Object.entries(d.ROLE_KEYS).filter(([, r]) => r && r.discipline).map(([k, r]) => ({ key: k, disc: r.discipline }));
   const R = d.TD.TALENT_RULES;
-  return { held: d.T.heldRules(d.nodes), rules: { live: R.live === true, pointFrom: R.pointFrom, vowSlots: [...R.vowSlots], maxBorrowed: R.maxBorrowed, savedMax: R.savedBuildsMax },
+  return { held: d.T.heldRules(d.nodes), rules: { live: R.live === true, pointFrom: R.pointFrom, vowSlots: [...R.vowSlots], savedMax: R.savedBuildsMax },
     nodes, options, suggest, open, disciplines };
 }
 
 export function buildSql(r) {
   const R = r.rules;
-  const nodeValues = r.nodes.map((n) => `  (${q(n.id)}, ${q(n.kind)}, ${q(n.country)}, ${arr(n.countries)}, ${q(n.move)}, ${arr(n.after) === 'null::text[]' ? "'{}'::text[]" : arr(n.after)}, ${arr(n.needs)}, ${n.seq})`).join(',\n');
-  const optValues = r.options.map((o) => `  (${q(o.node)}, ${q(o.id)}, ${q(o.borrow)}, ${o.opensAt === null ? 'null' : o.opensAt})`).join(',\n');
+  const nodeValues = r.nodes.map((n) => `  (${q(n.id)}, ${q(n.kind)}, ${q(n.country)}, null::text[], ${q(n.move)}, ${arr(n.after) === 'null::text[]' ? "'{}'::text[]" : arr(n.after)}, null::text[], ${n.seq})`).join(',\n');
+  const optValues = r.options.map((o) => `  (${q(o.node)}, ${q(o.id)}, null, null)`).join(',\n');
   const sugValues = r.suggest.map((s) => `  (${q(s.disc)}, ${q(s.plan)}, ${s.seq}, ${q(s.node)}, ${q(s.pick)})`).join(',\n');
   const openValues = r.open.map((o) => `  (${q(o.disc)}, ${q(o.node)})`).join(',\n');
   const discValues = r.disciplines.map((x) => `  (${q(x.key)}, ${q(x.disc)})`).join(',\n');
@@ -129,15 +125,15 @@ export function buildSql(r) {
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE ROADS' SERVER CATALOGUE  (GENERATED — DO NOT EDIT)
 --
---   Generated by tools/gen-talents.mjs from src/data/talents.js (the map), src/core/talents.js (the borrow bands, the suggested order),
+--   Generated by tools/gen-talents.mjs from src/data/talents.js (the map), src/core/talents.js (the suggested order),
 --   src/data/abilities.js and src/data/hunt-roles.js. Any hand edit FAILS \`node tools/gen-talents.mjs --check\`.
 --
 -- WHAT (lane/roads-sample, systems, 2026-11-23; docs/design/redesign/17-talent-tree.md v3 sections 2, 3, 11): the rows the Talents verbs
 -- check every spend, saved build and suggested walk against (1064-roads-sample.sql), so the server never trusts a client node, link or pick.
 --   hr_talent_rules        1 row: live ${R.live} (THE SWITCH: false projects nothing and every verb refuses talents_closed), a point a Level
---                          from ${R.pointFrom}, vow slots at ${R.vowSlots.join(' / ')}, ${R.maxBorrowed} borrowed moves, ${R.savedMax} saved builds
---   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth, seven countries, nine borders)
---   hr_talent_options      ${r.options.length} options, each lent move with the Level it opens at
+--                          from ${R.pointFrom}, vow slots at ${R.vowSlots.join(' / ')}, no borrowed moves, ${R.savedMax} saved builds
+--   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth and seven countries)
+--   hr_talent_options      ${r.options.length} options; none lends a move (owner 2026-12-23), so countries, needs, borrow and opens_at are all null
 --   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow; the roads of
 --                          each weapon's own countries first, then the rest; in each the moves its default bar casts first, one held back for spare mana last of them, then map order;
 --                          led by a road with no unlock Level (src/core/talents.js roadsFor)
@@ -224,7 +220,7 @@ delete from public.hr_talent_nodes;
 delete from public.hr_talent_rules;
 delete from public.hr_talent_disciplines;
 insert into public.hr_talent_rules (id, live, point_from, vow_slots, max_borrowed, saved_builds_max)
-  values (true, ${R.live}, ${R.pointFrom}, array[${R.vowSlots.join(', ')}]::int[], ${R.maxBorrowed}, ${R.savedMax});
+  values (true, ${R.live}, ${R.pointFrom}, array[${R.vowSlots.join(', ')}]::int[], 0, ${R.savedMax});
 insert into public.hr_talent_nodes (id, kind, country, countries, move, after_ids, needs, seq) values
 ${nodeValues};
 insert into public.hr_talent_options (node_id, option_id, borrow, opens_at) values
@@ -249,16 +245,17 @@ begin
   if v_n <> 0 or (select count(*) from public.hr_talent_nodes where kind = 'start') <> 1 then
     raise exception 'VERIFY(b): % links name no earlier node, or the map has no single start', v_n; end if;
   -- every pickable node has its options; every suggested pick is one of its node's
-  if exists (select 1 from public.hr_talent_nodes n where n.kind in ('crossroads', 'hybrid', 'border', 'crossing')
+  if exists (select 1 from public.hr_talent_nodes n where n.kind = 'crossroads'
               and not exists (select 1 from public.hr_talent_options o where o.node_id = n.id))
      or exists (select 1 from public.hr_talent_suggest s where s.pick is not null
                  and not exists (select 1 from public.hr_talent_options o where o.node_id = s.node_id and o.option_id = s.pick))
      or exists (select 1 from public.hr_talent_suggest s join public.hr_talent_nodes n on n.id = s.node_id where n.kind = 'vow') then
     raise exception 'VERIFY(c): a pickable node without options, a suggested pick its node does not offer, or a suggested vow'; end if;
-  -- every border town lends a move (an option with an opening Level), so no hybrid sits behind a point that buys nothing
-  if exists (select 1 from public.hr_talent_nodes n where n.kind = 'border'
-              and not exists (select 1 from public.hr_talent_options o where o.node_id = n.id and o.borrow is not null and o.opens_at is not null)) then
-    raise exception 'VERIFY(d): a border town lends nothing'; end if;
+  -- no talent lends another weapon's move: no lending kind, no second country, no need, no borrow, none allowed (owner 2026-12-23)
+  if exists (select 1 from public.hr_talent_nodes n where n.kind in ('border', 'hybrid', 'crossing') or n.countries is not null or n.needs is not null)
+     or exists (select 1 from public.hr_talent_options o where o.borrow is not null or o.opens_at is not null)
+     or (select max_borrowed from public.hr_talent_rules where id) <> 0 then
+    raise exception 'VERIFY(d): a talent lends another weapon''s move'; end if;
 ${R.live ? `  -- the switch is the generator's (src/data/talents.js TALENT_RULES.live)
   if (select live from public.hr_talent_rules where id) is distinct from true then
     raise exception 'VERIFY(e): the switch reads %, not on', (select live from public.hr_talent_rules where id); end if;
@@ -284,9 +281,12 @@ async function selftest() {
   plant('a suggested order that skips a stone', (d) => { const f = base.T.suggestedOrder; d.T.suggestedOrder = (x, p) => f(x, p).filter(([id]) => id !== 'challenge.r2'); });
   plant('a suggested order that takes a vow', (d) => { const f = base.T.suggestedOrder; d.T.suggestedOrder = (x, p) => [...f(x, p).slice(0, 4), ['vow.last_stand', true], ...f(x, p).slice(4)]; });
   plant('a node id the catalogue cannot hold', (d) => { d.nodes = [...d.nodes, { ...d.nodes[1], id: 'Bad Id' }]; });
-  /* lane/roads-borrow-values: a town move with no measured value (BORROW_VALUES row null), and a town whose every move has no band */
-  plant('a town move with no measured value', (d) => { d.TD = { ...base.TD, validate: (n, o) => base.TD.validate(n, { ...o, values: { ...base.TD.BORROW_VALUES, rend: null } }) }; });
-  plant('a town that lends nothing', (d) => { d.T.borrowBand = (m, w) => (m === 'rend' || m === 'raking_shot' ? null : base.T.borrowBand(m, w)); });
+  /* owner 2026-12-23: a map that lends again, by each door the old one used */
+  const node = (id, patch) => (d) => { d.nodes = d.nodes.map((n) => (n.id === id ? { ...n, ...patch(n) } : n)); d.TD = { ...base.TD, validate: () => [] }; };
+  plant('a node of a lending kind', node('challenge.x2', () => ({ kind: 'border' })));
+  plant('a node on two countries', node('challenge.x2', () => ({ countries: ['shield', 'restoration'] })));
+  plant('a node that needs two countries', node('challenge.x2', () => ({ needs: { crossroadsIn: ['shield', 'restoration'] } })));
+  plant('an option that lends a move', node('challenge.x2', (n) => ({ options: n.options.map((o, i) => (i ? o : { ...o, effects: [{ kind: 'borrow', move: 'greater_mend' }] })) })));
   const sql = buildSql(rowsOf(base));
   for (const k of ['VERIFY(a)', 'VERIFY(b)', 'VERIFY(c)', 'VERIFY(d)', 'hr_talent_rules', 'hr_talent_suggest', 'hr_talent_disciplines']) if (!sql.includes(k)) bites.push('the file does not carry ' + k);
   /* lane/arm-talents-temper: a lit file refuses a chain whose settle never reads the build (1141-talents-armed.sql) and checks its switch; a
@@ -296,7 +296,7 @@ async function selftest() {
   if (!lit.includes('PRECONDITION: apply 1141-talents-armed.sql first') || !lit.includes('VERIFY(e)')) bites.push('a lit file does not refuse a settle that never reads the build, or does not check its switch');
   if (dark.includes('hr_talents_engine_of')) bites.push('a dark file asks for the settle\'s read');
   if (bites.length) { console.error('gen-talents --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-talents --selftest: 8 refusals bite, the file carries its self-check');
+  console.log('gen-talents --selftest: 10 refusals bite, the file carries its self-check');
 }
 
 if (isMain(import.meta.url)) {

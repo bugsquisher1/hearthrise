@@ -20,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { sepHtml, SEP_PART } from '../render/format.js';
+import { uiIron } from '../render/ui-skin.js';
 import { revealInWindow } from './widgets/bits.js';
 import { trimEnds } from './window-fit.js';
 
@@ -41,7 +42,7 @@ export function targetOf(place) {
   if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };
   if (place.kind === 'market') return { win: 'market', tab: 'browse', find: null };
   if (place.kind === 'hunt') return place.hunt ? { win: 'hunts', tab: place.hunt, find: null } : null;
-  /* a creature's facts (windows/monster.js factsTarget reads this one row) */
+  /* a creature's facts (factsTarget below reads this one row) */
   if (place.kind === 'monster') return place.id ? { win: 'monster', tab: place.id, find: null } : null;
   if (place.kind === 'farm' || place.kind === 'house') return { win: place.kind, tab: null, find: null };
   /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
@@ -50,10 +51,14 @@ export function targetOf(place) {
   /* the Book, on a section and one of its pages (windows/wiki-body.js): Carry over's "How it works" */
   if (place.kind === 'book') return { win: 'wiki', tab: place.tab || null, find: place.find || null };
   if (place.kind === 'tower') return { win: 'tower', tab: 'climb', find: null };
-  /* the recruit press lives in All characters (windows/recruits-pane.js) */
-  if (place.kind === 'recruits') return { win: 'characters', tab: null, find: null };
+  /* the recruit press lives in All characters (windows/recruits-pane.js); under the new interface it has its own window (windows/recruit.js) */
+  if (place.kind === 'recruits') return { win: uiIron(globalThis.document) ? 'recruit' : 'characters', tab: null, find: null };
   return null;
 }
+
+/** The link that opens creature `id`'s page (windows/monster.js); `hunt`, the ground it was opened from, picks whose numbers the page
+    states (a link's `find`, taken by the page as it opens, never a row to ring). */
+export const factsTarget = (id, hunt = null) => ({ win: targetOf({ kind: 'monster', id: 'x' }).win, tab: id, find: hunt || null });
 
 const keyOf = (g) => [g.win, g.tab || '', g.find || ''].join('|');
 /** The attribute value back into a target, or null when it is not one. */
@@ -93,9 +98,12 @@ export function patchParts(el, parts) {
   el.innerHTML = html;
 }
 
+/* under the new interface a creature's page is the Book's own (windows/book-iron/): the Bestiary, on that creature */
+const inBook = (g) => (g && g.win === 'monster' && uiIron(globalThis.document) ? { win: 'wiki', tab: 'bestiary', find: g.tab } : g);
+
 /** Follow a pressed link: the window opens on its tab and is asked for its row. False when `el` is not a link. */
 export function followGoto(ctx, el) {
-  const g = el && el.getAttribute ? parseGoto(el.getAttribute(ATTR)) : null;
+  const g = inBook(el && el.getAttribute ? parseGoto(el.getAttribute(ATTR)) : null);
   if (!g || el.disabled || !ctx || !ctx.wm || typeof ctx.wm.goTo !== 'function' || !ctx.wm.goTo(g.win, g)) return false;
   if (typeof ctx.refresh === 'function') ctx.refresh(g.win);
   return true;

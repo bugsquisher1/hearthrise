@@ -601,8 +601,8 @@ async function checks(overrides, shots, firstRed = false) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q', group: 'town',", "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q',"],
-  ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a problem', key: 'f', launcher: false,"],
+  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', place: 'town', label: 'Tamsin\\'s Tally', key: 'q', group: 'town',", "id: 'tally', place: 'town', label: 'Tamsin\\'s Tally', key: 'q',"],
+  ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a Problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a Problem', key: 'f', launcher: false,"],
   ['a pick leaves the menu open', 'src/shell/launcher-menu.js', "if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }", "if (ev.type === 'click') { if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }"],
   ['a window opened by key leaves the menu open', 'src/shell/launcher-menu.js', '  if (m && m.seen !== openKey(ctx.wm)) { MENU.delete(ctx.wm); return null; }', ''],
   ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
@@ -621,7 +621,7 @@ const MUTANTS = [
   ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
   ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],
   ['the row redrawn under a held press loses the click (TB-13)', 'src/shell/shell.js', 'else if (!pressHold.holds(el)) markup(', 'else markup('],
-  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', label: 'Hunts', named: true,", "id: 'hunts', label: 'Hunts',"],
+  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts', named: true,", "id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts',"],
   ['a group\'s icon has no word (TB-14)', 'src/shell/launcher.js', "glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label)", 'glyphSvg(ctx.glyphs, g.glyph)'],
   ['a named icon\'s tip hangs over the hunt bar again (TB-14)', 'src/styles/shell.css', "content: attr(data-key); top: 2px;", 'content: attr(data-key);'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
@@ -640,9 +640,9 @@ const MUTANTS = [
   ['the docked coach card stays under the open menu', 'src/styles/shell.css', '.is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
   ['the open menu is never measured, so the card cannot dock clear', 'src/shell/launcher-menu.js', '  if (!id) return;\n  dockClear(el);\n', '  if (!id) return;\n'],
   ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus();\n", ''],
-  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { ctx.show('hunt-prep'); return; }", ''],
+  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }", ''],
   ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
-  ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "aria-label=\"' + esc(PREP.label) + (key ? ' (' + esc(key) + ')' : '') + '\"'", "aria-label=\"Saved setups: switch or save\"'"],
+  ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "return PREP.label + (key ? ' (' + key + ')' : ''); };", "return 'Saved setups: switch or save'; };"],
   ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],
   ['the Hunts page calls Hunt prep something else', 'src/shell/windows/hunt-detail.js', 'esc(PREP_LABEL)', "'Change setups'"],
 ];

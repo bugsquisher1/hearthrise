@@ -4,18 +4,19 @@
 //
 // A BUILD is the hero's owned nodes, { nodeId: value }, as the server holds them (hero_talents.nodes, hr_talents_view):
 //   value true            a rank stone, a waystone, a vow (and the start, which every hero owns for free and is never stored)
-//   value '<option id>'   a crossroads, hybrid, border town or the crossing: the picked option
+//   value '<option id>'   a crossroads: the picked option
 //   value n (an integer)  an open road: n points on it
 // Every value costs one point (an open road n). points(L) = max(0, L - pointFrom + 1): one a Level from Level 2.
 //
 // WHAT A BUILD GRANTS at Level L (grantsOf), read by the settle at every boundary (src/core/combat-sim.js syncUnit):
 //   ledger   POWER LEDGER ROWS that hold always (src/core/power-ledger.js clampLedger): the build slice's step rows (x ramp(L) there, the
 //            net clamped at buildStepsMax x ramp) and the idle points' cost in the `ranks` slice (pointSharePm of a step each, offense and
-//            defense, never ramped, never clamped: an unspent point, or a rank stone on a move the hero never casts)
+//            defense, never ramped, never clamped: an unspent point, or a rank stone on a move the hero never casts).
+//            A rank on a move it does cast strengthens that move (rankGives, data/talents.js RANK_BONUS)
 //   when     the step rows that hold on a condition, read per blow (src/core/hunt/talent-rows.js)
 //   mods     { moveId: { cdMs, mana, outPm, ... } } THE MOVE MODIFIERS, numbers already x ramp(L) and rounded to the engine's grid; whole rules
-//            (tiles, solo) whole from the start; a borrowed move's penalty (`penaltyPm`) whole (a price, not a talent number)
-//   borrowed the moves of another weapon the hero may slot, open at L (17 section 3: by value), at most maxBorrowed
+//            (tiles, solo) whole from the start
+//   A BUILD NEVER ADDS A MOVE (owner 2026-12-23): it strengthens the moves the hero's own weapon casts (src/data/abilities.js `disciplines`)
 //   held     the rule ids the build names that the engine cannot play yet (data/talents.js `rule`): 0 in the engine, listed for the report
 //   reacts   the build's reactions (src/core/hunt/reactions.js), pm x ramp(L); healIn its healing-received rows, pm x ramp(L); unit its
 //            unit rules (UNIT_FIELDS: pm fields x ramp(L), the rest whole). A mod's flags whole and its words as written (MOD_FLAGS,
@@ -25,11 +26,11 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
+import { TALENT_RULES, RANK_BONUS, TALENT_NODES, NODE_INDEX, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
-import { ROLE_RULES } from '../data/rule-subjects.js';
+import { ROLE_RULES, ROUTE_LATE } from '../data/rule-subjects.js';
 import { ROLE_KEYS, SHIELD_ARM } from '../data/hunt-roles.js';
-import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
+import { ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -40,33 +41,10 @@ export const pointsAt = (level) => Math.max(0, Math.floor(Number(level) || 0) - 
 /** The vow slots open at Level `level` (17 section 2: 1 at 30, 2 at 50, 3 at 200). */
 export const vowSlotsAt = (level) => TALENT_RULES.vowSlots.filter((l) => (Number(level) || 0) >= l).length;
 
-/** THE HAVORA CROSSING'S OPTIONS (17 section 3): every measured move with a Havora band, as an option row { id, n, tip, effects }. */
-export const CROSSING_OPTIONS = Object.freeze(Object.keys(BORROW_VALUES).filter((m) => borrowBand(m, 'havora') && own(ABILITIES, m)).map((m) => Object.freeze({
-  id: 'use_' + m, n: 'Use ' + ABILITIES[m].n, tip: 'Use ' + ABILITIES[m].n + ' with any weapon', effects: Object.freeze([Object.freeze({ kind: 'borrow', move: m })]),
-})));
-
-/** The options of `node` (the crossing's are CROSSING_OPTIONS). */
-export const optionsOf = (node) => (node && node.kind === 'crossing' ? CROSSING_OPTIONS : (node && node.options) || NONE);
+/** The options of `node`. */
+export const optionsOf = (node) => (node && node.options) || NONE;
 /** Option `pick` of `node`, or null. */
 export const optionOf = (node, pick) => optionsOf(node).find((o) => o.id === pick) || null;
-
-/**
- * THE BORROW BAND of move `move` taken at a border town ('border') or the Havora crossing ('havora') (17 section 3): { penaltyPm, value,
- * opensAt } with `value` its V0 after the penalty and `opensAt` the Level it opens at, or null when it is not offered there (no measured
- * V0, a band with no Havora price, or past the last band).
- */
-export function borrowBand(move, where) {
-  const v0 = own(BORROW_VALUES, move) ? BORROW_VALUES[move] : null;
-  if (!Number.isFinite(v0) || v0 < 0) return null;
-  const band = BORROW_BANDS.find((b) => v0 <= b.upTo);
-  if (!band) return null;
-  const penaltyPm = where === 'havora' ? band.havoraPm : band.borderPm;
-  if (!Number.isInteger(penaltyPm)) return null;
-  const value = (v0 * (1000 - penaltyPm)) / 1000;
-  const raw = (BORROW_OPEN.openLevel * value) / POWER_LEDGER.buildStepsMax;
-  const opensAt = Math.max(BORROW_OPEN.openFloor, Math.ceil(raw / BORROW_OPEN.openRound - 1e-9) * BORROW_OPEN.openRound);
-  return { penaltyPm, value, opensAt };
-}
 
 /** A build as a plain { id: value } of known nodes only (an unknown id, a bad value or the start dropped): the one shape every reader takes. */
 export function normalize(nodes) {
@@ -90,21 +68,13 @@ export function pointsSpent(nodes) {
 }
 
 const owns = (nodes, id) => id === 'hearth' || own(nodes, id);
-const countryOf = (n) => (n.country !== undefined ? n.country : null);
-/* a crossroads in `country` the build owns */
-const crossroadsIn = (nodes, country) => Object.keys(nodes).some((id) => own(NODE_INDEX, id) && NODE_INDEX[id].kind === 'crossroads' && NODE_INDEX[id].country === country);
-const borrowOf = (node, pick) => { const o = optionOf(node, pick); const b = o && o.effects.find((e) => e.kind === 'borrow'); return b ? b.move : null; };
-/* a pick that lends a move lends it only where the move has a band (a measured V0 inside the bands): a pick that lends nothing is never
-   bought, so no point is spent on a town that buys nothing (lane/roads-borrow-values). Every other pick is offered. */
-const offered = (node, pick) => { const m = borrowOf(node, pick); return !m || !!borrowBand(m, node.kind === 'crossing' ? 'havora' : 'border'); };
 const isVow = (n) => n.kind === 'vow';
 
 /**
  * WHY `id` (with option `pick`) CANNOT BE BOUGHT NOW on build `nodes` by a hero of Level `level`, or null when it can (17 section 2 and 3):
  *   unknown_node · owned (a node already held; an open road takes more) · not_reachable (touches nothing owned) · bad_pick ·
- *   not_offered (a town's or the crossing's pick whose move has no band there: a point that would lend nothing) · no_points ·
- *   vow_level (under the first vow slot) · vow_slots (every open slot holds a vow) · needs_crossroads (a hybrid: one in each country) ·
- *   borrow_max (a third borrowed move). The server's hr_talent_spend asks the same questions of the same catalogue.
+ *   no_points ·
+ *   vow_level (under the first vow slot) · vow_slots (every open slot holds a vow). The server's hr_talent_spend asks the same questions of the same catalogue.
  */
 export function spendProblem(nodes, id, pick, level) {
   const n = own(NODE_INDEX, id) ? NODE_INDEX[id] : null;
@@ -112,14 +82,11 @@ export function spendProblem(nodes, id, pick, level) {
   if (n.kind !== 'open' && own(nodes, id)) return 'owned';
   if (!n.after.some((a) => owns(nodes, a))) return 'not_reachable';
   if (PICK_KINDS.includes(n.kind) ? !optionOf(n, pick) : pick !== null && pick !== undefined) return 'bad_pick';
-  if (!offered(n, pick)) return 'not_offered';
   if (pointsSpent(nodes) + 1 > pointsAt(level)) return 'no_points';
   if (isVow(n)) {
     if ((Number(level) || 0) < TALENT_RULES.vowSlots[0]) return 'vow_level';
     if (Object.keys(nodes).filter((k) => own(NODE_INDEX, k) && isVow(NODE_INDEX[k])).length + 1 > vowSlotsAt(level)) return 'vow_slots';
   }
-  if (n.needs && Array.isArray(n.needs.crossroadsIn) && !n.needs.crossroadsIn.every((c) => crossroadsIn(nodes, c))) return 'needs_crossroads';
-  if (borrowOf(n, pick) && Object.entries(nodes).filter(([k, v]) => own(NODE_INDEX, k) && borrowOf(NODE_INDEX[k], v)).length + 1 > TALENT_RULES.maxBorrowed) return 'borrow_max';
   return null;
 }
 
@@ -138,14 +105,10 @@ export function buildProblems(nodes, level) {
   const out = [];
   const norm = normalize(nodes);
   for (const id of Object.keys(nodes || {})) if (!own(norm, id) && id !== 'hearth' && id !== 'order') out.push({ node: id, why: own(NODE_INDEX, id) ? 'bad_pick' : 'unknown_node' });
-  for (const [id, v] of Object.entries(norm)) {
+  for (const id of Object.keys(norm)) {
     const n = NODE_INDEX[id];
     if (!n.after.some((a) => owns(norm, a))) out.push({ node: id, why: 'not_reachable' });
-    if (!offered(n, v)) out.push({ node: id, why: 'not_offered' });
-    if (n.needs && Array.isArray(n.needs.crossroadsIn) && !n.needs.crossroadsIn.every((c) => crossroadsIn(norm, c))) out.push({ node: id, why: 'needs_crossroads' });
   }
-  const borrows = Object.entries(norm).filter(([k, v]) => borrowOf(NODE_INDEX[k], v)).length;
-  if (borrows > TALENT_RULES.maxBorrowed) out.push({ node: null, why: 'borrow_max' });
   const vows = Object.keys(norm).filter((k) => isVow(NODE_INDEX[k])).length;
   if (vows > TALENT_RULES.vowSlots.length) out.push({ node: null, why: 'vow_slots' });
   if (level !== undefined) {
@@ -174,7 +137,7 @@ export function barMovesOf(discipline, spare) {
   const key = Object.keys(ROLE_KEYS).find((k) => ROLE_KEYS[k] && ROLE_KEYS[k].discipline === discipline);
   const role = key ? ROLE_KEYS[key].roles[0] : null;
   if (!role || !own(ROLE_RULES, role)) return [];
-  return ROLE_RULES[role].filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
+  return ROLE_RULES[role].filter((s) => !spare || ROUTE_LATE.includes(s.action.id) || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
     .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
@@ -198,7 +161,7 @@ export function roadsFor(discipline) {
 
 /**
  * THE SUGGESTED ORDER for a hero of `discipline` on plan `plan`: [[nodeId, pick]] over its roads, every crossroads at its suggested pick,
- * NEVER a vow (R8) and never a borrow. Past it every point goes to the open road of the first road. A road whose first stone leaves a road
+ * NEVER a vow (R8). Past it every point goes to the open road of the first road. A road whose first stone leaves a road
  * not walked yet comes after the way to it (that road's stones to its crossroads I).
  */
 export function suggestedOrder(discipline, plan) {
@@ -253,7 +216,7 @@ export function planOrder(draft) {
 /**
  * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the
  * catalogue's seq is TALENT_NODES' order) that the spend's own check takes; held = an open road at its planned count, any other node
- * owned at any pick; `vows` false walks past a vow; a crossroads bought while a hybrid waits on `needs_crossroads` walks back to it.
+ * owned at any pick; `vows` false walks past a vow. (The server's walk back to a node waiting on `needs_crossroads` never runs: no node needs one.)
  * `draft` is the saved build as the server holds it (raw: a number on an open road, a pick id, true). Answers { built, spent, steps, why }.
  */
 export function planSteps(nodesIn, draft, level, vows) {
@@ -262,7 +225,7 @@ export function planSteps(nodesIn, draft, level, vows) {
   if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return out;
   const plan = planOrder(draft);
   const pts = pointsAt(level);
-  let spent = pointsSpent(built), i = 0, back = null, whyAt = null;
+  let spent = pointsSpent(built), i = 0;
   while (i < plan.length) {
     const n = plan[i], want = draft[n.id];
     if (n.kind === 'open') {
@@ -276,13 +239,9 @@ export function planSteps(nodesIn, draft, level, vows) {
       built = spend(built, n.id, pick);
       out.spent++; spent++;
       out.steps.push([n.id, pick]);
-      if (n.kind === 'crossroads' && back !== null) {
-        if (whyAt !== null && whyAt >= back) { out.why = null; whyAt = null; }
-        i = back; back = null;
-      } else if (n.kind !== 'open') i++;
+      if (n.kind !== 'open') i++;
     } else {
-      if (whyAt === null) { out.why = why; whyAt = i; }
-      if (why === 'needs_crossroads' && back === null) back = i;
+      if (out.why === null) out.why = why;
       i++;
     }
   }
@@ -318,7 +277,7 @@ export function standingOf(auto, walk) {
   return Object.freeze({ plan: auto, walk: walk && typeof walk === 'object' && !Array.isArray(walk) ? walk : null });
 }
 
-/** THE NEXT FORK on the suggested road: the first crossroads (or hybrid) of the order the build does not own, with its cost in points from
+/** THE NEXT FORK on the suggested road: the first crossroads of the order the build does not own, with its cost in points from
     here (the nodes still to buy on the way, itself included), or null. The card reads it. */
 export function nextFork(nodes, discipline, plan) {
   const b = normalize(nodes);
@@ -327,7 +286,7 @@ export function nextFork(nodes, discipline, plan) {
     if (own(b, id)) continue;
     cost++;
     const n = NODE_INDEX[id];
-    if (n.kind === 'crossroads' || n.kind === 'hybrid') return { id, n: n.n, move: n.move || null, cost, options: optionsOf(n).map((o) => ({ id: o.id, n: o.n, tip: o.tip, suggested: o.id === suggestedPick(n, plan) })) };
+    if (n.kind === 'crossroads') return { id, n: n.n, move: n.move || null, cost, options: optionsOf(n).map((o) => ({ id: o.id, n: o.n, tip: o.tip, suggested: o.id === suggestedPick(n, plan) })) };
   }
   return null;
 }
@@ -350,14 +309,25 @@ function normalizedOf(nodesIn) {
   return n;
 }
 
-/** The moves a hero of `discipline` casts: its discipline's (Mend included) and its borrowed ones. */
+/** The moves a hero of `discipline` casts: its discipline's, Mend included, and no other (no build, pick or piece of gear adds one). */
 /* (read off the rows' own disciplines: the bar's list is hunt-spawn.js heroSetup's to read, the engine's one reader of it) */
-const nativeMoves = (discipline) => Object.keys(ABILITIES).filter((id) => ABILITIES[id].disciplines.includes(discipline));
-const castable = (discipline, borrowed) => new Set([...nativeMoves(discipline), ...borrowed]);
+export const castableBy = (discipline) => Object.keys(ABILITIES).filter((id) => ABILITIES[id].disciplines.includes(discipline));
 const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g === '*heal' ? heals(ABILITIES[m]) : g === '*spell' ? abilitySkill(ABILITIES[m]) === 'magic' && ABILITIES[m].mana > 0 : m === g));
 
+/** WHAT `n` RANKS OF `move` GIVE IT (data/talents.js RANK_BONUS): { outPm } or its own row, { cdMs }, { statusMs } (on the engine's grid) or
+    { steps } of defense while it holds a taunt.
+    @returns {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
+export function rankGives(move, n) {
+  const B = RANK_BONUS, w = (Math.min(n, B.full) * 1000 + Math.max(0, n - B.full) * B.pastPm) / 1000;
+  const row = own(B.byMove, move) ? B.byMove[move] : { outPm: B.outPm }, out = {};
+  for (const f of Object.keys(row)) out[f] = f === 'steps' ? Math.round(row[f] * w * 1000) / 1000 : f === 'outPm' ? Math.round(row[f] * w) : Math.round((row[f] * w) / STEP) * STEP;
+  return out;
+}
+/** @type {{ outPm?: number, cdMs?: number, statusMs?: number, steps?: number }} */
+const NONE_OF = Object.freeze({});
+
 /**
- * WHAT BUILD `nodes` GRANTS a hero of `discipline` at Level `level` (the header): { ledger, when, mods, borrowed, held, idle }. Memoized
+ * WHAT BUILD `nodes` GRANTS a hero of `discipline` at Level `level` (the header): { ledger, when, mods, held, idle }. Memoized
  * by (build, discipline, Level): a settle asks the same few a window. A build the catalogue refuses counts only its legal part.
  */
 export function grantsOf(nodesIn, discipline, level) {
@@ -367,21 +337,10 @@ export function grantsOf(nodesIn, discipline, level) {
   const hit = MEMO.get(memo);
   if (hit) return hit;
   const k = ramp(L);
-  /* THE BORROWED MOVES open at L: each town or crossing pick, at its band's opening Level, at most maxBorrowed, never a native one */
-  const native = new Set(nativeMoves(discipline));
-  const borrowed = [], penalty = {};
-  for (const [id, v] of Object.entries(nodes)) {
-    const n = NODE_INDEX[id], m = borrowOf(n, v);
-    if (!m || native.has(m) || borrowed.includes(m) || borrowed.length >= TALENT_RULES.maxBorrowed) continue;
-    const band = borrowBand(m, n.kind === 'crossing' ? 'havora' : 'border');
-    if (!band || L < band.opensAt) continue;
-    borrowed.push(m);
-    penalty[m] = band.penaltyPm;
-  }
-  const moves = castable(discipline, borrowed);
+  const moves = new Set(castableBy(discipline));
   const ledger = [], when = [], held = [], raw = {}, reacts = [], healIn = [], unitRaw = {};
-  /* a vow counts only on its weapon: its country is the hero's, or one of a hybrid vow's two */
-  const wields = (n) => !isVow(n) || (n.countries ? n.countries.includes(discipline) : countryOf(n) === discipline);
+  /* a vow counts only on its weapon: its country is the hero's */
+  const wields = (n) => !isVow(n) || n.country === discipline;
   const apply = (fx) => {
     for (const e of fx || NONE) {
       if (e.kind === 'step') (e.when ? when : ledger).push({ slice: 'build', raises: e.raises, steps: e.steps, key: e.key, ...(e.when ? { when: e.when } : {}) });
@@ -401,12 +360,12 @@ export function grantsOf(nodesIn, discipline, level) {
     }
   };
   let idleRanks = 0;
+  const ranks = {};
   for (const [id, v] of Object.entries(nodes)) {
     const n = NODE_INDEX[id];
     if (!n.after.some((a) => owns(nodes, a))) continue;
-    if (n.kind === 'rank' || n.kind === 'open') { if (!moves.has(n.move)) idleRanks += n.kind === 'open' ? v : 1; continue; }
+    if (n.kind === 'rank' || n.kind === 'open') { const by = n.kind === 'open' ? v : 1; if (moves.has(n.move)) ranks[n.move] = (ranks[n.move] || 0) + by; else idleRanks += by; continue; }
     if (!wields(n)) continue;
-    if (n.needs && Array.isArray(n.needs.crossroadsIn) && !n.needs.crossroadsIn.every((c) => crossroadsIn(nodes, c))) continue;
     apply(PICK_KINDS.includes(n.kind) ? (optionOf(n, v) || {}).effects : n.effects);
   }
   /* THE IDLE POINTS (19 row 2): unspent, or a rank on a move never cast; each a third of a step off, offense and defense, never ramped */
@@ -417,8 +376,8 @@ export function grantsOf(nodesIn, discipline, level) {
   }
   /* THE MODS, x ramp(L) on the numbers, whole on the rules, on the engine's grid */
   const mods = {};
-  for (const m of new Set([...Object.keys(raw), ...Object.keys(penalty)])) {
-    const r = raw[m] || {}, o = {};
+  for (const m of new Set([...Object.keys(raw), ...Object.keys(ranks)])) {
+    const r = raw[m] || {}, /** @type {Record<string, any>} */ o = {};
     for (const f of MOD_NUMBERS) {
       if (f === 'mana' && r.manaOff) { const m = r.manaOff + Math.round((r.mana - r.manaFlatOff) * k); if (m) o[f] = m; continue; }
       if (!Number.isInteger(r[f]) || r[f] === 0) continue;
@@ -428,15 +387,18 @@ export function grantsOf(nodesIn, discipline, level) {
     }
     for (const f of MOD_FLAGS) if (r[f]) o[f] = true;
     for (const f of Object.keys(MOD_WORDS)) if (typeof r[f] === 'string') o[f] = r[f];
+    /* ITS OWN RANKS (data/talents.js RANK_BONUS), on top, never ramped */
+    const own1 = ranks[m] ? rankGives(m, ranks[m]) : NONE_OF;
+    for (const f of ['outPm', 'cdMs', 'statusMs']) if (own1[f]) o[f] = (o[f] || 0) + own1[f];
+    if (own1.steps) when.push({ slice: 'ranks', raises: 'defense', steps: own1.steps, key: 'rank.' + m, when: 'taunting' });
     if (r.manaSavers) o.manaSavers = r.manaSavers;
-    if (penalty[m]) o.penaltyPm = penalty[m];
     if (Object.keys(o).length) mods[m] = Object.freeze(o);
   }
   /* THE PIECES' NUMBERS x ramp(L): a reaction's and a healing-received row's pm, a unit rule's pm fields (at least 1 point while any is held) */
   const rampPm = (n) => (n > 0 ? Math.max(1, Math.round(n * k)) : n < 0 ? Math.min(-1, Math.round(n * k)) : 0);
   const unit = {};
   for (const [f, v] of Object.entries(unitRaw)) unit[f] = UNIT_FIELDS[f] === 'pm' ? rampPm(v) : v;
-  const out = Object.freeze({ ledger: Object.freeze(ledger), when: Object.freeze(when), mods: Object.freeze(mods), borrowed: Object.freeze(borrowed), held: Object.freeze(held), idle,
+  const out = Object.freeze({ ledger: Object.freeze(ledger), when: Object.freeze(when), mods: Object.freeze(mods), held: Object.freeze(held), idle,
     reacts: Object.freeze(reacts.map((e) => Object.freeze(Number.isInteger(e.pm) ? { ...e, pm: rampPm(e.pm) } : { ...e }))),
     healIn: Object.freeze(healIn.map((e) => Object.freeze({ ...e, pm: rampPm(e.pm) }))), unit: Object.freeze(unit) });
   if (MEMO.size < 2048) MEMO.set(memo, out);

@@ -34,7 +34,7 @@
 //                  block one press buys, priced (a hero seated with others of its account: every one of them, 1090-party-hunting-blocks.sql)
 //   blessings      { held: [tier], permille, free_until, tiers: [{ tier, permille, price, held }] }
 // The Characters window's (2026-12-04-hero-rename.sql):
-//   rename         { price, level, per_day, today, available, why }  what a new name costs, and whether it may
+//   rename         { price, full_price, free, level, per_day, today, available, why }  what a new name costs, and whether it may
 // ════════════════════════════════════════════════════════════════════════
 import { huntBagOf } from './hunt-sections.js';
 import { SHOP_SOLD_KINDS } from '../data/supply-basics.js';
@@ -76,6 +76,7 @@ export function carriedOf(cs) {
 export function equipmentOf(cs) {
   const eq = read(cs, 'equipment');
   if (!isObj(eq)) return null;
+  /** @type {Record<string, string>} */
   const out = {};
   for (const [slot, id] of Object.entries(eq)) if (/^[a-z0-9_]{1,32}$/.test(slot) && typeof id === 'string' && ID.test(id)) out[slot] = id;
   return out;
@@ -449,14 +450,16 @@ export function huntBlockOf(cs) {
 const RENAME_WHY = Object.freeze(['hunt_open', 'renamed_today']);
 
 /** `rename`: what changing this hero's name costs now and whether it may, or null (Rename stays off). `moderated`: a Game Master took
-    the name back (1325-mod-force-rename-heroes.sql), so the next one is free (CharacterSession.nameHero), never the paid rename. */
+    the name back (1325-mod-force-rename-heroes.sql), so the next one is free (CharacterSession.nameHero), never the paid rename. `free`: this
+    hero's one free rename is still there (1648-first-rename-free.sql), so price is 0 and fullPrice is what the next one costs. */
 export function renameOf(cs) {
   const q = read(cs, 'rename');
   if (isObj(q) && q.moderated === true && q.price === 0 && count(q.level) && q.available === true) {
     return { price: 0, level: q.level, available: true, why: null, moderated: true };
   }
-  if (!isObj(q) || !count(q.price) || !count(q.level) || typeof q.available !== 'boolean') return null;
-  return { price: q.price, level: q.level, available: q.available,
+  const free = isObj(q) && q.free === true && q.price === 0 && !!count(q.full_price);
+  if (!isObj(q) || !(free || count(q.price)) || !count(q.level) || typeof q.available !== 'boolean') return null;
+  return { price: q.price, free, fullPrice: free ? q.full_price : q.price, level: q.level, available: q.available,
     why: q.available ? null : (RENAME_WHY.includes(q.why) ? q.why : 'unavailable') };
 }
 

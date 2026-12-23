@@ -34,7 +34,7 @@ import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { isRareItem } from '../shell/hunt-ground-facts.js';
 import { t } from '../render/player-text.js';
-import { gold as gp } from '../render/format.js';
+import { gold as gp, hoursWords } from '../render/format.js';
 
 export { sanitizeSummaries };
 
@@ -133,7 +133,7 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
-  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });
+  if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');
   return (forfeit === true && FORFEIT_WORDS[reason]) || END_WORDS[reason] || t('summary.end_plain');
 }
 
@@ -178,8 +178,7 @@ export function reasonWords(s, hero, msLeft, floor) {
     : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
-  const m = Math.floor(msLeft / 60000);
-  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: t('battle.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) }) });
+  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: hoursWords(msLeft) });
 }
 
 /* A tally's loot / supplies, whichever shape the server sent: {item: n}, [{item, count}] or {item: {own, store}}. */
@@ -413,6 +412,8 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
     died: s.died, loot, supplies,
+    /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
+    dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),

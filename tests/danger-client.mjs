@@ -143,7 +143,7 @@ check('DC-9', bold.pressed.join() === 'bold', 'the server\'s stance wins: ' + JS
 check('DC-9', pickOf(undefined).pressed.length === 0, 'no section, nothing pressed');
 /* ...and all three lines stand at once, whatever is picked (2026-12-18: a first-hour player had to press Bold to learn Bold can kill) */
 const THREE = ['careful', 'steady', 'bold'].map((id) => HUNTS_TEXT['stance_line_' + id]);
-for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|') === THREE.join('|') && p.heard[2] === 'Bold: ' + THREE[2] && /^Can die/.test(p.lines[2]) && p.lines.slice(0, 2).every((x) => /^Can't die/.test(x)), 'the three Risks do not all say what they do: ' + JSON.stringify(p.lines));
+for (const p of [none, bold, pickOf(undefined)]) check('DC-9', p.lines.join('|') === THREE.join('|') && p.heard[2] === 'Bold: ' + THREE[2] && /^Death Risk/.test(p.lines[2]) && p.lines.slice(0, 2).every((x) => /^No Death/.test(x)), 'the three Risks do not all say what they do: ' + JSON.stringify(p.lines));
 
 // DC-10 (visual pass 2: 'Held depth: Depth 1 of 20' said depth twice; Tyler's label rule): the depth this hero last held, one short label
 const held = pickOf({ risk: null, held: { [M]: 590 }, playing: null }).depth;
@@ -223,8 +223,8 @@ const companyOf = (foreign) => {
 }
 
 /* DC-17: HOW DEPTH WORKS is told as the engine pays it (src/core/hunt/danger.js levelShareXp), on every scale ground at its reference Level and
-   at five Levels under its entry: a kill at the top Depth over one at Depth 1 is what the line says, no Depth pays less than the one above it,
-   and a Level under the entry leaves a kill's share of its Level where the entry's is. */
+   at Levels under its entry: a kill at the top Depth over one at Depth 1 is what the line says and no Depth pays less than the one above it. (What the
+   entry bonus and the gear and skill rule take under the entry is tests/hunt-core/danger.mjs `level` and amount.mjs `under`; 12-targets 38.) */
 {
   const stepAt = (id, depth) => { const b = DANGER_GROUNDS[id]; for (let s = b.floorStep; s <= b.topStep; s++) if (depthOf(id, s).depth === depth) return s; return b.topStep; };
   const bad = [];
@@ -232,12 +232,13 @@ const companyOf = (foreign) => {
     const b = DANGER_GROUNDS[id], g = HUNT_GROUNDS[id], pay = Array.from({ length: DEPTHS }, (_, i) => levelShareXp(b.refLevel, stepAt(id, i + 1), g));
     const times = pay[DEPTHS - 1] / pay[0];
     if (!(times >= 1.8 && times <= 4.1) || pay.some((v, i) => i && v < pay[i - 1] * 0.9999)) bad.push(id + ' x' + times.toFixed(2));
-    const share = (lv, step) => levelShareXp(lv, step, g) / levelShareXp(lv, b.refStep, g), top = stepAt(id, DEPTHS);
-    const low = [1, 3, 5].map((n) => b.entryLevel - n).filter((lv) => lv >= 1).map((lv) => share(lv, top));
-    if (low.some((v) => Math.abs(v - low[0]) > 1e-9 || v < 1)) bad.push(id + ' under its entry ' + low);
+    for (const lv of [1, 3, 5, 9, 12].map((n) => b.entryLevel - n).filter((l) => l >= 1)) {
+      const low = Array.from({ length: DEPTHS }, (_, i) => levelShareXp(lv, stepAt(id, i + 1), g)), x = low[DEPTHS - 1] / low[0];
+      if (!(x >= 1.8 && x <= 4.1) || low.some((v, i) => i && v < low[i - 1] * 0.9999)) bad.push(id + ' at Level ' + lv + ' x' + x.toFixed(2));
+    }
   }
   check('DC-17', /about two to four times/.test(HUNTS_TEXT.depth_how_pays) && !bad.length, 'the Depth line says what a kill pays: ' + JSON.stringify(bad));
-  check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds How Depth works');
+  check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds Depth Rules');
 }
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');

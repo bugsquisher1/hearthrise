@@ -8,6 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
+import { drawnHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -18,6 +19,7 @@ import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
 import { switchOn, setSwitch } from '../session/player-switch.js';
+import { uiIron } from '../render/ui-skin.js';
 import { t } from '../render/player-text.js';
 import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
@@ -32,7 +34,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
-import { keylessOn, withoutKeys } from './key-words.js';
+import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { restsNow, readMs, firstHourOf } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
@@ -145,8 +147,8 @@ export function coachFactsOf(cs, account) {
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    /* the ground the Hunts window recommends this hero or its party, or null */
-    advised: advisedHunt(cs),
+    advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
+    grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
@@ -212,7 +214,7 @@ const SIGHT = new WeakMap();
 /** Whether `card` is on screen in any of `roots`, open OR folded to its tab: a folded read-on-sight card is read on
  *  its tab too, or it would sit there forever (Tyler 2026-10-28, "Your hero just drank" stuck folded). */
 export function coachOnScreen(roots, card) {
-  return !!card && roots.some((r) => !!r && !!r.querySelector('.hs-pointer[data-tutorial="' + card.id + '"]'));
+  return !!card && roots.some((r) => !!r && !!r.querySelector('.hs-pointer[data-tutorial="' + card.id + '"]') && !r.querySelector('.is-coach-waiting'));   // ?ui=iron: one that waits for room (iron-tip.js) is not read
 }
 /**
  * The display tick's read-on-sight clock: `onScreen` = the card is on screen now, open or folded (coachOnScreen). A
@@ -288,9 +290,7 @@ const ALSO_OPEN = new WeakMap();
  *  drawn inside the window the card points into, where it says its words for there (card.textIn: "Press Enter",
  *  never "Open Hunts" over the open Hunts, board 2026-10-25 #20). */
 export function coachHtml(cs, card, inWin, rest, keyless) {
-  if (inWin && card.textIn) card = Object.assign({}, card, { text: card.textIn });
-  /* a screen with no keys is told no key (key-words.js; QA pass 9 F8) */
-  if (keyless) card = Object.assign({}, card, { text: withoutKeys(card.text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also });
+  card = coachWords(card, inWin, keyless, typeof document !== 'undefined' && uiIron(document));
   const folded = coachFoldOf(cs, card);
   const fresh = folded.fresh, min = folded.min || !!rest;
   /* Close (x): only where a read finishes the card and this client can record it; it records the read. */
@@ -319,7 +319,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text">' + esc(card.text) + '</span>'
+    /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b>' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
@@ -467,7 +468,6 @@ export function rowRing(ctx, open) {
   const card = heldCard(ctx);
   return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
 }
-
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
@@ -477,10 +477,9 @@ export const coachGround = (card) => (card && !card.spent && card.anchor === 'hu
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
    ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest
-   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row
-   draws its own ring (renderLaunchers, coachIcon). A card whose controls live in a window shows inside it
-   (src/shell/shell.js, hunt-tutorial.js coachWindow). Display only: gates, spends and stores nothing (CLAUDE.md §6). */
-const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
+   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
+   coachIcon). A card whose controls live in a window shows inside it (shell.js, coachWindow). Display only: gates, spends and stores nothing (§6). */
+const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-launchers [data-hs-open="talents"]';
 
 /**
  * THE RING'S WAY: the selectors of the controls `card` names, deepest first (the first one on screen is ringed).
@@ -496,10 +495,11 @@ export function ringPlan(card, at) {
     /* A CARD ABOUT THE RETURN RINGS ITS ROW ON THE OPEN HUNT SUMMARY (UX flow audit 2026-11-11, flow C: "Sell what only pays coin" rings the
        summary's Sell step, never the summary's gold press and not the Shop's icon while that row is on screen): of the card's hooks, those
        inside a window that is OPEN come before the icon of the closed window its way starts in, deepest first. */
-    const near = (card.hooks || []).filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && open(m[1]); }).reverse();
-    /* a grouped window's icon is an item of its group's menu: that item while the menu is open, else the group's own icon */
-    const group = groupOfWindow(icon);
-    return near.concat(['.hs-launchers [data-hs-open="' + icon + '"]'], group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
+    /* a grouped window's icon is an item of its group's menu (that item while the menu is open, else the group's icon). ?ui=iron gives Talents a socket
+       (play-through 2026-12-22 P1): a Talents card rings it, Character only in a row without it (switch off); the Talents window open, neither */
+    const near = (card.hooks || []).filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && open(m[1]); }).reverse(), group = groupOfWindow(icon);
+    const way = card.anchor === 'talents' && icon === 'character' ? (open('talents') ? [] : [TALENTS_DOOR]).concat(['.hs-launchers:not(:has(' + TALENTS_DOOR.slice(14) + ')) [data-hs-open="character"]']) : ['.hs-launchers [data-hs-open="' + icon + '"]'];
+    return near.concat(way, group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
   }
   switch (card.anchor) {
     case 'hunt_picker': {
@@ -518,7 +518,7 @@ export function ringPlan(card, at) {
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
-      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'];
+      if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]'].concat(drawnHud()?.barSays.ring(card) || []);
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */

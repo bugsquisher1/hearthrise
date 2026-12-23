@@ -35,7 +35,11 @@ import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
+import { uiIron } from '../../../render/ui-skin.js';
+import { groupOf, inGroup } from './iron-kinds.js';
+import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
+import { storeDoor } from '../../open-chest.js';
 
 const SCRATCH = new WeakMap();
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -46,12 +50,16 @@ export function scratchOf(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
+      /* the Item Details window (?ui=iron, item-acts.js): the Rare or the worn slot it is open on, its question, the whole table shown, what it opens on next */
+      piece: null, worn: null, ask: null, wide: false, itNext: null, look: null, atStore: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
          Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
       sellPiece: null, givePiece: null, breakPiece: null,
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
-      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null });
+      carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
+      /* Upgrade Bag's question beside Storage (store-row.js) */
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null, piece: null, worn: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -82,25 +90,30 @@ export function stateOf(ctx) {
   const cs = ctx.character;
   const items = bagOf(cs);
   const shop = shopOf(cs);
-  const prefs = prefsOf(cs);
   const sc = scratchOf(cs);
   const list = items || [];
+  /* a remembered Junk pick with no junk left reads All (bag-model.js catShown); setPref writes from prefsOf, never from this */
+  const saved = prefsOf(cs), prefs = Object.assign({}, saved, { cat: catShown(saved.cat, list) });
   /* A character with no marks yet starts with everything already in the bag seen:
      "new" means new since the player last looked, not "never marked". */
   const stored = seenOf(cs);
   const seen = stored || Object.fromEntries(list.map((r) => [r.id, [r.qty, 0]]));
-  const shown = view(list, { cat: prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
+  /* the new interface's five tabs (?ui=iron, iron-kinds.js): the remembered kind opens its group */
+  const group = uiIron(ctx.doc) ? groupOf(prefs.cat) : null;
+  const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
   /* what no bulk press takes: this hero's upgrades and what another hero of the company has a use for (loot-for.js wantedOf, as Sell spare
      gear; blind player 2026-12-22: Select outgrown took two mates' upgrades) */
   const wanted = wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])]);
   return { cs, account: ctx.account || null, items: list, loaded: !!items, cap: bagCapOf(cs), gold: goldOf(cs), rules, shop, eq,
-    bar: settingsOf(cs), prefs, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
+    bar: settingsOf(cs), prefs, group, sc, seen, unmarked: !stored, shown, qty: new Map(list.map((r) => [r.id, r.qty])),
     /* What "Equip upgrades" would put on (src/shell/upgrade-plan.js), from the same server sections. */
     upgrade, wanted,
     /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack. */
     outgrown: outgrownIds(list, eq, rules, { wanted }).filter((id) => !(rules && rules.locked.has(id))),
     /* the window manager, for a press that is a link (Cook: the job's row in the Work window, bury.js) */
+    /* the Storage window open beside it in town (?ui=iron, ../../open-chest.js): a press on the bag puts the item in (store-side.js) */
+    door: group ? storeDoor() : null,
     wm: ctx.wm || null, refresh: typeof ctx.refresh === 'function' ? ctx.refresh : null };
 }
 
@@ -121,7 +134,7 @@ export function eatBlock(cs, id) {
   return Number.isFinite(v.hp) && Number.isFinite(v.hpMax) && v.hpMax > 0 && v.hp >= v.hpMax ? REFUSAL_WORDS.already_full : '';
 }
 
-/** Equip's word for `id` in `slot`: Sure? while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
+/** Equip's word for `id` in `slot`: Confirm while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
 export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, id)) ? 'controls.sure' : 'controls.equip');
 /** The ask a two-handed swap makes: this stack, into this slot. */
 export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;

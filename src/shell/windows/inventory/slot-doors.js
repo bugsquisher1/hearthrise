@@ -152,6 +152,8 @@ export function patchCacheLine(root, st, ctx) {
      line left the bag): the panel's module comes with the bag, and reads the quote once a character session (cache.js standingOffer) */
   if (!cache.body) cache.load(repaintOf(ctx));
   const standing = cache.body ? cache.body.standingOffer(st, ctx) : null;
+  /* the new interface has the Cache window (../cache.js): the bag only says that a paid cache's reward is still to be chosen */
+  if (st.group) { sc.cache = null; prop(root.querySelector('[data-hs-act="cache-owed"]'), 'hidden', !standing); return; }
   if (!sc.cache && standing) sc.cache = { id: standing };
   if (sc.cache && !cacheStays(sc, st.qty, standing)) sc.cache = null;
   const on = !!sc.cache;
@@ -162,6 +164,10 @@ export function patchCacheLine(root, st, ctx) {
 /** A cache's Open (the picked line's press, the menu's) opens or closes its panel; the panel's own presses are cache.js actCache's. */
 export function actCacheDoor(st, action, el, repaint, send, id) {
   const sc = st.sc;
+  if (st.group && (action === 'cache-open' || action === 'cache-owed')) {
+    if (!sc.pending && st.wm) { sc.menu = null; st.wm.openTab('cache', id || 'owed'); if (st.refresh) st.refresh('cache'); }
+    return true;
+  }
   if (action !== 'cache-open') return cache.body ? cache.body.actCache(st, action, el, repaint, send) : true;
   if (sc.pending || !id) return true;
   const was = sc.cache && sc.cache.id === id;

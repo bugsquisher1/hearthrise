@@ -62,15 +62,15 @@
 //                                         Mend) under 45% -> Blunted (the next blow at half) on every monster next to the wearer
 // NOT BUILT in batch 2: #19 and #20 (their mana rules CUT, 15 "Batch 2's design calls": drinks are always sold, so mana is a coin cost and
 // never binds a hunt; batch 3 wrote each a new rule), #8 (Stagger's).
-// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility and alone rows,
+// BATCH 3 (15 "Decision: count and size" batch 3, lane/signatures-batch-3, 2026-11-27: the runes, procs, low health, utility rows,
 // #19 and #20's new rules, the Challenge's; the readings are 15 "Batch 3, measured"). Every rule a reaction row on the pieces above or a new
-// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss` `alone`, `every` moments, the doers'
+// general one (a `pull` moment, the moment's monsters `list`, the filters `family` `single` `boss`, `every` moments, the doers'
 // `to`), except two that are no reaction and read `signature` where they act: `saves` (abilities.js fire) and `stackPlus` (status.js):
 //   #1  Bannerman's Pavise      tank      taunt -> Armor Break on each monster the Challenge took (#1's Blunted read 0: a new rule, its home kept)
 //   #19 Lock-Keeper's Chain     healer    near_fall (a hero crossing its near-fall line) -> Spring Tide ready, once a 30 s clock (the name new:
 //                                         the Tower's Gold lock already holds the Passing-Bell Hammer)
 //   #20 Greened Bracers         healer    cast (of Green Sickness) -> Steeped on the wearer: its next Greater Mend +30%
-//   #22 Slake Waders            any       kill, alone (no other hero of its side in the world) -> heal 4% of its max health
+//   #22 Slake Waders            any       kill -> heal 4% of its max health ("while you hunt alone" until 2026-12-22: every account hunts as a four)
 //   #24 Stoker's Ring           mage      hit (a Fire rune spell, on a chilled monster) -> echo 20% of the hit a sub-step later
 //   #25 The Cold Candle         mage      saves: every third Ice rune spell buys or spends no rune (a coin piece: the market's, 13-security-list N-14)
 //   #26 Thrower's Ring          healer    shield_break (a shell the wearer cast) -> that shell's hero heals 6% of its max health
@@ -131,6 +131,8 @@
 //   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
 //   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
+// BATCH 7 (2026-12-22; 15 "Batch 7"), the first under Level 40, live with its drop row:
+//   #54 Quarry Chain            hit_taken (three or more monsters on the wearer) -> Guarded, 4 s, its own clock of 6 s
 //
 // `home` is where it drops, as 24-content-pipeline.md section 4's contract reads it (tests/content-coherence.mjs CC-6): { kind, id } with
 // kind 'monster' (MONSTERS), 'ground' (HUNT_GROUNDS: the Flooded Wing) or 'chest' (a Hearth Chest key: the Tower's Bronze lock); `move` the
@@ -157,7 +159,7 @@ const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best
 export const SIGNATURES = Object.freeze({
   cairn_belt: sig({ id: 'cairn_belt', n: 36, name: 'Cairn Belt', slot: 'belt',
     home: { kind: 'monster', id: 'cairn_wight' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Below 30% health: gain a shield for 25% of max health (60 s cooldown)',
+    tip: 'Below 30% health: gain a shield for 25% of max health (60s cooldown)',
     reacts: [{ on: 'hp_below', belowPm: 300, do: 'shield', pm: 250, clockMs: 60000 }] }),
   barrow_knights_blade: sig({ id: 'barrow_knights_blade', n: 6, name: 'Barrow Knight\'s Blade', slot: 'weapon', weapon: 'sword', move: 'turning_cut',
     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
@@ -166,7 +168,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
     home: { kind: 'monster', id: 'lurcher' }, best: { seat: 'ranger', ground: 'muster_barrows' },
-    tip: 'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every 2 s)',
+    tip: 'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every 2s)',
     reacts: [{ on: 'hit', marked: true, do: 'status', status: 'bleed', clockMs: 2000 }] }),
   the_wood_book: sig({ id: 'the_wood_book', n: 14, name: 'The Wood Book', slot: 'shield', move: 'frost_lance',
     home: { kind: 'monster', id: 'keeper_dunn' }, best: { seat: 'mage', ground: 'muster_barrows' },
@@ -184,7 +186,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'frost_slam', do: 'shield', pm: 20, capPm: 100 }] }),
   grave_guards_mail: sig({ id: 'grave_guards_mail', n: 3, name: 'Grave Guard\'s Mail', slot: 'body', move: 'shelter',
     home: { kind: 'monster', id: 'grave_guard' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8 s',
+    tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8s',
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
@@ -196,20 +198,20 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }] }),
   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
-    tip: 'Rend: also applies Poison (20% of Rend\'s damage over 6 s)',
+    tip: 'Rend: also applies Poison (20% of Rend\'s damage over 6s)',
     reacts: [{ on: 'cast', of: 'rend', do: 'status', status: 'poison', pm: 200 }] }),
   coal_runners_bow: sig({ id: 'coal_runners_bow', n: 10, name: 'Coal Runner\'s Bow', slot: 'weapon', weapon: 'ranged', move: 'flame_volley',
     home: { kind: 'monster', id: 'coal_runner' }, best: { seat: 'ranger', ground: 'ox_road' },
-    tip: 'Flame Volley kills: Flame Volley is ready again (10 s cooldown)',
+    tip: 'Flame Volley kills: Flame Volley is ready again (10s cooldown)',
     reacts: [{ on: 'kill', of: 'flame_volley', do: 'ready', move: 'flame_volley', clockMs: 10000 }] }),
   provosts_longbow: sig({ id: 'provosts_longbow', n: 11, name: 'Provost\'s Longbow', slot: 'weapon', weapon: 'ranged', move: 'precision_shot',
     home: { kind: 'monster', id: 'provost' }, best: { seat: 'ranger', ground: 'pyre_field' },
-    tip: 'Precision Shot: takes 1 s off Flame Volley\'s and Raking Shot\'s cooldowns',
+    tip: 'Precision Shot: takes 1s off Flame Volley\'s and Raking Shot\'s cooldowns',
     reacts: [{ on: 'hit', of: 'precision_shot', do: 'reset', move: 'flame_volley', ms: 1000, capMs: 4000 },
       { on: 'hit', of: 'precision_shot', do: 'reset', move: 'raking_shot', ms: 1000, capMs: 4000 }] }),
   wyvern_barb_crossbow: sig({ id: 'wyvern_barb_crossbow', n: 12, name: 'Wyvern Barb Crossbow', slot: 'weapon', weapon: 'ranged', move: 'raking_shot',
     home: { kind: 'monster', id: 'crag_wyvern' }, best: { seat: 'ranger', ground: 'wyvern_roost' },
-    tip: 'Raking Shot: also Poisons every monster hit (20% of its damage over 6 s)',
+    tip: 'Raking Shot: also Poisons every monster hit (20% of its damage over 6s)',
     reacts: [{ on: 'hit', of: 'raking_shot', do: 'status', status: 'poison', pm: 200 }] }),
   hall_fire_wand: sig({ id: 'hall_fire_wand', n: 13, name: 'Hall Fire Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
     home: { kind: 'monster', id: 'lord_krell' }, best: { seat: 'mage', ground: 'krells_hold' },
@@ -217,7 +219,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'kill', of: 'fireball', do: 'burst', pm: 300, r: 1 }] }),
   catacomb_shroud: sig({ id: 'catacomb_shroud', n: 15, name: 'Catacomb Shroud', slot: 'body', move: 'hoarfrost',
     home: { kind: 'monster', id: 'shrouded_pauper' }, best: { seat: 'mage', ground: 'krells_hold' },
-    tip: 'Hoarfrost: monsters it Chills are Silenced for 3 s',
+    tip: 'Hoarfrost: monsters it Chills are Silenced for 3s',
     reacts: [{ on: 'hit', of: 'hoarfrost', do: 'status', status: 'silenced', ms: 3000 }] }),
   lamplighters_robe: sig({ id: 'lamplighters_robe', n: 16, name: 'Lamplighter\'s Robe', slot: 'body', move: 'arcane_barrier',
     home: { kind: 'chest', id: 'bronze' }, best: { seat: 'mage', ground: 'pyre_field' },
@@ -225,7 +227,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'shield_break', do: 'boon', status: 'kindled' }] }),
   bargemans_pole: sig({ id: 'bargemans_pole', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
     home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Greater Mend on a target below half health: also gives 15% damage reduction for 4 s',
+    tip: 'Greater Mend on a target below half health: also gives 15% damage reduction for 4s',
     reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 500, do: 'boon', status: 'guarded', pw: 1500, ms: 4000 }] }),
   drovers_hat: sig({ id: 'drovers_hat', n: 21, name: 'Drover\'s Hat', slot: 'helmet', move: 'protective_ward',
     home: { kind: 'monster', id: 'drover' }, best: { seat: 'healer', ground: 'ox_road' },
@@ -239,7 +241,7 @@ export const SIGNATURES = Object.freeze({
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
   bannermans_pavise: sig({ id: 'bannermans_pavise', n: 1, name: 'Bannerman\'s Pavise', slot: 'shield', move: 'challenge',
     home: { kind: 'monster', id: 'bannerman' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Challenge: your party takes 12.5% less damage for 3 s',
+    tip: 'Challenge: your party takes 12.5% less damage for 3s',
     reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
   lock_keepers_chain: sig({ id: 'lock_keepers_chain', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
@@ -251,8 +253,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
-    tip: 'While you hunt alone: each kill heals you for 4% of max health',
-    reacts: [{ on: 'kill', alone: true, do: 'heal', to: 'self', pm: 40 }] }),
+    tip: 'Each kill heals you for 4% of max health',
+    reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }] }),
   stokers_ring: sig({ id: 'stokers_ring', n: 24, name: 'Stoker\'s Ring', slot: 'ring', family: 'fire',
     home: { kind: 'monster', id: 'stoker' }, best: { seat: 'mage', ground: 'muster_barrows' },
     tip: 'Ice rune spells: your next Fire rune spell deals 45% more damage',
@@ -281,7 +283,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', family: 'poison', do: 'heal', to: 'lowest', pm: 600 }] }),
   the_cellar_key: sig({ id: 'the_cellar_key', n: 31, name: 'The Cellar Key', slot: 'necklace',
     home: { kind: 'monster', id: 'the_landlord' }, best: { seat: 'healer', ground: 'carters_rest' },
-    tip: 'When a monster hits an ally below 30% health, that ally heals 3% of max health (once every 20 s for each ally)',
+    tip: 'When a monster hits an ally below 30% health, that ally heals 3% of max health (once every 20s for each ally)',
     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
@@ -289,7 +291,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
-    tip: 'Your target boss below 25% health: you and your party deal 15% more damage for 10 s (once per boss)',
+    tip: 'Your target boss below 25% health: you and your party deal 15% more damage for 10s (once per boss)',
     reacts: [{ on: 'hit', boss: true, belowPm: 250, do: 'boon', to: 'party', status: 'emboldened', pw: 1500, ms: 10000, clockMs: 600000, per: 'target' }] }),
   night_carters_boots: sig({ id: 'night_carters_boots', n: 42, name: 'Night Carter\'s Boots', slot: 'boots',
     home: { kind: 'monster', id: 'night_carter' }, best: { seat: 'healer', ground: 'pyre_field' },
@@ -316,11 +318,11 @@ export const SIGNATURES = Object.freeze({
     aura: { takenPm: -40, r: 2 }, reacts: [] }),
   lychgate_leggings: sig({ id: 'lychgate_leggings', n: 37, name: 'Lychgate Leggings', slot: 'pants',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Below half mana: your heals cost no mana for 5 s (40 s cooldown)',
+    tip: 'Below half mana: your heals cost no mana for 5s (40s cooldown)',
     costs: { of: 'heal', pay: 'none', belowManaPm: 500, ms: 5000, clockMs: 40000 }, reacts: [] }),
   hearth_masons_cloak: sig({ id: 'hearth_masons_cloak', n: 40, name: 'Hearth Mason\'s Cloak', slot: 'cape',
     home: { kind: 'chest', id: 'platinum' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Once every 75 minutes, a hero of your party who would die falls back instead',
+    tip: 'Once every 75 minutes, a hero in your party who would die retreats instead',
     save: { clockMs: 4500000 }, reacts: [] }),
   brood_bracers: sig({ id: 'brood_bracers', n: 41, name: 'Brood Bracers', slot: 'gloves',
     home: { kind: 'monster', id: 'brood_wyvern' }, best: { seat: 'ranger', ground: 'muster_barrows' },
@@ -365,7 +367,7 @@ export const SIGNATURES = Object.freeze({
      chilled monster cracks it */
   burnmasters_tally: sig({ id: 'burnmasters_tally', n: 50, name: 'Burnmaster\'s Tally', slot: 'necklace', move: 'fireball',
     home: { kind: 'monster', id: 'the_burnmaster' }, best: { seat: 'mage', ground: 'lime_kilns' },
-    tip: 'Fireball on a Chilled monster: hits again for 100%, and your party takes 10% less damage for 10 s',
+    tip: 'Fireball on a Chilled monster: hits again for 100%, and your party takes 10% less damage for 10s',
     reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 },
       { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 10000 }] }),
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
@@ -376,13 +378,19 @@ export const SIGNATURES = Object.freeze({
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    tip: 'Flame Strike: your party deals 10% more damage for 4 s',
+    tip: 'Flame Strike: your party deals 10% more damage for 4s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',
     home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
     tip: 'When a pack turns on your party: a shield of 10% of your max health for each monster in it, at most 50%',
     reacts: [{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }] }),
+  /* BATCH 7 (2026-12-22): the first Signature under Level 40. Bellstone Cut: a hauling chain off the Pit Drowned (base iron_belt). The
+     clock is its size: with none the pack's blows kept it up all fight and it read 14.6 pace steps, over the band (15 "Batch 7") */
+  quarry_chain: sig({ id: 'quarry_chain', n: 54, name: 'Quarry Chain', slot: 'belt',
+    home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
+    tip: 'When hit while 3 or more monsters attack you: take 10% less damage for 4s (once every 6s)',
+    reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -431,6 +439,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   sallows_wreath: drop('sallow_moss', 'duskweave_helmet'),
   kobold_idol: drop('cobalt_delvings', 'cobalt_necklace'),
   grave_lantern: drop('gallowgate', 'wolfram_shield'),
+  /* Bellstone Cut, the first a four can find (batch 7) */
+  quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

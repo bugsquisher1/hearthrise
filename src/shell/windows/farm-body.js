@@ -57,6 +57,14 @@ import { t, hasText } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
 import '../../data/text/late/farm.js';
 import { patchParts, targetOf } from '../goto.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the Farm as a field seen from above (./farm-iron.js), its words and its sheet fetched with it the first time it is
+   drawn. It swaps the drawing and its own presses; the intents, the refusals and the server's bill below are one. */
+const IRON = bodyLoader(new URL('./farm-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'farm.loading',
+  lazySheet(new URL('../../styles/iron-town.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-town'));
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('farm', { pick: null, pending: false, msg: '', readFor: null, tendCrop: null }); SCRATCH.set(cs, s); } return s; };
@@ -90,7 +98,8 @@ function nextEmpty(cs, ctx, at) {
 }
 
 /** The skeleton (built once per opening, inside the door's host). */
-export function renderFarm() {
+export function renderFarm(ctx) {
+  if (ctx && uiIron(ctx.doc)) return '<div class="hw-farm is-iron ti ti-farm"></div>';
   return '<div class="hw-farm">'
     + '<p class="hw-cap"><span class="hw-farm-land"></span><span class="hw-gold"></span></p>'
     + tendHtml()
@@ -100,7 +109,7 @@ export function renderFarm() {
     + '<section class="hw-sow"><h3 class="hw-ledger-head is-on hw-sow-head"></h3><ul class="hw-ledger hw-seeds"></ul>'
     + '<p class="hs-note hw-sow-none"></p><div class="hw-tools"><button type="button" class="hh-tool is-link" data-hs-act="shop">' + esc(t('farm.open_shop')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="unpick">' + esc(t('controls.close')) + '</button></div></section>'
-    + '<h3 class="hw-ledger-head is-on">' + esc(t('farm.tier_head')) + '</h3><p class="hs-note hw-tier"></p>'
+    + '<h3 class="hw-ledger-head is-on">' + esc(t('farm.tier_head')) + '</h3><div class="hs-note hw-tier"></div>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="upgrade"></button></div>'
     + moreHtml('<p class="hs-note hw-farm-shared">' + esc(t('farm.shared')) + '</p>')
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
@@ -172,7 +181,7 @@ function patchSow(root, st, ctx) {
   if (!on) return;
   text(root.querySelector('.hw-sow-head'), t('farm.sow_head', { n: st.sc.pick + 1 }));
   const tier = new Set(unlockedCrops(st.land.plotLevel));
-  const list = Object.keys(CROPS).map((id) => {
+  const list = Object.keys(CROPS).filter((id) => !('retired' in CROPS[id])).map((id) => {
     const c = CROPS[id];
     const held = st.seeds.get(c.seed) || 0;
     const why = st.farming === null ? t('farm.why_reading') : st.farming < c.req ? t('farm.why_farming', { level: c.req })
@@ -214,12 +223,44 @@ function patchTier(root, st) {
      ... at Farming 5" beside "Carrot: Needs Farming 10"): its own level is said beside it, from the same CROPS row. */
   const adds = up ? unlockedCrops(up.level).filter((id) => requiredPlotLevel(id) === up.level)
     .map((id) => (CROPS[id] && CROPS[id].req > up.farming ? t('farm.tier_crop_needs', { crop: cropName(id), level: CROPS[id].req }) : cropName(id))).join(', ') : '';
-  const next = !up ? t('farm.tier_top') : t('farm.tier_next', { crops: adds, level: up.farming });
-  text(root.querySelector('.hw-tier'), t('farm.tier_grows', { crops: grows }) + ' ' + next);
+  /* label and value rows (CLAUDE.md §11): the tier, what it grows, what the next adds and what it needs */
+  const facts = [[t('farm.tier_row_tier'), whole(lv)], [t('farm.tier_row_crops'), grows]]
+    .concat(up ? [[t('farm.tier_row_next'), adds], [t('farm.tier_row_needs'), t('farm.tier_needs', { level: up.farming })]] : [[t('farm.tier_row_next'), t('farm.tier_none')]]);
+  const dl = root.querySelector('.hw-tier'), sig = JSON.stringify(facts);
+  if (dl.getAttribute('data-sig') !== sig) {
+    dl.innerHTML = facts.map(([k, v]) => '<p class="hw-row"><span>' + esc(k) + '</span> <b>' + esc(v) + '</b></p>').join('');
+    dl.setAttribute('data-sig', sig);
+  }
   const btn = root.querySelector('[data-hs-act="upgrade"]');
   text(btn, up ? payWord(st.sc, 'soil', up.gold, t('farm.improve', { price: gold(up.gold) })) : t('farm.improve_top'));
   const afford = !!up && st.purse !== null && st.purse >= up.gold;
   prop(btn, 'disabled', !up || st.sc.pending || st.farming === null || st.farming < up.farming || !afford);
+}
+
+/** What the window reads for one paint, the server's: the land, the purse, the company's Farming, the seeds a plant can spend and the Shop's prices. */
+function readFarm(cs, land, now) {
+  const shop = shopOf(cs);
+  return {
+    cs, land, now, purse: goldOf(cs),
+    /* THE COMPANY'S FARMING, as the server states it: what hr_farm_plant, the plot upgrade and the tend plan gate on (1079) */
+    farming: tradeLevelOf(cs, 'farming'),
+    /* The seeds a plant can spend: the server's bag, then the account's Storage (heldOf; Tyler 2026-10-25). */
+    seeds: new Map(Object.entries(heldOf(cs))),
+    seedsWhere: drawsOnStorage(cs) ? 'farm.seeds_in_bag_storage' : 'farm.seeds_in_bag',
+    prices: new Map(shop ? shop.offers.filter((o) => o.kind === 'seed').map((o) => [o.item, o.price]) : []),
+  };
+}
+
+/* the new interface's Farm: its door's line until the drawing has come and the server has sent the field */
+function patchIronFarm(root, ctx, cs, sc, land, now, repaint) {
+  if (!IRON.body) { text(root, IRON.words()); IRON.load(repaint); return; }
+  if (land) IRON.body.patchIron(root, ctx, readFarm(cs, land, now), sc, repaint); else text(root, t('farm.loading'));
+}
+
+/* A countdown that ran out asks the server once per envelope; Harvest opens only on its answer. */
+function askWhenDue(cs, sc, land, now) {
+  const due = !!land && Array.from(land.plots.values()).some((p) => !p.ready && readyInMs(land, p, now) <= 0);
+  if (due && sc.readFor !== land && !sc.pending && typeof cs.load === 'function') { sc.readFor = land; cs.load(); }
 }
 
 renderFarm.patch = function patchFarm(body, ctx) {
@@ -228,6 +269,7 @@ renderFarm.patch = function patchFarm(body, ctx) {
   const root = body.querySelector('.hw-farm');
   const now = typeof ctx.now === 'function' ? ctx.now() : 0;
   const land = farmLandOf(cs, now);
+  if (root.classList.contains('is-iron')) { patchIronFarm(root, ctx, cs, sc, land, now, () => renderFarm.patch(body, ctx)); askWhenDue(cs, sc, land, now); return; }
   cls(root.querySelector('.hw-farm-wait'), 'is-on', !land);
   cls(root, 'is-off', !land);
   cls(root, 'is-pending', sc.pending);
@@ -235,19 +277,12 @@ renderFarm.patch = function patchFarm(body, ctx) {
   const purse = goldOf(cs);
   text(root.querySelector('.hw-gold'), purse === null ? '' : t('farm.purse', { gold: gold(purse) }));   // the ACCOUNT's purse
   if (!land) { prop(root.querySelector('.hw-water-does'), 'hidden', true); rows(root.querySelector('.hw-field'), [], { key: String, build: () => null, patch: () => {} }); return; }
-  const shop = shopOf(cs);
-  const st = {
-    land, sc, glyphs: ctx.glyphs, purse,
-    /* THE COMPANY'S FARMING, as the server states it: what hr_farm_plant, the plot upgrade and the tend plan gate on (1079) */
-    farming: tradeLevelOf(cs, 'farming'),
-    /* The seeds a plant can spend: the server's bag, then the account's Storage (heldOf; Tyler 2026-10-25). */
-    seeds: new Map(Object.entries(heldOf(cs))),
-    seedsWhere: drawsOnStorage(cs) ? 'farm.seeds_in_bag_storage' : 'farm.seeds_in_bag',
-    prices: new Map(shop ? shop.offers.filter((o) => o.kind === 'seed').map((o) => [o.item, o.price]) : []),
-  };
+  const st = { ...readFarm(cs, land, now), sc, glyphs: ctx.glyphs };
   /* The land's plots, then any EXTRA plot past them (the server's `extra`), in index order. */
   const extras = Array.from(land.plots.keys()).filter((i) => i >= land.cap).sort((a, b) => a - b);
-  text(root.querySelector('.hw-farm-land'), t('farm.land_room', { count: land.cap })
+  /* planted of the land's plots, as a row: "Plots: 1 / 2" (CLAUDE.md §11) */
+  const planted = Array.from({ length: land.cap }, (_, i) => i).filter((i) => land.plots.get(i)).length;
+  text(root.querySelector('.hw-farm-land'), t('farm.land_room', { count: land.cap, used: whole(planted) })
     + (extras.length ? ' ' + t('farm.land_extra', { count: extras.length }) : ''));
   const ids = Array.from({ length: land.cap }, (_, i) => i).concat(extras);
   rows(root.querySelector('.hw-field'), ids, { key: String, build: (i) => element(ctx.doc, plotHtml(i)), patch: (li, i) => patchPlot(li, i, st, now) });
@@ -255,9 +290,7 @@ renderFarm.patch = function patchFarm(body, ctx) {
   patchTend(root, cs, sc, ctx.doc);
   patchSow(root, st, ctx);
   patchTier(root, st);
-  /* A countdown that ran out asks the server once per envelope; Harvest opens only on its answer. */
-  const due = Array.from(land.plots.values()).some((p) => !p.ready && readyInMs(land, p, now) <= 0);
-  if (due && sc.readFor !== land && !sc.pending && typeof cs.load === 'function') { sc.readFor = land; cs.load(); }
+  askWhenDue(cs, sc, land, now);
 };
 
 /* "Harvested 3 Turnip, +1,008 Farming XP · Replanted" — from the server's own answer. */
@@ -302,7 +335,11 @@ async function sowEach(ctx, sc, repaint, order, crop) {
 renderFarm.act = function actFarm(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  const repaint = () => renderFarm.patch(body, ctx);
+  const repaint = () => renderFarm.patch(body, ctx), iron = !!body.querySelector('.hw-farm.is-iron');
+  if (iron) {
+    const at = typeof ctx.now === 'function' ? ctx.now() : 0, field = farmLandOf(cs, at);
+    if (!IRON.body || !field || IRON.body.actIron(ctx, readFarm(cs, field, at), sc, action, ev, el, repaint)) return true;
+  }
   /* Plant with: the crop for every plot the tend plants (the server's bill for it is in the envelope already) */
   if (action === 'tendcrop') { if (ev.type === 'change' && !sc.pending) { sc.tendCrop = el.value || null; repaint(); } return true; }
   if (ev.type !== 'click') return false;
@@ -351,7 +388,7 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
   if (action === 'clear') { run(sc, repaint, () => clearPlot(ctx.account, cs, plot), t('farm.harvesting'), harvestLine); return true; }
   if (action === 'upgrade' && land.upgrade) {
     const up = land.upgrade;
-    if (paysFirst(sc, cs, 'soil', up.gold)) { repaint(); return true; }
+    if (!iron && paysFirst(sc, cs, 'soil', up.gold)) { repaint(); return true; }
     run(sc, repaint, () => upgradePlot(ctx.account, cs, up.level), t('farm.improving'), () => t('farm.improved', { tier: up.level }));
     return true;
   }

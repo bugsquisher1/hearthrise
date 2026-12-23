@@ -1,7 +1,6 @@
 // src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).
 // Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
-import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talents.js';
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
@@ -80,7 +79,7 @@ import { PROPERTY_TIERS as data_homestead_tiers_PROPERTY_TIERS, ROOM_RUNGS as da
 import { HONOR_BOARDS as data_honor_roll_HONOR_BOARDS } from '../data/honor-roll.js';
 import { HELP_NOTES as data_how_to_play_HELP_NOTES, HOW_YOU_FIGHT as data_how_to_play_HOW_YOU_FIGHT, STARTER_PICKS as data_how_to_play_STARTER_PICKS } from '../data/how-to-play.js';
 import { HUD_WIDGETS as data_hud_widgets_HUD_WIDGETS } from '../data/hud-widgets.js';
-import { HOTKEYS as data_hunt_hud_HOTKEYS, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
+import { HOTKEYS as data_hunt_hud_HOTKEYS, USE_LINES as data_hunt_hud_USE_LINES, WEAPON_WORDS as data_hunt_hud_WEAPON_WORDS } from '../data/hunt-hud.js';
 import { HUNT_ROLES as data_hunt_roles_HUNT_ROLES } from '../data/hunt-roles.js';
 import { END_CARD_COPY as data_hunt_sessions_END_CARD_COPY, END_REASON_COPY as data_hunt_sessions_END_REASON_COPY, EVENT_COPY as data_hunt_sessions_EVENT_COPY, TIMELINE_COPY as data_hunt_sessions_TIMELINE_COPY } from '../data/hunt-sessions.js';
 import { HUNT_TUTORIAL as data_hunt_tutorial_HUNT_TUTORIAL, ROLE_WORDS as data_hunt_tutorial_ROLE_WORDS } from '../data/hunt-tutorial.js';
@@ -92,6 +91,7 @@ import { ITEMS as data_items_ITEMS } from '../data/items.js';
 import { JEWEL_PERKS as data_jewelry_JEWEL_PERKS } from '../data/jewelry.js';
 import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
+import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
 import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
 import { LIVE_EVENTS as data_live_events_LIVE_EVENTS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
@@ -108,7 +108,8 @@ import { REFUSAL_FAMILIES as data_refusal_words_REFUSAL_FAMILIES, REFUSAL_VERB_W
 import { REPORT_REASONS as data_report_reasons_REPORT_REASONS } from '../data/report-reasons.js';
 import { HUNT_STANCES as data_rule_subjects_HUNT_STANCES, TARGET_MODES as data_rule_subjects_TARGET_MODES } from '../data/rule-subjects.js';
 import { RUNE_FAMILIES as data_runes_RUNE_FAMILIES, RUNE_TIERS as data_runes_RUNE_TIERS } from '../data/runes.js';
-import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, TOWN_LINES as data_server_words_TOWN_LINES, WHEN_WORDS as data_server_words_WHEN_WORDS } from '../data/server-words.js';
+import { CLAN_LINES as data_server_words_CLAN_LINES, HERO_LINES as data_server_words_HERO_LINES, NOTICE_NAMES as data_server_words_NOTICE_NAMES, PAST_LINES as data_server_words_PAST_LINES, TOWN_LINES as data_server_words_TOWN_LINES } from '../data/server-words.js';
+import { ROWS as data_settings_iron_ROWS } from '../data/settings-iron.js';
 import { SETTINGS as data_settings_SETTINGS, SETTING_CATEGORIES as data_settings_SETTING_CATEGORIES } from '../data/settings.js';
 import { LAUNCHER_GROUPS as data_shell_windows_LAUNCHER_GROUPS, SHELL_WINDOWS as data_shell_windows_SHELL_WINDOWS } from '../data/shell-windows.js';
 import { SHIELD_DESC as data_shields_SHIELD_DESC, SHIELD_ITEMS as data_shields_SHIELD_ITEMS } from '../data/shields.js';
@@ -116,6 +117,7 @@ import { SHOP_OFFERS as data_shops_SHOP_OFFERS, SUPPLY_PRICE_LIST as data_shops_
 import { SIGNATURES as data_signatures_SIGNATURES } from '../data/signatures.js';
 import { SKILL_GUIDE as data_skill_guide_SKILL_GUIDE, TRADE_ABOUT as data_skill_guide_TRADE_ABOUT } from '../data/skill-guide.js';
 import { SKILLS_DEF as data_skills_SKILLS_DEF } from '../data/skills.js';
+import { SLAYER_TITLES as data_slayer_titles_SLAYER_TITLES } from '../data/slayer-titles.js';
 import { SLOT_DESC as data_slot_ladders_SLOT_DESC, SLOT_ITEMS as data_slot_ladders_SLOT_ITEMS } from '../data/slot-ladders.js';
 import { MENU_ENTRIES as data_social_menu_MENU_ENTRIES } from '../data/social-menu.js';
 import { SOCIAL_SETTINGS as data_social_settings_SOCIAL_SETTINGS } from '../data/social-settings.js';
@@ -139,6 +141,7 @@ import { TRAINING_GEAR as data_training_TRAINING_GEAR, TRAINING_GEAR_DESC as dat
 import { TRAITS as data_traits_TRAITS } from '../data/traits.js';
 import { WAVE3_DESC as data_wave3_uniques_WAVE3_DESC, WAVE3_ITEMS as data_wave3_uniques_WAVE3_ITEMS } from '../data/wave3-uniques.js';
 import { WORK_CATEGORIES as data_work_categories_WORK_CATEGORIES } from '../data/work-categories.js';
+import { WORLD_BOSS_CLOAK_CUTS as data_world_boss_WORLD_BOSS_CLOAK_CUTS, WORLD_BOSS_HUNTS as data_world_boss_WORLD_BOSS_HUNTS, WORLD_BOSS_MONSTERS as data_world_boss_WORLD_BOSS_MONSTERS, WORLD_BOSS_SPELLS as data_world_boss_WORLD_BOSS_SPELLS, WORLD_BOSS_TROPHY as data_world_boss_WORLD_BOSS_TROPHY } from '../data/world-boss.js';
 import { CHEST_FLAMES as data_world_hearth_moods_CHEST_FLAMES } from '../data/world/hearth-moods.js';
 import { default as data_world_maps_burning_tower_default } from '../data/world/maps/burning_tower.js';
 import { default as data_world_maps_coppercap_warrens_default } from '../data/world/maps/coppercap_warrens.js';
@@ -161,7 +164,6 @@ import { IDLE_MOTION as data_world_motion_IDLE_MOTION } from '../data/world/moti
 
 export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
-  core_talents_CROSSING_OPTIONS,
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,
@@ -240,7 +242,7 @@ export const WORD_TABLES = [
   data_honor_roll_HONOR_BOARDS,
   data_how_to_play_HELP_NOTES, data_how_to_play_HOW_YOU_FIGHT, data_how_to_play_STARTER_PICKS,
   data_hud_widgets_HUD_WIDGETS,
-  data_hunt_hud_HOTKEYS, data_hunt_hud_WEAPON_WORDS,
+  data_hunt_hud_HOTKEYS, data_hunt_hud_USE_LINES, data_hunt_hud_WEAPON_WORDS,
   data_hunt_roles_HUNT_ROLES,
   data_hunt_sessions_END_CARD_COPY, data_hunt_sessions_END_REASON_COPY, data_hunt_sessions_EVENT_COPY, data_hunt_sessions_TIMELINE_COPY,
   data_hunt_tutorial_HUNT_TUTORIAL, data_hunt_tutorial_ROLE_WORDS,
@@ -252,6 +254,7 @@ export const WORD_TABLES = [
   data_jewelry_JEWEL_PERKS,
   data_job_faces_IMBUE_JOBS,
   data_job_whys_JOB_WHYS,
+  data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
   data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
   data_live_events_LIVE_EVENTS,
   data_loot_bands_LOOT_GROUPS,
@@ -268,7 +271,8 @@ export const WORD_TABLES = [
   data_report_reasons_REPORT_REASONS,
   data_rule_subjects_HUNT_STANCES, data_rule_subjects_TARGET_MODES,
   data_runes_RUNE_FAMILIES, data_runes_RUNE_TIERS,
-  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_TOWN_LINES, data_server_words_WHEN_WORDS,
+  data_server_words_CLAN_LINES, data_server_words_HERO_LINES, data_server_words_NOTICE_NAMES, data_server_words_PAST_LINES, data_server_words_TOWN_LINES,
+  data_settings_iron_ROWS,
   data_settings_SETTINGS, data_settings_SETTING_CATEGORIES,
   data_shell_windows_LAUNCHER_GROUPS, data_shell_windows_SHELL_WINDOWS,
   data_shields_SHIELD_DESC, data_shields_SHIELD_ITEMS,
@@ -276,6 +280,7 @@ export const WORD_TABLES = [
   data_signatures_SIGNATURES,
   data_skill_guide_SKILL_GUIDE, data_skill_guide_TRADE_ABOUT,
   data_skills_SKILLS_DEF,
+  data_slayer_titles_SLAYER_TITLES,
   data_slot_ladders_SLOT_DESC, data_slot_ladders_SLOT_ITEMS,
   data_social_menu_MENU_ENTRIES,
   data_social_settings_SOCIAL_SETTINGS,
@@ -299,6 +304,7 @@ export const WORD_TABLES = [
   data_traits_TRAITS,
   data_wave3_uniques_WAVE3_DESC, data_wave3_uniques_WAVE3_ITEMS,
   data_work_categories_WORK_CATEGORIES,
+  data_world_boss_WORLD_BOSS_CLOAK_CUTS, data_world_boss_WORLD_BOSS_HUNTS, data_world_boss_WORLD_BOSS_MONSTERS, data_world_boss_WORLD_BOSS_SPELLS, data_world_boss_WORLD_BOSS_TROPHY,
   data_world_hearth_moods_CHEST_FLAMES,
   data_world_maps_burning_tower_default,
   data_world_maps_coppercap_warrens_default,

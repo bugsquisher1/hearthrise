@@ -395,7 +395,7 @@ const MUTANTS = [
   ['a missed blow is no part', 'src/core/hunt/took-part.js', "    case 'dmg':\n    case 'miss':\n", "    case 'dmg':\n"],
   ['a kill nobody took part in rolls for nobody', 'src/core/hunt/took-part.js', '  return out.length ? out : ids;', '  return out;'],
   ['the rewards never read who took part', 'src/core/hunt-rewards.js', '    noteTookPart(ev, members, unitOf, world);\n    switch (ev.type) {', '    switch (ev.type) {'],
-  ['each roller rolls the whole row', 'src/core/hunt-rewards.js', "dropBuff: m.bonus('dropRate'), share: by.length };", "dropBuff: m.bonus('dropRate'), share: 1 };"],
+  ['each roller rolls the whole row', 'src/core/hunt-rewards.js', 'featuredMult: findsOf(ctx, id, atMs, world), share: by.length };', 'featuredMult: findsOf(ctx, id, atMs, world), share: 1 };'],
   ['a roller rolls on the killer\'s odds', 'src/core/hunt-rewards.js', 'const own = { depthPm, dropMult: m.weakness(row).dropMult,', 'const own = { depthPm, dropMult: present[0].weakness(row).dropMult,'],
   ['a roller\'s roll ignores the depth', 'src/core/hunt-rewards.js', 'const own = { depthPm, dropMult: m.weakness(row).dropMult,', 'const own = { dropMult: m.weakness(row).dropMult,'],
   ['a roller draws on the swing\'s r', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn))', 'rollDropTable(rolled, own, ctx.rng, lootShareOf(m.worn))'],

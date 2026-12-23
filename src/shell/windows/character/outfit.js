@@ -17,7 +17,7 @@
 // Shield, Light"), an add-on not owned greyed with its requirement; while the factions are on, an outfit not owned shows locked with
 // the server's own requirement. The pick is the look Equip names: one hr_outfit_set, no other verb.
 // ════════════════════════════════════════════════════════════════════════
-import { OUTFIT_ROWS, OUTFIT_IDS, STAGED_OUTFITS, BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, dyeKeyOf, outfitOfLook, lookColors } from '../../../data/outfits.js';
+import { OUTFIT_ROWS, OUTFIT_IDS, STAGED_OUTFITS, BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, dyeKeyOf, outfitOfLook, swatchColors } from '../../../data/outfits.js';
 import { factionOf } from '../../../session/faction-sections.js';
 import { wardrobeIds, teaserWords, addonChoices, lookForCard, versionWhy } from './outfit-looks.js';
 import { roleOf } from '../../../session/item-sections.js';
@@ -62,13 +62,16 @@ export function outfitHtml(g) {
     + '</section>';
 }
 
+/** The look the hero stands in: the one it wears, or its way of fighting's own while it has picked none. */
+export function wornLook(cs) {
+  const o = outfitOf(cs);
+  return (o && o.worn) || Object.keys(OUTFITS).find((k) => OUTFITS[k] === heroSprite(cs)) || OUTFIT_IDS[0];
+}
+
 /** The draft: the outfit being tried on, and colors only once a swatch was pressed (null: the server's). */
 export function draftOf(cs, sc) {
   if (sc.draft) return sc.draft;
-  const o = outfitOf(cs);
-  const worn = o && o.worn;
-  const shown = worn || Object.keys(OUTFITS).find((k) => OUTFITS[k] === heroSprite(cs)) || OUTFIT_IDS[0];
-  return { outfit: shown, colors: null };
+  return { outfit: wornLook(cs), colors: null };
 }
 
 /** The colors the try-on shows: the draft's, else what the server holds, else null (a hero with none draws as the art is). */
@@ -95,7 +98,7 @@ function onlyHidden(row, base, colors) {
 
 /* The tab's one read: what a save costs. Once per opening of the tab and after each answer that moved it; a read that failed is tried again on a later patch, never in a loop. */
 const PRICE_RETRY_MS = 5000;
-function askPrice(ctx, sc, repaint) {
+export function askPrice(ctx, sc, repaint) {
   const now = Date.now();
   if (sc.price !== null || sc.priceAsking || now - sc.priceAskedAt < PRICE_RETRY_MS) return;
   sc.priceAsking = true;
@@ -143,14 +146,14 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   });
   const shown = colorsShown(cs, d);
   const changedColors = !!d.colors && !!o && dyeKeyOf(d.colors) !== dyeKeyOf(o.base);
-  /* The picker: this outfit's parts, by their names, once the masks are here. The druid's row says why it has none. */
+  /* The picker: this outfit's parts, by their names, once the masks are here. A row with none says why. */
   const dyeable = !!(row && row.regions.length && masks);
   cls(root.querySelector('.hw-of-dye'), 'is-on', dyeable);
   text(root.querySelector('.hw-of-shows'), showsWords(row, changedColors && onlyHidden(row, o && o.base, d.colors)));
   if (dyeable) {
     if (!row.regions.includes(sc.region)) sc.region = row.regions[0];
-    /* the swatch pressed is the dye the preview wears: none while a faction look wears its side's own colors (data/outfits.js lookColors) */
-    const worn = lookColors(d.outfit, shown);
+    /* the swatch pressed is the dye the preview wears: none while a faction look wears its side's own colors (data/outfits.js swatchColors) */
+    const worn = swatchColors(d.outfit, shown);
     rows(root.querySelector('.hw-of-regions'), row.regions, {
       key: (g) => d.outfit + ':' + g,
       build: (g) => element(ctx.doc, '<button type="button" role="tab" class="hw-tab" data-hs-act="of-region" data-region="' + esc(g) + '">' + esc(row.parts[g]) + '</button>'),
@@ -238,8 +241,8 @@ export function actOutfit(ctx, sc, action, ev, el, repaint) {
   if (action === 'of-region') { sc.region = el.getAttribute('data-region'); repaint(); return true; }
   if (action === 'of-dye' && sc.region) {
     const d = draftOf(cs, sc);
-    const i = Number(el.getAttribute('data-dye'));
-    sc.draft = { outfit: d.outfit, colors: Object.assign({}, colorsShown(cs, d) || BASE_DEFAULT_COLORS, { [sc.region]: i }) };
+    const i = Number(el.getAttribute('data-dye')), held = colorsShown(cs, d) || BASE_DEFAULT_COLORS;
+    sc.draft = { outfit: d.outfit, colors: Object.assign({}, swatchColors(d.outfit, held) || held, { [sc.region]: i }) };
     sc.msg = '';
     repaint();
     return true;

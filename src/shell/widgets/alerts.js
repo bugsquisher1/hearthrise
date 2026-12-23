@@ -7,6 +7,7 @@
 // alert is a keyed row, patched in place.
 //   Open the bag / Buy supplies  show that character and open the window
 //   See the hunt                 show that character; its hunt over, that hunt's summary
+//   Hunt Report                  a sealed Rare: the report, on its Seal (rare-square.js)
 //   Rejoin party                 a fallen hero's way back (../fallen.js rejoinAndSay), the same way
 //   Start again                  that character's restart INTENT; the button
 //                                is off until the server answered, and the
@@ -42,6 +43,7 @@ import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { OPENS } from '../alert-goes.js';
+import { returnOf } from '../return-report.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
@@ -53,6 +55,11 @@ import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
+import { itemIconHtml } from './bits.js';
+import { standingOf } from '../item-standing.js';
+import { isBigFind } from '../piece-words.js';
+import { rowNeed } from '../gear-gate.js';
+import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
 
@@ -86,7 +93,7 @@ export function shownAlerts(ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
      WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
      moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
-  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];
+  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
   const parties = new Map();
@@ -104,7 +111,7 @@ export function shownAlerts(ctx) {
     }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
-    const at = a.kind + (a.take ? '|' + a.take : '');
+    const at = a.kind + (a.take ? '|' + a.take : '') + (a.page ? '|page' : '');
     const merge = kind && kind.merge, row = merge && one.get(at);
     if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
     row.keys.push(a.key);
@@ -123,7 +130,7 @@ export function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
+  return '<section class="hw-alerts ik is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
@@ -177,14 +184,21 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     key: (a) => a.key,
     build: (a) => {
       const li = alertRow(ctx);
-      li.querySelector('.hw-alert-glyph').innerHTML = glyphSvg(ctx.glyphs, a.glyph);
+      /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame, or its Seal */
+      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece);
+      li.querySelector('.hw-alert-glyph').innerHTML = !big && std && a.piece.unopened && ctx.iron() ? '<i class="hw-find-wax"></i>' : !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
       li.setAttribute('data-kind', a.kind);
+      if (std) li.setAttribute('data-std', std);
+      cls(li, 'is-big', big);
+      if (a.find) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
       for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
-      text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
+      const line = li.querySelector('.hw-alert-text');
+      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
+      else text(line, withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
       prop(go, 'hidden', hidden);
@@ -316,8 +330,13 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     close();
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
+    /* a sealed Rare: the Hunt Report opens on a Seal of its rarity */
+    if (a.action === 'seal') rareSquareWish(ctx.account, a.piece.rarity);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
+    /* a Slayer title to claim (./iron-slayer.js): its creature's page, for the hero on screen; another hero's Book opens on it by itself */
+    const part = a.action === 'book' && ctx.character ? (a.parts || [a]).find((x) => x.slot === ctx.character.slot) : null;
+    if (part && part.page && ctx.wm) { ctx.wm.goTo('wiki', { tab: 'bestiary', find: part.page }); return; }
     /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
     /* a friend's Bold pick on an unblessed hero: Shop on Services, for the hero on screen when it is one the line names */

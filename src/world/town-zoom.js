@@ -17,6 +17,7 @@
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { t } from '../data/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* deltaY a wheel turns into one step (a mouse notch is ~100 px; a trackpad's small deltas add up) */
 const WHEEL_STEP = 100;
@@ -103,8 +104,15 @@ export function createTownZoom(o) {
   stage.addEventListener('wheel', onWheel, { passive: false });
 
   return {
-    /** The zoom for a scene of `kind`: the town's pick there; in a hunt the same pick, null (the backend's auto zoom, canvas-backend.js autoZoom) with none or on the phone; null (the screen class's) anywhere else. */
-    zoomOf(kind) { return kind === 'town' ? current() : kind === 'hunt' && !phone() ? picked() : null; },
+    /** The zoom for a scene of `kind`: the town's pick there; in a hunt a pick under the town's own (TOWN_ZOOM.desktop) is held, and the
+        top of the ladder (that step, or no pick) is null: the hunt's own framing (canvas-backend.js autoZoom), which on a screen wider than
+        camera.js WIDE_CSS is x3, so + always comes all the way back in (owner 2026-12-22: in the Mill Cellar at 2560 px the hunt opened
+        at x3, − went to x1 and + stopped at x2); null on the phone and anywhere else (the screen class's). */
+    zoomOf(kind) {
+      if (kind === 'town') return current();
+      const p = kind === 'hunt' && !phone() ? picked() : null;
+      return p !== null && p < TOWN_ZOOM.desktop ? p : null;
+    },
     /** Show the control over the town and a hunt, never on the phone. */
     show(kind) {
       const on = (kind === 'town' || kind === 'hunt') && !phone();
@@ -112,8 +120,12 @@ export function createTownZoom(o) {
       if (on) paint();
     },
     step,
-    /** Stand `right` CSS px plus the gap in from the stage's right edge (the strip a docked panel covers). */
-    place(right) { const r = (right + 10) + 'px'; if (box.style.right !== r) box.style.right = r; },
+    /** Stand `right` CSS px plus the gap in from the stage's right edge (the strip a docked panel covers). Under ?ui=iron the control has
+        a fixed spot on the line over the dock (iron-hud.css), so a panel folding or opening never moves it (owner 2026-12-22). */
+    place(right) {
+      const r = uiIron(doc) ? '' : (right + 10) + 'px';
+      if (box.style.right !== r) box.style.right = r;
+    },
     destroy() {
       box.removeEventListener('click', onClick);
       stage.removeEventListener('wheel', onWheel);

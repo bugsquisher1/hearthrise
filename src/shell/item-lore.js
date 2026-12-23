@@ -13,14 +13,15 @@
 //                   row, a hunt), so a line can link each piece to its window (src/shell/goto.js)
 //   usePlaces(id)   what spends it, by place: a job row per trade, the House, Tempering, the Farm
 //   usesOf(id)      ["Used in Cooking: Wheat Bread", "Eat to heal 18 health"]
-//   saleWords(id)   who won't buy it: "" or "For your own use. ..."
+//   saleWords(id)   who won't buy it: "", "Cannot Be Sold" or "Shop Only"
 //   needOf(id, sk, lv)  "Needs Melee 30 — you have 20" / "Needs Level 30 — you're 28", against the server's numbers
 //   flavourOf(id)   the item's one-line description, or '' (and '' until the lines have come: ./item-flavour-door.js)
 //   groundEdgeWords(id, hunt)  what the piece does on ONE ground, from the monsters there: its bane and its element resistance against
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
 // ════════════════════════════════════════════════════════════════════════
-import { reqHave } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf, weightOf } from '../core/upgrade-pick.js';
+import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
@@ -36,13 +37,14 @@ import { SKILLS_DEF } from '../data/skills.js';
 /* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
 import { flavourLine } from './item-flavour-door.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, isSuperRare } from './bag-model.js';
+import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, benchSpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
 import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-ground-facts.js';
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
+import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
@@ -85,7 +87,7 @@ function index() {
     lowest(r, j.trade, j.R, j.id);
     for (const id of Object.keys(j.inputs)) at(id).inputOf.push([j.trade, j.face, null, j.id, j.R]);
   }
-  for (const c of Object.values(CROPS)) if (c && c.prod) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
+  for (const c of Object.values(CROPS)) if (c && c.prod && !('retired' in c)) { at(c.prod).from.push('farming'); lowest(at(c.prod), 'farming', c.req || c.lv); }
   /* Only a row a Shop tab lists is "sold at the shop": the rest are the vendor's price list (lane/b-orphan-sources). */
   for (const o of SHOP_OFFERS) if (SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g.kind === 'item') at(g.id).shop = true;
   return INDEX;
@@ -101,7 +103,7 @@ export function kindWords(id, piece) {
   if (!it) return '';
   const k = kindOf(id);
   if (k === 'gear') {
-    const parts = [typeWord(it.type, 'item.type_gear')];
+    const parts = [weightWords(weightOf(it)) || typeWord(it.type, 'item.type_gear')];
     if (it.tier) parts.push(t('item.tier', { tier: it.tier }));
     const std = standingOf(piece || id);
     if (std) parts.push(t('item.rarity_' + std));
@@ -208,9 +210,13 @@ export function usePlaces(id) {
   for (const [skill, b] of bySkill) out.push({ words: t('item.way_used_in', { place: skillName(skill) }), place: { kind: 'job', job: b.recipe, trade: skill } });
   if (houseSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_house') }), place: { kind: 'house' } });
   if (temperSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_tempering') }), place: { kind: 'temper' } });
+  if (benchSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_bench') }), place: { kind: 'job' } });
   if ((ITEMS[id] || {}).seed) out.push({ words: t('item.plant_it'), place: { kind: 'farm' } });
   return out;
 }
+
+/** The perks a piece carries, by name ("Keen"), '' for none: the Shop's row and Next buy. */
+export const perkNames = (id) => Object.keys((ITEMS[id] || {}).jewelPerks || {}).map((k) => JEWEL_PERKS[k].name).join(', ');
 
 /** A tool's one job, in numbers from its row (the engine's own: core/tools.js): "Woodcutting 10% faster, 4% more XP, 4% extra yield". */
 export function toolEffect(id) {
@@ -230,7 +236,8 @@ export function saleWords(id) {
   const it = ITEMS[id] || DRINK_ITEMS[id];
   if (!it) return '';
   if (!(Number(it.v) > 0) || it.bop) return t('item.own_use');
-  return isStartKit(id) ? t('item.kit_unlisted') : '';
+  /* the kit's own food has no bid at the Shop either (vendorPriceOf), so it never says the Shop takes it */
+  return isStartKit(id) ? t(it.heals > 0 ? 'item.own_use' : 'item.kit_unlisted') : '';
 }
 
 /* THE PIECE ON THIS GROUND (lane/a-honest-lines 2026-11-16, re-landed by lane/a-honesty-rescue): a unique can read worse than the ladder's
@@ -255,7 +262,7 @@ export function groundEdgeWords(id, hunt, items = ITEMS) {
   /* the bane: one line per strength (a row may name two kinds), the monsters it bites */
   const ix = baneIndex({ piece: id }, items), byMult = new Map();
   for (const m of ms) { const k = baneMultFor(classOfMonster(MONSTERS[m]), ix); if (k > 1) byMult.set(k, [...(byMult.get(k) || []), m]); }
-  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: Math.round((k - 1) * 100) }));
+  for (const [k, hit] of byMult) lines.push(t('item.ground_bane', { names: monsterNames(hit, ms), pct: onScale(g.hunt) ? banePctOf(k) : Math.round((k - 1) * 100) }));
   /* the resistance: each element it takes off, against the monsters whose spells land with it */
   for (const [e, pm] of Object.entries(resistProfile(it.resistPm) || {})) {
     const hit = ms.filter((m) => castsOf(MONSTERS[m]).some((s) => { const r = spellRow(s); return !!r && !mends(r) && r.element === e; }));
@@ -318,6 +325,7 @@ export function usesOf(id) {
   if (houseSpends(id)) out.push(t('item.house_asks'));
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
+  if (benchSpends(id)) out.push(t('item.bench_asks'));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));

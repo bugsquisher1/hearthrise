@@ -428,6 +428,8 @@ export function createTimeline(o) {
     /** How long a unit takes to roll one tile (ms): the walk speed the playback assumes. */
     tileMs: cfg.tileMs,
     units: () => Array.from(steps.keys()),
+    /** T11: is what a snapshot of server instant `atMs` says of unit `u` older than its corpse's end? Such a row still holds the last save's HP. */
+    past,
     /** For tests: how many units the steps and the book hold. */
     held: () => ({ steps: steps.size, book: book.size }),
     pending: () => queue.length,

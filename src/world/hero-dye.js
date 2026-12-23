@@ -136,7 +136,7 @@ export function createHeroDye(o) {
      landed or failed). A sprite is dyed once every mask set it takes has settled (maskSetsFor: a worn set's only for its own looks). */
   const masks = { sets: [] }, asked = new Map();
   let warned = false;
-  /* sprite id -> its source (below), or null when the art has no mask (the druid draws undyed, and costs nothing) */
+  /* sprite id -> its source (below), or null when the art has no mask (it draws undyed, and costs nothing) */
   const sources = new Map();
   /* every baked look: `<sprite>|<look key>` -> { canvas, at, own, id, key } */
   const looks = new Map();

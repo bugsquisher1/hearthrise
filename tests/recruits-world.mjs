@@ -57,17 +57,18 @@ try {
   await p.page.waitForTimeout(800);
   const foot = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
     return b && { text: b.textContent, gold: b.classList.contains('is-primary'), go: b.getAttribute('data-hs-goto') }; });
-  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit your party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
+  step('RW-2 the end card\'s gold press is Recruit your party, to All characters', !!foot && foot.text === 'Recruit Party' && foot.gold && /^characters\|/.test(foot.go || ''), JSON.stringify(foot));
   await p.shot('end-card');
 
   // RW-3 All characters holds the press
   await p.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
   await p.page.waitForSelector('[data-hs-win="characters"] .hw-recruits:not([hidden]) [data-hs-act="recruit-go"]', { timeout: 20000 });
   const pane = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits');
-    return { lead: el.querySelector('.hw-recruits-lead').textContent, jobs: Array.from(el.querySelectorAll('.hw-recruit-way')).map((b) => b.selectedOptions[0].textContent.trim()),
+    return { facts: Array.from(el.querySelectorAll('.hw-recruits-facts:not([hidden]) dd')).map((d) => d.textContent), lead: el.querySelector('.hw-recruits-lead').textContent, jobs: Array.from(el.querySelectorAll('.hw-recruit-way')).map((b) => b.selectedOptions[0].textContent.trim()),
       press: el.querySelector('[data-hs-act="recruit-go"]').textContent, off: el.querySelector('[data-hs-act="recruit-go"]').disabled }; });
-  step('RW-3 three recruits, a shield, a healer and a bow, the press on', pane.jobs.join() === 'Sword and shield,Staff,Bow and crossbow' && pane.press === 'Recruit 3 heroes' && !pane.off
-    && /^3 recruits are ready to join Recra at Level 5\. Pick a weapon/.test(pane.lead), JSON.stringify(pane));
+  step('RW-3 three recruits, a shield, a healer and a bow, the press on', pane.jobs.join() === 'Sword and Shield,Staff,Bow and Crossbow' && pane.press === 'Recruit 3 heroes' && !pane.off
+    /* ready, the offer is two rows, count and Level, and the line that says what it waits for is empty (iron play-test 2026-12-21 P1-4) */
+    && pane.facts.join() === '3,5' && pane.lead === '', JSON.stringify(pane));
   await p.shot('recruit-pane');
 
   // RW-4 ONE press
@@ -77,10 +78,11 @@ try {
   const held = await sql('select ps.slot, public.hr_level_of(ps.user_id, ps.slot) as level, n.name from public.player_state ps left join public.character_names n on n.user_id = ps.user_id and n.slot = ps.slot where ps.user_id = $1 order by ps.slot', [uid]);
   step('RW-4 one press: four heroes in the strip', four, JSON.stringify(await p.page.evaluate(() => Array.from(document.querySelectorAll('.char-tab')).map((t) => t.textContent.replace(/\s+/g, ' ').trim()))));
   step('RW-4 ...the server holds four heroes, the recruits at Level 5, the typed name kept', held.length === 4 && held.slice(1).every((h) => h.level === 5) && held[1].name === 'Brannoc', JSON.stringify(held));
-  await p.page.waitForTimeout(800);
+  /* the same press then seats each recruit in the party, one intent a hero, and says so when the last is in */
+  await p.page.waitForFunction(() => { const m = document.querySelector('[data-hs-win="characters"] .hw-recruits-msg'); return !m || !/^Recruiting/.test(m.textContent); }, null, { timeout: 20000 }).catch(() => null);
   const gone = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits'); return { hidden: !el || el.hidden, rows: el ? el.querySelectorAll('.hw-recruit').length : 0, msg: el ? el.querySelector('.hw-recruits-msg').textContent : '' }; });
   const section = (await sql('select public.hr_state_of($1, 0)->\'recruits\' as r', [uid]))[0].r;
-  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined your party$/.test(gone.msg), JSON.stringify({ gone, section }));
+  step('RW-4 ...the press is gone (the window and the server\'s section)', gone.rows === 0 && section === null && / joined the party$/.test(gone.msg), JSON.stringify({ gone, section }));
   await p.shot('recruited');
 
   // RW-5 RELOAD

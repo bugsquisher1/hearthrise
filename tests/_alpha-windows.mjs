@@ -26,7 +26,7 @@
 // function. The rule ids each guard holds (a rule id shared by two blocks is in both guards):
 //   alpha-windows-inventory  AW-1 AW-2 AW-3 AW-4 AW-5 AW-6 AW-9 AW-10 AW-11 AW-15 AW-21 AW-32 AW-32b AW-33 AW-34 AW-75 AW-77 AW-100
 //                            AW-103
-//   alpha-windows-storage    AW-18 AW-18b AW-18m AW-18q AW-19 AW-20 AW-23 AW-65
+//   alpha-windows-storage    AW-18 AW-18b AW-18m AW-18q AW-18r AW-19 AW-20 AW-23 AW-65
 //   alpha-windows-hunts      AW-7 AW-8 AW-25 AW-25b AW-25c AW-25L AW-26 AW-27 AW-28 AW-28b AW-29 AW-35 AW-65 AW-85 AW-86 AW-87
 //                            AW-88 AW-89 AW-90 AW-91 AW-92 AW-96 AW-101
 //   alpha-windows-return     AW-31 AW-66 AW-67 AW-71 AW-72 AW-74 AW-78 AW-95 AW-98 AW-99 AW-105
@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin, signIn } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -158,10 +158,7 @@ export async function reloadAndPlay(page) {
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: BOOTED, timeout: BOOT_MS });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));
@@ -188,8 +185,9 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return waitWin(page, id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
+     fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
+  return waitWin(page, id, 9000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));
@@ -219,6 +217,8 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   const open = async (o = {}) => {
     const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
+    /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

@@ -37,7 +37,7 @@
 //   HS-4  THE ANALYZER IS THE SERVER'S: its totals, the Level's next-level eta (a maxed skill's 0 says nothing), the premium
 //         Training rows; no section shows no numbers; under 10 minutes no rate; premium is the server's flag, failing safe
 //   HS-5  BADGE DEFAULTS: the bleed count is off over regular monsters and on over bosses; every other float type on for both
-//   HS-7  the slot's hover says the server's setup in plain words ("When my HP is at most 50%."); the tabs are Spells | Food &
+//   HS-7  the slot's hover says the server's setup in plain words ("When your HP is at most 50%."); the tabs are Spells | Food &
 //         drink | Ammo; Save sends ONE intent with the whole bar, the controls off until it answers; a refusal names its
 //         condition and keeps the draft
 //   HS-19 DROPS: a move, a swap and an insert (never past the first empty slot) are ONE intent each and move nothing before the
@@ -201,7 +201,7 @@ async function pure(base) {
     early.hunt_analyzer.hero.level.eta_h = null;
     const e = M.HS.analyzerOf(characterOf(early));
     if (!e || e.hero.kills !== a.kills || e.hero.rated || e.hero.perHour.levelXp !== null || e.nextLevelMs !== null) {
-      fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10 min.": ' + JSON.stringify(e && { kills: e.hero.kills, rated: e.hero.rated, perHour: e.hero.perHour, next: e.nextLevelMs }));
+      fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10m.": ' + JSON.stringify(e && { kills: e.hero.kills, rated: e.hero.rated, perHour: e.hero.perHour, next: e.nextLevelMs }));
     }
     const later = M.HS.analyzerOf(characterOf(FIXTURE));
     if (!later || !later.hero.rated || later.hero.perHour.levelXp !== a.per_hour.xp) fails.push('HS-4 once the server sent rates, the per-hour rows did not come back');
@@ -222,7 +222,7 @@ async function pure(base) {
 
   { // HS-7 CONFIGURE ACTION: the hover in plain words; the three tabs; ONE whole-bar intent, off until it answers; a refusal inline
     const tip = hoverOf(M, characterOf(FIXTURE), 2).map((l) => l.text).join(' ');
-    if (!/When my HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
+    if (!/When your HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
     const tabs = M.AF.TABS.map(([, label]) => label).join('|');
     if (tabs !== 'Spells|Food & drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
     const cs0 = characterOf(FIXTURE), s0 = M.HS.settingsOf(cs0);
@@ -297,7 +297,7 @@ async function pure(base) {
       await settle();
       clock.runFor(M.BAR_MS + 500);
       await settle();
-      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^I couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
+      if (!out || line(out) !== M.IW.refusalWords('timeout') || !/^Couldn't connect\. Try again\.$/.test(line(out))) fails.push('HS-19 a drop the server never answered left the line on ' + JSON.stringify(out ? line(out) : 'Moving it…'));
       srv.set(async () => ({ ok: true }));
       await M.BD.sendPlan(srv.cs, (b) => M.BD.swapPlan(b, 0, 2), () => {}).then(() => {}, () => {});
       await settle();
@@ -315,7 +315,7 @@ async function pure(base) {
     S.slots[5] = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: false, why: 'store_off', count: null };
     S.slots[7] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and', usable: false, count: 3 };
     const want = [
-      [0, 'mana', /^Needs 6 mana \(you have 2\)$/, false],
+      [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
       [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
       [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
       [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
@@ -366,12 +366,12 @@ async function pure(base) {
   { // HS-24 THE PICKER'S PERSONAL BESTS are the server's (hunt_bests), replaced by each envelope
     const env = inTown(clone(FIXTURE));
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 12400, balance_h: 3100 } } } };
-    const card = (bests, hunt) => { const w = M.HL.bestWords(bests, hunt); return { line: M.HL.bestLine(bests, hunt), page: w ? [w.best, w.none].filter(Boolean) : null }; };
+    const card = (bests, hunt) => { const w = M.HL.bestWords(bests, hunt); return { line: M.HL.bestLine(bests, hunt), page: w ? [w] : [] }; };
     const b0 = M.HS.huntBestsOf(characterOf(env));
     const a = card(b0, 'mill_cellar');
     if (a.line !== 'Best 12,400 Level XP/h' || (a.page || []).join('|') !== 'Best: 12,400 Level XP/h, balance 3,100 gp/h') fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
     const none = card(b0, 'meadowbrook_thicket');
-    if (none.line !== '' || (none.page || []).join('|') !== 'No record yet. Hunt 10 minutes to set one.') fails.push('HS-24 a ground with no best does not say so once: ' + JSON.stringify(none));
+    if (none.line !== '' || none.page.length) fails.push('HS-24 a ground with no best says something: ' + JSON.stringify(none));
     /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). Its record is LOWER than the
        one it replaces (the line shows the higher of a ground's records since one kind of hunt, so a merged stale 12,400 would win and show) */
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 9800, balance_h: -450 } } } };
@@ -509,13 +509,14 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
-  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'analyzer'", "top_details_word: 'details'"],
+  ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],
   /* Tyler 10-25: ammo on its own tab (HS-27, HS-7). */
   ['ammo mixed back into Food & drink (HS-27, HS-7)', 'src/shell/action-table.js', [["    return { runs, empty: runs.length ? null : t('bar.no_food') };\n", ''], ["  if (tab !== 'ammo') return { runs, empty: null };\n", '']]],
   ['the struck reason of a food slot ignores the server', 'src/shell/action-facts.js', "    if (sl.why === 'none_left') {", "    if (false) {"],
   ['a maxed skill reads next level in 0:00h', 'src/session/hunt-sections.js', 'return h !== null && h > 0 ? Math.round(h * 3600000) : null;', 'return h !== null ? Math.round(h * 3600000) : null;'],
   ['the analyzer keeps the last numbers when the section goes', 'src/session/hunt-sections.js', "  const a = section(cs, 'hunt_analyzer');\n", "  const a = section(cs, 'hunt_analyzer') || globalThis.__lastA;\n  globalThis.__lastA = a;\n"],
-  ['a slot tooltip reads its number with no unit (Tyler 2026-11-08: "at or above 2 what?")', 'src/shell/bar-draft.js', " + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');", " + c.value + (m.subjectAfter ? subject : '');"],
+  ['a slot tooltip reads its number with no unit (Tyler 2026-11-08: "at or above 2 what?")', 'src/shell/bar-draft.js', [[" + c.value + unitWords(m, c.value) + (m.subjectAfter ? subject : '');", " + c.value + (m.subjectAfter ? subject : '');"],
+    ["  if (m.value !== 'count' || !hasText(countRow(m))) return null;", "  return null;"]]],
   ['a server validation error is not shown inline', 'src/shell/bar-draft.js', '  else { s.error = r;', '  else { s.error = null;'],
   ['the Food run is sorted by name, not gold per point', 'src/shell/action-table.js', "const byValue = (a, b) => ((a.per === null) - (b.per === null)) || ((a.per || 0) - (b.per || 0))", "const byValue = (a, b) => 0 || 0"],
   ['the store price is not shown in the Food run (HS-8)', 'src/shell/action-table.js', '  const price = srv ? srv.price : null;', '  const price = null;'],

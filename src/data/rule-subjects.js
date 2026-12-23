@@ -29,7 +29,7 @@ export const TARGET_MODES = Object.freeze({
   weakest: Object.freeze({ label: 'Lowest HP' }),
   highest_pct: Object.freeze({ label: 'Highest HP %' }),
   strongest: Object.freeze({ label: 'Strongest' }),
-  follow: Object.freeze({ label: 'Follow the leader' }),
+  follow: Object.freeze({ label: 'Follow the Leader' }),
 });
 export const DEFAULT_TARGET_MODE = 'nearest';
 
@@ -47,13 +47,15 @@ export const HERO_DISTANCE = Object.freeze({ min: 1, max: 8 });
 
 /* PER-ROLE DEFAULTS (RO-15; the sim's HERO_SETTINGS rows). `chase: false` with
    `dist > 1` is KITING (RO-09). A party with no Melee hero sets every ranged hero's
-   chase off (RO-14, src/core/hunt/roles.js defaultSettings). */
+   chase off (RO-14, src/core/hunt/roles.js defaultSettings).
+   THE STYLES (the decision audit, 2026-12-22): the tank Defensive, everyone else Offensive. It paid +14% to +20% Level XP over all
+   Balanced on every ground tried, so it was a setting to find, not a choice. A style a player set is theirs and stays. */
 export const ROLE_DEFAULTS = Object.freeze({
-  tank: Object.freeze({ dist: 1, tmode: 'nearest', stance: 'balanced', chase: true }),
+  tank: Object.freeze({ dist: 1, tmode: 'nearest', stance: 'defensive', chase: true }),
   melee_dps: Object.freeze({ dist: 1, tmode: 'follow', stance: 'offensive', chase: true }),
-  ranger: Object.freeze({ dist: 3, tmode: 'follow', stance: 'balanced', chase: true }),
-  healer: Object.freeze({ dist: 5, tmode: 'follow', stance: 'balanced', chase: true }),
-  mage: Object.freeze({ dist: 6, tmode: 'follow', stance: 'balanced', chase: true }),
+  ranger: Object.freeze({ dist: 3, tmode: 'follow', stance: 'offensive', chase: true }),
+  healer: Object.freeze({ dist: 5, tmode: 'follow', stance: 'offensive', chase: true }),
+  mage: Object.freeze({ dist: 6, tmode: 'follow', stance: 'offensive', chase: true }),
 });
 
 /* THE ROLE DEFAULT RULE SETS (the action engine, Tyler 2026-10-18): the ability
@@ -81,11 +83,9 @@ const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
 /* THE MANA GATES: a default store-fed spell behind a core one fires only at the top of a fight, so the core spell always
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
-   Frost Lance 70: at 50% it took Fireball's mana (Cellar net -24%, Fireball casts 163 -> 103 an hour); at 70% net -7%.
    Green Sickness 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
    casts an hour alone). 78 -> 40, default bar, Steady, 6 paired seeds x 2 h: alone +9.3% (Ford L50) to +23.6% Level XP, Wickstead L15
    24,670 -> 28,955; a four +3.7 to +6.0%. The rest: 1153-sickness-alone-gate.sql. */
-const SPARE_MANA = Object.freeze([{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);
 const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);
 /* OFF THE DEFAULT BARS, measured with their store runes on: Sword Flame Strike (playtest 2026-10-29 #9, CONFLICTS.md: net -20%, XP
    +15%) and the hammer's Quarry Blow (its twin, lane/c-spell-rule), and no tank or sword-alone way gets a rune spell to speed it up
@@ -98,15 +98,19 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
    for 148 Volleys and 366 g an hour, the runes 3.9% of income, and net gold UP 5.3% (the kills pay the runes back); alone from 32 XP
    +6.9%, net +15.7%; in a four the bow's own net falls 10.2% (the runes are its own, the coin is shared) for +2.6% XP. Last on the set
    (the area moves' place, below), its rune the family's Plain one at 1 g. */
+/* THE MAGE'S TWO GATES ARE OUT (the decision audit, 2026-12-22): Frost Lance and Hoarfrost waited for 70% mana, which a four's Mage rarely had,
+   so it stood on basics. A four, Steady, 4 paired seeds x 2 h: Level XP +12.9% (Thicket L12), +17.0% (Glade L22), +15.2% (Warrens L41), +13.9%
+   (Muster L60), net gold up as much, no death. With the styles in ROLE_DEFAULTS +30% to +34% on all four. The suggested route still walks
+   their roads after Fireball's (ROUTE_LATE, core/talents.js). */
+export const ROUTE_LATE = Object.freeze(['frost_lance', 'hoarfrost']);
 /* THE AREA MOVES (playtest v0.2.127, P1: a Level 14 sword, a Level 24 mage and a Level 36 party never saw one): each style's
    area move stands LAST on its default set, so a bar the player never edited holds it. Each waits for its skill level
    (abilities.js `unlock`: the engine skips it and the bar strikes it until then) and fires on its own trigger; the server keeps
-   only the slots of the hero's discipline (Turning Blow is every melee weapon's but the tank's). Hoarfrost waits on Fireball's mana like Frost Lance. */
+   only the slots of the hero's discipline (Turning Blow is every melee weapon's but the tank's). */
 /* Raking Shot spends two shots, so a default bar looses it only at 3+ in its line (designer 2026-11-13, measured: at 2+ the
    crossbow + shield Ranger at the Sewer floor read +18.2% over its bill, under drop-tables' +25%, and a Thicket full mix
    32% over alone against the Party window's 45%; at 3+ +27.5% and both green). */
 const RAKING_WHEN =Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }]);
-const HOARFROST_WHEN = Object.freeze([{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }, { metric: 'self_mana_pct', op: 'gte', value: 70 }]);
 export const ROLE_RULES = Object.freeze({
   tank: Object.freeze([slot('challenge'), slot('power_strike')]),
   /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds): a sword alone
@@ -119,7 +123,7 @@ export const ROLE_RULES = Object.freeze({
      edited changes under them. */
   melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), slot('rend')]),
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),
-  mage: Object.freeze([slot('fireball'), slot('frost_lance', SPARE_MANA), slot('arcane_barrier'), slot('hoarfrost', HOARFROST_WHEN)]),
+  mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost')]),
   /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
   healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),
 });

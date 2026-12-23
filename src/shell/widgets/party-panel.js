@@ -48,19 +48,23 @@ import { afterLeave, disbandParty, leaveParty } from '../../session/party-intent
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
+import { ironHud, drawnHud } from './iron-door.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
+import { hudSheet } from './iron-hud-sheet.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { fallenOf, seatKiller, wayBackOf, rejoinAsk, rejoinPress, rejoinedWords } from '../fallen.js';
 import { t } from '../../render/player-text.js';
 
-function memberHtml(glyphs) {
+function memberHtml(glyphs, iron) {
+  if (iron) return iron.ironMemberHtml(glyphs);
   return '<li class="hp-m">'
     + '<span class="hp-portrait" aria-hidden="true"></span>'
     + '<div class="hp-main">'
@@ -77,15 +81,16 @@ function memberHtml(glyphs) {
 
 function patchMember(el, m, party, glyphs) {
   const role = m.role && HUNT_ROLES[m.role];
-  const portrait = el.querySelector('.hp-portrait');
-  if (portrait.getAttribute('data-role') !== String(m.role)) {
+  const portrait = el.querySelector('.hp-portrait'), card = el.classList.contains('is-card');
+  if (card) drawnHud().patchIronMember(el, m, party.ctx, party.selfSeat);
+  else if (portrait.getAttribute('data-role') !== String(m.role)) {
     portrait.innerHTML = glyphSvg(glyphs, ROLE_GLYPH[m.role] || 'uiPeople');
     attr(portrait, 'data-role', String(m.role));
   }
   text(el.querySelector('.hp-name'), m.name);
   text(el.querySelector('.hp-role'), role ? role.label : t('widgets.no_weapon'));
   attr(el.querySelector('.hp-role'), 'title', role ? role.label : null);
-  text(el.querySelector('.hp-lv'), m.level === null ? '' : t('widgets.lv', { level: m.level }));
+  text(el.querySelector('.hp-lv'), m.level === null ? '' : card ? String(m.level) : t('widgets.lv', { level: m.level }));
   /* the crown is the leader's alone, to a reader too (QA pass 16: every seat was read "Party leader", the crown hidden by its style only) */
   const lead = el.querySelector('.hp-lead');
   cls(lead, 'is-on', m.seat === party.leaderSeat);
@@ -103,12 +108,14 @@ function patchMember(el, m, party, glyphs) {
   const kick = el.querySelector('.hp-kick');
   prop(kick, 'hidden', !party.canKick || m.seat === party.selfSeat);
   patchKick(kick, m, party.sc);
+  if (card && askStands(party.sc, 'kick' + m.seat)) text(kick, t('hud.ir_remove_ask'));
   markPlayer(el, seatPlayer(party.people, m, party.selfSeat));
-  patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax));
-  patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax));
+  patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, seatFigures(m)[0]);
+  patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, seatFigures(m)[1]);
   text(el.querySelector('.hp-dps'), short(m.dps));
-  text(el.querySelector('.hp-dealt'), short(m.dealt));
   text(el.querySelector('.hp-hps'), short(m.hps));
+  if (card) return;   // the card says the totals on hover (iron-party.js)
+  text(el.querySelector('.hp-dealt'), short(m.dealt));
   text(el.querySelector('.hp-healed'), short(m.healed));
 }
 
@@ -139,7 +146,9 @@ export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
   if (m.killer) return t('death.killed', { monster: monsterName(m.killer) });
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
-  if (m.away) return m.seatMs === null ? t('widgets.away') : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });
+  /* a friend's seat is kept two days (1587-friends-stay-grouped.sql): the minutes are said in the last hour only, when they matter */
+  if (m.away) return m.seatMs === null ? t('widgets.away') : m.seatMs > 3600000 ? t('widgets.away_seat_kept')
+    : t('widgets.away_seat_kept_min', { x: Math.max(1, Math.ceil(m.seatMs / 60000)) });
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
   if (Number.isFinite(m.staminaLowMs)) return t('widgets.stamina_min', { x: Math.max(1, Math.ceil(m.staminaLowMs / 60000)) });
   if (m.eating) return t('widgets.eating');
@@ -232,12 +241,12 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
-/* Leave party's ask (armed-ask.js), and its word: "Sure?" while a first press has asked */
+/* Leave party's ask (armed-ask.js), and its word: "Confirm" while a first press has asked */
 export const LEAVE_ASK = 'leave-party';
 export const leaveWord = (sc) => t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 'controls.leave_party');
-/* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
+/* Confirm stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
 export const DISBAND_ARMED_MS = ASK_STANDS_MS;
-/** Disband's word: "Sure?" while a first press has armed it. */
+/** Disband's word: "Confirm" while a first press has armed it. */
 export const disbandWord = (sc) => (sc.disbandArmed ? t('controls.sure') : t('controls.disband'));
 
 const scratch = new WeakMap();
@@ -295,8 +304,12 @@ export function heroIsAlone(cs, account = null) {
   return rosterOf(cs).members.length < 2 && !fallenOf(account, cs).length;
 }
 
-function patchFallen(el, list, sc, doc) {
-  const ul = el.querySelector('.hp-fallen');
+function patchFallen(el, list, sc, ctx) {
+  const ul = el.querySelector('.hp-fallen'), doc = ctx.doc;
+  if (ul.classList.contains('is-cards')) {
+    drawnHud().patchFallenCards(ul, list, { ctx, pending: sc.pending, asked: (x) => askStands(sc, BACK_ASK + x.slot), said: (x) => (sc.fellAt === x.slot ? sc.msg : '') });
+    return;
+  }
   prop(ul, 'hidden', !list.length);
   rows(ul, list, {
     key: (x) => x.slot,
@@ -324,43 +337,52 @@ function backAct(ctx, sc, repaint, btn) {
   const x = fallenOf(ctx.account, ctx.character).find((f) => String(f.slot) === btn.getAttribute('data-slot'));
   if (!x || sc.pending) return;
   sc.fellAt = x.slot;   // its words stand under the press: the foot scrolls out of sight
-  const ask = rejoinAsk(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
+  const ask = (btn.closest('.is-cards') ? drawnHud().rejoinIronAsk : rejoinAsk)(ctx.account, x.cs, wayBackOf(ctx.account, x.cs));
   if (asksFirst(sc, ask && { key: BACK_ASK + x.slot, words: ask.words })) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinPress(ctx, x.cs), t('death.going_back', { name: x.name }), (r) => rejoinedWords(x.cs, r), x.cs);
 }
 
+/** A seat's HP and MP as its gauges say them ("214 / 219", a dash unknown). Pure. */
+const seatFigures = (m) => [m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax), m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax)];
+
 /** The skeleton (built once). The fold is the phone's (hunt.css); the desktop panel never folds. */
-export function renderPartyPanel() {
-  return panelHtml('hp-party', t('widgets.party'),
-    '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>' + foldButtonHtml(t('widgets.party')),
-    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol><ul class="hp-fallen" hidden></ul><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
+export function renderPartyPanel(ctx) {
+  const iron = ironHud(ctx && ctx.doc);
+  if (iron) hudSheet(ctx.doc);
+  const rest = holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
-    + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>' + t('widgets.supplies_each_hero_pays_their_own') + '</p></div>');
+    + '<div class="hp-say"><p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden><span>' + t('widgets.party_supplies') + '</span><b>' + t('widgets.party_supplies_paid') + '</b></p></div>';
+  return panelHtml(iron ? 'hp-party hi-piece' : 'hp-party', t('widgets.party'),
+    (iron ? '<button type="button" class="hi-cell" data-hs-act="expand" aria-pressed="false" aria-label="' + t('party.details') + '" title="' + t('party.details') + '" hidden></button>'
+      : '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>') + foldButtonHtml(t('widgets.party')),
+    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol>' + (iron ? iron.fallenHtml() : '<ul class="hp-fallen" hidden></ul>') + '<ol class="hp-recruits" hidden></ol>'
+    + (iron ? '<div class="hp-manage ik-panel">' + rest + '</div>' : rest));
 }
 
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const r = liveRoster(ctx.character, rosterOf(ctx.character));
   const sc = scOf(el);
   const people = partyPeopleOf(ctx.character), social = ctx.account && ctx.account.social;
-  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people, turns: r.anyHunting && r.hold.show, offline: (seat) => seatOffline(people, social, seat) };
+  const view = { ctx, leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people, turns: r.anyHunting && r.hold.show, offline: (seat) => seatOffline(people, social, seat) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
   prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
   for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
   const fallen = fallenOf(ctx.account, ctx.character);
-  patchFallen(el, fallen, sc, ctx.doc);
-  rows(el.querySelector('.hp-members'), r.members, {
+  patchFallen(el, fallen, sc, ctx);
+  rows(el.querySelector('.hp-members'), ironHud(ctx.doc) ? ironHud(ctx.doc).notFallen(r.members, fallen, ctx, r.selfSeat) : r.members, {
     key: (m) => m.seat,
-    build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
+    build: () => element(ctx.doc, memberHtml(ctx.glyphs, ironHud(ctx.doc))),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
   });
   patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
-  prop(expand, 'hidden', !r.anyHunting);
+  const iron = ironHud(ctx.doc);
+  prop(expand, 'hidden', iron ? !r.members.length : !r.anyHunting);   // the new cards' details carry the party's own controls too
   /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js) */
-  const stats = r.anyHunting && foldOpen(ctx.character, 'pp.stats');
+  const stats = (iron || r.anyHunting) && foldOpen(ctx.character, 'pp.stats');
   attr(expand, 'aria-pressed', String(stats));
   cls(el.querySelector('.hp-party'), 'is-expanded', stats);
   const leave = el.querySelector('[data-hs-act="leave"]');
@@ -368,16 +390,20 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(leave, 'hidden', !r.inParty);
   prop(disband, 'hidden', !(r.inParty && r.isLeader));
   patchOff(leave, leaveOff(r), sc.pending);
-  text(leave, leaveWord(sc));
+  text(leave, iron ? t(askStands(sc, LEAVE_ASK) ? 'hud.ir_leave_party_ask' : 'hud.ir_leave_party') : leaveWord(sc));
   patchOff(disband, disbandOff(r), sc.pending);
-  text(disband, disbandWord(sc));
+  text(disband, iron ? t(sc.disbandArmed ? 'hud.ir_disband_ask' : 'hud.ir_disband') : disbandWord(sc));
   cls(el.querySelector('.hp-acts'), 'is-off', !r.inParty);
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
-  patchRule(el, ruleView(r), sc.pending);
-  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);
-  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
-  cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
+  const rule = ruleView(r);
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
+  /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
+     does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
+  const own = leaveOwnView(ctx.account, ctx.character);
+  const covered = ownPartyOut(ctx.account, ctx.character).length > 1;
+  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', keepsRow(!!iron, covered, r.anyHunting, ownSeats(ctx.account, ctx.character)));
 };
 
 /* How many of this account's heroes sit in the party of `cs`. */
@@ -396,7 +422,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
     return;
   }
   const cs = ctx.character;
-  if (!cs) return;
+  if (!cs || (drawnHud() && drawnHud().actHero(ctx, action, btn, ev))) return;
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (action !== 'fallen-back') sc.fellAt = null;

@@ -48,6 +48,8 @@ import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
+import { ironHud, drawnHud } from '../shell/widgets/iron-door.js';
+import { withKeys } from '../shell/key-map.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -152,6 +154,7 @@ function patchTab(li, x, viewed, glyphs, uid, waiting) {
   text(name, x.name);
   attr(name, 'title', x.name);
   attr(b, 'title', x.doing.text);   // the whole line, which fitDoing writes
+  attr(b, 'data-short', x.doing.short || null);   // ...and its short word, where its first words are not one ("Idle in Havora")
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
   style(li.querySelector('.is-mana > i'), 'width', fill(v.mana, v.manaMax));
@@ -230,10 +233,10 @@ export function mountCharacterStrip(host, o) {
   let noteTimer = 0;
   const glyphs = () => (o.glyphs ? o.glyphs() : {});
 
-  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. */
+  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. The new top bar's sheet keeps its own room for it. */
   function clearLaunchers() {
     const row = doc.querySelector('.hs-launchers');
-    style(host, 'padding-right', row ? row.offsetWidth + 8 + 'px' : null);
+    style(host, 'padding-right', row && !ironHud(doc) ? row.offsetWidth + 8 + 'px' : null);
   }
 
   function patch() {
@@ -268,6 +271,7 @@ export function mountCharacterStrip(host, o) {
     });
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
+    attr(host.querySelector('.char-tool.is-all'), 'title', withKeys(t('heroes.strip_all_title')));
     /* not while a reload still opens heroes (soon): their party is not read yet */
     const ib = host.querySelector('.char-invite'), pending = inviting(o.account);
     prop(ib, 'hidden', !(pending || (!(soon && soon.size) && companyOf(o.account))));
@@ -282,7 +286,11 @@ export function mountCharacterStrip(host, o) {
     cls(allBadge, 'is-on', waiting > 0);
     /* the Heroes badge's hover names whose lines wait, the number on each */
     attr(allBadge, 'title', waiting ? all.filter((x) => x.alerts).map((x) => t('heroes.strip_alert_hero', { name: x.name, count: x.alerts })).join('\n') : null);
-    fitDoing();   // last: Invite all and Recruit take room the tabs are fitted in
+    /* ?ui=iron: framed pieces over the World, each hero a portrait of one width (iron-top.js); nothing to fit */
+    const iron = ironHud(doc);
+    if (iron) iron.dressStrip(host, heroes, recruits);
+    else if (host.querySelector('.it-heroes')) { drawnHud().undressStrip(host); fitKey = ''; fitDoing(); }   // the window became a phone's
+    else fitDoing();   // last: Invite all and Recruit take room the tabs are fitted in
   }
 
   /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
@@ -325,8 +333,8 @@ export function mountCharacterStrip(host, o) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
       if (!cut()) break;
-      /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
-      for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done), or the word the hero's own line brings (Idle) */
+      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }
@@ -344,7 +352,7 @@ export function mountCharacterStrip(host, o) {
     }
     fitKey = key();
   }
-  const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); fitDoing(); }) : null;
+  const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); if (!ironHud(doc)) fitDoing(); }) : null;
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */

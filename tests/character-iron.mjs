@@ -1,0 +1,442 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/character-iron.mjs — THE CHARACTER WINDOW UNDER THE NEW INTERFACE (?ui=iron; the owner-approved Character prototype, 2026-12-22):
+// src/shell/windows/character/iron*.js, its sheet src/styles/iron-character.css, the shared acts in character/*.js.
+//
+//   node tests/character-iron.mjs              every rule, in the real page on a stub server
+//   node tests/character-iron.mjs --mutate     every planted defect must turn its rule RED
+//   ... --shots DIR                            every tab at each size, in the game's own faces, for the visual gate
+//   CI_ONE=1366-hunt ...                       one of the four screens alone (1366-town, 1366-hunt, 1920-town, 1920-hunt)
+//   CI_RULES=CI-2,CI-4 ...                    those rules alone
+//
+//   CI-1  at 1366×768 and 1920×1080, in town and in a hunt, each tab shows its own content; the tabs and the foot stand whole in the window,
+//         (the game's own faces) in a hunt the window clears the action bar, nothing runs off sideways, at 1920 no tab scrolls, and
+//         every tab leaves the window the same height
+//   CI-2  every number is the server's: each fact row reads the envelope's figure, Level XP and Skill XP bonuses are never added together,
+//         and a figure the server did not send has no row
+//   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card; a face shows that hero on the same tab
+//   CI-4  the presses ask once, for this hero, at the server's price: a title, a look, a dye; a faction change asks before it sends
+//   CI-5  the switch off: today's window, with neither the new stylesheet nor the new code asked for
+//   CI-6  a new hero alone: no faces, no Faction tab, no invented row
+//   CI-7  the town's mounts: nothing of them while the server sends no section or the account owns none; else each owned one is drawn, a press
+//         sends ONE hr_mount_pick for this hero, Unequip sends one of none, and the row changes only from the answer; at 1920 the tab still fits
+//   CI-8  Rename Hero: the quill opens the panel with the server's price (the first is Free, with what the next costs) and nothing is sent by
+//         opening it; a bad or unchanged name sends nothing; one press sends ONE hr_hero_rename at the price shown; the new name is the
+//         envelope's; in a hunt the panel says when and has no field; the panel stands whole in the window at every size
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | Character under the new interface - every tab fits, the server's numbers, one ask a press
+// ci-run: node tests/character-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/styles/iron-character.css
+// ════════════════════════════════════════════════════════════════════════
+import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { isMet } from '../src/shell/monster-facts.js';
+import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+
+const W = '[data-hs-win="character"] ';
+const HOUR = 3600000, DAY = 24 * HOUR;
+const PRICE = 1200;
+const iso = (ms) => new Date(ms).toISOString();
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const COACH = { coach: { read: ['talent_point'], taught: [] } };
+/* the envelope's own clock: what is left of a wait is read against it */
+const NOW = () => Date.now();
+const FACTIONS = (readyIn) => ({ faction: 'first_flame', can_join: false, joined_at: iso(Date.now() - 23 * DAY), swap: null, swap_ready_at: iso(NOW() + readyIn), standing: { last_ember: 0, first_flame: 128 * HOUR }, today_ms: 0, day_cap_ms: DAY,
+    pieces: [['flamebearer', 'first_flame', 25], ['flamebearer_shield', 'first_flame', 100], ['flamebearer_light', 'first_flame', 300], ['emberkeeper', 'last_ember', 25], ['emberkeeper_lantern', 'last_ember', 100], ['emberkeeper_coal', 'last_ember', 300]]
+      .map(([id, side, h]) => ({ id, faction: side, need_ms: h * HOUR, held: id === 'flamebearer' })), swap_need_ms: 40 * HOUR, cooldown_ms: 7 * DAY });
+/** The advanced hero: four heroes, every section the screen reads. */
+const hero = (town, o = {}) => (e) => {
+  if (town) { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, max_hp: 4310 }); }
+  e.now = iso(NOW());   // the server's clock is today's: what is left of a wait reads true
+  e.name = 'Maela';
+  e.gold = 48210;
+  e.state.gold = 48210;
+  e.hero_slots = [0, 1, 2, 3];
+  e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  const lo = charXpForLevel(64);
+  e.state.level_xp = lo + Math.floor((charXpForLevel(65) - lo) * 0.71);
+  e.state.deaths_lifetime = 7;
+  e.progress = [['hunts', 412], ['hunt_ms', 1284 * HOUR], ['rares', 9]].map(([k, value]) => ({ kind: 'stat', key: 'life:' + k, value, period: '', state: 'active' }));
+  e.vitals = { max_hp: 4310, max_mana: 1240 };
+  for (const [k, l] of [['melee', 66], ['defense', 61], ['magic', 12], ['ranged', 9]]) e.skills[k] = { xp: Math.floor(skillXpForLevel(k, l) + (skillXpForLevel(k, l + 1) - skillXpForLevel(k, l)) * 0.4), level: l };
+  e.equipment = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody', helmet: 'mithril_helm', boots: 'mithril_boots', gloves: 'mithril_gauntlets', pants: 'mithril_platelegs', ring1: 'copper_ring' };
+  const piece = (n, base, slot, rarity, traits) => ({ id: '00000000-0000-4000-8000-00000000000' + n, base, slot, rarity, traits, il: 60, worn: { slot: 0, equip_slot: slot }, sell: 100 });
+  e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'clear_head', rank: 1 }]),
+    piece(3, 'copper_ring', 'ring1', 'rare', [{ id: 'keepers_carry', rank: 3 }])], sell_left: 10 };
+  e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 1, max: 214 }, accuracy_pct: 86.4,
+    crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, physical_pct: 7.1, elemental_pct: 4.4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
+  e.buffs = [{ type: 'all_xp', magnitude: 5, remaining_ms: 42 * 60000 }];
+  e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
+  e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
+  e.outfit = { worn: 'knight', base: { head: 3, body: 6, legs: 13, feet: 0 }, owned: ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'] };
+  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: 1970850 } };
+  e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
+    ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
+    .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
+  e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
+  e.factions = FACTIONS(50 * DAY);
+  e.death_log = [{ id: 901, at: iso(Date.now() - 5 * HOUR), hunt: 'mill_cellar', monster: 'rat_king', xp: 91400, xp_lost: { level: 90000, melee: 900, defense: 500 }, saved: { level: 90000 }, blessings: 1, level_from: 64, level_to: 63 },
+    { id: 900, at: iso(Date.now() - 3 * DAY), hunt: 'pyre_field', monster: 'wolf', xp: 40, xp_lost: { level: 40 } }];
+  e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
+  Object.assign(e, o);
+};
+/** A new hero alone, before the first Trait, title or faction. */
+const young = (e) => {
+  hero(true)(e);
+  for (const k of ['progress', 'pieces', 'factions', 'hunt_bests', 'buffs', 'live_events', 'death_log']) delete e[k];
+  e.state.level_xp = 60;
+  for (const k of ['melee', 'defense', 'magic', 'ranged']) e.skills[k] = { xp: 0, level: 1 };
+  e.equipment = { weapon: 'bronze_sword' };
+  e.titles = { worn: null, rows: [] };
+  e.outfit = Object.assign({}, e.outfit, { worn: null });
+  e.talents = { live: true, level: 1, nodes: {}, points: 0, spent: 0, vow_slots: 0, auto: null, asks: false, builds: {} };
+};
+const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
+const mounted = (owned, riding) => ({ mounts: { owned, riding, mounts: MOUNT_ROWS } });
+/* the Mount section as a player sees it, and whether each picture has any px; null while it is not there */
+const STALLS = (w) => {
+  const box = document.querySelector(w + '.ic-mounts');
+  if (!box || !box.getClientRects().length) return null;
+  return { says: box.innerText.replace(/\s+/g, ' ').trim(), on: [...box.querySelectorAll('.ic-stall.is-sel')].map((b) => b.dataset.mount).join(),
+    cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
+};
+const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
+const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
+
+/* the window as a player sees it: the tab's words, and what stands out of its box */
+const LOOK = (w) => {
+  const root = document.querySelector(w + '.ic'), win = root && root.closest('.hs-win'), bar = document.querySelector('.hb-bar');
+  if (!root || !document.querySelector('link[href*="iron-character.css"]')) return null;
+  const f = win.getBoundingClientRect(), pane = [...root.querySelectorAll('.ic-pane')].filter((p) => p.getClientRects().length), p = pane[0];
+  const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
+  return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
+    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), high: Math.round(f.height), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
+    cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
+};
+/* the fact rows of the tab that shows: { label: value } */
+const FACTS = (w) => Object.fromEntries([...document.querySelectorAll(w + '.ic-pane:not([hidden]) .ik-row')].map((r) => [r.firstElementChild.textContent, r.lastElementChild.textContent]));
+const tab = async (page, id) => { await page.click(W + '[data-hs-act="cs-tab"][data-tab="' + id + '"]'); await page.waitForTimeout(250); };
+const opened = async (page) => await openWin(page, 'c', 'character') && wait(page, (w) => !!document.querySelector(w + '.ic-over .ik-row'), W);
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs: due }) => {
+    const only = (process.env.CI_RULES || '').split(',').filter(Boolean), runs = (id) => due(id) && (!only.length || only.includes(id));
+    const start = (o) => open(Object.assign({ viewport: { width: 1366, height: 768 }, before: iron, residue: COACH }, o));
+    /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
+    if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
+      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
+      const tall = new Set();
+      s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
+      if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
+      else for (const [id, own] of Object.entries(TABS)) {
+        await tab(page, id);
+        if (id === 'deaths') await page.click(W + '[data-event="901"]');
+        await page.waitForTimeout(shots ? 700 : 250);
+        const r = await page.evaluate(LOOK, W), where = id + ' at ' + at;
+        if (process.env.CI_SAY) console.log(where, JSON.stringify(Object.assign({}, r, { says: '' })));
+        await shot(page, 'character-iron-' + at + '-' + id);
+        if (!r) { fails.push('CI-1 the window or its stylesheet is missing: ' + where); continue; }
+        if (r.panes !== id || !own.test(r.says)) fails.push('CI-1 the tab shows ' + r.panes + ' without its own content: ' + where);
+        if (!r.kept || r.over || r.tall < 150) fails.push('CI-1 the tabs or the foot are cut, or the tab has no room (' + r.tall + ' px): ' + where);
+        if (r.overBar && !town) fails.push('CI-1 the window lies over the action bar: ' + where);
+        if (r.wide > 1 || r.cut.length) fails.push('CI-1 runs off sideways by ' + r.wide + ' px, cut ' + JSON.stringify(r.cut) + ': ' + where);
+        if (at === '1366-hunt' && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form in a hunt: ' + where);
+        tall.add(r.high);
+        if (width === 1920 && (r.scrolls > 1 || r.form !== 'full')) fails.push('CI-1 a whole screen and the tab still scrolls ' + r.scrolls + ' px (' + r.form + '): ' + where);
+        if (id !== 'outfit') continue;
+        /* the outfit tried on is worn by a press the player sees, however long the dyes and the glow run */
+        await page.click(W + '.ic-card[data-outfit="ranger"]');
+        await page.waitForTimeout(250);
+        const seen = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="of-save"]'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
+        if (!seen) fails.push('CI-1 Equip Outfit is out of sight at ' + at);
+      }
+      if (tall.size !== 1) fails.push('CI-1 a tab changes the window\'s height at ' + at + ': ' + [...tall].join(', '));
+      if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }));
+    if (runs('CI-2')) {
+      const { ctx, page, up } = await start({ mutateEnv: hero(true) });
+      if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
+      else {
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
+        const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
+        /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
+        if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
+        const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
+        if (skills !== 'Melee 66 40,Ranged 9 40,Magic 12 40,Defense 61 40') fails.push('CI-2 the combat skills read ' + skills);
+        const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+        if (traits.length !== 3 || !/2\.5% more damage to bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        await tab(page, 'stats');
+        const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
+        const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };
+        if (Object.keys(own).some((k) => life[k] !== own[k])) fails.push('CI-2 the lifetime rows read ' + JSON.stringify(Object.keys(own).map((k) => [k, life[k]])));
+        if (/Absorb|Dodge|Ward\b|Lifetime|undefined|NaN|null/i.test(said)) fails.push('CI-2 the Statistics tab says ' + said.replace(/\s+/g, ' '));
+      }
+      await ctx.close();
+      const k = await start({ mutateEnv: hero(true) });
+      k.s.answer = Object.assign({}, k.s.answer, { hr_hunt_log: () => ({ ok: true, kills: { 0: { gray_wolf: 9, carrion_crow: 1, chief_coppercap_called: 4, walking_vine: 0 }, 1: { glade_poacher: 5 } }, found: {} }) });
+      if (!k.up || !(await opened(k.page))) fails.push('CI-2 CONTROL: the window with a log of kills did not open');
+      else {
+        const met = Object.keys(MONSTERS).filter(isMet).length, of = await wait(k.page, ([w, n]) => [...document.querySelectorAll(w + '.ic-over .ik-row')].some((r) => r.textContent.includes(n)), [W, '2 / ' + met]);
+        if (!of) fails.push('CI-2 the Bestiary row reads ' + (await k.page.evaluate(FACTS, W)).Bestiary + ', the Book counts 2 / ' + met);
+      }
+      await k.ctx.close();
+      /* the engine's sheet not read yet: its rows wait, and nothing stands in for them */
+      const b = await start({ mutateEnv: hero(true, { character_sheet: { fresh: false }, stamina: null, hunt_bests: null, progress: [] }) });
+      if (!b.up || !(await openWin(b.page, 'c', 'character')) || !(await wait(b.page, (w) => !!document.querySelector(w + '.ic-over .ik-row'), W))) fails.push('CI-2 CONTROL: the window with no sheet did not open');
+      else {
+        const got = await b.page.evaluate(FACTS, W);
+        await tab(b.page, 'stats');
+        Object.assign(got, await b.page.evaluate(FACTS, W));
+        const made = ['Hunts', 'Total Hunting Time', 'Rare Drops', 'Damage', 'Hit Chance', 'Critical Chance', 'Stamina', 'Skill XP Bonus', 'Highest XP/h', 'Bestiary'].filter((k) => k in got);
+        if (made.length) fails.push('CI-2 rows the server never sent: ' + JSON.stringify(made.map((k) => [k, got[k]])));
+      }
+      await b.ctx.close();
+    }
+    if (runs('CI-3')) {
+      const { ctx, page, errors, up } = await start({ mutateEnv: hero(true) });
+      if (!up || !(await opened(page))) fails.push('CI-3 CONTROL: the window did not open');
+      else {
+        for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/]]) {
+          await page.hover(W + at);
+          await page.waitForTimeout(350);
+          const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
+          if (!says.test(card)) fails.push('CI-3 the pointer on ' + what + ' opens ' + JSON.stringify(card));
+        }
+        await tab(page, 'titles');
+        await page.click(W + '.ic-face[data-slot="2"]');
+        /* read twice: the window that leaves still shows the old tab for a moment */
+        const there = () => { const b = document.querySelector('.char-tab.is-shown'), t = [...document.querySelectorAll('[data-hs-win="character"] .ic-pane')].filter((p) => p.getClientRects().length); return !!b && b.dataset.slot === '2' && !!document.querySelector('[data-hs-win="character"] .ic-face.is-me[data-slot="2"]') && t.length === 1 && t[0].dataset.pane === 'titles'; };
+        let ok = await wait(page, there, null, 6000);
+        await page.waitForTimeout(700);
+        ok = ok && await page.evaluate(there);
+        if (!ok) fails.push('CI-3 a face does not show that hero on the tab that stood');
+      }
+      if (errors.length) fails.push('CI-3 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('CI-4')) {
+      const { ctx, page, s, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(true, { factions: FACTIONS(-16 * DAY) }) });
+      s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
+      if (!up || !(await opened(page))) fails.push('CI-4 CONTROL: the window did not open');
+      else {
+        await tab(page, 'titles');
+        /* a Slayer title claimed in the Bestiary (the server sends one only once it is held) is worn here like any other, by its own name */
+        const slayer = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="slayer_gray_wolf"]'), p = b && b.closest('.ic-title-row'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; }, W);
+        if (!/^Gray Wolf Slayer .*Owned Equip$/i.test(slayer.trim())) fails.push('CI-4 a held Slayer title reads ' + JSON.stringify(slayer));
+        /* the server sends it last; what the hero holds stands first */
+        const order = await page.$$eval(W + '.ic-title-row [data-title]', (all) => all.map((b) => b.getAttribute('data-title')).slice(0, 2).join());
+        if (order !== 'ratcatcher,slayer_gray_wolf') fails.push('CI-4 the titles held stand ' + order);
+        await page.click(W + '[data-title="slayer_gray_wolf"]');
+        if (!(await wait(page, (w) => /(^|\s)Gray Wolf Slayer equipped/.test(document.querySelector(w).innerText) && !/the Gray Wolf Slayer equipped/.test(document.querySelector(w).innerText), W.trim(), 4000))) fails.push('CI-4 putting a Slayer title on does not say so by its own name');
+        await page.click(W + '[data-title="wolfer"]');
+        await page.waitForTimeout(250);
+        if (sent(s, 'hr_title_buy').length) fails.push('CI-4 the first press on a title spends the gold');
+        await page.click(W + '[data-title="wolfer"]');
+        await page.waitForTimeout(400);
+        const buy = sent(s, 'hr_title_buy').map((c) => c.body);
+        if (buy.length !== 1 || buy[0].p_slot !== 0 || buy[0].p_title !== 'wolfer' || buy[0].p_price !== 3000) fails.push('CI-4 the title asked ' + JSON.stringify(buy));
+        await tab(page, 'outfit');
+        await page.click(W + '.ic-dye[data-region="head"][data-dye="4"]');
+        await wait(page, (w) => { const b = document.querySelector(w + '[data-hs-act="of-colors"]'); return !!b && !b.disabled; }, W, 4000);
+        const cost = (await page.evaluate(FACTS, W))['Dye Cost'];
+        if (cost !== '1,200 gp') fails.push('CI-4 the Dye Cost reads ' + cost + ', the server says ' + PRICE);
+        await page.click(W + '[data-hs-act="of-colors"]');
+        await page.waitForTimeout(400);
+        const dye = sent(s, 'hr_hero_colors_set').map((c) => c.body);
+        if (dye.length !== 1 || dye[0].p_slot !== 0 || dye[0].p_price !== PRICE) fails.push('CI-4 the dye asked ' + JSON.stringify(dye));
+        await page.click(W + '.ic-card[data-outfit="ranger"]');
+        await page.waitForTimeout(250);
+        const asks = s.calls.length;
+        await page.click(W + '[data-hs-act="of-save"]');
+        await page.waitForTimeout(400);
+        if (!s.calls.slice(asks).some((c) => JSON.stringify(c.body).includes('ranger'))) fails.push('CI-4 Equip Outfit asked nothing for the look tried on');
+        await tab(page, 'faction');
+        await page.click(W + ':is([data-hs-act="fx-swap"], [data-hs-act="fx-confirm"])');
+        await page.waitForTimeout(250);
+        if (sent(s, 'hr_faction_swap_start').length) fails.push('CI-4 Change Faction starts before the question is answered');
+        await page.click(W + ':is([data-hs-act="fx-confirm"], [data-hs-act="fx-swap"])');
+        await page.waitForTimeout(400);
+        const swap = sent(s, 'hr_faction_swap_start').map((c) => c.body);
+        if (swap.length !== 1 || swap[0].p_faction !== 'last_ember') fails.push('CI-4 the faction change asked ' + JSON.stringify(swap));
+        await page.click(W + '.ic-talents');
+        if (!(await wait(page, () => !!document.querySelector('[data-hs-win="talents"]'), null, 4000))) fails.push('CI-4 View Talents opens nothing');
+        await openWin(page, 'c', 'character');
+        await tab(page, 'sheet');
+        await page.click(W + '.ic-doll > [data-slot="helmet"]');
+        if (!(await wait(page, () => !!document.querySelector('[data-hs-win="inventory"]'), null, 4000))) fails.push('CI-4 a worn piece does not open the Inventory');
+      }
+      await ctx.close();
+    }
+    if (runs('CI-5')) {
+      const asked = [];
+      const { ctx, page, up } = await start({ before: (pg) => { pg.on('request', (r) => { if (/character\/iron|iron-character/.test(r.url())) asked.push(r.url().split('/').pop()); }); }, mutateEnv: hero(true) });
+      if (!up || !(await openWin(page, 'c', 'character'))) fails.push('CI-5 today\'s window did not open');
+      else {
+        await page.waitForTimeout(600);
+        const r = await page.evaluate((w) => ({ live: !!document.querySelector(w + '.hw-cs'), ic: document.querySelectorAll('.ic, [class^="ic-"]').length }), W);
+        if (!r.live || r.ic || asked.length) fails.push('CI-5 with the switch off the window is not today\'s: ' + JSON.stringify(r) + ' ' + asked.join());
+      }
+      await ctx.close();
+    }
+    if (runs('CI-6')) {
+      const { ctx, page, errors, up } = await start({ oneHero: true, mutateEnv: young, shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-6 CONTROL: the window did not open');
+      else {
+        const r = await page.evaluate((w) => ({ faces: document.querySelectorAll(w + '.ic-face').length, tabs: [...document.querySelectorAll(w + '.ik-tab')].filter((b) => b.getClientRects().length).map((b) => b.dataset.tab).join() }), W);
+        await shot(page, 'character-iron-new-hero');
+        if (r.faces || r.tabs !== 'sheet,stats,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
+        for (const id of ['stats', 'outfit', 'titles', 'deaths', 'sheet']) {
+          await tab(page, id);
+          const l = await page.evaluate(LOOK, W);
+          if (l.cut.length) fails.push('CI-6 the ' + id + ' tab cuts ' + JSON.stringify(l.cut));
+          if (id === 'outfit' && ((await page.evaluate(FACTS, W)).Status !== 'Equipped' || await page.$(W + '[data-hs-act="of-save"]'))) fails.push('CI-6 the outfit a new hero stands in does not read Equipped');
+          if (/undefined|NaN|null|Infinity/.test(l.says)) fails.push('CI-6 the ' + id + ' tab says ' + l.says.replace(/\s+/g, ' '));
+        }
+      }
+      if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    /* CI-1 a Level 200 hero: XP has eight digits a side, and its label is cut at 1366 unless the numbers take a line of their own (GitHub 51186251943 read "XP" cut at Level 64 already) */
+    if (runs('CI-1')) await Promise.all([true, false].map(async (town) => {
+      const { ctx, page, up } = await start({ shippedFonts: true, mutateEnv: (e) => { hero(town)(e); const lo = charXpForLevel(200); e.state.level_xp = lo + Math.floor((charXpForLevel(201) - lo) * 0.9); } });
+      if (!up || !(await opened(page))) fails.push('CI-1 CONTROL: a Level 200 hero\'s window did not open');
+      else {
+        const l = await page.evaluate(LOOK, W), xp = (await page.evaluate(FACTS, W)).XP || '';
+        if (!/^\d\d,\d{3},\d{3} \/ \d\d,\d{3},\d{3}$/.test(xp)) fails.push('CI-1 CONTROL: a Level 200 hero\'s XP reads ' + JSON.stringify(xp));
+        if (l.cut.length || l.wide > 1) fails.push('CI-1 a Level 200 hero ' + (town ? 'in town' : 'in a hunt') + ' reads cut ' + JSON.stringify(l.cut));
+        await shot(page, 'character-iron-200-' + (town ? 'town' : 'hunt'));
+      }
+      await ctx.close();
+    }));
+    if (runs('CI-7')) {
+      for (const [what, o] of [['the server sends none', {}], ['the account owns none', mounted([], null)]]) {
+        const { ctx, page, up } = await start({ mutateEnv: hero(true, o) });
+        if (!up || !(await opened(page))) fails.push('CI-7 CONTROL: the window did not open');
+        else { await tab(page, 'outfit'); const r = await page.evaluate(STALLS, W); if (r) fails.push('CI-7 mounts are shown while ' + what + ': ' + JSON.stringify(r)); }
+        await ctx.close();
+      }
+      const all = MOUNT_ROWS.map((m) => m.mount);
+      for (const [at, width, height, town] of SCREENS) {
+        const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town, mounted(all, 'mosslight_elk')), shippedFonts: true });
+        let answer = true;
+        s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }), hr_mount_pick: (b) => { if (!answer) return { ok: false, error: 'mounts_closed' }; s.env.mounts = mounted(all, b.p_mount).mounts; return Object.assign(s.next(), { ok: true }); } };
+        if (!up || !(await opened(page))) { fails.push('CI-7 CONTROL: the window did not open at ' + at); await ctx.close(); continue; }
+        await tab(page, 'outfit');
+        const drawn = await wait(page, (w) => [...document.querySelectorAll(w + '.ic-stall canvas')].every((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v)), W, 5000);
+        const r = await page.evaluate(STALLS, W), l = await page.evaluate(LOOK, W);
+        if (!drawn || !r || r.cards !== all.join() || r.on !== 'mosslight_elk' || !/Mosslight Elk Unequip$/i.test(r.says)) fails.push('CI-7 the mounts at ' + at + ' read ' + JSON.stringify(r));
+        if (l.wide > 1 || l.cut.length || (width === 1920 && (l.scrolls > 1 || l.form !== 'full'))) fails.push('CI-7 with four mounts the tab at ' + at + ' scrolls ' + l.scrolls + ' px, runs off by ' + l.wide + ', cut ' + JSON.stringify(l.cut));
+        const seen = await page.evaluate((w) => { const b = document.querySelector(w + '.ic-ridden button'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
+        if (!seen) fails.push('CI-7 Unequip is out of sight at ' + at);
+        await shot(page, 'character-iron-' + at + '-mounts');
+        const asks = () => sent(s, 'hr_mount_pick').map((c) => c.body), reads = (re, on) => wait(page, ([w, src, o]) => { const b = document.querySelector(w + '.ic-mounts'), k = b && b.querySelector('.ic-stall.is-sel'); return !!b && new RegExp(src, 'i').test(b.innerText.replace(/\s+/g, ' ').trim()) && (k ? k.dataset.mount : '') === o; }, [W, re, on], 4000);
+        await page.click(W + '.ic-stall[data-mount="mosslight_elk"]');
+        await page.waitForTimeout(200);
+        if (asks().length) fails.push('CI-7 a press on the mount already equipped asks the server');
+        await page.click(W + '.ic-ridden [data-hs-act="mount-do"]');
+        if (!(await reads('None$', ''))) fails.push('CI-7 Unequip at ' + at + ' leaves ' + JSON.stringify(await page.evaluate(STALLS, W)));
+        await page.click(W + '.ic-stall[data-mount="war_bull"]');
+        if (!(await reads('War Bull Unequip$', 'war_bull'))) fails.push('CI-7 equipping at ' + at + ' leaves ' + JSON.stringify(await page.evaluate(STALLS, W)));
+        const stale = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
+        if (/War Bull[^]*Owned/i.test(stale)) fails.push('CI-7 the card still says Owned after the press at ' + at);
+        answer = false;
+        await page.click(W + '.ic-ridden [data-hs-act="mount-do"]');
+        await page.waitForTimeout(500);
+        const b = asks(), last = await page.evaluate(STALLS, W);
+        if (JSON.stringify(b.map((x) => [x.p_slot, x.p_mount])) !== '[[0,null],[0,"war_bull"],[0,null]]') fails.push('CI-7 the presses sent ' + JSON.stringify(b));
+        if (last.on !== 'war_bull' || !(await page.$eval(W + '.ic-says', (e) => e.textContent.trim()))) fails.push('CI-7 a refused Unequip reads ' + JSON.stringify(last));
+        if (errors.length) fails.push('CI-7 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+    }
+    if (runs('CI-8')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
+      let next = 42000;
+      const FULL = 42000, FREE = { price: 0, full_price: FULL, free: true, level: 64, per_day: 1, today: 0, available: town, why: town ? null : 'hunt_open' };
+      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town, { rename: FREE }), shippedFonts: true });
+      const say = (m) => fails.push('CI-8 ' + m + ' at ' + at);
+      const panel = () => page.evaluate((w) => {
+        const p = document.querySelector(w + '.ic-ask'), f = p.closest('.hs-win').getBoundingClientRect();
+        if (!p.getClientRects().length) return null;
+        const b = p.getBoundingClientRect(), go = p.querySelector('[data-hs-act="ic-rename-go"]'), shown = (e) => !!e.getClientRects().length;
+        return { rows: [...p.querySelectorAll('.ik-row')].filter(shown).map((r) => r.firstElementChild.textContent + '=' + r.lastElementChild.textContent).join('|'), field: shown(p.querySelector('input')), go: shown(go) ? go.textContent : '', off: go.disabled,
+          why: p.querySelector('.ic-ask-why').textContent, whole: b.top >= f.top && b.bottom <= f.bottom + 1 && b.left >= f.left && b.right <= f.right && p.scrollHeight <= p.clientHeight + 1 && [...p.querySelectorAll('button')].every((e) => e.scrollWidth <= e.clientWidth + 1) };
+      }, W);
+      const names = () => sent(s, 'hr_hero_rename').map((c) => c.body), go = async (n) => { await page.fill(W + '.ic-ask-in', n); await page.click(W + '[data-hs-act="ic-rename-go"]'); await page.waitForTimeout(350); };
+      s.answer = { hr_hero_rename: (b) => { s.env.name = b.p_name; s.env.rename = Object.assign({}, FREE, { free: false, price: next }); return Object.assign(s.next(), { ok: true, name: b.p_name }); } };
+      if (!up || !(await opened(page))) { say('CONTROL: the window did not open'); await ctx.close(); return; }
+      await page.click(W + '.ic-quill');
+      await page.waitForTimeout(250);
+      let r = await panel();
+      await shot(page, 'character-iron-' + at + '-rename');
+      if (!r || !r.whole) say('the panel is missing or cut: ' + JSON.stringify(r));
+      else if (!town) {
+        if (r.rows !== 'Available=After the Hunt|Price=Free|Later Renames=42,000 gp|Rename Limit=1 per day' || r.field || r.go) say('in a hunt the panel reads ' + JSON.stringify(r));
+      } else {
+        if (r.rows !== 'Price=Free|Later Renames=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || !r.field || r.go !== 'Rename' || r.off) say('the free rename reads ' + JSON.stringify(r));
+        for (const n of ['Wb', 'Maela']) { await go(n); if (names().length || !(await panel()).why) say('the name ' + n + ' was sent or refused without a word'); }
+        await go('  Wrenna   Vale ');
+        const b = names();
+        if (b.length !== 1 || b[0].p_slot !== 0 || b[0].p_name !== 'Wrenna Vale' || b[0].p_price !== 0) say('the free rename asked ' + JSON.stringify(b));
+        if (await panel() || (await page.$eval(W + '.ic-name', (e) => e.textContent)) !== 'Wrenna Vale' || !/Wrenna Vale/.test(await page.$eval(W + '.ic-says', (e) => e.textContent))) say('after the answer the panel stands or the name is the old one');
+        await page.click(W + '.ic-quill');
+        await page.waitForTimeout(250);
+        r = await panel();
+        await shot(page, 'character-iron-' + at + '-rename-paid');
+        if (!r || !r.whole || r.rows !== 'Price=42,000 gp|Rename Limit=1 per day|Name Length=3 to 20 characters' || r.go !== 'Rename for 42,000 gp') say('the paid rename reads ' + JSON.stringify(r));
+        next = 50000;
+        const spent = names().length;
+        await go('Wrenna');   // the server's price moved after the panel was drawn: whatever is sent is the price that was on the press
+        if (names().length !== spent + 1 || names()[spent].p_price !== FULL) say('the paid rename asked ' + JSON.stringify(names()));
+        await page.click(W + '.ic-quill');
+        await page.waitForTimeout(150);
+        r = await panel();
+        await shot(page, 'character-iron-' + at + '-rename-short');
+        if (!r || !r.whole || !/^Price=50,000 gp\|Gold Needed=1,790 gp\|/.test(r.rows) || !r.off) say('a purse short of the price reads ' + JSON.stringify(r));
+        await page.click(W + '[data-hs-act="ic-rename-no"]');
+        await page.waitForTimeout(150);
+        if (await panel() || names().length !== spent + 1) say('Cancel leaves the panel or sent something');
+      }
+      if (errors.length) say('console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }));
+  });
+}
+
+const DIR = 'src/shell/windows/character/';
+const MUTANTS = [
+  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
+  ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
+  ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
+  ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
+  ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
+  ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
+  ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
+  ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
+  ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],
+  ['CI-4 a Slayer title is put on in small letters', DIR + 'titles.js', "r.words.replace(/^the /, '')", 'r.words'],
+  ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],
+  ['CI-4 the Dye Cost is made up here', DIR + 'iron-outfit.js', "t('sheet.asking_the_price') : gold(sc.price)", "t('sheet.asking_the_price') : gold(100)"],
+  ['CI-8 the free rename is shown at the full price', DIR + 'iron-rename.js', "price: q.free ? t('roster.price_free') : gold(q.price)", 'price: gold(q.fullPrice)'],
+  ['CI-8 opening the panel renames', DIR + 'iron-rename.js', "    sc.ren = q ? { pending: false, msg: '' } : null;", "    sc.ren = q ? { pending: false, msg: '' } : null; cs.renameHero('Wrenna Vale', q.price);"],
+  ['CI-8 a hunt leaves the field to fill', DIR + 'iron-rename.js', "prop(el, 'hidden', hunting);", "prop(el, 'hidden', false);"],
+  ['CI-4 the root swallows View Talents', DIR + 'iron.js', "if (opens) {", 'if (false) {'],
+  ['CI-5 the new window is drawn for everyone', DIR + 'index.js', "if (uiIron(ctx.doc)) return '<div class=\"ic\"", "if (true) return '<div class=\"ic\""],
+  ['CI-1 Equip Outfit scrolls away', 'src/styles/iron-character.css', 'position: sticky; bottom: 0; padding-bottom', 'padding-bottom'],
+  ['CI-6 a new hero stands in an outfit it does not wear', DIR + 'iron-outfit.js', 'worn === id ?', 'o.worn === id ?'],
+  ['CI-7 an empty stable is shown', DIR + 'iron-outfit.js', "prop(box, 'hidden', !lines.length);\n  if (!lines.length) return;", "prop(box, 'hidden', false);\n  if (!lines.length) return;"],
+  ['CI-7 Unequip is under the fold on a small screen', 'src/styles/iron-character.css', '.ic-doll { height: calc(50 * var(--m-ap)); }', '.ic-doll { height: calc(126 * var(--m-ap)); }'],
+  ['CI-7 the open card outlives the press', DIR + 'iron-outfit.js', "if (ev.type === 'click' && action === 'mount-do') hideTip(ctx.doc);", ''],
+  ['CI-7 Unequip does nothing', DIR + 'iron-outfit.js', "if (ev.type === 'click' && actMount(ctx, action, el, repaint, sc)) return true;", "if (ev.type === 'click' && el.dataset.mount && actMount(ctx, action, el, repaint, sc)) return true;"],
+  ['CI-7 the equipped mount is not marked', DIR + 'iron-outfit.js', "cls(b, 'is-sel', l.on);", ''],
+  ['CI-6 the Faction tab shows with no faction', DIR + 'iron.js', "prop(b, 'hidden', id === 'faction' && !side);", ''],
+];
+
+const G = { guard: 'tests/character-iron.mjs', green: 'every tab fits at both sizes, in town and in a hunt; its numbers are the server\'s; cards, faces and presses do one thing each; the switch off is today\'s window',
+  pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+(process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

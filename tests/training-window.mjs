@@ -178,7 +178,7 @@ async function checks() {
       const { trainingRefusal } = await import('../src/shell/training-words.js');
       const want = [
         [{ verb: 'training_start', error: 'insufficient_gold', fee: 272, purse: 100 }, /^Not enough gold \(need 272, have 100\)$/],
-        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^The next unlock costs 250,000 gp and you have 5,200 gp\.$/],
+        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next Upgrade: 250,000 gp \(Gold: 5,200 gp\)$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -201,6 +201,13 @@ async function checks() {
       const home = runLeftOf({ ...tr, run: { ...tr.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
       if (poor.ms !== H / 2 || !poor.gold) fails.push('TR-11 an empty purse half an hour from its paid end reads ' + JSON.stringify(poor));
       if (rich.ms !== 9.5 * H || rich.gold || home.ms !== 9.5 * H || home.gold) fails.push('TR-11 a deep purse or the home dummy reads ' + JSON.stringify({ rich, home }));
+      /* NO LONGEST SESSION (max_hours null, Tyler 2026-12-21): the yard ends when the gold does, however far past 12 hours; a purse that pays
+         past the week's look, and the house dummy, never end by themselves */
+      const open = { ...tr, maxHours: null };
+      const far = runLeftOf(open, { xp, purse: 40000, paidHours: 3 }, 2.5 * H);
+      const deep = runLeftOf(open, { xp, purse: 1e12 }, 2.5 * H), house = runLeftOf({ ...open, run: { ...open.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
+      if (!far || !far.gold || !(far.ms > 9.5 * H)) fails.push('TR-11 an open yard session stops at the old 12 hours: ' + JSON.stringify(far));
+      if (deep !== null || house !== null) fails.push('TR-11 an open session with a deep purse or on the house dummy reads an end: ' + JSON.stringify({ deep, house }));
     }
     /* TR-1 */
     {
@@ -218,13 +225,13 @@ async function checks() {
       else {
         const fee = await q(page, '.tw-go'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
         await headline(page, 'before a start', /^Pay gold to train a skill while not hunting\.$/);
-        if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
+        if (fee !== 'Start Training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Gold covers (\d+ of 12|the full 12)h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
@@ -293,7 +300,7 @@ async function checks() {
         if (before.hidden || before.off || before.why) fails.push('TR-9 before the press Stop reads ' + JSON.stringify(before));
         await page.click('[data-hs-act="train-stop"]');
         /* the line beside Stop says it, shown (say-why: a control off for a rule shows why), and the press carries it too */
-        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \d s$/.test(e.textContent); }, null, 4000);
+        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \ds$/.test(e.textContent); }, null, 4000);
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
           return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
         if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));
@@ -321,7 +328,7 @@ async function checks() {
     /* TR-3 */
     for (const [label, o, want, pick] of [
       ['hunting', { hunt: clone(BASE_ENV.hunt) }, /^Not available while hunting$/, null],
-      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^You can't train in a party\. Open Social, go to Party and press Leave party\.$/, null],
+      ['party', { party: clone(BASE_ENV.party) || { leader: 0, self: 0, members: [{ slot: 0, name: 'Tyler' }, { slot: 1, name: 'Mira' }] } }, /^Unavailable while in a party\.$/, null],
       ['short', { gold: 100 }, /^Not enough gold \(need 272, have 100\)$/, null],
       ['busy', { training: SECTION({ dummy: DUMMY({ busy: 'Mira' }) }) }, /^Dummy in use by Mira$/, 'defense'],
     ]) {

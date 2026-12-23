@@ -68,7 +68,7 @@ export function heroesIronHtml(parts) {
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'
     /* the one rename panel's hooks (characters.js patchRename and its presses), its facts as rows */
     + '<div class="hw-rename hz-pane" data-pane="rename"><h3 class="ik-sec hw-rename-head"></h3>'
-    + row('available', t('roster.row_available')) + row('price', t('roster.row_price'), { tone: 'gold' }) + row('limit', t('roster.row_limit')) + row('length', t('roster.row_length'), { sub: true })
+    + row('available', t('roster.row_available')) + row('price', t('roster.row_price'), { tone: 'gold' }) + row('next', t('roster.row_next'), { tone: 'gold' }) + row('limit', t('roster.row_limit')) + row('length', t('roster.row_length'), { sub: true })
     + '<label class="hz-well"><input type="text" class="hw-rename-in" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('roster.new_name')) + '" aria-label="' + esc(t('roster.new_name')) + '"></label>'
     + '<p class="hw-rename-quote ik-warn"></p>'
     + '<div class="hz-do">' + IK.btn('', { act: 'rename-ask' }) + '</div>'
@@ -287,11 +287,12 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   prop(inv, 'disabled', sc.inviting || (!!can && !!can.entry.off));
   text(root.querySelector('.hz-invite-msg'), sc.partyMsg);
 
-  const q = renameOf(cs), price = !q ? '' : q.moderated ? t('roster.price_free') : gold(q.price);
+  const q = renameOf(cs), price = !q ? '' : q.moderated || q.free ? t('roster.price_free') : gold(q.price);
   /* in a hunt the tab says when a rename opens, and has no field to fill */
   const later = !!q && !q.moderated && !q.available && q.why === 'hunt_open', pane = root.querySelector('[data-pane="rename"]');
   setRow(root, 'available', later ? t('roster.after_hunt') : '');
   setRow(root, 'price', price);
+  setRow(root, 'next', q && q.free ? gold(q.fullPrice) : '');
   setRow(root, 'limit', q && q.moderated ? '' : t('roster.row_limit_v'));
   setRow(root, 'length', later ? '' : t('heroes.create_name_hint'));
   for (const el of [pane.querySelector('.hz-well'), pane.querySelector('.hw-rename-quote'), pane.querySelector('[data-hs-act="rename-ask"]').parentElement]) prop(el, 'hidden', later);

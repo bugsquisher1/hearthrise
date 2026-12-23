@@ -17,7 +17,7 @@ export const TASKS_TEXT = Object.freeze({
   claimed: 'Claimed',
   cache_claimed: 'Daily Cache: Claimed',
   /* a held task, and why a finished one is not paid yet */
-  none: 'No Hunting Tasks Held',
+  none: 'No Active Hunting Tasks',
   limit: 'Daily Limit Reached',
   full: 'Inventory Full',
   after_hunt: 'Pays When the Hunt Ends',

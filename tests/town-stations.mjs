@@ -279,7 +279,7 @@ function check(S, editRow = null) {
      lifted onto the Hearth's grate), the hero and Tamsin's crier (stations.js) are in it. */
   const T = map.T, Z = 2, VIEW = { w: 1366 / Z, h: 768 / Z }, BARS = { top: 108 / Z, bottom: (768 - 582) / Z };
   const seenFrom = ([x, y], [px, py]) => {
-    const { cam } = M.camera.frameView({ x, y }, VIEW.w, VIEW.h, map, Z, T, { inset: BARS, keep: { x, y } });
+    const { cam } = M.camera.frameView({ x, y }, VIEW.w, VIEW.h, map, Z, T, { inset: BARS, keep: { x, y }, arrival: { x, y, w: 1 } });
     return px >= cam.x && px <= cam.x + VIEW.w && py >= cam.y + BARS.top && py <= cam.y + VIEW.h - BARS.bottom;
   };
   const midOf = ([x, y]) => [(x + 0.5) * T, (y + 0.5) * T];

@@ -31,7 +31,8 @@ export function timeWords(ms) {
 export function endedWords(last) {
   if (!last) return '';
   if (last.reason === 'gold_out') return t('training.ended_gold_out');
-  if (last.reason === 'hours') return t('training.ended_hours', { hours: TRAINING_RULES.maxHours });
+  /* a session that reached a longest run; there is none now (Tyler 2026-12-21), so an older one reads as plainly ended */
+  if (last.reason === 'hours' && TRAINING_RULES.maxHours) return t('training.ended_hours', { hours: TRAINING_RULES.maxHours });
   if (last.reason === 'left') return t('training.ended_left');
   return t('training.ended_other');
 }

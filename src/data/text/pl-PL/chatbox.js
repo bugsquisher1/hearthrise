@@ -7,9 +7,9 @@ export const CHATBOX = {
   change_channel: 'Zmień kanał',
   settings: 'Ustawienia czatu',
   opacity: 'Krycie tła',
-  times: 'Godziny',
+  times: 'Godziny wiadomości',
   larger: 'Większy czat',
   smaller: 'Mniejszy czat',
   newest: 'Najnowsze wiadomości',
-  trade_busy: 'Kanał Handel jest zajęty. Następna wiadomość za {wait}s.',
+  trade_busy: 'Kanał Handel jest zajęty. Następną wiadomość można wysłać za {wait} s.',
 };

@@ -45,7 +45,7 @@ function paths(v, at = '') {
   if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => paths(x, at ? at + '.' + k : k));
   return [at];
 }
-const LISTED = ['ok', 'id', 'name', 'slot', 'title', 'level', 'weapon', 'role', 'look.outfit', 'look.role', 'look.colors', 'look.colors.head', 'look.colors.body', 'look.colors.legs', 'look.colors.feet',
+const LISTED = ['ok', 'id', 'name', 'slot', 'player', 'clan', 'clan.name', 'clan.tag', 'title', 'level', 'weapon', 'role', 'look.outfit', 'look.role', 'look.colors', 'look.colors.head', 'look.colors.body', 'look.colors.legs', 'look.colors.feet',
   'look.glow', 'stats.max_hp', 'stats.max_mana', 'skills.melee', 'skills.ranged', 'skills.magic', 'skills.defense', 'gear[].slot', 'gear[].item', 'gear[].temper',
   'gear[].piece.rarity', 'gear[].piece.traits[].id', 'gear[].piece.traits[].rank', 'gear[].piece.signature', 'gear[].piece.il'];
 

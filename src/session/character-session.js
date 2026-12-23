@@ -427,13 +427,13 @@ export class CharacterSession {
     return this._ask('blessing_buy', () => this._server.rpc('hr_blessing_buy', { p_slot: this.slot, p_tier: tier, p_price: quotedPrice, p_idem: newIdem() }));
   }
 
-  /** Change this hero's name at the price the `rename` section quoted (Tyler 10-22: the first name is free,
-      a new one costs a lot of gold). The server checks the name rules, that nobody has it, the hunt and the
+  /** Change this hero's name at the price the `rename` section quoted (0 for each hero's first rename, a lot of
+      gold after it: 1648-first-rename-free.sql). The server checks the name rules, that nobody has it, the hunt and the
       price, and refuses `quote_changed` rather than charge another sum. */
   async renameHero(name, quotedPrice) {
     const n = String(name || '').trim().replace(/\s+/g, ' ');
     if (this._closed || n.length < 3 || n.length > 20) return { ok: false, error: 'bad_name' };
-    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 1) return { ok: false, error: 'bad_intent' };
+    if (!Number.isSafeInteger(quotedPrice) || quotedPrice < 0) return { ok: false, error: 'bad_intent' };
     return this._ask('hero_rename', () => this._server.rpc('hr_hero_rename', { p_slot: this.slot, p_name: n, p_price: quotedPrice, p_idem: newIdem() }));
   }
 

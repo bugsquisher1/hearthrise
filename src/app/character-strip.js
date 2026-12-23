@@ -153,6 +153,7 @@ function patchTab(li, x, viewed, glyphs, uid, waiting) {
   text(name, x.name);
   attr(name, 'title', x.name);
   attr(b, 'title', x.doing.text);   // the whole line, which fitDoing writes
+  attr(b, 'data-short', x.doing.short || null);   // ...and its short word, where its first words are not one ("Idle in Havora")
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
   style(li.querySelector('.is-mana > i'), 'width', fill(v.mana, v.manaMax));
@@ -330,8 +331,8 @@ export function mountCharacterStrip(host, o) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
       if (!cut()) break;
-      /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
-      for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done), or the word the hero's own line brings (Idle) */
+      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }

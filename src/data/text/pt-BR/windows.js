@@ -14,5 +14,6 @@ export const WINDOWS = {
   help_skills: 'Comece um serviço ou veja os ofícios.',
   help_prep: 'Escolha uma montagem e pressione Usar antes da caçada.',
   key_to: 'para',
+  profile: 'Perfil do Personagem',
   help_configure: 'Escolha o que este espaço faz e depois quando ele dispara.',
 };

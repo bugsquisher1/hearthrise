@@ -15,7 +15,7 @@ import { OFFER_NAME_MAX } from '../../../session/offer-intents.js';
 import { feeOf, netLotOf } from '../../market-model.js';
 import { offersView, readNamed, readItem, cancelAsked } from './state.js';
 import { listTerms } from './iron-sell.js';
-import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, closedRow, lostRows, purseRows } from './iron-parts.js';
+import { gp, whole0, leftShort, leafHtml, rowEl, cell, setRow, noneIn, well, field, press, dealHtml, patchDeal, patchWell, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, needRow, closedRow, lostRows, purseRows } from './iron-parts.js';
 
 const heads = (first) => [[first], [t('market.how_many'), 'r'], [t('market.price_each'), 'r'], [t('market.mi_expires'), 'r'], [t('market.mi_total'), 'r is-acct']];
 export const offersLeaf = () => leafHtml('offers', heads(t('market.mi_received')), 'in', { pick: true, cls: 'is-two is-in' }) + '<p class="mk-shown" hidden></p>' + leafHtml('offers', heads(t('market.mi_sent')), 'out', { pick: true, cls: 'is-two' });
@@ -63,7 +63,7 @@ export function patchOfferSheet(v) {
   patchMarket(sheet, v, o.item, page, null);
   const facts = [[t('market.how_many'), whole(o.qty)], [t('market.price_each'), gp(o.each), 'gold'], [t('market.mi_expires'), leftShort(o.expiresAt, now)]], data = { listing: o.id };
   const held = ['take', 'decline', 'cancel'].some((k) => sc.offers.keys.has(k + ':' + o.id)) && !sc.pending;
-  if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
+  if (inn) patchDeal(sheet, { terms: held ? lostRows(t('market.mi_offer')) : [...facts, needRow(cs, o.item), ...(closedRow(sc) ? [closedRow(sc)] : gateRow(sc) ? [gateRow(sc)] : purseRows(v.ctx, cs, tot))], label: t('market.mi_total_cost'), amount: gp(tot),
     back: { act: 'of-decline', data, label: t('controls.decline'), off: sc.pending }, go: { act: 'of-take', data, label: t('market.mi_accept'), off: v.off || short0, why: v.offWhy || (short0 ? t('market.need_more', { left: gp(tot - purse) }) : null) } });
   else {
     const asked = cancelAsked(sc, o.id), r = sc.rules, net = r ? netLotOf(r, o.qty, o.each) - feeOf(r, o.qty, o.each) : 0;

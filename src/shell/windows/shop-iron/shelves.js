@@ -23,6 +23,8 @@ import { wantsIt } from './compare.js';
 import { mountWares, mountWareHtml } from './mounts.js';
 import { paintMounts } from '../../mount-picture.js';
 
+/* a shelf is a section: window-fit.js looks inside one, so the list ends on a row of wares, never on a whole shelf */
+const SHELF = 'section';
 /* the narrowest a ware stands, css px: how many go on a shelf */
 const WARE_W = 138;
 /* the categories, in order; one with nothing in it has no tab */
@@ -84,8 +86,8 @@ export function patchShelves(host, ctx, st, view) {
   const box = host.querySelector('.sp-case'), v = { heroes, owned: ownedOf(ctx), gold: st.gold };
   const draw = (cols) => {
     const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
-    const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><div class="sp-shelf" style="--sp-cols:' + cols + '">'
-      + wares.join('') + blank(wares) + '</div>';
+    const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf" style="--sp-cols:' + cols + '">'
+      + wares.join('') + blank(wares) + '</' + SHELF + '>';
     const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
     /* the town's mounts stand last, on a shelf of their own */
     if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));

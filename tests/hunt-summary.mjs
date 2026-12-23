@@ -1825,13 +1825,13 @@ const MUTANTS = [
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
   { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
-  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: advice.levels.slice(0, 1) }' },
+  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: [] }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
   /* audit 2026-11-19 L2: the chores went back ahead of the next ground on an outgrown card (its gold row under the sticky foot) */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return", to: "  if (o && o.outgrown && !first && out.some((s) => s.id === 'ground')) return" },
   { test: 'T6', file: MODEL, from: "  if (summary.reason === 'outgrown') return null;\n", to: '' },
-  { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });", to: '' },
+  { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown');", to: '' },
   { test: 'T6', file: HLIST, from: '!(advice.row.band[0] > was.band[0])) return null;', to: 'false) return null;' },
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
@@ -1910,9 +1910,8 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'pool.filter((id) => fitsLevel(ITEMS[id], level))', to: 'pool.filter(() => true)' },
   { test: 'T5', file: NEXT, from: '.concat(jewelSlots().filter((s) => !eq[s]))', to: '' },
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
-  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));", to: '' },
-  { test: 'T3', file: TOWN, from: "done: true, title: step.doneTitle || did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
-  { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
+  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
+  { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

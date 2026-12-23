@@ -57,6 +57,7 @@ export const AS_IS = Object.freeze({
    follow that, so each is an entry of the bundle at its own path and shares the bundle's chunks (one instance of every
    module). build-site SITE-11 holds this list to the source's `new URL('….js', import.meta.url)` loads, with RUNTIME_FILES. */
 export const RUNTIME_MODULES = Object.freeze({
+  'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
@@ -88,6 +89,11 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/havora-iron.js': 'src/shell/windows/havora/index.js imports the new interface\'s Havora by URL on its first open while the switch is on',
   'src/shell/windows/work-iron/body.js': 'src/shell/windows/work.js imports the new interface\'s Work (its order board and Workstations) by URL on its first open while the switch is on',
   'src/shell/windows/storage-iron.js': 'src/shell/windows/storage.js imports the new interface\'s Storage by URL on its first open while the switch is on',
+  'src/shell/windows/party-iron.js': 'src/shell/windows/party.js imports the new interface\'s Party by URL (social-iron/door.js) on its first open while the switch is on',
+  'src/shell/windows/friends-iron.js': 'src/shell/windows/friends.js imports the new interface\'s Friends by URL (social-iron/door.js) on its first open while the switch is on',
+  'src/shell/windows/inspect-iron.js': 'src/shell/windows/inspect.js imports the new interface\'s Character Profile by URL (social-iron/door.js) on its first open while the switch is on',
+  'src/shell/windows/clan-iron.js': 'src/shell/windows/clan.js imports the new interface\'s Clan by URL (social-iron/door.js) on its first open while the switch is on',
+  'src/shell/windows/honor-iron.js': 'src/shell/windows/honor.js imports the new interface\'s Leaderboards by URL (social-iron/door.js) on its first open while the switch is on',
   'src/shell/windows/clan.js': 'src/shell/windows/clan-door.js imports the Clan by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/work.js': 'src/shell/windows/work-door.js imports the Work window by URL on its first open (lane/merge-reds-1206b)',
   'src/shell/windows/house.js': 'src/shell/windows/house-door.js imports the House and its training dummy by URL on the window\'s first open (lane/boot-doors2)',

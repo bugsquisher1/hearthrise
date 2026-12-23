@@ -141,6 +141,18 @@ export const SDK_STUB = `(function () {
 })();`;
 
 
+/** Sign in on the first screen the page draws: today's form, or the new interface's own (?ui=iron: src/app/iron/account-forms.js), which takes the
+ *  place of today's once its code is in, so it is waited for. A phone draws today's whatever the switch says. */
+export async function signIn(page, email = 'qa@example.test', password = 'not-a-real-password', timeout = 60000) {
+  const form = await (await page.waitForFunction(() => {
+    const at = document.documentElement.getAttribute('data-ui') === 'iron' ? '[data-id-screen="sign-in"] form' : 'form[data-auth="sign-in"]';
+    return document.querySelector(at) ? at : null;
+  }, null, { timeout })).jsonValue();
+  await page.fill(form + ' input[name=email]', email);
+  await page.fill(form + ' input[name=password]', password);
+  await page.click(form + ' button[type=submit]');
+}
+
 /** Open the Hunts list's far grounds (hunts.js foldRows: the ones more than 10 Levels above the hero wait behind one line), as a player's press does.
     Nothing to do when none is folded. */
 export async function openFar(page) {

@@ -81,7 +81,7 @@ export const MARKET = {
   how_many: 'Ilość',
   goes_to: 'Trafi do:',
   goes_to_2: 'Trafi do',
-  stops_buying_food_below_left_after: '{nameOf} przestaje kupować jedzenie poniżej {goldFloor}. Złoto po zakupie: {x}',
+  stops_buying_food_below_left_after: '{nameOf} przestaje kupować jedzenie, gdy złoto spadnie poniżej {goldFloor}. Złoto po zakupie: {x}',
   each: '{each} gp za sztukę',
   yours: 'Twoje: {qty}',
   s_bag: 'Ekwipunek',

@@ -97,6 +97,8 @@ const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 't
 const climbing = world({ run: 22, others: [] });
 const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: null, last_stop: { session: SID, reason: 'left', skill: 'melee', at: new Date().toISOString(), xp: 27240, paid: 1700, level: 14, from: 13 } }); };
+/* ...with four Rares of earlier hunts still sealed: a training finds none, and they stood where its skill is told (town review T112) */
+const sealsWait = (e) => { trained(e); e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [1, 2, 3, 4].map((n) => ({ id: '7c1e2a90-4d3b-4f6a-9b1c-00000000000' + n, rarity: 'rare', unopened: true, found_by: 0, session: '7c1e2a90-4d3b-4f6a-9b1c-0000000000aa', at_ms: Date.now() - 864e5 - n })) }; };
 const MELEE_14 = Object.freeze({ xp: 205641, gained: 27240 });   // Level 14, and 13 before what the session gained (src/core/xp.js)
 /* ...and the yard while Melee still trains (hunting review H132: "Hunting Now" and a Net Profit of 0 gp beside a panel that said 1,700 gp paid) */
 const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); const from = new Date(Date.now() - 2700000).toISOString();
@@ -111,6 +113,8 @@ const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
+    presses: ['Train Again*', 'Close'] }],
+  ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
   ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with the boss at 91% HP: ', 'Food eaten: 3'] }, '.rp-kick'],
@@ -301,6 +305,7 @@ const MUTANTS = [
   ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
   ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
   ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
+  ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];

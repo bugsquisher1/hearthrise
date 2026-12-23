@@ -113,7 +113,8 @@ export function patchEnd(root, stage, ctx, { end, cur, open, newest }) {
   prop(top, 'hidden', !shown); attr(top, 'data-kind', kind || null);
   if (shown && train) patchTrain(top, ctx, cur, newest);
   else if (shown) patchClimb(top, ctx, climb);
-  const facts = climb ? climbRows(climb, (id) => climb.rows.find((r) => r.id === id)) : train ? trainRows(cur) : [];
+  const top1 = climb && climb.run && !shown ? climb.run.top : null;
+  const facts = climb ? [top1 !== null ? [t('early.re_highest'), t('tower.start_floor', { floor: whole(top1) })] : null, ...climbRows(climb, (id) => climb.rows.find((r) => r.id === id))] : train ? trainRows(cur, shown) : [];
   prop(list, 'hidden', !facts.some(Boolean));
   text(list.querySelector('h4 span'), train ? t('yard.sec_session') : t('tower.climb_head'));
   factRows(list.querySelector('.rp-rows'), ctx.doc, facts);
@@ -126,7 +127,8 @@ export function patchEnd(root, stage, ctx, { end, cur, open, newest }) {
   if (climb) text(root.querySelector('[data-hs-act="tower"]'), t('ascent.view_chest'));
 }
 
-function trainRows(cur) {
+/* what a Rare on the stage covers, the Levels it went from and to, stands in the rows then */
+function trainRows(cur, shown) {
   const { skill, from, to } = cur.train, at = trainingOf(cur.hunt);
-  return [[t('yard.skill'), skillWord(skill)], from !== null && to !== null ? [t('early.re_levels'), whole(to - from)] : null, at ? [t('yard.sec_place'), t(at.place === 'yard' ? 'yard.yard' : 'yard.home')] : null];
+  return [[t('yard.skill'), skillWord(skill)], !shown && to > from ? [t('summary.rr_level'), t('summary.rr_from_to', { from, to })] : null, from !== null && to !== null ? [t('early.re_levels'), whole(to - from)] : null, at ? [t('yard.sec_place'), t(at.place === 'yard' ? 'yard.yard' : 'yard.home')] : null];
 }

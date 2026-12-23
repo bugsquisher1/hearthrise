@@ -110,7 +110,6 @@ export const CREW_TEXT = Object.freeze({
   coop: 'Co-op Bonus',
   coop_who: 'Two or more players',
   coop_when: 'Applies to every kill while heroes from 2 or more players are alive.',
-  level_xp: 'Level XP',
   leave_hunt: 'Leave Hunt',
   home_ask: 'Return {who} to {town}?',
   home_go: 'Return to Town',

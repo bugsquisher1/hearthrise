@@ -98,7 +98,6 @@ export const CREW = {
   coop: 'Bônus Cooperativo',
   coop_who: 'Dois ou mais jogadores',
   coop_when: 'Vale para cada abate com heróis vivos de 2 ou mais jogadores.',
-  level_xp: 'XP de Nível',
   leave_hunt: 'Sair da Caçada',
   home_ask: '{who}: voltar para {town}?',
   home_go: 'Voltar à Cidade',

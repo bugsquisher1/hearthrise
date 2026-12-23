@@ -64,6 +64,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/town-iron/frame.js': 'draws the socket the Farm and the House hand it: a seed, whose row says its Farming Level, or a material counted against its cost',
   'src/shell/windows/inspect-iron.js': 'what another player\'s hero wears: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
+  'src/shell/windows/inventory/iron-item.js': 'Item Details: Required Level is a row of the item, and a hero short of it reads Cannot Equip with the Level it lacks (rowHtml reqWords), its Equip off with it',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 

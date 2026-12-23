@@ -98,7 +98,6 @@ export const CREW = {
   coop: 'Premia za współpracę',
   coop_who: 'Co najmniej dwóch graczy',
   coop_when: 'Działa przy każdym zabójstwie, gdy żyją bohaterowie co najmniej 2 graczy.',
-  level_xp: 'XP Poziomu',
   leave_hunt: 'Opuść polowanie',
   home_ask: '{who}: wrócić {town:do}?',
   home_go: 'Wróć do miasta',

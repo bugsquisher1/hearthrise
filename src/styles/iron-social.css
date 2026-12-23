@@ -27,7 +27,7 @@
 :root[data-ui="iron"] .so-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--k-label); }
 :root[data-ui="iron"] .so-say.is-ask { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .so-none { padding: 8px 0; color: var(--k-meta); }
-:root[data-ui="iron"] .so-tip-line { max-width: 252px; margin: 3px 0; font: 500 var(--t-small)/18px var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .so-tip-line { max-width: 252px; margin: 3px 0; font: 500 var(--t-small)/1.12 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .so-tipped { cursor: default; }
 :root[data-ui="iron"] .so-hero { width: 256px; height: 256px; }
 :root[data-ui="iron"] .so-face { width: 32px; height: 32px; }
@@ -86,7 +86,7 @@
 :root[data-ui="iron"] .so-ban[data-at="1"] { left: 208px; }
 :root[data-ui="iron"] .so-ban[data-at="2"] { left: 408px; }
 :root[data-ui="iron"] .so-ban[data-at="3"] { left: 608px; }
-:root[data-ui="iron"] .so-ban > b { position: absolute; left: 0; right: 0; top: 13px; display: flex; justify-content: center; align-items: center; gap: 9px; font: 700 var(--t-small)/18px var(--f-label); letter-spacing: .08em; color: var(--k-tab-on); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
+:root[data-ui="iron"] .so-ban > b { position: absolute; left: 0; right: 0; top: 13px; display: flex; justify-content: center; align-items: center; gap: 9px; font: 700 var(--t-small)/1.12 var(--f-label); letter-spacing: .08em; color: var(--k-tab-on); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
 :root[data-ui="iron"] .so-camp .so-sewn { position: static; flex: none; width: 26px; height: 18px; margin-top: -3px; background: url('../../assets/ui/iron/social/crown-sewn.png') 0 0 / 100% 100%; }
 /* the hired guide, back by the wall, named */
 :root[data-ui="iron"] .so-gfig { filter: brightness(.8); z-index: 1; }
@@ -94,7 +94,7 @@
 :root[data-ui="iron"] .so-gfig[data-guide="drillmaster"] { left: 112px; top: 30px; width: 144px; height: 144px; background: url('../../assets/ui/iron/social/figure-drillmaster.png') 0 0 / 1296px 144px; animation: so-drill 2.565s steps(9) infinite; }
 @keyframes so-tracker { to { background-position-x: -768px; } }
 @keyframes so-drill { to { background-position-x: -1296px; } }
-:root[data-ui="iron"] .so-guide-at > span { position: absolute; left: 184px; top: 170px; z-index: 5; transform: translateX(-50%); padding: 0 7px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-bronze-dd); font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .04em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .so-guide-at > span { position: absolute; left: 184px; top: 170px; z-index: 5; transform: translateX(-50%); padding: 0 7px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-bronze-dd); font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .04em; color: var(--k-head); white-space: nowrap; }
 /* pointing at a hero picks its plate */
 :root[data-ui="iron"] .so-hots { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, 200px); }
 :root[data-ui="iron"] .so-hot { position: relative; cursor: pointer; }
@@ -112,13 +112,13 @@
 :root[data-ui="iron"] .so-seat[data-cloth="2"] { --so-cloth: var(--k-done); }
 :root[data-ui="iron"] .so-seat[data-cloth="3"] { --so-cloth: var(--k-bronze); }
 :root[data-ui="iron"] .so-seat-h { display: grid; }
-:root[data-ui="iron"] .so-seat-n { display: flex; align-items: center; gap: 6px; height: 20px; font: 700 var(--t-body)/20px var(--f-display); letter-spacing: .02em; color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .so-seat-n { display: flex; align-items: center; gap: 6px; height: 20px; font: 700 var(--t-body)/1.18 var(--f-display); letter-spacing: .02em; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .so-seat-n > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .is-empty .so-seat-n { color: var(--k-meta); }
 :root[data-ui="iron"] .so-crown { flex: none; width: 18px; height: 14px; margin-top: -2px; background: url('../../assets/ui/iron/social/crown.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .so-seat-l { flex: none; margin-left: auto; font: 700 var(--t-small) var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .so-seat-l > i { margin-right: 4px; font-style: normal; font-weight: 500; color: var(--k-tab-n); }
-:root[data-ui="iron"] .so-seat-r { display: flex; justify-content: space-between; margin-bottom: 4px; font: 500 var(--t-micro)/18px var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-seat-r { display: flex; justify-content: space-between; margin-bottom: 4px; font: 500 var(--t-micro)/1.24 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
 :root[data-ui="iron"] .so-seat-r > b { font-weight: 500; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .so-seat-r > b.is-live { font-weight: 700; color: var(--k-ember-2); }
 :root[data-ui="iron"] .so-seat-r > b.is-warn { font-weight: 700; color: var(--k-loss); }
@@ -129,7 +129,7 @@
 :root[data-ui="iron"] .so-seat-a { display: flex; align-items: center; gap: 6px; height: 28px; margin-top: 1px; }
 :root[data-ui="iron"] .so-seat-a.is-quiet { visibility: hidden; }
 :root[data-ui="iron"] .so-seat:is(:hover, .is-on, :focus-within) .so-seat-a.is-quiet { visibility: visible; }
-:root[data-ui="iron"] .so-tag { font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .04em; color: var(--k-gold); white-space: nowrap; }
+:root[data-ui="iron"] .so-tag { font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .04em; color: var(--k-gold); white-space: nowrap; }
 :root[data-ui="iron"] .so-more { flex: none; width: 22px; height: 22px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/more.png') 0 0 / 100% 100%; cursor: pointer; }
 :root[data-ui="iron"] .so-more:hover { filter: brightness(1.35); }
 :root[data-ui="iron"] .so-more:active { transform: translateY(var(--m-ap)); }
@@ -143,8 +143,8 @@
 :root[data-ui="iron"] .so-warn { color: var(--k-loss); }
 :root[data-ui="iron"] .so-gd { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 10px; align-items: center; height: 50px; }
 :root[data-ui="iron"] .so-gd-t { display: grid; }
-:root[data-ui="iron"] .so-gd-t > b { font: 700 var(--t-small)/18px var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .so-gd-t > small { font: 500 var(--t-micro)/17px var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-gd-t > b { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .so-gd-t > small { font: 500 var(--t-micro)/1.17 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
 :root[data-ui="iron"] .so-gd-t em { font-style: normal; color: var(--k-gain); }
 :root[data-ui="iron"] .so-gd-done { color: var(--k-gold); }
 :root[data-ui="iron"] .so-pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
@@ -159,16 +159,16 @@
 :root[data-ui="iron"] .so-p-invites { flex: 1; display: grid; grid-template-columns: 1fr 232px; column-gap: 26px; min-height: 0; padding-top: 14px; }
 :root[data-ui="iron"] .so-letters { display: flex; align-items: flex-start; gap: 18px; }
 :root[data-ui="iron"] .so-letter { box-sizing: border-box; display: flex; flex-direction: column; width: 260px; height: 328px; padding: 22px 24px 16px; background: url('../../assets/ui/iron/social/letter.png') 0 0 / 100% 100%; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--k-void) 45%, transparent)); color: var(--k-map-ink); }
-:root[data-ui="iron"] .so-letter > h4 { font: 700 var(--t-micro)/18px var(--f-label); letter-spacing: .1em; color: var(--k-map-wax); }
-:root[data-ui="iron"] .so-letter > h3 { margin: 2px 0 8px; font: 700 24px/30px var(--f-display); color: var(--k-map-ink); }
+:root[data-ui="iron"] .so-letter > h4 { font: 700 var(--t-micro)/1.24 var(--f-label); letter-spacing: .1em; color: var(--k-map-wax); }
+:root[data-ui="iron"] .so-letter > h3 { margin: 2px 0 8px; font: 700 var(--t-h2)/1.33 var(--f-display); color: var(--k-map-ink); }
 :root[data-ui="iron"] .so-letter > hr { height: 1px; margin: 8px 0; border: 0; background: var(--k-paper-e1); }
 :root[data-ui="iron"] .so-l-r { display: flex; justify-content: space-between; gap: 10px; line-height: 22px; color: var(--k-map-mark); white-space: nowrap; }
 :root[data-ui="iron"] .so-l-r > b { color: var(--k-map-ink); }
 :root[data-ui="iron"] .so-l-r.is-warn > b { color: var(--k-map-wax); }
 :root[data-ui="iron"] .so-l-faces { display: flex; gap: 8px; margin: 4px 0; }
-:root[data-ui="iron"] .so-l-faces > span { width: 44px; text-align: center; font: 500 var(--t-micro)/14px var(--f-ui); white-space: nowrap; }
+:root[data-ui="iron"] .so-l-faces > span { width: 44px; text-align: center; font: 500 var(--t-micro)/0.97 var(--f-ui); white-space: nowrap; }
 :root[data-ui="iron"] .so-l-f { box-sizing: border-box; display: block; width: 44px; height: 44px; margin-bottom: 2px; padding: 6px; background: var(--k-body); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-groove); }
-:root[data-ui="iron"] .so-l-bar { padding-top: 6px; font: 700 var(--t-small)/18px var(--f-ui); color: var(--k-map-wax); }
+:root[data-ui="iron"] .so-l-bar { padding-top: 6px; font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-map-wax); }
 :root[data-ui="iron"] .so-l-acts { display: flex; gap: 8px; margin-top: auto; }
 
 /* ══ A HERO'S STAND, AND A PLAYER'S HEROES ══ */
@@ -179,8 +179,8 @@
 :root[data-ui="iron"] .so-stand > .so-hero { left: -28px; top: -8px; }
 :root[data-ui="iron"] .so-stand.is-dim > :is(.ic-niche, .ik-pedestal, .so-hero) { filter: brightness(.5) saturate(.45); }
 :root[data-ui="iron"] .so-stand > :is(.so-stand-n, .so-stand-t) { left: 36px; right: 36px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 0 var(--k-void); }
-:root[data-ui="iron"] .so-stand-n { top: 26px; font: 700 var(--t-lead)/22px var(--f-display); color: var(--k-value); }
-:root[data-ui="iron"] .so-stand-t { top: 47px; font: 700 var(--t-micro)/16px var(--f-label); letter-spacing: .04em; color: var(--k-head); }
+:root[data-ui="iron"] .so-stand-n { top: 26px; font: 700 var(--t-lead)/1.19 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .so-stand-t { top: 47px; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
 :root[data-ui="iron"] .so[data-short] .so-stand { height: 200px; }
 :root[data-ui="iron"] .so[data-short] .so-stand > .ic-niche { top: -46px; }
 :root[data-ui="iron"] .so[data-short] .so-stand > .ik-pedestal { top: 152px; }
@@ -210,11 +210,11 @@
 :root[data-ui="iron"] .so-lan:hover > .so-lan-b { background: color-mix(in srgb, var(--k-groove) 22%, transparent); }
 :root[data-ui="iron"] .so-lan.is-on > .so-lan-b { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, transparent), transparent 70%); box-shadow: inset 2px 0 0 var(--k-ember-2); }
 :root[data-ui="iron"] .so-lan-w { flex: 1; min-width: 0; display: grid; }
-:root[data-ui="iron"] .so-lan-w > b { overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/18px var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-w > b { overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.06 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; }
 :root[data-ui="iron"] .so-lan.is-lit .so-lan-w > b { color: var(--k-value); }
 :root[data-ui="iron"] .so-lan-w small { margin-left: 8px; font: 700 var(--t-micro) var(--f-label); letter-spacing: .06em; color: var(--k-head); }
-:root[data-ui="iron"] .so-lan-w > span { overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/16px var(--f-ui); color: var(--k-label); white-space: nowrap; }
-:root[data-ui="iron"] .so-lan-b > em { position: absolute; right: 10px; top: 4px; font: 700 var(--t-micro)/14px var(--f-label); letter-spacing: .06em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-w > span { overflow: hidden; text-overflow: ellipsis; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] .so-lan-b > em { position: absolute; right: 10px; top: 4px; font: 700 var(--t-micro)/0.97 var(--f-label); letter-spacing: .06em; color: var(--k-head); white-space: nowrap; }
 :root[data-ui="iron"] .so-lan-a { display: flex; gap: 4px; margin-left: 8px; }
 :root[data-ui="iron"] .so-lan-a :is(.hh-tool, .hw-primary) { min-height: 0; padding: 0 6px 1px; font-size: var(--t-micro); line-height: 14px; letter-spacing: 0; }
 :root[data-ui="iron"] .so-star { flex: none; width: 18px; height: 18px; margin: 0 8px 0 2px; padding: 0; border: 0; background: url('../../assets/ui/iron/social/star-off.png') 0 0 / 100% 100%; cursor: pointer; }
@@ -223,12 +223,12 @@
 :root[data-ui="iron"] .so-who { display: grid; grid-template-columns: 200px 236px; column-gap: 16px; min-height: 0; }
 :root[data-ui="iron"] .so-who[data-blocked] { grid-template-columns: 0 1fr; column-gap: 0; }
 :root[data-ui="iron"] .so-who-r { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-:root[data-ui="iron"] .so-name-h { height: 30px; overflow: hidden; text-overflow: ellipsis; font: 700 21px/30px var(--f-display); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .so-name-h { height: 30px; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-h2)/1.33 var(--f-display); color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .so-facts .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .so-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-note { margin-top: 4px; }
 :root[data-ui="iron"] .so-memo { width: 236px; height: 88px; overflow: hidden; background: url('../../assets/ui/iron/social/note.png') 0 0 / 236px 116px no-repeat; }
-:root[data-ui="iron"] .so-memo > textarea { box-sizing: border-box; display: block; width: 208px; height: 68px; margin: 12px 14px 0; padding: 0; border: 0; outline: 0; background: none; resize: none; font: 500 var(--t-small)/18px var(--f-ui); color: var(--k-map-ink); }
+:root[data-ui="iron"] .so-memo > textarea { box-sizing: border-box; display: block; width: 208px; height: 68px; margin: 12px 14px 0; padding: 0; border: 0; outline: 0; background: none; resize: none; font: 500 var(--t-small)/1.12 var(--f-ui); color: var(--k-map-ink); }
 :root[data-ui="iron"] .so-memo > textarea::placeholder { color: var(--k-map-mark); }
 :root[data-ui="iron"] .so-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; padding-bottom: 6px; }
 :root[data-ui="iron"] .so-acts > .is-wide { grid-column: 1 / 3; }
@@ -261,7 +261,7 @@
 :root[data-ui="iron"] .so-clan[data-short] .so-wall { height: 206px; }
 :root[data-ui="iron"] .so-clan[data-short] .so-cloth { top: -84px; }
 :root[data-ui="iron"] .so-clan[data-short] .so-tag { top: 28px; }
-:root[data-ui="iron"] .so-cl-n { display: block; height: 26px; margin: 8px 0 4px; overflow: hidden; text-overflow: ellipsis; font: 700 19px/26px var(--f-display); color: var(--k-value); text-align: center; white-space: nowrap; }
+:root[data-ui="iron"] .so-cl-n { display: block; height: 26px; margin: 8px 0 4px; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-lead)/1.41 var(--f-display); color: var(--k-value); text-align: center; white-space: nowrap; }
 :root[data-ui="iron"] .so-pair { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 36px; color: var(--k-label); }
 :root[data-ui="iron"] .so-pair .ik-search { width: 200px; }
 :root[data-ui="iron"] .so-pair .ik-search > i { display: none; }
@@ -294,7 +294,7 @@
 :root[data-ui="iron"] .so-lb { flex: 1; display: grid; grid-template-columns: 156px 610px; column-gap: 14px; min-height: 0; }
 :root[data-ui="iron"] .so-lb-list > .ik-sec { height: 22px; margin: 5px 0 0; }
 :root[data-ui="iron"] .so-lb-list > .ik-sec:first-child { margin-top: 0; }
-:root[data-ui="iron"] .so-lb-b { display: block; width: 100%; height: 22px; padding: 0 8px; border: 0; background: none; font: 500 var(--t-small)/22px var(--f-ui); color: var(--k-label); text-align: left; white-space: nowrap; cursor: pointer; }
+:root[data-ui="iron"] .so-lb-b { display: block; width: 100%; height: 22px; padding: 0 8px; border: 0; background: none; font: 500 var(--t-small)/1.38 var(--f-ui); color: var(--k-label); text-align: left; white-space: nowrap; cursor: pointer; }
 :root[data-ui="iron"] .so-lb-b:hover { background: color-mix(in srgb, var(--k-groove) 22%, transparent); color: var(--k-value); }
 :root[data-ui="iron"] .so-lb-b.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, transparent), transparent); box-shadow: inset 2px 0 0 var(--k-ember-2); font-weight: 700; color: var(--k-btn-sel); }
 /* a short screen: the boards' list runs down beside the foot */
@@ -309,9 +309,9 @@
 :root[data-ui="iron"] .so-step { position: absolute; left: 173px; top: 0; width: 256px; height: 100%; }
 :root[data-ui="iron"] .so-step[data-i="1"] { left: 18px; }
 :root[data-ui="iron"] .so-step[data-i="2"] { left: 330px; }
-:root[data-ui="iron"] .so-step > b { position: absolute; left: 0; right: 0; top: 170px; font: 700 22px/26px var(--f-display); color: var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-meta); }
-:root[data-ui="iron"] .so-step[data-i="1"] > b { top: 186px; font-size: 16px; line-height: 18px; }
-:root[data-ui="iron"] .so-step[data-i="2"] > b { top: 190px; font-size: 16px; line-height: 18px; }
+:root[data-ui="iron"] .so-step > b { position: absolute; left: 0; right: 0; top: 170px; font: 700 var(--t-h2)/1.16 var(--f-display); color: var(--k-void); text-align: center; text-shadow: 0 1px 0 var(--k-meta); }
+:root[data-ui="iron"] .so-step[data-i="1"] > b { top: 186px; font-size: var(--t-small); line-height: 18px; }
+:root[data-ui="iron"] .so-step[data-i="2"] > b { top: 190px; font-size: var(--t-small); line-height: 18px; }
 :root[data-ui="iron"] .so-step-f { position: absolute; left: 0; top: -72px; }
 :root[data-ui="iron"] .so-step[data-i="1"] > .so-step-f { top: -56px; }
 :root[data-ui="iron"] .so-step[data-i="2"] > .so-step-f { top: -48px; }
@@ -319,8 +319,8 @@
 :root[data-ui="iron"] .so-top3 { display: grid; grid-template-columns: repeat(3, 1fr); width: 602px; height: 48px; padding-top: 6px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .so-top3 > div { min-width: 0; text-align: center; cursor: pointer; }
 :root[data-ui="iron"] .so-top3 > div:empty { cursor: default; }
-:root[data-ui="iron"] .so-top3 b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/20px var(--f-display); color: var(--k-value); white-space: nowrap; }
-:root[data-ui="iron"] .so-top3 span { font: 500 var(--t-micro)/16px var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .so-top3 b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.18 var(--f-display); color: var(--k-value); white-space: nowrap; }
+:root[data-ui="iron"] .so-top3 span { font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .so-top3 strong { margin-right: 4px; color: var(--k-value); }
 :root[data-ui="iron"] .so-roll { width: 602px; }
 :root[data-ui="iron"] .so-roll > .so-none { padding: 14px 8px; }
@@ -352,8 +352,8 @@
 :root[data-ui="iron"] .so-gear { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; }
 :root[data-ui="iron"] .so-gear > .ik-sock { flex: none; }
 :root[data-ui="iron"] .so-gear > span:last-child { display: grid; min-width: 0; }
-:root[data-ui="iron"] .so-gear small { font: 500 var(--t-micro)/15px var(--f-ui); color: var(--k-tab-n); }
-:root[data-ui="iron"] .so-gear b { overflow: hidden; font: 700 var(--t-small)/16px var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .so-gear small { font: 500 var(--t-micro)/1.03 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .so-gear b { overflow: hidden; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .so-gear b:is(.is-rare, .is-very_rare) { color: var(--rar-rare); }
 :root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 

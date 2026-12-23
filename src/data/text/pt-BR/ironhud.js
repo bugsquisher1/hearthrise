@@ -188,6 +188,10 @@ export const IRONHUD = {
   taken: 'Dano Sofrido',
   healed: 'Cura Realizada',
   dealt: 'Dano Causado',
+  /* a hero's hover in the top bar */
+  top_stamina: 'Vigor: {left} de {cap}',
+  top_health: 'Vida: {n}',
+  top_mana: 'Mana: {n}',
   stamina_left: 'Vigor Restante',
   coach_spot_empty: 'um espaço vazio',
   coach_cellar_rule: 'Abra Suprimentos para mudar quando o herói come. Ajuste atual: vida abaixo de {pct}%.',

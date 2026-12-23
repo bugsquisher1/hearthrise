@@ -36,8 +36,7 @@ import { residentsOf, scarceSetOf, raresOf, bigPullParts, lootOf } from '../hunt
 import { depthAt } from '../ground-fight.js';
 import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format.js';
-import { gotoAttr, patchParts } from '../goto.js';
-import { factsTarget } from './monster.js';
+import { gotoAttr, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
 import { groundLines } from '../live-events-view.js';

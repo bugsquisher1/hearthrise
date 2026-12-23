@@ -114,6 +114,7 @@ const COMPONENT_SCOPED = {
   '--iv-sock': 'the new interface (?ui=iron): the Inventory and Storage socket size; local to .hw-inv / .hw-store, re-declared per screen class',
   '--iv-gap': 'the new interface (?ui=iron): the Inventory and Storage socket gap; local to .hw-inv / .hw-store',
   '--sp-cols': 'the new interface (?ui=iron): how many wares stand side by side on a Shop shelf; set per shelf by src/shell/windows/shop-iron/shelves.js',
+  '--an-line': 'the new interface (?ui=iron): the see-through Hunt Analyzer\'s hairline; local to .hi-analyzer.ha-analyzer (iron-hud.css)',
   '--itl-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .itl (iron-talents.css)',
   '--itl-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .itl',
   '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',

@@ -21,7 +21,7 @@ import { attrsHtml, cardsOf, draw, hoverAct, settle } from './social-iron/parts.
 const SKELETON = '<div class="is-iron so so-honor"><div class="so-lb"><nav class="so-lb-list"></nav><div class="so-lb-main"><div class="so-lb-scroll"><div class="so-steps"></div><div class="so-top3"></div><div class="so-roll"></div></div><div class="so-mine"></div></div></div>'
   + '<div class="so-foot is-quiet"></div></div>';
 const LABELS = Object.freeze({ total_level: 'crew.lb_total', trade_total: 'crew.lb_trades' });
-const BY = Object.freeze({ level: 'crew.level_xp', total_level: 'crew.lb_by_total', trade_total: 'crew.lb_by_trades', gold_given: 'crew.lb_by_gold' });
+const BY = Object.freeze({ level: 'hud.an_level_xp', total_level: 'crew.lb_by_total', trade_total: 'crew.lb_by_trades', gold_given: 'crew.lb_by_gold' });
 const NUMERALS = Object.freeze(['I', 'II', 'III']);
 const DAY = 86400000;
 

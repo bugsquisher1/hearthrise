@@ -45,6 +45,11 @@
 //              Shut while it loads it stays shut, and opens again
 //   WD-CONFIG  an action bar slot as Configure action's first open with action-table.js lost once, then the window; shut and opened again it is
 //              the window at once, on the slot's own tab (the view the last opening left is forgotten through the door)
+//   WD-PARTY   the Party window with party.js lost once, then the window; the town holds none of the windows and sheets that left it (2026-12-22)
+//   WD-WARM    the Inventory and Character come by themselves once the town stands (renderers.js warmWindows): no window opens, and the first open
+//              shows the bag with no loading line
+//   WD-JOIN    the join prompt, which opens itself, with its own file lost once: asked for again with nothing on screen; its sheets (summary.css,
+//              character.css) stand between windows.css and app.css, where play.html had them (lazy-sheet.js PLACED)
 //   WD-FLAVOUR the items' flavour lines (src/shell/item-flavour-door.js): the town asks for them by itself once it is up; a card drawn while
 //              they are on their way has no flavour line, and once they came the same card has its line
 // ════════════════════════════════════════════════════════════════════════
@@ -664,6 +669,61 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-PARTY')) { // WD-PARTY: a window that was part of the town until 2026-12-22
+      const asked = [];
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown, before: (p) => { p.on('request', (r) => asked.push(r.url())); } });
+      if (!up) fails.push('HARNESS WD-PARTY the screen did not mount');
+      else {
+        const had = asked.filter((n) => /\/src\/(shell\/windows\/(party|monster|away|faction-join|play-cap)\.js|styles\/(tower|market|summary)\.css)/.test(n));
+        if (!asked.some((n) => /\/src\/shell\/shell\.js/.test(n))) fails.push('HARNESS WD-PARTY the requests were not heard');
+        if (had.length) fails.push('WD-PARTY the town holds ' + had.length + ' file(s) of a window nobody opened: ' + had.slice(0, 3).join(' '));
+        const lost = await lose(page, 'src/shell/windows/party.js');
+        await page.keyboard.press('y');
+        if (!(await says(page, 'hunt-party', LOST, 4000))) fails.push('WD-PARTY a lost file reads ' + await bodyText(page, 'hunt-party'));
+        if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="hunt-party"] .hs-win-body'); return b && b.children.length && !b.querySelector('[data-hs-door]'); }, null, 12000))) fails.push('WD-PARTY the Party window never came after party.js was lost once (' + lost.asks + ' asks)');
+        if (lost.again.length) fails.push('WD-PARTY modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+        const bad = errors.filter((e) => !/party\.js|ERR_FAILED|Failed to fetch/.test(e));
+        if (bad.length) fails.push('WD-PARTY console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    if (runs('WD-WARM')) { // WD-WARM: the Inventory and Character come by themselves behind the town
+      const want = ['windows/inventory/index.js', 'windows/character/index.js', 'styles/character.css'], came = new Set();
+      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => { p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
+      if (!up) fails.push('HARNESS WD-WARM the screen did not mount');
+      else {
+        for (const t0 = Date.now(); came.size < want.length && Date.now() - t0 < 9000;) await page.waitForTimeout(100);
+        if (came.size < want.length) fails.push('WD-WARM behind the town came only ' + JSON.stringify([...came]));
+        await page.waitForTimeout(500);
+        if (await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"], [data-hs-win="character"]'))) fails.push('WD-WARM a window opened by itself');
+        const said = await page.evaluate(() => { let line = false; const o = new MutationObserver(() => { if (document.querySelector('[data-hs-win="inventory"] [data-hs-door]')) line = true; }); o.observe(document.body, { childList: true, subtree: true });
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB', bubbles: true })); return new Promise((ok) => setTimeout(() => ok([line, !!document.querySelector('[data-hs-win="inventory"] .hw-pocket')]), 400)); });
+        if (JSON.stringify(said) !== '[false,true]') fails.push('WD-WARM its first open after that shows [a loading line, the bag] ' + JSON.stringify(said));
+      }
+      await ctx.close();
+    }
+    if (runs('WD-JOIN')) { // WD-JOIN: a window that opens itself, its code lost once
+      let asks = 0;
+      const { ctx, page, up } = await open({ mutateEnv: (e) => { inTown(e); e.factions = Object.assign({}, FACTIONS, { can_join: true }); },
+        before: (p) => p.route('**/src/shell/windows/faction-join.js*', (r) => (++asks === 1 ? r.abort() : r.continue())) });
+      if (!up) fails.push('HARNESS WD-JOIN the screen did not mount');
+      else {
+        if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="faction-join"] [data-hs-act="fx-join"]').length === 2, null, 15000))) fails.push('WD-JOIN the prompt never opened after its file was lost once (' + asks + ' asks)');
+        const order = await page.evaluate(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => /([a-z-]+)\.css/.exec(l.href)[1]).join(' '));
+        if (!/ windows summary character app\b/.test(order)) fails.push('WD-JOIN its sheets stand at ' + order + ', want summary and character between windows and app');
+        /* opened by hand first, so the open card is the one that asks: its follow is told all the same, and takes over */
+        const told = await page.evaluate(async () => {
+          const { windowDoor } = await import('/src/shell/window-door.js'), said = [], el = document.createElement('div');
+          const win = Object.assign(() => 'drawn', { patch: () => {}, follow: () => { said.push('follow'); return () => {}; } });
+          const door = windowDoor('t', new URL('/src/shell/drag-types.js', location.href).href, () => win), refresh = (id) => said.push('refresh ' + id);
+          el.innerHTML = door({}); door.patch(el, { refresh }); door.followWhen(() => () => {}, () => true)({}, refresh);
+          await new Promise((ok) => setTimeout(ok, 1500));
+          return said.join();
+        });
+        if (told !== 'follow,refresh t') fails.push('WD-JOIN a window opened before its follow asked hears ' + JSON.stringify(told) + ', want its follow, then its paint');
+      }
+      await ctx.close();
+    }
     if (runs('WD-FLAVOUR')) { // WD-FLAVOUR
       let go = () => {}, asks = 0;
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown, before: async (p) => {
@@ -700,7 +760,7 @@ export async function checks(overrides, shots, opts = {}) {
 }
 
 const MUTANTS = [
-  ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      door.load(() => ctx.refresh(id));', '      ctx.wm.takeTab(id); door.load(() => ctx.refresh(id));'],
+  ['WD-MARKET the door takes the tab its window was opened on', 'src/shell/window-door.js', '      load(ctx.refresh);', '      ctx.wm.takeTab(id); load(ctx.refresh);'],
   ['WD-MARKET the bag\'s stack is dropped on the way in', 'src/shell/windows/market/state.js', "  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);\n", ''],
   ['WD-MARKET the window is wrapped', 'src/shell/window-door.js', 'if (waits) el.innerHTML = win()(ctx);', "if (waits) el.innerHTML = '<div>' + win()(ctx) + '</div>';"],
   ['WD-MARKET a lost child is never asked for again', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
@@ -716,7 +776,7 @@ const MUTANTS = [
   ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
   ['WD-HOUSE the House loads with the town', 'src/shell/renderers.js', "import { renderHouse } from './windows/house-door.js';", "import { renderHouse } from './windows/house.js';"],
   ['WD-HOUSE the House holds its asks under another window\'s name', 'src/shell/windows/house.js', "holdAsks('house', {", "holdAsks('home', {"],
-  ['WD-HOUSE a window shut while it loads comes back', 'src/shell/window-door.js', '      door.load(() => ctx.refresh(id));', '      door.load(() => ctx.wm.open(id));'],
+  ['WD-HOUSE a window shut while it loads comes back', 'src/shell/window-door.js', '      load(ctx.refresh);', '      load((w) => ctx.wm.open(w));'],
   ['WD-SETTINGS the Effects door\'s page is forgotten', 'src/shell/windows/settings.js', 'if (want && SETTING_CATEGORIES.some((c) => c.id === want))', 'if (false)'],
   ['WD-SETTINGS Settings\' door fetches a file that is not there', 'src/shell/windows/settings-door.js', "new URL('./settings.js'", "new URL('./setting.js'"],
   ['WD-REPORT its door fetches a file that is not there', 'src/shell/windows/report-door.js', "new URL('./report.js'", "new URL('./reports.js'"],
@@ -736,6 +796,11 @@ const MUTANTS = [
   ['WD-CONFIG Configure action loads with the town', 'src/shell/renderers.js', "import { renderConfigureAction } from './windows/configure-action-door.js';", "import { renderConfigureAction } from './windows/configure-action.js';"],
   ['WD-CONFIG its door fetches a file that is not there', 'src/shell/windows/configure-action-door.js', "new URL('./configure-action.js'", "new URL('./configure-actions.js'"],
   ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
+  ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
+  ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
+  ['WD-JOIN a lost prompt is never asked for again', 'src/shell/window-door.js', 'again = setTimeout(heard, RETRY_MS); return;', 'return;'],
+  ['WD-JOIN an open card\'s follow never takes over', 'src/shell/window-door.js', 'for (const f of mounts) f(); refresh(id);', 'refresh(id);'],
+  ['WD-JOIN a placed sheet is linked last', 'src/shell/lazy-sheet.js', 'doc.head.insertBefore(link, placeOf(doc, name));', 'doc.head.appendChild(link);'],
   ['WD-FLAVOUR the lines wait for a card', 'src/shell/item-flavour-door.js', 'if (page) {', 'if (false) {'],
   ['WD-FLAVOUR the drawn card is kept after the lines came', 'src/shell/item-flavour-door.js', "    if (doc) for (const el of doc.querySelectorAll('.hw-tip')) el.removeAttribute('data-for');\n", ''],
   ['WD-FLAVOUR its door fetches a file that is not there', 'src/shell/item-flavour-door.js', "new URL('../data/item-descriptions.js'", "new URL('../data/item-description.js'"],

@@ -17,7 +17,7 @@
 //         that tier at the shown price; while the benches are dark no tier has a price or a press
 //   WK-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   WK-6  a server without orders: the board orders by the whole quote, says "about", and Start sends today's hr_trade_job_start with the quoted count
-//   WK-7  TRAIN AFTER THIS JOB (1650-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the first skill,
+//   WK-7  TRAIN AFTER THIS JOB (1654-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the first skill,
 //         a skill press that skill, a press while on null (off); on again it asks the skill last picked; the running job's Then row names it; below
 //         the training Level the switch is off and says the Level; a server without the section draws no switch
 // Exit: 0 green · 1 a rule failed · 2 harness error.

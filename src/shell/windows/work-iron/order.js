@@ -9,7 +9,7 @@
 //   short            an ingredient the order lacks: Required · Owned · Missing, and the press to the job that makes it
 //   running          the job this hero works: Time Remaining, Made So Far, Then (what the hero does after it), a bar of its time on the
 //                    server's clock, Stop (Collect once due)
-//   train after      "Train after this job" and the skill (1650-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
+//   train after      "Train after this job" and the skill (1654-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
 //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
 //                    stopped early trains nothing
 // Every number is the server's. An amount is the server's own order for it (job-quotes.js pickAmount, hr_trade_order_quote) and Start sends
@@ -116,8 +116,8 @@ function trainHtml() {
 }
 
 const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.train_tip_sub') },
-  [['bench.train_tip_starts', 'bench.train_tip_starts_v'], ['bench.train_tip_stops', 'bench.train_tip_stops_v'], ['bench.train_tip_long', 'bench.train_tip_long_v'],
-    ['bench.train_tip_cost', 'bench.train_tip_cost_v']].map(([k, v]) => IK.row(t(k), t(v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
+  [['bench.train_tip_starts', 'bench.train_tip_starts_v'], ['bench.train_tip_stops', 'bench.train_tip_stops_v'], ['bench.train_tip_long', 'bench.train_tip_long_v'], ['bench.train_tip_cost', 'bench.train_tip_cost_v']]
+    .map(([k, v]) => IK.row(t(k), t(v))).join(''), '<p class="wk-tip-note">' + esc(t('bench.train_tip_early')) + '</p>');
 
 /* the switch as the server holds it; hidden on a server without the setting */
 function patchTrain(order, cs, sc) {

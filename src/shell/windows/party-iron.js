@@ -273,7 +273,7 @@ function letterHtml(ctx, cs, c, i, sc) {
 function bonusHtml(c, card, cs) {
   if (c.seats.length < 2 || !(PAY.partyPay > 1)) return '';
   const pct = (f) => '+' + Math.round((f - 1) * 100) + '%', two = banners(c.seats).length > 1, friend = two && PAY.friendPay > 0 ? 1 + PAY.friendPay : 0;
-  const bit = (key, name, f, lines) => tipped(card(key, { name, sub: t(key === 'bonus' ? 'crew.bonus_who' : 'crew.coop_who'), rows: [[t('crew.level_xp'), pct(f), 'gain'], ...(key === 'bonus' && !two ? [[t('crew.coop'), t('party.coop_needs')]] : [])], lines }), esc(name) + ' <b>' + esc(t('crew.bonus_v', { pct: pct(f) })) + '</b>', 'so-bonus');
+  const bit = (key, name, f, lines) => tipped(card(key, { name, sub: t(key === 'bonus' ? 'crew.bonus_who' : 'crew.coop_who'), rows: [[t('hud.an_level_xp'), pct(f), 'gain'], ...(key === 'bonus' && !two ? [[t('crew.coop'), t('party.coop_needs')]] : [])], lines }), esc(name) + ' <b>' + esc(t('crew.bonus_v', { pct: pct(f) })) + '</b>', 'so-bonus');
   return '<span class="so-bonuses">' + bit('bonus', t('crew.bonus'), PAY.partyPay, [t('crew.bonus_when'), t('crew.bonus_not'), c.p && classLineOf(c.p, c.r, cs) ? t('party.depth_tip') : ''].filter(Boolean)) + (friend ? bit('coop', t('crew.coop'), friend, [t('crew.coop_when')]) : '') + '</span>';
 }
 

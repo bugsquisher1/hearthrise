@@ -193,6 +193,10 @@ export const IRONHUD_TEXT = Object.freeze({
   taken: 'Damage Taken',
   healed: 'Healing Done',
   dealt: 'Damage Dealt',
+  /* a hero's hover in the top bar */
+  top_stamina: 'Stamina: {left} of {cap}',
+  top_health: 'Health: {n}',
+  top_mana: 'Mana: {n}',
   stamina_left: 'Stamina Remaining',
   coach_spot_empty: 'an empty slot',
   coach_cellar_rule: 'Open Supplies to change when the hero eats. Current setting: health is below {pct}%.',

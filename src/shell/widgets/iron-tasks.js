@@ -43,7 +43,8 @@ const FIRST_TASK = 'cellar_giant_rats';
 const REPORT_URL = new URL('../windows/hunt-summary.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /* Display scratch for this page: the list opened by its icon, and its suggestions shown whole. A reload starts with it shut. */
-const view = { open: false, all: false };
+const view = { open: false, all: false, fresh: new Set() };
+const NBSP = '\u00a0';
 const SCRATCH = new WeakMap();   // CharacterSession -> the presses' scratch
 const scratchOf = (cs) => {
   let sc = SCRATCH.get(cs);
@@ -74,8 +75,9 @@ export function waitLabel(tally, h, hunting) {
   return t(hunting ? 'tasks.after_hunt' : 'tasks.complete');
 }
 
-/* Everything paid so far has been shown. */
+/* Everything paid so far has been shown; what this opening shows for the first time stands out until the list shuts. */
 function markSeen(cs, tally) {
+  for (const r of unseenOf(tally, seenOf(cs))) view.fresh.add(r.claim);
   const last = Math.max(0, ...tally.recent.map(paidAt).filter(Number.isFinite));
   if (last > seenOf(cs)) cs.setResidue('tasksSeen', last);
 }
@@ -84,8 +86,8 @@ function markSeen(cs, tally) {
 export function suggestionOf(s, free) {
   if (s.done || LEFT_OUT.has(s.id)) return null;
   const row = { id: s.id, title: s.title, words: s.words, verb: s.verb, item: s.icon, art: ART[s.id] || null, glyph: s.glyph || null, step: s };
-  if (s.id === 'equip') return Object.assign(row, { title: t('tasks.equip'), words: s.per ? s.words : itemName(s.icon) + (s.count > 1 ? ' +' + (s.count - 1) : ''), tip: s.words, verb: t('tasks.view') });
-  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(' · ') });
+  if (s.id === 'equip') return Object.assign(row, { title: t('tasks.equip'), words: s.per ? s.per.map((p) => p.name + NBSP + p.step.count).join(', ') : itemName(s.icon) + (s.count > 1 ? ' +' + (s.count - 1) : ''), tip: s.words, verb: t('tasks.view') });
+  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
   if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
@@ -127,7 +129,7 @@ export function toggleTasks(ctx) {
   const cs = ctx.character, tally = tallyOf(cs), sc = scratchOf(cs);
   view.open = !view.open || covered(ctx);
   if (view.open && tally) markSeen(cs, tally);
-  if (!view.open) { view.all = false; dropAsk(sc); }
+  if (!view.open) { view.all = false; view.fresh.clear(); dropAsk(sc); }
   if (view.open && !ctx.hud.isShown('tally')) ctx.hud.setVisible('tally', true);
   ctx.hud.setFolded('tally', false);
   if (view.open && covered(ctx)) for (const id of ctx.wm.openIds()) if (id !== 'chat') ctx.wm.close(id);
@@ -146,7 +148,7 @@ export function ironTasksHtml() {
 }
 
 const build = (ctx) => () => element(ctx.doc, '<li class="hk-task"><span class="hk-ico"></span><span class="hk-what"><b></b><small></small></span><span class="hk-end"></span>'
-  + '<button type="button" class="hh-tool hk-do" data-hs-act="task-do"></button><span class="hk-strip" aria-hidden="true"><i></i></span></li>');
+  + '<button type="button" class="hk-do" data-hs-act="task-do"></button><span class="hk-strip" aria-hidden="true"><i></i></span></li>');
 /* A row as drawn: { icon, title, words, end, verb, step, pct, tip }; a part it has none of is not shown. */
 function patchRow(li, r) {
   markup(li.querySelector('.hk-ico'), r.icon);
@@ -192,7 +194,8 @@ export function patchIronTasks(el, ctx) {
   rows(groups('paid').querySelector('ul'), paid, { key: (r) => r.claim, build: make, patch: (li, r) => {
     const task = tallyTask(r.task);
     patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t('tasks.claimed'),
-      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(' · ') });
+      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
+    cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
 
   const todo = h ? [] : suggestionsOf(ctx, cs, sc), shown = view.all || todo.length <= SUGGESTED + 1 ? todo : todo.slice(0, SUGGESTED), more = box.querySelector('.hk-more');

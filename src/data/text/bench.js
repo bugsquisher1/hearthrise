@@ -88,7 +88,7 @@ export const BENCH_TEXT = Object.freeze({
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',
   /* the station's line while the trade has no workstation */
-  /* TRAIN AFTER THIS JOB (1650-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
+  /* TRAIN AFTER THIS JOB (1654-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
      its skill under the order, the tip, and the running job's Then row */
   after_job: 'Then',
   train_after: 'Train After This Job',

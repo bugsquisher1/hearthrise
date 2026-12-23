@@ -684,8 +684,6 @@ export const REFUSAL_WORDS = Object.freeze({
   mounts_closed: 'Mounts unavailable',
   /* Gear. Said with its numbers (intent-words.js requirementWords): a Level for gear, a skill for ammo. This is the line with no item named. */
   requirement_not_met: 'Requirement not met',
-  bench_complete: 'This workstation is at its top tier',
-  bench_out_of_order: 'Workstation tiers are bought in order',
   level_too_low: 'Skill too low',
   unknown_equip_slot: 'Wrong slot',
   not_equippable: 'Can\'t be worn',

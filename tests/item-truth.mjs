@@ -36,7 +36,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   return { P: await loadPlay(root), ...(await imp('src/data/items.js')), ...(await imp('src/data/amount.js')), ...(await imp('src/data/monsters.js')), ...(await imp('src/data/hunt-grounds.js')),
-    AM: await imp('src/core/hunt/amount.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
+    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
 }
 
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
@@ -91,7 +91,9 @@ const RULES = {
       let last = 0;
       for (const id of list) {
         const got = more(base, hits(M, 'muster_barrows', 130, seat, { ...kit(M, seat, 130, { ammo: id }), danger: 200 })), want = M.AM.ratioOf(S[id]) - 1;
-        if (!(S[id] > 0) || got === null || Math.abs(got - want) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its row says ' + pct(want));
+        /* the card's Critical Chance row is worth its share too: a Dawnpoint Arrow's 3% makes its 7.2% an 8.8% a hit (8 played hours: 8.8%) */
+        const whole = (1 + want) * (1 + (M.ITEMS[id].critB || 0) * (M.CB.critMult - 1)) - 1;
+        if (!(S[id] > 0) || got === null || Math.abs(got - whole) > NEAR || !(want > last)) bad.push(id + ' adds ' + pct(got) + ' a hit, its rows say ' + pct(whole));
         last = want;
       }
       if (Math.abs(last - 0.072) > 0.002) bad.push('the best ammo is worth ' + pct(last) + ', not one gear tier');

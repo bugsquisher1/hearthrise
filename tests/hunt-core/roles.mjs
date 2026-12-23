@@ -71,7 +71,7 @@ function boxFight(M, gid, p, at, o = {}) {
  * real ground, a four of `roles` in seat order that never kills against a pack that never dies: from 6 s to 30 s after the pull, how many of the
  * swings end with the tank out of the healer's reach (its range, in sight: abilities.js inReach). { n, hidden, at: [healer, tank] tiles }.
  */
-function hiddenTank(M, gid, p, roles, density) {
+function hiddenTank(M, gid, p, roles, density, dist) {
   const { ground, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt);
   const w = M.hs.newHuntWorld(ground, grid, roles.map((role) => ({ role, maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' })), { density });
   for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
@@ -82,13 +82,21 @@ function hiddenTank(M, gid, p, roles, density) {
   const heroes = Object.fromEntries(hs.map((k) => [k.id, { hs: M.AR.newHuntSession({ id: 'hidden-tank', huntFromMs: 0, purse: 1e9 }),
     slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: M.roleData.HUNT_ROLES[k.role].range, ammo: null }]));
   const heal = hs.find((u) => u.role === 'healer'); const tank = hs.find((u) => u.role === 'tank');
+  heal.dist = dist;
   const out = { n: 0, hidden: 0, at: null };
+  let walked = false;
   for (let s = 0, pulled = -1; s < 200 && (pulled < 0 || s - pulled < 15); s++) {
     const r = M.worldstep.stepSwing(w, { ground, grid, heroes, swingMs: 2000, atMs: s * 2000, rng: M.rng.createRng(M.rng.hashSeed('hidden-tank', gid, p, s)) });
     if (pulled < 0 && r.events.some((e) => e.type === 'pull')) pulled = s;
     if (pulled < 0 || s - pulled < 3 || w.phase !== 'fight') continue;
     out.n++;
-    if (!M.abilities.inReach({ grid }, heal, M.roleData.HUNT_ROLES.healer.range, tank)) { out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]]; }
+    const sees = (u) => M.abilities.inReach({ grid }, u, M.roleData.HUNT_ROLES.healer.range, tank);
+    /* (one read on its way to a tile that reaches him is a walk, not a wall: at Distance 3 it comes 2 tiles farther in from the Pyre
+       Field's P5 door. Two reads in a row are hidden, walking or not; from 5, where no ground asks for the walk, one is) */
+    const walks = dist < 5 && !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
+    if (sees(heal)) { walked = false; continue; }
+    if (walks && !walked) { walked = true; continue; }
+    out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]];
   }
   return out;
 }
@@ -405,9 +413,10 @@ const cases = {
     let pulls = 0;
     /* (the Glade first: the case it was found on, and the first a mutant fails) */
     for (const gid of ['mosslight_glade', ...Object.keys(M.grounds.HUNT_GROUNDS).filter((g) => g !== 'mosslight_glade')]) {
-      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) {
-        const r = hiddenTank(M, gid, p, roles, density);
-        const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/');
+      /* (Distance 5, where the walls hid him, and the healer's own default, 3 since 2026-12-23) */
+      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) for (const dist of [5, M.RS.ROLE_DEFAULTS.healer.dist]) {
+        const r = hiddenTank(M, gid, p, roles, density, dist);
+        const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/') + ', Distance ' + dist;
         if (r.n < 8) return where + ': the fight was read ' + r.n + ' times';
         if (r.hidden) return where + ': the tank was out of the healer\'s reach ' + r.hidden + ' swings of ' + r.n + ' (healer ' + r.at[0] + ', tank ' + r.at[1] + ')';
         pulls++;
@@ -611,7 +620,7 @@ const cases = {
   'defaults-per-role': (M) => {
     const d = M.roles.defaultSettings;
     const party = ['tank', 'ranger', 'mage', 'healer'];
-    const want = { tank: [1, true], ranger: [3, true], mage: [6, true], healer: [5, true], melee_dps: [1, true] };
+    const want = { tank: [1, true], ranger: [3, true], mage: [4, true], healer: [3, true], melee_dps: [1, true] };
     for (const [role, [dist, chase]] of Object.entries(want)) {
       const s = d(role, party);
       if (s.dist !== dist || s.chase !== chase) return role + ': expected dist ' + dist + ' chase ' + chase + ', got ' + JSON.stringify(s);

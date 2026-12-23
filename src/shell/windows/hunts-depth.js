@@ -25,7 +25,6 @@ import { stanceName } from './company-pane.js';
 import { staminaWords } from './hunt-strip.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
-import { takeGuide } from '../depth-door.js';
 import { readingAt } from '../depth-math.js';
 import { dropAsk } from '../armed-ask.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
@@ -87,7 +86,6 @@ export function patchDepth(root, ctx, sc, v) {
   const cs = ctx.character, hunt = v.r.hunt, det = root.querySelector('.hw-hunt-detail'), box = det.querySelector('.hd-depth');
   const f = depthFacts(cs, hunt, v), risk = riskOn(cs, hunt);
   if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; sc.seen = null; }
-  if (takeGuide(cs, hunt)) { sc.gtab = null; openGuide(sc, f); }
   if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
   patchNowBar(det, cs, hunt);
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);

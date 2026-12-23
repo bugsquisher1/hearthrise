@@ -19,7 +19,7 @@
 
 /* ── THE GROUNDS: one plaque a ground, the picked one bronze-lit ── */
 :root[data-ui="iron"] .is-iron .hw-hunts-now { margin: 0 0 calc(3 * var(--m-ap)); color: var(--k-value); }
-:root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; background: none; border: 0; padding: 0 var(--m-ap) 0 0; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .is-iron .hw-hunt-list { flex: 1; overflow-x: hidden; background: none; border: 0; padding: 0 var(--m-ap) 0 0; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
 :root[data-ui="iron"] .is-iron .hw-hunt-head { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-head:first-child { margin-top: 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 calc(4 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(2.5 * var(--m-ap)); padding: var(--m-ap) calc(3 * var(--m-ap)) calc(1.5 * var(--m-ap)); background: none; box-shadow: none; }
@@ -164,7 +164,7 @@
 :root[data-ui="iron"] .hw-hd-tab:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 0; }
 /* something on Preparation stops or strips the hunt: a square mark after its word */
 :root[data-ui="iron"] .hw-hd-tab[data-tone="warn"]::before { content: ''; position: absolute; right: var(--m-ap); top: calc(3 * var(--m-ap)); width: calc(2 * var(--m-ap)); height: calc(2 * var(--m-ap)); background: var(--k-warn); }
-:root[data-ui="iron"] .is-iron .hw-hd-page { padding: 0 calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) var(--m-ap); scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; scrollbar-gutter: stable; }
+:root[data-ui="iron"] .is-iron .hw-hd-page { overflow-x: hidden; padding: 0 calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) var(--m-ap); scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; scrollbar-gutter: stable; }
 :root[data-ui="iron"] .hw-hd-page[data-tab="overview"] > .hw-hd-pane:not([data-pane="overview"]),
 :root[data-ui="iron"] .hw-hd-page[data-tab="creatures"] > .hw-hd-pane:not([data-pane="creatures"]),
 :root[data-ui="iron"] .hw-hd-page[data-tab="loot"] > .hw-hd-pane:not([data-pane="loot"]),
@@ -329,6 +329,7 @@
 :root[data-ui="iron"] .is-iron .is-unmet .hi-mon-kills { font-weight: 500; color: var(--k-meta); }
 :root[data-ui="iron"] .is-iron :is(.hi-mon-sub, .hi-mon-kills, .hi-met):empty { display: none; }
 
+:root[data-ui="iron"] .is-iron .hw-hd-page .ik-row.is-sub > :last-child { white-space: normal; text-align: right; }
 /* Loot (hunt-loot.js): the Depth the chances are read at stands over the list as it scrolls, then sockets two a row */
 :root[data-ui="iron"] .is-iron .hl-head { position: sticky; top: 0; z-index: 1; padding: 0 0 calc(2 * var(--m-ap)); background: var(--k-body); }
 :root[data-ui="iron"] .is-iron .hl-at:not([hidden]) { display: flex; align-items: baseline; gap: calc(3 * var(--m-ap)); margin: 0 0 var(--m-ap); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); font-variant-numeric: lining-nums tabular-nums; }
@@ -336,6 +337,7 @@
 :root[data-ui="iron"] .is-iron .hl-at > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .is-iron .hl-tabs { display: flex; gap: var(--m-ap); margin-top: calc(3 * var(--m-ap)); box-shadow: inset 0 -1px 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .is-iron .hl-tab { flex: auto; padding: var(--m-ap) var(--m-ap) calc(2 * var(--m-ap)); border: 0; background: none; cursor: pointer; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--k-tab); white-space: nowrap; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .hl-tab { letter-spacing: -.01em; padding-inline: 1px; }   /* four words and their counts in the page's width (Portuguese scrolled sideways) */
 :root[data-ui="iron"] .is-iron .hl-tabs i { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: 0; color: var(--k-meta); }
 :root[data-ui="iron"] .is-iron .hl-tab:is(:hover, [aria-selected="true"]) { color: var(--k-tab-on); }
 :root[data-ui="iron"] .is-iron .hl-tab[aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--k-head); }
@@ -560,6 +562,12 @@
    the map's key, the warning's sentence and the heroes' faces come back with it: the head, the figures and each hero's Level stay. */
 :root[data-ui="iron"] .is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }
 :root[data-ui="iron"] .is-iron.is-low .hi-seat:not(.is-open) { display: flex; flex-wrap: wrap; place-content: center space-between; align-items: baseline; }
+/* ...the Loot page's head stood over the whole of it, so no item could be read however far it scrolled (1366x641): it scrolls along, its Depth on one line, and
+   Creatures and Loot take the Risk's room, which stands on the other two tabs */
+:root[data-ui="iron"] .is-iron.is-low .hl-head { position: static; }
+:root[data-ui="iron"] .is-iron.is-low .hl-at > b { font-size: var(--t-small); }
+:root[data-ui="iron"] .is-iron.is-low .hl-at > :last-child { display: none; }
+:root[data-ui="iron"] .is-iron.is-low .hw-hd-page:is([data-tab="loot"], [data-tab="creatures"]) ~ .hw-hd-foot > .hf-risk:not([hidden]) { display: none; }
 :root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }
 /* ...a reading over the Depth bar stands on one line where its words fit, so on Bold the numbers under the bar are in view too */
 :root[data-ui="iron"] .is-iron.is-fight .hd-trip > div:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: calc(2 * var(--m-ap)); }
@@ -570,3 +578,24 @@
 :root[data-ui="iron"] .is-iron.is-low .hf-threat-rows > [data-k="power"]:not([hidden]) + p:not([hidden]) { display: none; }
 :root[data-ui="iron"] .is-iron.is-low .is-warned .hd-trip b { font: 700 var(--t-small)/1.2 var(--f-ui); }
 :root[data-ui="iron"] .is-iron.is-low .is-warned .hf-risk-go > span:not(:last-child) { display: none; }
+
+/* IN A HUNT ON THE SMALLEST LAPTOP SCREEN (1366x641; window-fit.js is-squat): the Depth bar and Hunting Risk filled the page, and Multipliers and Hunting
+   Performance lay under its scroll. The map steps out and the page takes its width: the regions and the party stand over it on one line, the Depth beside the
+   ground's own facts, and the Risk beside its presses. Two hunts compared and the Depth Guide take the map's place, so they keep the page as it was */
+:root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) > .hw-hunts-cols { grid-template: auto minmax(0, 1fr) / 260px auto minmax(0, 1fr); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hi-map, .hmap) { display: contents; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hmap-frame, .hmap-legend) { display: none; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hmap-tabs { grid-area: 1 / 1 / 2 / 3; margin: 0 0 calc(3 * var(--m-ap)); padding-left: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-party { grid-area: 1 / 3; align-self: start; margin: 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-grounds { grid-area: 2 / 1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail { grid-area: 2 / 2 / 3 / 4; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hunt-detail > :not(.hi-head, .hw-hd-tabs) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hi-head { justify-content: flex-start; column-gap: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { display: grid; grid-template: auto repeat(10, auto) 1fr / repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > * { grid-column: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hf-threat { grid-area: 1 / 1 / 2 / 3; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hd-depth { grid-area: 1 / 1 / 13 / 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"]:has(> .hf-threat:not([hidden])) > .hd-depth { grid-row-start: 2; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot { align-items: flex-end; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 1 1 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) :is(.hp-heads, .hp-row) { grid-template-columns: minmax(0, 1fr) repeat(4, 112px); }

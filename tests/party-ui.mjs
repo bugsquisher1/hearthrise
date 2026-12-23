@@ -114,6 +114,7 @@
 //  every party control one intent naming slot, ids or a seat, off until
 //  the server answered; roles from the weapon. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -2961,11 +2962,13 @@ async function pageRules(overrides, shots) {
       else {
         const before = sent(s, 'hr_hunt_party_invite_own').length;
         await page.click('.hw-menu [data-hs-act="party-invite"]');
-        await page.waitForTimeout(700);
+        /* the answer itself, not 700 ms: on a busy machine the menu still read "Sending…" then (run 51417654185) */
+        await wait(page, () => { const m = document.querySelector('.hw-menu.is-on'); return !m || !/Sending…/.test(m.innerText); }, null, 8000);
+        await page.waitForTimeout(100);
         const io = sent(s, 'hr_hunt_party_invite_own').slice(before);
         if (io.length !== 1 || Object.keys(io[0].body).sort().join() !== 'p_idem,p_other_slot,p_slot' || io[0].body.p_slot !== 0 || io[0].body.p_other_slot !== 1) fails.push('UI-7 [' + tag + '] Invite sent ' + JSON.stringify(io.map((c) => c.body)));
         /* A finished action's menu leaves AT ONCE (blind playtest 2026-10-31: it stayed up; QA pass 9 shot 35: three seconds of "Wrenna joined
-           the party" still read as stuck open) and a line on the page says what it did. The answer came inside the 700 ms above. */
+           the party" still read as stuck open) and a line on the page says what it did. The answer has come by here. */
         const told = await page.evaluate(() => Array.from(document.querySelectorAll('.char-strip-note.is-on')).map((e) => e.textContent).join());
         if (!/joined the party|joins at the next Start/.test(told)) fails.push('UI-7 [' + tag + '] the finished invite says ' + JSON.stringify(told));
         if (await page.evaluate(() => !!document.querySelector('.hw-menu.is-on'))) fails.push('UI-7 [' + tag + '] the menu stayed open after the invite: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('.hw-menu') || {}).innerText)));

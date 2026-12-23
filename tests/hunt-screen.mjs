@@ -146,6 +146,7 @@
 //  .json). Four planted defects (a dropped shard, an off-by-one plan, a mutant
 //  planned twice, a shard over budget) must each be caught in the same run.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

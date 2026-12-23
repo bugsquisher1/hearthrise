@@ -387,6 +387,11 @@ const SEED = '-4611686018427387904';
    WEAKNESS_BONUS, damage.js typePm) warrens-4 holds; with the slimes weak to Swords again (monster-classes.js) glade-4, glade-1-kite and sewer-2
    hold; with an element's answer held to the conditional ceiling again (amount.js) muster-steps-4's world and timeline hold, its tally alone
    moving with what a kill pays (danger.js). The Catacombs lap fix (movement.js, roles.js) moves none of them. */
+/* RE-PINNED 2026-12-23 (new heroes at Distance 3 and 4, Tyler), DEFAULTS MEANT TO MOVE THEM: every pin with a healer or a Mage (kills warrens-4
+   281 -> 288, glade-4 592 -> 584, sewer-2 116 -> 115, muster-steps-4 195 -> 204); glade-1-kite, a lone ranger, held. Cause: the healer's
+   default 5 -> 3 and the Mage's 6 -> 4 (src/data/rule-subjects.js, 1826). Proved: with 5 and 6 put back every pin holds. */
+/* RE-PINNED 2026-12-23 (the weapon abilities joined with main 9a5d855792, v0.3.40): both sides above, together. Proved: with main's Distances
+   (rule-subjects.js) and its Culvert Bat (monster-roles.js, monsters.js) put back to the abilities' own, all five pins of 5bbe48c12a hold. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

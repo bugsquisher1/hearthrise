@@ -1963,11 +1963,11 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free) && ', to: 'const offer = can && ' },
   { test: 'T1', file: TOWN, from: '&& !(cost === 0 && o && o.blessQuiet && ', to: '&& !(o && o.blessQuiet && ' },
   { test: 'T1', file: TOWN, from: "if (step.count > 0) out.push(Object.assign(step, { done: false }));", to: "if (step.count >= 0) out.push(Object.assign(step, { done: false }));" },
-  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
-  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'ground' && s.id !== 'choose');" },
+  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
+  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');" },
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
-  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
+  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'room' && s.id !== 'choose');" },
   { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: [] }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
@@ -2055,7 +2055,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
-  { test: 'T5', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
+  { test: 'T9', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

@@ -115,7 +115,7 @@ export const GAME_MODULES = Object.freeze([
   'src/render/creature-sprite.js', 'src/render/device-prefs.js', 'src/render/fight-framing.js', 'src/render/format.js',
   'src/render/gloss.js', 'src/render/images.js', 'src/render/iron-kit.js', 'src/render/motion.js',
   'src/render/outfit-sprite.js', 'src/render/paint.js', 'src/render/player-text.js', 'src/render/source-names.js',
-  'src/render/world-type.js', 'src/session/account-coach.js', 'src/session/account-items.js',
+  'src/render/ui-style.js', 'src/render/world-type.js', 'src/session/account-coach.js', 'src/session/account-items.js',
   'src/session/account-privacy.js', 'src/session/account-session.js', 'src/session/ask-pacer.js',
   'src/session/bag-asks.js', 'src/session/boot-read.js', 'src/session/cache-plans.js', 'src/session/carry-intents.js',
   'src/session/carry-on-intents.js', 'src/session/catacomb-sections.js', 'src/session/catch-up.js',

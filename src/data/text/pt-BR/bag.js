@@ -184,7 +184,7 @@ export const BAG = {
   store_help_mouse_all: 'Clique em uma pilha para mover tudo. Botão direito escolhe quantos.',
   store_plan_what: '“Aplicar Regras de Espólios” deposita ou vende cada item conforme a regra definida no Inventário.',
   iv_equipment: 'Equipamento',
-  iv_combat: 'Combate',
+  iv_combat: 'Bônus',
   iv_hero: 'Herói',
   iv_attack: 'Ataque',
   iv_strength: 'Força',

@@ -12,6 +12,8 @@
 //         a one-handed weapon for a two-handed one leaves a hand empty, so it is never an Upgrade (G13)
 //   ID-2  one hero of four is Recommended, the one it does most for, and never a hero it is not an Upgrade for
 //   ID-3  a Trait lifts the verdict only of a hero who can use it, a Signature of one whose weapon plays its moves and rune spells (G4)
+//   ID-8  a Trait names the Traits of its key as ones it never stacks with, open grounds only, and what this hero wears of them, or a party-wide one of another hero;
+//         the piece it would replace is no clash
 //   ID-4  a ring is read against an empty finger first, then the weaker of the two
 //   ID-5  the window stands left of the Inventory, else right of it, clear of the party's cards and other windows, and over it only with room on
 //         neither side; it never leaves the World
@@ -30,6 +32,8 @@ import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
 import { roleOfSet, statLines } from '../src/shell/bag-model.js';
 import { ITEMS } from '../src/data/items.js';
+import { TRAITS } from '../src/data/traits.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
 import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
 import { DETAILS as PL } from '../src/data/text/pl-PL/details.js';
@@ -128,6 +132,17 @@ export function checks(o = {}) {
     ['on its way over one of the same base', after(HAT, 'mithril_helm', 'gone'), 'shut'], ['on another hero', after({ slot: null }, 'steel_helm', 'gone'), 'shut'], ['sold', after(null, 'steel_helm', 'gone'), pid(3)]]) {
     must('ID-7', got === meant, 'a Rare ' + what + ' leaves the window on ' + got + ', not ' + meant);
   }
+  /* ID-8: a shield of Stand Between beside a ring of Banded Oath, one key; over another shield of the key nothing clashes */
+  const relic = (base, id, worn = null) => V.itemOf({ id: base, base, rarity: 'rare', il: 5, traits: [{ id, rank: 1 }], signature: null }, worn);
+  const wears = (slot, eq, pieces) => Object.assign(hero(slot, eq), { pieces: Object.fromEntries(Object.entries(pieces).map(([k, id]) => [k, { id: k, base: eq[k], il: 5, traits: [{ id, rank: 1 }], signature: null }])) });
+  const clash = (id, item, heroes) => { const rows = heroes.map((h) => V.verdictFor(item, h)), x = V.stackClash(id, item, rows[0], rows); return x ? x.id + ' ' + x.item.id + (x.hero ? ' ' + x.hero.name : '') : null; };
+  const shield = relic('bronze_rimmed_shield', 'stand_between'), onRing = { ...melee, ring1: 'copper_ring' }, held = { ...melee, shield: 'bronze_rimmed_shield' };
+  for (const [what, got, meant] of [['beside a ring of its kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring'], ['over a shield of its kind', clash('stand_between', shield, [wears(0, held, { shield: 'stand_between' })]), null],
+    ['beside a ring of another kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'first_bloom' })]), null], ['of a hero\'s own, with a copy on another hero', clash('stand_between', shield, [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), null],
+    ['that counts once a party, with a copy on another hero', clash('banded_oath', relic('copper_ring', 'banded_oath'), [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring H1']]) must('ID-8', got === meant, 'a Trait ' + what + ' clashes with ' + got + ', not ' + meant);
+  const mates = V.stackMates('stand_between'), fresh = V.stackMates('early_start');
+  must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
+  must('ID-8', fresh.includes('first_blast') && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Early Start names ' + fresh.join());
   return bad;
 }
 
@@ -150,6 +165,9 @@ const MUTANTS = [
   ['ID-5', 'it covers the party', { placePane: (f, b, lo, hi, w) => Place.placePane(f, [], lo, hi, w) }],
   ['ID-5', 'always on the left', { placePane: (f, b, lo, hi, w) => ({ side: 'left', x: f.left - w - 4, width: w }) }],
   ['ID-5', 'Open Chat stays on the window\'s frame', { chatPressAt: (o, c, k) => c.bottom - k.h }],
+  ['ID-8', 'the piece it replaces is a clash', { stackClash: (id, item, row, rows) => Verdicts.stackClash(id, item, row, rows) || (row.worn && row.worn.traits[0] ? { ...row.worn.traits[0], item: row.worn, hero: null } : null) }],
+  ['ID-8', 'a party\'s copy is not seen', { stackClash: (id, item, row) => Verdicts.stackClash(id, item, row) }],
+  ['ID-8', 'Traits nobody can find are named', { stackMates: (id) => Object.keys(TRAITS).filter((x) => x !== id && TRAITS[x].key === TRAITS[id].key) }],
   ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
   ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],

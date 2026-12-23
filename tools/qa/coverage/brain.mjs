@@ -29,7 +29,7 @@
 //                    one gap, said once by the report, never a content dead end
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../src/data/items.js';
-import { wornByRole } from '../../../src/data/hunt-tutorial.js';
+import { wornByRole } from '../../../tests/_role-wear.mjs';
 import { recommendedHunt } from '../../../src/shell/hunt-list.js';
 import { roleForWeapon, roleKeyOf, shootsItem } from '../../../src/data/hunt-roles.js';
 import { isShield } from '../../../src/data/shields.js';

@@ -184,7 +184,7 @@ export const BAG = {
   store_plan_what: '„Zastosuj zasady łupów” odkłada lub sprzedaje każdy przedmiot według zasady ustawionej w Ekwipunku.',
   store_plan_open: 'Otwórz Ekwipunek',
   iv_equipment: 'Wyposażenie',
-  iv_combat: 'Walka',
+  iv_combat: 'Premie',
   iv_hero: 'Bohater',
   iv_attack: 'Atak',
   iv_strength: 'Siła',

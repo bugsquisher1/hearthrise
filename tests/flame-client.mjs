@@ -82,7 +82,7 @@ async function pure(base) {
   const bag = [{ id: 'bones', qty: 30 }, { id: 'oak_logs', qty: 5 }, { id: 'grave_dust', qty: 2 }];
   const lit3 = csOf({ flame: { ...SECTION, fuel: { bones: 1, grave_dust: 45 }, stoke: { keep: 'two_thirds', own_first: true } } });
   const m = HM.hearthModel(FS.flameOf(lit3), bag, false);
-  if (!m || m.title !== 'This Hearth is Level 7. It holds more fire as it rises.' || m.height !== 'The fire holds 14.2 of 19.6.' || m.luck !== 'Luck +21.7% rare drops') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
+  if (!m || m.title !== 'Hearth Level 7. Fire capacity rises with Level.' || m.height !== 'The fire holds 14.2 of 19.6.' || m.luck !== 'Luck +21.7% rare drops') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
   /* the plain lead line and the luck readout (lane/hearth-clarity, Tyler 2026-12-07: the window explained itself in invented words): the
      skeleton leads with what the window is for, the luck is the envelope's permille as a percent at the tenth, and the bar is its share of the room */
   const HW = await u('src/shell/windows/hearth.js');

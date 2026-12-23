@@ -33,7 +33,8 @@ const SCRATCH = new WeakMap();   // CharacterSession -> { open: index|null, draf
    whole setup at once through the host's save() (the builder's own Save, ONE intent), so the player never saves twice
    (Tyler 2026-12-20: "it's still making me save action bar changes twice"). { bar(): the draft's slots (wire, a copy),
    set(): the setup's settings-shaped view, write(i, slot|null), move(i, j), after(), save() }. The HUD's own press
-   (openSlot) clears it. */
+   (openSlot) clears it. Under ?ui=iron the window's own copy of the server's bar stands here too (windows/action-iron/copy.js), with
+   changed() and send() besides. */
 const HOST = new WeakMap();      // CharacterSession -> the host
 
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
@@ -53,7 +54,7 @@ export function barForAnother(set) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, go: null, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, tab: null, ask: false, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -86,8 +87,7 @@ function openSlotFrom(cs, i, bar, kind) {
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.tab = !cur && kind ? kind : null;
-  s.from = JSON.stringify(slotForSave(s.draft));
-  s.ask = false; s.go = null;
+  s.ask = false;
   s.error = null;
   s.msg = '';
 }
@@ -109,14 +109,14 @@ export function editSet(cs) {
   return h ? h.set() : settingsOf(cs);
 }
 
-/** Is Configure action editing a builder's draft (a host) rather than the server's bar? */
-export function hosted(cs) { return HOST.has(cs); }
+/** The host whose copy Configure action edits, else null: the server's bar. */
+export const hosted = (cs) => HOST.get(cs) || null;
 
 /** Close the open slot and drop its draft (and let go of any host). */
 export function closeSlot(cs) {
   const s = draftOf(cs);
   HOST.delete(cs);
-  s.open = null; s.draft = null; s.ask = false; s.go = null; s.error = null; s.msg = '';
+  s.open = null; s.draft = null; s.ask = false; s.error = null; s.msg = '';
 }
 
 /* A number test starts at the middle of a percent (50) or the lowest count; a yes/no test at yes. */
@@ -389,19 +389,13 @@ export function keepInHost(cs) {
 
 /**
  * MAY CONFIGURE ACTION BE SHUT NOW? (?ui=iron; owner 2026-12-22 on Supplies: "should be a save button here, clicking the x isn't intuitive".)
- * With a change not saved, the X, Escape and its key ask first, Save or Discard, as Supplies does (widgets/iron-draft.js), and the window stays.
- * A builder's copy has every change already (keepInHost), and a slot with no action picked has nothing to save.
+ * With changes not saved, the X, Escape and its key leave the window standing and its patch answers the try, as Supplies does (widgets/iron-draft.js).
+ * A builder's copy has every change already (keepInHost).
  */
 export function mayShutSlot(cs) {
-  const s = draftOf(cs);
-  if (HOST.has(cs) || s.pending || !slotChanged(cs)) return true;
-  s.ask = true; s.go = null;
-  return false;
-}
-/** Does the open slot hold a pick or a condition its Save would change? */
-export function slotChanged(cs) {
-  const s = draftOf(cs);
-  return s.open !== null && !!s.draft && !!s.draft.action && !!s.draft.action.id && JSON.stringify(slotForSave(s.draft)) !== s.from;
+  const h = HOST.get(cs), s = draftOf(cs);
+  s.ask = !!h && !!h.send && !s.pending && h.changed();
+  return !s.ask;
 }
 
 /** Cancel: a host's slot goes back to what it held when it opened (keepInHost may have written it since), then the slot closes. */
@@ -424,8 +418,9 @@ function writeToHost(cs, slot, onOk) {
 
 /** Save the open slot's draft into the server's bar (one intent); the slot closes on ok. Into a host's draft: written there, then the host saves the setup. */
 export function saveOpen(cs, repaint, onOk) {
-  const s = draftOf(cs);
+  const s = draftOf(cs), h = HOST.get(cs);
   if (s.open === null || !s.draft) return;
+  if (h && h.send) { h.send(repaint, onOk); return; }
   if (HOST.has(cs)) { writeToHost(cs, slotForSave(s.draft), onOk); return; }
   const bar = serverBar(cs);
   if (!bar) return;

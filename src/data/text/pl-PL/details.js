@@ -49,6 +49,8 @@ export const DETAILS = {
   versus_empty: 'Porównanie z pustym miejscem',
   worn_by: 'Nosi: {hero}',
   trait: 'Cecha',
+  no_stack: 'Nie sumuje się z cechami',
+  no_stack_party: 'Druga sztuka w drużynie',
   traits: 'Cechy',
   signature: 'Unikatowy efekt',
   signature_one: 'Jeden aktywny na bohatera',

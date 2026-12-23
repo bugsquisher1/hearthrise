@@ -50,6 +50,8 @@
 :root[data-ui="iron"] .sm-rp-head :is(span, em) { font-style: normal; color: var(--k-label); }
 :root[data-ui="iron"] .sm-face { width: 48px; height: 48px; background: var(--k-body); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 3px var(--k-bronze-dd); }
 :root[data-ui="iron"] .sm-face > canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+/* the answer in place of a form ("Botão direito em um nome, Denunciar Jogador") takes a second line: it ran past the window's side */
+:root[data-ui="iron"] .hs-win[data-hs-win="report-player"] .ik-row > b { min-width: 0; white-space: normal; text-align: right; }
 :root[data-ui="iron"] .sm-rp-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 :root[data-ui="iron"] :is(.sm-rp-block, .sm-rp-blocked:not(:empty)) { margin-top: 6px; }
 :root[data-ui="iron"] .sm-none { padding: 10px 0 14px; text-align: center; color: var(--k-label); }

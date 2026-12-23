@@ -683,10 +683,10 @@ async function checks(overrides, shots, opts) {
         if (!loading.on || !/^Loading/.test(loading.text || '') || loading.rows) fails.push('AW-22 while the quotes are out the list reads ' + JSON.stringify(loading));
         s.quotesNo = { ok: false, error: 'rate_limited' };
         letQuotes();
-        await wait(page, (w) => /Too fast/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
+        await wait(page, (w) => /Updating job prices/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
         const limited = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').classList.contains('is-on') }), W);
         s.quotesNo = { ok: false, error: 'gm_walled' };
-        if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
+        if (limited.why !== 'Updating job prices…' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
         s.quotesGate = null;
         if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
           /* the hold line stands while the list is read (work-window-tidy), so wait for the read's own answer */
@@ -1385,7 +1385,6 @@ const MUTANTS = [
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
   ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), work', 'stock: stockOf(b.stock), use: {}, work'],
-  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), ', 'stock: stockOf(b.stock), use: {}, '],
   ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],

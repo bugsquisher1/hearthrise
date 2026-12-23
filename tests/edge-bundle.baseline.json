@@ -1523,6 +1523,11 @@
         "bytes": 4290744,
         "on": "2026-12-23",
         "why": "a saved Staff bar's old Mend slot is Clear Spring"
+      },
+      {
+        "bytes": 4291359,
+        "on": "2026-12-23",
+        "why": "the weapon abilities joined with v0.3.40: the Culvert Bat that keeps its hero and the reworded lines the engine's data carries"
       }
     ]
   }

@@ -598,9 +598,9 @@ export function composeFrame(map, book, state, view, tables, T) {
       /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null, unit: u.unit != null ? u.unit : null });
     if (u.bar != null) {
       const pct = Math.max(0, Math.min(1, u.bar));
-      bars.push({ x: cx, y: top - 2, w: 18, pct, kind: u.barKind === 'pct' ? barTone(pct) : isHero ? 'hero' : 'foe', mana: u.mana == null ? null : Math.max(0, Math.min(1, u.mana)) });
-      if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
-    } else if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
+      bars.push({ unit: u.unit != null ? u.unit : null, x: cx, y: top - 2, w: 18, pct, kind: u.barKind === 'pct' ? barTone(pct) : isHero ? 'hero' : 'foe', mana: u.mana == null ? null : Math.max(0, Math.min(1, u.mana)) });
+    }
+    if (u.badge) badges.push({ unit: u.unit != null ? u.unit : null, x: cx + 11, y: top - 1, n: u.badge });   // its Bleed: beside its name, else right of its bar (render/canvas-backend.js)
     if (u.target) target = { cx, cy: foot - 1, rx: 11, ry: 4 };   // ART_DIRECTION §11: a ground ring under the foe's feet, never a box
     /* ITS AIM (hunt-vfx.js AIM_MARK): over its bar or head, pointing the eight-way step toward the hero the engine says it attacks */
     if (u.aim && Number.isFinite(u.aim.x)) {

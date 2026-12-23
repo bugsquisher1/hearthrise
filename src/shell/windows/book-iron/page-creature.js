@@ -150,7 +150,7 @@ function drops(k, R, c, { rec, short }) {
 
 /* the studies the first two ranks earn; until then their places wait in pencil. With no kill log both are open: nothing is held back on a guess */
 function studies(k, c, o, known, rank) {
-  const marks = masteryKills(c.id), wide = (o.rw - 26) >> 1, open = (i) => !o.rec.log || (known && rank > i);
+  const marks = masteryKills(c.id), wide = o.half ? o.rw & ~1 : (o.rw - 26) >> 1, open = (i) => !o.rec.log || (known && rank > i);
   const one = (i, draw) => k.el('div', 'is-' + MASTERY[i].id, k.head(rewardOf(i)), open(i) ? draw(k.doc, c.id, wide) : k.el('div', 'bk-locked', t('book.unlocks_at', { count: marks[i], n: whole(marks[i]) })));
   return k.el('div', 'bk-studies', one(0, poses), one(1, bones));
 }

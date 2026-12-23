@@ -26,7 +26,7 @@
 //   upgrades    string[]         what Equip upgrades would put on (src/shell/upgrade-plan.js)
 //   back        string           the hunt the player came back to after an absence (residue `coach.back`, away-recap.js)
 // ════════════════════════════════════════════════════════════════════════
-import { currentCard, cardFor, nextGoal, ROLE_SKILL } from '../data/hunt-tutorial.js';
+import { currentCard, cardFor, nextGoal } from '../data/hunt-tutorial.js';
 import { levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
 import { huntOf, serverNowOf, settingsOf, huntBestsOf, analyzerOf, staminaOf, groundsSeenOf, sessionModeOfHunt } from './hunt-sections.js';
 import { skillsOf, carriedOf, bagOf, bagCapOf, bankOf, rulesOf, equipmentOf, blessingsOf, presetsOf, nameOf, goldOf, huntBlockOf } from './item-sections.js';
@@ -34,7 +34,7 @@ import { farmFieldOf } from './farm-sections.js';
 import { homeOf, chestsOf } from './home-sections.js';
 import { tallyOf } from './tally-sections.js';
 import { partyMembershipOf } from './party-sections.js';
-import { trainingOf, quoteFor } from './training-sections.js';
+import { trainingOf } from './training-sections.js';
 import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
 import { ITEMS } from '../data/items.js';
@@ -256,6 +256,8 @@ export function tutorialFactsOf(cs, sh) {
     /* THE RECRUIT PRESS (1053-recruits.sql, Tyler RD-Q6 a): the server's offer ({ ready, count, level }), or null when there is none */
     recruits: recruitFact(cs),
     inParty: !!party && party.seats.length >= 2,
+    /* a party another hero leads: only its leader's Hunts brings anyone in (town review T160) */
+    follows: !!party && !party.isLeader,
     /* the names on this hero's party seats, the server's ([] in no party): who of the account is still outside it */
     partyNames: party ? party.seats.map((s) => s.name).filter(Boolean) : [],
     /* who sits in this party and the role each plays, the server's seats (the first Sewer hunt's "Your party" names them) */
@@ -274,8 +276,8 @@ export function tutorialFactsOf(cs, sh) {
 }
 
 /** The pointer line: the tutorial card this character is on while the guide runs (null until the server has
- *  said), its words stated from the same facts, then the "What next" goal (src/data/hunt-tutorial.js nextGoal: the
- *  next ground by Level and the weapon skill's next unlock), or null until the server has said. `sh`: the shell's
+ *  said), its words stated from the same facts, then the "Next Steps" goal (src/data/hunt-tutorial.js nextGoal: a
+ *  press the player can make now), or null until the server has said. `sh`: the shell's
  *  facts (header); without them every card that needs one is passed by. */
 export function pointerCardOf(cs, sh) {
   const f = tutorialFactsOf(cs, sh);
@@ -285,23 +287,8 @@ export function pointerCardOf(cs, sh) {
   /* GOT IT ON WHAT NEXT HOLDS FOR THE VISIT (QA pass 16 B: pressed three times, it came back open): its id names every goal, so it moves with a
      Level or a skill; the hide is the line's own (goalHideOf), whatever goal it names */
   if (f.hid && f.hid.has(GOAL_HIDE)) return null;
-  const role = (settingsOf(cs) || {}).role || null;
-  const sk = skillsOf(cs);
-  const skill = ROLE_SKILL[role];
-  return nextGoal({ charLevel: f.charLevel, role, skillLevel: sk && skill && sk[skill] ? sk[skill].level : null,
-    defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
-    gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
-    roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits, hearth: f.hearth, huntId: f.huntId,
-    training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs) });
-}
-
-/* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next
-   (its quote), or null when none runs. */
-function trainingRunOf(cs) {
-  const tr = trainingOf(cs);
-  if (!tr || !tr.run) return null;
-  const q = quoteFor(tr, tr.run.skill);
-  return { skill: tr.run.skill, level: q ? q.level : null, hoursToNext: q ? q.hoursToNext : null };
+  const sk = skillsOf(cs), training = trainingOf(cs);
+  return nextGoal({ ...f, defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), refill: huntBlockOf(cs), works: hallWorksOf(cs), busy: !!(training && training.run) || !!f.job });
 }
 
 /* The ACCOUNT's field as the server last said (2026-12-14-shared-farm: one field for every hero, and any hero may

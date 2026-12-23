@@ -7869,7 +7869,7 @@ const DB_MUTANTS = [
   { arm: 'ITINERARY', name: '[itinerary] the refusal does not say why', fn: AT,
     find: "    v_done := jsonb_build_object('state', 'waited', 'why', v_why, ", replace: "    v_done := jsonb_build_object('state', 'waited', 'why', 'no', " },
   { arm: 'ITINERARY', name: '[itinerary] a hunt the player left runs its choice', fn: HR,
-    find: '  if p_end is null or not coalesce((select r.resumes from public.hr_hunt_end_reasons r where r.reason = p_end), false) then\n    return; end if;\n',
+    find: '  if p_end is null or not (v_event or coalesce((select r.resumes from public.hr_hunt_end_reasons r where r.reason = p_end), false)) then\n    return; end if;\n',
     replace: '  if p_end is null then\n    return; end if;\n' },
   { arm: 'ITINERARY', name: '[itinerary] the verb stores a skill no yard trains', fn: AS,
     find: "  if (v_c.runs = 'training' and not exists (select 1 from public.hr_training_grounds g where g.place = v_c.place and g.skill = p_skill))\n",

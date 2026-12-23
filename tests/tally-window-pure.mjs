@@ -47,7 +47,7 @@
 //         HUD; a task far above the hero's Level says so on its row
 //   TW-23 THE DAY ENDS UNDER A HERO IN TOWN: past the server's day_ends_at an open hero is read again (town-poll.js settleNewDay), spread over
 //         the pages open at the reset, never in a hunt, slower each time, and no more once a new day is named (its page: tally-window.mjs TW-25)
-//   TW-24 "You've outgrown ..." is said until she pays another task
+//   TW-24 the first task, the game's own gift, goes with the Mill Cellar unsaid
 //   TW-7  FAIL SAFE: with no tally section nothing is read and she says nothing
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -107,7 +107,7 @@ async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
-    TP: await imp('src/session/town-poll.js') };
+    TP: await imp('src/session/town-poll.js'), L: await imp('src/data/lang.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -165,6 +165,16 @@ async function pure(base) {
     try { none = suggestOf(bare); } catch (e) { none = { threw: String(e && e.message).slice(0, 160) }; }
     const bareWhy = none && none.threw ? '' : M.TW.takeWhyOf(M.TS.tallyOf(bare), false, none);
     if (none !== null || !/^Select an armor weight first/.test(bareWhy)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify({ guess: none, why: bareWhy }));
+    /* the weight in the player's own word, in every language (half-screen look 2026-12-23: "Sugerowany: medium") */
+    M.L.setLang('en');
+    M.L.wordsInPlace([]);
+    for (const [code, want] of [['en', 'Suggested: medium (most worn)'], ['pl-PL', 'Sugerowany: średni (noszony najczęściej)'], ['pt-BR', null]]) {
+      const words = code === 'en' ? null : (await import(new URL('../src/data/text/' + code + '/tally.js', import.meta.url).href)).TALLY;
+      M.L.setLang(code, words && { rows: Object.fromEntries(Object.entries(words).map(([k, v]) => ['tally.' + k, v])) });
+      const said = suggestOf(cs).words;
+      M.L.setLang('en');
+      if (want ? said !== want : !said.includes(words.weight_medium.toLowerCase())) fails.push('TW-13 the weight that suits reads ' + JSON.stringify(said) + ' in ' + code);
+    }
     /* TW-14 FIRST VISIT: her story (it outlives the weight's answer) */
     const first = M.TW.keeperSay(tally, false, false, true);
     if (first !== FIRST_LINE) fails.push('TW-14 on a first visit she says ' + JSON.stringify(first));
@@ -192,22 +202,6 @@ async function pure(base) {
       const tally = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), section) }));
       const got = M.TW.keeperSay(tally, hunting, justPaid);
       if (got !== want) fails.push('TW-14 [' + name + '] her window reads ' + JSON.stringify({ voice: got }));
-    }
-    /* [released] (QA pass 16 item 2; 1133-tally-outgrown.sql): a task on a ground the hero outgrew, let go at the town visit, read off her
-       answer (tally-intents.js tallyBoard `released`): she says so while nothing else is held; a held task speaks first */
-    const outgrew = clone(BOARD);
-    outgrew.released = [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }, { task: 'bad id!', hunt: 'mill_cellar', at: 'x' }];
-    const ask = { server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } };
-    const answer = await M.TI.tallyBoard(ask, characterOf(TOWN));
-    const rel = answer && answer.ok ? answer.released : null;
-    if (!rel || rel.length !== 1 || rel[0].task !== 'cellar_giant_rats') fails.push('TW-14 [released] her answer reads ' + JSON.stringify(rel));
-    const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
-    const said = M.TW.keeperSay(empty, false, false, false, rel);
-    if (said !== 'You\'ve outgrown Mill Cellar, so I took 9 Giant Rats off your tally. Pick a harder one.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
-    for (const [kills, line] of [[112, '112 down, 88 to go. Every one counts, even while you\'re away.'],
-      [0, '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.']]) {
-      const busy = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [wolves(kills)], paid_today: 0 }) }));
-      if (M.TW.keeperSay(busy, false, false, false, rel) !== line) fails.push('TW-14 [released] a held task at ' + kills + ' kills no longer speaks first');
     }
   }
 
@@ -294,12 +288,12 @@ async function pure(base) {
     if (await none.go(120000)) fails.push('TW-23 a hero with no tally section was read again');
   }
 
-  { // TW-24 (played 2026-12-23): "You've outgrown Mill Cellar" is said until she pays another task, not over two later pays and into the next day
-    const gone = [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T09:00:00.000Z' }];
-    const say = (recent) => M.TW.keeperSay(M.TS.tallyOf(characterOf(Object.assign(clone(TOWN), { tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent }) }))), false, false, false, gone);
-    const pay = (at) => [{ claim: 'c1', task: 'thicket_gray_wolves', gold: 480, item: 'apprentice_body', qty: 1, pick: 'piece', at }];
-    const lines = [say([]), say(pay('2025-10-17T08:00:00.000Z')), say(pay('2025-10-17T10:00:00.000Z'))];
-    if (!/outgrown/.test(lines[0]) || lines[1] !== lines[0] || /outgrown/.test(lines[2])) fails.push('TW-24 a task she let go reads ' + JSON.stringify(lines));
+  { // TW-24 (2026-12-23): the first task is the game's own gift, so its leaving with the Mill Cellar goes unsaid, whatever her board's answer lists
+    const outgrew = Object.assign(clone(BOARD), { released: [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }] });
+    const answer = /** @type {any} */ (await M.TI.tallyBoard({ server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } }, characterOf(TOWN)));
+    const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
+    const say = /** @type {any} */ (M.TW.keeperSay), said = say(empty, false, false, false, answer && answer.released);
+    if (!answer || !answer.ok || !/^Board's full of work/.test(said)) fails.push('TW-24 once the first task went with the Cellar she says ' + JSON.stringify(said));
   }
 
   { // TW-7 FAIL SAFE: with no tally section nothing is read, so nothing is drawn or taken, and she says nothing
@@ -329,11 +323,10 @@ const MUTANTS = [
   /* TW-14: her line per state (mocks 2026-11-11) */
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],
   ['her line is the same in every state', 'src/shell/windows/tally.js', "  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);", "  return t('tally.say_none');\n  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);"],
-  /* QA pass 16 item 2 (1133-tally-outgrown.sql): what she let go is said, read off her answer */
-  ['she never says what she let go', 'src/shell/windows/tally.js', 'letGo = !open && Array.isArray(released) ? released[0] : null;', 'letGo = null;'],
-  ['her answer drops what she let go', 'src/session/tally-intents.js', '      released: Object.freeze((Array.isArray(b.released) ? b.released : [])', '      released: Object.freeze(([])'],
-  ['what she let go speaks over a task just taken', 'src/shell/windows/tally.js', 'letGo = !open && Array.isArray(released) ? released[0] : null;', 'letGo = Array.isArray(released) ? released[0] : null;'],
+  /* TW-24: nothing held, and the first task gone with the Cellar */
+  ['with nothing held she tells her story again', 'src/shell/windows/tally.js', "'tally.say_first' : 'tally.say_none'", "'tally.say_first' : 'tally.say_first'"],
   /* TW-15, TW-17: the once note's reader and the creature's head */
+  ['the weight that suits stays English', 'src/shell/windows/tally.js', 'const said = lower(weightWord(weight));', 'const said = weight;'],
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
   /* TW-22: the daily board */
@@ -345,8 +338,6 @@ const MUTANTS = [
   ['every page asks in the reset\'s first second', 'src/session/town-poll.js', '% DAY_SPREAD_MS) return false;', '* 0) return false;'],
   ['a hero in a hunt is read again at the reset', 'src/session/town-poll.js', '  if (h && !h.ended) return false;\n', ''],
   ['an ended day is read four times a second', 'src/session/town-poll.js', 'now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)', 'now - a.at < 0'],
-  /* TW-24 */
-  ['she says outgrown over a later pay', 'src/shell/windows/tally.js', 'const gone = letGo && !(paid && paid.at && Date.parse(paid.at) > Date.parse(letGo.at)) ? letGo : null;', 'const gone = letGo;'],
   /* TW-7: fail safe */
   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
 ];

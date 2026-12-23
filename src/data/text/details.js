@@ -58,6 +58,8 @@ export const DETAILS_TEXT = Object.freeze({
   worn_by: 'Equipped on {hero}',
   trait: 'Trait',
   traits: 'Traits',
+  no_stack: 'Doesn\'t Stack With',
+  no_stack_party: 'Another Copy in the Party',
   signature: 'Signature Effect',
   signature_one: 'One Active per Hero',
   restores_health: 'Restores Health',

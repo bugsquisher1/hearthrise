@@ -49,13 +49,14 @@ export const HERO_DISTANCE = Object.freeze({ min: 1, max: 8 });
    `dist > 1` is KITING (RO-09). A party with no Melee hero sets every ranged hero's
    chase off (RO-14, src/core/hunt/roles.js defaultSettings).
    THE STYLES (the decision audit, 2026-12-22): the tank Defensive, everyone else Offensive. It paid +14% to +20% Level XP over all
-   Balanced on every ground tried, so it was a setting to find, not a choice. A style a player set is theirs and stays. */
+   Balanced on every ground tried, so it was a setting to find, not a choice. A style a player set is theirs and stays.
+   THE DISTANCES (Tyler 2026-12-23: "stop defaulting them to 5/6 distance and do 3/4 instead"): healer 3, Mage 4. */
 export const ROLE_DEFAULTS = Object.freeze({
   tank: Object.freeze({ dist: 1, tmode: 'nearest', stance: 'defensive', chase: true }),
   melee_dps: Object.freeze({ dist: 1, tmode: 'follow', stance: 'offensive', chase: true }),
   ranger: Object.freeze({ dist: 3, tmode: 'follow', stance: 'offensive', chase: true }),
-  healer: Object.freeze({ dist: 5, tmode: 'follow', stance: 'offensive', chase: true }),
-  mage: Object.freeze({ dist: 6, tmode: 'follow', stance: 'offensive', chase: true }),
+  healer: Object.freeze({ dist: 3, tmode: 'follow', stance: 'offensive', chase: true }),
+  mage: Object.freeze({ dist: 4, tmode: 'follow', stance: 'offensive', chase: true }),
 });
 
 /* THE ROLE DEFAULT RULE SETS (the action engine, Tyler 2026-10-18): the ability

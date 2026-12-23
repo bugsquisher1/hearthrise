@@ -14,7 +14,7 @@
 //         (QA pass 9 F8)
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
 //   TO-7  the food card comes when the food will run out within the hour at the hunt's rate, never at the first meal (QA pass 14)
-//   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
+//   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit names what is left (QA pass 16 B)
 //   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //   TO-PARTY the Cellar's second trip and the Sewer's party card are passed by while the party cannot or should not go there (friends F6)
@@ -29,6 +29,11 @@
 //   TO-14 a Got it on the recruits card is the account's read: no later hunt asks again (the same ruling, call a)
 //   TO-16 the Talents pop-up never opens over a hunt: it waits for town, and there for the hunt's summary (new-player test 2026-12-22, fit bar A3)
 //   TO-17 while a boss is fought every tip under the hunt bar is its title alone, in the first hour too, unless the player opened it (the same test)
+//   TO-19 a paced tip left alone gives way to the next one at its moment, and none opens twice
+//   TO-20 ?ui=iron: the first steps after recruiting, each the next press for the window that is open (src/shell/iron-steps.js; owner 2026-12-23)
+//   TO-18 every line of Next Steps is a press the player can make now, with the way to it on the card; nothing to press, no card (owner 2026-12-23)
+//   TO-21 Got it on What next is for good and for the account: the goal it named leads on no later visit and no other hero; a hall work (a look)
+//         comes after every other goal (two players, 2026-12-23)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -96,7 +101,7 @@ export async function rules(base) {
     const at = (touch, phone) => K.keylessOn({ isPhone: () => phone, doc: { documentElement: { classList: { contains: () => touch } } } });
     if (at(true, false) !== true || at(false, true) !== true || at(false, false) !== false) fails.push('TO-6 a screen with no keys reads ' + [at(true, false), at(false, true), at(false, false)]);
     /* ...and both doors that draw it ask: the card by the icon row, and the one inside its window (the only card drawers shell.js has) */
-    const cs6 = hero(0, null), phone = Object.assign(ctx(cs6, 0), { isPhone: () => true, doc: { documentElement: { classList: { contains: () => false } } } });
+    const cs6 = hero(0, null), phone = Object.assign(ctx(cs6, 0), { isPhone: () => true, doc: { documentElement: { classList: { contains: () => false }, getAttribute: () => null } } });
     if (/\(Q\)/.test(L.windowCoachHtml(phone, Object.assign({}, rats, { textIn: null })))) fails.push('TO-6 the card inside its window names a key on a phone');
     if (/ \([A-Z]\)/.test(L.pointerFor(phone, false).replace(/<[^>]*>/g, ''))) fails.push('TO-6 the card by the icon row names a key on a phone: ' + L.pointerFor(phone, false).replace(/<[^>]*>/g, ''));
     if (/\bcoachHtml\(/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) fails.push('TO-6 shell.js draws a card that never asks whether the screen has keys');
@@ -141,7 +146,9 @@ export async function rules(base) {
   /* TO-8 (QA pass 16 B, shot d1-11: Got it on What next pressed three times, the card came back open): the press hides the line for this
      visit, whatever goal it names as the Level moves; the next visit (home from a hunt) shows it again. Through the press itself (actCoach). */
   {
-    const atLevel = (env, lv) => Object.assign(env, { level: levelBlock(charXpForLevel(lv)), inventory: { cooked_shrimp: 5 } });
+    /* two goals to name, a hunt and a hall work: the one a Got it is pressed on is not named again (TO-21) */
+    const atLevel = (env, lv) => Object.assign(env, { level: levelBlock(charXpForLevel(lv)), inventory: { cooked_shrimp: 5 }, state: Object.assign({}, env.state, { gold: 9000000, gold_v: 1 }),
+      hall_works: { owned: 0, count: 6, open: true, available: true, next: { work: 0, price: 250000 } } });
     const cs = { slot: 3, record: { data: atLevel(fresh(), 30), residue: residueOf({}) }, read: (k) => cs.record.data[k],
       setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
     cs.accountCoach = new AccountCoach(null);
@@ -157,6 +164,36 @@ export async function rules(base) {
       const next = L.heldCard(ctx(cs, 3000));
       if (!next || next.title !== 'Next Steps') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
+  }
+  /* TO-21 (two players, 2026-12-23: "why does the game want me to spend my gold on a house cosmetic so badly?", "I've clicked Got It on there like 12 times
+     per character"): through the press itself, on two heroes of one account whose purse covers the next hall work */
+  {
+    const coach = new AccountCoach(null), says = (c) => (c ? [c.text].concat(c.also) : []), WORK = /next hall work/;
+    const rich = (slot) => {
+      const data = Object.assign(fresh(), { level: levelBlock(charXpForLevel(30)), inventory: { cooked_shrimp: 5 },
+        hall_works: { owned: 0, count: 6, open: true, available: true, next: { work: 0, price: 250000 } } });
+      data.state = Object.assign({}, data.state, { gold: 9000000, gold_v: 1 });
+      const cs = { slot, accountCoach: coach, record: { data, residue: residueOf({}) }, read: (k) => cs.record.data[k],
+        setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
+      return cs;
+    };
+    const visit = (cs, n) => { cs.record = { data: Object.assign({}, cs.record.data, { hunt: { session_id: 'to18-' + n, hunt_id: 'mill_cellar', ended: true } }), residue: cs.record.residue }; };
+    const a = rich(3), b = rich(2), first = L.heldCard(ctx(a, 0));
+    if (!says(first).some((x) => WORK.test(x))) fails.push('TO-21 CONTROL: a purse that covers a hall work is told ' + JSON.stringify(says(first)));
+    else if (WORK.test(first.text) || !WORK.test(first.also[first.also.length - 1])) fails.push('TO-21 a hall work (a look) stands over a goal that moves the account on: ' + JSON.stringify(says(first)));
+    /* every goal is said once: a visit a press, no lead comes back, on this hero or the next, and the hall work goes with its own */
+    const led = [];
+    for (let n = 0; n < 20; n++) {
+      const cs = n % 2 ? b : a;
+      visit(cs, n);
+      const c = L.heldCard(ctx(cs, 10000 * (n + 1)));
+      if (!c) continue;
+      if (c.title !== 'Next Steps') { fails.push('TO-21 CONTROL: visit ' + n + ' shows ' + c.id + ', not What next'); break; }
+      if (led.includes(c.text)) { fails.push('TO-21 Got it was pressed on "' + c.text + '" and it leads again'); break; }
+      led.push(c.text);
+      L.actCoach(ctx(cs, 10000 * (n + 1)), {}, 'coach-got', { type: 'click', target: null });
+    }
+    if (!led.some((x) => WORK.test(x))) fails.push('TO-21 CONTROL: the hall work never led in ' + led.length + ' visits: ' + JSON.stringify(led));
   }
   /* TO-16: the shell's own follower on a stand-in window manager, its clock stepped by hand */
   {
@@ -224,6 +261,8 @@ export async function rules(base) {
     /* a hero in a friend's party has no press in Hunts, so no card calls it back (town review 2026-12-23 T148): the shell's roster marks it, the facts keep it */
     const away = { ...at(1, ['Tilda', 'Wrenna']), roster: roster(1).map((h) => (h.slot === 3 ? { ...h, withFriend: true } : h)) };
     if (T.currentCard(away, party)) fails.push('TO-9 Corvin in a friend\'s party is still asked for');
+    /* ...nor does one who follows, in a party with an open seat (T160): Bring all is on the leader's page alone; the facts say who leads */
+    if (T.currentCard({ ...at(1, ['Tilda', 'Wrenna']), follows: true }, party)) fails.push('TO-9 a hero whose party another leads is asked to bring Corvin');
     const uid = (id) => id.repeat(8) + '-0000-4000-8000-000000000000', PID = 'c'.repeat(8) + '-0000-4000-8000-000000000000';
     const env9 = (ids) => ({ party: { id: PID, self_seat: 0, leader_seat: 0, max: 4, members: ids.map((id, i) => ({ seat: i, name: 'S' + i, role: 'tank', hunting: false })) }, party_people: ids.map((id, i) => ({ seat: i, user: uid(id), slot: i, name: 'S' + i })) });
     const inParty = (ids) => { const e = env9(ids); return { slot: 3, read: (k) => e[k], record: { residue: {} } }; };
@@ -243,6 +282,8 @@ export async function rules(base) {
     const S = await imp('src/session/tutorial-sections.js');
     const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
     if (!((S.tutorialFactsOf(hero(3, null), { roster: away.roster }) || {}).roster || []).some((h) => h.slot === 3 && h.withFriend === true)) fails.push('TO-9 the coach\'s facts drop who is in a friend\'s party');
+    const seat9 = (self) => { const e = Object.assign({}, env9(['a', 'b'])); e.party = Object.assign({}, e.party, { self_seat: self }); const h = hero(3, null); return S.tutorialFactsOf(Object.assign({}, h, { read: (k) => (k in e ? e[k] : h.read(k)) }), { roster: roster(1) }); };
+    if ([seat9(0), seat9(1), f9].map((f) => f && f.follows).join() !== 'false,true,false') fails.push('TO-9 who leads reads ' + JSON.stringify([seat9(0), seat9(1), f9].map((f) => f && f.follows)));
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
@@ -424,7 +465,7 @@ export async function rules(base) {
     const tallyGoal = (capped) => { const g = T.nextGoal(Object.assign({}, town, { charLevel: 10, roster: [], recruits: null, tally: { held: 0, paid: 3, weight: true, capped, tasks: {}, paidTasks: [] } })); return g ? [g.text].concat(g.also || []).join(' / ') : ''; };
     if (!/Tamsin/.test(tallyGoal(false)) || /Tamsin/.test(tallyGoal(true))) fails.push('TO-15 What next with her pays left reads ' + JSON.stringify(tallyGoal(false)) + ', with none left ' + JSON.stringify(tallyGoal(true)));
     /* HER BOARD IS NO GOAL MID-HUNT, WHEN NO TASK CAN BE TAKEN (the reader hands the goal the hunt) */
-    if (!/huntId: f\.huntId,/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next is never told the hero is hunting');
+    if (!/nextGoal\(\{ \.\.\.f, defenseXp/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next is never told the hero is hunting');
     /* THE GREAT HEARTH, ONCE, WITH THE FUEL IN THE BAG AND THE FIRE OUT (playtest loop 5: luck at 0 for 12 hours over 337 Bones) */
     const hearth = (over) => { const c = T.currentCard(Object.assign({}, town, { charLevel: 8, visited: new Set(['mill_cellar', 'millrace_sewer']), hearth: { height: 0, held: 60 } }, over), [T.HUNT_TUTORIAL.find((r) => r.id === 'great_hearth')]); return !!c; };
     const fires = [hearth(), hearth({ hearth: { height: 9000, held: 60 } }), hearth({ hearth: { height: 0, held: 3 } }), hearth({ hearth: null }), hearth({ huntId: 'millrace_sewer' }), hearth({ read: new Set(['great_hearth']) })];
@@ -449,10 +490,11 @@ export async function rules(base) {
       const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
       if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'Melee DPS (Wren), Tank (Cade), Healer (Tess) and Ranged DPS (Wyn)') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_target' && !/^Target sets which monster/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
-        if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung'); }
+        if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung');
+        if (c.id === 'sewer_challenge' && (!/^Challenge forces nearby enemies to attack Cade /.test(c.text) || !c.hooks.includes('.char-tab[data-slot="1"]') || c.who !== 'Cade')) fails.push('TO-10 the tank\'s job reads ' + JSON.stringify(c) + ', want its Challenge and its tab rung'); }
     }
     /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
-    const want = ['0:sewer_party', '31:sewer_target', '61:sewer_distance', '121:sewer_bar', '181:sewer_bars', '241:sewer_aggro', '601:sewer_analyzer', '721:sewer_away'];
+    const want = ['0:sewer_party', '31:sewer_challenge', '61:sewer_target', '121:sewer_distance', '181:sewer_bar', '241:sewer_gear', '300:sewer_bars', '601:sewer_aggro', '721:sewer_analyzer', '900:sewer_away'];
     if (walked.join() !== want.join()) fails.push('TO-10 the first Sewer hunt teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
     /* QA mid 12-11: "Kobolds shoot the farthest hero" stood over the party's first fall back in Wickstead, where no kobold lives: the card speaks in the Sewer only */
     read.clear();
@@ -463,7 +505,19 @@ export async function rules(base) {
     const solo = lessonAt(900, { inParty: false, partySeats: [] });
     if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
     /* nobody pressed Target: no Target card however long the hunt runs; pressed to Nearest, it never says the hero follows the tank */
-    read.add('sewer_party'); read.add('sewer_bar'); read.add('sewer_bars');
+    read.add('sewer_party');
+    /* WHAT THE OWNER ASKED FOR ON 2026-12-23: Challenge on the tank's own screen rings its slot, and none is taught with no tank; Distance is taught with no press on it; Equipment as soon as the bag holds a better piece */
+    const bar = [{ type: 'ability', id: 'power_strike' }, { type: 'ability', id: 'challenge' }], tank = lessonAt(45, { name: 'Cade', self: 1, role: 'tank', slots: bar });
+    if (!tank || tank.id !== 'sewer_challenge' || tank.barSlot !== 1 || tank.anchor !== 'action_bar' || tank.who) fails.push('TO-10 on the tank\'s own screen Challenge reads ' + JSON.stringify(tank));
+    const noTank = T.cardFor(T.HUNT_TUTORIAL.find((c) => c.id === 'sewer_challenge'), at(45, { partySeats: seats.filter((s) => s.role !== 'tank') }));
+    if (noTank) fails.push('TO-10 a party with no tank is told ' + JSON.stringify(noTank.text));
+    read.add('sewer_challenge');
+    if ((lessonAt(80, { distance: 1 }) || {}).id !== 'sewer_distance') fails.push('TO-10 a minute in, Distance is not explained unless its setting was changed');
+    read.add('sewer_distance');
+    const gear = lessonAt(110, { upgrades: ['leather_pants'] });
+    if (!gear || gear.id !== 'sewer_gear' || !/Equip Upgrades/.test(gear.textIn) || lessonAt(110, { upgrades: [] })) fails.push('TO-10 the first better piece in the bag teaches ' + JSON.stringify(gear) + ', with none ' + JSON.stringify(lessonAt(110, { upgrades: [] })));
+    if (/Equip Upgrades/.test((lessonAt(250, { upgrades: [] }) || {}).textIn || '')) fails.push('TO-10 with no better piece the bag\'s lesson names a press that is off');
+    read.add('sewer_gear'); read.add('sewer_bar'); read.add('sewer_bars');
     const idle = T.currentCard(at(500, { distance: 1 }));
     if (idle && idle.id === 'sewer_target') fails.push('TO-10 the Target card shows with no press on Target');
     const own = T.cardFor(T.currentCard(at(45, { targetMode: 'nearest' })), at(45, { targetMode: 'nearest' }));
@@ -476,6 +530,86 @@ export async function rules(base) {
     const f10 = S.tutorialFactsOf(cs10, {});
     if (!f10 || JSON.stringify(f10.partySeats) !== JSON.stringify([{ name: 'Wren', role: 'melee_dps' }, { name: 'Cade', role: 'tank' }, { name: 'Tess', role: 'healer' }]))
       fails.push('TO-10 the coach\'s facts carry the party as ' + JSON.stringify(f10 && f10.partySeats));
+  }
+  /* TO-19 A PACED TIP LEFT ALONE GIVES WAY (played 2026-12-23: "Party Roles" folded unread at 20 s, and Challenge, Distance and Equipment never showed). The
+     coach as the shell runs it, under the hunt bar, with nothing pressed: each lesson at its own moment, and once all have had their time the first stays as a tab */
+  {
+    const cs = hero(0, new AccountCoach(null)), env = cs.record.data, e0 = JSON.parse(JSON.stringify(env0)), lv = levelBlock(charXpForLevel(6));
+    Object.assign(env, { level: lv, hunt: Object.assign({}, e0.hunt, { session_id: 'to19', hunt_id: 'millrace_sewer', ended: false }), hunt_analyzer: Object.assign({}, e0.hunt_analyzer, { hunt_ms: 0 }),
+      party: { id: '00000000-0000-4000-8000-000000000019', self_seat: 0, leader_seat: 0, hunt: 'millrace_sewer', max: 4,
+        members: [{ seat: 0, name: 'Wren', weapon: 'club' }, { seat: 1, name: 'Cade', weapon: 'shield' }, { seat: 2, name: 'Tess', weapon: 'staff' }, { seat: 3, name: 'Wyn', weapon: 'bow' }] } });
+    env.state = Object.assign({}, env.state, { active_kind: 'hunt', active_id: 'millrace_sewer', level_xp: charXpForLevel(6) });
+    const seen = [];
+    for (let sec = 0; sec <= 300; sec += 2) {
+      env.hunt_analyzer = Object.assign({}, env.hunt_analyzer, { hunt_ms: sec * 1000 });
+      const html = L.pointerFor({ ...ctx(cs, 1000 + sec * 1000), account: { characters: () => [cs], lastRoster: () => null, statedLimit: () => 4 } }, true), id = (/data-tutorial="([a-z0-9_]+)"/.exec(html) || [])[1] + (/is-min/.test(html) ? ':tab' : '');
+      if (seen.at(-1) !== id) seen.push(id);
+    }
+    const open = seen.filter((x) => !x.endsWith(':tab'));
+    for (const id of ['sewer_party', 'sewer_challenge', 'sewer_distance', 'sewer_gear']) if (open.filter((x) => x === id).length !== 1) fails.push('TO-19 with nothing pressed the first Sewer hunt shows ' + JSON.stringify(seen) + ', want ' + id + ' open once');
+    /* a boss's fight folds the lesson that is up; once he is down it has its open time again */
+    const cs2 = hero(0, new AccountCoach(null)), e2 = Object.assign(cs2.record.data, JSON.parse(JSON.stringify(env)));
+    e2.hunt_analyzer.hunt_ms = 2000;
+    const up = (t, boss) => {
+      e2.hunt = Object.assign({}, e2.hunt, { pose: { at_ms: 1, units: boss ? [{ u: 9, side: 'monster', kind: 'rat_king', hp: 300, hp_max: 1228, x: 1, y: 1 }] : [] } });
+      return !/is-min/.test(L.pointerFor({ ...ctx(cs2, t), account: { characters: () => [cs2], lastRoster: () => null, statedLimit: () => 4 } }, true));
+    };
+    const fight = [up(1000, false), up(9000, true), up(60000, true), up(62000, false), up(80000, false), up(83000, false)];
+    if (fight.join() !== 'true,false,false,true,true,false') fails.push('TO-19 a boss met 8 s into a tip leaves it ' + JSON.stringify(fight) + ' (open?), want it open again for its time once he is down');
+    if (!seen.at(-1).endsWith(':tab')) fails.push('TO-19 after every lesson the coach still stands open: ' + JSON.stringify(seen));
+  }
+  /* TO-20 THE FIRST STEPS IN THE NEW UI (owner 2026-12-23: close the Hunt Report, Talents with Auto-Allocate Points, close, Tasks, the Rat King for the whole party): the
+     same tutorial cards, each saying the next press for the window that is open, with a control to ring; a wrong window or an older hero is never told to close anything */
+  {
+    const I = await imp('src/shell/iron-steps.js'), cs = hero(0, null), env = cs.record.data;
+    env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 1, balance_h: 1 } } } };
+    const cx = (...open) => ({ character: cs, wm: { openIds: () => [...open, 'chat'], rows: () => [{ id: 'chat', besideCoach: true }, { id: 'talents' }] } });
+    const card = (id) => { const c = T.HUNT_TUTORIAL.find((x) => x.id === id); return { id, title: c.title, text: c.text, anchor: c.anchor, done: c.done }; };
+    const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('TO-20 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+    const say = (id, ...open) => { const c = I.stepCard(cx(...open), card(id)); return [c.title, c.text, c.shuts || null, (c.rings || []).length > 0]; };
+    is('the open Hunt Report', [I.stepCard(cx('hunt-summary'), card('talent_point')).rings, I.reportStep(cx('hunt-summary'), card('talent_point'))],
+      [['[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
+    env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
+    is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point')), null);
+    delete env.recruits;
+    is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents. The number on the button shows the Talent Points ready to spend.']);
+    const tree = I.stepCard(cx('talents'), card('talent_point'));
+    is('the Talents window', [tree.got, /^Every Level from Level \d+ grants a Talent Point\./.test(tree.text), I.stepOn(cx('talents'), tree)], ['Next', true, true]);
+    const auto = I.stepCard(cx('talents'), card('talent_point'));
+    is('its second half', [auto.title, auto.rings.some((q) => /itl-auto"/.test(q)), I.stepOn(cx('talents'), auto)], ['Auto-Allocate Points', true, false]);
+    is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
+    is('Tasks', say('sewer_task'), ['Task: The Rat King', 'Open Tasks, then press Task Board.', null, true]);
+    is('the board', I.stepCard(cx('tally'), card('sewer_task')), card('sewer_task'));
+    is('the board left open', say('go_below', 'tally'), ['Next: The Sewer', 'Close Tamsin\'s Tally to continue.', 'tally', true]);
+    is('a wrong window', [say('sewer_task', 'inventory')[2], say('go_below', 'inventory')[2]], [null, null]);
+    const dist = I.stepCard(cx(), card('sewer_distance')), tank = I.stepCard(cx(), { ...card('sewer_challenge'), who: 'Cade' });
+    is('Distance', [/Press Combat Rules to change Distance\.$/.test(dist.text), dist.rings.at(-1)], [true, '.hi-key[data-x="hb.controls"]']);
+    is('the other fight settings', ['sewer_target', 'sewer_aggro', 'fight_settings'].map((x) => I.stepCard(cx(), card(x)).text.split(' Press Combat Rules to change ')[1]), ['Target.', 'Distance.', 'Fighting Style.']);
+    is('Challenge', [/^Challenge forces nearby enemies to attack Cade .* Press Cade in the Party list/.test(tank.text), /title="Cade"/.test(tank.rings[0])], [true, true]);
+    env.hunt_bests.grounds.millrace_sewer = { solo: { xp_h: 1, balance_h: 1 } };
+    is('a party that has hunted the Sewer', [say('sewer_task', 'talents')[2], I.reportStep(cx('hunt-summary'), card('talent_point'))], [null, null]);
+  }
+  /* TO-18 (owner 2026-12-23, on "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step"): every line of Next Steps is a press the player can
+     make now, with the way to it on the card, over every Level, in town and in a hunt; nothing to press, no card */
+  {
+    const WAIT = /\bNext\b|Better gear|Find a party|goal:|at Level \d|Level \d+\+?$|within/;
+    const HI = await imp('src/data/hunts.js'), seen = new Set();
+    const base18 = { defenseXp: 90, land: { planted: 0, ready: { turnip: 3 } }, gold: 0, home: { next: { name: 'House', gold: 5000, items: [] } }, bag: {}, visited: new Set(), staminaMs: 9e6, refill: null, tally: { held: 0 }, recruits: null, huntId: null, busy: false };
+    for (let L = 1; L <= 100; L++) for (const advised of [null, 'mill_cellar', 'millrace_sewer', 'wickstead', 'mosslight_glade']) for (const over of [{}, { huntId: 'millrace_sewer' }, { busy: true }, { defenseXp: 0 }, { gold: 9000000 }, { tally: { held: 1 } }, { recruits: { ready: true, count: 3 } }]) {
+      const g = T.nextGoal({ ...base18, charLevel: L, advised, ...over });
+      if (!g) continue;
+      const lines = [g.text, ...g.also], bad = lines.find((x) => WAIT.test(x));
+      if (bad) { fails.push('TO-18 at Level ' + L + ' Next Steps says ' + JSON.stringify(bad) + ', nothing to press now'); break; }
+      if (!Object.hasOwn(T.TUTORIAL_ANCHORS, g.anchor) || (!T.coachIcon(g, () => false) && !(g.hooks || []).length && g.anchor !== 'characters')) { fails.push('TO-18 ' + JSON.stringify(g.text) + ' has no way to its press: ' + JSON.stringify(g)); break; }
+      if (g.anchor === 'hunt_picker' && !(g.ring && HI.HUNT_INDEX[g.ring.hunt].band[0] <= L) && g.ring.hunt !== advised) fails.push('TO-18 a Level ' + L + ' is sent to ' + JSON.stringify(g.ring));
+      if ((over.huntId || over.busy) && lines.some((x) => /^Open Hunts|Tamsin/.test(x))) fails.push('TO-18 a hero ' + (over.huntId ? 'in a hunt' : 'at work') + ' is told ' + JSON.stringify(lines));
+      lines.forEach((x) => seen.add(x.replace(/\d.*/, '')));
+    }
+    if (seen.size < 6) fails.push('TO-18 CONTROL: only ' + JSON.stringify([...seen]));
+    const none = T.nextGoal({ ...base18, charLevel: 7, advised: 'millrace_sewer', huntId: 'millrace_sewer', land: null, tally: { held: 1 } });
+    if (none) fails.push('TO-18 with nothing to do a card stands: ' + JSON.stringify(none));
+    const cottage = (bag) => { const g = T.nextGoal({ ...base18, charLevel: 7, gold: 9000, bag, huntId: 'x', land: null, home: { next: { name: 'Cottage', gold: 8000, items: [{ id: 'normal_log', qty: 40 }] } } }); return g && g.text; };
+    if (cottage({ normal_log: 39 }) !== null || cottage({ normal_log: 40 }) !== 'Buy the Cottage in the House') fails.push('TO-18 a deed short of its logs reads ' + JSON.stringify([cottage({ normal_log: 39 }), cottage({ normal_log: 40 })]));
   }
   /* TO-11 (the designer's 2026-12-10 re-read: a lone hero pressed Got it on Depth and never met "Your recruits are ready" in 2 h 45 min of the
      Thicket, Level 5 to 10 in one visit; home from the Cellar's Level 5 end, Go on alone skipped every town card): one hero, the recruit press
@@ -588,7 +722,7 @@ const MUTANTS = [
   ['an own party reads as a friend\'s (TO-9)', 'src/session/party-sections.js', '.map((x) => x.id)).size > 1;', '.map((x) => x.id)).size > 0;', 'TO-9'],
   ['the new bar\'s lessons count its slots (TO-15)', 'src/data/hunt-tutorial.js', '(f.grouped ? f.grouped.spot(f.slots[i]) : slotWords([i]))', 'slotWords([i])', 'TO-15'],
   ['a cold Hearth over a bag of Bones is never said (TO-15)', 'src/data/hunt-tutorial.js', '(h) => h.height === 0 && h.held >= p.held', '() => false', 'TO-15'],
-  ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
+  ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', 'nextGoal({ ...f, defenseXp', 'nextGoal({ ...f, huntId: null, defenseXp', 'TO-15'],
   ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
   ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
   ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
@@ -596,6 +730,21 @@ const MUTANTS = [
   ['a ground is named mid-climb (TO-PARTY)', 'src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }]", 'when: [THICKET_OPEN]', 'TO-PARTY'],
   ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
   ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],
+  ['Next Steps sends a hero to a ground above its Level (TO-18)', 'src/data/hunt-tutorial.js', 'step && step.band[0] <= facts.charLevel &&', 'step &&', 'TO-18'],
+  ['a hero at work is told to start a hunt (TO-18)', 'src/data/hunt-tutorial.js', ' && facts.busy !== true;', ';', 'TO-18'],
+  ['a deed short of its materials is a step (TO-18)', 'src/data/hunt-tutorial.js', ' || deed.items.some((x) => !(f.bag && f.bag[x.id] >= x.qty))', '', 'TO-18'],
+  ['Next Steps rings nothing (TO-18)', 'src/data/hunt-tutorial.js', '...goals[0].way, ', '', 'TO-18'],
+  ['Challenge is taught with no tank (TO-10)', 'src/data/hunt-tutorial.js', '    if (!tank) return null;\n', "    if (!tank) return { text: t('coach.sewer_challenge_any') };\n", 'TO-10'],
+  ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
+  ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
+  ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', 'if (!READ.has(cs)) return', 'if (false) return', 'TO-20'],
+  ['the report leads away from its recruits (TO-20)', 'src/shell/iron-steps.js', 'return !(offer && offer.ready); };', 'return true; };', 'TO-20'],
+  ['Distance never names Combat Rules (TO-20)', 'src/shell/iron-steps.js', "text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) })", 'text: card.text', 'TO-20'],
+  ['an older party is led by the first steps (TO-20)', 'src/shell/iron-steps.js', 'return seen instanceof Set && !seen.has(SEWER); };', 'return true; };', 'TO-20'],
+  ['an unread tip holds back the rest of the first Sewer hunt (TO-19)', 'src/shell/coach-rest.js', 'if (mine.ids.has(card.id)) {', 'if (false) {', 'TO-19'],
+  ['a tip a boss cut short never gets its time (TO-19)', 'src/shell/coach-rest.js', 'if (up && up.id === card.id && at !== null && !hadTime(up, card, at)) OPEN_SINCE.delete(cs);', '', 'TO-19'],
+  ['Distance waits for a press on it (TO-10)', 'src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'distance_changed' }, { kind: 'hunt_for', hunt: SEWER, min: 75000 }] }", "{ kind: 'distance_changed' }", 'TO-10'],
+  ['Equipment waits four minutes with a better piece in the bag (TO-10)', 'src/data/hunt-tutorial.js', "of: [{ kind: 'upgrades' }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }]", "of: [{ kind: 'hunt_for', hunt: SEWER, min: 240000 }]", 'TO-10'],
   ['a spent board is still the next thing (TO-15)', 'src/data/hunt-tutorial.js', ' && facts.tally.capped !== true', '', 'TO-15'],
   ['the shell passes no taught cards (TO-2)', 'src/shell/launcher-coach.js', '    taught: taughtElsewhere(cs, HUNT_TUTORIAL),\n', '', 'TO-2'],
   ['the facts drop the taught cards (TO-2)', 'src/session/tutorial-sections.js', "  const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;", '  const hid = hid0;', 'TO-2'],
@@ -611,6 +760,9 @@ const MUTANTS = [
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
+  ['Got it on What next is forgotten at the next visit (TO-21)', 'src/shell/launcher-coach.js', 'if (card.readKey) markCoachRead(cs, { id: card.readKey });', '', 'TO-21'],
+  ['a read goal is named again (TO-21)', 'src/data/hunt-tutorial.js', 'if (OWN_GOAL.has(id) || !facts.read?.has(key)) goals.push(', 'goals.push(', 'TO-21'],
+  ['the hall work leads (TO-21)', 'src/data/hunt-tutorial.js', '  const topUp = topUpLine(facts);\n', "  if (work) add('work', 'house', work);\n  const topUp = topUpLine(facts);\n", 'TO-21'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
   /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
   ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],
@@ -618,8 +770,10 @@ const MUTANTS = [
   ['the Talents pop-up stands over the summary (TO-16)', 'src/shell/talent-ask.js', ", 'hunt-summary']", ']', 'TO-16'],
   ['the Talents pop-up stands over the recruit form (TO-16)', 'src/shell/talent-ask.js', "'characters', ", '', 'TO-16'],
   ['the Talents pop-up comes between two windows of one press (TO-16)', 'src/shell/talent-ask.js', 'if (read) { read = false; hold(AFTER_READ_MS); return; }', '', 'TO-16'],
-  ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) return true;\n', '', 'TO-17'],
+  ['a tip stays open over a boss fight (TO-17)', 'src/shell/coach-rest.js', '  if (!pressed && bossFought(cs)) {', '  if (false) {', 'TO-17'],
   ['a boss fight folds the card the player opened (TO-17)', 'src/shell/coach-rest.js', 'if (!pressed && bossFought', 'if (bossFought', 'TO-17'],
+  ['a follower is told to press what only the leader has (TO-9)', 'src/data/hunt-tutorial.js', '  if (f.follows) return [];\n', '', 'TO-9'],
+  ['the coach never says who leads (TO-9)', 'src/session/tutorial-sections.js', 'follows: !!party && !party.isLeader', 'follows: false', 'TO-9'],
   ['a full party is asked to bring more (TO-9)', 'src/data/hunt-tutorial.js', '  if (seated.length >= PARTY.maxSize) return [];\n', '', 'TO-9'],
   ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
   ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],

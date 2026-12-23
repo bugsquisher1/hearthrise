@@ -1508,6 +1508,11 @@
         "bytes": 4288731,
         "on": "2026-12-23",
         "why": "Den Watch waits for one hurt hero under 70%, with its measurement beside it"
+      },
+      {
+        "bytes": 4288970,
+        "on": "2026-12-23",
+        "why": "38 bytes: twelve grounds' refKillsHead set again for the weapon abilities, two of them had none (danger.js)"
       }
     ]
   }

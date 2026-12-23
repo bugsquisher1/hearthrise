@@ -22,11 +22,11 @@
 :root[data-ui="iron"] .ld-rack { position: relative; flex: none; height: var(--ld-rack); overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void); }
 :root[data-ui="iron"] .ld-wall { position: absolute; left: 0; top: 0; }
 :root[data-ui="iron"] .ld-wall > canvas { display: block; width: 720px; height: var(--ld-rack); image-rendering: pixelated; }
-:root[data-ui="iron"] .ld-stands { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 110px); }
+:root[data-ui="iron"] .ld-stands { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 90px); }
 :root[data-ui="iron"] .ld-stand { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; box-shadow: none; cursor: pointer; }
 :root[data-ui="iron"] .ld-stand:is(:disabled, .is-none) { cursor: default; }
 :root[data-ui="iron"] .ld-stand:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -3px; }
-:root[data-ui="iron"] .ld-stands .ld-hero { position: absolute; left: -9px; top: -27px; width: 128px; height: 128px; image-rendering: pixelated; filter: brightness(.62) saturate(.8); pointer-events: none; clip-path: inset(0 0 calc(125px - var(--ld-rack)) 0); }   /* cut where the step's front begins */
+:root[data-ui="iron"] .ld-stands .ld-hero { position: absolute; left: -19px; top: -27px; width: 128px; height: 128px; image-rendering: pixelated; filter: brightness(.62) saturate(.8); pointer-events: none; clip-path: inset(0 0 calc(125px - var(--ld-rack)) 0); }   /* cut where the step's front begins */
 :root[data-ui="iron"] .ld-stand:hover > .ld-hero { filter: brightness(.9); }
 :root[data-ui="iron"] .ld-stand.is-on > .ld-hero { filter: none; }
 :root[data-ui="iron"] .ld-stand > span { position: absolute; left: 3px; right: 3px; bottom: 1px; overflow: hidden; font: 700 var(--t-micro) var(--f-ui); line-height: 20px; color: var(--k-label); text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
@@ -34,7 +34,7 @@
 :root[data-ui="iron"] .ld-stand:is(.is-on, .is-new:hover:not(:disabled)) > span { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .ld-stand.is-new > span { left: -5px; right: -5px; }
 :root[data-ui="iron"] .ld-stand > em { position: absolute; right: 4px; top: 4px; padding: 0 6px 1px; font: 700 var(--t-micro) var(--f-ui); line-height: 18px; color: var(--k-gain); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px color-mix(in srgb, var(--k-gain) 45%, var(--k-void)); }
-:root[data-ui="iron"] .ld-ready { position: absolute; left: 552px; right: 0; top: 0; bottom: 0; padding: 5px 10px 0 13px; background: color-mix(in srgb, var(--k-body) 94%, transparent); box-shadow: inset 2px 0 0 var(--k-void), inset 3px 0 0 var(--k-bronze-dd); }
+:root[data-ui="iron"] .ld-ready { position: absolute; left: 452px; right: 0; top: 0; bottom: 0; padding: 5px 10px 0 13px; background: color-mix(in srgb, var(--k-body) 94%, transparent); box-shadow: inset 2px 0 0 var(--k-void), inset 3px 0 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .ld-ready > .ik-sec { margin: 0 0 3px; font-size: var(--t-micro); line-height: 18px; white-space: nowrap; }
 :root[data-ui="iron"] .ld-ready > .ik-row { gap: 6px; padding: 0; font-size: var(--t-micro); line-height: 21px; cursor: help; }
 :root[data-ui="iron"] .ld-ready > .ik-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -90,7 +90,8 @@
 :root[data-ui="iron"] .ld-pri { left: 5px; top: 4px; color: var(--k-btn-sel); }
 :root[data-ui="iron"] .ld-qty { right: 5px; bottom: 4px; }
 :root[data-ui="iron"] .ld-qty.is-out { color: var(--k-loss); }
-:root[data-ui="iron"] .ld-coin { position: absolute; right: 4px; bottom: 5px; width: 12px; height: 12px; background: url('../../assets/ui/iron/hud/coin.png') center / 100% 100% no-repeat; pointer-events: none; }
+/* bought at each use: the Action Bar's own word (iron-hud.css .hi-shop) */
+:root[data-ui="iron"] .ld-shop { position: absolute; left: 2px; right: 2px; bottom: 2px; z-index: 1; pointer-events: none; text-align: center; font: 800 var(--t-micro)/1.1 var(--f-ui); color: var(--k-btn-hover); background: color-mix(in srgb, var(--k-bronze-dd) 88%, var(--k-void)); box-shadow: 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost { position: absolute; left: 0; top: 0; z-index: 5; width: var(--ld-cell); height: var(--ld-cell); overflow: hidden; background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; box-shadow: 0 6px 12px var(--k-void); pointer-events: none; }
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 :root[data-ui="iron"] .ld-edits { position: absolute; right: 0; top: calc(var(--ld-gap) - 2px); display: flex; gap: 12px; }
@@ -106,7 +107,11 @@
 :root[data-ui="iron"] .hs-win .ld .ld-line > .hh-tool.ld-step { width: 28px; padding-inline: 0; }
 :root[data-ui="iron"] .ld-dist { width: 18px; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-value); cursor: help; }
 :root[data-ui="iron"] .ld-target { flex: 1; min-width: 0; max-width: 190px; }
-:root[data-ui="iron"] .ld-target select { width: 100%; min-width: 0; height: 30px; min-height: 0; margin: 0 2px; padding: 0 6px; border: 0; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ld-target select { width: 100%; min-width: 0; height: 30px; min-height: 0; margin: 0 2px; padding: 0 22px 0 8px; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
+/* its list and its point as Settings draws a list of choices (iron-settings.css .si-pick) */
+:root[data-ui="iron"] .ld-target select > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
+:root[data-ui="iron"] .ld-target > .ld-line { position: relative; }
+:root[data-ui="iron"] .ld-target > .ld-line::after { content: ''; position: absolute; right: 8px; top: calc(50% - 3px); border: 5px solid transparent; border-top: 6px solid var(--k-bronze); border-bottom: 0; pointer-events: none; }
 :root[data-ui="iron"] .ld-gold .ld-well { width: 72px; }
 :root[data-ui="iron"] .ld-gold input { text-align: right; }
 
@@ -118,7 +123,8 @@
 :root[data-ui="iron"] .ld-foot > :is(.hh-tool, .hw-primary) { flex: none; }
 
 /* New Loadout: the same page, held under the name it is saved by */
-:root[data-ui="iron"] .ld.is-form :is(.ld-gear, .ld-bar, .ld-rules) { filter: brightness(.82); }
+:root[data-ui="iron"] .ld.is-form .ld-gear { filter: brightness(.82); }
+:root[data-ui="iron"] .ld.is-form :is(.ld-bar, .ld-rules) { opacity: .55; }
 :root[data-ui="iron"] .ld.is-form .ld-cell.is-plus::after { display: none; }
 
 /* ── Hunt Supplies ── */

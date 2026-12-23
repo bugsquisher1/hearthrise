@@ -84,7 +84,7 @@ export function patchGrid(root, ctx, sc, view, off) {
 
 /* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Move up and Move down write to the copy, and its Save and Empty slot
    write the copy and then save it (`save`, the builder's Save): one press keeps the change. */
-function openOn(ctx, sc, i, save) {
+function openOn(ctx, sc, i, save, kind) {
   const cs = ctx.character;
   const host = {
     bar: () => sc.draft.slots.slice(),
@@ -94,7 +94,7 @@ function openOn(ctx, sc, i, save) {
     after: () => ctx.refresh('hunt-prep'),
     save,
   };
-  openSlotIn(cs, i, host);
+  openSlotIn(cs, i, host, kind);
   resetConfigureView(cs);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -165,6 +165,8 @@ function startDrag(ctx, sc, repaint, ev, el) {
 export function actGrid(ctx, body, sc, repaint, ev, el, save) {
   const i = Number(el.getAttribute('data-slot'));
   const d = sc.draft;
+  /* the new interface's groups say what an empty tile is for; today's grid has none */
+  const grp = el.getAttribute('data-grp'), kind = !grp ? undefined : grp === 'supplies' ? 'food' : 'spells';
   switch (ev.type) {
     case 'pointerdown':
       if ((ev.pointerType === 'mouse' && ev.button !== 0) || !d || sc.pending || !d.slots[i]) return false;
@@ -172,11 +174,11 @@ export function actGrid(ctx, body, sc, repaint, ev, el, save) {
       return false;
     case 'keydown':
       if (!(ev.key === 'Enter' || ev.key === ' ')) return false;
-      if (d && !sc.pending) openOn(ctx, sc, i, save);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
       return true;
     case 'click':
       if (sc.swallowUntil && ctx.now() < sc.swallowUntil) { sc.swallowUntil = 0; return true; }
-      if (d && !sc.pending) openOn(ctx, sc, i, save);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
       return true;
     default: return false;
   }

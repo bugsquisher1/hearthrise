@@ -34,12 +34,14 @@ export const kits = (o = {}) => (e) => {
   e.hunt_presets = o.none ? [] : [row(0, 'Packs', clone(KITS.axes), 'dual_axe', true), row(1, 'Boss Nights', clone(KITS.shield), 'shield', false), row(2, 'Long Shots', clone(KITS.bow), 'ranged', false)];
   if (o.twin) e.hunt_presets.push(row(3, 'Wide Swings', clone({ ...KITS.axes, boots: 'leather_boots' }), 'dual_axe', false));
   if (o.healer) e.hunt_presets.push(row(3, 'Vespers', clone(KITS.staff), 'restoration', false));
-  e.hunt_settings = Object.assign(setOf(e, 0, 'dual_axe', 'melee_dps'), { presets: o.none ? [{ preset: 0, name: 'Setup 1' }] : e.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })) });
+  if (o.long) { e.name = 'Wolframbartholomewed'; if (o.long === 'bare') { e.equipment = { weapon: 'practice_bow' }; delete e.inventory.bronze_arrows; } }   // a name of twenty letters, and a bow with nothing to shoot
+  e.hunt_settings = Object.assign(setOf(e, 0, o.long === 'bare' ? 'ranged' : 'dual_axe', o.long === 'bare' ? 'ranger' : 'melee_dps'), { presets: o.none ? [{ preset: 0, name: 'Setup 1' }] : e.hunt_presets.map((p) => ({ preset: p.preset, name: p.name })) });
 };
 /** The same hero out in its hunt. */
 export const kitsInHunt = (o = {}) => (e) => {
   inHunt(kits(o))(e);
-  e.hunt.session = { bag: [{ item: 'cooked_trout', left: 60, loaded: 80, essential: false }, { item: 'goldenroot_tea', left: 20, loaded: 30, essential: false }] };
+  e.hunt.session = { bag: [{ item: 'cooked_trout', left: 60, loaded: 80, essential: false }, { item: 'goldenroot_tea', left: 20, loaded: 30, essential: false },
+    { item: 'cooked_shrimp', left: 143, loaded: 200, essential: false }] };   // none of the shrimp is left in the bag
 };
 
 /** The verbs, answered and applied to `s.env` as the server does. */

@@ -84,15 +84,15 @@ export function readBar(cs, draft, view) {
     groups: [{ id: 'supplies', name: t('ironhud.supplies'), at: food.concat(drink, ammo), per: SUPPLY_COLS, add: null }].concat(plan.groups.map((g, i) => ({ id: 'group_' + g.id, name: t('ironhud.group_' + g.id), at: g.at, per: ABILITY_COLS, add: offers[i].add }))) };
 }
 
-/* what a tile shows in its corner: how many are carried, a coin for one bought at each use, 0 for one that has run out */
+/* what a tile shows in its corner: how many are carried, Shop for one bought at each use, 0 for one that has run out */
 function stockHtml(cs, b, sl) {
-  const coin = '<i class="ld-coin" aria-hidden="true"></i>';
+  const shop = '<small class="ld-shop">' + esc(t('ironhud.shop')) + '</small>';
   if (sl.action.type === 'ability') {
     const k = castOf(sl.action, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set }), rune = k && k.rune;
-    return !rune || !rune.id ? '' : rune.source === 'store' ? coin : '<small class="ld-qty">' + whole(rune.have) + '</small>';
+    return !rune || !rune.id ? '' : rune.source === 'store' ? shop : '<small class="ld-qty">' + whole(rune.have) + '</small>';
   }
   const n = b.counts.get(keyOfAction(sl.action)) || 0, c = CONSUMABLES[sl.action.id];
-  return n > 0 && !(c && c.source === 'store') ? '<small class="ld-qty">' + whole(n) + '</small>' : (c && c.source === 'store') || b.store.some((r) => r.id === sl.action.id) ? coin
+  return n > 0 && !(c && c.source === 'store') ? '<small class="ld-qty">' + whole(n) + '</small>' : (c && c.source === 'store') || b.store.some((r) => r.id === sl.action.id) ? shop
     : c ? '<small class="ld-qty is-out">0</small>' : '';
 }
 

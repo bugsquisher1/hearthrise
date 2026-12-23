@@ -5,10 +5,10 @@
 import { lit, pxCanvas, rn } from './brush.js';
 
 /** One stand's width and the step's front, art px (iron-loadouts.css .ld-stand). */
-export const STAND_W = 55;
+export const STAND_W = 45;
 export const STEP = 12;
 const ACROSS = 360;
-const midOf = (i) => i * STAND_W + 27;
+const midOf = (i) => i * STAND_W + 22;
 
 /** The boards, `h` art px high: `picked` the stand lit, `kits` how many hold a loadout, `spare` whether the next one waits for a new one, of `stands`. */
 export function loadoutRack(h, { picked, kits, spare, stands }) {

@@ -45,7 +45,7 @@ export function moveOffWeapon(discipline, abilityId) {
 /** This character's bar edit state (created empty on first use). */
 export function draftOf(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { open: null, draft: null, was: null, from: '', ask: false, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = { open: null, draft: null, was: null, tab: null, from: '', ask: false, error: null, pending: false, msg: '' }; SCRATCH.set(cs, s); }
   return s;
 }
 
@@ -62,12 +62,13 @@ export function openSlot(cs, i, kind) {
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
-export function openSlotIn(cs, i, host) {
+export function openSlotIn(cs, i, host, kind) {
   HOST.set(cs, host);
-  openSlotFrom(cs, i, host.bar());
+  openSlotFrom(cs, i, host.bar(), kind);
 }
 
-/* `kind` 'ammo': an empty slot opens as an ammo pick (the bar's Ammo socket, action-bar.js), so Configure action opens on its Ammo tab. */
+/* `kind`: what an EMPTY slot is opened for, so Configure action opens on its tab: 'ammo' as an ammo pick (the bar's Ammo socket, action-bar.js), 'food' and
+   'spells' from the new interface's groups (hunt-prep/loadout-bar.js, iron-bar.js). Without one it opens on the tab last used. */
 function openSlotFrom(cs, i, bar, kind) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
@@ -76,6 +77,7 @@ function openSlotFrom(cs, i, bar, kind) {
   s.was = cur ? JSON.parse(JSON.stringify(cur)) : null;
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
+  s.tab = !cur && kind ? kind : null;
   s.from = JSON.stringify(slotForSave(s.draft));
   s.ask = false;
   s.error = null;

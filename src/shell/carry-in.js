@@ -13,6 +13,7 @@
 //                          `wait`: a shot above the hero's skill. The press still
 //                          carries it (the units only move; the slot wakes at the level,
 //                          designer 2026-11-03), and every line says it can't be shot yet
+//   huntSupplyRows(cs)     Hunt Supplies' list: carryRows, and what the hunt carries with none left in the bag
 //   carryFor(cs, action)   the rows one bar action can use: its own item, or every
 //                          rune its spell's slot ticked
 //   carryWords(row)        "Carry 40 into this hunt"
@@ -79,6 +80,16 @@ export function carryRows(cs) {
     .map((r) => ({ id: r.id, have: r.qty, inHunt: (hunt.find((x) => x.id === r.id) || {}).qty || 0,
       max: Math.min(r.qty, CARRY_MAX), named: bar.some((a) => spends(a, r.id, worn)), wait: s ? waitOf(r.id, s.role, skills) : null }))
     .sort((a, b) => Number(b.named) - Number(a.named) || b.have - a.have || (a.id < b.id ? -1 : 1));
+}
+
+/** Hunt Supplies' list (?ui=iron, windows/hunt-prep/loadouts.js): the rows above, and what the hunt carries with none of it in the bag to bring (`max` 0:
+    nothing to press). What the bar names first, then the most carried. On the way home the hunt's own stand alone, none to press. [] in town. */
+export function huntSupplyRows(cs) {
+  const rows = carryRows(cs) || [], bag = bagOf(cs) || [], s = settingsOf(cs), worn = wornOf(cs);
+  const bar = s ? s.slots.filter((sl) => !sl.empty && sl.enabled !== false).map((sl) => sl.action) : [];
+  const only = (huntBagOf(cs) || []).filter((x) => SUPPLIES[x.id] && !rows.some((r) => r.id === x.id))
+    .map((x) => ({ id: x.id, have: (bag.find((b) => b.id === x.id) || {}).qty || 0, inHunt: x.qty, max: 0, named: bar.some((a) => spends(a, x.id, worn)), wait: null }));
+  return rows.concat(only).sort((a, b) => Number(b.named) - Number(a.named) || b.inHunt - a.inHunt || b.have - a.have || (a.id < b.id ? -1 : 1));
 }
 
 /** The rows one bar action can use (its own item, the worn ammo for "loaded", every tier of a rune spell's family), [] when

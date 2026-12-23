@@ -275,7 +275,7 @@ async function wardrobeRules(open, shot, fails) {
     await page.click(S + '[data-hs-act="confirm-yes"]');
     await page.waitForTimeout(900);
     if (keeps().length !== 1 || keeps()[0].p_price_seen !== price || !/Available Owned by All Heroes/i.test(await read()) || (await page.$(S + '[data-hs-act="wd-keep"]'))) fails.push('LO-8 one Keep sent ' + JSON.stringify([keeps(), await read()]));
-    if (!/Kept ?1/i.test(await words(page, S + '.sp-cats'))) fails.push('LO-8 the Kept shelf is not offered: ' + JSON.stringify(await words(page, S + '.sp-cats')));
+    if (!/Owned ?1/i.test(await words(page, S + '.sp-cats'))) fails.push('LO-8 the Kept shelf is not offered: ' + JSON.stringify(await words(page, S + '.sp-cats')));
     /* a balance short of the price, then Premium lapsed with one look kept */
     await push({ open: true, balance: 150, worn: null });
     await pick('barrow_graveknight');

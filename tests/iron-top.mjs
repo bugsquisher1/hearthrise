@@ -44,7 +44,7 @@
 //         Analyzer, and a locked slot holds its padlock and its Level, or the weapon it needs, whole (hunting review H159); from 1279 to 955 the menu
 //         stands as one row over the bar with its three words, nothing of the HUD lies on another, and a board makes the menu wait (town review T158, T159)
 //   IT-29 a hunt under 1280 px with its whole plate: a notice lies on nothing, the menu's row over the bar included, the four cards stand whole from
-//         720 px of page height up, and a long hunting ground name stands clear of the gold (town review T166, T167)
+//         720 px of page height up, and a long hunting ground name stands clear of the gold, on a laptop too (town review T166, T167, T169)
 //   IT-22 Start Hunt with the ground's pictures still on their way: the town keeps its own screen and Hunts stays as the press left it, then the World, the
 //         strip and the hunt's panels turn in one frame; a ground that never loads hides the panels for 8 s at most (hunting review H105)
 //   IT-27 the action bar's last slot reads Ammo or Whetstone by the hero's weapon, with its picture, so does its window, and a Wand hero has none (owner 2026-12-23)
@@ -891,6 +891,24 @@ async function plateNewsRule({ fails, open, shot }) {
   }
 }
 
+/* ...and the longest name there is, on a laptop in Portuguese, clear of the gold too (town review T169) */
+async function longNameRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pt-BR@1')); }, mutateEnv: (e) => { FOUR(e); e.hunt.hunt_id = e.party.hunt = 'coppercap_warrens_called'; } }), p = o.page;
+  if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-party .hp-m').length === 4 && /Testa-de-Cobre/.test(document.querySelector('.ht-name')?.textContent || ''), null, 8000))) { fails.push('IT-29 no hunt with the longest name: ' + (await p.evaluate(() => document.querySelector('.ht-name')?.textContent).catch(() => ''))); await o.ctx.close(); return; }
+  await p.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[1366, 768], [1366, 641], [1280, 720]]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(700);
+    await p.addStyleTag({ content: '.ht-facts { box-sizing: border-box; min-width: 360px; }' });
+    await p.waitForTimeout(400);
+    await shot(p, 'long-name-' + width + 'x' + height);
+    const b = await boxes(p, { name: '.ht-ground', purse: '.hs-launchers', plate: '.ht-bar' });
+    if (!b.name || !b.purse || over(b.name, b.purse) || b.name.r > b.purse.l) fails.push('IT-29 the longest name lies on the gold at ' + width + 'x' + height + ': ' + JSON.stringify(b));
+  }
+  if (o.errors.length) fails.push('IT-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
@@ -918,7 +936,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-28')) await bleedRule(k);
     if (k.runs('IT-22')) await turnRule(k);
     if (k.runs('IT-23')) await smallRule(k);
-    if (k.runs('IT-29')) await plateNewsRule(k);
+    if (k.runs('IT-29')) { await plateNewsRule(k); await longNameRule(k); }
   });
 }
 
@@ -1026,7 +1044,7 @@ async function narrowRule({ fails, open, shot }) {
     const host = document.querySelector('.char-strip'), lis = [...host.querySelectorAll('.char-tab-row')], own = lis.find((li) => li.querySelector('.it-face')), allies = lis.filter((li) => li.classList.contains('is-ally'));
     const say = (li, name) => { const n = li.querySelector('.char-tab-name'), stam = li.querySelector('.it-stam > b'); n.textContent = name; n.classList.remove('is-long'); if (stam) stam.textContent = '11 h 59 min'; };
     allies.slice(1).forEach((li) => li.remove());
-    say(allies[0], 'Nell');
+    say(allies[0], 'Bartholomew Ashgrove');
     say(own, 'Vera Holt');
     for (const name of ['Ivo', 'Edda', 'Nell']) { const li = own.cloneNode(true); say(li, name); own.parentElement.append(li); }
     document.querySelector('.hs-launchers').style.minWidth = '200px';   // Tasks and six digits of gold
@@ -1036,6 +1054,10 @@ async function narrowRule({ fails, open, shot }) {
     return host.className;
   });
   const cut = await p.evaluate(WORDS_AT, '.char-strip'), stand = await bar();
+  /* ...and the friend's own name, twenty letters too, in two lines over its Level, all inside the bar */
+  const friend = await p.evaluate(() => { const li = document.querySelector('.it-heroes .is-ally'), row = document.querySelector('.it-heroes').getBoundingClientRect(), of = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, n = li.querySelector('.char-tab-name'), a = of(n), b = of(li.querySelector('.it-level'));
+    return n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1 && a.top >= row.top - 1 && a.bottom <= b.top + 2 && b.bottom <= row.bottom ? '' : [n.scrollHeight, n.clientHeight, n.scrollWidth, n.clientWidth, a.top, a.bottom, b.top, b.bottom, row.top, row.bottom].map(Math.round).join(); });
+  if (friend) fails.push('IT-24 a friend\'s name of twenty letters beside four heroes is cut: ' + friend);
   await shot(p, 'narrow-five');
   if (cut.length || !stand.order) fails.push('IT-24 five heroes in the top bar on half a screen: ' + cut.join(' | ') + ' ' + JSON.stringify(stand) + ' ' + five);
   await p.evaluate(() => window.__five());
@@ -1085,8 +1107,10 @@ const MUTANTS = [
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
   ['IT-24 five heroes cut each other\'s time on half a screen (T168)', 'src/shell/widgets/iron-top.js', 'bare = small.over;', 'bare = false;'],
+  ['IT-24 a friend\'s name is cut beside four heroes (T168)', 'src/styles/iron-top.css', 'white-space: normal; overflow-wrap: anywhere; }', '}'],
   ['IT-29 a notice lies under the menu\'s row (T166)', 'src/shell/hud-room.js', "      way.push(...dockBars(worldHud.ownerDocument, rel));", '      '],
   ['IT-29 a long name runs under the gold on half a screen (T167)', 'src/styles/iron-hud.css', '@container hud (max-width: 1060px)', '@container hud (max-width: 106px)'],
+  ['IT-29 the longest name runs under the gold on a laptop (T169)', 'src/shell/widgets/hunt-topbar.js', 'name.textContent.length > 20', 'name.textContent.length > 200'],
   ['IT-29 the tall cards open beside a wide plate at 1100x800 (T167)', 'src/shell/widgets/party-panel.js', 'SLIM_CARDS_ROOM = 1000', 'SLIM_CARDS_ROOM = 800'],
   ['IT-23 a low half screen shows three of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],

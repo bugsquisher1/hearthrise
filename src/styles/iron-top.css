@@ -94,6 +94,11 @@
 /* ...and where that is still short: no crest, and the time without its hourglass */
 :root[data-ui="iron"] .app.is-game > .char-strip.is-bare { grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 108px), 1fr) auto minmax(var(--it-r, 290px), 1fr); }
 :root[data-ui="iron"] .char-strip.is-bare :is(.world-title, .it-stam > i) { display: none; }
+/* a friend's name in two lines over its Level, whole: "Nell Ashgrove" read "Nell A…" (T168); the crown stands beside the Level */
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-lead { position: absolute; right: 8px; bottom: 3px; }
+:root[data-ui="iron"] .char-strip.is-bare .char-ally { padding: 0 2px 0 6px; }
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-main { gap: 1px; }
+:root[data-ui="iron"] .char-strip.is-bare .is-ally .char-tab-name { font-family: var(--f-ui); line-height: 1; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
 
 /* ── Tasks, Heroes and the gold ── */
 :root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }

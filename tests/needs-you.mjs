@@ -320,12 +320,13 @@ ARMS['NY-TOP'] = async (X) => {
   if (!high || high.hunt !== 'pyre_field') out.push('a Level 78 hero at Hask\'s Ford\'s top reads ' + JSON.stringify(high));
   /* QA pass 11 A10: a four of the Sewer at 15, held at its top, read "Ready for Wickstead", which paid it less. What pays it 1.1 of the Sewer is a move, a tie or
      less is none, and no number is no row */
-  const SEWER = 'millrace_sewer', sTop = DANGER_GROUNDS[SEWER].topStep;
-  const seated = (o) => X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { ...(o ? pays(15, o) : {}), level: Object.assign({}, FIXTURE.level, { level: 15 }),
-    danger: { risk: 'steady', held: { [SEWER]: sTop }, playing: { hunt: SEWER, from: 'steady', risk: 'steady', start: 0, step: sTop, cool: 0 } } })],
+  /* (the Thicket at 13 since the early Levels: the Sewer ends at 9, so a hero of 15 there is told to move whatever the next ground pays) */
+  const WOOD = 'meadowbrook_thicket', sTop = DANGER_GROUNDS[WOOD].topStep;
+  const seated = (o) => X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { ...(o ? pays(13, o) : {}), level: Object.assign({}, FIXTURE.level, { level: 13 }),
+    danger: { risk: 'steady', held: { [WOOD]: sTop }, playing: { hunt: WOOD, from: 'steady', risk: 'steady', start: 0, step: sTop, cool: 0 } } })],
     plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
-  if (seated({ [SEWER]: 700, wickstead: 690 }) || seated({ [SEWER]: 700, wickstead: 765 })) out.push('a company of the Sewer was sent to the same pay or less: ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 765 })));
-  if (!seated({ [SEWER]: 700, wickstead: 775 }) || seated({ [SEWER]: 700, wickstead: 775 }).hunt !== 'wickstead') out.push('a company that earns 1.1 of the Sewer in Wickstead reads ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 775 })));
+  if (seated({ [WOOD]: 700, wickstead: 690 }) || seated({ [WOOD]: 700, wickstead: 765 })) out.push('a company of the Thicket was sent to the same pay or less: ' + JSON.stringify(seated({ [WOOD]: 700, wickstead: 765 })));
+  if (!seated({ [WOOD]: 700, wickstead: 775 }) || seated({ [WOOD]: 700, wickstead: 775 }).hunt !== 'wickstead') out.push('a company that earns 1.1 of the Thicket in Wickstead reads ' + JSON.stringify(seated({ [WOOD]: 700, wickstead: 775 })));
   if (seated(null) || seated({})) out.push('a company the server sent no pay is told ' + JSON.stringify(seated(null) || seated({})));
   /* the Ash Gardens' top (90-99; Krell's Hold's 85-110 until v0.3.16): the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
   const mTop = DANGER_GROUNDS[LAST].topStep;

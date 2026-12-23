@@ -498,6 +498,8 @@ export const REASONS = Object.freeze({
     { cond: '!can || !!sc.wblockConfirm', words: "t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote'", where: 'the work block quote line: how much more gold the next block needs' },
   ],
   'src/shell/windows/work-bench.js': [
+    /* 1693-tool-fittings.sql: an option of the fitting's picker, off while the company has none of that kind */
+    { cond: 'f.leftMs < 1 && f.stock < 1', words: "t('work.fit_out'", where: 'a tool fitting in the picker: the line under it says none is in Storage, and the Jobs list has the recipe that makes it' },
     { cond: '!!sc.pending || !!sc.benchAsk', words: "sc.benchAsk || ''", where: 'the workstation\'s Buy while its question is open: the question under it (or, on a sheet, over it)' },
     { cond: 'short || !!lack || !!sc.pending', words: 'short ? feeShort(cs, next.price)', where: 'the question\'s Buy: the line beside the tier (its price and how much more gold, or Not enough materials) and the table over it, a row a good with what is missing' },
   ],

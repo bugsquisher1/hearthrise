@@ -134,7 +134,7 @@ export const BENCH_TEXT = Object.freeze({
   gathering: 'Gathering',
   tool_only: 'Tool Required',
   in_house: 'House',
-  /* TRAIN AFTER THIS JOB (1654-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
+  /* TRAIN AFTER THIS JOB (1687-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
      its skill under the order, the tip, and the running job's Then row */
   after_job: 'Then',
   train_after: 'Train After This Job',

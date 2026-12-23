@@ -573,7 +573,7 @@
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",
    "hr-hunt-tally-prune | 41 9 * * * | select public.hr_hunt_tally_prune(20000)",
    "hr-intents-prune | 17 * * * * | select public.hr_intents_prune()",
-   "hr-job-then | * * * * * | select public.hr_job_then_sweep(50)",
+   "hr-job-then | * * * * * | select public.hr_job_then_sweep(50), public.hr_job_then_prune()",
    "hr-kill-credit-prune | 40 4 * * * | select public.hr_kill_credit_prune()",
    "hr-leave-then | 10 seconds | select public.hr_leave_then_sweep(50)",
    "hr-ledger-hours | 6-56/10 * * * * | select public.hr_ledger_hours_fold(50000)",
@@ -702,6 +702,7 @@
   "account_time_offers",
   "account_wallet",
   "account_work_benches",
+  "account_work_fits",
   "account_work_tools",
   "active_bounty",
   "cache_days",
@@ -793,14 +794,13 @@
   "tower_progress",
   "tower_runs",
   "town_works_gifts",
+  "trade_job_then",
   "trade_jobs",
   "trait_piece_gifts",
   "trait_piece_seats",
   "trait_pieces",
   "trait_rerolls",
-  "world_finds",
-  "trade_job_then",
-  "friend_marks"
+  "world_finds"
  ],
  "_player_value_tables_why": [
   "THE CLASS OF THESE IS NOT NEGOTIABLE: restore_only, always. They hold a",
@@ -877,6 +877,7 @@
   "hr_mode_board": "The Burning Tower's board (2027-04-30-tower-board.sql): each hero's best floor and when it was first reached, one row per hero per session mode. Player-scoped by user_id, but DERIVED: tower_progress (restore_only) is the record, and re-running the file's §3 backfill (raise-only) rebuilds every row from it. Lost and not rebuilt, nobody holds a place until each hero's next record.",
   "hr_mode_board_last": "The last climb's place on the Tower board (2027-04-30-tower-board.sql): its rank when it ended and the heroes it passed, one row per hero per mode, overwritten by the next climb. Player-scoped by user_id, no value: lost, one end card shows no Rank or Passed row.",
   "friend_link_codes": "A server-made code a player shares to bring a friend in. No value: a lost code is re-made on the next ask (a link already shared stops working).",
+  "friend_marks": "A player's own favorites and notes on friends (1650-friend-marks.sql). It carries no value and gates nothing; lost, a player marks and writes them again.",
   "friend_link_redeemed": "A once-per-account marker for arriving by a friend's link. It carries no value: what it guards is a friendship, and a lost row lets a new account make one more.",
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
@@ -986,6 +987,12 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE (bought with gold, 150,000 to 3,700,000 a tier). The workbench tiers an ACCOUNT bought past the first, one row a trade (1502-work-benches.sql, 09-crafting 4.19). Written only by hr_bench_buy under the account sink key; RLS on, no client privilege. A rebuild returns it EMPTY: every company is back on tier 1 and its higher recipes are shut. The ledger (intent work_bench:<trade>:<tier>:<price>, gold_kind town_work) re-derives it only inside the ledger's retention window. Restore it with the heroes.",
+   "replay": 0
+  },
+  "account_work_fits": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE, small (1693-tool-fittings.sql, 09-crafting 4.22): the work-ms left on each kind of tool fitting an ACCOUNT has in use, under 0 when the next one owes it. Written only by a job's start and its settle. A rebuild returns it EMPTY: every company loses at most one crafted fitting's 15 hours a kind. The ledger (meta reason work_fit) says each one taken. Restore it with the heroes.",
    "replay": 0
   },
   "account_work_tools": {
@@ -1185,8 +1192,8 @@
   "friend_marks": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "replay": 0,
-   "note": "1650-friend-marks.sql, ships EMPTY. One row an account and friend: a favorite and a note of up to 90 characters the player typed, theirs alone. Written only by hr_friend_mark and cleared with the friendship (hr_friend_marks_clear on friend_links); RLS on, no policy, no client grant. No gold and no progress, but the player's own words: a rebuild returning it EMPTY loses every note and favorite, and nothing can write them again: restore it."
+   "note": "1650-friend-marks.sql, ships EMPTY. One row an account and friend: a favorite and a private note of 90 characters, the writer's alone. Written only by hr_friend_mark, ended with the friendship (a trigger on friend_links); no client grant. Lost, every player's notes on friends are gone and have to be written again; no value at stake.",
+   "replay": 0
   },
   "friend_requests": {
    "class": "restore_only",
@@ -1331,7 +1338,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 318,
+   "replay": 319,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -1402,7 +1409,7 @@
   "hr_cache_rows": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): every find a cache may offer (gear, parts, bench bundles) by ground, kind and seat. Empty, an opened cache draws nothing and hr_cache_open refuses; rebuilt from repo, never restored.",
-   "replay": 616
+   "replay": 612
   },
   "hr_cache_terms": {
    "class": "seeded",
@@ -1412,7 +1419,7 @@
   "hr_cache_traits": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): the rank I Traits a cache may offer as a piece, by ground and slot. Empty, no cache ever offers a Trait piece; rebuilt from repo, never restored.",
-   "replay": 63
+   "replay": 68
   },
   "hr_carry_parts": {
    "class": "seeded",
@@ -1954,7 +1961,7 @@
   },
   "hr_hunt_end_reasons": {
    "class": "seeded",
-   "replay": 23,
+   "replay": 21,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): END_ORDER (src/data/hunt-sessions.js): the reasons the settle applier may end a hunt with. Since 2027-03-24-rune-supply-hunt-sessions-catalogue.generated.sql: runes_out (15 -> 16). Since 2027-05-28-cellar-outgrown-hunt-sessions-catalogue.generated.sql: outgrown (17 -> 18). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_ground_spawns": {
@@ -1979,7 +1986,7 @@
   },
   "hr_hunt_limits": {
    "class": "seeded",
-   "replay": 46,
+   "replay": 45,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the session limits (presets, slots, conditions, bag lines, falls and hours ranges, cooldowns, vigour_low threshold, sessions kept). Every RPC reads them; a missing key fails the RPC closed. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_resumable_kinds": {
@@ -2040,7 +2047,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1407,
+   "replay": 1410,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2100,7 +2107,7 @@
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1482,
+   "replay": 1485,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2239,7 +2246,7 @@
   },
   "hr_piece_bases": {
    "class": "seeded",
-   "replay": 440,
+   "replay": 502,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the bases a ground drops in each Trait slot at its base item Level. Empty, every found piece is refused (piece_base). Rebuilt from repo, never restored."
   },
   "hr_piece_depths": {
@@ -2650,7 +2657,7 @@
   },
   "hr_titles": {
    "class": "seeded",
-   "replay": 106,
+   "replay": 7,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
   "hr_tower_first_gold": {
@@ -2709,7 +2716,7 @@
   },
   "hr_trade_kinds": {
    "class": "seeded",
-   "replay": 38,
+   "replay": 41,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/data/trades.js and src/core/trades.js): one row a kind of good, its work in micro-hours, its own work, inputs and hunted inputs. No verb reads it yet; once the job slice does, empty means every trade twin answers null and no job can start. Rebuilt from repo, never restored."
   },
   "hr_trade_levers": {
@@ -2719,7 +2726,7 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 144,
+   "replay": 147,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
   },
   "hr_trade_tools": {
@@ -2776,6 +2783,11 @@
    "class": "seeded",
    "replay": 1,
    "note": "Generated catalogue (1059-company-trades-catalogue.generated.sql, tools/gen-work-day.mjs from src/data/work-day.js): one row, a hero's free town-work day and Premium's extra, the skill categories that are company trades and the pointer kinds that are town work. Empty, hr_work_base_ms answers null, the work_day section is broken and no skill reads as a trade (the projection trigger passes every write through). Rebuilt from repo, never restored."
+  },
+  "hr_work_fits": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "Generated catalogue (1692-tool-fittings-catalogue.generated.sql, tools/gen-work-benches.mjs from src/data/trades.js WORK_FITS): each tool fitting's item, its hours and what it adds. Empty, hr_work_fit_set answers bad_fit and every job runs plain. Rebuilt from repo, never restored."
   },
   "hr_work_tool": {
    "class": "seeded",
@@ -3038,6 +3050,11 @@
    "wiped_at_cutover": false,
    "note": "M8 S2 (2026-09-23). THE WORLD TICK'S LEASE AT PARTY GRAIN, plus the shadow watermark and the per-member continuation carrier — hr_tick_ownership's classification and for hr_tick_ownership's reasons. `operational` and not `operator_tunable` because the repo authors NO row for it: hr_party_roster seeds one per live hunt on every fire, so a rebuild brings it back EMPTY and empty is the fail-safe (NOT OWNED, and the next roster call re-seeds it). It holds no player value: `party_hunt.accrued_to` is the single source of truth for what the party has been paid to, `shadow_accrued_to` and `shadow_state` exist only while the tick is in SHADOW and pays nothing, and both are CLEARED by the first armed settle. A lease is at most 300 s old by construction. Losing every row costs one flush window of shadow chaining — a measurement that restarts and under-reports, which is the honest direction — and costs no player anything. RLS enabled AND FORCED, zero policies, zero grants, so no client can read it, write it or learn from it."
   },
+  "piece_depth_move": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "1631-piece-depth-hold.sql: ONE row, moved_at: when a Depth's first step (hr_piece_depths) last really moved, stamped only by the Trait-piece catalogue file (tools/gen-trait-pieces.mjs) and null until a move. Read only by hr_hunt_settle_refused to hold (not count) a piece_depth refusal for 30 min after a move. A rebuild seeds it null or stamps its own replay's move, which only changes a deploy-gap exemption: no player value, nothing owned, ranked or traded derives from it."
+  },
   "player_action_sets": {
    "class": "restore_only",
    "wiped_at_cutover": false,
@@ -3209,7 +3226,7 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "replay": 0,
-   "note": "PLAYER VALUE (1654-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
+   "note": "PLAYER VALUE (1687-job-then-train.sql): one row a town job that finished by itself while its hero had a skill to train next; pending until hr_job_then_start opens the training (its key, once a job) or records why the hero waited. Written only by the trigger hr_job_then_note and hr_job_then_start; RLS on, no policy, no client grant. A rebuild returning it EMPTY loses the pending hand-overs (those heroes wait in town instead of training) and the Work screen's last outcome line: restore it."
   },
   "trade_jobs": {
    "class": "restore_only",

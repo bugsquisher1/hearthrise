@@ -5,8 +5,7 @@
 // THE RULE, per monster: one row of an item this monster and no other drops (the rows below for the first grounds, each scale ground's
 // pack for its own), at uncommon odds (IMBUE_DROP), raw (the vendor bids a fifth of its book value), its book value 2 gold a Level of its
 // dropper (imbueValueFor). The item carries `part: true`, so the drop rule finds it.
-// WHAT A PART IS FOR. An imbuement row (src/data/imbue-rules.js) names the one part it is made from, at that part's ground's band, and a
-// step bench may take a ground's part (src/data/drop-hours.js made.part). A part no row names is Junk in the bag and sells (the bag's
+// WHAT A PART IS FOR. An imbuement row (src/data/imbue-rules.js) names the one part it is made from, at that part's ground's band. A part no row names is Junk in the bag and sells (the bag's
 // rule, src/shell/bag-model.js plannedUse). The old `imbue: { kind, tier }` field promised an imbuement every part would feed; the
 // redesign makes imbuements a sample of rows instead, each a trade between two grounds (21 D-12).
 // Five of the first grounds' parts below make the first five imbuements, half the size of a later one (imbue-rules.js IMBUE.openBand,

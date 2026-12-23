@@ -84,7 +84,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The eighteen banded armor pieces are added; no row moves. */
 /* THE DAILY BOARD (2026-12-22, backlog brief 2): 1405 is applied history. Nine tasks from Wickstead to the Warrens, Bellstone Cut's first, and five
    new columns: what each task does on the daily board (src/data/tally-tasks.js boardFacts). 1555-tally-daily-board.sql reads them, behind its switch. */
-export const OUT_FILE = '1554-tally-daily-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1554-tally-daily-catalogue.generated.sql is history; Tamsin's catalogue whole: the Sewer comes before the Thicket, the Rat King pays 4600 gp (was 4700). */
+export const OUT_FILE = '1637-early-levels-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

@@ -51,7 +51,7 @@ export const GLOSSARY = {
   word_tally: 'Zlecenia',
   tip_tally: 'Tablica zleceń Tamsin. Zapłata za ukończone zlecenie czeka na powrót bohatera do miasta.',
   word_trait: 'Cecha',
-  tip_trait: 'Premia na Rzadkim sprzęcie. Każde łowisko daje własne Cechy, a karta przedmiotu mówi, co robią.',
+  tip_trait: 'Premia, którą daje element wyposażenia: Rzadki przedmiot ma jedną, a Bardzo Rzadki dwie. Każde łowisko ma własne Cechy, a karta przedmiotu pokazuje, co daje każda z nich.',
   word_slot_order: 'Kolejność miejsc',
   tip_slot_order: 'Bohater najpierw sprawdza miejsce 1, potem 2, i używa pierwszego, które jest gotowe. Ataki, zaklęcia i jedzenie wybiera osobno.',
   word_condition: 'Warunek',

@@ -12,7 +12,6 @@
 // chat's System lines. Every number is the server's; nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { marketMine, mineNow } from '../session/market-intents.js';
-import { uiIron } from '../render/ui-skin.js';
 import { noticesSince, noticeLines } from './market-news.js';
 import { noteTradingRules } from './windows/market-door.js';
 
@@ -20,13 +19,12 @@ const EVERY_MS = 60 * 1000;
 const HEAR_MS = 5 * 1000;   // how soon an answer the open window was given is heard here (no read of its own)
 
 const lengthOf = (list) => (Array.isArray(list) ? list.length : 0);
-/* what the account has up for sale: its stacks and, under the new interface, its single Rares */
-const upIn = (body, rares) => lengthOf(body.listings) + (rares ? lengthOf(body.pieces) : 0);
+/* what the account has up for sale: its stacks and its single Rares */
+const upIn = (body) => lengthOf(body.listings) + lengthOf(body.pieces);
 
 /** Tell the player what they have not heard; mounted once per signed-in page. @returns {{destroy(): void}} */
 export function mountMarketWatch(win, account, alerts) {
   let timer = 0, gone = false, told = false, busy = false, open = 0, readAt = 0, heard = null;
-  const iron = () => uiIron(win.document);
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
   const seenOf = () => account.characters().reduce((m, c) => {
     const r = c.record && c.record.residue && c.record.residue.marketSeen;
@@ -50,7 +48,7 @@ export function mountMarketWatch(win, account, alerts) {
     heard = body;
     /* the rules are the market's, the same for every hero: the bag's List on market reads them (windows/market-door.js tradingShut) */
     for (const c of account.characters()) noteTradingRules(c, body.rules);
-    open = upIn(body, iron());
+    open = upIn(body);
     const history = Array.isArray(body.history) ? body.history : [];
     const seen = seenOf();
     const { rows, newest } = noticesSince(history, seen);
@@ -75,14 +73,14 @@ export function mountMarketWatch(win, account, alerts) {
 
   function tick() {
     if (gone) return;
-    if (iron()) hearNewest();
-    if (open > 0 && !win.document.hidden && (!iron() || Date.now() - readAt >= EVERY_MS)) check();
-    timer = win.setTimeout(tick, iron() ? HEAR_MS : EVERY_MS);
+    hearNewest();
+    if (open > 0 && !win.document.hidden && Date.now() - readAt >= EVERY_MS) check();
+    timer = win.setTimeout(tick, HEAR_MS);
   }
 
   /* The first read waits for a hero: the account opens its characters after this mounts. */
   const off = account.subscribe((why) => { if (!told && why === 'opened') check(); });
   if (viewed()) check();
-  timer = win.setTimeout(tick, iron() ? HEAR_MS : EVERY_MS);
+  timer = win.setTimeout(tick, HEAR_MS);
   return { destroy() { gone = true; win.clearTimeout(timer); if (typeof off === 'function') off(); } };
 }

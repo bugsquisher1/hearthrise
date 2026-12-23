@@ -251,7 +251,7 @@ async function checks(overrides, shots, opts) {
         if (!re.test(why || '') || !off) fails.push('TI-6 with ' + name + ' it says ' + JSON.stringify(why) + (off ? '' : ', and Start is on'));
         await ctx.close();
       }
-      /* one of a party trains by itself (1654-job-then-train.sql): the window asks for no Leave Party */
+      /* one of a party trains by itself (1687-job-then-train.sql): the window asks for no Leave Party */
       { const { ctx, page, ready } = await on({ ...ITEMS, env: party }), why = ready ? await said(page, '.tr-why') : null;
         if (!ready || why || !(await page.$(W + '[data-hs-act="train-start"]:not([disabled])')) || await page.$(W + '[data-hs-act="leave-party"]')) fails.push('TI-6 a hero in a party cannot start: ' + JSON.stringify(why));
         await ctx.close(); }

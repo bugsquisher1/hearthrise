@@ -6,7 +6,7 @@
 //   node tests/combat-training-db.mjs            the guard
 //   node tests/combat-training-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2027-04-16-combat-training.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/2027-05-20-yard-stop.sql supabase/migrations/1654-job-then-train.sql
+// mutant-anchors: supabase/migrations/2027-04-16-combat-training.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/2027-05-20-yard-stop.sql supabase/migrations/1687-job-then-train.sql
 //
 //   TD-VERB    the view quotes the catalogue's price; a forged price is quote_changed and charges nothing; the first hour is charged on the
 //              server's number, one shop row on the caller's key, and a replay charges once; a hero in a party trains on its own instance, the party's untouched (1654); no other door
@@ -111,7 +111,7 @@ async function verbArm(bootFn) {
   /* a party */
   await hero(db, M, b);
   await db.query('select public.hr_party_open($1::uuid, 0)', [b]);
-  /* 1654-job-then-train.sql (Tyler 2026-12-21): a member trains as it works a job, on its own instance; the party keeps its ground and clock */
+  /* 1687-job-then-train.sql (Tyler 2026-12-21): a member trains as it works a job, on its own instance; the party keeps its ground and clock */
   const party = async () => JSON.stringify(await q(db, `select p.id, p.hunt_id, i.hunt_id as at, i.settled_to, (select count(*) from public.hunt_sessions h where h.instance_id = p.id) as inside
     from public.hunt_party_members m join public.hunt_parties p on p.id = m.party_id left join public.hunt_instances i on i.id = p.id where m.user_id = $1`, [b]));
   const stood = await party(), bfee = await feeOf(db, b);

@@ -25,12 +25,13 @@ import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
 import { toolSpeed, toolXpB, toolDouble } from '../core/tools.js';
-import { listWords, whole } from '../render/format.js';
+import { listWords, whole, hoursWords } from '../render/format.js';
 import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../data/drinks.js';
 import { MONSTERS } from '../data/monsters.js';
 import { CROPS, EQUIP_SLOT_META } from '../data/gathering.js';
-import { TRADES } from '../data/trades.js';
+import { TRADES, KINDS, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
+import { workSwitchOn } from '../session/work-switch.js';
 import { jobRecipes } from '../core/trades.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
@@ -66,14 +67,16 @@ const typeWord = (type, or) => (TYPES.has(type) ? t('item.type_' + type) : t(or)
 /* a Signature's type word by its slot (src/data/signatures.js): any other slot is armor */
 const SIG_TYPE = Object.freeze({ weapon: 'weapon', necklace: 'jewelry', ring: 'jewelry' });
 
-let INDEX = null;
+const INDEXES = [null, null];
 /* item -> { drops:[monster], made:[trade], from:[gather trade], at:{trade: lowest Level}, row:{trade: the job recipe at that Level}, shop,
    inputOf:[[trade, output, job, recipe, Level]] }, built once. Since the bench cut (09-crafting 4.17) every made and gathered good is a JOB's
    (src/core/trades.js jobRecipes, the rows hr_trade_job_start sells): its trade and the Level that opens it, its row the link's target
-   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today. */
+   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today.
+   A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on: no job makes one before. */
 function index() {
-  if (INDEX) return INDEX;
-  INDEX = new Map();
+  const lit = workSwitchOn() ? 1 : 0;
+  if (INDEXES[lit]) return INDEXES[lit];
+  const INDEX = INDEXES[lit] = new Map();
   const at = (id) => { let r = INDEX.get(id); if (!r) { r = { drops: [], made: [], from: [], at: {}, row: {}, shop: false, inputOf: [] }; INDEX.set(id, r); } return r; };
   for (const [mid, m] of Object.entries(MONSTERS)) for (const d of (m && m.drops) || []) if (d && d.id) at(d.id).drops.push(mid);
   /* the lowest Level a trade gets it at, and the job that does it there (the row a link opens) */
@@ -82,6 +85,7 @@ function index() {
     if (!(lv >= row.at[trade])) { row.at[trade] = lv; row.row[trade] = rowId || null; }
   };
   for (const j of jobRecipes()) {
+    if (!lit && KINDS[j.kind].ships === 'tools') continue;
     const r = at(j.face);
     (j.stage === 'gather' ? r.from : r.made).push(j.trade);
     lowest(r, j.trade, j.R, j.id);
@@ -117,6 +121,7 @@ export function kindWords(id, piece) {
   /* a made imbuement: the slot it goes on (shell/imbue-words.js), never a plain Material */
   const imb = imbueOfItem(id);
   if (imb) return t('item.kind_imbue', { slot: slotLabel(imbueSlotOf(imb)) });
+  if (it.tag === 'tool') return t(fitOf(id) ? 'work.fit_label' : 'item.type_tool');   // a trade's tool, or what it is fitted with
   if (k === 'material') return t('item.kind_material');
   /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it (Valuables: "Rare" is a Trait piece's) */
   if (k === 'rare' && !it.type) return t('item.kind_rare');
@@ -326,12 +331,25 @@ export function usesOf(id) {
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
   if (benchSpends(id)) out.push(t('item.bench_asks'));
+  const trade = it.tag === 'tool' && Object.keys(TRADES).find((k) => toolItemOf(k) === id), fit = it.tag === 'tool' && fitOf(id), hours = hoursWords(WORK_TOOL.madeHours * 3600000);
+  if (trade) out.push(t('item.tool_use', { skill: TRADES[trade].name, hours }));
+  if (fit) out.push(t('item.fit_use', { effect: fitEffect(WORK_FITS[fit]), hours }));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;
+}
+
+/* the fitting item `id` is (src/data/trades.js WORK_FITS), or undefined */
+const fitOf = (id) => Object.keys(WORK_FITS).find((k) => fitItemOf(k) === id);
+
+/** What a fitting does, from its row (the server's, or src/data/trades.js WORK_FITS): "+10% speed". Pure. */
+export function fitEffect(f) {
+  const pct = (pm) => whole(Math.round(pm / 10));
+  return listWords([f.pacePm > 1000 && t('work.bench_speed', { pct: pct(f.pacePm - 1000) }), f.yieldPm > 0 && t('work.fit_success', { pct: pct(f.yieldPm) }),
+    f.xpPm > 1000 && t('work.fit_xp', { pct: pct(f.xpPm - 1000) })].filter(Boolean));
 }
 
 /* What fills the ammo slot does three different jobs, told apart by the skill its row asks for (a loop in the test holds every row). */

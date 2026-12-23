@@ -22,6 +22,7 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
+import { isBigFind } from '../piece-words.js';
 import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
@@ -180,6 +181,9 @@ export function renderHuntSummary() {
     + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
+    /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat under Top loot, below the fold at 1440x900): a Very Rare's or a Signature's
+       row, in its own frame, over the result; a Rare keeps its place first under Top loot */
+    + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
        figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
@@ -310,8 +314,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf, ironOn(ctx));   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
-    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
-    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
+    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf); the big finds at the card's head */
+    const all = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen), rares = all.filter((x) => !isBigFind(x.p));
+    rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);

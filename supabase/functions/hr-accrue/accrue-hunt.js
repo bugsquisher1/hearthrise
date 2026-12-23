@@ -85,10 +85,14 @@ const utf8Bytes = (text) => new TextEncoder().encode(text).length;
    waits, the bar as played and the gear worn. The database folds it into
    hunt_session_tally.report in the tally's one write (1053-hunt-report.sql).
    THE LEDGER (19-power-ledger L7; report.js ledgerWalk), on the Danger scale: `ledger` { step the window ended at, the span it played,
-   each hero's seat }, the same for a hunt viewed and one with the browser closed (both settle here). */
-function analyzerOf(sim, unitIds, unitId, side, ledger) {
+   each hero's seat }, the same for a hunt viewed and one with the browser closed (both settle here).
+   ONE WALK A SETTLE (2026-12-23): the tally answers every hero of the window, so the members share it; a walk that throws is walked again
+   for the next member, whose own fault is noted (displayOnly). */
+const tallyOnce = (sim, unitIds, ledger) => { let heroes = null;
+  return () => heroes || (heroes = tallyEvents(sim.events, { heroes: unitIds, kinds: sim.kinds, ...(ledger ? { scale: ledger } : {}) }).heroes); };
+function analyzerOf(tally, unitId, side) {
   if (!Number.isInteger(unitId)) return null;
-  const t = tallyEvents(sim.events, { heroes: unitIds, kinds: sim.kinds, ...(ledger ? { scale: ledger } : {}) }).heroes[unitId];
+  const t = tally()[unitId];
   if (!t) return null;
   const hero = side && side.member && side.member.hero;
   return { dealt: t.dealt, taken: t.taken, healed: t.healed,
@@ -197,6 +201,7 @@ export function accrueHunt(inp) {
     seats: Object.fromEntries(sides.filter((s) => Number.isInteger(sim.members[s.mi.key] && sim.members[s.mi.key].unitIdEver) && Number.isSafeInteger(s.mi.seat))
       .map((s) => [sim.members[s.mi.key].unitIdEver, s.mi.seat])) } : null;
 
+  const tally = tallyOnce(sim, unitIds, ledger);
   const out = [];
   const faults = [];
   for (const s of sides) {
@@ -205,7 +210,7 @@ export function accrueHunt(inp) {
     if (hs.swingIndex === swingFrom.get(s.mi.key) && !hs.endedReason) continue;   // walked nothing: nothing to settle
     const unit = summary.unitIdEver;
     const row = { key: s.mi.key, user: s.mi.user, slot: s.mi.slot, ...memberDelta(s, summary, fromMs, toMs, tickMs),
-      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(sim, unitIds, unit, s, ledger)) };
+      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(tally, unit, s)) };
     out.push(row);
     /* A CALLED ROOM or A KEYED HALL (boss-room.js: its boss is the room's one spawn) keeps the record the losing line reads. */
     if ((inp.ground.call || inp.ground.hall) && Number.isInteger(unit)) {

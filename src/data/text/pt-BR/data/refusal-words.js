@@ -591,4 +591,7 @@ export const REFUSAL_WORDS = {
   'Workstation tiers are bought in order': 'Os níveis de bancada são comprados em ordem',
   'Trade Level too low for this tier': 'Nível de ofício baixo demais para este nível de bancada',
   'Order a whole number of lots': 'Peça um número inteiro de lotes',
+  "Tool fittings aren't available yet": 'Os acessórios de ferramenta ainda não estão disponíveis',
+  "This trade doesn't use tool fittings": 'Este ofício não usa acessório',
+  'Not a tool fitting': 'Não é um acessório de ferramenta',
 };

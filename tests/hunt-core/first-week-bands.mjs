@@ -79,13 +79,13 @@ const { RECRUITS } = await import(pathToFileURL(join(ROOT, 'src/data/recruits.js
 const floorOf = (g) => HUNT_INDEX[G.OPEN_GROUNDS[g].hunt].band[0];
 
 /** The bars, per hero of a played cell: null when every hero holds them, else the first one broken, in words. `bar` (optional): a cell's
-    own dips and typical-low bar in place of the party size's (glade-harder's scale bar, SCALE_BAR below). */
+    own dips and typical-low bar in place of the party size's (glade-harder's scale bar, SCALE_BAR below); dips null judges none (FIRST_BAR). */
 export function judge(r, level, tag, own = null) {
   const bar = own || (r.heroes.length > 1 ? BAR.party : BAR.solo);
   for (const h of r.heroes) {
     const who = tag + ' ' + h.style + ' at L' + level;
     if (h.deaths) return who + ': ' + h.deaths + ' death(s) in ' + h.hours + ' h (killed by ' + JSON.stringify(h.killers) + ')';
-    if (h.closeCallsPer12h.k > bar.dips) return who + ': ' + h.closeCallsPer12h.k + ' dip(s) under 25% HP in ' + h.hours + ' h (the bar is ' + bar.dips + ')';
+    if (bar.dips !== null && h.closeCallsPer12h.k > bar.dips) return who + ': ' + h.closeCallsPer12h.k + ' dip(s) under 25% HP in ' + h.hours + ' h (the bar is ' + bar.dips + ')';
     if (h.encMinHpPct.p50 !== null && h.encMinHpPct.p50 < bar.minHpP50) return who + ': the typical encounter bottoms out at ' + h.encMinHpPct.p50 + '% HP (the bar is ' + bar.minHpP50 + '%)';
     const pace = PACE.rate[Math.min(level, PACE.ceiling - 1)];
     if (h.levelXpPerH < BAR.paceShare * pace) return who + ': ' + h.levelXpPerH + ' Level XP/h, under half the pace of record (' + pace + ')';
@@ -99,8 +99,16 @@ const PACE_START = (g) => ({ options: { risk: LINES.DZ.DEFAULT_RISK, danger: LIN
 /* ...and so its bars are the scale's (glade-harder's SCALE_BAR, the designer's re-aim of 2026-12-11): no death, the typical pull at or over Steady's clean
    line. Steady climbs a step while pulls end over that line and falls back one at a dip under 25%, so a dip is the climb finding its ceiling, not a
    near death: the first hero alone allows none, a four up to two an hour. MEASURED (set v0.3.9 + Wickstead from 10, start kit, step 0, seeds 0-3,
-   the three fours): Thicket, Wickstead and Sewer fronts 0-2 an hour, typical low 46-62%, no death in 36 cell-hours */
-const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? 2 : 0 });
+   the three fours): Thicket, Wickstead and Sewer fronts 0-2 an hour, typical low 46-62%, no death in 36 cell-hours.
+   A FOUR ON A STANCE THAT BREAKS OFF (Careful and Steady fall back before a death, RD-Q3 a, Tyler 2026-12-22; src/data/danger.js RISKS) is judged
+   by what its players feel, no death and the pace, not by its dips: a dip there is the climb's own fall-back. MEASURED (v0.3.38 freeze, Wickstead
+   at 10, the three fours, 8 seeds of an hour each): no death in 24 cell-hours and over two dips in 1 of them; v0.3.37 as live: no death,
+   over two dips in 4 of 24, the starter four at 0.71x the XP. Only a stance that can die (Bold, breakOff false) keeps the dip bar. */
+/* a four's typical low is read over three seeds (2026-12-22): at Wickstead's floor one hour alone reads the tank 44 to 52%, before the early grounds' Levels and
+   after them, so one seed judged the dice. No death is allowed in any of the three */
+const FIRST_SEEDS = 3;
+const STANCE_DIES = LINES.DZ.RISKS[LINES.DZ.DEFAULT_RISK].breakOff === false;
+const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? (STANCE_DIES ? 2 * HOURS * FIRST_SEEDS : null) : 0 });
 const cases = {};
 for (const g of FIRST.filter((x) => floorOf(x) < RECRUITS.atLevel)) {
   cases['first-hero-' + g] = (R) => {
@@ -116,7 +124,7 @@ for (const g of FIRST.filter((x) => floorOf(x) >= RECRUITS.atLevel)) {
   cases['four-' + g] = (R) => {
     const L = floorOf(g);
     for (const [k, party] of Object.entries(FOURS)) {
-      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FIRST_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
       if (why) return why;
     }
     return null;
@@ -159,8 +167,8 @@ cases['risk-ladder'] = (R) => {
   const play = (ground, party, level, build, o) => R.runCell({ id: 'risk:' + ground + ':' + party + ':' + level + ':' + JSON.stringify([build, o]), ground, party, level, hours: 1, seeds: 1, windowMs: 120000, ...build, ...(o || {}) }).heroes;
   /* IN RANGE IS SAFE: the top ground, a full mix on store food at its floor. */
   for (const h of play('coppercap_warrens', PARTIES.four, 32, AVERAGE)) if (h.deaths) return 'in range, the Warrens at 32 killed ' + h.style + ' ' + h.deaths + ' time(s)';
-  /* A PUSH PAYS AND THE BILL FOLLOWS, ON ITS OWN: a Level 10 alone, six Levels under the Glade, against Wickstead in its range. */
-  const [avg] = play('mosslight_glade', ['tank'], 10, AVERAGE), [fits] = play('wickstead', ['tank'], 10, AVERAGE);
+  /* A PUSH PAYS AND THE BILL FOLLOWS, ON ITS OWN: a Level 10 tank, six Levels under the Glade, against the Thicket, the ground its Level fits (8 to 14; Wickstead opens at 12). */
+  const [avg] = play('mosslight_glade', ['tank'], 10, AVERAGE), [fits] = play('meadowbrook_thicket', ['tank'], 10, AVERAGE);
   if (!(avg.levelXpPerH > fits.levelXpPerH * 1.5)) return 'pushing pays ' + avg.levelXpPerH + ' XP/h against ' + fits.levelXpPerH + ' on the ground that fits: the push is the fastest way up, or there is no reason to try';
   if (!(avg.storePerH > 1000 && avg.storePerH > fits.storePerH * 3)) return 'the push bills ' + avg.storePerH + ' g/h on the store against ' + fits.storePerH + ' on the ground that fits: harder monsters cost supplies, or nothing is at stake';
   /* THE BUILD DECIDES: fifteen Levels under, the practice set dies; ten under, a built hero holds, and eats far more of its own food than on the ground that fits. */
@@ -406,9 +414,17 @@ const mutants = [
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
   /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for
-     Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6 */
+     Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6. 2026-12-23: 3 to 4 times, and a four's
+     dips on Steady are no longer judged; the typical low catches it, thin (44.8% against 45), so the two plants after it carry the case */
   { name: 'Wickstead\'s monsters are written for a Level 60 hero (refLevel 13 -> 60): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 60,"]] },
+    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 60,"]] },
+  /* THE BARS A FOUR ON STEADY FEELS (FIRST_BAR, 2026-12-23): its dips are not judged, so a death and a slow hour are what catch it. The first plants
+     the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
+     hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
+  { name: 'Steady fights on past its line like Bold, against monsters that hit three times as hard: a fresh four dies on the stance that promises it never will', case: 'four-wickstead',
+    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, foeBlowPm: 3000 }),"]] },
+  { name: 'Wickstead\'s monsters carry four times their Health (hpPm 4000): a fresh four earns under half the pace of record', case: 'four-wickstead',
+    edits: [['src/data/danger.js', "wickstead: ground({ refStep: 72,", "wickstead: ground({ hpPm: 4000, refStep: 72,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,
      conditions and forest-cave all stay green, since their heroes wear the ladder kit's armour; only a fresh party in the
      practice sets dips (the tank: 3 in 2 h). level-curve C1 asks for a re-measure, not a fix. RE-AIMED on the formula's bat (atk 6 at
@@ -422,9 +438,10 @@ const mutants = [
   /* RE-AIMED onto the scale (one kind of hunt, 2026-12-12): the cell now plays the Steady start a player gets, and the Sewer's rows are the formula's
      at every step (DANGER_GROUNDS monsters 'formula'), so the Culvert Bat's hand atk 7 -> 18 (and 30) moved nothing a four meets. What a fresh four
      can meet is the ground written too hard at its floor: MEASURED written for Level 60, the starter and melee fours' tank dipped 9-21 times an hour
-     (Level 20 and 30: 3, inside the climb's noise) */
-  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 12 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
-    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
+     (Level 20 and 30: 3, inside the climb's noise). 2026-12-23: a four's dips on Steady are no longer judged; the typical low catches it, thin
+     (44.9% against 45); four-wickstead's death and pace plants prove the same bars */
+  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 7 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
+    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

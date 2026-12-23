@@ -35,8 +35,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    every row 1072 holds is what this writes: no new file.
    lane/market-pieces (2026-12-15): the piece's book value V joins the twin (hr_piece_book, the market's ceiling), a new function, so a new
    file. The rows are 1072's, re-issued whole.
-   lane/hunt-drops (2026-12-20): a Rare's valueHours 40 to 20 and the day fuse 20 to 40; the two functions are unchanged. */
-export const OUT_NAME = '1403-hunt-drops-piece-value-catalogue.generated.sql';
+   lane/hunt-drops (2026-12-20): a Rare's valueHours 40 to 20 and the day fuse 20 to 40; the two functions are unchanged.
+   claude/project-thread-it94d5 (2026-12-23, 12-targets 8.14): a Very Rare's price hours 400 to 40, for it drops now; the two functions are unchanged. */
+export const OUT_NAME = '1655-very-rares-piece-value-catalogue.generated.sql';
 /* hr_piece_store_bid's first home, named inside its body: the store's price is the same text it has been since 1072, so the money body this
    file re-issues stays byte-identical (live-hash-drift reads no move) */
 const BID_HOME = '1072-piece-verbs-catalogue.generated.sql';

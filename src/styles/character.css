@@ -31,7 +31,7 @@
 .hw-cs-line { display: none; justify-content: space-between; gap: 8px; min-height: 20px; align-items: baseline; }
 .hw-cs-line.is-on { display: flex; }
 .hw-cs-line dt { font-size: var(--t-micro); color: var(--ink-3); }
-.hw-cs-line dd { margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.hw-cs-line dd { flex: none; margin: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
 .hw-cs-vitals .hw-cs-line { justify-content: flex-start; flex-wrap: wrap; column-gap: 6px; min-width: 0; }
 /* The skills column wider than the numbers column: its bars and unlocks need the room, the stat values are short. */
 .hw-cs-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 16px; margin-top: 6px; }

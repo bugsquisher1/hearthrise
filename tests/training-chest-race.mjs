@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ═════════════════════════════════════════════════════════════════
 // tests/training-chest-race.mjs — TWO PRESSES AT ONE MOMENT, ON REAL BACKENDS: THE TRAINING LIMITS AND THE CHEST'S CINDERS
-//   (iron-fs-server, 2026-12-22; supabase/migrations/1667-training-limits.sql, 1668-chest-short-cinders.sql).
+//   (iron-fs-server, 2026-12-22; supabase/migrations/1709-training-limits.sql, 1668-chest-short-cinders.sql).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/training-chest-race.mjs [--mutate] [--only=KEY,EDGE]
 //
@@ -15,7 +15,7 @@
 //           session ends gold_reserve at that instant; the same edge settled by two at once charges one fee
 //   CHEST   two boosted presses at once with Cinders for one, six times: one opens every chest on its boost, the other is refused short_cinders with
 //           what is left and spends no key; one press sent twice under one key opens once
-// mutant-anchors: supabase/migrations/1667-training-limits.sql supabase/migrations/1668-chest-short-cinders.sql
+// mutant-anchors: supabase/migrations/1709-training-limits.sql supabase/migrations/1668-chest-short-cinders.sql
 // ci-step: pg17 | Training limits and boosted chests race - two presses at one moment (PostgreSQL 17)
 // ci-run: node tests/training-chest-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-chest-race.mjs --mutate

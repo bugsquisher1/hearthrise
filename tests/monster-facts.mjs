@@ -51,7 +51,7 @@ import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED }
 import { bootAnswer } from './_boot-answer.mjs';
 
 const src = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { MONSTERS } = await src('src/data/monsters.js');
+const { MONSTERS, shownLevelOf } = await src('src/data/monsters.js');
 const { ITEMS } = await src('src/data/items.js');
 const { OPEN_GROUNDS } = await src('src/data/hunt-grounds.js');
 const { HUNT_INDEX } = await src('src/data/hunts.js');
@@ -98,7 +98,7 @@ function expected(id, hunt) {
     { pct: row.elements[e] > 0 ? row.elements[e] : heldMorePct(-row.elements[e] * 10), element: t('monster.el_' + e) }));
   return {
     name: row.name,
-    kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: row.level }),
+    kind: t(row.boss ? 'monster.kind_boss' : 'monster.kind', { family: row.className, level: shownLevelOf(row) }),
     depth: '1 of ' + DEPTHS,
     casts: (fights.spells || []).map((s) => nameOf(s)).join(', ') || null,
     hp: whole(fights.hp),

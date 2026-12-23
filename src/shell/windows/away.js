@@ -50,7 +50,7 @@ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPr
 import { renderNeeds, patchNeeds } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
+import { pieceName, traitWords, traitRules, standingWord, standingClass } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
@@ -289,11 +289,12 @@ renderAway.patch = function patchAway(body, ctx) {
   const res = resultsOf(list), totalEl = root.querySelector('.haway-total');
   text(totalEl, res.total && res.total.gold !== null ? t('away.total_gold', { gold: goldWords(res.total.gold) }) : '');
   prop(totalEl, 'hidden', !totalEl.textContent);
-  /* a Trait piece the absence found leads it, "Rare" in the Rare ink, its Traits and who found it (blind newcomer audit v0.3.10) */
+  /* a Trait piece the absence found leads it, its standing in that standing's ink, its Traits and who found it (blind newcomer audit v0.3.10) */
   /* ...else the find a hero of the account can use, or one that sells high, never a copy of what they wear (../loot-for.js lootFor) */
   const heroes = [ctx.character].concat(ctx.peers().filter((p) => p !== ctx.character)).filter(Boolean);
   const best = bestOf(list, (a) => blocks.get(a).pieces, (id) => lootFor(heroes, id)), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
   prop(find, 'hidden', !best);
+  for (const s of ['is-very_rare', 'is-signature']) cls(find, s, !!(best && best.piece) && standingClass(best.piece) === s);
   const icoKey = best ? (best.piece ? best.piece.id : best.id) : '';
   if (ico.getAttribute('data-ico') !== icoKey) { ico.setAttribute('data-ico', icoKey); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best.piece || best.id) : ''; }
   text(find.querySelector('.haway-find-rar'), best && best.piece ? standingWord(best.piece) : '');
@@ -356,7 +357,7 @@ renderAway.patch = function patchAway(body, ctx) {
       text(li.querySelector('.haway-place'), [b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : ''].filter(Boolean).join(' · '));
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
-        build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+        build: (p) => element(ctx.doc, '<li class="haway-best ' + standingClass(p) + '"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
         /* ...and what its Traits do (QA pass 18 P2-5: the effect stood only in the bag's tooltip) */
         patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · ')); },
       });

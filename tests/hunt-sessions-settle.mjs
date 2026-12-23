@@ -276,6 +276,8 @@
 //              the leave's instant comes, then it settles at once and the leaver goes; the browser closed, the same rows.
 //   END-FLOOR  a hunt's end on screen is looked for inside the floor (QA pass 12): viewed, an ask that says so (`end`) lands the end there
 //              and nothing else; with no end there, or not asked so, it writes nothing; the browser closed, the same rows.
+//   BOSS-SAVE  a boss's kill is saved by the first viewed ask after it (Tyler 2026-12-23), a confirm past the floor or an `end` ask inside it;
+//              neither writes before it, a lesser kill saves nothing, a second page's ask writes nothing more; the browser closed, the same rows.
 //   VIEWED-ENVELOPE  the hunt viewed: a landed settle reads no envelope beside
 //              the commit's projection (which names every member's frozen-row key
 //              at its window's start: hunt_check.peers); an early answer reads the
@@ -2412,7 +2414,9 @@ const DB_ARMS = {
       ['ended', quiet, m1({ hunt: { ended: { reason: 'died' } } })], ['death', quiet, m1({ delta: { deaths: [{ monster: 'wolf' }] } })],
       ['level', quiet, m1({ levelUps: [{ skill: 'level', from: 5, to: 6 }] })], ['rare', quiet, m1({ hunt: { hints: { rare_drop: [{ item: 'x', at: 1 }] } } })],
       ['find', quiet, m1({ delta: { hearthfind: { item: 'x' } } })], ['prize', quiet, m1({ delta: { journal: { meta: { prize: true } } } })],
-      ['floor', quiet, m1({ hunt: { tower: { floors: [31] } } })], ['rare_roll', quiet, { members: [], events: [{ type: 'rare_roll', atMs: 1 }] }]]) {
+      ['floor', quiet, m1({ hunt: { tower: { floors: [31] } } })], ['rare_roll', quiet, { members: [], events: [{ type: 'rare_roll', atMs: 1 }] }],
+      ['boss', quiet, { members: [], units: { 7: ['rat_king', 9, 9] }, events: [{ type: 'kill', atMs: 1, t: 7 }] }],
+      [null, quiet, { members: [], units: { 7: ['rat', 9, 9] }, events: [{ type: 'kill', atMs: 1, t: 7 }, { type: 'kill', atMs: 1, t: 8 }] }]]) {
       const got = M.HS.flushDue(plan, out);
       if (got !== want) problems.push(`flushDue answered ${got} where ${want === null ? 'nothing is due' : want + ' saves at once'}`);
     }
@@ -5461,7 +5465,7 @@ const DB_ARMS = {
     if (!(Number(c1.inst) > h.from) || c1.seats.some((s) => Number(s) !== Number(c1.inst))) problems.push(`the members' clocks ${JSON.stringify(c1)} are not the instance's`);
     /* THE BACKLOG: 20 minutes owed, past the span cap: ONE slice a fire (the other selectors `instance_settled`, so
        the body's engine work is one slice, not one per member), the rest the next fires', slice by slice
-       (lane/c-tick-span: HUNT_SETTLE_SPAN_MS is 2 min, so 20 min is ten fires, never one more). */
+       (lane/c-tick-span: at the 3 min span 20 min is seven fires, never one more). */
     const span = M.HS.HUNT_SETTLE_SPAN_MS;
     const end = Number(c1.inst) + 20 * 60000;
     const want = Math.ceil((end - Number(c1.inst)) / span);
@@ -5641,6 +5645,62 @@ const DB_ARMS = {
     if (same(viewed) !== same(control)) problems.push(`viewed and closed wrote other rows: ${firstDiff(same(control), same(viewed))}`);
     const closed = await at(async () => { await before(); await ask(swing - 1000); await run(db, M, h.from, () => [save + 90000], onClock); return look(); });
     if (same(closed) !== same(control)) problems.push(`the browser closed after a look wrote other rows: ${firstDiff(same(control), same(closed))}`);
+    return problems;
+  }),
+  /* BOSS-SAVE (Tyler 2026-12-23: Chief Coppercap fell and his loot was shown a minute later, with the flush; hunt-settle.js savesNow, lookDue): a
+     boss's kill is saved by the first viewed ask after it. VIEWED: a confirm past the floor checks alone before his swing and saves after it; inside
+     the floor a confirm still gets the start point, and an `end` ask checks alone before his swing and saves after it. A rat's kill saves nothing.
+     BROWSER CLOSED: the tick's 90 s windows write the same rows. */
+  'BOSS-SAVE': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const onClock = { clock: pinNow };
+    await pinNow(BASE);
+    const row = () => { const g = groundRow(); return { ...g, pockets: g.pockets.map((p, i) => (i === 0 ? { ...p, spawns: [{ monster: 'rat_king', x: 14, y: 3 }] } : { ...p, spawns: p.spawns.map((x) => ({ ...x, monster: 'rat' })) })) }; };
+    const h = await hunter(db, M, { ...STRONG, level: 80, bag: [{ item: 'cooked_shrimp', qty: 25 }], row, fromMs: BASE });
+    const look = () => snapshot(db, h.sid, UIDS[0]);
+    const base = makeExec(db);
+    const seen = [];
+    const exec = async (sql, p) => { seen.push(String(sql)); return base(sql, p); };
+    const commits = () => seen.filter((x) => x.includes('hr_hunt_apply_instance(')).length;
+    const ask = async (t, o) => { await pinNow(t); seen.length = 0;
+      const v = await M.HS.settleHunt({ exec, user: UIDS[0], slot: 0, mode: 'settle', bucket: null, project: true, live: true, grounds: groundsOf(M), atMs: t, ...o });
+      return { v, n: commits() }; };
+    const at = async (fn) => { await db.query('savepoint bs'); try { return await fn(); } finally { await db.query('rollback to savepoint bs'); } };
+    /* his death, and every rat's, from a plain ask's own window */
+    const kills = await at(async () => { const { v } = await ask(h.from + 118000, {}); const u = v.body.hunt_units || {};
+      return (v.body.hunt_events || []).filter((e) => e.type === 'kill').map((e) => ({ at: e.atMs, kind: (u[e.t] || [])[0] })); });
+    const king = kills.find((k) => k.kind === 'rat_king');
+    if (!king || !(king.at - h.from > 30000) || !kills.some((k) => k.kind === 'rat' && k.at < king.at)) return [`CONTROL: the king fell ${king ? king.at - h.from : 'never'} ms in, of ${JSON.stringify(kills.map((k) => [k.at - h.from, k.kind]))}`];
+    const swing = king.at - ((king.at - h.from) % 2000), END = 540000;
+    const savedAt = (t) => run(db, M, h.from, (f) => [...ticksOf(10000, END)(f).filter((x) => x < t), t], onClock);
+    const want = (what, x, outcome, n) => { if (x.v.outcome !== outcome || x.n !== n) problems.push(`${what} answered ${x.v.outcome}/${x.v.reason} with ${x.n} commit(s), want ${outcome} with ${n}`); };
+    /* the two rats before him: a lesser kill waits for the flush */
+    want('a confirm with only rats dead', await at(() => ask(h.from + 18000, { confirm: true })), 'confirmed', 0);
+    /* PAST THE FLOOR (saved 24 s before his swing), then INSIDE IT (6 s before) */
+    for (const [tag, back, o] of [['a confirm past the floor', 24000, { confirm: true }], ['an `end` ask inside the floor', 6000, { end: true }]]) {
+      want(`${tag}, before his death,`, await at(async () => { await savedAt(swing - back); return ask(swing - 1000, o); }), 'confirmed', 0);
+      const after = await at(async () => { await savedAt(swing - back); await ask(swing - 1000, o); const x = await ask(king.at + 100, o);
+        return { ...x, has: Object.entries((await look()).stats || {}).some(([k, v]) => k.includes('rat_king') && Number(v) > 0) }; });
+      want(`${tag}, his death on screen,`, after, 'paid', 1);
+      if (!after.has) problems.push(`${tag}: the save after his death does not count it`);
+      if (after.v.ended) problems.push(`${tag}: the save ended the hunt (${after.v.ended})`);
+    }
+    /* TWO PAGES ON ONE HUNT (another member's, or another tab's): both ask at his death. The first saves, the second is told of it and writes nothing. */
+    for (const [tag, back, o] of [['past the floor', 24000, { confirm: true }], ['inside it', 6000, { end: true }]]) for (const second of [{ confirm: true }, { end: true }]) {
+      const two = await at(async () => { await savedAt(swing - back); await ask(king.at + 100, o); const once = canon(await look()); const x = await ask(king.at + 150, second); return { x, same: canon(await look()) === once }; });
+      if (two.x.n !== 0 || !two.same) problems.push(`${tag}, the second page's ask (${JSON.stringify(second)}) wrote ${two.x.n} commit(s) more, rows ${two.same ? 'the same' : 'changed'}`);
+    }
+    const floor = await at(async () => { await savedAt(swing - 6000); return ask(king.at + 100, { confirm: true }); });
+    if (floor.v.reason !== 'below_min_span' || floor.n !== 0) problems.push(`a confirm inside the floor answered ${floor.v.outcome}/${floor.v.reason} with ${floor.n} commit(s)`);
+    /* BOTH PATHS to one instant: viewed with his death saved at once, and the browser closed */
+    const rest = () => run(db, M, h.from, (f) => ticksOf(90000, END)(f).filter((x) => x > king.at + 3000), onClock);
+    const closed = await at(async () => { await run(db, M, h.from, ticksOf(90000, END), onClock); return look(); });
+    for (const [tag, back, o] of [['past the floor', 24000, { confirm: true }], ['inside it', 6000, { end: true }]]) {
+      const viewed = await at(async () => { await savedAt(swing - back); await ask(king.at + 100, o); await rest(); return look(); });
+      if (canon(viewed) !== canon(closed)) problems.push(`viewed (saved ${tag}) and closed wrote other rows: ${firstDiff(canon(closed), canon(viewed))}`);
+    }
     return problems;
   }),
   /* PARTY-LEAVE (1093-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
@@ -6981,7 +7041,7 @@ const MUTANTS = [
     from: '  return confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers));',
     to: '  const v = await confirmedAs(o, plan, huntCheckOf(plan.inst, out, peers)); Object.assign(v.body, { hunt_track: out.track, hunt_events: out.events }); return v;' },
   { arm: 'SPAN', name: '[tick-span] the settle span is the pre-fix 15 min (a backlog body runs past the edge CPU)', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),
@@ -7283,7 +7343,7 @@ const MUTANTS = [
   { arm: 'REPORT', name: 'the bar as played is never sent', file: join(FN, 'accrue-hunt.js'),
     from: 'barPlayedOf(hero ? hero.slots : null)', to: 'barPlayedOf(null)' },
   { arm: 'ANALYZER', name: 'the analyzer tally is never proposed', file: join(FN, 'accrue-hunt.js'),
-    from: "      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(sim, unitIds, unit, s, ledger)) };", to: '      analyzer: null };' },
+    from: "      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(tally, unit, s)) };", to: '      analyzer: null };' },
   { arm: 'SLOT', name: '[edge-tick-gate M17] the settle reads slot 0\'s perks for every slot', file: join(FN, 'hunt-settle.js'),
     from: '  for (const m of r.members) members.push(memberInput(m, inst, perksOf(read.perks, m.user, m.slot)));', to: '  for (const m of r.members) members.push(memberInput(m, inst, perksOf(read.perks, m.user, 0)));' },
   { arm: 'TICK-0', name: 'the world tick drops its hunt cohort', file: join(FN, 'tick.js'),
@@ -7318,9 +7378,15 @@ const MUTANTS = [
   { arm: 'END-FLOOR', name: '[hall-end] a look from a door that is not viewed', file: join(FN, 'hunt-settle.js'),
     from: 'end: o.end === true && o.live === true });', to: 'end: o.end === true });' },
   { arm: 'END-FLOOR', name: '[hall-end] a look that found no end writes', file: join(FN, 'hunt-settle.js'),
-    from: '    if (plan.look && !endsIn(p.out)) return confirmed(o, plan, p.out, peers);\n', to: '' },
+    from: '    if (plan.look && !lookDue(p.out)) return confirmed(o, plan, p.out, peers);\n', to: '' },
   { arm: 'END-FLOOR', name: '[hall-end] a look answers the check alone, the end there or not', file: join(FN, 'hunt-settle.js'),
-    from: '    if (plan.look && !endsIn(p.out))', to: '    if (plan.look)' },
+    from: '    if (plan.look && !lookDue(p.out))', to: '    if (plan.look)' },
+  { arm: 'BOSS-SAVE', name: '[boss-save] a boss killed waits for the flush', file: join(FN, 'hunt-settle.js'),
+    from: 'SAVE_NOW_EVENTS.includes(ev.type) || bossKill(ev, kindOf));', to: 'SAVE_NOW_EVENTS.includes(ev.type));' },
+  { arm: 'BOSS-SAVE', name: '[boss-save] a look at a boss killed answers the check alone', file: join(FN, 'hunt-settle.js'),
+    from: 'export const lookDue = (out) => endsIn(out) || ', to: 'export const lookDue = (out) => endsIn(out) && ' },
+  { arm: 'BOSS-SAVE', name: '[boss-save] every kill is saved at once', file: join(FN, 'hunt-settle.js'),
+    from: 'return !!m && m.boss === true; };', to: 'return !!m; };' },
   { arm: 'END-FLOOR', name: '[hall-end] the parser drops the end', file: join(FN, 'request.js'),
     from: "return c === true || c === 'end' ? c : false;", to: 'return c === true;' },
   { arm: 'END-FLOOR', name: '[hall-end] the parser takes any confirm', file: join(FN, 'request.js'),

@@ -141,6 +141,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/characters.js': 'src/shell/renderers.js imports Characters by URL on the window\'s first open, src/app/party-unit.js on a load that owes a recruit its seat (lane/town-perf-1217)',
   'src/shell/windows/hunt-prep.js': 'src/shell/renderers.js imports Hunt prep by URL on the window\'s first open (lane/town-perf-1217)',
   'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js imports the new interface\'s Loadouts by URL on the window\'s first open, only with ?ui=iron on',
+  'src/shell/windows/monster.js': 'src/shell/renderers.js imports a creature\'s page by URL on the window\'s first open',
   'src/shell/windows/temper-pane.js': 'src/shell/windows/temper-door.js imports the Temper section by URL the first time the Services tab is drawn while the server sends temper_steps (lane/boot-path-cut)',
   'src/shell/windows/inventory/iron.js': 'src/shell/windows/inventory/index.js imports the new interface\'s Inventory by URL on the window\'s first open, only with ?ui=iron on',
   'src/shell/windows/character/iron.js': 'src/shell/windows/character/index.js imports the new interface\'s Character screen by URL on the window\'s first open, only with ?ui=iron on',

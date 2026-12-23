@@ -235,7 +235,7 @@ const ageEnded = (db, uid) => db.query(`update public.hunt_sessions set entered_
    slots 2 and 3 a party of the account's own. */
 async function fourPlans(db, M) {
   await heroes(db, M, A, 4);
-  await levelTo(db, M, A, 1, 6);
+  await levelTo(db, M, A, 1, 8);
   const bag = JSON.stringify([{ item: FOOD, qty: 20 }]);
   let r = await as(db, A, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [CELLAR, bag, idem()]);
   if (!r || r.ok !== true) throw new Error('slot 0 enter refused: ' + JSON.stringify(r));
@@ -787,7 +787,7 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    /* 1654-job-then-train.sql restated hr_hunt_enter_for whole (a party hero trains) after 1203-tally-own-take.sql, the newest image 1127's §0 accepts:
+    /* 1687-job-then-train.sql restated hr_hunt_enter_for whole (a party hero trains) after 1203-tally-own-take.sql, the newest image 1127's §0 accepts:
        1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
     try { await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) await db.exec(layOf(f)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
@@ -1862,11 +1862,11 @@ async function awayArm(db, M) {
 }
 
 /* ── CO-FRIENDS ───────────────────────────────────────────────────────── */
-/** Wren and Bryn (A, slots 0 and 1) in one party with a friend, Marlow (B, slot 0), all in town and Level 6; `at(u, ago)` says when a player was last seen. */
+/** Wren and Bryn (A, slots 0 and 1) in one party with a friend, Marlow (B, slot 0), all in town and Level 8; `at(u, ago)` says when a player was last seen. */
 export async function friendsParty(db, M) {
   await heroes(db, M, A, 2, 400);
   await heroes(db, M, B, 1, 400);
-  for (const [u, s] of [[A, 0], [A, 1], [B, 0]]) await levelTo(db, M, u, s, 6);
+  for (const [u, s] of [[A, 0], [A, 1], [B, 0]]) await levelTo(db, M, u, s, 8);
   await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
   let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
   if (!r || r.ok !== true) throw new Error('HARNESS: the own invite answered ' + JSON.stringify(r));
@@ -1993,7 +1993,7 @@ async function safeArm(db, M) {
     await home();
     await db.query('delete from public.party_notices');
     const floor = await one(db, 'select band_min from public.hr_hunts where hunt_id = $1', [THICKET]);
-    await db.query('update public.hr_hunts set band_min = 7 where hunt_id = $1', [THICKET]);
+    await db.query('update public.hr_hunts set band_min = 9 where hunt_id = $1', [THICKET]);
     r = await go(A);
     if (friend(r) !== 'went' || await notes(B, 0) !== 'brought:Wren,ground_warn:Wren') bad.push('CO-SAFE a friend under the ground\'s Level hears ' + await notes(B, 0) + ', ' + friend(r));
     await db.query('update public.hr_hunts set band_min = $2 where hunt_id = $1', [THICKET, floor]);

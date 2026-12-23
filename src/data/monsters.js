@@ -81,6 +81,8 @@ export function monsterLevelOf(row) {
   if (Number.isInteger(row.level) && row.level > 0) return row.level;
   return MONSTER_LEVEL_BY_TIER[row.tier] || 0;
 }
+/* THE LEVEL A PAGE SHOWS (Tyler 2026-12-22: the Rat King reads about 10, not 25): a label. `level` still cuts coin, part values and Defense XP, so no pay moves with it. */
+export const shownLevelOf = (row) => (row && Number.isInteger(row.shownLevel) ? row.shownLevel : monsterLevelOf(row));
 
 export function monsterSpeedOf(row) {
   if (row && row.dummy === true) return 0;   // a training dummy is a post in the ground (src/data/training.js)
@@ -699,30 +701,30 @@ export const MONSTERS = {
      boots are bronze's; bronze's weapons are the practice kit (rung 1 merged into it) and its shield the outfitter's, so the iron
      weapons, the Ironbound Shield and the oak caster pieces left for the Glade with the iron helmets and boots. Roles from the hunt-grounds.js header: the rat swarm, the slime and the
      spider brutes, the bat a stalker (it reaches the back line), the kobold a shooter (its thrown muck), the Rat King a caster (his Squeal). ══════════ */
-  drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
+  drain_rat: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 10, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'swarm',
     hp: 45, atk: 6, aim: 11, evasion: 10, def: 0, xp: 78, gp: [6, 17], formula: true, speed: 3400,
     drops: [{ id: 'bones', everyHours: 0.07685, ch: 0.347, band: 'common' }, { id: 'rat_incisor', everyHours: 0.3366, ch: 0.0792, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'leather_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 0.8989, ch: 0.0297, band: 'scarce' }] },
-  sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, cls: 'vermin', family: 'Vermin', formation: true,
+  sump_slime: { name: 'Sump Slime', icon: '🟢', tier: 1, level: 10, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): the sump shrugs off half of every element. */
     elements: { ember: 50, frost: 50, poison: 50 },
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
     drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
-  culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, cls: 'vermin', family: 'Vermin', formation: true,
+  culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, shownLevel: 7, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker',
     hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400,
     drops: [{ id: 'bones', everyHours: 0.07004, ch: 0.476, band: 'common' }, { id: 'culvert_bat_fang', everyHours: 0.4375, ch: 0.0762, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'leather_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 0.8747, ch: 0.0381, band: 'scarce' }] },
-  cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, cls: 'vermin', family: 'Vermin', formation: true,
+  cistern_spider: { name: 'Cistern Spider', icon: '🕷️', tier: 1, level: 20, shownLevel: 8, cls: 'vermin', family: 'Vermin', formation: true,
     /* one override (element): venomous, so poison is only a quarter off, not the vermin half. */
     elements: { frost: -15, poison: 25 },
     role: 'brute',
     hp: 120, atk: 7, aim: 15, evasion: 20, def: 6, xp: 317, gp: [16, 46], formula: true, speed: 3600,
     drops: [{ id: 'silk_thread', everyHours: 0.2919, ch: 0.343, band: 'common' }, { id: 'cistern_venom_gland', everyHours: 0.875, ch: 0.114, band: 'uncommon' }] },
-  kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, cls: 'humanoid', family: 'Humanoid', formation: true,
+  kobold_tosher: { name: 'Sewer Kobold', icon: '🦎', tier: 1, level: 13, shownLevel: 6, cls: 'humanoid', family: 'Humanoid', formation: true,
     role: 'shooter',
     hp: 70, atk: 7, aim: 13, evasion: 12, def: 1, xp: 135, gp: [9, 27], formula: true, speed: 3200,
     /* its spell: a fistful of outfall muck thrown at its target's tile, which a ranged hero steps off (lane/d-spell-tuning) */
@@ -730,7 +732,7 @@ export const MONSTERS = {
     /* junk: the Bone Chips it sifts out of the outfalls (the reachable source of Iron Fitting's chips, and a Hearth fuel) */
     drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'bone_chips', everyHours: 0.1, ch: 0.5, band: 'common' }, { id: 'kobold_scale', everyHours: 0.625, ch: 0.08, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_boots', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 1, ch: 0.05, band: 'scarce' }] },
-  rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, boss: true,
+  rat_king: { name: 'Rat King', icon: '👑', tier: 1, level: 25, shownLevel: 10, cls: 'vermin', family: 'Vermin', formation: true, boss: true,
     /* one override (element): fire glances off the knot; frost is the exam's answer. */
     elements: { ember: 25, frost: -15, poison: 50 },
     role: 'caster',
@@ -746,7 +748,7 @@ export const MONSTERS = {
      The other weights' first gloves (Briarcoats) and belts (Gray Wolves) are Rares here since their recipes went (2026-11-18). ══ */
   gray_whelp: { name: 'Gray Wolf Pup', icon: '🐺', tier: 1, level: 5, cls: 'mammal', family: 'Mammal',
     role: 'swarm',
-    hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4], formula: true, speed: 3800,
+    hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4], formula: true, speed: 3800,
     drops: [{ id: 'raw_wolf_meat', everyHours: 0.0733, ch: 0.262, band: 'common' }, { id: 'bones', everyHours: 0.064, ch: 0.3, band: 'common' }, { id: 'whelp_milk_tooth', everyHours: 0.32, ch: 0.06, band: 'uncommon' }, { id: 'klappas_club', everyHours: 2.5, ch: 0.00768, band: 'scarce' },
       { id: 'bronze_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'leather_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }] },
   /* gp [2, 5] -> [3, 5] (lane b-supplies-bury; designer 2026-10-21, c-loot-loop: KEPT). Eating at 60% (Tyler 10-21) doubles a fresh
@@ -754,7 +756,7 @@ export const MONSTERS = {
      Cellar's 1,738 (forest-cave, 6-seed median), with this coin 1,777.5. Coin is the lever: the bill is coin, the Gray Wolf the most killed. */
   gray_wolf: { name: 'Gray Wolf', icon: '🐺', tier: 1, level: 8, cls: 'mammal', family: 'Mammal',
     role: 'stalker',
-    hp: 19, atk: 4, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,
+    hp: 19, atk: 5, aim: 18, evasion: 10, def: 1, xp: 38, gp: [3, 7], formula: true, speed: 4200,
     drops: [{ id: 'raw_wolf_meat', everyHours: 0.0602, ch: 0.375, band: 'common' }, { id: 'bones', everyHours: 0.0602, ch: 0.375, band: 'common' }, { id: 'gray_dewclaw', everyHours: 0.3765, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 3.346, ch: 0.00675, band: 'scarce' }, { id: 'leather_helmet', everyHours: 3.346, ch: 0.00675, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 3.346, ch: 0.00675, band: 'scarce' },
       { id: 'graypelt_cloak', everyHours: 32, ch: 0.000706, band: 'rare' }, { id: 'leather_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }, { id: 'apprentice_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }] },
@@ -762,20 +764,20 @@ export const MONSTERS = {
     /* one override (weapon): arrows snag in the burrs; a club knocks them loose. */
     weaponWeak: 'hammer', weaponResist: ['ranged'],
     role: 'brute',
-    hp: 23, atk: 4, aim: 14, evasion: 15, def: 2, xp: 55, gp: [3, 7], formula: true, speed: 2800,
+    hp: 23, atk: 5, aim: 14, evasion: 15, def: 2, xp: 55, gp: [3, 10], formula: true, speed: 2800,
     drops: [{ id: 'wolf_pelt', everyHours: 0.244, ch: 0.225, band: 'common' }, { id: 'bones', everyHours: 0.1463, ch: 0.375, band: 'common' }, { id: 'briar_burr', everyHours: 0.914, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 3.32, ch: 0.0165, band: 'scarce' }, { id: 'leather_pants', everyHours: 3.32, ch: 0.0165, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 3.32, ch: 0.0165, band: 'scarce' },
       { id: 'bronze_gauntlets', everyHours: 45.7, ch: 0.0012, band: 'rare' }, { id: 'apprentice_gloves', everyHours: 45.7, ch: 0.0012, band: 'rare' }] },
   dire_gray: { name: 'Dire Gray', icon: '🐺', tier: 2, level: 13, cls: 'mammal', family: 'Mammal',
     role: 'brute',
-    hp: 33, atk: 4, aim: 20, evasion: 17, def: 4, xp: 92, gp: [4, 11], formula: true, speed: 3600,
+    hp: 33, atk: 5, aim: 20, evasion: 17, def: 4, xp: 92, gp: [5, 13], formula: true, speed: 3600,
     drops: [{ id: 'raw_wolf_meat', everyHours: 0.244, ch: 0.525, band: 'common' }, { id: 'bones', ch: 1, band: 'common' }, { id: 'dire_hackle', everyHours: 2.133, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 3.88, ch: 0.033, band: 'scarce' }, { id: 'leather_body', everyHours: 3.88, ch: 0.033, band: 'scarce' }, { id: 'apprentice_body', everyHours: 3.88, ch: 0.033, band: 'scarce' },
       { id: 'den_knot', everyHours: 63.4, ch: 0.00202, band: 'rare' }] },
   grayjaw: { name: 'Old Grayjaw', icon: '🐺', tier: 2, level: 15, cls: 'mammal', family: 'Mammal',
     /* the den mother under the hollow oak: the top of tier 2, the wood's hardest bite. */
     role: 'brute',
-    hp: 38, atk: 4, aim: 21, evasion: 18, def: 5, xp: 112, gp: [4, 13], formula: true, speed: 3200,
+    hp: 38, atk: 5, aim: 21, evasion: 18, def: 5, xp: 112, gp: [5, 16], formula: true, speed: 3200,
     drops: [{ id: 'wolf_pelt', ch: 1, band: 'common' }, { id: 'bones', ch: 1, band: 'common' }, { id: 'grayjaw_whisker', everyHours: 3.43, ch: 0.112, band: 'uncommon' },
       { id: 'alpha_fang', everyHours: 171, ch: 0.00225, band: 'rare' }, { id: 'grayjaws_ruff', everyHours: 171, ch: 0.00225, band: 'rare' }] },
 
@@ -924,14 +926,14 @@ export const MONSTERS = {
   granary_rat: { name: 'Granary Rat', icon: '🐀', tier: 1, level: 9, cls: 'vermin', family: 'Vermin',
     /* the swarm: fat on the farm's grain, many and quick */
     role: 'swarm',
-    hp: 17, atk: 6, aim: 20, evasion: 9, def: 0, xp: 45, gp: [3, 8], formula: true, speed: 3400,
+    hp: 17, atk: 7, aim: 24, evasion: 9, def: 0, xp: 47, gp: [3, 9], formula: true, speed: 3400,
     drops: [{ id: 'bones', everyHours: 0.04912, ch: 0.268, band: 'common' }, { id: 'granary_whisker', everyHours: 0.2141, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }, { id: 'leather_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 3.496, ch: 0.00377, band: 'scarce' }] },
   barn_wasp: { name: 'Barn Wasp', icon: '🐝', tier: 1, level: 11, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so an arrow brings it down and a club swings at air */
     weaponWeak: 'ranged', weaponResist: [],
     role: 'stalker',
-    hp: 18, atk: 8, aim: 26, evasion: 10, def: 0, xp: 62, gp: [3, 8], formula: true, speed: 4600,
+    hp: 18, atk: 9, aim: 31, evasion: 10, def: 0, xp: 65, gp: [3, 10], formula: true, speed: 4600,
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
     drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0247, band: 'scarce' },
@@ -940,7 +942,7 @@ export const MONSTERS = {
     /* the tank: slow and webbed in; fire takes the web */
     elements: { ember: -15, poison: 50 },
     role: 'brute',
-    hp: 29, atk: 6, aim: 19, evasion: 16, def: 3, xp: 98, gp: [5, 13], formula: true, speed: 2600,
+    hp: 31, atk: 7, aim: 23, evasion: 16, def: 3, xp: 109, gp: [5, 17], formula: true, speed: 2600,
     spells: ['venom_spray'],
     drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.308, band: 'common' }, { id: 'loft_web', everyHours: 0.7954, ch: 0.0616, band: 'uncommon' },
       { id: 'bronze_platelegs', everyHours: 3.862, ch: 0.0127, band: 'scarce' }, { id: 'leather_pants', everyHours: 3.862, ch: 0.0127, band: 'scarce' }, { id: 'apprentice_pants', everyHours: 3.862, ch: 0.0127, band: 'scarce' },
@@ -949,14 +951,14 @@ export const MONSTERS = {
     /* the orchard's tank (lane b-unsourced-items): its thick skull rings a hammer off; a blade finds the flank */
     weaponWeak: 'sword', weaponResist: ['hammer'],
     role: 'brute',
-    hp: 27, atk: 6, aim: 19, evasion: 15, def: 3, xp: 88, gp: [4, 13], formula: true, speed: 3000,
+    hp: 29, atk: 7, aim: 22, evasion: 15, def: 3, xp: 99, gp: [5, 15], formula: true, speed: 3000,
     /* no Rare: the Tusker's Charm is Old Tusker's relic, ONE source (tests/w0f-fun-content.mjs); he joins the Orchard as its
        champion with his own (larger) art, the next batch. No weapon on the scale: its Iron Hatchets went to the Glade with bronze its base, and bronze's weapons are the practice kit (rung 1 merged into it). */
     drops: [{ id: 'bones', everyHours: 0.4457, ch: 0.385, band: 'common' }, { id: 'orchard_boar_tusk', everyHours: 2.783, ch: 0.0616, band: 'uncommon' }] },
   turncoat: { name: 'Turncoat', icon: '🗡️', tier: 2, level: 16, cls: 'human', family: 'Human',
     /* a deserter robbing the Thicket road; glass that hits hard. The jeweler's carrier: his Road Carnelian (jewelry.js) replaced the crafted Signet. */
     role: 'shooter',
-    hp: 25, atk: 10, aim: 28, evasion: 11, def: 1, xp: 100, gp: [4, 12], formula: true, speed: 3400,
+    hp: 25, atk: 11, aim: 33, evasion: 11, def: 1, xp: 104, gp: [4, 13], formula: true, speed: 3400,
     spells: ['smoke_pot'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.4946, ch: 0.231, band: 'common' }, { id: 'bones', everyHours: 0.2966, ch: 0.385, band: 'common' }, { id: 'torn_company_badge', everyHours: 1.485, ch: 0.077, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 4.294, ch: 0.0266, band: 'scarce' }, { id: 'leather_body', everyHours: 4.294, ch: 0.0266, band: 'scarce' }, { id: 'apprentice_body', everyHours: 4.294, ch: 0.0266, band: 'scarce' },

@@ -207,7 +207,7 @@ export const HUNT_SETTLE_MIN_MS = 15000;
 /* WHAT AN ASK AT `nowMs` GETS from an instance settled to `fromMs` (pure):
      'settle'  the window is owed past the floor, or something in it has come due: pay it
      'floor'   settled inside the floor: a viewed ask gets the start point, anyone else nothing
-     'look'    the same, asked `end`: the browser played a hunt's end, so the engine runs and saves only if one is there
+     'look'    the same, asked `end`: the browser played a hunt's end or a boss's death, so the engine runs and saves only if one is there
      'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
    A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, 4 to
    6 s ahead (1191-leave-one-hero.sql hr_hunt_close_at), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
@@ -222,13 +222,20 @@ export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {
 
 /* THE FLUSH (30-plan L12; 1052-settle-flush.sql). A viewed poll that says `confirm` (src/session/hunt-ask.js) runs the engine,
    answers the check and saves only when flushDue names a reason: the tick's 90 s flush, a cut window, a pending leave, an end, a
-   death, a Level, a rare drop or roll, a find, a prize, a Tower floor. The engine is deterministic from the last save, so the next
+   death, a Level, a rare drop or roll, a find, a prize, a Tower floor, a boss killed. The engine is deterministic from the last save, so the next
    save writes exactly the frames shown. The answer holds no number, loot or event (CLAUDE.md §6); purchases save first, and every
    lever counts from 1049's seed horizon. */
 export const HUNT_FLUSH_MS = 90000;
-/** Does a member's hunt end in this window? What a 'look' saves on, and nothing else. Pure. */
+/** Does a member's hunt end in this window? Pure. */
 export const endsIn = (out) => (out.members || []).some((p) => !!(p.hunt && p.hunt.ended));
 const SAVE_NOW_EVENTS = Object.freeze(['death', 'ended', 'level', 'rare_drop', 'rare_roll', 'floor']);
+/* A BOSS KILLED IS SAVED AT ONCE (Tyler 2026-12-23: Chief Coppercap's loot came at the flush, a minute on): loot is shown only once granted. */
+const bossKill = (ev, kindOf) => { const m = ev.type === 'kill' ? MONSTERS[kindOf(ev.t)] : null; return !!m && m.boss === true; };
+/** Must this world event be saved at once? `kindOf`: the monster a unit is. Pure. */
+export const savesNow = (ev, kindOf) => !!ev && (SAVE_NOW_EVENTS.includes(ev.type) || bossKill(ev, kindOf));
+const kindIn = (out) => (u) => ((out.units && out.units[u]) || [])[0];
+/** What a 'look' saves on, and nothing else: a hunt's end or a boss killed. Pure. */
+export const lookDue = (out) => endsIn(out) || (out.events || []).some((e) => !!e && bossKill(e, kindIn(out)));
 /** Why an unsaved confirm must save now (a reason), or null: it may answer the check alone. Pure. */
 export function flushDue(plan, out) {
   if (plan.pending) return 'pending';
@@ -248,8 +255,8 @@ function dueIn(out) {
     if (d.journal && d.journal.meta && d.journal.meta.prize) return 'prize';
     if (h.tower && Array.isArray(h.tower.floors) && h.tower.floors.length) return 'floor';
   }
-  const ev = (out.events || []).find((e) => e && SAVE_NOW_EVENTS.includes(e.type));
-  return ev ? ev.type : null;
+  const ev = (out.events || []).find((e) => savesNow(e, kindIn(out)));
+  return ev ? (ev.type === 'kill' ? 'boss' : ev.type) : null;
 }
 /* The unsaved confirm's answer: the check and the clock, and the caller's SAVED character (none when it holds that version whole). */
 async function confirmed(o, plan, out, peers) {
@@ -276,14 +283,13 @@ export const HUNT_MAX_DEGRADE = 3;
    (2027-02-04-tick-span.sql re-offers a session whose settle landed at the very next fire). Splitting a window
    moves no outcome: the engine is cut-invariant (tests/hunt-sessions-settle.mjs TICK-1 / BOTH-PATH / PARITY,
    tests/hunt-tick-shards.mjs OUTAGE).
-   WHY 2 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
-   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second lightly loaded, 2.5-3.5 under load; the
-   optimization review's 4-hero p95 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after any tick outage past
-   ~4 min every 4-instance body ran over the edge's 2 s CPU limit and died on every retry: the backlog never
-   drained. 2 min clears a closed hunt's 90 s save (hr_tick_config.flush_seconds x fold_windows; 3 min when that
-   dial goes to 2, 1619-hunt-save-every-3-min.sql) and its worst slice (~0.75 s at 6.2 ms/s) fits beside HUNT_ENGINE_BUDGET_MS under the
-   limit; an edge slower than that bench is held by HUNT_RUN_CUT_MS. */
-export const HUNT_SETTLE_SPAN_MS = 2 * 60000;
+   WHY 3 MIN. Engine CPU grows with the simulated span and varies ~10x with the ground and the moment (measured
+   2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second, 2.5-3.5 under load; a 4-hero p95 of 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after a tick outage every
+   4-instance body died on the edge's 2 s CPU limit, on every retry. 3 min clears a closed hunt's save at either
+   setting of hr_tick_config.fold_windows (90 s, or 3 min: 1619-hunt-save-every-3-min.sql); its worst slice (~1.1 s) is
+   held by HUNT_RUN_CUT_MS and THE WHOLE WORKER'S CPU, below. In the edge's own runtime (tools/beta-load.mjs --edge, 10
+   fours, cold workers): 708 ms of engine a 3 min save, the longest 1,027, against 561 a 90 s one. */
+export const HUNT_SETTLE_SPAN_MS = 3 * 60000;
 
 /* ONE ENGINE RUN ENDS HERE (2026-12-22). A run that has measured this much engine time stops at the swing it is on and what it played
    is saved; the rest stays owed like any slice's. The cut moves no outcome (the engine is cut-invariant, above), so a slow ground on a slow
@@ -294,7 +300,7 @@ export const HUNT_RUN_CUT_MS = 1000;
    is its CPU), shared by every settle of one tick body and fresh for each player door call. NO ENGINE RUN STARTS
    AT OR PAST IT — a body's next instance is deferred (left owed and leased; the roster puts the most-behind
    instance first in its next body), and a settle's retry or degrade step answers its last refusal instead — so a
-   request's engine CPU is at most this plus one slice: 0.8 s + ~0.75 s, under the edge's 2 s (EDGE_CPU_MS). A full
+   request's engine CPU is at most this plus one run (HUNT_RUN_CUT_MS), under the edge's 2 s (EDGE_CPU_MS). A full
    body at the steady window (4 x ~0.19 s at the 4-hero mean) runs whole. The first run of a request always starts.
    Pacing only: where a body stops never moves an outcome. */
 export const HUNT_ENGINE_BUDGET_MS = 800;
@@ -309,7 +315,7 @@ const perfNow = () => (globalThis.performance && typeof globalThis.performance.n
    one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
    and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
    HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A page's poll there
-   answers the hunt as it stands (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
+   saves nothing and answers its hero's version (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
    A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
    zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
    on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
@@ -526,7 +532,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
  * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
- * @param o.end       its browser played a hunt's end: inside the floor, look for it (askOf 'look')
+ * @param o.end       its browser played a hunt's end or a boss's death: inside the floor, look for it (askOf 'look', lookDue)
  * @param o.minWindowMs  the floor below which nothing is settled
  * @param o.grounds   test seam: { [huntId]: { ground, grid } } instead of huntGroundOf
  * @param o.atMs     test seam: end the window here instead of at the server's now
@@ -714,9 +720,12 @@ async function settlePlan(o, mode, budget, plan) {
     if (degraded > 0 && budgetSpent(budget)) return pending;
     /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
     if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
-    /* and a page's poll reads its hunt as it stands: its next poll, or the tick, saves it. A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
+    /* and a page's poll is told its hero's version and no more: its next poll, or the tick, saves the hunt. The page reads the character itself
+       when that version is newer than its own (character-session.js _helloOnce) and drops one sent here, which was the largest share of the
+       database's time with 140 hunts open (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
     if (o.poll === true && !degraded && workerFull(budget)) {
-      return { outcome: 'nothing', reason: 'cpu_worker', status: 200, body: { ok: true, settled: false, reason: 'cpu_worker', ...(await envOf()) } };
+      return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
+        body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
     }
     let p = ahead && ahead.p;
     let thrown = null;
@@ -753,8 +762,8 @@ async function settlePlan(o, mode, budget, plan) {
       return { outcome: 'nothing', reason: String(p.out.reason || 'nothing'), status: 200,
         body: { ok: true, settled: false, reason: String(p.out.reason || 'nothing'), ...(await envOf()) } };
     }
-    /* A LOOK inside the floor that found no end writes nothing: the check, as a confirm's. */
-    if (plan.look && !endsIn(p.out)) return confirmed(o, plan, p.out, peers);
+    /* A LOOK inside the floor that found no end and no boss killed writes nothing: the check, as a confirm's. */
+    if (plan.look && !lookDue(p.out)) return confirmed(o, plan, p.out, peers);
     /* THE FLUSH: a viewed hunt's confirm that nothing makes due answers the check and saves nothing (flushDue). */
     if (o.confirm === true && mode === 'settle' && !degraded && flushDue(plan, p.out) === null) {
       return confirmed(o, plan, p.out, peers);
@@ -848,7 +857,7 @@ async function lookAhead(o, plan, budget, peers) {
   const saveAt = Math.min(plan.fromMs + HUNT_FLUSH_MS, plan.stopMs);
   if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
   if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;   // its run is never cut, so it wants a worker with a whole run's room
-  const notes = lookNotes(SAVE_NOW_EVENTS, plan.endMs);
+  const notes = lookNotes(savesNow, plan.endMs);
   let p = null;
   try {
     p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, undefined, budget.worker);

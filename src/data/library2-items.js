@@ -80,10 +80,10 @@ const BANE = (cls) => ({ class: cls, mult: MAX_BANE_MULT });
    the player is asleep.
    ══════════════════════════════════════════════════════════════════════════ */
 const BANE_GEAR = {
-  // ITEM-NEW-02 · hammer T4 · vs Undead. Warhammer T4 curve (14/28) × 0.85.
+  // ITEM-NEW-02 · hammer T4 · vs Undead.
   lazlos_maul: {
     n: "Lazlo's Maul", icon: '🔨', v: priced(110, 4), type: 'weapon', slot: 'weapon',
-    weaponType: 'hammer', tier: 4, rarity: 'epic',
+    weaponType: 'hammer', twoHanded: true, tier: 4, rarity: 'epic',
     reqSkill: 'level', ...onTier(4), bane: BANE('undead'), effects: ['bane'],
   },
   // ITEM-NEW-03 · ranged T6 · vs Dragon. Bow T6 curve (35/28) × 0.85.
@@ -94,23 +94,23 @@ const BANE_GEAR = {
     weaponType: 'sword', tier: 2, rarity: 'uncommon',
     reqSkill: 'level', ...onTier(2), bane: BANE('plant'), effects: ['bane'],
   },
-  // ITEM-NEW-05 · magic T5 · vs Extra Dimensional. Named the Banishing Censer (lane/named-pieces 2026-11-23: "Void" is a filler word). Staff T5 curve (21/29) × 0.85.
+  // ITEM-NEW-05 · magic T5 · vs Extra Dimensional. Named the Banishing Censer (lane/named-pieces 2026-11-23: "Void" is a filler word).
   // The review book also gives it "reveals the hidden element weakness"; that is
   // `reveal_hidden_weak` and it is NOT live — the element axis does not exist.
   // The censer therefore ships on its bane alone and its description promises
   // nothing else. Flagged in the change contract.
   void_censer: {
     n: 'Banishing Censer', icon: '🪔', v: priced(100, 5), type: 'weapon', slot: 'weapon',
-    weaponType: 'magic',
+    weaponType: 'magic', twoHanded: true,
     tier: 5, rarity: 'legendary', reqSkill: 'level', ...onTier(5),
     /* a censer is a healer's tool: Restoration (roadmap p23, m03) */
     discipline: 'restoration',
     bane: BANE('extra_dimensional'), effects: ['bane'],
   },
-  // ITEM-NEW-07 · hammer T3 · vs Vermin. Warhammer T3 curve (9/19) × 0.85.
+  // ITEM-NEW-07 · hammer T3 · vs Vermin.
   rat_stick: {
     n: 'Rat Stick', icon: '🔨', v: priced(110, 3), type: 'weapon', slot: 'weapon',
-    weaponType: 'hammer', tier: 3, rarity: 'rare',
+    weaponType: 'hammer', twoHanded: true, tier: 3, rarity: 'rare',
     reqSkill: 'level', ...onTier(3), bane: BANE('vermin'), effects: ['bane'],
   },
 };

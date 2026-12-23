@@ -304,7 +304,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 12 },
+  'src/session/party-intents.js': { rule: 13 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
@@ -329,9 +329,10 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* a town job's start, its end (1073-k1-job-slice.sql), an order by amount (1645-work-amounts.sql) and a bench tier (1502-work-benches.sql), one askVia each on the one rule */
-  'src/session/trade-intents.js': { rule: 4 },
-  /* 1654-job-then-train.sql: the skill trained after a job, one askVia on the one rule */
+  /* a town job's start, its end (1073-k1-job-slice.sql), an order by amount (1645-work-amounts.sql), a bench tier
+     (1502-work-benches.sql) and a tool's fitting (1693-tool-fittings.sql), one askVia each on the one rule */
+  'src/session/trade-intents.js': { rule: 5 },
+  /* 1687-job-then-train.sql: the skill trained after a job, one askVia on the one rule */
   'src/session/job-then-intents.js': { rule: 1 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
@@ -455,6 +456,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
   ['src/session/trade-intents.js', 'startTradeOrder', 'hr_trade_order_start', ['meal_b0', 100, 0]],
   ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
   ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
@@ -463,6 +465,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'warnPartyGround', 'hr_hunt_party_warn', ['millrace_sewer']],
   ['src/session/party-intents.js', 'disbandParty', 'hr_hunt_party_disband', []],
   ['src/session/party-intents.js', 'inviteOwn', 'hr_hunt_party_invite_own', [1]],
+  ['src/session/party-intents.js', 'cancelInvite', 'hr_hunt_party_invite_cancel', ['11111111-0000-4000-8000-00000000000a']],
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
@@ -3903,7 +3906,7 @@ const MUTANTS = [
   ['ASK-6 an end goes as a plain save', 'src/session/hunt-ask.js', "(confirm === true || confirm === 'end') ? { ...b, confirm } : b;", "(confirm === true) ? { ...b, confirm } : b;"],
   ['ASK-6 a save behind an end rides it', 'src/session/character-session.js', 'this._confirming = !!confirm;', 'this._confirming = confirm === true;'],
   ['ASK-6 an end behind a confirm goes as a save', 'src/session/character-session.js', 'this._asking.then(() => this.hello(confirm));', 'this._asking.then(() => this.hello());'],
-  ['ASK-6 the poll of an ended view confirms', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return '],
+  ['ASK-6 the poll of an ended view confirms', 'src/session/live-link.js', "    if (this._end !== null) return 'end';\n", ''],
   ['CLOCK-END an unviewed hero\'s stamina end waits for the tick', 'src/session/character-session.js', "clockEndAt(this.leaveAt(), this.read('stamina')); }", 'this.leaveAt(); }'],
   ['CLOCK-END its stamina end is a plain read', 'src/session/character-session.js', ' || (at !== null && at <= this.serverNow());', ';'],
   ['CLOCK-END it goes as a save, held by the floor', 'src/session/character-session.js', "this.hello(this._viewed ? this.liveLink.confirming() : 'end')", 'this.hello(this._viewed && this.liveLink.confirming())'],

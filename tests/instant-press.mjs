@@ -326,7 +326,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await page.keyboard.press('h');
       await wait(page, () => document.querySelector('.hw-hunt[data-hunt]'), null, 4000);
       /* a ground this Level 7 fixture hero can enter: the list's first, the Mill Cellar, ends at Level 5 and its Enter is off (hunt-floor-warning.mjs G9) */
-      await press(page, '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+      await press(page, '.hw-hunt[data-hunt="millrace_sewer"]');
       await wait(page, () => document.querySelector('.hw-hunt-enter:not([disabled])'), null, 4000);
       await press(page, '.hw-hunt-enter');
       await answered(page, POPUP);

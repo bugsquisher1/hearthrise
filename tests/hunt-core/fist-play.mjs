@@ -136,7 +136,7 @@ const mutants = [
   { name: 'the settle never puts the own heal on the unit', case: 'both-paths',
     edits: [['src/core/combat-sim.js', '  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;\n', '']] },
   { name: 'the snapshot drops the own heal', case: 'both-paths',
-    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };', '...(skillPlus ? { skillPlus } : {}) };']] },
+    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}),', '...(skillPlus ? { skillPlus } : {}),']] },
   { name: 'the own heal rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
     edits: [['src/core/hunt/pull-cycle.js', '? h.selfHealPm * 1000 : 0;', '? Math.floor(h.selfHealPm * 2000 * Math.random()) : 0;']] },
   { name: 'the sample leaks into the shipped catalogue', case: 'hidden',

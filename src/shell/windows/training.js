@@ -77,7 +77,7 @@ export function opensAt(tr) {
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
  * server's own record: out hunting, no quote, a purse under the first hour, a dummy in use. A hero in a party trains too, by itself
- * (1654-job-then-train.sql, the rule a job has).
+ * (1687-job-then-train.sql, the rule a job has).
  */
 export function startBlock(cs, tr, skill, where) {
   const b = blockOf(cs, tr, skill, where);

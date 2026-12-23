@@ -742,10 +742,11 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
         const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
-          'meadowbrook_thicket::Levels 5–15:above:Above Your Level:::Heroes: 1–4',
-          'millrace_sewer::Levels 5–19:above:Above Your Level:::Heroes: 1–4',
-          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above Your Level:::Heroes: 1–4',
+          /* the Sewer first, the Thicket after it (Tyler 2026-12-22): two steps in a row */
+          'millrace_sewer::Levels 5–9:above:Above Your Level:::Heroes: 1–4',
+          'meadowbrook_thicket::Levels 8–14:above:Above Your Level:::Heroes: 1–4',
+          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 12 since 2026-12-22: 11 Levels over a Level 1 hero, so it folds */
+          'wickstead::Levels 12–18:far:Above Your Level:::Heroes: 1–4',
           'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
           'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
           'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
@@ -768,7 +769,7 @@ async function checks(overrides, shots, opts) {
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
         const seen = () => page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="far"]'); return [Array.from(document.querySelectorAll(w + '.hw-hunt')).filter((li) => li.getClientRects().length).length, b ? b.textContent : null, b ? b.getAttribute('aria-expanded') : null].join('|'); }, W);
-        const behind = list.length - 4, folded = '4|' + behind + ' more grounds from Level 16|false', unfolded = list.length + '|Hide ' + behind + ' grounds from Level 16|true';
+        const behind = list.length - 3, folded = '3|' + behind + ' more grounds from Level 12|false', unfolded = list.length + '|Hide ' + behind + ' grounds from Level 12|true';
         if (await seen() !== folded) fails.push('AW-25F a Level 1 hero\'s list shows ' + await seen() + ', want ' + folded);
         await page.click(W + '[data-hs-act="far"]'); await page.waitForTimeout(150);
         if (await seen() !== unfolded) fails.push('AW-25F the press on the line shows ' + await seen());
@@ -863,12 +864,12 @@ async function checks(overrides, shots, opts) {
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
         if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
-           Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
+           Level 1 hero, stayed picked at Level 5 while the coach sent the hero on). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
         s.env.state = Object.assign({}, s.env.state, { level_xp: LEVEL_5_XP });
         await pushEnvelope(page, s);
-        const at5 = await wait(page, (w) => !!document.querySelector(w + '.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]'), W, 3000);
-        if (!at5) fails.push('AW-25b at Level 5 the pick stayed on ' + (await pickedNow()) + ', not the Thicket the advice marks');
+        const at5 = await wait(page, (w) => !!document.querySelector(w + '.hw-hunt.is-picked[data-hunt="millrace_sewer"]'), W, 3000);
+        if (!at5) fails.push('AW-25b at Level 5 the pick stayed on ' + (await pickedNow()) + ', not the Sewer the advice marks');
         await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
         s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
         await pushEnvelope(page, s);
@@ -1063,7 +1064,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 6, W, 4000);
         const sewer = await page1();
         if (sewer.name !== 'The Sewer' || !sewer.rares.includes('Grate-Iron Sliver / Rat King') || sewer.rares[sewer.rares.length - 1] !== 'Rat King\'s Crown / Rat King (trophy)'
-          || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 25 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
+          || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 10 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
         /* the area casters, one note under the line (lane/d-area-playtest), never a taller card */
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
         if (castNote !== 'Abilities: Heavy Blow (Sump Slime, Cistern Spider), Tail Lash (Rat King)') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));

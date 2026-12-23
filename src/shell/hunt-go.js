@@ -33,7 +33,7 @@ import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt
 import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
 import { storeOf, storeName, moveOffWeapon } from './bar-draft.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
@@ -121,8 +121,8 @@ function slotSupply(sl, s, carried) {
   if (a.type === 'consume') {
     const c = CONSUMABLES[a.id];
     if (!c || !KIND_WORDS[c.kind]) return null;
-    /* A store row IS the slot's item: it is bought per use; anything else is own stock (the server's count). */
-    return c.source === 'store' ? { kind: c.kind, own: null, store: off ? null : store, off }
+    /* A store row spends the hero's own version of it first (`twin`, the server's count), then is bought per use; anything else is own stock. */
+    return c.source === 'store' ? { kind: c.kind, own: sl.twin && sl.twin.n > 0 ? { ...sl.twin } : null, store: off ? null : store, off }
       : { kind: c.kind, own: { id: a.id, n: Number.isInteger(sl.count) ? sl.count : have(a.id) }, store: null, off };
   }
   if (a.type === 'ability' && ABILITIES[a.id] && ABILITIES[a.id].rune) {
@@ -180,8 +180,8 @@ function bareWords(kind, parts, carried, carriedOnly = false) {
   return t('hunting.will_not_fire', { x: joinWords(spells), fixes: fixes.length ? t('hunting.pick_on_the_slot', { x: joinWords(fixes.map((x) => t('hunting.gp', { name: x.name, x: useAt(x) })), 'or') }) : '' });
 }
 
-/* Every item the bar's slots name. */
-const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));
+/* Every food and drink the bar's slots spend: the item each names, and its own version. */
+const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));
 
 /* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp per 2 casts)". */
 function partWords(p) {

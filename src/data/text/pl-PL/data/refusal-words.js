@@ -591,4 +591,7 @@ export const REFUSAL_WORDS = {
   'Workstation tiers are bought in order': 'Stopnie warsztatu kupuje się po kolei',
   'Trade Level too low for this tier': 'Poziom profesji za niski na ten stopień',
   'Order a whole number of lots': 'Zamów pełne partie',
+  "Tool fittings aren't available yet": 'Dodatki do narzędzi nie są jeszcze dostępne',
+  "This trade doesn't use tool fittings": 'Ta profesja nie używa dodatków',
+  'Not a tool fitting': 'To nie jest dodatek do narzędzia',
 };

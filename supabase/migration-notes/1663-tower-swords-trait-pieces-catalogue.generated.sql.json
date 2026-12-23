@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-zgagy4, 2026-12-23, for v0.3.40; Security S-224): 1654-very-rares-trait-pieces-catalogue.generated.sql carried whole. hr_piece_fixed: the four Tower swords (palisade_sword, tollkeepers_sword, bierguard_sword, coalbearers_sword) carry Pruning Cut in place of Worrier at the same ranks. No Trait, ground, base, pity step or drop rate moves. A sword a hero already holds changes with it. AFTER 1654 (the Very Rares, S-225): it repeats that file's rules and pity steps, so if 1654 is held back, this is held back or generated again. BEFORE 1695 (Traits on capes and rings), which carries the whole list again and must be generated from a tree that holds this branch: never apply this after it. EDGE-ORDER: either."
+}

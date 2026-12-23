@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/training-limits-db.mjs — A TRAINING SESSION ENDS AT THE PLAYER'S OWN LIMITS, AT ONE INSTANT, WHOEVER SETTLES IT
-//   (iron-fs-server, 2026-12-22; supabase/migrations/1667-training-limits.sql; src/core/hunt/training.js trainingReads). On the replayed chain
+//   (iron-fs-server, 2026-12-22; supabase/migrations/1709-training-limits.sql; src/core/hunt/training.js trainingReads). On the replayed chain
 //   with the shipped engine and edge settle.
 //
 //   node tests/training-limits-db.mjs              the guard

@@ -10,7 +10,7 @@
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it. An order the server quotes open is never drawn short
 //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
-//   train after      "Train After This Job" and the skill (1654-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
+//   train after      "Train After This Job" and the skill (1687-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
 //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
 //                    stopped early trains nothing
 // Every number is the server's. An amount is the server's own order for it (job-quotes.js pickAmount, hr_trade_order_quote) and Start sends

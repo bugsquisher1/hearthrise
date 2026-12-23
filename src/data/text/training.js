@@ -39,6 +39,8 @@ export const TRAINING_TEXT = Object.freeze({
   covers_all: 'Gold covers the full {max}h, paid hourly in advance',
   covers_open: 'Gold covers {hours}h, paid hourly in advance',
   covers_week: 'Gold covers more than a week, paid hourly in advance',
+  covers_open: 'Gold covers {hours}h, paid hourly in advance',
+  covers_week: 'Gold covers more than a week, paid hourly in advance',
 
   /* The press and its answer. */
   press_start: 'Start Training',

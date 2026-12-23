@@ -236,8 +236,6 @@ export async function rules(base) {
     if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
     const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
     const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
-    /* the Thicket shares the Sewer's floor: its better pay never sends a new four there while every other word says the Sewer (played 2026-12-19) */
-    if ((below('meadowbrook_thicket') || {}).id !== 'go_below') fails.push('TO-PARTY a new four the server would pay more in the Thicket is not sent to the Sewer');
     if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
     /* ...AND HER TASK BEFORE THE DOOR (playtest loop 4, 2026-12-20): a new four in town is sent to take the Rat King first, then below; never mid-hunt, a
        task held, or the Sewer already seen */
@@ -389,11 +387,17 @@ export async function rules(base) {
       roster: [{ slot: 0, level: 6, name: 'Wren', open: true, hunting: true }, { slot: 1, level: 6, name: 'Hale', open: true, hunting: true }],
       store: [{ id: 'salted_shrimp', price: 3 }, { id: 'chalked_earth_rune', partner: 'chalked_earth_rune', price: 1 }], read: new Set(), hid: new Set(T.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== id)) }, over || {});
       const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
-    const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45 }), spellIn = only('first_spell');
+    const trout = [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 60, null)];
+    const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45, slots: trout, carried: { cooked_trout: 146 } }), spellIn = only('first_spell');
     if (!mendIn || !/add Mend/.test(mendIn.text)) fails.push('TO-15 a hero in the Sewer with no heal on its bar is never offered Mend');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));
-    if (only('food_order', { supplies: [] }) || only('food_order', { slots: [strike, null, slot('cooked_shrimp', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
+    if (only('food_order', { supplies: [], slots: trout }) || only('food_order', { slots: [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 45, null)] })) fails.push('TO-15 the food order card shows with nothing wrong');
+    /* the store's version of that very food eats the hero's own first (the owner, 2026-12-23): no order to fix, and its drink's card names the hero's own */
+    if (only('food_order', { charLevel: 45 })) fails.push('TO-15 the food order card shows over Salted Shrimp, whose slot eats the Cooked Shrimp first');
+    const juice = (over) => only('first_drink', Object.assign({ slots: [strike, { ...slot('thin_turnip_juice', 0, null), conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }] }], store: [{ id: 'thin_turnip_juice', price: 3 }] }, over));
+    const brewed = juice({ supplies: [{ item: 'turnip_juice', source: 'own', count: 4 }] }), bought = juice({ supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 4 }] });
+    if (!brewed || !/Turnip Juice/.test(brewed.text) || brewed.barSlot !== 1 || !bought || bought.text === brewed.text) fails.push('TO-15 the drink card over a Thin Turnip Juice slot reads ' + JSON.stringify([brewed && brewed.text, bought && bought.text]));
     if (!spellIn || !/Stagger/.test(spellIn.text)) fails.push('TO-15 a club in the Sewer is never offered its rune spell: ' + JSON.stringify(spellIn));
     /* HER BOARD IS NO GOAL ONCE TODAY'S PAYS ARE SPENT */
     const tallyGoal = (capped) => { const g = T.nextGoal(Object.assign({}, town, { charLevel: 10, roster: [], recruits: null, tally: { held: 0, paid: 3, weight: true, capped, tasks: {}, paidTasks: [] } })); return g ? [g.text].concat(g.also || []).join(' / ') : ''; };
@@ -564,9 +568,11 @@ const MUTANTS = [
   ['What next asks for a task mid-hunt (TO-15)', 'src/session/tutorial-sections.js', ' hearth: f.hearth, huntId: f.huntId,', ' hearth: f.hearth,', 'TO-15'],
   ['Mend is offered in town alone (TO-15)', 'src/data/hunt-tutorial.js', "when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", "when: [IN_TOWN, { kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS", 'TO-15'],
   ['own food first stops at the guide\'s Level (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD,", "{ gotIt: true, when: [HUNTING, SPENDING_FOOD,", 'TO-15'],
-  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, THICKET_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
+  ['a company of recruits is never offered a rune spell (TO-15)', 'src/data/hunt-tutorial.js', "{ gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", "{ knowledge: true, gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }]", 'TO-15'],
   ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
   ['a ground is named mid-climb (TO-PARTY)', 'src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }]", 'when: [THICKET_OPEN]', 'TO-PARTY'],
+  ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
+  ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],
   ['a spent board is still the next thing (TO-15)', 'src/data/hunt-tutorial.js', ' && facts.tally.capped !== true', '', 'TO-15'],
   ['the shell passes no taught cards (TO-2)', 'src/shell/launcher-coach.js', '    taught: taughtElsewhere(cs, HUNT_TUTORIAL),\n', '', 'TO-2'],
   ['the facts drop the taught cards (TO-2)', 'src/session/tutorial-sections.js', "  const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;", '  const hid = hid0;', 'TO-2'],

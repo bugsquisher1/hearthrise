@@ -167,7 +167,7 @@ export const HUNTS = {
   plan_is: '✓ Próxima Caçada',
   plan_tip: 'Define a próxima caçada. Inicie-a com "Continuar" no Relatório da Caçada.',
   plan_clear_tip: 'Limpar Próxima Caçada',
-  traits_line: 'Equipamento Raro achado aqui pode trazer um destes bônus: {names}.',
+  traits_line: 'Equipamento Raro ou Muito Raro achado aqui tem um destes bônus: {names}.',
   stance_line_careful: 'Sem Morte · Raso',
   stance_line_steady: 'Sem Morte · Mais Fundo',
   stance_under_careful: 'Sem Morte · Recua',

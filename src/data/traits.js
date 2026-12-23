@@ -91,12 +91,13 @@ export const TRAITS = Object.freeze({
       lamplighters_wand: 2, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
-  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'melee_dps',
+  /* (2026-12-23, counted over 960 test hunts) the mage's: only an element is resisted, so it never once held on a melee weapon. It is a
+     melee Trait again on the day a monster can resist a weapon type */
+  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'mage',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
-    fixedOn: Object.freeze({ palisade_sword: 2, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3,
-      westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
+    fixedOn: Object.freeze({ westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
   snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'bellstone_cut', seat: 'melee_dps',
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets',
     fixedOn: Object.freeze({ bonesetters_staff: 2, old_ash_rake: 2, mourners_staff: 3, first_keepers_staff: 3 }) }),
@@ -167,7 +168,7 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', movesTo: 'hobbs_fell', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'the_slake', movesTo: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
   banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'bellstone_cut', seat: 'tank',
@@ -184,7 +185,7 @@ export const TRAITS = Object.freeze({
   /* earrings */
   stair_bearer: T({ n: 38, name: 'Stair Bearer', slot: 'earrings', raises: 'heal', key: 'rescue', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 50, 'tank'), tip: '+{pct}% healing on your tank below 50% health' }),
-  bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'ox_road', seat: 'melee_dps',
+  bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'the_icehouse', movesTo: 'ox_road', seat: 'melee_dps',
     when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
     when: on('sickness'), tip: '−{pct}% damage taken from Sick enemies' }),
@@ -198,7 +199,10 @@ export const TRAITS = Object.freeze({
      hatchets, so its two are a sword's weapon and a tank's legs. A pruning cut finishes what is already cut back; deep roots hold while the
      party is hurt */
   pruning_cut: T({ n: 43, name: 'Pruning Cut', slot: 'weapon', raises: 'offense', key: 'prune', source: 'ash_gardens', seat: 'melee_dps',
-    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health' }),
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health',
+    /* the Tower's swords (2026-12-23; they carried Worrier): no sword ability bleeds, so Worrier waited on a hatchets hero in the party, and the
+       starting party has none. Half of every fight is under half health, in any party */
+    fixedOn: Object.freeze({ palisade_sword: 2, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3 }) }),
   deep_roots: T({ n: 44, name: 'Deep Roots', slot: 'pants', raises: 'defense', key: 'rooted', source: 'ash_gardens', seat: 'tank',
     when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
   /* THE FIVE GROUNDS FOR THE LAST ART POOL (the designer, 2026-12-15; the rules review: all 40 were homed and 17 grounds sat at two, so
@@ -214,7 +218,7 @@ export const TRAITS = Object.freeze({
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
-    when: W('allies_below', 'gte', 1, 'under_60'), tip: '+{pct}% damage while any party member is below 60% health' }),
+    when: W('allies_below', 'gte', 1, 'under_65'), tip: '+{pct}% damage while any party member is below 65% health' }),
   candle_stub: T({ n: 51, name: 'Candle Stub', slot: 'body', raises: 'heal', key: 'rescue', source: 'cobalt_delvings', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 60, 'lowest'), tip: '+{pct}% healing on targets below 60% health' }),
   seam_sense: T({ n: 52, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',

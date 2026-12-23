@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 57 | 43 | 2 | 12 | 0 | 0 | 51 | 44 |
-| **All** | **266** | 148 | 30 | 59 | 29 | 25 | 154 | 159 |
+| Economy sources and sinks | 58 | 44 | 2 | 12 | 0 | 0 | 52 | 45 |
+| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 160 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 940 (in 379 files, 40684 typed numbers) |
-| Claimed by a lever | 338 |
-| Claimed by a not-a-lever reason | 602 |
+| Top-level bindings in the rule code that hold a typed number | 920 (in 368 files, 39137 typed numbers) |
+| Claimed by a lever | 341 |
+| Claimed by a not-a-lever reason | 579 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -293,7 +293,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `econ.training-items` Training items | Economy sources and sinks | the engine reads it and cell.mjs could play it, but no matrix RUN plays that mode (the Tower, the Catacombs, scaled hunts, boss halls and calls, the yard, live events) |
 | not-in-runs | `event.world-boss-marks` The world boss: his pool, his marks and what they pay | Equipment stats and progression | no run schedules an event. The switch event_world_boss is off |
 | not-in-runs | `event.world-boss-room` Mossback and his room | Monster HP, damage, armor, resistances and behavior | played by tools/balance-program/world-boss.mjs only. The switch event_world_boss is off |
-| not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live in v0.3.0, Rares only (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
+| not-in-runs | `gear.rarity-hours` The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece's roll | Equipment stats and progression | live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls. 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone) |
 | not-in-runs | `gear.trait-budget` Trait steps by rank and the Trait guards | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7) |
 | not-in-runs | `gear.trait-trade` A trade Trait's gain, and the percents a Trait card shows | Equipment stats and progression | live in v0.3.0 (1136-arm-traits.sql). The matrix cells wear no Trait: v1-climb --traits plays the trade |
 | not-in-runs | `gear.traits` Traits: the rule, its condition and its source | Equipment stats and progression | live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql). The matrix cells wear none: v1-climb --traits plays them |
@@ -357,6 +357,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.work-benches` The four workbenches: tier prices and speed (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `econ.work-block` Bought town-work block price | Economy sources and sinks | a block is bought in town, never by a cell |
 | outside-hunt | `econ.work-day` A hero's daily town work | Economy sources and sinks | town work is not a hunt cell. 09 section 5.8 names the labor model the Lab must add |
+| outside-hunt | `econ.work-fits` The three tool fittings: speed, success and trade XP (dark) | Economy sources and sinks | a choice of town work |
 | outside-hunt | `econ.work-premium` Premium's extra town work | Economy sources and sinks | town work is not a hunt cell |
 | outside-hunt | `econ.work-tool` The company tool's life and price (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `rare.chest-keys` Chest keys and opens | Rare-drop probabilities | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

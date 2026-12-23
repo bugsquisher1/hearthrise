@@ -111,7 +111,7 @@ export const AWAY_MIN_MS = 10 * 60 * 1000;
 /* A new hero's first return (see the header): the shortest absence its first line speaks of. */
 export const FIRST_AWAY_MIN_MS = 3 * 60 * 1000;
 /* A hero is new under the Level of the first ground past the tutorial room (hunt-tutorial.js: the coach's first hour ends there). */
-const NEW_HERO_BELOW = HUNT_INDEX.meadowbrook_thicket.band[0];
+const NEW_HERO_BELOW = HUNT_INDEX.millrace_sewer.band[0];
 /* How often the last-seen stamp is renewed while a hunt runs on screen, for a tab that dies with no goodbye. */
 export const STAMP_EVERY_MS = AWAY_MIN_MS;
 /* An end the server dates within this of the card coming up is the return's own (the settle catching up with a hunt that ran out while away), not one the player watched. */

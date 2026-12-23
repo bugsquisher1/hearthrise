@@ -1400,24 +1400,54 @@
         "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
       },
       {
-        "bytes": 4222846,
+        "bytes": 4223424,
         "on": "2026-12-23",
-        "why": "the new UI copy joined with set/v0.3.39 fc25bab571: training has no longest session (13w51h, trainingStopMs) and workstation prices in goods (1675); no new module"
+        "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
       },
       {
-        "bytes": 4184459,
+        "bytes": 4223626,
         "on": "2026-12-23",
-        "why": "cut locked in (38387 bytes)"
+        "why": "the early ground Levels on set/v0.3.39 fbd18137d8: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+202 bytes over the set)"
       },
       {
-        "bytes": 4184019,
+        "bytes": 4225922,
         "on": "2026-12-23",
-        "why": "cut locked in (440 bytes)"
+        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
       },
       {
-        "bytes": 4187783,
+        "bytes": 4187511,
         "on": "2026-12-23",
-        "why": "the training limits: the engine reads a session's target level and names the two new ends, gold_reserve and target_level (S-218)"
+        "why": "cut locked in (38411 bytes)"
+      },
+      {
+        "bytes": 4189119,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 merged into set/v0.3.40: the late boss loot (S-239, +853 B) and Train After This Job (training.js, +681 B) on top of the talents cut"
+      },
+      {
+        "bytes": 4191273,
+        "on": "2026-12-23",
+        "why": "Very Rares (it94d5 bcc75b0556, S-225): purple pieces can drop at any time, so the engine carries their trait-piece and value rows and the Very Rare told line"
+      },
+      {
+        "bytes": 4194085,
+        "on": "2026-12-23",
+        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets: combat.js, member.js, combat-sim.js, amount.js, catacomb-armor.js), and the Character window's Damage is a hunting ground's blow with the halls' beside it (S-242: amount.js damageRange, character-sheet.js); on set/v0.3.40 89208a4d61"
+      },
+      {
+        "bytes": 4194271,
+        "on": "2026-12-23",
+        "why": "capes and jewelry drop from monsters (S-240): the slot ladders and the lent Traits' homes, on the tree joined with S-224 and S-225"
+      },
+      {
+        "bytes": 4194798,
+        "on": "2026-12-23",
+        "why": "Soft Scale and Ram's Head fix (it94d5 8011da0f12, S-225 follow-up): weapon-type weakness rule and the caster/archer Ram's Head rows in trait-rules/trait-roll/traits"
+      },
+      {
+        "bytes": 4197600,
+        "on": "2026-12-23",
+        "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
       }
     ]
   }

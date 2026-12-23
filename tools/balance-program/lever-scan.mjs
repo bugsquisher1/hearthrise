@@ -125,6 +125,9 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
   /* a ground's sealed cache (lane/hunt-drops-3, 1438): its pace, fee, coin offer and sealed sale in hours of the ground's wage, registered as lever
      cache.price and read by the generated catalogue (1437) the server's verbs price from, never by a hunted cell's carriers */
   'ground-caches.js': [[/^CACHE\.(everyHours|feeHoursPm|coinHoursPm|saleHoursPm)$/, 'a cache\'s pace, fee, coin offer and sealed sale in wage hours (lever cache.price, levers.mjs), priced by the server from 1437']],
+  /* a tool fitting's trade XP (09-crafting 4.22): a Work job's skill XP alone, registered as lever econ.work-fits, read by src/core/trades.js and
+     the server's own splice of the job bodies; no hunt, Level or purse reads it */
+  'trades.js': [[/^WORK_FITS\.(quick|precise|keen)\.xpPm$/, 'the trade XP a tool fitting gives a Work job (lever econ.work-fits, levers.mjs): no hunt or Level XP']],
   'bosses.js': [[/^BOSS_KINDS\.\*\.xpPpm$/,'a boss kind\'s stat row over its role (lever mon.boss-kinds, levers.mjs): the boss stat formula, what a boss is written to, like STAT_FORMULA']],
 });
 

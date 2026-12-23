@@ -41,6 +41,7 @@ try {
   const page = a.page;
   await a.createHero('Packer');
   await page.waitForSelector('.hs-launchers');
+  await a.showEveryWindow();   // Storage and its key open later on the Path
   const uid = (await sql(`select user_id from public.character_names where name = 'Packer'`))[0].user_id;
   const price = async (id) => Number((await sql('select gold from public.hr_unlock_offers where offer_id = $1', [id]))[0].gold);
   const p0 = await price('bank.0'), p1 = await price('bank.1');

@@ -242,8 +242,9 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (x) => !!document.querySelector(x), wear + ' > button', 6000))) fails.push('IL-11 the Inventory did not open' + at);
         else {   // this bag holds nothing better than what is worn, so the press is put up as an upgrade puts it
           await page.waitForTimeout(400);
-          await page.evaluate(([q, words]) => { const e = document.querySelector(q), b = e.querySelector('button'); e.classList.add('is-on'); b.textContent = words; }, [wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]);
-          say('IL-11', await page.evaluate(FIT, { sel: wear + ' > button' })); await shot(page, 'inventory-' + lang + '-' + viewport.width);
+          /* put up and measured in one step: the window's next patch takes the press away again (red on a busy machine, 2026-12-23) */
+          const put = ([q, words]) => { const e = document.querySelector(q), b = e.querySelector('button'); e.classList.add('is-on'); b.textContent = words; };
+          say('IL-11', await page.evaluate('(' + put + ')(' + JSON.stringify([wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]) + '), (' + FIT + ')(' + JSON.stringify({ sel: wear + ' > button' }) + ')')); await shot(page, 'inventory-' + lang + '-' + viewport.width);
         }
       }
       if (runs('IL-6')) {

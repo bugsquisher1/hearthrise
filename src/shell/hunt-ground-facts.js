@@ -8,7 +8,8 @@
 //                      killShares, the rows its drops are written on), or of its spawn points on a
 //                      ground with no depth. Until 2026-12-23 it counted `spawns` alone, two bodies a
 //                      pocket, and named a third of the creatures wrong: the Maze's 18 Quickthorns were
-//                      "uncommon" beside 5 "common" Rosehips, and the Cobalt Beetle wasn't listed. Tyler 10-18: "Hunt card and bestiary show roughly how
+//                      "uncommon" beside 5 "common" Rosehips, and the Cobalt Beetle waited for "a harder hunt" though
+//                      Depth 1 brings it. Tyler 10-18: "Hunt card and bestiary show roughly how
 //                      common each is": a word, never a percentage (the mix moves with the depth).
 //   scarceSetOf(hunt, worn)  THE GROUND'S GEAR (the loot bands, Tyler 2026-10-23): one
 //                      entry a tier, its armour lines' words in each weight (the hero's worn
@@ -52,6 +53,8 @@ import { castsOf } from '../data/monster-spells.js';
 import { nameOf as spellName } from '../render/source-names.js';
 import { ITEMS } from '../data/items.js';
 import { killShares } from '../core/drop-rate.js';
+import { DANGER_GROUNDS } from '../data/danger.js';
+import { dangerDial } from '../core/hunt/danger.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
 import { lootFitOf } from '../core/prize-fit.js';
 import { weaknessInfo } from '../core/combat.js';
@@ -74,10 +77,15 @@ function shareBand(share) {
   return share < SHARE_BANDS.rare ? 'rare' : 'uncommon';
 }
 
-/* Each creature's share of ground `g`, { id: share }: its kills at the reference depth, else its spawn points as built. */
+/* Every creature a party meets on ground `g` from Depth 1 (the pull there), or as built on a ground with no depth. */
+function metOn(g) {
+  const row = DANGER_GROUNDS[g.id], n = row ? dangerDial(g, row.floorStep).pull[0] : 0;
+  return new Set(g.pockets.flatMap((p, i) => (row ? pullRows(g, i, n) : p.spawns)).map((s) => s.monster));
+}
+/* Each of those creatures' share of the ground, { id: share }: its kills at the reference depth, else its spawn points as built. */
 function sharesOf(g) {
-  const kills = killShares(g);
-  if (kills) return kills;
+  const met = metOn(g), kills = killShares(g);
+  if (kills) return Object.fromEntries(Object.entries(kills).filter(([id]) => met.has(id)));
   const n = {}, spawns = g.pockets.flatMap((p) => p.spawns);
   for (const s of spawns) n[s.monster] = (n[s.monster] || 0) + 1 / spawns.length;
   return n;
@@ -106,7 +114,7 @@ function pullThatBrings(g, id) {
   return 0;
 }
 
-/** The creatures on a ground only a harder tier's bigger pull brings: [{ id, name, pull }]. [] for none. */
+/** The creatures on a ground that Depth 1's pull never brings, only a deeper one: [{ id, name, pull }]. [] for none. */
 export function bigPullOf(hunt) {
   const g = groundOf(hunt);
   if (!g) return [];
@@ -115,7 +123,7 @@ export function bigPullOf(hunt) {
 }
 
 /* THE SUMMONS LINE (Tyler 2026-11-11: "just link the monster fact, don't do the parenthesis", then 'or say "summons" the brook bear'): one plain
-   sentence, every name a link to its facts, no drop list. Normal is the room as built for every group, so only a harder hunt summons one. */
+   sentence, every name a link to its facts, no drop list. No open ground has one today: each brings its whole pack from Depth 1. */
 const SUMMONS = t('hunting.a_harder_hunt_summons') + ' ';
 /** The ground page's line as words: "A harder hunt summons the Brook Bear.", or '' when no creature waits for a harder hunt. */
 export function bigPullLine(hunt) {

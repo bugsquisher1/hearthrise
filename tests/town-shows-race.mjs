@@ -25,6 +25,8 @@
 //   R14 a chest and a feed errand at once: the errand and its town read never wait on the Hearth's key the chest is held at; then the chest lands
 //   A ROUND'S PARTY DAMAGE (1629-round-bonus.sql, its switch on for every race here):
 //   R15 two heroes on one account buy a round at once (gate: the purse), then one round's key pressed twice: 4 hours, 12 from their end, 20 from theirs; one row a round charged
+//   TWO READS OF THE SQUARE (1690-town-read-order.sql):
+//   R16 a hero back from a hunt opens the square while another's read is setting that same hero down (gate: the map's key): both are answered, neither waits on the other in a circle
 // CI: smoke.yml's pg17 job, plain + --mutate (.github/actions/postgres-17, since 2026-11-14). Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's
 // scratch cluster. HR_PG_TEMPLATE = an existing chain database to clone, this lane's files applied over it, instead of the build of the whole chain.
 // mutant-anchors: supabase/migrations/2027-02-27-town-shows.sql, supabase/migrations/2027-03-04-town-works.sql, supabase/migrations/2027-05-05-hearth-moods.sql
@@ -62,9 +64,11 @@ const GIVE = 'public.hr_town_works_give(integer,text,bigint,uuid)';
 const BURST = 'public.hr_hearth_chest_burst()';
 const FREE_AT = 'public.hr_town_show_free_at(text,text)';
 const AFTER_BURST = 'public.hr_hearth_named_after_burst()';
+const SEEN_MARK = 'public.hr_town_seen_mark(uuid,integer,timestamptz)';
 const idem = () => crypto.randomUUID();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let serial = 0;
+const AZ = 'abcdefghijklmnopqrstuvwxyz';
 const newUser = () => '000000c0-0000-4000-a000-0000901e' + String(++serial).padStart(4, '0');
 
 /* THE RATE BUCKET'S ROW ALSO SERIALIZES ONE VERB ACROSS HEROES (hr_rate_ok's upsert holds it to commit), by accident, not by contract: a bucket can be moved or dropped. So the
@@ -101,6 +105,8 @@ const MUTANTS = {
     find: "    case when p_sink = 'powder' then (select b.ends_at from public.hearth_bursts b where b.map_id = p_map) end)\n", repl: '    null)\n' },
   named_under_the_chest: { race: 'R12', why: 'a named flame booked while the chest burns starts under it', fn: AFTER_BURST,
     find: '  if v_end is not null and new.starts_at < v_end then\n', repl: '  if false then\n' },
+  read_waits_for_good: { race: 'R16', why: 'the read setting a hero down waits as long as it takes for the row that hero\'s own read holds', fn: SEEN_MARK,
+    find: "  perform set_config('lock_timeout', '200ms', true);\n", repl: '' },
   burn_holds_the_key: { race: 'R4', why: 'the burn holds the Hearth\'s key over its charge, against a powder holding its row and waiting on the key', fn: BURN,
     find: "    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)\n", repl: "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n" },
 };
@@ -154,7 +160,7 @@ async function account(w, heroes) {
     /* an account starts with one hero slot (2027-03-25-hero-slots-one.sql): the second is owned as a buyer owns it, after
        slot 0's hero exists (tests/_slots.mjs). This harness ran by hand only and answered slot_not_owned from that file on. */
     if (s === 1) await ownHeroSlots((sql, params) => w.db.query(sql, params), u, heroes - 1);
-    const r = await asClient(w.watch, u, 'select public.hr_create_hero($1::int, $2, $3::jsonb, $4::uuid) r', [s, 'Racer' + 'abcdefghijklmnopqrstuvwxyz'[serial % 26] + 'abcdefghijklmnopqrstuvwxyz'[s], JSON.stringify({ head: dye, body: dye, legs: dye, feet: dye }), idem()]);
+    const r = await asClient(w.watch, u, 'select public.hr_create_hero($1::int, $2, $3::jsonb, $4::uuid) r', [s, 'Racer' + AZ[Math.floor(serial / 26)] + AZ[serial % 26] + AZ[s], JSON.stringify({ head: dye, body: dye, legs: dye, feet: dye }), idem()]);
     if (!r || r.ok !== true) throw Object.assign(new Error('hr_create_hero: ' + JSON.stringify(r)), { harness: true });
   }
   await w.db.query('update public.account_wallet set gold = 1000000 where user_id = $1', [u]);
@@ -588,6 +594,33 @@ const RACES = {
     const hours = rows.map((x) => Math.round((x.e - x.s) / 36) / 100);
     if (JSON.stringify(hours) !== '[4,12,20]') out.push('the hours bought read ' + JSON.stringify(hours));
     for (let i = 1; i < rows.length; i++) if (Math.abs(rows[i].s - rows[i - 1].e) > 0.001) out.push('round ' + (i + 1) + ' does not start where round ' + i + ' ends');
+    return out;
+  },
+  R16: async (w) => {
+    const out = [];
+    await clearTown(w);
+    const [near, back] = [await account(w, 1), await account(w, 1)];
+    const look = (c, u) => asClient(c, u, 'select public.hr_town_view(0, $1, null, null, null, null, null) r', [MAP]);
+    /* both stand on the square, then each has a hunt's end waiting: the note the hunt leaves, set down by the next read */
+    for (const u of [near, back]) await look(w.watch, u);
+    for (const u of [near, back]) await w.db.query("insert into public.town_moves (user_id, slot, from_hunt) values ($1, 0, 'meadowbrook_thicket')", [u]);
+    await holdKey(w, 'hr_town_stands:' + MAP);
+    const t0 = Date.now();
+    const pn = look(w.A, near);          // first in line for the key: it gets it, then sets the other hero down as it ends
+    const bn = await blocked(w, w.A, pn);
+    const pb = look(w.B, back);          // second in line, its own last-seen row already stamped and held
+    const bb = await blocked(w, w.B, pb);
+    await open(w);
+    const answers = await Promise.allSettled([pn, pb]);
+    if (!bn || !bb) out.push('the race never opened: ' + JSON.stringify({ bn, bb }));
+    for (const [who, a] of [['the first read', answers[0]], ['the read of the hero coming back', answers[1]]]) {
+      if (a.status === 'rejected') out.push(who + ' failed: ' + String(a.reason && a.reason.message).slice(0, 160));
+      else if (!a.value || a.value.ok !== true) out.push(who + ' answered ' + JSON.stringify(a.value).slice(0, 160));
+    }
+    const left = Number((await w.db.query('select count(*) n from public.town_moves where user_id in ($1, $2)', [near, back])).rows[0].n);
+    if (left) out.push(left + ' hunt end(s) still wait after both reads');
+    const seen = (await w.db.query("select count(*) filter (where s.seen_at >= to_timestamp($3 / 1000.0) - interval '2 seconds') n, count(b.station_id) b from public.town_seen s join public.town_bodies b using (user_id, slot) where s.user_id in ($1, $2)", [near, back, t0])).rows[0];
+    if (Number(seen.n) !== 2 || Number(seen.b) !== 2) out.push('after both reads the square holds ' + JSON.stringify(seen) + ' of two heroes seen and standing');
     return out;
   },
 };

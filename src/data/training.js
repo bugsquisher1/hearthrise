@@ -29,6 +29,11 @@
 // nothing per hour: its price is a one-time unlock per skill on src/data/gold-sinks.js `house_dummy` (the account's ladder), it
 // needs the account's home at `houseTier` or better, and one hero of the account trains on it at a time.
 //
+// THE PLAYER'S LIMITS (hr_training_start p_stop { hours, level, reserve }, each optional; the first one reached ends the session). A time
+// limit ends it `hours`, a target level of the trained skill ends it `target_level` at the swing that reaches it, and a Gold Reserve ends
+// it `gold_reserve` at the hour whose fee would leave less than that in the purse, which is never charged. They are set at the start and
+// stand for the session.
+//
 // THE TRAINING ITEMS (2027-04-23-training-gear.sql). One item a skill in two sizes (TRAINING_GEAR). Gold buys the tradable one from
 // the Arms Master (hr_training_gear_buy, the server's flat price); the Crowns store's copy is a separate id flagged bound (`bop`:
 // hr_items.tradeable false), which every trade surface refuses (Tyler 2026-11-14: everything bought with Crowns is bound to the
@@ -73,6 +78,9 @@ export const TRAINING_RULES = Object.freeze({
      house dummy (paid once) opens with no hours limit at all. */
   maxHours: null,
   hourMs: 3600000,
+  /* THE LONGEST TIME LIMIT A PLAYER MAY SET (hr_training_start p_stop.hours): maxHours while there is one, else this many hours, a week.
+     A longer wish is no time limit at all. The server reads it as hr_hunt_limit('training_stop_hours_max'). */
+  stopHoursMax: 168,
   /* The house dummy wants the account's home at this property tier or better (src/data/homestead-tiers.js PROPERTY_TIERS id). */
   houseTier: 'homestead',
 });

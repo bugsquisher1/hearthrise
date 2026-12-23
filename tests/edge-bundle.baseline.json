@@ -1423,6 +1423,11 @@
         "bytes": 4227513,
         "on": "2026-12-23",
         "why": "Train After This Job (13w51h 1a63ab3f72): training.js hands a closed Work job on to the hero's chosen training and lifts the training length limit (+681 B on its own branch, 698 B on the merged set/v0.3.39 with the late boss loot)"
+      },
+      {
+        "bytes": 4231277,
+        "on": "2026-12-23",
+        "why": "Training stop conditions (1709): the settle ends a training at its gold reserve, its target level or its own hours, up to 168"
       }
     ]
   }

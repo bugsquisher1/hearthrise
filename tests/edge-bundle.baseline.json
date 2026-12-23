@@ -1473,6 +1473,11 @@
         "bytes": 4212901,
         "on": "2026-12-23",
         "why": "S-262: a page's last save as a check, the seeds of the swings since, and a cut run saved (hunt-settle.js)"
+      },
+      {
+        "bytes": 4215473,
+        "on": "2026-12-23",
+        "why": "S-264: the save rounds run an open hunt's look-ahead (1815, off by default): the round's own ask, the wait answer and its reasons in hunt-settle.js and hunt-look.js, one flag in tick.js"
       }
     ]
   }

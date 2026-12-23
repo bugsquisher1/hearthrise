@@ -24,7 +24,7 @@
 // appears in this file.
 //
 // ── WHAT THIS ENTRY ACCEPTS FROM THE REQUEST BODY ───────────────────────────
-// Four things, and every one of them is a SELECTOR or a bounded geometry knob:
+// Five things, and every one of them is a SELECTOR or a bounded geometry knob:
 //
 //   op            must be the literal 'tick'.
 //   roster[].user_id, roster[].slot
@@ -34,6 +34,8 @@
 //                 executable by `hr_tick` — a role this function cannot become.
 //                 So naming a character here buys nothing: it can only narrow
 //                 the set the server would have ticked anyway.
+//   hunts[].look  prepare that hunt's look-ahead for its open page instead of saving it (1815-look-rounds.sql). Which work, never what
+//                 it finds: a look-ahead writes no hunt, and the save it may become is proved like any other.
 //   cadence_ms, flush_ms
 //                 WINDOW GEOMETRY, couriered from `hr_tick_config` (which
 //                 `hr_engine` holds no privilege to read) and CLAMPED here to
@@ -1228,7 +1230,7 @@ export async function runTick(opts) {
         /* `opts.atMs`: the guard's clock seam (each window ends there instead of at the server's now, clamped to it;
            hunt-settle.js documents it), like `opts.grounds`; index.ts passes neither. */
         v = await settleHunt({ exec, user: sel.userId, slot: sel.slot, mode: 'tick', session: sel.session, grounds: opts.grounds,
-          budget: engine, ...(Number.isFinite(opts.atMs) ? { atMs: opts.atMs } : {}) });
+          budget: engine, prepare: sel.look === true, ...(Number.isFinite(opts.atMs) ? { atMs: opts.atMs } : {}) });
       } catch (e) {
         /* the read itself failed (no instance in hand): the message scrubbed (edge-faults.js), the next fire tries again */
         v = { outcome: 'refused', reason: (dbRetryCode(e) ? 'db_retry:' + dbRetryCode(e) : 'error:' + scrubText((e && e.message) || e)).slice(0, 70) };

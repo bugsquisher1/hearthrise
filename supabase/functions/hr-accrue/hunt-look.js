@@ -35,13 +35,17 @@ export const HUNT_LOOK_SQL = `
 export const HUNT_LOOK_PUT_SQL = `
   select public.hr_hunt_look_put($1::uuid, $2::bigint, $3::text, $4::text, $5::bigint, $6::text::jsonb, $7::text::jsonb, $8::text) as ok`;
 
-/** Is this ask one a look-ahead may answer: the viewed poll of a running prediction, on an edge that has it switched on? */
-export const looks = (o, mode) => o.look === true && mode === 'settle' && o.live === true && o.confirm === true && o.watch !== false && o.project === true;
+/** Is this ask one a look-ahead may answer: the viewed poll of a running prediction, on an edge that has it switched on? Or a save round's, which
+    runs it for that poll (1815-look-rounds.sql). */
+export const looks = (o, mode) => (mode === 'tick' ? o.prepare === true
+  : o.look === true && o.live === true && o.confirm === true && o.watch !== false && o.project === true);
+/* the bucket that names a round's ask to hr_hunt_look: no rate counter, no watched mark, never a check or a save */
+const TICK_ASK = '~tick';
 
 /** Asks the database. Null when it predates 1618 (42883): the caller settles as before. */
 export async function askLook(o) {
   try {
-    const [r] = await o.exec(HUNT_LOOK_SQL, [o.user, o.slot, o.bucket || null, Number.isFinite(Number(o.atMs)) && o.atMs != null ? Math.floor(Number(o.atMs)) : null]);
+    const [r] = await o.exec(HUNT_LOOK_SQL, [o.user, o.slot, o.prepare === true ? TICK_ASK : o.bucket || null, Number.isFinite(Number(o.atMs)) && o.atMs != null ? Math.floor(Number(o.atMs)) : null]);
     return (r && r.look) || null;
   } catch (e) {
     if (String((e && e.code) ?? '') !== '42883') throw e;

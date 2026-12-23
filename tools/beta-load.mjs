@@ -21,6 +21,7 @@
 //                         network, drawn from live's measured spread
 //   --bodies=<n>          hr_tick_config.hunt_bodies_max: the most hunt calls one fire posts
 //   --rounds=<n>,<s>      the switch itself (hr_tick_rounds): n copies, a round of saves every s seconds; it sets --pools, --bodies and --every
+//   --look-rounds        with --rounds: the rounds also run the open pages' look-aheads (hr_tick_config.look_rounds, 1815-look-rounds.sql)
 //   --flip=<s>:<n>,<s>[;<s>:0,0]            the switch thrown under load: at that second of the measured window hr_tick_rounds is called and the
 //                                           tick's job takes its new pace (0,0 = off again). Prints each hunt's lag over time (--edge)
 //   --every=<s>           the seconds between two fires of the tick (its job's schedule; 10)
@@ -462,6 +463,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   if (arg('rounds', '') || arg('flip', '')) await db.exec('create or replace function cron.alter_job(job_id bigint, schedule text default null) returns void language sql as $f$ update cron.job j set schedule = $2 where j.jobid = $1 $f$');
   if (arg('rounds', '')) {
     const [copies, secs] = arg('rounds', '').split(',').map(Number); console.log(`rounds: ${JSON.stringify(await one('select public.hr_tick_rounds($1::int, $2::int)', [copies, secs]))}`);
+    if (process.argv.includes('--look-rounds')) { await db.query('update public.hr_tick_config set look_rounds = true where id'); console.log('look-rounds: on'); }
   }
   if (arg('bodies', '')) await db.query('update public.hr_tick_config set hunt_bodies_max = $1::int where id', [Number(arg('bodies', 0))]);
   const kit = { inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }] };

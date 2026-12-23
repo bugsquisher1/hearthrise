@@ -37,6 +37,8 @@
 //   BUSY     ★ a page in a worker with no room gets its hunt's last save as a check, with the seeds since: no engine run, nothing written, the
 //              browser's own prediction agrees and plays on; an end it saw, a pending Leave and an old save are told the version alone
 //   SEEDS    ★ every answer lets the view play 32 s past the ask and none past 34, the seed horizon every lever counts from (1052)
+//   LOOKED   ★ (1815-look-rounds.sql) with the dial on a round of the tick runs the look-ahead and the page's asks run no engine at all; a round that never
+//              comes leaves the page to save its hunt itself; off, 1618 as it was; a round's own ask never counts as the player watching
 //   STORE    ★ a read carries the store's price list once, a member at another price step keeps its own, and the engine gets what it always did
 //   SLIM     ★ the world tick's save answers who ended and nothing else of a hero, and saves the same rows
 //   LOST     ★ a save whose answer never came back (the tick's, an open page's own, the stored one's) is paid once: every row equal
@@ -134,7 +136,7 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), bu
     if (v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
     kinds.push(kind);
     /* what this poll simulated: the look-ahead's whole span, nothing for a stored answer, or the window from the last save */
-    sim += put ? Date.parse(put) - from : kind === 'check' || kind === 'paid' ? 0 : v.body.hunt_check.settled_to_ms - from;
+    sim += put ? Date.parse(put) - from : kind === 'check' || kind === 'paid' || kind === 'wait' ? 0 : v.body.hunt_check.settled_to_ms - from;
     /* counted over whole save cycles, the first included */
     if (v.outcome === 'paid') {
       const to = v.body.hunt_check.settled_to_ms;
@@ -223,6 +225,7 @@ export async function suite(M, db, { only = null, quick = false } = {}) {
     if (!only || only === 'span') await spans(db, M, { arm, rewind, inPlace });
     if (!only || only === 'rules') await rules(db, M, { arm, rewind, inPlace });
     if (!only || only === 'room') { await room(db, M, { arm, rewind, inPlace }); await busy(db, M, { arm, rewind, inPlace }); }
+    if (!only || only === 'looked') await looked(db, M, { arm, rewind, inPlace });
     if (!only || only === 'slim') { await slim(db, M, { arm, rewind, inPlace }); await lost(db, M, { arm, rewind, inPlace }); }
   } finally { await db.query('rollback'); }
   return { fails, say };
@@ -385,6 +388,85 @@ async function busy(db, M, { arm, rewind, inPlace }) {
     said.push(await none('a Leave pending', 3));
     arm('BUSY no check', said.find(Boolean) || null, 'an end, a pending Leave and an old save are told the version alone');
   });
+}
+
+/* THE SAVE ROUNDS RUN THE LOOK-AHEAD (1815-look-rounds.sql): a page's own ask runs no engine, a round of the tick does it between two asks. */
+async function looked(db, M, { arm, rewind, inPlace }) {
+  const wanted = async () => Number(await one(db, 'select count(*) from public.hunt_look where wanted')) > 0;
+  /* one play of the ground, `look` as the edge sends it; `on`: the dial; `round(k)`: whether a round comes before poll k */
+  const way = async (name, { polls = 15, look = true, on = true, round = () => true, before = null, budget = null }) => {
+    await rewind();
+    return inPlace('fx', async () => {
+      const fx = await FIXTURES[name].build(db, M);
+      await backdate(db, fx, (polls + 3) * (POLL_MS / 1000));
+      await db.query('update public.hr_tick_config set look_rounds = $1, save_every_s = 2 where id', [on]);
+      const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
+      const said = []; const page = []; const rounds = [];
+      const seen = () => one(db, `select coalesce(max(w::text), '') from public.hunt_watch w where w.user_id = $1 and w.slot = $2`, fx.heroes[1].slice(0, 2));
+      const watched = await seen();
+      /* the round's own ask, as tick.js makes it: any hero of the party */
+      const ask = async (k) => {
+        const b = budget ? budget() : M.HS.engineBudget(); rounds.push(b);
+        const v = await M.HS.settleHunt({ exec: makeExec(db), user: fx.heroes[1][0], slot: fx.heroes[1][1], mode: 'tick', session: fx.sids[1], prepare: true, grounds: groundsOf(M),
+          atMs: start + (k - 1) * POLL_MS + OFF_MS + 2000, budget: b });
+        said.push(v.outcome === 'paid' ? 'saved' : v.reason);
+        return v;
+      };
+      const r = await play(db, M, fx, { polls, look, budget: () => { const b = M.HS.engineBudget(); page.push(b); return b; }, at: async (k) => {
+        if (before) await before(k, fx, ask);
+        if (on && round(k) && await wanted()) await ask(k);
+      } });
+      return { ...r, said, pageRuns: page.map((b) => b.runs), roundRuns: rounds.map((b) => b.runs), wanted: await wanted(), watched: await seen() !== watched };
+    });
+  };
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  for (const name of ['party4_L20_millrace_sewer', 'krell4_L80_deadly_watched']) {
+    const plain = await way(name, { look: false, on: false });
+    const on = await way(name, {});
+    const saves = on.polls.filter((p) => p.outcome === 'paid').length;
+    arm(`LOOKED ${name}`, on.kinds[0] !== 'wait' || on.kinds.includes('read') ? 'a page read its whole hunt: ' + on.kinds.join(' ') : on.watched ? "a round's ask marked its hero as watched" : sum(on.pageRuns) ? `the page ran ${sum(on.pageRuns)} fights itself: ${on.pageRuns.join(' ')}`
+      : !(saves > 1) ? `${saves} saves` : on.roundRuns.some((n) => n !== 1) ? `a round ran ${on.roundRuns.join(' ')}` : on.kinds.slice(1).includes('wait') ? 'an ask after a save found nothing standing: ' + on.kinds.join(' ')
+        : seedsBad(on.polls) || firstDiff(plain.holdings, on.holdings), `${saves} saves, no fight on the page's engine, ${sum(on.roundRuns)} on the rounds': ${on.kinds.join(' ')} | ${on.said.join(' ')}`);
+  }
+  const name = 'party4_L20_millrace_sewer';
+  const plain = await way(name, { look: false, on: false });
+  /* no round ever comes (the copies are missing, the tick is stopped): the page waits to 10 s past the tick's own turn, then runs its hunt as it did */
+  const late = await way(name, { round: () => false });
+  const lag = Math.max(...late.polls.map((p) => late.start + p.k * POLL_MS - p.saved));
+  arm('LOOKED late', late.kinds.join(' ').indexOf('wait wait wait wait wait wait wait read') !== 0 ? 'answered ' + late.kinds.join(' ') : lag > 130000 ? `left ${lag / 1000} s behind` : seedsBad(late.polls) || firstDiff(plain.holdings, late.holdings), `the page saves its hunt itself, ${Math.round(lag / 1000)} s after its last save at most: ${late.kinds.join(' ')}`);
+  /* the dial off: 1618 as it was, whatever the rounds do */
+  const off = await way(name, { on: false });
+  arm('LOOKED off', off.kinds.some((k) => k === 'wait') || off.wanted || !off.kinds.includes('read') ? 'answered ' + off.kinds.join(' ') + (off.wanted ? ', a mark left' : '') : null, off.kinds.join(' '));
+  /* a second round on a hunt already looked ahead runs nothing; a hero moved since (any write) makes the next ask wait and a round run again; a round whose
+     worker has 300 ms of room keeps nothing and says so, the mark standing for another */
+  let twice = null; let brief = null;
+  const touch = (h) => db.query('update public.player_state set version = version + 1 where user_id = $1 and slot = $2', h.slice(0, 2));
+  const slow = () => { let t = 0; return M.HS.engineBudget(1e9, () => t, () => (t += 60), { ...M.HS.workerMeter(() => 0), cpuMs: 1360 }); };
+  const moved = await way(name, { before: async (k, fx, ask) => {
+    if (k === 5) twice = (await ask(k)).reason;
+    if (k === 3) await touch(fx.heroes[2]);
+  } });
+  arm('LOOKED moved', twice !== 'look_held' ? 'a second round answered ' + twice : moved.kinds.slice(0, 6).join(' ') !== 'wait check wait check check paid' ? 'answered ' + moved.kinds.join(' ')
+    : sum(moved.pageRuns) ? 'the page ran a fight' : moved.roundRuns[moved.said.indexOf('look_held')] !== 0 ? 'the second round ran the hunt again' : null, moved.kinds.join(' ') + ' | ' + moved.said.join(' '));
+  const full = await way(name, { polls: 3, budget: slow });
+  brief = full.said.join(' ');
+  arm('LOOKED full', brief !== 'cpu_worker cpu_worker' || !full.wanted || full.kinds.join(' ') !== 'wait wait wait' ? `said ${brief}, answered ${full.kinds.join(' ')}${full.wanted ? '' : ', the mark is gone'}` : null, 'a round with too little room keeps nothing, frees the hunt, and the mark stands');
+  /* 770 ms of room at 60 ms a swing: some 26 s a run, which a page's own look-ahead throws away: each round's is stored, saved at the page's next ask,
+     and no fight is run twice */
+  const part = () => { let t = 0; return M.HS.engineBudget(1e9, () => t, () => (t += 60), { ...M.HS.workerMeter(() => 0), cpuMs: 700 }); };
+  const cut = await way(name, { budget: part });
+  const slack = Math.max(...cut.polls.map((p) => cut.start + p.k * POLL_MS - p.saved));
+  arm('LOOKED cut', cut.said.some((r) => r !== 'looked' && r !== 'saved') || cut.kinds.includes('read') ? `said ${cut.said.join(' ')}, answered ${cut.kinds.join(' ')}` : slack > 48000 ? `left ${slack / 1000} s behind`
+    : sum(cut.pageRuns) ? 'the page ran a fight' : seedsBad(cut.polls), `${cut.kinds.join(' ')} | ${cut.said.join(' ')}`);
+  /* a Leave pending is a save, on the round as on the page: never answered `wait` */
+  const left = await way(name, { polls: 3, round: () => false, before: async (k, fx, ask) => {
+    if (k === 2) {
+      await db.query(`update public.hunt_sessions set leave_at = now() + interval '1 hour', version = version + 1 where id = $1`, [fx.sids[1]]);
+      await touch(fx.heroes[1]);   // one transaction here, so the session's xmin says nothing: the hero's version stands in for it
+    }
+    if (k === 3) twice = (await ask(k)).outcome;
+  } });
+  arm('LOOKED leave', twice !== 'paid' || left.kinds.join(' ') !== 'wait read' || left.polls[1].outcome !== 'paid' ? `the round answered ${twice}, the page ${left.kinds.join(' ')} (${left.polls.map((p) => p.outcome).join(' ')})` : null, 'a round saves a hunt with a Leave pending; its page reads it whole and saves it');
 }
 
 /* WHAT A SAVE SENDS OVER THE WIRE: the store's list once, and the tick's answer without the heroes nobody shows. */
@@ -571,21 +653,29 @@ const MUTANTS = [
   ['notes', 'a certain end does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || gained;'],
   ['notes', 'a Level does not end the quiet', EDGE + 'hunt-look.js', 'due = due || ending || gained;', 'due = due || ending;'],
   ['span', 'the cut stops nothing', EDGE + 'accrue-hunt.js', '{ onSwing: () => inp.stopRun() }', '{}'],
-  ['rules', 'the inputs are not proved', null, 'v_l.digest = v_dig', 'v_dig is not null'],
-  ['rules', 'a round read ahead of now moves the digest', null, ", 'round_bonus']) k(k)", ']) k(k)'],
+  ['rules', 'the inputs are not proved', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'v_l.digest = v_dig', 'v_dig is not null'],
+  ['rules', 'a round read ahead of now moves the digest', 'public.hr_hunt_look_digest(jsonb,jsonb)', ", 'round_bonus']) k(k)", ']) k(k)'],
   ['rules', 'the tick takes a watched hunt at the flush', 'public.hr_hunt_roster_sharded(text,integer,integer)', 'then v_flush + v_grace', 'then v_flush'],
-  ['rules', 'a moved session is not seen', null, 'and l.sig = v_sig', ''],
+  ['rules', 'a moved session is not seen', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'and l.sig = v_sig', ''],
   ['room', 'a worker past its first run looks no further', EDGE + 'hunt-settle.js', "if (workerFull(budget)) return null;\n  const notes", "if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;\n  const notes"],
   ['room', 'the look-ahead is never cut', EDGE + 'hunt-settle.js', 'onSwing(at) || swingClock() - s0 >= cutMs', 'onSwing(at)'],
   ['room', 'a run gone before the next check is stored', EDGE + 'hunt-settle.js', 'last[0] - plan.endMs >= LOOK_SLACK_MS;', 'true;'],
   ['room', 'a run stopped short of the ask is thrown away', EDGE + 'hunt-settle.js', 'return notes.due() || ranShort(plan, p.out) ? { p } : null;', 'return notes.due() ? { p } : null;'],
   ['room', 'a run that filled its worker is thrown away', EDGE + 'hunt-settle.js', 'if (o.poll === true && !degraded && !ahead && workerFull(budget)) {', 'if (o.poll === true && !degraded && workerFull(budget)) {'],
   ['room', 'a run stopped short saves nothing', EDGE + 'hunt-settle.js', "(ranShort(plan, out) ? 'cut' : null)", 'null'],
-  ['room', 'a page in a full worker is told its version alone', EDGE + 'hunt-settle.js', 'if (check) return await confirmedAs(o, plan, check);', ''],
+  ['room', 'a page in a full worker is told its version alone', EDGE + 'hunt-settle.js', 'if (check) return confirmedAs(o, plan, check);', ''],
   ['room', 'the last save hands out its own sixteen seeds', EDGE + 'hunt-settle.js', 'seeds: liveSeeds(inst, from, swingsPast(at, plan.endMs))', 'seeds: liveSeeds(inst, from)'],
   ['room', 'a page with a Leave pending is told to play on', EDGE + 'hunt-settle.js', 'o.confirm !== true || plan.pending ||', 'o.confirm !== true ||'],
   ['krell', 'the stored save hands out every seed it holds', EDGE + 'hunt-settle.js', 'list: end.seeds.list.slice(0, n)', 'list: end.seeds.list'],
   ['krell', 'the first window is played again at every poll', EDGE + 'hunt-settle.js', 'if (plan.pending || plan.look || !(plan', "if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan"],
+  ['looked', 'a page plays its hunt itself while the rounds look ahead', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if v_rounds and not v_tick and v_l.instance_id is null', 'if false'],
+  ['looked', 'a page waits for a round that never comes', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'between c_floor and v_upto - 1', '>= c_floor'],
+  ['looked', 'a save asks for no look-ahead', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if v_rounds then   --', 'if false then   --'],
+  ['looked', 'a round lands the stored save', 'public.hr_hunt_look(uuid,integer,text,bigint)', "if v_tick and v_l.instance_id is not null then return", 'if false then return'],
+  ['looked', 'a mark over a stale look-ahead is not made', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'or l.sig <> v_sig));', '));'],
+  ['looked', 'a page waits while a Leave is pending', 'public.hr_hunt_look(uuid,integer,text,bigint)', 'and (h.leave_at is not null or h.change_at is not null)) then', 'and false) then'],
+  ['looked', 'a round throws a short run away', EDGE + 'hunt-settle.js', 'const keep = o.prepare === true || notes.due() ||', 'const keep = notes.due() ||'],
+  ['looked', "a round's ask counts as the player watching", 'public.hr_hunt_look(uuid,integer,text,bigint)', 'if not v_tick then perform public.hr_hunt_watch_note', 'if true then perform public.hr_hunt_watch_note'],
   ['slim', 'every list is left out', EDGE + 'hunt-look.js', "m.n > 1 and m.v#>'{session,basics}' = ${x}#>'{members,0,session,basics}'", 'm.n > 1'],
   ['slim', 'the list is not put back', EDGE + 'hunt-look.js', 'm.session.basics = first;', ';'],
   ['slim', "the tick's save answers whole", EDGE + 'hunt-settle.js', 'c.tick && !c.project ? HUNT_APPLY_TICK_SQL : HUNT_APPLY_SQL', 'HUNT_APPLY_SQL'],
@@ -595,29 +685,23 @@ async function mutate() {
   let survived = 0; const only = argv.includes('--what') ? argv[argv.indexOf('--what') + 1] : '';
   const { db } = await bootReplay();
   await pinDice(db);
-  const file = '1618-hunt-look-ahead.sql';
-  const sql = readFileSync(join(ROOT, 'supabase/migrations', file), 'utf8');
-  const fnOf = (text) => text.slice(text.indexOf('create or replace function public.hr_hunt_look_digest('), text.indexOf('-- ── §3 THE STORE'));
   for (const [group, what, path, find, repl] of MUTANTS) {
     if (!what.includes(only)) continue;
     let root = ROOT; let tmp = null; let was = null;
-    if (path && path.startsWith('public.')) {
+    if (path.startsWith('public.')) {
       was = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [path]));
       if (was.split(find).length !== 2) throw new Error(`${what}: the anchor is not in ${path} once`);
       await db.exec(was.replace(find, repl));
-    } else if (path) {
+    } else {
       tmp = mkdtempSync(join(tmpdir(), 'hunt-look-')); root = tmp;
       for (const d of ['src', 'supabase/functions']) cpSync(join(ROOT, d), join(tmp, d), { recursive: true });
       cpSync(join(ROOT, 'package.json'), join(tmp, 'package.json')); symlinkSync(join(ROOT, 'node_modules'), join(tmp, 'node_modules'));
       const src = readFileSync(join(tmp, path), 'utf8');
       if (src.split(find).length !== 2) throw new Error(`${what}: the anchor is not in ${path} once`);
       writeFileSync(join(tmp, path), src.replace(find, repl));
-    } else {
-      if (fnOf(sql).split(find).length !== 2) throw new Error(`${what}: the anchor is not in ${file} once`);
-      await db.exec(fnOf(sql).replace(find, repl));
     }
     let r;
-    try { r = await suite(await loadEdge(root), db, { only: group }); } catch (e) { r = { fails: [], threw: 'threw, so nothing was judged: ' + e.message }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (was) await db.exec(was); else if (!path) await db.exec(fnOf(sql)); }
+    try { r = await suite(await loadEdge(root), db, { only: group }); } catch (e) { r = { fails: [], threw: 'threw, so nothing was judged: ' + e.message }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (was) await db.exec(was); }
     console.log(`  ${r.fails.length ? 'KILLED  ' : 'SURVIVED'}  ${what}  ${(r.fails[0] || r.threw || '').slice(0, 160)}`);
     if (!r.fails.length) survived += 1;
   }

@@ -40,6 +40,8 @@
 //   SPREAD-CHECK  1573's own self-check passes on a database with hunters whose leases are spent (a second apply on live)
 //   ROUNDS   (1700-tick-rounds.sql) one switch sets the copies, the calls a round and the job's schedule; between two whole runs the tick runs the
 //            hunts' half alone, and a quiet round writes nothing
+//   LOOKS    (1815-look-rounds.sql) a hunt whose open page asked for a look-ahead in the last minute rides a round told to look, not to save: nothing
+//            of it is written but the look-ahead, and it is not asked for again
 //   POOLS    (1640-tick-save-pools.sql) hunt bodies are numbered and sent most behind first, and dealt over the copies of the engine
 //            hr_tick_config.save_pools names; the town's body stays on edge_url.
 //   SPREAD   (1573-tick-spread.sql) a fire packs tighter only as its calls fill: six due fours ride a
@@ -591,6 +593,54 @@ const ARMS = {
     await db.query('rollback to savepoint nojob');
     if (took) problems.push('the switch moved the dials with no tick job to move');
     if (sids.length !== 3) problems.push('fixture: three hunts');
+    return problems;
+  }),
+
+  /* LOOKS (1815-look-rounds.sql): an open hunt whose page asked for a look-ahead rides a round beside the saves, told to look and not to save. */
+  LOOKS: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const say = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}; expected ${want}`); };
+    const [due, open, shut] = await aged(db, M, [100000, 30000, 30000]);
+    await armCron(db);
+    /* STRONG has outgrown the Cellar, so a hunt of it there is over at its next swing: the open one hunts the Sewer, and `shut` is the hunt that ended */
+    await db.query("update public.hunt_sessions set hunt_id = 'millrace_sewer' where id = $1", [open]);
+    await db.query("update public.hunt_instances set hunt_id = 'millrace_sewer' where id = (select instance_id from public.hunt_sessions where id = $1)", [open]);
+    await db.query("update public.hr_hunt_grounds set ends_at_level = 5 where hunt_id = 'mill_cellar'");   // the ground's own, which the fixture's row leaves out
+    await db.query('update public.hr_tick_config set save_every_s = 2, look_rounds = true where id');
+    const name = (sid) => ({ [due]: 'due', [open]: 'open', [shut]: 'shut' })[sid];
+    const sent = async () => {
+      await db.query('delete from public.hunt_tick_lease');
+      const f = await fire(db);
+      return { f, said: f.bodies.flatMap((b) => b.hunts).map((h) => name(h.session_id) + (h.look === true ? ' looks' : '')).join(', ') || 'nothing' };
+    };
+    const mark = (ageS, sid = open) => db.query(`insert into public.hunt_look (instance_id, world_swing, sig, digest, quiet_ms, light, proposal, answer, wanted, at)
+      select h.instance_id, 0, '', '', 0, '{}', '{}', '', true, now() - make_interval(secs => $2) from public.hunt_sessions h where h.id = $1
+      on conflict (instance_id) do update set wanted = true, at = excluded.at`, [sid, ageS]);
+    say('nobody asked', (await sent()).said, 'due');
+    await mark(5);
+    say('a page asked', (await sent()).said, 'due, open looks');
+    await db.query('update public.hr_tick_config set save_every_s = 0 where id');
+    say('rounds off', (await sent()).said, 'due');
+    await db.query('update public.hr_tick_config set save_every_s = 2, look_rounds = false where id');
+    say('the dial off', (await sent()).said, 'due');
+    await db.query('update public.hr_tick_config set look_rounds = true where id');
+    await mark(70);
+    say('a page that left a minute ago', (await sent()).said, 'due');
+    await mark(5);
+    /* nothing owed but the look-ahead: the round still goes */
+    await db.query('update public.hunt_sessions set ended_at = now(), end_reason = coalesce(end_reason, $2) where id = $1', [due, 'left']);
+    const only = await sent();
+    say('only a page asked', only.said, 'open looks');
+    const ledger = async () => (await stampedOf(db, [open])).length;
+    const was = await clockOf(db, [open]);
+    const r = only.f.bodies.length ? (await M.TK.runTick({ exec: makeExec(db), body: only.f.bodies[0] })).body.hunts : null;
+    say('the round', JSON.stringify(r && { settled: r.settled, nothing: r.nothing, reasons: r.reasons, runs: r.engine_ms !== undefined }), '{"settled":0,"nothing":1,"reasons":{"looked":1},"runs":true}');
+    say('what it left', `${await ledger()} ledger rows, clock ${(await clockOf(db, [open]))[open] === was[open] ? 'unmoved' : 'moved'}, ${await one(db, `select case when wanted then 'still asked for' else 'stored' end from public.hunt_look`)}`, '0 ledger rows, clock unmoved, stored');
+    say('the round after', (await sent()).said, 'nothing');
+    await mark(5, shut);
+    const over = await sent();
+    const e = over.f.bodies.length ? (await M.TK.runTick({ exec: makeExec(db), body: over.f.bodies[0] })).body.hunts : null;
+    say('a hunt already over', JSON.stringify([over.said, e && e.settled, e && e.ended]), '["shut looks",1,1]');
     return problems;
   }),
 
@@ -1276,6 +1326,7 @@ async function runArms(root, db, only) {
 }
 
 const MUTANTS = [
+  { arm: 'LOOKS', name: '[look-rounds] a hunt already over waits for the save it is due', file: join(FN, 'hunt-settle.js'), from: 'return p.out.settledTo <= plan.endMs ? { p } : null;', to: 'return null;' },
   { arm: 'BUDGET', name: 'the hunt body ignores its time budget', file: join(FN, 'tick.js'),
     from: "      if (now() >= huntDeadline) { hunts.deferred = (hunts.deferred || 0) + 1; deferredIds.push(sel.session); continue; }\n", to: '' },
   /* 1004-tick-pack-heroes.sql: a deferred selector gives its lease back (RECLAIM: re-offered at the very next fire) */
@@ -1289,7 +1340,7 @@ const MUTANTS = [
     from: '    if (!p.out.accrued && p.out.refused) {', to: '    if (false) {' },
   /* lane/c-tick-span */
   { arm: 'FUSE', name: '[tick-span] each settle of a body gets its own engine budget (the body\'s CPU is unbounded)', file: join(FN, 'tick.js'),
-    from: '          budget: engine, ...(Number.isFinite(opts.atMs)', to: '          ...(Number.isFinite(opts.atMs)' },
+    from: '          budget: engine, prepare: sel.look === true, ...(Number.isFinite(opts.atMs)', to: '          prepare: sel.look === true, ...(Number.isFinite(opts.atMs)' },
   { arm: 'FUSE', name: '[tick-span] the body starts settles past its spent budget', file: join(FN, 'tick.js'),
     from: '      if (engine.spentMs >= engine.limitMs) {', to: '      if (false) {' },
   { arm: 'FUSE', name: '[tick-span] the engine run is not charged to the budget', file: join(FN, 'hunt-settle.js'),
@@ -1297,13 +1348,13 @@ const MUTANTS = [
   { arm: 'WORKER', name: '[worker-cpu] THE BUG: each call has its own 2 s (19 saves stopped, 2026-12-22)', file: join(FN, 'hunt-settle.js'),
     from: '    if (worker) worker.cpuMs += ms + WORKER_RUN_MS;\n', to: '' },
   { arm: 'WORKER', name: '[worker-cpu] a save that read its hunt runs in a worker another call filled', file: join(FN, 'hunt-settle.js'),
-    from: "    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };\n", to: '' },
+    from: "    if (mode === 'tick' && !degraded && !ahead && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };\n", to: '' },
   { arm: 'WORKER', name: '[worker-cpu] a page\'s poll runs its engine in a full worker (eight of them stopped one at 2,247 ms)', file: join(FN, 'hunt-settle.js'),
-    from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (false) {' },
+    from: '    if (o.poll === true && !degraded && !ahead && workerFull(budget)) {', to: '    if (false) {' },
   { arm: 'WORKER', name: '[worker-cpu] a page\'s poll in a full worker is sent the whole character', file: join(FN, 'hunt-settle.js'),
     from: "reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };", to: "reason: 'cpu_worker', ...(await envOf()) } };" },
   { arm: 'WORKER', name: '[worker-cpu] a verb\'s own settle waits for another worker too', file: join(FN, 'hunt-settle.js'),
-    from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (o.live === true && !degraded && workerFull(budget)) {' },
+    from: '    if (o.poll === true && !degraded && !ahead && workerFull(budget)) {', to: '    if (o.live === true && !degraded && workerFull(budget)) {' },
   { arm: 'WORKER', name: '[worker-cpu] a hunt deferred for the worker keeps its lease', file: join(FN, 'tick.js'),
     from: "      if (v.reason === 'cpu_worker') { noRoom(); continue; }\n", to: "      if (v.reason === 'cpu_worker') { hunts.deferred = (hunts.deferred || 0) + 1; hunts.reasons.cpu_worker = 1; continue; }\n" },
   { arm: 'WORKER', name: '[worker-cpu] a run is not cut at the room left', file: join(FN, 'hunt-settle.js'),
@@ -1372,6 +1423,13 @@ const DB_MUTANTS = [
   { arm: 'POOLS', name: '[save-pools] the town\'s body takes no url (every later body goes one off)', fn: 'public.hr_tick_cron_run()',
     find: 'v_urls := v_urls || v_cfg.edge_url;', replace: '' },
   { arm: 'POOLS', name: '[save-pools] one copy more than were asked for', fn: 'public.hr_tick_cron_run()', find: 'v_cfg.save_pools - 1)) % v_cfg.save_pools + 1)', replace: 'v_cfg.save_pools - 1)) % (v_cfg.save_pools + 1) + 1)' },
+  { arm: 'LOOKS', name: '[look-rounds] a round never takes an open hunt early', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'or h.instance_id = any (v_want)', replace: '' },
+  { arm: 'LOOKS', name: '[look-rounds] a page that left is looked ahead for ever', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: "k.wanted and k.at > now() - interval '60 seconds'", replace: 'k.wanted' },
+  { arm: 'LOOKS', name: '[look-rounds] the look-aheads ride with the rounds off', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)', find: 'select c.look_rounds and c.save_every_s > 0 from', replace: 'select c.look_rounds from' },
+  { arm: 'LOOKS', name: '[look-rounds] a quiet game posts no look-ahead', fn: 'public.hr_tick_cron_run()', find: 'v_owe_h := coalesce(v_owe_h, true) or v_looks;', replace: '' },
+  { arm: 'LOOKS', name: '[look-rounds] the hunt is not told to look', fn: 'public.hr_tick_cron_run()', find: `'{"look": true}'::jsonb`, replace: `'{}'::jsonb` },
+  { arm: 'LOOKS', name: '[look-rounds] every hunt of the round is told to look', fn: 'public.hr_tick_cron_run()', find: 'where s.id = r.session_id) then', replace: 'where true) then' },
+  { arm: 'LOOKS', name: '[look-rounds] the mark stays up', fn: 'public.hr_hunt_look_put(uuid,bigint,text,text,bigint,jsonb,jsonb,text)', find: ', wanted = false;', replace: ';' },
   { arm: 'ROUNDS', name: '[tick-rounds] every run is whole (the dial only moves the job)', fn: 'public.hr_tick_cron_run()', find: "make_interval(secs => c.cadence_seconds - 1)", replace: "interval '0 seconds'" },
   { arm: 'ROUNDS', name: '[tick-rounds] rounds with the dial off', fn: 'public.hr_tick_cron_run()', find: `'{"busy": true}'::jsonb else '{}'::jsonb end; end if;`, replace: `'{"busy": true}'::jsonb else '{}'::jsonb end; end if; if v_every = 0 then v_mark := '{"full": true}'; end if;` },
   { arm: 'ROUNDS', name: '[tick-rounds] a round asks the town too', fn: 'public.hr_tick_cron_run()', find: 'if v_round then null;', replace: 'if false then null;' },

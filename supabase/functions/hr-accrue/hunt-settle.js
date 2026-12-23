@@ -207,6 +207,14 @@ function savedCheck(o, plan, peers) {
     seeds: liveSeeds(inst, from, swingsPast(at, plan.endMs)), ...(peers ? { peers } : {}) };
 }
 
+/* The answer that runs no engine: the page plays on from the last save, or is told its hero's version and no more. */
+async function playOn(o, plan, peers) {
+  const check = savedCheck(o, plan, peers);
+  if (check) return confirmedAs(o, plan, check);
+  return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
+    body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
+}
+
 /* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field, a boss's wave (`adds`) among them (on the
    Tower, the room of the floor standing: `tower`), and any standing in the stored world. Without the adds a peer's blow on one, mid-fight,
    rolled the worn fallback in the browser while the server rolled its real numbers (lane/solid-props: tests/hunt-live.mjs LV-CALL). */
@@ -571,6 +579,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
  * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
+ * @param o.prepare   a save round's selector (`look`): run the hunt's look-ahead for its open page, not a save (1815-look-rounds.sql)
  * @param o.end       its browser played a hunt's end or a boss's death: inside the floor, look for it (askOf 'look', lookDue)
  * @param o.minWindowMs  the floor below which nothing is settled
  * @param o.grounds   test seam: { [huntId]: { ground, grid } } instead of huntGroundOf
@@ -649,7 +658,8 @@ async function caughtUp(slices, o) {
 
 async function settleOnce(o, mode, budget) {
   const look = looks(o, mode) ? await askLook(o) : null;
-  if (look && (look.look === 'check' || look.look === 'paid')) return lookAnswer(o, look);
+  if (look && look.look === 'held') return { outcome: 'nothing', reason: 'look_held' };
+  if (look && (look.look === 'check' || look.look === 'paid' || look.look === 'wait')) return lookAnswer(o, look);
   const plan = await readHuntSettle(o, mode, look && { ...look, now: look.now_ms });
   if (plan.answer) return plan.answer;
   try {
@@ -729,7 +739,7 @@ async function settlePlan(o, mode, budget, plan) {
   const { user, slot } = o;
   const { envOf, fromMs } = plan;
   /* the peers' keys at this window's start, before the engine runs (huntPeerKeys): only an answer that judges a prediction carries them */
-  const peers = o.live === true ? huntPeerKeys(plan.inst, plan.members) : null;
+  const peers = o.live === true || plan.sig ? huntPeerKeys(plan.inst, plan.members) : null;
   let toMs = plan.toMs;
   let degraded = 0;
   let ownMs = 0;   // the engine time THIS settle ran, apart from its body's other hunts
@@ -751,6 +761,13 @@ async function settlePlan(o, mode, budget, plan) {
   const starved = () => budgetSpent(budget) && ownMs < budget.limitMs;
   /* THE LOOK-AHEAD (hunt-look.js): the first check after a save runs the engine to the next one and keeps what it found */
   let ahead = plan.sig ? await lookAhead(o, plan, budget, peers) : null;
+  if (mode === 'tick' && plan.sig && !(ahead && ahead.p)) {
+    /* A ROUND'S LOOK-AHEAD (1815-look-rounds.sql): stored, its page reads it. No room to start: another round's. One that
+       cannot be looked ahead is not saved early: its page's own ask runs it, or the tick at its turn. A pending leave or a full flush is a save. */
+    if (ahead) return { outcome: 'nothing', reason: 'looked', covers: coversOf(plan) };
+    if (workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
+    if (!plan.pending && plan.toMs - plan.fromMs < HUNT_FLUSH_MS) return { outcome: 'nothing', reason: 'look_none', covers: coversOf(plan) };
+  }
   if (ahead && ahead.answer) return ahead.answer;
   for (;;) {
     /* NO DEGRADE STEP PAST THE BUDGET (lane/c-tick-span): this settle's first run was admitted by its caller (tick.js
@@ -765,10 +782,7 @@ async function settlePlan(o, mode, budget, plan) {
        (2026-12-23). A verb's own settle still runs (THE WHOLE WORKER'S CPU). A look-ahead that filled the worker itself has its run in hand
        (`ahead`): it is saved, not thrown away for want of room to run it again. */
     if (o.poll === true && !degraded && !ahead && workerFull(budget)) {
-      const check = savedCheck(o, plan, peers);
-      if (check) return await confirmedAs(o, plan, check);
-      return { outcome: 'nothing', reason: 'cpu_worker', status: 200,
-        body: { ok: true, settled: false, reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };
+      return playOn(o, plan, peers);
     }
     let p = ahead && ahead.p;
     let thrown = null;
@@ -846,7 +860,7 @@ async function settlePlan(o, mode, budget, plan) {
    it draws none of the window's steps and takes from it only what it cannot foresee (character-session.js _play, SERVER_ONLY_EVENTS), so that
    is all it is sent (90 KB a save, measured 2026-12-22). Every other ask gets the whole window. */
 function shownOf(o, out) {
-  return o.confirm === true ? { track: [], events: eventIds(out.events || []).filter((e) => SERVER_ONLY_EVENTS.includes(e.type)), units: {} }
+  return o.confirm === true || o.prepare === true ? { track: [], events: eventIds(out.events || []).filter((e) => SERVER_ONLY_EVENTS.includes(e.type)), units: {} }
     : { track: out.track, events: out.events, units: out.units };
 }
 
@@ -894,6 +908,8 @@ function endCheck(end, nowMs) {
 }
 async function lookAnswer(o, k) {
   const nowMs = Number(k.now_ms);
+  /* a save round runs this hunt's look-ahead (1815-look-rounds.sql) and has not yet: `inst` is the last save alone, nothing pending */
+  if (k.look === 'wait') return playOn(o, { inst: k.inst, pending: false, version: Number(k.version), nowMs, endMs: nowMs, envOf: envReader(o) }, null);
   if (k.look === 'check') return confirmedAs(o, { version: Number(k.version), nowMs, envOf: envReader(o) }, checkFrom(k.light, nowMs));
   const a = JSON.parse(k.answer);
   const behindMs = Math.max(0, nowMs - a.toMs);
@@ -914,14 +930,17 @@ async function lookAhead(o, plan, budget, peers) {
     return null;   // the ordinary settle meets the throw at its own, shorter window
   }
   charge(budget, p.engineMs);
-  /* a display fault, or something due that the notes did not date: not kept */
-  if (!p.out.accrued || p.out.faults || (dueIn(p.out) !== null && !notes.due())) return null;
+  if (!p.out.accrued || p.out.faults) return null;   // a display fault is not kept
+  /* over before its first swing (a ground outgrown at the last save): nothing for the notes to date, and this run is its save */
+  if (dueIn(p.out) !== null && !notes.due()) return p.out.settledTo <= plan.endMs ? { p } : null;
   const last = notes.steps[notes.steps.length - 1];
   if (!last || last[0] < plan.endMs) return notes.due() || ranShort(plan, p.out) ? { p } : null;
   /* A RUN CUT AT THE ROOM ITS WORKER HAD LEFT (2026-12-23) is kept like any other, for the shorter time it reaches: its save lands then. With
      16 pages on one engine two of three checks met a worker past its first run, and each replayed the fight from its last save on a read of its
-     own. One that ends before the next check is not worth a save of its own: it answers this ask and the next looks ahead again. */
-  const keep = notes.due() || p.out.settledTo >= saveAt || last[0] - plan.endMs >= LOOK_SLACK_MS;
+     own. One that ends before the next check is not worth a save of its own: it answers this ask and the next looks ahead again.
+     A round's is always kept: nobody waits on its answer, and thrown away it was run again by the next round until its save fell due (60 pages on
+     one copy: half the rounds' engine time, and no look-ahead ever stored). */
+  const keep = o.prepare === true || notes.due() || p.out.settledTo >= saveAt || last[0] - plan.endMs >= LOOK_SLACK_MS;
   const light = lightOf(plan.inst, notes.steps, huntCheckOf(plan.inst, p.out, peers, p.out.settledTo + LOOK_SLACK_MS), peers);
   if (!light) return null;
   const answer = JSON.stringify({ ...shownOf(o, p.out), fromMs: plan.fromMs, toMs: p.out.settledTo });
@@ -930,7 +949,9 @@ async function lookAhead(o, plan, budget, peers) {
       JSON.stringify({ settle: p.commit.settle, members: p.commit.members }), answer]);
   } catch (e) {
     console.warn('[hr-accrue] look_put ' + String(dbCodeOf(e) || 'error'));   // the next check looks ahead again
+    if (o.prepare === true) return null;   // and the mark stands for another round
   }
+  if (o.prepare === true) return { kept: true };
   return { answer: await confirmedAs(o, plan, checkFrom(light, plan.endMs)) };
 }
 
@@ -1285,6 +1306,7 @@ export function parseHunts(raw) {
     sel.userId = userId;
     sel.slot = slot;
     sel.session = session;
+    if (row.look === true) sel.look = true;   // prepare its page's look-ahead, not a save (settleHunt `prepare`)
     out.push(sel);
   }
   return out;

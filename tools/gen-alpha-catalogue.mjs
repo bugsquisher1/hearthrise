@@ -87,7 +87,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory also sells the five Level 15 rings and earrings; no other row moves. */
 /* 1609-potato-retired-alpha-catalogue (systems audit item 25, 2026-12-22): 1394 is APPLIED and this carries it whole. The Potato Seed leaves the
    Shop's list (kind 'retired'); its price row stays. */
-export const OUT_NAME = '1609-potato-retired-alpha-catalogue.generated.sql';
+/* 1816-oak-wand-alpha-catalogue (claude/project-thread-fshsik, 2026-12-23; the played evening of v0.3.39): 1609 is APPLIED history and this forward
+   file carries it whole. The armory also sells the Oak Wand, the Mage's Level 10 weapon; no other row moves. */
+export const OUT_NAME = '1816-oak-wand-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */

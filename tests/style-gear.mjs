@@ -33,6 +33,9 @@
 //   SG-10 EVERY weapon in the catalogue fills as many hands as its kind's practice weapon, named finds and staged rows too (SG-2 reads the
 //         ladder's rungs only; the hands ARE what tells a bow from a crossbow, so tests/hunt-core/roles.mjs holds those two by name). Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer were one-handed until 2026-12-23,
 //         so the two-handed rule (hr_apply, hr_hunt_equip, gear-gate.js) let a shield on beside a hammer or a staff
+//   SG-11 the Level 10 weapon of every style is in the Shop (the played evening of 2026-12-23: a Mage kept the practice wand from Level 10
+//         to the Glade while the sword, hammer, bow, crossbow and staff were on the shelf). A style that waits for a drop is named in
+//         SHELF_WAITS with its reason, and a row there whose weapon is sold is red too
 //
 //   node tests/style-gear.mjs            the shipped data
 //   node tests/style-gear.mjs --mutate   each arm driven red by a planted defect on the live objects
@@ -50,6 +53,7 @@ import { STYLE_LADDER, CLOTH_LADDER } from '../src/data/style-gear.js';
 import { START_EQUIPMENT, START_INVENTORY } from '../src/data/start-kit.js';
 /* ITEMS and MONSTERS are the SAME identities reachableSources reads (its re-export), so a plant reaches it. */
 import { reachableSources, ITEMS, MONSTERS } from '../src/data/catalogue-coherence.js';
+import { SHOP_OFFERS } from '../src/data/shops.js';
 import { roleWeaponOf } from '../src/data/hunt-roles.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
@@ -71,6 +75,9 @@ const power = (it) => {
 /* The style key a piece plays: a spellbook is the off-hand of the wand style, every weapon its role key. */
 const styleOf = (it) => (it && it.offhand === 'spellbook' ? 'spellbook' : roleWeaponOf(it));
 
+/* SG-11: the styles whose Level 10 weapon only drops. A melee hero with hatchets buys the Iron Sword on the same Melee skill. */
+const SHELF_WAITS = Object.freeze({ dual_axe: 'the Iron Hatchets are a Rare of the Glade Poacher, and the Shop sells no Rare' });
+
 export function check() {
   const fails = [];
   const reach = reachableSources();
@@ -91,6 +98,15 @@ export function check() {
       }
       if (p && !!it.twoHanded !== !!p.twoHanded) fails.push(`SG-2 ${style}: rung ${id} is ${it.twoHanded ? 'two' : 'one'}-handed, ${row.practice} is not`);
     });
+  }
+
+  /* SG-11 (the header): read from the listed Shop rows, not from the armory's own list */
+  const sold = new Set(SHOP_OFFERS.flatMap((o) => (o.grant || []).map((g) => g.id)));
+  for (const [style, row] of Object.entries(STYLE_LADDER)) {
+    const ten = row.rungs.find((id) => ITEMS[id] && ITEMS[id].slot === 'weapon' && Number(ITEMS[id].reqLv) === 10);
+    if (!ten) continue;
+    if (!sold.has(ten) && !SHELF_WAITS[style]) fails.push(`SG-11 ${style}: ${ten} is not in the Shop, so its hero waits on a drop past Level 10`);
+    if (sold.has(ten) && SHELF_WAITS[style]) fails.push(`SG-11 ${style}: ${ten} is in the Shop, take the style out of SHELF_WAITS`);
   }
 
   let lastMagic = 0;
@@ -195,15 +211,16 @@ function mutate() {
   const control = check();
   if (control.length) { console.error('MUTATE CONTROL: the tree is not clean:\n  ' + control.join('\n  ')); process.exit(2); }
   const setField = (id, k, v) => { const had = Object.prototype.hasOwnProperty.call(ITEMS[id], k); const was = ITEMS[id][k]; ITEMS[id][k] = v; return () => { if (had) ITEMS[id][k] = was; else delete ITEMS[id][k]; }; };
-  /* a rung's one door is its drop row since 2026-11-18. The Oak Wand's homes are read from the rows: the Sewer's slimes dropped it until
-     the sweep put the Sewer on bronze and the wand on the Glade's vine (12-targets 8.3), and a named home stopped biting (2026-11-26) */
+  /* a rung's one door is its drop row since 2026-11-18. The Oak Wand's homes are read from the rows: a named home stopped
+     biting when the sweep moved it (12-targets 8.3, 2026-11-26) */
   const undrop = (mid, item) => { const m = MONSTERS[mid]; const was = m.drops; m.drops = was.filter((d) => d.id !== item); return () => { m.drops = was; }; };
   const undropAll = (item) => {
     const undo = Object.keys(MONSTERS).filter((mid) => (MONSTERS[mid].drops || []).some((d) => d.id === item)).map((mid) => undrop(mid, item));
     if (!undo.length) throw new Error('style-gear --mutate: no monster drops ' + item + ', so its plant removes nothing');
     return () => undo.reverse().forEach((u) => u());
   };
-  run('the wand rung loses its drop (a style with no reachable upgrade)', 'SG-1', () => undropAll('oak_wand'));
+  /* the hatchets, the one Level 10 weapon with no Shop row: a dropped one that is sold too keeps a door (the Oak Wand, 2026-12-23) */
+  run('the hatchets rung loses its drops (a style with no reachable upgrade)', 'SG-1', () => undropAll('iron_hatchets'));
   /* every body that drops it, read from the rows (the Chief and his called copy, and now the Warlock and the Color
      Sergeant too): a named list of two stopped biting once a second home dropped it (2026-11-23) */
   run('the wand\'s tier-3 rung loses every drop', 'SG-1', () => {
@@ -238,6 +255,10 @@ function mutate() {
   run('Klappa\'s Club borrows the Iron Warhammer\'s numbers again', 'SG-7', () => setField('klappas_club', 'statsAs', 'iron_warhammer'));
   /* (re-aimed by the bench cut: its door is the Gray Whelp's drop row, not the Cellar rats' fangs for a reforge) */
   run('Klappa\'s Klub loses its Gray Whelp drop', 'SG-7', () => undrop('gray_whelp', 'klappas_club'));
+  run('the Shop without its Oak Wand (a Mage waits for the Glade)', 'SG-11', () => {
+    const row = SHOP_OFFERS.find((o) => (o.grant || []).some((g) => g.id === 'oak_wand')), was = row.grant;
+    row.grant = []; return () => { row.grant = was; };
+  });
 
   let bad = 0;
   for (const [name, hit] of results) { console.log(`  ${hit ? 'CAUGHT ' : 'MISSED '} ${name}`); if (!hit) bad++; }
@@ -252,7 +273,7 @@ if (isEntryModule(import.meta.url)) {
     if (process.argv.includes('--mutate') || process.argv.includes('--selftest')) mutate();
     const fails = [...check(), ...club(), ...await hunted()];
     if (fails.length) { console.error('style-gear: RED'); fails.forEach((f) => console.error('  ✗ ' + f)); process.exit(1); }
-    console.log(`style-gear: OK — ${Object.keys(STYLE_LADDER).length} styles each climb past the practice kit by Level 15 from a door a player can reach; `
+    console.log(`style-gear: OK — ${Object.keys(STYLE_LADDER).length} styles each climb past the practice kit by Level 15 from a door a player can reach; the Level 10 weapon is in the Shop but for ${Object.keys(SHELF_WAITS).join(', ')}; `
       + 'the cloth line drops at tiers 1 and 2; Klappa\'s Klub drops in the Thicket between the kit and the Iron Warhammer');
   } catch (e) { console.error('style-gear: HARNESS ERROR — ' + (e && e.stack || e)); process.exit(2); }
 }

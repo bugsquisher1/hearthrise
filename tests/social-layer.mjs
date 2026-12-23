@@ -24,6 +24,17 @@
 //   SL-ONE-NAME  A FRIEND KEEPS ONE NAME (1586-friend-main-hero.sql; two friends 2026-12-22: "Robin Vale" read "Kett" once Kett was on screen, and
 //              Invite went to Kett): the row, an id and a sender read the account's first hero whichever is on screen; another hero's hunt or job is
 //              said with its name only while the first is idle, never a hidden one's; a hero recruited by an account that hides is hidden
+//   THE APPROVED SOCIAL SCREENS (1650-friend-marks.sql, 1651-party-people-names.sql, 1652-board-profile-looks.sql; owner 2026-12-22):
+//   SL-MARKS      a favorite and a note are their writer's alone: the friend's own answers, profile and data download hold neither; null leaves a value,
+//                 an empty note clears it, a line break is a space, 91 characters are refused; a removal and a block take both sides'; a stranger marks nobody
+//   SL-FRIEND-HEROES  a friend shows each hero that does not hide, with the outfit it wears while owned; a player that hides shows no hero and no clan
+//                 on the list, here and on a profile; a request shows its one hero; a stranger none; exactly the listed fields; the 31st ask waits
+//   SL-SEATS      another player's seat says that player's name, the reader's own none; the seat read costs a party of one account nothing more
+//   SL-INVITE-SHARE  what an invitation says a Join would do is what the Join does: four splits of four, a hero at work or already seated passed over, a
+//                 full party and a hunting one said before the press
+//   SL-BOARD-LOOK the first three rows of a board carry a look and no account; the rest none; a profile names the player to a friend and a party
+//   SL-HIDER    (1652, 1653) a hero that hides opens for its own player, its party, those it invited and, as the first hero, friends, clan mates and those it asked; nobody else
+//                 mate, never to a stranger
 //   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
 //              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
 //              account that answered; a removal reaches the removed friend; an account open in no client gets none
@@ -260,6 +271,262 @@ const ARMS = {
     await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
     await db.query('insert into public.player_state (user_id, slot) values ($1, 4)', [B]);
     if (await one(db, 'select presence_quiet from public.player_state where user_id = $1 and slot = 4', [B]) !== true) bad.push('a hero recruited by an account that hides shows');
+    return bad;
+  },
+
+  /* 1650-friend-marks.sql */
+  'SL-MARKS': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Writer', 24 * 30], [B, 'Probe Friend', 24 * 30], [C, 'Probe Stranger', 24 * 30]]);
+    const mark = (uid, t, fav, note) => as(db, uid, 'select public.hr_friend_mark($1, $2, $3)', [t, fav, note]);
+    const row = async (uid) => ((await as(db, uid, 'select public.hr_social_state(0)')).friends || [])[0] || {};
+    const pair = async () => { await as(db, A, 'select public.hr_friend_request($1)', [B]); await as(db, B, 'select public.hr_friend_answer($1, true)', [A]); };
+    const no = await mark(A, B, true, 'zq early');
+    if (!no || no.error !== 'not_friends') bad.push('a mark on a stranger answered ' + JSON.stringify(no));
+    await pair();
+    const plain = await row(A);
+    if (plain.favorite !== false || plain.note !== null) bad.push('an unmarked friend reads ' + JSON.stringify(plain));
+    const set = await mark(A, B, true, '  zq tank\nfor Bellstone ');
+    if (!set || set.ok !== true || set.id !== B || set.favorite !== true || set.note !== 'zq tank for Bellstone') bad.push('the mark answered ' + JSON.stringify(set));
+    const own = await row(A);
+    if (own.favorite !== true || own.note !== 'zq tank for Bellstone') bad.push('the writer reads ' + JSON.stringify(own));
+    const kept = await mark(A, B, false, null);
+    if (kept.favorite !== false || kept.note !== 'zq tank for Bellstone') bad.push('a favorite taken off moved the note: ' + JSON.stringify(kept));
+    /* nobody else reads it: the friend's list, the profile, the friend's data download, the table */
+    const seen = JSON.stringify([await as(db, B, 'select public.hr_social_state(0)'), await as(db, B, 'select public.hr_friend_heroes($1)', [A]),
+      await as(db, B, 'select public.hr_inspect($1, 0)', [A]), await as(db, B, 'select public.hr_inspect($1, 0)', [B]), await as(db, B, 'select public.hr_account_export()')]);
+    if (/zq tank/.test(seen)) bad.push('the friend reads the note about them: ' + seen.slice(Math.max(0, seen.indexOf('zq tank') - 200), seen.indexOf('zq tank') + 40));
+    if (!/zq tank/.test(JSON.stringify(await as(db, A, 'select public.hr_account_export()')))) bad.push('the writer\'s data download leaves their note out');
+    for (const role of ['anon', 'authenticated']) if (await one(db, `select has_table_privilege($1, 'public.friend_marks', 'select, insert, update, delete')`, [role]) !== false) bad.push(role + ' reaches the marks\' table');
+    const long = await mark(A, B, null, 'x'.repeat(91));
+    if (long.error !== 'too_long' || (await row(A)).note !== 'zq tank for Bellstone') bad.push('91 characters answered ' + JSON.stringify(long));
+    if ((await mark(A, B, null, 'x'.repeat(90))).ok !== true) bad.push('90 characters were refused');
+    const none = await mark(A, B, null, null);
+    if (none.error !== 'bad_intent') bad.push('a mark of nothing answered ' + JSON.stringify(none));
+    const cleared = await mark(A, B, null, ' ');
+    if (cleared.note !== null || (await row(A)).note !== null) bad.push('an emptied note reads ' + JSON.stringify(cleared));
+    /* the friendship's end takes both sides', and a new one starts clean */
+    for (const [how, end] of [['a removal', 'select public.hr_friend_remove($1)'], ['a block', 'select public.hr_block_set($1, true)']]) {
+      await mark(A, B, true, 'zq again'); await mark(B, A, true, 'zq back');
+      await as(db, A, end, [B]);
+      const left = Number(await one(db, 'select count(*) from public.friend_marks where user_id in ($1, $2)', [A, B]));
+      if (left) bad.push(how + ' left ' + left + ' mark(s)');
+      if (how === 'a removal') { await pair(); if ((await row(A)).favorite !== false) bad.push('friends again start with the old mark'); }
+    }
+    return bad;
+  },
+
+  'SL-FRIEND-HEROES': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Asked', 24 * 30], [C, 'Probe Stranger', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($1, 2)', [B]);
+    const clan = await one(db, `insert into public.clans (name, tag, created_by) values ('Probe Lanterns', 'PLN', $1) returning id`, [B]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader')`, [clan, B]);
+    const look = (slot, outfit) => db.query(`insert into public.player_outfits (user_id, slot, outfit_id, base_colors) values ($1, $2, $3, '{"head":1,"body":2,"legs":3,"feet":4}'::jsonb)
+      on conflict (user_id, slot) do update set outfit_id = excluded.outfit_id, base_colors = excluded.base_colors`, [B, slot, outfit]);
+    const free = await one(db, 'select o from unnest(public.hr_outfit_owned($1, 0)) o order by o limit 1', [B]);
+    const dear = await one(db, 'select outfit_id from public.hr_outfits where not (outfit_id = any (public.hr_outfit_owned($1, 1))) order by outfit_id limit 1', [B]);
+    if (!free || !dear) return ['harness: no outfit to wear'];
+    await look(0, free); await look(1, dear);
+    const heroes = (uid = A) => as(db, uid, 'select public.hr_friend_heroes($1)', [B]);
+    const st = async () => as(db, A, 'select public.hr_social_state(0)');
+    if ((await heroes()).error !== 'not_friends') bad.push('a stranger reads the heroes');
+    /* a request: the one hero it names, here and on its row */
+    await as(db, B, 'select public.hr_friend_request($1)', [A]);
+    const ask = await heroes(), inc = ((await st()).incoming || [])[0] || {};
+    if (ask.ok !== true || ask.heroes.map((h) => h.slot).join() !== '0') bad.push('a request shows ' + JSON.stringify(ask));
+    if (inc.level !== ask.heroes?.[0]?.level || !inc.role || inc.role !== ask.heroes?.[0]?.role) bad.push('the request\'s row reads ' + JSON.stringify(inc));
+    await as(db, A, 'select public.hr_friend_answer($1, true)', [B]);
+    const all = await heroes();
+    const keys = [...new Set((all.heroes || []).flatMap((h) => Object.keys(h)))].sort().join();
+    if (Object.keys(all).sort().join() !== 'clan,heroes,id,ok' || keys !== 'colors,level,name,outfit,role,slot') bad.push('the answer carries ' + Object.keys(all) + ' / ' + keys);
+    if (all.heroes.map((h) => h.slot).join() !== '0,1,2') bad.push('a friend shows heroes ' + all.heroes.map((h) => h.slot));
+    if (all.heroes[0].outfit !== free || all.heroes[0].colors?.feet !== 4) bad.push('the worn outfit reads ' + JSON.stringify(all.heroes[0]));
+    if (all.heroes[1].outfit !== null) bad.push('an outfit no longer owned still shows: ' + all.heroes[1].outfit);
+    const want = JSON.stringify({ tag: 'PLN', name: 'Probe Lanterns' }), tidy = (c) => c && JSON.stringify({ tag: c.tag, name: c.name });
+    const f = (await st()).friends[0];
+    if (tidy(f.clan) !== want || tidy(all.clan) !== want) bad.push('the clan reads ' + JSON.stringify([f.clan, all.clan]));
+    if ('heroes' in f) bad.push('the list, asked every 30 s, carries heroes');
+    if ((await heroes(C)).error !== 'not_friends') bad.push('a third player reads the heroes');
+    /* hiding: one hero, then the player */
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 1', [B]);
+    if ((await heroes()).heroes.map((h) => h.slot).join() !== '0,2') bad.push('a hero that hides is shown');
+    await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);
+    const hid = await heroes(), hf = (await st()).friends[0], pf = await as(db, A, 'select public.hr_inspect($1, 0)', [B]);
+    if (hid.ok !== true || hid.heroes.length || hid.clan !== null) bad.push('a player that hides shows ' + JSON.stringify(hid));
+    if (hf.clan !== null || hf.online !== false || hf.doing !== null || 'seen_min' in hf) bad.push('the row of a player that hides reads ' + JSON.stringify(hf));
+    if (pf.ok !== true || pf.clan !== null) bad.push('the profile of a player that hides reads clan ' + JSON.stringify(pf.clan));
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+    let n = 0; while (n < 40 && (await heroes()).ok) n++;
+    if (n !== 30) bad.push(n + ' asks a minute were answered, want 30');
+    return bad;
+  },
+
+  /* 1651-party-people-names.sql */
+  'SL-SEATS': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Host', 24 * 30], [B, 'Probe Guest', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($2, 1)', [A, B]);
+    const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('seats_probe', $1, 0, 4) returning id`, [A]);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, 0), ($1, $2, 1, 1), ($1, $3, 1, 2)', [party, A, B]);
+    const seats = async (uid, slot) => (await one(db, 'select public.hr_state_of($1, $2)', [uid, slot])).party_people.map((p) => p.player);
+    const host = await seats(A, 0), guest = await seats(B, 1);
+    if (JSON.stringify(host) !== '[null,null,"Probe Guest"]') bad.push('the host reads ' + JSON.stringify(host));
+    if (JSON.stringify(guest) !== '["Probe Host","Probe Host",null]') bad.push('the guest reads ' + JSON.stringify(guest));
+    return bad;
+  },
+
+  'SL-INVITE-SHARE': async (db) => {
+    const bad = [], D = '000000c0-0000-4000-a000-00005c1a0004';
+    await players(db, [[A, 'Probe Host', 24 * 30], [B, 'Probe Guest', 24 * 30], [C, 'Probe Third', 24 * 30], [D, 'Probe Fourth', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) select u, s from unnest($1::uuid[]) u, generate_series(1, 3) s', [[A, B, C, D]]);
+    const kind = await one(db, "select kind from public.hr_trade_kinds where trade = 'mining' and stage = 'gather' order by kind limit 1");
+    /* each party: who sits, what stands in the way; then the invitation is read, the Join is pressed, and the two must agree */
+    const cases = [
+      ['the host\'s own four', [[A, 0], [A, 1], [A, 2], [A, 3]], {}, 2, null],
+      ['the host alone', [[A, 0]], {}, 2, null],
+      ['two players of two', [[A, 0], [A, 1], [C, 0], [C, 1]], {}, 1, null],
+      ['three players', [[A, 0], [A, 1], [C, 0], [D, 0]], {}, 1, null],
+      ['nobody can step out', [[A, 0], [C, 0], [C, 1], [D, 0]], {}, 0, 'party_full'],
+      ['one of theirs at work', [[A, 0], [A, 1], [A, 2], [A, 3]], { job: 2 }, 2, null],
+      ['one of theirs already seated', [[A, 0], [A, 1], [B, 3]], {}, 1, null],
+      ['a hunt under way, no seat free', [[A, 0], [A, 1], [A, 2], [A, 3]], { hunt: true }, 2, 'party_hunting'],
+      ['a hunt under way, seats free', [[A, 0], [A, 1]], { hunt: true }, 2, null],
+    ];
+    for (const [what, sit, o, share, bar] of cases) {
+      await db.query('savepoint sl_share');
+      const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('share_probe', $1, 0, 4) returning id`, [A]);
+      for (const [i, [u, s]] of sit.entries()) await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, $3, $4)', [party, u, s, i]);
+      if (o.job) await db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+        values ($1, $2, gen_random_uuid(), 'ore_b0', $3, 'mining', 'copper_ore', 0, 1, 1, 10, 0, '{}'::jsonb, '{"bag":{},"storage":{}}'::jsonb, 1, now(), now() + interval '1 hour')`, [B, o.job, kind]);
+      if (o.hunt) {
+        await db.query('insert into public.hunt_instances (id, hunt_id) values ($1, $2) on conflict do nothing', [party, 'mill_cellar']);
+        await db.query("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id) values ($1, 0, 'mill_cellar', now(), now(), now(), $2)", [A, party]);
+      }
+      const inv = await one(db, 'insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot) values ($1, $2, 0, $3, 0) returning id', [party, A, B]);
+      const v = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_invites[0];
+      if (!v || v.share !== share || v.bar !== bar) bad.push(what + ': the invitation reads ' + JSON.stringify(v) + ', want share ' + share + ', bar ' + bar);
+      const bring = [2, 3, 1];
+      const said = [0, ...bring.filter((s) => v.can.includes(s))].slice(0, v.share);
+      const r = await as(db, B, 'select public.hr_hunt_party_join_with(0, $1::uuid, $2::int[], gen_random_uuid())', [inv, bring]);
+      const before = sit.filter(([u]) => u === B).map(([, s]) => s);
+      const now = (await db.query('select slot from public.hunt_party_members where party_id = $1 and user_id = $2', [party, B])).rows.map((x) => x.slot).filter((s) => !before.includes(s));
+      if (v.bar) { if (r.error !== v.bar) bad.push(what + ': said ' + v.bar + ', the Join answered ' + JSON.stringify(r).slice(0, 200)); }
+      else if (r.ok !== true || now.sort().join() !== said.slice().sort().join()) bad.push(what + ': the invitation says ' + said + ', the Join seated ' + now + ' ' + (r.error || ''));
+      await db.query('rollback to savepoint sl_share');
+    }
+    return bad;
+  },
+
+  /* 1652-board-profile-looks.sql */
+  'SL-BOARD-LOOK': async (db) => {
+    const bad = [], D = '000000c0-0000-4000-a000-00005c1a0004';
+    const four = [[A, 'Probe First', 900000], [B, 'Probe Second', 800000], [C, 'Probe Third', 700000], [D, 'Probe Fourth', 600000]];
+    await players(db, four.map(([u, n]) => [u, n, 24 * 30]));
+    for (const [u, , xp] of four) await db.query('update public.player_state set level_xp = $2 where user_id = $1', [u, xp]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1)', [B]);
+    await db.query('select public.hr_leaderboard_refresh(true)');
+    const boards = await one(db, 'select public.hr_lb_boards()');
+    let read = 0;
+    for (const b of boards) {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [D]);
+      const v = await as(db, D, 'select public.hr_leaderboard($1, 10, 1)', [b]);
+      for (const r of (v && v.top) || []) {
+        read++;
+        const k = r.look ? Object.keys(r.look).sort().join() : null;
+        if (k !== (r.rank <= 3 ? 'colors,outfit,role' : null)) bad.push(b + ' rank ' + r.rank + ' carries look ' + k);
+        if (r.rank <= 3 && !r.look?.role) bad.push(b + ' rank ' + r.rank + ' has no role to draw');
+      }
+      if (new RegExp([A, B, C].join('|')).test(JSON.stringify(v))) bad.push(b + ' carries an account id');
+    }
+    if (read < 4) return ['harness: the boards read ' + read + ' row(s)'];
+    const who = async (uid) => (await as(db, uid, 'select public.hr_inspect($1, 1)', [B])).player;
+    if (await who(A) !== null) bad.push('a stranger is told whose second hero it is: ' + await who(A));
+    if (await who(B) !== 'Probe Second') bad.push('the player reads their own name as ' + await who(B));
+    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', [A, B]);
+    if (await who(A) !== 'Probe Second') bad.push('a friend is not told whose hero it is');
+    const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('look_probe', $1, 0, 4) returning id`, [C]);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, 0), ($1, $3, 1, 1)', [party, C, B]);
+    if (await who(C) !== 'Probe Second') bad.push('a party mate is not told whose hero it is');
+    return bad;
+  },
+
+  /* SL-HIDER (1652, Security review 2026-12-23 finding 1): B hides its second hero, then every hero. Who opens which, by id and by name. */
+  'SL-HIDER': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Looker', 24 * 30], [B, 'Probe Hider', 24 * 30], [C, 'Probe Lead', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($1, 2)', [B]);
+    await db.query(`insert into public.character_names (user_id, slot, name, canonical) values ($1, 1, 'Hidden Second', 'hidden second')`, [B]);
+    const ask = async (target, slot, uid = A) => {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
+      const v = await as(db, uid, 'select public.hr_inspect($1, $2)', [target, slot]);
+      return v.ok === true ? 'open' : v.error;
+    };
+    const is = async (what, want, target, slot, uid) => { const got = await ask(target, slot, uid); if (got !== want) bad.push(what + ': ' + got + ', want ' + want); };
+    const quiet = (sql) => db.query('update public.player_state set presence_quiet = ' + sql + ' where user_id = $1', [B]);
+    await is('a hero that does not hide, by name', 'open', 'Hidden Second', null);
+    await quiet('(slot = 1)');
+    await is('a stranger with the id and a hidden hero\'s slot', 'no_character', B, 1);
+    await is('an empty slot', 'no_character', B, 4);
+    await is('a stranger with a hidden hero\'s name', 'unavailable', 'Hidden Second', null);
+    await is('a stranger and the hero beside it', 'open', B, 2);
+    await is('its own player', 'open', B, 1, B);
+    await quiet('true');
+    await is('a stranger and a player that hides', 'no_character', B, 0);
+    await is('a stranger, the id alone', 'no_character', B, null);
+    /* those it shows itself to: each opens the first hero and no other */
+    const pair = [A, B];
+    for (const [who, add, drop] of [
+      ['a friend', 'insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', 'delete from public.friend_links where user_lo = least($1::uuid, $2::uuid) and user_hi = greatest($1::uuid, $2::uuid)'],
+      ['someone it asked to be a friend', 'insert into public.friend_requests (from_id, to_id) values ($2, $1)', 'delete from public.friend_requests where from_id = $2 and to_id = $1'],
+    ]) {
+      await db.query(add, pair);
+      await is(who + ', the first hero', 'open', B, 0); await is(who + ', the second', 'no_character', B, 1);
+      await db.query(drop, pair);
+    }
+    await db.query('insert into public.friend_requests (from_id, to_id) values ($1, $2)', pair);
+    await is('a stranger that asked it to be a friend', 'no_character', B, 0);
+    await db.query('delete from public.friend_requests where from_id = $1 and to_id = $2', pair);
+    const clan = await one(db, `insert into public.clans (name, created_by, tag) values ('Probe Hiders', $1, 'PHD') returning id`, [B]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader'), ($1, $3, 'member')`, [clan, B, A]);
+    await is('a clan mate, the first hero', 'open', B, 0); await is('a clan mate, the second', 'no_character', B, 1);
+    await db.query('delete from public.clan_members where clan_id = $1', [clan]);
+    /* a party: the hero in it, and not the account's others; a closed one opens nothing */
+    const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('hide_probe', $1, 1, 4) returning id`, [B]);
+    await db.query('insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot) values ($1, $2, 1, $3, 0)', [party, B, A]);
+    await is('someone it invited', 'open', B, 1); await is('someone it invited, another hero', 'no_character', B, 2);
+    await db.query(`update public.hunt_party_invites set created_at = now() - public.hr_party_invite_ttl() where party_id = $1`, [party]);
+    await is('an invitation that ran out', 'no_character', B, 1);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 1, 0), ($1, $3, 0, 1)', [party, B, A]);
+    await is('a party mate', 'open', B, 1); await is('a party mate, another hero', 'no_character', B, 2);
+    await is('a player outside the party', 'no_character', B, 1, C);
+    await db.query('update public.hunt_parties set closed_at = now() where id = $1', [party]);
+    await is('a party that closed', 'no_character', B, 1);
+    /* THE INVITES (1653): by id a hidden hero answers as an empty slot; by name, or shown to the caller, it is invited. Every hero of B hides but the third. */
+    await quiet('(slot <> 2)');
+    await db.query('delete from public.hunt_party_invites where party_id = $1', [party]);
+    await db.query('delete from public.hunt_party_members where party_id = $1', [party]);   // as a party that closes leaves it
+    const invite = async (verb, target, slot, name) => {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+      const v = verb === 'plain' ? await as(db, A, 'select public.hr_hunt_party_invite_player(0, $1::uuid, $2::int, gen_random_uuid())', [target, slot])
+        : verb === 'name' ? await as(db, A, 'select public.hr_hunt_party_invite(0, $1, gen_random_uuid())', [name])
+          : await as(db, A, 'select public.hr_hunt_leave_invite(0, $1::uuid, $2::int, $3, gen_random_uuid())', [target, slot, name]);
+      return v.ok === true ? 'invited' : v.error;
+    };
+    const asks = async (what, want, ...a) => { const got = await invite(...a); if (got !== want) bad.push(what + ': ' + got + ', want ' + want); };
+    await db.query(`insert into public.social_presence (user_id, slot, seen_at) values ($1, 1, now()) on conflict (user_id) do update set slot = 1, seen_at = now()`, [B]);
+    for (const verb of ['plain', 'hunt']) {
+      await asks(verb + ' invite, a hidden hero by id', 'no_player', verb, B, 1, null);
+      await asks(verb + ' invite, an empty slot by id', 'no_player', verb, B, 4, null);
+      await asks(verb + ' invite, no slot, all it could pick hide', 'no_player', verb, B, null, null);
+      await asks(verb + ' invite, a hero that does not hide', 'invited', verb, B, 2, null);
+      await asks(verb + ' invite, a hidden hero by name', 'invited', verb === 'plain' ? 'name' : 'hunt', null, null, 'Hidden Second');
+      await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', pair);
+      await asks(verb + ' invite, a friend, the first hero', 'invited', verb, B, 0, null);
+      await asks(verb + ' invite, a friend, a hidden second', 'no_player', verb, B, 1, null);
+      await asks(verb + ' invite, a friend, no slot: the first hero', 'invited', verb, B, null, null);
+      await db.query('delete from public.friend_links where user_lo = least($1::uuid, $2::uuid) and user_hi = greatest($1::uuid, $2::uuid)', pair);
+    }
     return bad;
   },
 
@@ -708,6 +975,38 @@ const MUTANTS = [
   { arm: 'SL-ONE-NAME', name: 'the hero on screen hides for nothing', sql: () => planted('public.hr_social_quiet(uuid)', 'or ps.slot = (select sp.slot from public.social_presence sp where sp.user_id = p_user)', '') },
   { arm: 'SL-ONE-NAME', name: 'a hidden hero is named', sql: () => planted('public.hr_social_doing(uuid)', ' and not coalesce(ps.presence_quiet, false)', '') },
   { arm: 'SL-ONE-NAME', name: 'a new hero of a hidden account shows', sql: 'drop trigger hr_presence_quiet_inherit on public.player_state' },
+  /* the approved social screens (1650, 1651, 1652) */
+  { arm: 'SL-MARKS', name: 'a friend\'s note is read by the friend', sql: () => planted('public.hr_social_state(integer)', 'on k.user_id = v_uid and k.friend_id = f.other', 'on k.friend_id = v_uid and k.user_id = f.other') },
+  { arm: 'SL-MARKS', name: 'a removed friend\'s marks stay', sql: 'drop trigger hr_friend_marks_clear on public.friend_links' },
+  { arm: 'SL-MARKS', name: 'a stranger can be marked', sql: () => planted('public.hr_friend_mark(text,boolean,text)', 'if v_t is null or not found then', 'if v_t is null then') },
+  { arm: 'SL-MARKS', name: 'a favorite alone wipes the note', sql: () => planted('public.hr_friend_mark(text,boolean,text)', 'case when p_note is null then k.note else excluded.note end', 'excluded.note') },
+  { arm: 'SL-MARKS', name: 'the friend\'s data download holds the note', sql: `update public.hr_account_data_map set export = 'own' where tbl = 'friend_marks' and col = 'friend_id'` },
+  { arm: 'SL-MARKS', name: 'the marks\' table is a client\'s to read', sql: 'grant select on public.friend_marks to authenticated' },
+  { arm: 'SL-FRIEND-HEROES', name: 'a player that hides shows its heroes', sql: () => planted('public.hr_friend_heroes(text)', 'not v_quiet and not coalesce(ps.presence_quiet, false)', 'true') },
+  { arm: 'SL-FRIEND-HEROES', name: 'a hero that hides is shown', sql: () => planted('public.hr_friend_heroes(text)', ' and not coalesce(ps.presence_quiet, false)', '') },
+  { arm: 'SL-FRIEND-HEROES', name: 'a request shows every hero', sql: () => planted('public.hr_friend_heroes(text)', 'else ps.slot = v_first end', 'else true end') },
+  { arm: 'SL-FRIEND-HEROES', name: 'a stranger reads the heroes', sql: () => planted('public.hr_friend_heroes(text)', 'if v_t is null or not (v_friend or', 'if v_t is null or not (true or') },
+  { arm: 'SL-FRIEND-HEROES', name: 'the list says a hiding player\'s clan', sql: () => planted('public.hr_social_state(integer)', 'case when c.id is not null and not q.quiet then', 'case when c.id is not null then') },
+  { arm: 'SL-FRIEND-HEROES', name: 'a profile says a hiding player\'s clan', sql: () => planted('public.hr_inspect(text,integer)', 'case when v_t = v_uid or not public.hr_social_quiet(v_t) then public.hr_social_clan(v_t) end', 'public.hr_social_clan(v_t)') },
+  { arm: 'SL-FRIEND-HEROES', name: 'a lapsed outfit still shows', sql: () => planted('public.hr_social_look(uuid,integer)', '\n                and po.outfit_id = any (public.hr_outfit_owned(p_user, p_slot))', '') },
+  { arm: 'SL-SEATS', name: 'every seat says the reader\'s own name', sql: () => planted('public.hr_social_party_view(uuid,integer)', 'left(public.hr_character_name(m.user_id,\n', 'left(public.hr_character_name(p_user,\n') },
+  { arm: 'SL-INVITE-SHARE', name: 'the share forgets the seats that can step out', sql: () => planted('public.hr_party_invites_view(uuid,integer)', "'share', greatest(0, s.share)", "'share', greatest(0, least(s.share, s.free))") },
+  { arm: 'SL-INVITE-SHARE', name: 'a hero at work is said to come', sql: () => planted('public.hr_party_invites_view(uuid,integer)', ' and public.hr_party_join_bar(p_user, a.slot, null) is null', '') },
+  { arm: 'SL-INVITE-SHARE', name: 'a hunting party\'s refusal comes only at the press', sql: () => planted('public.hr_party_invites_view(uuid,integer)', "then 'party_hunting' end", 'then null end') },
+  { arm: 'SL-INVITE-SHARE', name: 'the Join and the invitation split by different rules', sql: () => planted('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 'v_share := public.hr_party_join_share(v_i.party_id, v_i.from_user, v_i.from_slot, v_uid);', 'v_share := 1;') },
+  { arm: 'SL-BOARD-LOOK', name: 'every row of a board carries a look', sql: () => planted('public.hr_leaderboard__ungated(text,integer,integer)', '(t.r).rank <= 3', '(t.r).rank <= 100') },
+  { arm: 'SL-BOARD-LOOK', name: 'a stranger is told of the account\'s first hero', sql: () => planted('public.hr_inspect(text,integer)', 'case when v_t = v_uid or public.hr_social_friends(v_uid, v_t)', 'case when true or public.hr_social_friends(v_uid, v_t)') },
+  { arm: 'SL-HIDER', name: 'a stranger opens a hidden hero by id and slot (the bug)', sql: () => planted('public.hr_inspect(text,integer)', 'if not public.hr_hero_shows_to(v_uid, v_t, v_slot) then', 'if false then') },
+  { arm: 'SL-HIDER', name: 'a sweep of the slots tells a hidden hero from an empty one', sql: () => planted('public.hr_inspect(text,integer)', "case when v_by_id then 'no_character' else 'unavailable' end", "'unavailable'") },
+  { arm: 'SL-HIDER', name: 'a friend opens every hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'p_slot = public.hr_social_slot(p_user)', 'true') },
+  { arm: 'SL-HIDER', name: 'asking to be a friend opens a hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'q.from_id = p_user and q.to_id = p_viewer', 'q.from_id = p_viewer and q.to_id = p_user') },
+  { arm: 'SL-HIDER', name: 'a clan mate is turned away', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'where a.user_id = p_viewer and b.user_id = p_user)', 'where false)') },
+  { arm: 'SL-HIDER', name: 'one seat in a party opens the account\'s other hidden heroes', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', ' and b.slot = p_slot', '') },
+  { arm: 'SL-HIDER', name: 'an old invitation still opens a hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', ' and i.created_at > now() - public.hr_party_invite_ttl()', '') },
+  { arm: 'SL-HIDER', name: 'an invite by id names a hidden hero (the bug)', sql: () => planted('public.hr_hunt_party_invite_player(integer,uuid,integer,uuid)', ' or not public.hr_hero_shows_to(v_uid, p_target, v_ts) then', ' then') },
+  { arm: 'SL-HIDER', name: 'an invite with no slot names the hidden hero on screen', sql: () => planted('public.hr_hunt_party_invite_player(integer,uuid,integer,uuid)', 'if p_target_slot is null and not public.hr_hero_shows_to(v_uid, p_target, v_ts) then', 'if false then') },
+  { arm: 'SL-HIDER', name: 'the invite from a hunt names a hidden hero (the bug)', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', '    if not public.hr_hero_shows_to(v_uid, v_tu, v_ts) then', '    if false then') },
+  { arm: 'SL-HIDER', name: 'the invite from a hunt by name asks the hiding rule', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', 'public.hr_party_invite_known(p_slot', 'public.hr_hunt_party_invite_player(p_slot') },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
   { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
   { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },

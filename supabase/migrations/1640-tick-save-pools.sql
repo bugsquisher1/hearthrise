@@ -41,40 +41,52 @@ comment on column public.hr_tick_config.save_pools is '1640-tick-save-pools.sql:
 -- ── §2 THE SPLICES ──────────────────────────────────────────────────────
 -- Each body the image this file was written over, or this file's own (a second apply leaves it alone). Every anchor exactly once.
 do $mig$
-declare r record; v_src text; v_new text; k int;
+declare v_r record; v_def text; v_ours boolean := false;
 begin
-  for r in select * from (values
-    ('public.hr_tick_cron_run()', 'e3c0b17edab981e5c5a2c491777bded0', array[
-      E'  v_holders  text[]  := ''{}'';',
-      E'      v_holders := v_holders || v_holder;\n',
-      E'    v_holders := v_holders || (v_hprefix || '':h'' || v_hb.body);\n',
-      E'        using v_cfg.edge_url,\n'], array[
-      E'  v_holders  text[]  := ''{}'';\n  v_urls     text[]  := ''{}'';                 -- SAVE-POOLS (1640-tick-save-pools.sql): where each body goes',
-      E'      v_holders := v_holders || v_holder;\n      v_urls := v_urls || v_cfg.edge_url;\n',
-      E'    v_holders := v_holders || (v_hprefix || '':h'' || v_hb.body);\n    v_urls := v_urls || (v_cfg.edge_url || case when v_cfg.save_pools > 0 then ''-s'' || (v_hb.body % v_cfg.save_pools + 1) else '''' end);\n',
-      E'        using v_urls[k],\n']),
-    ('public.hr_hunt_roster_sharded(text,integer,integer)', '1aefe83c15e5d80f806b16a80913465c', array[
-      'ceil(sum(count(*)) over () / greatest(c_bodies / 2, 1))::int',
-      E'  ), leased as (\n',
-      'select p.id, v_prefix || '':h'' || p.b, now() + v_lease, p.st from packed p',
-      E'    from packed p join leased x on x.session_id = p.id\n'], array[
-      'ceil(sum(count(*)) over () / greatest(c_bodies / 2, least((select c.save_pools from public.hr_tick_config c where c.id), c_bodies), 1))::int',
-      E'  ), numbered as (\n    -- SAVE-POOLS (1640-tick-save-pools.sql): the bodies as packed, numbered by their furthest-behind party. The number is the order they are\n'
-        || E'    -- sent in and the copy of the engine they ride, so the furthest behind reach a fresh worker first.\n'
-        || E'    select q.id, q.inst, q.uid, q.sl, q.st, q.inst_from, (dense_rank() over (order by q.body_from, q.b))::int - 1 as b\n'
-        || E'      from (select p.*, min(p.inst_from) over (partition by p.b) as body_from from packed p) q\n  ), leased as (\n',
-      'select p.id, v_prefix || '':h'' || p.b, now() + v_lease, p.st from numbered p',
-      E'    from numbered p join leased x on x.session_id = p.id\n'])) as t(sig, pre, was, now_) loop
-    select prosrc into v_src from pg_proc where oid = r.sig::regprocedure;
-    continue when position('1640-tick-save-pools.sql' in v_src) > 0;
-    if md5(v_src) is distinct from r.pre then
-      raise exception '1640 PIN: % is neither the image this was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
-    v_new := v_src;
-    for k in 1 .. cardinality(r.was) loop
-      if length(v_new) - length(replace(v_new, r.was[k], '')) <> length(r.was[k]) then raise exception '1640 SPLICE: % does not hold anchor % exactly once', r.sig, k; end if;
-      v_new := replace(v_new, r.was[k], r.now_[k]);
-    end loop;
-    execute replace(pg_get_functiondef(r.sig::regprocedure), v_src, v_new);
+  for v_r in select * from (values
+    (1, 'public.hr_tick_cron_run()', 'e3c0b17edab981e5c5a2c491777bded0', false,
+      $a$  v_holders  text[]  := '{}';$a$,
+      $b$  v_holders  text[]  := '{}';
+  v_urls     text[]  := '{}';                 -- SAVE-POOLS (1640-tick-save-pools.sql): where each body goes$b$),
+    (2, 'public.hr_tick_cron_run()', null, false,
+      $a$      v_holders := v_holders || v_holder;$a$,
+      $b$      v_holders := v_holders || v_holder;
+      v_urls := v_urls || v_cfg.edge_url;$b$),
+    (3, 'public.hr_tick_cron_run()', null, false,
+      $a$    v_holders := v_holders || (v_hprefix || ':h' || v_hb.body);$a$,
+      $b$    v_holders := v_holders || (v_hprefix || ':h' || v_hb.body);
+    v_urls := v_urls || (v_cfg.edge_url || case when v_cfg.save_pools > 0 then '-s' || (v_hb.body % v_cfg.save_pools + 1) else '' end);$b$),
+    (4, 'public.hr_tick_cron_run()', null, true,
+      $a$        using v_cfg.edge_url,$a$,
+      $b$        using v_urls[k],$b$),
+    (5, 'public.hr_hunt_roster_sharded(text,integer,integer)', '1aefe83c15e5d80f806b16a80913465c', false,
+      $a$ceil(sum(count(*)) over () / greatest(c_bodies / 2, 1))::int$a$,
+      $b$ceil(sum(count(*)) over () / greatest(c_bodies / 2, least((select c.save_pools from public.hr_tick_config c where c.id), c_bodies), 1))::int$b$),
+    (6, 'public.hr_hunt_roster_sharded(text,integer,integer)', null, false,
+      $a$  ), leased as ($a$,
+      $b$  ), numbered as (
+    -- SAVE-POOLS (1640-tick-save-pools.sql): the bodies as packed, numbered by their furthest-behind party. The number is the order they are
+    -- sent in and the copy of the engine they ride, so the furthest behind reach a fresh worker first.
+    select q.id, q.inst, q.uid, q.sl, q.st, q.inst_from, (dense_rank() over (order by q.body_from, q.b))::int - 1 as b
+      from (select p.*, min(p.inst_from) over (partition by p.b) as body_from from packed p) q
+  ), leased as ($b$),
+    (7, 'public.hr_hunt_roster_sharded(text,integer,integer)', null, false,
+      $a$select p.id, v_prefix || ':h' || p.b, now() + v_lease, p.st from packed p$a$,
+      $b$select p.id, v_prefix || ':h' || p.b, now() + v_lease, p.st from numbered p$b$),
+    (8, 'public.hr_hunt_roster_sharded(text,integer,integer)', null, true,
+      $a$    from packed p join leased x on x.session_id = p.id$a$,
+      $b$    from numbered p join leased x on x.session_id = p.id$b$)) as t(n, fn, pre, last, find, repl) order by n loop
+    if v_r.pre is not null then
+      v_def := pg_get_functiondef(v_r.fn::regprocedure);
+      v_ours := position('1640-tick-save-pools.sql' in v_def) > 0;
+      if not v_ours and (select md5(p.prosrc) from pg_proc p where p.oid = v_r.fn::regprocedure) is distinct from v_r.pre then
+        raise exception '1640 PIN: % is neither the image this was written over (%) nor its own - another file moved it; re-derive', v_r.fn, v_r.pre; end if;
+    end if;
+    continue when v_ours;
+    if length(v_def) - length(replace(v_def, replace(v_r.find, chr(13), ''), '')) <> length(replace(v_r.find, chr(13), '')) then
+      raise exception '1640 SPLICE: % does not hold anchor % exactly once', v_r.fn, v_r.n; end if;
+    v_def := replace(v_def, replace(v_r.find, chr(13), ''), replace(v_r.repl, chr(13), ''));
+    if v_r.last then execute v_def; end if;
   end loop;
 end $mig$;
 

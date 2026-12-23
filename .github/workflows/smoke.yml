@@ -7365,6 +7365,12 @@ jobs:
         run: |
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
+      # tests/hero-rename-free.mjs
+      - name: First rename free - one a hero, spent once, no gold, then the full price (1648)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-rename-free.mjs
+          node tools/mutant-gate.mjs node tests/hero-rename-free.mjs --mutate
       # tests/inspect-hero.mjs
       - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
         if: ${{ !cancelled() }}

@@ -455,7 +455,7 @@ export function mountShell(root, o) {
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
   const offWm = wm.subscribe(onWm), offAsks = followAsks(wm);
-  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row)); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
+  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 

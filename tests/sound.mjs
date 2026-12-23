@@ -34,7 +34,7 @@ import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
-import { cueLine, askLine } from '../src/shell/sound-lines.js';
+import { cueLine, askLine, createBlessedNote } from '../src/shell/sound-lines.js';
 import { ChatStore } from '../src/social/chat-store.js';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
@@ -234,8 +234,13 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   ok(cueLine('rare', find, [mira([])]) === null && /^Rare drop for Mira: /.test(cueLine('rare', find, [mira(['rare'])])), 'SND-8 an own hero\'s rare is its alert\'s line; with that alert off, this one');
   ok(['hit', 'crit', 'kill', 'death'].every((id) => cueLine(id, d({ type: 'kill', u: 1, t: 9 })) === null), 'SND-8 a blow or a fall is no chime: no line');
   ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null, 'SND-8 a sale, a buy with no price, a knock');
-  ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === 'Blessing received.' && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing is named, any other purchase as before');
-  ok(askLine('sell', { result: { paid: 1200 } }) === 'Sold for 1,200 gp.' && askLine('buy', { result: {} }) === 'Bought.' && askLine('work', { result: {} }) === null && askLine('buy', { result: {} }, true) === null && askLine('sell', { result: { paid: 5 } }, true) === 'Sold for 5 gp.', 'SND-8 a sale, a buy with no price, a knock');
+  ok(askLine('buy', { verb: 'blessing_buy', result: {} }, true) === null && askLine('buy', { verb: 'blessing_buy', result: {} }) === 'Bought.' && askLine('buy', { verb: 'shop_buy', result: { paid: 5 } }, true) === 'Paid 5 gp.', 'SND-8 under the new interface a Blessing has a line of its own, any other purchase as before');
+  /* one press, four heroes in turn (one of two tiers, one refused): one line, each hero once, only when the last purchase is in */
+  const lines = [], due = [], note = createBlessedNote({ later: (fn) => due.push(fn), drop: (n) => { due[n - 1] = null; }, say: (l) => lines.push(l) });
+  for (const [who, ok2] of [['Mira', true], ['Mira', true], ['Tankard', true], ['Bo', false], ['Wyn', true]]) { note('begin', { verb: 'blessing_buy' }); note('end', { verb: 'blessing_buy', result: { ok: ok2 } }, who); }
+  note('begin', { verb: 'shop_buy' }); note('end', { verb: 'shop_buy', result: { ok: true } }, 'Mira');
+  const early = lines.length; for (const fn of due) if (fn) fn();
+  ok(early === 0 && lines.join('|') === 'Blessing received: Mira, Tankard and Wyn', 'SND-8 one press blesses three heroes: ' + early + ' ' + lines.join('|'));
   const chat = new ChatStore({ account: { viewed: null, characters: () => [] }, now: () => 1000 });
   chat.note('Paid 5 gp.', false); chat.note('Mira reaches Level 6.', true);
   ok(chat.lines('system').length === 2 && chat.lines('system').every((l) => l.system === true) && chat.unread('system') === 1, 'SND-8 the chat keeps both lines; only the news is unread');

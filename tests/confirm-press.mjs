@@ -893,7 +893,7 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
-  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
+  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],

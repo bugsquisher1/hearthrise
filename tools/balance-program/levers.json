@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 926,
-  "typed": 40303,
+  "typed": 40309,
   "files": 376,
   "lever": 341,
   "notLever": 585,
@@ -8367,7 +8367,7 @@
     {
      "file": "src/data/danger.js",
      "line": 377,
-     "text": "hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 715, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
+     "text": "hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8391,7 +8391,7 @@
     {
      "file": "src/data/danger.js",
      "line": 402,
-     "text": "the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 195, refKillsHead: 148, refHeld: 135, coinPm: 4400, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
+     "text": "the_saltings: ground({ refStep: 90, floorStep: 60, topStep: 205, refKillsHead: 140, refHeld: 145, coinPm: 5200, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8433,19 +8433,19 @@
     {
      "file": "src/data/danger.js",
      "line": 435,
-     "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 250, refKillsHead: 140, refHeld: 205, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "text": "carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 436,
-     "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 205, refKillsHead: 125, refHeld: 120, coinPm: 2400, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
+     "text": "ox_road: ground({ refStep: 80, floorStep: 0, topStep: 200, refKillsHead: 121, refHeld: 120, coinPm: 2990, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 437,
-     "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 220, refKillsHead: 140, refHeld: 125, coinPm: 2100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 220, refKillsHead: 122, refHeld: 125, coinPm: 2520, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -11050,7 +11050,7 @@
       "uncommon"
      ],
      "rows": 369,
-     "distinct": 151,
+     "distinct": 154,
      "low": 0.06,
      "high": 1
     }
@@ -11285,7 +11285,7 @@
       "trophy"
      ],
      "rows": 507,
-     "distinct": 149,
+     "distinct": 150,
      "low": 0.0005,
      "high": 0.05
     }
@@ -11619,7 +11619,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15714,7 +15714,7 @@
      "tests/area-spells-server.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 91,
+    "mentionCount": 92,
     "verdict": "mentioned only"
    },
    "perturb": {

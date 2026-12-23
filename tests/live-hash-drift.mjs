@@ -787,6 +787,12 @@ export const UNREAD_PATCHERS = {
   '1628-settle-leaf-functions.sql': { patches: [],
     why: 'its self-check installs RENAMED temp copies (pg_temp.was_hr_*) of the bodies it replaces, to compare old and new; the '
       + 'new bodies are plain create or replace statements' },
+  '1705-wanted-top-quantity.sql': { patches: ['hr_market_item', 'hr_market_wants'],
+    why: 'one loop splices a list of lines into each body its own list names, read by a signature variable (f.sig)' },
+  '1706-party-invite-cancel.sql': { patches: ['hr_hunt_party_view'],
+    why: 'the same loop as 1705, over one body; hr_hunt_party_invite_cancel is a plain create or replace' },
+  '1707-party-closed-while-waiting.sql': { patches: ['hr_party_invite_core', 'hr_party_seat_own', 'hr_hunt_party_leave'],
+    why: 'the same loop as 1705; its self-check swaps hr_hunt_party_of for a probe and puts the original back, rolled back with it' },
 };
 
 /**

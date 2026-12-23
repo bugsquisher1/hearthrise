@@ -1440,9 +1440,14 @@
         "why": "capes and jewelry drop from monsters (S-240): the slot ladders and the lent Traits' homes, on the tree joined with S-224 and S-225"
       },
       {
-        "bytes": 4231397,
+        "bytes": 4194798,
         "on": "2026-12-23",
-        "why": "Quickthorn Maze and Greenfire Smelter (staged): two ground packs, their maps and grids, ten Traits; Hobb's Fell and The Saltings on their own maps"
+        "why": "Soft Scale and Ram's Head fix (it94d5 8011da0f12, S-225 follow-up): weapon-type weakness rule and the caster/archer Ram's Head rows in trait-rules/trait-roll/traits"
+      },
+      {
+        "bytes": 4231936,
+        "on": "2026-12-23",
+        "why": "Quickthorn Maze and Greenfire Smelter join the staged packs (maps, grids, ten Traits); Hobb's Fell and The Saltings stand on their own maps"
       }
     ]
   }

@@ -209,6 +209,8 @@ do $mig$
 begin
   if to_regclass('public.hr_hunt_grounds') is null or to_regclass('public.hr_items') is null then
     raise exception 'PRECONDITION: the hunt-sessions and items catalogues first (hr_hunt_grounds, hr_items)'; end if;
+  if to_regclass('public.piece_depth_move') is null then
+    raise exception 'PRECONDITION: 1631-piece-depth-hold.sql first (piece_depth_move)'; end if;
 end $mig$;
 
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -275,6 +277,18 @@ comment on table public.hr_piece_depths is '${OUT_NAME}: the first step of each 
 comment on table public.hr_piece_bases is '${OUT_NAME}: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
+-- THE STEPS MOVED (1631-piece-depth-hold.sql): only when a Depth's first step really changes, so the engine that still reads the old
+-- steps has its refusals held until the deploy. A second apply of the same rows moves nothing.
+do $moved$
+begin
+  if exists (
+    with next (hunt_id, depth, step_from) as (${r.depthRows.length ? `values
+      ${chunk(r.depthRows.map((d) => `(${q(d.id)}, ${d.d}, ${d.from})`), 5)}` : 'select null::text, null::int, null::int where false'})
+    select 1 from public.hr_piece_depths d full join next n on n.hunt_id = d.hunt_id and n.depth = d.depth
+     where d.step_from is distinct from n.step_from) then
+    update public.piece_depth_move set moved_at = now() where id;
+  end if;
+end $moved$;
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
   (true, ${R.ranks}, array[${R.rankDepths.join(', ')}]::int[], ${R.rare}, ${R.veryRare}, ${arr(R.banned)}, ${R.depths}, ${R.foundMax});

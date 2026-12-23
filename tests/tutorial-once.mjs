@@ -29,6 +29,8 @@
 //   TO-14 a Got it on the recruits card is the account's read: no later hunt asks again (the same ruling, call a)
 //   TO-16 the Talents pop-up never opens over a hunt: it waits for town, and there for the hunt's summary (new-player test 2026-12-22, fit bar A3)
 //   TO-17 while a boss is fought every tip under the hunt bar is its title alone, in the first hour too, unless the player opened it (the same test)
+//   TO-18 Got it on What next is for good and for the account: the goal it named leads on no later visit and no other hero; a hall work (a look)
+//         comes after every other goal (two players, 2026-12-23)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -157,6 +159,36 @@ export async function rules(base) {
       const next = L.heldCard(ctx(cs, 3000));
       if (!next || next.title !== 'Next Steps') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
+  }
+  /* TO-18 (two players, 2026-12-23: "why does the game want me to spend my gold on a house cosmetic so badly?", "I've clicked Got It on there like 12 times
+     per character"): through the press itself, on two heroes of one account whose purse covers the next hall work */
+  {
+    const coach = new AccountCoach(null), says = (c) => (c ? [c.text].concat(c.also) : []), WORK = /next hall work/;
+    const rich = (slot) => {
+      const data = Object.assign(fresh(), { level: levelBlock(charXpForLevel(30)), inventory: { cooked_shrimp: 5 },
+        hall_works: { owned: 0, count: 6, open: true, available: true, next: { work: 0, price: 250000 } } });
+      data.state = Object.assign({}, data.state, { gold: 9000000, gold_v: 1 });
+      const cs = { slot, accountCoach: coach, record: { data, residue: residueOf({}) }, read: (k) => cs.record.data[k],
+        setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
+      return cs;
+    };
+    const visit = (cs, n) => { cs.record = { data: Object.assign({}, cs.record.data, { hunt: { session_id: 'to18-' + n, hunt_id: 'mill_cellar', ended: true } }), residue: cs.record.residue }; };
+    const a = rich(3), b = rich(2), first = L.heldCard(ctx(a, 0));
+    if (!says(first).some((x) => WORK.test(x))) fails.push('TO-18 CONTROL: a purse that covers a hall work is told ' + JSON.stringify(says(first)));
+    else if (WORK.test(first.text) || !WORK.test(first.also[first.also.length - 1])) fails.push('TO-18 a hall work (a look) stands over a goal that moves the account on: ' + JSON.stringify(says(first)));
+    /* every goal is said once: a visit a press, no lead comes back, on this hero or the next, and the hall work goes with its own */
+    const led = [];
+    for (let n = 0; n < 20; n++) {
+      const cs = n % 2 ? b : a;
+      visit(cs, n);
+      const c = L.heldCard(ctx(cs, 10000 * (n + 1)));
+      if (!c) continue;
+      if (c.title !== 'Next Steps') { fails.push('TO-18 CONTROL: visit ' + n + ' shows ' + c.id + ', not What next'); break; }
+      if (led.includes(c.text)) { fails.push('TO-18 Got it was pressed on "' + c.text + '" and it leads again'); break; }
+      led.push(c.text);
+      L.actCoach(ctx(cs, 10000 * (n + 1)), {}, 'coach-got', { type: 'click', target: null });
+    }
+    if (!led.some((x) => WORK.test(x))) fails.push('TO-18 CONTROL: the hall work never led in ' + led.length + ' visits: ' + JSON.stringify(led));
   }
   /* TO-16: the shell's own follower on a stand-in window manager, its clock stepped by hand */
   {
@@ -610,6 +642,9 @@ const MUTANTS = [
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
+  ['Got it on What next is forgotten at the next visit (TO-18)', 'src/shell/launcher-coach.js', '    if (card.readKey) markCoachRead(cs, { id: card.readKey });\n', '', 'TO-18'],
+  ['a read goal is named again (TO-18)', 'src/data/hunt-tutorial.js', "(facts.read?.has(key) && !OWN_GOAL.test(key))", 'false', 'TO-18'],
+  ['the hall work leads (TO-18)', 'src/data/hunt-tutorial.js', 'if (hall && !hall.look) add(', 'if (hall) add(', 'TO-18'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
   /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
   ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],

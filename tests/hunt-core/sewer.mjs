@@ -493,10 +493,10 @@ const cases = {
     if (at({ works: null }).text !== step) return 'with no hall_works section the hall leads the line';
     /* what is wrong now still comes first: no armor */
     if (at({ defenseXp: 0 }).text !== 'Buy gloves or a belt in the Shop to train Defense') return 'the hall goal stands over the armor line';
-    /* THE WORKS, OPEN: the next work at the server's quote leads; short of it, no work line at all */
+    /* THE WORKS, OPEN: the next work at the server's quote is the last thing named, a look and never the lead (2026-12-23); short of it, no work line at all */
     const want = 'Build the next hall work for ' + workGold.toLocaleString('en-US') + ' gp (E)';
     const built = at({ home: farm, works: open, gold: workGold + 1000 });
-    if (!built || built.text !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
+    if (!built || built.text !== step || built.also[built.also.length - 1] !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
     if (all(at({ home: farm, works: open, gold: workGold - 1 })).some((x) => /hall work/.test(x))) return 'a work the purse does not cover is named';
     if (!/^goal_[a-z0-9_]+$/.test(built.id) || built.id === day2.id) return 'the hall goal ids ' + JSON.stringify([day2.id, built.id]);
     /* FROM THE SERVER'S SECTIONS (tutorial-sections.js pointerCardOf): the House owned, the works open, the purse past the work's quote */
@@ -511,7 +511,7 @@ const cases = {
       home: { tier: 1, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: true, gold: houseGold, items: [] }], rooms: [] },
       hall_works: { owned: 0, count: 8, open: true, missing: 0, level: S, per_day: 5, bought_today: 0, available: true, why: null, next: { work: 0, price: workGold } } };
     const card = pointerCardOf({ read: (k) => env[k] });
-    if (!card || card.text !== want) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
+    if (!card || !all(card).includes(want)) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
     return null;
   },
   'sewer-on-the-map': (M) => {
@@ -2572,11 +2572,11 @@ const cases = {
 const mutants = [
   /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10) */
   { name: 'What next never names the hall\'s gold goal early', case: 'what-next-hall-gold',
-    edits: [['src/data/hunt-tutorial.js', '  if (hall) { lines.push(hall.text); ids.push(...hall.ids); }\n', '']] },
+    edits: [['src/data/hunt-tutorial.js', '  if (hall && !hall.look) add(hall.text, ...hall.ids);\n', '']] },
   { name: 'What next names a hall work the purse does not cover', case: 'what-next-hall-gold',
     edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(w.next.price) && purse >= w.next.price ?', 'Number.isSafeInteger(w.next.price) ?']] },
   { name: 'the coach never reads the server\'s hall_works section', case: 'what-next-hall-gold',
-    edits: [['src/session/tutorial-sections.js', ', shown: f.shown, works: hallWorksOf(cs) });', ', shown: f.shown });']] },
+    edits: [['src/session/tutorial-sections.js', ', shown: f.shown, works: hallWorksOf(cs), read: f.read });', ', shown: f.shown, read: f.read });']] },
   { name: 'a deed that asks materials is a gold goal', case: 'what-next-hall-gold',
     edits: [['src/data/hunt-tutorial.js', 'Array.isArray(deed.items) && !deed.items.length ? deedLine(f, null)', 'Array.isArray(deed.items) ? deedLine(f, null)']] },
   /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step) */
@@ -2595,7 +2595,7 @@ const mutants = [
   { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
     edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN, { kind: 'not_climbing' }] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.' }"]] },
   { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
-    edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) lines.push(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }));\n  const deed = deedLine(facts, offer);\n"]] },
+    edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) add(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }), 'harvest');\n  const deed = deedLine(facts, offer);\n"]] },
   { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,", "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,"]] },
   { name: 'the gear line tells a club of a sword', case: 'qa16-coach',
@@ -2791,7 +2791,7 @@ const mutants = [
   { name: 'What next forgets the third hero', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', 'if (offer && offer.purse >= offer.slot) {', 'if (false) {']] },
   { name: 'What next is a paragraph again (panel 2026-11-03)', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', "text: lines[0], also: lines.slice(1) }", "text: lines.join(' '), also: [] }"]] },
+    edits: [['src/data/hunt-tutorial.js', "text: lines[0], readKey, also: lines.slice(1) }", "text: lines.join(' '), readKey, also: [] }"]] },
   { name: 'the deed speaks over the hero the purse is saving for (played 11-04)', case: 'what-next-one-goal',
     edits: [['src/data/hunt-tutorial.js', "if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;", "if (purse === null) return null;"]] },
   { name: 'the better gear names a ground already hunted', case: 'what-next-one-goal',

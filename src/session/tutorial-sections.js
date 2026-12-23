@@ -292,7 +292,7 @@ export function pointerCardOf(cs, sh) {
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits, hearth: f.hearth, huntId: f.huntId,
-    training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs) });
+    training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs), read: f.read });
 }
 
 /* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next

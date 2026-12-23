@@ -32,6 +32,7 @@
 // mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { tradeXpTable, tradeLevel, xpPm } from '../src/core/trades.js';
@@ -207,6 +208,23 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-10')) for (const hunt of [false, true]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: hunt ? inHunt(account) : account }), at = ' at 1366x641' + (hunt ? ' in a hunt' : ' in town');
+      if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open' + at);
+      else {
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), left = q('.wk-left'), v = left.getBoundingClientRect(), s = q('.wk-start').getBoundingClientRect(), b = q('.wk-board').getBoundingClientRect(), jobs = [...document.querySelectorAll(w + '.wk-job')];
+          const whole = jobs.filter((e) => { const x = e.getBoundingClientRect(); return x.top >= v.top - 1 && x.bottom <= v.bottom + 1 && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }).length;
+          left.scrollTop = 9999;
+          const last = [...left.children].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
+          return { whole, jobs: jobs.length, end: getComputedStyle(left).overflowY === 'auto' && last.bottom <= left.getBoundingClientRect().bottom + 1, start: s.height > 20 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 };
+        }, W);
+        await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
+        if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-10 Work' + at + ' reads ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
     if (runs('WK-4')) for (const lit of [true, false]) {
       const { ctx, page, s, up, errors } = await open({ viewport: lit ? { width: 1366, height: 768 } : { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => {
         account(e, { lit });
@@ -364,6 +382,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-10 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
+    ['WK-10 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
     ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],

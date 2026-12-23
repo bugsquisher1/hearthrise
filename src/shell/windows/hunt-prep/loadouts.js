@@ -48,7 +48,7 @@ import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js
 
 const STANDS = ACTION_SET_LIMITS.presets;
 /* the boards' height at each step of room (fit below), art px; the figures stand on the step's front */
-const TALL = Object.freeze([56, 45, 45]);
+const TALL = Object.freeze([56, 45, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
 /** @type {ReadonlyArray<[string, () => string]>} */
 const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_ranged')], ['mage', () => t('annex.ld_arm_destruction')],

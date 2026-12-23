@@ -26,6 +26,7 @@
 //         one lit press with its ember line, the open item and the piece it is compared with ringed, as in the approved prototype
 //   IL-16 at 1366 x 641, in the three languages: Equip and Sell stand beside More, which holds every other press; the heroes under the presses are
 //         counted on the line over them and a press on it brings them up; Escape shuts More before the window. At 768 every press is out, with no More
+//   IL-18 at 1366 x 641 in Portuguese the longest hover card stands whole on the page, its last row too
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -338,6 +339,22 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-18')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: (pg) => pg.addInitScript(() => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', 'pt-BR@1'); }), shippedFonts: true, mutateEnv: (e) => {
+        town(e); e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody' };
+        e.pieces.pieces = [Object.assign({}, e.pieces.pieces[0], { base: 'adept_body', slot: 'body', rarity: 'signature', signature: 'lamplighters_robe', traits: [], sell: 900 })];
+      } });
+      if (!up || !(await openBag(page))) fails.push('IL-18 CONTROL: the Inventory did not open');
+      else {
+        await page.hover(B + '.hw-pockets > li[data-piece]');
+        await wait(page, () => !!document.querySelector('.hw-tip.is-on'), null, 4000);
+        await shot(page, 'item-card-641-pt');
+        const c = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), r = e && e.getBoundingClientRect(); return e && { rows: e.children.length, top: Math.round(r.top), foot: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; });
+        if (!c || c.rows < 8) fails.push('IL-18 CONTROL: no long card: ' + JSON.stringify(c));
+        else if (c.top < 0 || c.foot > 641 || c.left < 0 || c.right > 1366) fails.push('IL-18 the card runs off the page: ' + JSON.stringify(c));
+      }
+      await ctx.close();
+    }
     if (runs('IL-16')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.pieces.pieces[0], { rarity: 'very_rare', traits: [{ id: 'last_file', rank: 2 }, { id: 'worrier', rank: 1 }] }); } });
@@ -431,6 +448,7 @@ const MUTANTS = [
   ['IL-16 the line stays at the foot', INV + 'item-place.js', '() => tellBelow(pane), { passive', '() => {}, { passive'],
   ['IL-16 the line goes nowhere', INV + 'item-place.js', 'b.scrollTop = b.scrollHeight', 'b.scrollTop = b.scrollTop'],
   ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore === sub.key) sc.itMore = null; else', 'else'],
+  ['IL-18 a tall card keeps its width', 'src/shell/windows/item-tip.js', "el.classList.add('is-tall')", 'void 0'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

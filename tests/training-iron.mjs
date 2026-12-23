@@ -119,16 +119,16 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
-    if (runs('TI-8')) for (const lang of ['en', 'pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    if (runs('TI-8')) for (const lang of ['en', 'pt-BR', 'pl-PL']) for (const viewport of [{ width: 1366, height: 641 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const o = { ...ITEMS, limits: true, max: null, run: running({ hours: 12, level: 30, reserve: 500000 }), stored: [{ item: 'training_sword_12h', hours: 12, bound: false, qty: 3 }] };
       for (const [name, set] of [['running', o], ['ready', { ...o, run: null }]]) {
-        const at = ' (' + name + ', ' + lang + ' at ' + viewport.width + ')';
+        const at = ' (' + name + ', ' + lang + ' at ' + viewport.width + 'x' + viewport.height + ')';
         const { ctx, page, errors, up } = await open({ viewport, shippedFonts: true, mutateEnv: account(set), before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); localStorage.setItem('hr.lang', l + '@1'); }, lang) });
         if (!up || !(await openTraining(page))) fails.push('TI-8 the window did not open' + at);
         else {
           await page.waitForTimeout(300);
           const r = await page.evaluate(LOOK, W);
-          await shot(page, 'training-' + name + '-' + lang + '-' + viewport.width);
+          await shot(page, 'training-' + name + '-' + lang + '-' + viewport.width + 'x' + viewport.height);
           if (!r.seen || r.scrolls || r.cut.length) fails.push('TI-8' + at + ' reads ' + JSON.stringify(r));
         }
         if (errors.length) fails.push('TI-8 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -315,6 +315,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['TI-8 a small laptop\'s window ends above the bar, its results under the scroll', 'src/data/shell-windows.js', "ironRise: true, place: 'town', label: 'Training'", "place: 'town', label: 'Training'"],
   ['TI-1 the columns take the room they like', 'src/styles/iron-training.css', '.tr-cols { flex: 0 1 auto; min-height: 0;', '.tr-cols { flex: none; min-height: 900px;'],
   ['TI-2 the limits show without a server that takes them', 'src/shell/windows/training-iron/results.js', "if (!p.tr.limits || !p.skill) return '';", "if (!p.skill) return '';"],
   ['TI-2 the forecast forgets the longest session', 'src/shell/windows/training-iron/plan.js', 'maxHours: tr.maxHours };', 'maxHours: null };'],

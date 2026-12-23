@@ -56,7 +56,7 @@ const hero = (level, nodes, { town = true, talents = {}, weapon = 'mithril_sword
 };
 const MID = build(18), ADV = build(52), NEXT = nextSuggested(MID, 'sword', 'party');
 
-const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
+const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['laptop-hunt', 1366, 641, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]];
 /* the window as a player sees it, and what stands out of its box or on its neighbour */
 const LOOK = (w) => {
   const root = document.querySelector(w + '.itl'), win = root && root.closest('.hs-win'), bar = document.querySelector('.hb-bar');
@@ -66,7 +66,10 @@ const LOOK = (w) => {
   const hit = (a, b) => { const p = box(a), q = box(b); return p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1; };
   const top = [...root.querySelectorAll('.itl-tabs .ik-tab, .itl-tabs .itl-more, .itl-party button')].filter(shown), foot = [...root.querySelectorAll('.itl-foot button')].filter(shown), view = root.querySelector('.itl-view'), marks = [...root.querySelectorAll('.itl-over .itl-n')];
   const over = (l) => l.flatMap((a, i) => l.slice(i + 1).filter((b) => hit(a, b)).map((b) => (a.textContent || a.className).trim() + ' on ' + (b.textContent || b.className).trim()));
-  return { kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
+  /* the picked press stands in the middle of the map that shows, or the map is at its end */
+  const cur = root.querySelector('.itl-map [aria-pressed="true"]'), v = box(view), c = cur && box(cur), off = c ? Math.round(Math.abs(c.top + c.height / 2 - v.top - view.clientHeight / 2)) : 0;
+  const ends = view.scrollTop < 1 || view.scrollTop + view.clientHeight > view.scrollHeight - 1;
+  return { off: ends ? 0 : off, kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks)), scrolls: view.scrollHeight - view.clientHeight,
     wide: root.scrollWidth - root.clientWidth, body: root.querySelector('.itl-body') ? root.querySelector('.itl-body').clientHeight : 0,
     blank: marks.filter((b) => { const i = b.querySelector('img'); return !i || !i.complete || !i.naturalWidth; }).length, marks: marks.length, pixels: (() => { const c = root.querySelector('.itl-view canvas'); return !!c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v); })(),
     says: root.innerText.replace(/\s+/g, ' ') };
@@ -99,7 +102,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     /* two pages at a time: four starve a four-core runner */
-    if (runs('TI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
+    if (runs('TI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2, 4), SCREENS.slice(4)]) await Promise.all(half.map(async ([at, width, height, town]) => {
       const { ctx, page, errors, up } = await start({ viewport: { width, height }, mutateEnv: hero(64, ADV, { town }), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('TI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const all of [false, true]) {
@@ -116,6 +119,7 @@ async function checks(overrides, shots, opts) {
         if (!town && r.overBar) fails.push('TI-1 the window lies over the action bar at ' + where);
         if (r.over.length || r.wide > 1) fails.push('TI-1 things lie on each other (' + r.wide + ' px too wide) at ' + where + ': ' + r.over.slice(0, 4).join(' · '));
         if (town && r.scrolls > 1) fails.push('TI-1 the map scrolls ' + r.scrolls + ' px at ' + where);
+        if (!all && r.off > 4) fails.push('TI-1 the picked talent stands ' + r.off + ' px off the middle of the map at ' + where);
         if (r.body < 120) fails.push('TI-1 the picked talent has ' + r.body + ' px at ' + where);
         if (r.blank || r.marks < 12 || !r.pixels) fails.push('TI-1 the map is not drawn at ' + where + ': ' + JSON.stringify([r.blank, r.marks, r.pixels]));
         if (/undefined|NaN|null|Infinity|roads\./.test(r.says)) fails.push('TI-1 the window says ' + r.says.slice(0, 300));
@@ -271,6 +275,7 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-1 a small laptop opens on the row over the picked talent', DIR + 'iron.js', 'box && box.height ?', 'false ?'],
   ['TI-0 a talent loses its sentence', 'src/render/talent-lines.js', 'export function talentLines(', 'export function talentLines() { return { gain: [], cost: [] }; }\nfunction unread('],
   ['TI-0 a choice has no name', DIR + 'iron-facts.js', "    case 'gash.x2': return t('roads.branch_gash_x2');\n", ''],
   ['TI-1 the switch changes its words', DIR + 'iron.js', "esc(t('roads.all_weapons'))", "esc(sc.all ? '' : t('roads.all_weapons'))"],

@@ -292,6 +292,10 @@
   :root[data-ui="iron"] .sp-counter.is-picked .sp-acts { margin-top: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .sp .sp-counter .ik-row { line-height: 1.3; }
   :root[data-ui="iron"] .sp-counter .ik-sec { margin-top: calc(2 * var(--m-ap)); }
+  /* 1366x641 in a hunt (shop-iron/parts.js lowCounter): Bess's stall took the counter and left one row of it; her till's board stays */
+  :root[data-ui="iron"] .sp:not([data-tab="wardrobe"]) .sp-counter.is-least > .sp-stage { height: calc(13 * var(--m-ap)); background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(13 * var(--m-ap)); }
+  :root[data-ui="iron"] .sp-counter.is-least > .sp-stage > :is(.sp-obj, .sp-say), :root[data-ui="iron"] .sp-counter.is-least > .sp-foot > .ik-sec { display: none; }
+  :root[data-ui="iron"] .sp-counter.is-least .sp-acts { margin-top: calc(2 * var(--m-ap)); }
   /* who it helps reads before the numbers it carries: both are there, the first without a scroll */
   :root[data-ui="iron"] .sp-counter.is-picked .sp-stats { order: 1; margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-who { margin: calc(2 * var(--m-ap)) 0; }

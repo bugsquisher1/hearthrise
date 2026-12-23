@@ -117,6 +117,9 @@
 /* IN A HUNT the hunt's bars take the window's top and foot, so on a short screen the page narrows and the rows close up: four heroes stand with
    nothing to scroll. In town the window takes the screen's height and keeps its full rows. */
 @media (max-height: 899px) {
+  /* in town under 760 px the rows give up their air, so the fourth hero stands in view (1366x641) */
+  :root[data-ui="iron"] .hz:not(.is-hunting) .hz-list { gap: clamp(2 * var(--m-ap), 100vh - 752px, 4 * var(--m-ap)); }
+  :root[data-ui="iron"] .hz:not(.is-hunting) .hz-row { padding-block: clamp(0px, 100vh - 756px, 2 * var(--m-ap)); }
   :root[data-ui="iron"] .hz.is-hunting { grid-template-columns: minmax(0, 1fr) 312px; gap: 0 calc(7 * var(--m-ap)); }
   :root[data-ui="iron"] .hz.is-hunting .hz-list { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .hz.is-hunting .hz-row { padding: 0 calc(2 * var(--m-ap)); }

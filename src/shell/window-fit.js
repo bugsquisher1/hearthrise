@@ -135,12 +135,14 @@ function midway(w, cap, room, crest) {
    view. The Hunt Report, a whole stage, gives up a few px to stand there (`roomFor`); a taller one goes on over the action bar and says so, so the bar waits (iron-hud.css). One the player dragged stays put, but never grows past the World's foot (H57).
    A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it; the death card has a place of its own. */
 const GIVES_PX = 48;
+/* Choose a Side hides the action bar while it stands (iron-town.css), so it takes that room too: held above a bar nobody sees, it showed two lines of each side */
+const TAKES_BAR = Object.freeze(['faction-join']);
 /** The height a report that needs `h` px is held to: `above` the action bar when it is over that by no more than it gives up and its stage (`least`, the px
  *  that never shrink) still stands there, else the `whole` room under the hunt's bar. Its left column asks for no more than this (windows/hunt-summary-iron.js
  *  growLeft): asking past it drew a second scrollbar down the window's edge to nothing (hunting review 2026-12-23 H146). Pure. */
 export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above + GIVES_PX && least <= above ? above : whole);
 function liftModal(w, layer, bars, gap, tops = [], corner = []) {
-  const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
+  const r = w.classList.contains('is-size-r') || TAKES_BAR.includes(w.getAttribute('data-hs-win')), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
   if (w.style.maxHeight) w.style.maxHeight = '';
   let h = w.offsetHeight, over = false, up = 0;
   const wide = w.offsetWidth, left = w.classList.contains('is-aside') ? gap : (layer.clientWidth - wide) / 2;
@@ -194,12 +196,13 @@ function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (top !== home) w.style.top = top + 'px';
 }
 
-/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. */
+/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. What a trim took
+ *  from its body counts too: Loadouts, trimmed under a target's frame at 1366x641, "fit" there and stayed, its Save under the scroll. */
 export function needed(w) {
-  const was = w.style.maxHeight;
+  const was = w.style.maxHeight, b = w.querySelector(':scope > .hs-win-body[' + TRIM + ']');
   if (!was) return w.offsetHeight;
   w.style.maxHeight = '';
-  const h = w.offsetHeight;
+  const h = w.offsetHeight + (b && b.style.maxHeight ? b.scrollHeight - b.clientHeight : 0);
   w.style.maxHeight = was;
   return h;
 }
@@ -240,10 +243,15 @@ export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(ed
  *  crosses them, for they are drawn over it and lay on its Help and X (hunting review 2026-12-23 H155). Pure. */
 export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
 
-/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. */
+/* A page that does scroll takes that room too when it says so ([data-hs-roomy]): Training and the Great Hearth ended at 386 px of a 641 px screen, the cost
+   of a session under the scroll and half the World empty below. One that drops rows to fit gives the height that holds them all as its value. */
+const ROOMY = 'data-hs-roomy';
+/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls and asks for no more. */
 function spillOf(w) {
   const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
-  return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;
+  if (px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto') return px;
+  const p = b && b.querySelector('[' + ROOMY + ']'), lack = p ? (Number(p.getAttribute(ROOMY)) || p.scrollHeight) - p.clientHeight : 0;
+  return lack > CUT_MIN_PX ? lack : 0;
 }
 
 /* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). So does a popup wherever

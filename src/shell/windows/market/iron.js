@@ -79,6 +79,9 @@ function leafOf(v) {
 const LEAVES = Object.freeze({ goods: [goodsLeaf, patchGoods], rares: [raresLeaf, patchRareList], stacks: [stacksLeaf, patchStacks], own: [ownRaresLeaf, patchOwnRares], offers: [offersLeaf, patchOffersList], mine: [mineHtml, patchMine], history: [historyHtml, patchHistory],
   closed: [() => '<div class="mk-shut"><b>' + esc(t('market.mi_closed')) + '</b><p>' + esc(t('market.mi_closed_note')) + '</p><span><button type="button" class="hh-tool" data-hs-act="tab" data-tab="mine">' + esc(t('market.my_listings')) + '</button> ' + IK.btn(t('controls.refresh'), { act: 'refresh' }) + '</span></div>', () => {}] });
 const WIDE = Object.freeze(['mine', 'history']);
+/* THE DEAL KEEPS THE ROOM: under LOW_PX (a 1366x641 screen, and in a hunt any under 1911x936) the scales and a sheet do not both fit, and Send
+   Offer hung off the screen's foot. The scales go: every number they weigh stands in the sheet (iron-market.css .is-low, .is-short, .is-least). */
+const LOW_PX = 560, SHORT_PX = 640, LEAST_PX = 400;
 
 function patchIndex(v, leaf) {
   const { root, cs, sc } = v, host = root.querySelector('.mk-idx'), list = leaf === 'goods' || leaf === 'rares' ? browseIndex() : leaf === 'stacks' || leaf === 'own' ? sellIndex(cs) : [];
@@ -140,6 +143,7 @@ export function patchIron(v0) {
   attr(root, 'data-leaf', leaf);
   cls(root, 'is-wide', wide);
   cls(root, 'is-pending', sc.pending);
+  cls(root, 'is-short', root.clientHeight < SHORT_PX); cls(root, 'is-low', root.clientHeight < LOW_PX); cls(root, 'is-least', root.clientHeight < LEAST_PX);
   for (const b of root.querySelectorAll('.ik-tab')) {
     const id = b.getAttribute('data-tab'), n = id === 'offers' ? (offers ? offers.forYouTotal : 0) : id === 'mine' ? up : 0, tag = b.querySelector('.ik-n');
     attr(b, 'aria-selected', String(id === sc.tab)); text(tag, n ? whole(n) : ''); prop(tag, 'hidden', !n);

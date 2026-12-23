@@ -51,7 +51,7 @@
 
 /* ── THE MAIN: the trade's jobs, its Level and its workstation at the left; the board at the right ── */
 :root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 18px; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+:root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .wk-left > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-jobs { flex: 0 1 auto; min-height: calc(24 * var(--m-ap)); margin: 0; padding: 0 0 0 calc(4 * var(--m-ap)); list-style: none; overflow: hidden auto; }
@@ -301,6 +301,17 @@
   :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
   :root[data-ui="iron"] .wk-name { margin-bottom: 0; }
+}
+/* A LOWER WINDOW STILL (1366x641; in a hunt at 1366x768): the jobs showed one row, and the Level and the workstation under them were cut with no bar.
+   The left column scrolls as one, its jobs whole at the top; in a hunt the four heroes stand without their bars */
+:root[data-ui="iron"] .wk-left { container: wk-left / size; scrollbar-width: thin; scrollbar-color: var(--k-bronze-d) transparent; }
+@container wk-left (max-height: 300px) {
+  :root[data-ui="iron"] .wk-jobs { flex: none; overflow: visible; }
+}
+:root[data-ui="iron"] .wk { container: wk / size; }
+@container wk (max-height: 400px) {
+  :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(17 * var(--m-ap)); height: calc(17 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-crew .ik-bar { display: none; }
 }
 /* a tier card's price and its Upgrade keep inside the card's column (town review T87) */
 :root[data-ui="iron"] .wk-nw { white-space: nowrap; }

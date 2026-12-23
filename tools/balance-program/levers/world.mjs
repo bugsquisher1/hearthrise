@@ -438,7 +438,7 @@ export const WORLD = [
   L('mf.encounter-per-hero', 'spawn', 'global', 'Monsters a pull brings a hero', {
     at: [at(MR, '  encounterPerHero: ')],
     def: 'on a formula ground a pull brings heroes x encounterPerHero monsters at the reference step, growing by DANGER.pullStep a step to the full box (src/core/hunt/danger.js formulaPull), so a lone hero and a four meet the same time budget (04 section 8)',
-    range: 'over 0, with the reference four at most DANGER.pullMax (tests/hunt-core/monster-formula.mjs data). A kill pays the as-built pull\'s coin either way (the server\'s ceiling a kill)',
+    range: 'over 0, with the reference four at most DANGER.pullMax (tests/hunt-core/monster-formula.mjs data). A pull pays one pull\'s coin at any size (danger.js coinShareAt), so it moves no gold',
     touches: 'kills an hour, the length of a pull and so the supply bill, a lone hero against a four (C-6, C-7)', out: [...KILL, ...PACE], f: ['C-TIER'],
     tests: [['tests/hunt-core/monster-formula.mjs', 'dial']], testReads: ['MONSTER_FORMULA', 'formulaBasePull'],
     perturb: NP('not-in-runs', 'played by the V1 probe (candidates mf-*)'),

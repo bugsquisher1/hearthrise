@@ -1438,6 +1438,11 @@
         "bytes": 4236441,
         "on": "2026-12-23",
         "why": "training-words 0a229c185c: END_REASON_COPY gold_reserve end words, 3 bytes (joined with the party-order fix's raise)"
+      },
+      {
+        "bytes": 4237580,
+        "on": "2026-12-23",
+        "why": "gold by Depth (S-222): coinShareAt in danger.js, and the thirteen re-cut coinPm rows with their reasons beside them"
       }
     ]
   }

@@ -536,9 +536,9 @@ const mutants = [
   { name: "Krell's Hold's Farmhands and Grave Guards pay two fifths less XP (a lone tank levels faster on the Pyre at 85)", case: 'harder-pays-more',
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
   { name: 'the Tanyards pay a lone tank at his hold less XP than the Ash Gardens', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', '[[95,540,640,-20,700,930,-90,161]', '[[95,540,640,-20,600,930,-90,161]']] },
+    edits: [['src/data/ground-pay.js', '[[95,540,600,-60,700,930,-100,161]', '[[95,540,600,-60,600,930,-100,161]']] },
   { name: 'Gallowgate pays a four at its hold less XP than Charwood', case: 'harder-pays-more',
-    edits: [['src/data/ground-pay.js', 'four: [[157,1020,1080,800,1050,1050,740,89]', 'four: [[157,1020,1080,800,500,1050,740,89]']] },
+    edits: [['src/data/ground-pay.js', 'four: [[157,1010,1010,740,1050,1120,810,73]', 'four: [[157,1010,1010,740,500,1120,810,73]']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
   /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */

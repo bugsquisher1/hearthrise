@@ -28,6 +28,13 @@ import { carriedOf } from '../session/item-sections.js';
  */
 export const huntGains = (cs) => cs?.liveLink?.engine.gainsSince?.(savedAt(cs))?.figures() || null;
 
+/** A held task's kills on the ground being hunted as the screen plays them: the server's count (tally section) plus its monster's kills since that
+    save (it stood still 90 s beside a Kills line that rose), one short of done until the server says done. Elsewhere the server's own. */
+export function taskKills(cs, x) {
+  const since = x.done || huntOf(cs)?.huntId !== x.hunt ? 0 : huntGains(cs)?.kinds[x.monster] || 0;
+  return Math.max(x.kills, Math.min(x.target - 1, x.kills + since));
+}
+
 /* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant, else the hunt's own start:
    nothing is saved of it yet), or null out of a hunt. */
 function savedAt(cs) {

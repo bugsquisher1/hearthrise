@@ -19,9 +19,9 @@ import { headPathFor } from '../../data/monster-art.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
-import { blessingsOf } from '../../session/item-sections.js';
+import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
-import { gold } from '../../render/format.js';
+import { gold, listWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
@@ -30,6 +30,8 @@ import { companyRows, crewOf } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
 import { runIntent } from '../intent-words.js';
+import { taskKills } from '../hud-predict.js';
+import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { itemIconHtml, itemName, glyphSvg } from './bits.js';
 
 /** The suggested actions on show before Show More. */
@@ -82,17 +84,28 @@ function markSeen(cs, tally) {
   if (last > seenOf(cs)) cs.setResidue('tasksSeen', last);
 }
 
-/** One of the report's steps ({ id, icon, words, gold, ... }) as a row of the list, or null when the list leaves it out. `free`: the Level a Blessing is free until. */
-export function suggestionOf(s, free) {
+/** One of the report's steps ({ id, icon, words, gold, ... }) as a row of the list, or null when the list leaves it out. `free`: the Level a Blessing is free until; `me` the slot of the hero on screen. */
+export function suggestionOf(s, free, me = null) {
   if (s.done || LEFT_OUT.has(s.id)) return null;
   const row = { id: s.id, title: s.title, words: s.words, verb: s.verb, item: s.icon, art: ART[s.id] || null, glyph: s.glyph || null, step: s };
-  if (s.id === 'equip') return Object.assign(row, { title: t('tasks.equip'), words: s.per ? s.per.map((p) => p.name + NBSP + p.step.count).join(', ') : itemName(s.icon) + (s.count > 1 ? ' +' + (s.count - 1) : ''), tip: s.words, verb: t('tasks.view') });
+  if (s.id === 'equip') return Object.assign(row, { title: t('tasks.equip'), words: s.per && s.per.length > 1 ? s.per.map((p) => p.name + NBSP + p.step.count).join(', ')
+    : (s.per && s.per[0].slot !== me ? s.per[0].name + ': ' : '') + itemName(s.icon) + (s.count > 1 ? ' +' + (s.count - 1) : ''), tip: s.words, verb: t('tasks.view') });
   if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
   if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
   if (s.id === 'buy') return Object.assign(row, { title: s.what ? t('tasks.buy') : s.title, words: s.what || s.words, tip: s.what ? s.words : null, verb: t('tasks.view') });
   return row;
+}
+
+/* A free Blessing is the crew's, not only the hero's on screen: one press blesses every hero home below that Level, nothing spent. A priced one stays
+   the hero's own press. Null when nobody else waits for one. */
+function blessRow(crew, cs, freeUntil) {
+  const free = heroesToBless(crew, cs).filter((h) => h.left.every((x) => x.price === 0));
+  if (!free.some((h) => h.cs !== cs)) return null;
+  const names = free.map((h) => nameOf(h.cs) || '');
+  return { id: 'bless', item: null, art: ART.bless, glyph: null, title: t('tasks.bless'), verb: t('tasks.bless_go'), tip: listWords(names, names.length) + (freeUntil ? '\n' + t('tasks.bless_free', { level: freeUntil }) : ''),
+    words: free.length > 1 ? t('tasks.bless_crew', { count: free.length }) : t('tasks.bless_one', { name: names[0] }), step: { id: 'bless', cost: 0, crew: free.map((h) => h.cs) } };
 }
 
 /* The suggested actions of the hero on screen, its crew's chores folded in as the report folds them. */
@@ -102,8 +115,10 @@ function suggestionsOf(ctx, cs, sc) {
     out.push({ id: 'recruit', title: t('tasks.recruit'), words: t('tasks.recruit_n', { count: offer.slots.length }), verb: t('tasks.recruit_go'), item: null, art: ART.recruit, glyph: null, step: { id: 'recruit', place: { kind: 'recruits' } } });
   }
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
-  const town = companyRows([cs, ...crewOf(peers, cs)], (h, spent) => townStepsOf(h, did, [], null, spent, peers));
-  for (const s of town.steps) { const row = suggestionOf(s, b ? b.freeUntil : null); if (row) out.push(row); }
+  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers));
+  const free = blessRow(crew, cs, b ? b.freeUntil : null);
+  for (const s of town.steps) { const row = free && s.id === 'bless' ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }
+  if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
   sc.steps = new Map(out.map((r) => [r.id, r.step]));
   return out;
 }
@@ -117,7 +132,7 @@ export function tasksIconHtml(ctx) {
   const word = esc(n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'));
   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
     + (n ? '<b class="hk-n">' + n + '</b>' : '')
-    + (here ? '<span class="hk-strip' + (here.done ? ' is-done' : '') + '" aria-hidden="true"><i style="width:' + Math.floor(100 * here.kills / here.target) + '%"></i></span>' : '') + '</button>';
+    + (here ? '<span class="hk-strip' + (here.done ? ' is-done' : '') + '" aria-hidden="true"><i style="width:' + Math.floor(100 * taskKills(cs, here) / here.target) + '%"></i></span>' : '') + '</button>';
 }
 
 /* Is the open list waiting under a window (the shell's is-under-dock)? */
@@ -211,9 +226,9 @@ export function patchIronTasks(el, ctx) {
   text(paidOf.querySelector('b'), Math.min(tally.paidToday, tally.perDay) + ' / ' + tally.perDay);
   attr(paidOf, 'title', left ? t('tasks.claimed_tip', { left }) : null);
   rows(heldBox.querySelector('ul'), tally.held, { key: (x) => x.task, build: make, patch: (li, x) => {
-    const task = tallyTask(x.task), here = !h || x.hunt === h.huntId;
-    patchRow(li, { icon: faceHtml(x.monster), title: nameOfTask(x.task), words: waitLabel(tally, x, !!h) || (h && here ? '' : huntName(x.hunt)), end: x.kills + ' / ' + x.target,
-      pct: Math.floor(100 * x.kills / x.target), tip: task && task.gold ? t('tasks.pays', { gold: gold(task.gold) }) : null });
+    const task = tallyTask(x.task), kills = taskKills(cs, x), here = !h || x.hunt === h.huntId;
+    patchRow(li, { icon: faceHtml(x.monster), title: nameOfTask(x.task), words: waitLabel(tally, x, !!h) || (h && here ? '' : huntName(x.hunt)), end: kills + ' / ' + x.target,
+      pct: Math.floor(100 * kills / x.target), tip: task && task.gold ? t('tasks.pays', { gold: gold(task.gold) }) : null });
     cls(li, 'is-off', !here && !x.done);
     cls(li, 'is-done', x.done);
   } });
@@ -235,6 +250,7 @@ function doTask(ctx, cs, sc, repaint, id) {
     if (at === cs.slot) ctx.wm.open('inventory'); else if (ctx.goTo) ctx.goTo(at, 'inventory');
     return;
   }
+  if (s.crew) { runIntent(sc, repaint, () => blessEveryHero(s.crew, null), t('town.blessing'), (r) => t('tasks.blessed', { count: r.heroes }), cs); return; }
   if (s.place) { open(s.place); return; }
   lateImport(REPORT_URL).then((m) => m.doTown(ctx, cs, sc, repaint, { id: null }, id), () => runIntent(sc, repaint, async () => ({ ok: false, error: 'network' }), '', () => '', cs));
 }

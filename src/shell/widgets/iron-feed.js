@@ -4,7 +4,7 @@
 //
 //   Loot     this hunt's items, a line an item, the newest found at the foot, with the count and value the Hunt Analyzer has (the server's
 //            totals and the played-ahead share the Analyzer shows). Ground Loot picks which drops fall in the World (ground-loot.js)
-//   Combat   the combat log's newest lines (combat-log.js); a press on them opens the whole log in Chat
+//   Combat   the combat log's newest lines of this hunt (combat-log.js); a press on them opens the whole log in Chat
 //   Chat     opens the see-through Chat (../windows/chat-iron.js) over the feed, or shuts it; its number is every room's unread
 //
 // The tab picked is display scratch on the feed. Off a hunt there is no loot and no fight: only Chat's own press shows, while Chat is shut.
@@ -80,7 +80,7 @@ export function patchIronFeed(el, ctx, ground) {
     });
     text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + ground.of(cs)));
   } else {
-    rows(box.querySelector('.is-combat'), logFor(cs).lines().slice(-FEED_LINES), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); } });
+    rows(box.querySelector('.is-combat'), logFor(cs).lines().filter((l) => l.hunt === h.sessionId).slice(-FEED_LINES), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); attr(li, 'title', l.text); } });
   }
 }
 

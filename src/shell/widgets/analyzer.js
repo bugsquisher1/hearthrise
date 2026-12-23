@@ -32,7 +32,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold, clock, hoursMinutes, hoursWords, shortTime } from '../../render/format.js';
+import { whole, gold, clock, hoursMinutes, hoursWords, shortTime, lengthWords, leftWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
 import { rowNeed } from '../gear-gate.js';
@@ -323,13 +323,15 @@ function patchNumbers(el, ctx) {
   const since = ctx.character.receivedAt;
   const live = !a.ended && Number.isFinite(since) ? Math.max(0, ctx.now() - since) : 0;
   const sessionMs = sessionClockMs(a, serverNowOf(ctx.character));
-  text(panel.querySelector('[data-clock="session"]'), clock(sessionMs));
+  /* ?ui=iron: lengths as the plate over it writes them (a clock of hours took the room of the hero's name beside it) */
+  text(panel.querySelector('[data-clock="session"]'), iron ? lengthWords(sessionMs) : clock(sessionMs));
   /* NEXT LEVEL IN stays away until the server has a rate (first-hour play 2026-10-31: "Next level in: after 10 min" read as
      a promise, with Level 3 landing at minute 3); the Per hour section's line says when it comes. */
   const nextClock = panel.querySelector('[data-clock="next"]');
   if (premium) {
     prop(nextClock.parentElement, 'hidden', !a.hero.rated);
-    text(nextClock, a.hero.rated ? clock(a.nextLevelMs === null ? null : Math.max(0, a.nextLevelMs - live)) : '');
+    const left = a.nextLevelMs === null ? null : Math.max(0, a.nextLevelMs - live);
+    text(nextClock, !a.hero.rated ? '' : iron ? leftWords(left) : clock(left));
     text(panel.querySelector('.ha-later'), RATE_LATER_PREMIUM);
   } else text(panel.querySelector('.ha-later'), RATE_LATER);
   /* THE HERO'S TOTALS RISE BETWEEN SAVES (../hud-predict.js): the saved figures plus what the prediction played since, display only */

@@ -34,4 +34,7 @@ export const TASKS = {
   bless: 'Receber uma Bênção',
   bless_free: 'Grátis até o Nível {level}',
   bless_go: 'Abençoar',
+  bless_one: 'Grátis para {name}',
+  bless_crew: { one: 'Grátis para 1 Herói', other: 'Grátis para {count} Heróis' },
+  blessed: { one: '1 Herói Abençoado', other: '{count} Heróis Abençoados' },
 };

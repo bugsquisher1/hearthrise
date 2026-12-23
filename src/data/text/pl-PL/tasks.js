@@ -34,4 +34,7 @@ export const TASKS = {
   bless: 'Przyjmij błogosławieństwo',
   bless_free: 'Za darmo do poziomu {level}',
   bless_go: 'Pobłogosław',
+  bless_one: 'Za darmo: {name}',
+  bless_crew: 'Za darmo dla bohaterów: {count}',
+  blessed: 'Pobłogosławieni bohaterowie: {count}',
 };

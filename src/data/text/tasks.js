@@ -39,4 +39,8 @@ export const TASKS_TEXT = Object.freeze({
   bless: 'Receive a Blessing',
   bless_free: 'Free Until Level {level}',
   bless_go: 'Bless',
+  /* the crew's free Blessings in one press: for one other hero, for more, and what it answers */
+  bless_one: 'Free for {name}',
+  bless_crew: Object.freeze({ one: 'Free for 1 Hero', other: 'Free for {count} Heroes' }),
+  blessed: Object.freeze({ one: '1 Hero Blessed', other: '{count} Heroes Blessed' }),
 });

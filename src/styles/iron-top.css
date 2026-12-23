@@ -28,7 +28,7 @@
 :root[data-ui="iron"] .it-heroes :is(.char-unit, .char-unit.is-party) { margin: 0; border: 0; background: none; }
 :root[data-ui="iron"] .it-heroes .char-unit-heroes { gap: 0; }
 :root[data-ui="iron"] .it-heroes :is(.char-unit-head, .char-role, .char-bars) { display: none; }
-:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 142px; min-width: 76px; width: 142px; }
+:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 auto; min-width: 76px; width: 142px; }
 /* one hero after another, a groove between; a wider one between a party and a hero outside it */
 :root[data-ui="iron"] .it-heroes .char-tab-row + .char-tab-row { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); }
 :root[data-ui="iron"] .it-heroes .char-unit + .char-unit { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-bronze-d); }

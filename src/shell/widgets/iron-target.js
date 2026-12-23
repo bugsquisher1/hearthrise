@@ -2,16 +2,18 @@
 // src/shell/widgets/iron-target.js — THE TARGET FRAME UNDER ?ui=iron (the approved sixth-pass Hunting HUD): the creature the viewed hero is
 // fighting, its face, Level and health, under the place it is fought in. The target is the timeline's own, its
 // health the timeline's at the instant shown (hunt-sections.js liveHpOf), so the frame and the bar over the creature's head never differ.
-// Nothing is shown with no living target, or while the boss's own bar stands (boss-bar.js says the same thing larger).
+// Nothing is shown with no living target (a kill's frame stands empty a moment, FALL_MS), or while the boss's own bar stands (boss-bar.js says the same thing larger).
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { huntOf, liveHpOf } from '../../session/hunt-sections.js';
+import { isSkill } from '../../hunt-view/clip-hook.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { gaugeHtml, patchGauge } from './bits.js';
 
+const FALL_MS = 1500;
 const TARGETS = new WeakMap();   // CharacterSession -> { unit } of the hero's latest target; one watcher a session, never holding a ctx
 
 function targetOf(cs) {
@@ -21,10 +23,10 @@ function targetOf(cs) {
   TARGETS.set(cs, out);
   const tl = cs.timeline;
   if (tl && typeof tl.subscribe === 'function') tl.subscribe((ev) => {
-    /* the pick itself, or the hero's plain blow landing on it (a pick made before this page opened sent its event then); a cleave, a skill or a
-       bleed marks nobody, as in the World (hunt-view/scene.js TARGET_FX) */
-    const blow = ev && (ev.type === 'dmg' || ev.type === 'miss') && !ev.dot && !ev.follow && !ev.ability;
-    if (!ev || !(ev.type === 'target' || blow) || !Number.isInteger(ev.t)) return;
+    /* the hero's plain blow, landing or missing: it is struck at the hero's chosen target; a cleave, a skill or a bleed marks nobody, as in the
+       World (hunt-view/scene.js TARGET_FX). A plain blow carries the ability id 'basic' (isSkill): read as a skill, the frame stood only after a miss */
+    const blow = ev && (ev.type === 'dmg' || ev.type === 'miss') && !ev.dot && !ev.follow && !isSkill(ev);
+    if (!blow || !Number.isInteger(ev.t)) return;
     const h = huntOf(cs);
     if (h && h.hero && ev.u === h.hero.unit) out.unit = ev.t;
   });
@@ -37,20 +39,27 @@ export function targetHtml() {
     + '<div><p class="hi-target-line"><b class="hi-target-name"></b><span class="hi-target-lv"></span></p>' + gaugeHtml('hp', t('widgets.health')) + '</div></div>';
 }
 
-/** The target as the frame shows it: { kind, name, level, boss, hp, maxHp } or null. Pure over the session. */
+/** The target as the frame shows it: { kind, name, level, boss, hp, maxHp } (hp 0: it just fell) or null. Pure over the session. */
 export function targetView(cs, unit) {
   const h = huntOf(cs);
   if (!h || h.ended || !Number.isInteger(unit)) return null;
   const x = h.units.get(unit), kind = (x && x.kind) || cs.timeline?.kindOf?.(unit), row = MONSTERS[kind];
   const hp = row ? liveHpOf(cs, unit, x ? x.hpMax : NaN) : null;
-  if (!hp || hp.hp <= 0) return null;
-  return { kind, name: row.name, level: monsterLevelOf(row), boss: !!row.boss, hp: hp.hp, maxHp: hp.maxHp };
+  if (!hp) return null;
+  return { kind, name: row.name, level: monsterLevelOf(row), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
+}
+
+/** What the frame shows at `now`: the living target; one that fell while it stood there stays, its health empty, for FALL_MS (the next creature
+    of a pack is struck about a swing later, and the frame blinked out and back at every kill). `at` is the watcher's own scratch. */
+export function heldView(at, view, now) {
+  if (view && view.hp > 0) { at.alive = { unit: at.unit, ms: now }; return view; }
+  return view && at.alive && at.alive.unit === at.unit && now - at.alive.ms < FALL_MS ? view : null;
 }
 
 /** Patch the frame; `quiet` while the boss's bar stands. */
 export function patchTarget(el, ctx, quiet) {
   const box = el.querySelector('.hi-target'), at = targetOf(ctx.character);
-  const v = quiet || !at ? null : targetView(ctx.character, at.unit);
+  const v = quiet || !at ? null : heldView(at, targetView(ctx.character, at.unit), ctx.now());
   prop(box, 'hidden', !v);
   if (!v) return;
   const img = box.querySelector('img'), src = headPathFor(v.kind) || '';

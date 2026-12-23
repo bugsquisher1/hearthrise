@@ -37,7 +37,7 @@
 //                            AW-70b AW-97 AW-104
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
-import { leaseBrowser } from './_chrome.mjs';
+import { leaseBrowser, launchOptions } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -214,8 +214,11 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
+  /* `bars`: a browser that draws its scrollbars, as a player's does. The shared one hides them, so what a bar's coming does to a line never shows there (H93) */
+  let barred = null;
+  const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
@@ -246,6 +249,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     if (e !== STOP) fails.push(harnessFail('a page step', e));
   } finally {
     await browser.close();
+    if (barred) await barred.close();
     server.close();
   }
   return fails;

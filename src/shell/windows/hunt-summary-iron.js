@@ -108,23 +108,36 @@ export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loo
 }
 
 /** THE LEFT COLUMN SHOWS WHAT IT HOLDS WHILE THE WORLD HAS ROOM (final play-through 2026-12-22 f06: the Town Tasks sat under the fold of a
- *  column as tall as the stage): the row's height `row` grows by what its column `view` tall hides of `scroll`, up to the World's `spare`
- *  px under the window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
-export const leftRoom = (row, view, scroll, spare) => Math.round(row + Math.min(Math.max(0, spare), scroll - view));
+ *  column as tall as the stage): the row's height `row` grows to what its column's `rows` take, by no more than the World's `spare` px under the
+ *  window, and shrinks back as the column needs less (the stage holds its own floor). Pure. */
+export const leftRoom = (row, rows, spare) => Math.round(row + Math.min(Math.max(0, spare), rows - row));
 
 /* What the column's rows take, whatever its box: a box's scrollHeight is never under its own height, so a column grown once read as full and
-   never gave the room back (final walkthrough 2026-12-22 #9: the report body scrolled, its header cut, an empty band under the foot). */
-const rowsTall = (left) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight));
+   never gave the room back (final walkthrough 2026-12-22 #9: the report body scrolled, its header cut, an empty band under the foot). The last
+   row's margin counts: left out, the column scrolled by 6 px at the very height it had asked for. */
+const rowsTall = (left, view) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)));
 
 /** The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
    16 px (shell.css .hs-win.is-modal max-height), or under a hunt's bar, which leaves it less (`--hs-most`, ../window-fit.js liftModal); what a window
-   body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt). */
+   body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt).
+   The row is measured, never the column in it: window-fit.js trimEnds cuts the column to a whole line, and asking for that cut again grew the row
+   past what it holds, which the next pass gave back: the report shook 100 px, six times a second (review 2026-12-23 H93). */
 export function growLeft(cols) {
   const left = cols.querySelector(':scope > .rr-left'), frame = cols.closest('.hs-win'), world = frame && frame.parentElement, body = cols.closest('.hs-win-body');
   if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
   const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0, most = parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16;
-  const v = Math.max(0, leftRoom(cols.clientHeight - over, left.clientHeight - over, rowsTall(left), most - frame.offsetHeight)) + 'px';
+  const v = Math.max(0, leftRoom(cols.clientHeight - over, rowsTall(left, cols.ownerDocument.defaultView), most - frame.offsetHeight)) + 'px';
   if (cols.style.minHeight !== v) cols.style.minHeight = v;
+}
+
+/** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).
+ *  The older one read (`sc.pick`) stands while the window does, and as it comes back from the window that took its place. @returns {Element} `root` */
+export function openedAfresh(ctx, sc, root) {
+  if (sc.drawn !== root) {
+    if (ironOn(ctx) && !ctx.wm.cameBack('hunt-summary')) sc.pick = null;
+    sc.drawn = root;
+  }
+  return root;
 }
 
 /** A press on the stage; true when it was the stage's. */

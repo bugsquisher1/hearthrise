@@ -243,7 +243,7 @@ async function honorRules(open, fails) {
   }
   await g.done();
   /* the profile's own key, with no player picked: this account's hero as others see it, asked once (H107: an empty window) */
-  const asked = [], own = await up(open, fails, 'SO-5', 'honor', S.alone, { rpc: { hr_inspect: (b) => { asked.push(b); return S.profile; } } });
+  const asked = [], own = await up(open, fails, 'SO-5', 'honor', S.alone, { rpc: { hr_inspect: (b) => { asked.push(b); return typeof S.profile === 'function' ? S.profile(b) : S.profile; } } });
   if (own.ok) {
     await own.page.keyboard.press('i');
     if (!(await wait(own.page, (q) => { const e = document.querySelector(q); return !!e && /EQUIPMENT/i.test(e.innerText); }, w('inspect') + '.so-pf', 6000)) || asked.length !== 1 || !asked[0].p_target) fails.push('SO-5 the I key opens ' + JSON.stringify([asked, await own.page.$eval(w('inspect'), (e) => e.innerText).catch(() => 'nothing')]));

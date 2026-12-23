@@ -39,7 +39,7 @@ import { EVENT_OVER } from '../session/world-boss-sections.js';
 import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, serverNowOf, settingsOf, staminaOf } from '../session/hunt-sections.js';
 import { staminaStep } from '../core/action-rules.js';
-import { nameOf, carriedOf } from '../session/item-sections.js';
+import { nameOf, carriedOf, bankOf } from '../session/item-sections.js';
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { itemName } from './widgets/bits.js';
@@ -82,8 +82,8 @@ export function spanWords(ms) {
 }
 
 /**
- * Food or drink in the hero's bag (the server's) of a kind the bar eats, that no slot of the bar names: the one to put on the
- * bar after a purse ran dry, or null. The first in the bag's order. Pure.
+ * Food or drink in the hero's bag or the account's Storage (a hunt's leftovers go there: 1960) of a kind the bar eats, that no slot of the
+ * bar names: the one to put on the bar after a purse ran dry, or null. The bag's order, then Storage's. Pure.
  */
 export function spareSupplyOf(cs) {
   const s = settingsOf(cs), bag = carriedOf(cs);
@@ -94,7 +94,7 @@ export function spareSupplyOf(cs) {
     named.add(sl.item).add(ownVersionOf(sl.item));
     if (CONSUMABLES[sl.item]) kinds.add(CONSUMABLES[sl.item].kind);
   }
-  const spare = bag.find((r) => r.qty > 0 && CONSUMABLES[r.id] && kinds.has(CONSUMABLES[r.id].kind) && !named.has(r.id));
+  const spare = bag.concat(bankOf(cs) || []).find((r) => r.qty > 0 && CONSUMABLES[r.id] && kinds.has(CONSUMABLES[r.id].kind) && !named.has(r.id));
   return spare ? spare.id : null;
 }
 

@@ -207,12 +207,13 @@ function clearTops(w, tops, gap, soft = [], bars = [], foot = Infinity) {
   if (top !== home) w.style.top = top + 'px';
 }
 
-/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. */
+/** A docked window's height with no cap from the last pass (its frame's own CSS still holds it inside the World); the cap is put back. What a trim took
+ *  from its body counts too: Loadouts, trimmed under a target's frame at 1366x641, "fit" there and stayed, its Save under the scroll. */
 export function needed(w) {
-  const was = w.style.maxHeight;
+  const was = w.style.maxHeight, b = w.querySelector(':scope > .hs-win-body[' + TRIM + ']');
   if (!was) return w.offsetHeight;
   w.style.maxHeight = '';
-  const h = w.offsetHeight;
+  const h = w.offsetHeight + (b && b.style.maxHeight ? b.scrollHeight - b.clientHeight : 0);
   w.style.maxHeight = was;
   return h;
 }
@@ -254,9 +255,10 @@ export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(ed
 export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
 
 /** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. A part that scrolls inside the body and asks to
- *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19). */
+ *  stand whole (`data-hs-whole`) counts what it hides: Training's results lay under the scroll with half the World free below (awkward moments B19).
+ *  One that drops rows to fit (the Great Hearth) gives the height that holds them all as its value. */
 function spillOf(w) {
-  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? part.scrollHeight - part.clientHeight : 0;
+  const part = w.querySelector(':scope > .hs-win-body [data-hs-whole]'), hid = part ? (Number(part.getAttribute('data-hs-whole')) || part.scrollHeight) - part.clientHeight : 0;
   if (hid > CUT_MIN_PX) return hid;
   const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
   return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;

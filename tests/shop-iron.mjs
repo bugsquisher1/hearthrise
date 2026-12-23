@@ -31,6 +31,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css
 // ════════════════════════════════════════════════════════════════════════
+import { inHunt } from './_social-scenes.mjs';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { blockPrice } from '../src/core/wage.js';
@@ -208,7 +209,7 @@ async function serviceRules(open, shot, fails, runs) {
       await shot(page, 'si10-' + viewport.width);
       if (!/Sales Left Today[\s\S]*Town Goods\s+20,000 gp[\s\S]*Resets In\s+\d/i.test(r.foot) || !r.footSeen) fails.push('SI-10 today\'s limits' + at + ' read ' + JSON.stringify(r.foot));
       if (/Rares/i.test(r.foot)) fails.push('SI-10 a hero with no Rare is told how many it may still sell' + at + ': ' + JSON.stringify(r.foot));
-      if (!/Sell Spare Gear/i.test(r.says) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says]));
+      if (!/Sell Spare Gear/i.test(r.foot) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says, r.foot]));
     }
     if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -230,6 +231,21 @@ async function checks(overrides, shots, opts) {
         for (const name of ['sell', 'wardrobe', 'services']) { await tab(page, name); await shot(page, 'shop-iron-' + name + '-' + viewport.width); }
       }
       if (errors.length) fails.push('SI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('SI-14')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt(kitted) });
+      if (!up || !(await openShop(page))) fails.push('SI-14 the Shop did not open');
+      else {
+        /* the counter in a small laptop's hunt: every hero's upgrades, and on Sell the press that sells */
+        const seen = (q) => page.evaluate(([w, s]) => { const v = document.querySelector(w + '.sp-pan').getBoundingClientRect(), win = document.querySelector(w).getBoundingClientRect(); return [...document.querySelectorAll(w + s)].map((e) => { const b = e.getBoundingClientRect(), box = e.closest('.sp-pan') ? v : win; return b.height > 8 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1; }); }, [W, q]);
+        const rows = await seen('.sp-pu');
+        await shot(page, 'shop-iron-laptop');
+        await tab(page, 'sell');
+        const sell = await seen('[data-hs-act="sell-spare"]');
+        await shot(page, 'shop-iron-laptop-sell');
+        if (rows.length !== 2 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
+      }
       await ctx.close();
     }
     if (runs('SI-13')) for (const viewport of [{ width: 1920, height: 1080 }, { width: 1911, height: 936 }]) {
@@ -363,6 +379,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-14 the stall takes a small laptop\'s counter', 'src/shell/windows/shop-iron/parts.js', 'host.clientHeight > 0 && host.clientHeight < LOW_PX', 'false'],
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
   ['SI-11 a food on the counter says nothing of what it restores', 'src/shell/windows/shop-iron/sell.js', "(gear ? '' : pairsHtml(", "(true ? '' : pairsHtml("],
@@ -375,7 +392,7 @@ const MUTANTS = [
   ['SI-13 four heroes keep the tall stall on a large screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit:nth-child(9)) .sp-stage { height: calc(52 * var(--m-ap));'],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
-  ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: IK.sec(", "return { item: null, foot: '', pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
+  ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: acts + IK.sec(", "return { item: null, foot: acts, pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
   ['SI-10 no Rares reads as none left to sell', 'src/shell/windows/shop-iron/sell.js', "sales.left > 0 || holdsRares(st.cs) ? [[", "sales ? [["],
   ['SI-12 the Shop remembers Services', 'src/shell/windows/shop.js', "if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';", ''],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],

@@ -49,6 +49,8 @@ export const DETAILS = {
   versus_empty: 'Comparado com Espaço Vazio',
   worn_by: 'Equipado em {hero}',
   trait: 'Traço',
+  no_stack: 'Não Acumula Com',
+  no_stack_party: 'Outra Cópia no Grupo',
   traits: 'Traços',
   signature: 'Efeito Exclusivo',
   signature_one: 'Um Ativo por Herói',

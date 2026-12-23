@@ -25,6 +25,7 @@
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
 //         (town review T109: the window ended above the bar and the order was cut in half); the jobs list shows nearly three rows (T117: one and a half)
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
+//   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -33,6 +34,7 @@
 // mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -206,6 +208,23 @@ async function checks(overrides, shots, opts) {
         /* the rod the start takes comes from Storage (work.made 1 of tools 1), so no gold is named */
         const rod = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
         if (rod !== 'Fishing Rod taken from Storage at start') fails.push('WK-3 the stored tool' + at + ' reads ' + JSON.stringify(rod));
+      }
+      await ctx.close();
+    }
+    if (runs('WK-12')) for (const hunt of [false, true]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: hunt ? inHunt(account) : account }), at = ' at 1366x641' + (hunt ? ' in a hunt' : ' in town');
+      if (!up || !(await openWork(page))) fails.push('WK-12 the Work window did not open' + at);
+      else {
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), left = q('.wk-left'), v = left.getBoundingClientRect(), s = q('.wk-start').getBoundingClientRect(), b = q('.wk-board').getBoundingClientRect(), jobs = [...document.querySelectorAll(w + '.wk-job')];
+          const whole = jobs.filter((e) => { const x = e.getBoundingClientRect(); return x.top >= v.top - 1 && x.bottom <= v.bottom + 1 && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }).length;
+          left.scrollTop = 9999;
+          const last = [...left.children].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
+          return { whole, jobs: jobs.length, end: getComputedStyle(left).overflowY === 'auto' && last.bottom <= left.getBoundingClientRect().bottom + 1, start: s.height > 20 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 };
+        }, W);
+        await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
+        if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
       }
       await ctx.close();
     }
@@ -413,6 +432,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
+    ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],
   ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 345px)', '@container wk-left (max-height: 5px)'],

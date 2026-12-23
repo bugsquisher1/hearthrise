@@ -185,9 +185,12 @@ export function showHtml(doc, anchor, key, html, label = false) {
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }
   el.classList.toggle('is-label', label);
+  el.classList.remove('is-tall');
   el.classList.add('is-on');
   const view = doc.defaultView;
   const r = ((touch && anchor.closest('.hs-win')) || anchor).getBoundingClientRect();
+  /* a card taller than the page is drawn wider, so its last rows stay on it (a Rare in Portuguese at 1366x641: the Shop's price was off the foot) */
+  if (el.offsetHeight > view.innerHeight - 8) el.classList.add('is-tall');
   const w = el.offsetWidth, h = el.offsetHeight;
   /* BESIDE ITS WINDOW, NEVER OVER IT (Tyler 2026-12-19: "I still can't click into my inventory"): the card of a hovered item lay over the
      worn gear and half the bag. Left of the window where it fits, else right of it, else beside the item as before. */

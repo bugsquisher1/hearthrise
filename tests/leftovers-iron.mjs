@@ -40,7 +40,7 @@ import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { hasVersion } from '../src/data/hunt-outfits.js';
 import { burn, decayPpm, luckPm, roomMpts } from '../src/core/inner-flame.js';
 
-const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }], LAPTOP = { width: 1366, height: 641 };   // LAPTOP: 768 less the browser's own bars
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const LEVEL = 31, FUEL = { bones: 24, big_bones: 24, bone_chips: 24, grave_dust: 24, razor_claw: 70 };
 const flame = (height, o = {}) => ({ level: 7, height, room: roomMpts(7), luck_pm: luckPm(height), burn_ppm: decayPpm(7), stoke: Object.assign({ keep: 'two_thirds', own_first: true, buy_per_day: 0, cap_hours_pm: 0, sell_rest: false }, o), fuel: FUEL, hunts: [] });
@@ -89,14 +89,14 @@ const faction = (o) => (e) => { inTown(e); e.factions = sides(e, o); };
 const joinUp = (page) => wait(page, (q) => { const r = document.querySelector(q + '.is-iron'); return !!r && r.querySelectorAll('.ti-side').length === 2 && r.querySelectorAll('.ti-scene canvas').length > 8; }, w('faction-join'), 15000);
 
 async function joinLooks(open, shot, fails) {
-  for (const viewport of SIZES) {
+  for (const viewport of [LAPTOP, ...SIZES]) {
     const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: faction({ canJoin: true }), shippedFonts: true });
     if (!up || !(await joinUp(page))) fails.push('LO-4 Choose a Side did not open by itself' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('faction-join'), '.ti-cloth']);
-      await shot(page, 'leftovers-join-' + viewport.width);
+      await shot(page, 'leftovers-join-' + viewport.width + 'x' + viewport.height);
       if (r.colors < 40 || r.signs !== 2 || r.out.length || !r.foot || !r.wide || r.scrolls > 1) fails.push('LO-4 Choose a Side' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-4 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -322,18 +322,18 @@ async function fireLooks(open, shot, fails) {
 }
 
 async function hearthLooks(open, shot, fails) {
-  for (const [viewport, out] of [[SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt']]) {
+  for (const [viewport, out] of [[LAPTOP, ''], [SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt']]) {
     const at = ' at ' + viewport.width + 'x' + viewport.height + out, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 the Hearth did not open' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('hearth'), '.ti-rem, .ti-mark']);
-      await shot(page, 'leftovers-hearth-' + viewport.width + (out ? '-hunt' : ''));
+      await shot(page, 'leftovers-hearth-' + viewport.width + 'x' + viewport.height + (out ? '-hunt' : ''));
       /* every row is in view, the last of them the Hearthrise's date (town review T51) */
       const said = await words(page, w('hearth') + '.ti-pan');
       if (r.scrolls > 1 || !/Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said)) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
-      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
+      if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar !== (viewport === LAPTOP)) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -499,6 +499,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['LO-1 a small laptop\'s Hearth drops the Hearthrise', 'src/shell/windows/hearth-iron.js', "if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight));", ''],
+  ['LO-4 a small laptop\'s choice keeps the whole picture', 'src/styles/iron-town.css', 'clamp(120px, 100vh - 516px, 252px)', '252px'],
   ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
   ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],
   ['LO-1 the panel is cut short on a low screen', 'src/styles/iron-town.css', '.ti-keeps { flex-direction: row; margin: 4px 0; }', '.ti-keeps { margin: 4px 0; }'],

@@ -11,7 +11,7 @@
 // is the ground's gate on what drops (src/data/gear-steps.js maxRankAt), never a cap on what the hero wears.
 // THE SLICES (19 section 1; the engine's clamp is src/core/power-ledger.js):
 //   gear        Traits and the Signature together, at most conditionalStepsMax (src/data/gear-steps.js: it stays there), at every Level
-//   build       talent ranks, crossroads, waystones, vows and borrowed moves, at most buildStepsMax x ramp, on the NET of gains and costs (a
+//   build       talent ranks, crossroads, waystones and vows, at most buildStepsMax x ramp, on the NET of gains and costs (a
 //               vow's cost always bites, so it may buy past the cap only by paying for it; costs are never clamped)
 //   consumable  imbuements, the draught and the camp pot, at most consumableStepsMax, at every Level (they are BOUGHT with a band, not grown
 //               into: an imbuement's band is its Level gate, wearAhead and the contest curve, 21 D-16, lane/designer-imbue-calls 2026-11-27)

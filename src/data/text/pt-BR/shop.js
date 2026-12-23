@@ -189,6 +189,8 @@ export const SHOP = {
   news_sold_away: { one: 'Na sua ausência, a Casa da Balança vendeu {count} lote por {price} gp. Recebido: {got} gp', other: 'Na sua ausência, a Casa da Balança vendeu {count} lotes por {price} gp. Recebido: {got} gp' },
   news_back: '{qty} {item} sem venda, de volta ao Depósito',
   news_back_lots: '{count} anúncios sem venda, itens devolvidos',
+  news_declined: 'Oferta recusada: {qty} {item}. De volta ao Depósito',
+  news_declined_lots: '{count} ofertas recusadas, itens devolvidos',
   news_bought: 'Compra pelo Pedido: {qty} {item} por {price} gp. Entregue no Depósito',
   news_bought_piece: 'Compra pelo Pedido: {name} por {price} gp. Entregue nos Raros',
   news_bought_lots: 'Compra pelos Pedidos: {count} lotes por {price} gp',

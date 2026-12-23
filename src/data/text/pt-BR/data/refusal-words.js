@@ -489,7 +489,6 @@ export const REFUSAL_WORDS = {
   'Max # item links per message': 'Máx. de # links de item por mensagem',
   'Invalid item link': 'Link de item inválido',
   'No player by that name': 'Nenhum jogador com esse nome',
-  'Same player': 'É o mesmo jogador',
   'Already friends': 'Vocês já são amigos',
   'List full': 'Lista cheia',
   'Request no longer available': 'Pedido não disponível',

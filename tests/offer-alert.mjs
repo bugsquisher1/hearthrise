@@ -188,8 +188,10 @@ const ARMS = {
     if (loud.length) bad.push('an offer to a closed game, or the open book, pushed ' + brief(loud));
     const no = await d.as(B, 'select public.hr_offer_decline(0, $1::uuid, $2::uuid)', [crypto.randomUUID(), id]);
     if (!no || no.ok !== true) return bad.concat('harness: the decline answered ' + brief(no));
-    const a2 = await inbox(d, A);
+    /* and the Market's own word of what came home (1804-market-word-push.sql; its fields are tests/market-wanted-db.mjs MW-13's) */
+    const heard = await inbox(d, A), a2 = heard.filter((x) => x.event !== 'market'), word = heard.filter((x) => x.event === 'market');
     if (a2.length !== 1 || !bare(a2[0])) bad.push('a decline reached the seller as ' + brief(a2) + ', want once (its Your offers keeps a gone offer)');
+    if (word.length !== 1 || word[0].payload.row.what !== 'declined') bad.push('a decline told the seller of its goods ' + word.length + ' time(s): ' + brief(word.map((x) => x.payload.row)));
     if ((await inbox(d, B)).length) bad.push('the friend was nudged for its own decline');
     await d.q('delete from realtime.messages');
     await cancel(d, await offer(d, f, 1, B));

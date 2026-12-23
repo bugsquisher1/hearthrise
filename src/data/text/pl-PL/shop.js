@@ -187,6 +187,8 @@ export const SHOP = {
   news_sold_away: 'Podczas twojej nieobecności Dom Wagi sprzedał {count} [ofertę|oferty|ofert] za {price} gp. Otrzymano: {got} gp',
   news_back: 'Niesprzedane wraca do magazynu: {qty} {item}',
   news_back_lots: '{count} [oferta wygasła|oferty wygasły|ofert wygasło], towar zwrócono',
+  news_declined: 'Oferta odrzucona: {qty} {item}. Zwrócono do magazynu',
+  news_declined_lots: '{count} [oferta odrzucona|oferty odrzucone|ofert odrzuconych], towar zwrócono',
   news_bought: 'Kupiono w ramach zamówienia: {qty} {item} za {price} gp. Trafia do magazynu',
   news_bought_piece: 'Kupiono w ramach zamówienia: {name} za {price} gp. Trafia do Rzadkich',
   news_bought_lots: 'Kupiono w ramach zamówień: {count} [partia|partie|partii] za {price} gp',

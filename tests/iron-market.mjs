@@ -24,6 +24,8 @@
 //         dear item's Suggested and last price stand whole in their presses, and a name too long for the scales leaves its count under the pan
 //   IM-13 a browser on half the screen (955x936) and a small one (1024x768), in Polish with long names: on every tab no word cut or on another, no press outside the
 //         window, the deal beside its goods and three rows of the ledger over them; two leaves one over the other stand on a single page (town review T134)
+//   IM-14 a Rare another player's Wanted would take: the Wanted stands as a row, a price it meets says what the server pays (its price, no fee), a dearer
+//         one is a listing; List Again fills no more than Storage holds
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -71,11 +73,12 @@ function stub(s, o = {}) {
   return (body) => {
     const m = body.market || {}, verb = body.verb;
     if (!verb) return Object.assign({ accrued: true }, s.next());
-    if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: o.dear ? HISTORY.concat({ at: at(-1), hero: 0, what: 'listed', item_id: DEAR, qty: 1, gold: -315, each: 31500 }) : HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
+    if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: o.back ? [o.back, ...HISTORY] : o.dear ? HISTORY.concat({ at: at(-1), hero: 0, what: 'listed', item_id: DEAR, qty: 1, gold: -315, each: 31500 }) : HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || o.items || ['wolf_pelt']).map(sum) };
     if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' && !s.soldOut ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
     if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: o.long ? LONG : HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
+    if (verb === 'market_piece_wants' && o.pays) return { ok: true, wants: { [o.pays[0]]: { best: o.pays[1], orders: 1 } } };
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy' && o.last) { s.soldOut = true; if (o.last === 'gone') return { ok: false, verb, error: 'gone' }; }
     if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
@@ -355,6 +358,25 @@ async function checks(overrides, shots, opts) {
         await end('IM-10', A);
       }
     }
+    if (runs('IM-14')) {
+      const A = await start('IM-14', { own: OWN, pays: [OWN.pieces[0].id, 12000], back: { at: at(-0.1), hero: 0, what: 'returned', item_id: 'wolf_pelt', qty: 45, gold: 0, reason: 'expired' } });
+      if (A) {
+        const { page, s } = A;
+        await tab(page, 'sell'); await page.click(W + '.mk-idx [data-from="pieces"]'); await page.waitForTimeout(400);
+        await page.click(W + '[data-l="own"] .mk-lr'); await page.waitForTimeout(500);
+        const ask = page.locator(W + '[data-hs-act="mp-ask"]'), at0 = async (n) => { await ask.fill(String(n)); await page.waitForTimeout(250); return [await says(page, '.mk-deal'), await says(page, '[data-b="go"]')]; };
+        const met = await at0(9000), over = await at0(13000), sheet = await says(page, '.mk-sheet');
+        await shot(page, 'iron-market-rare-wanted-1366');
+        if (!/Wanted 12,000 gp/.test(sheet)) fails.push('IM-14 a Rare\'s sheet does not show the Wanted that would take it: ' + sheet);
+        if (!/11,520 gp/.test(met[0]) || !/Listing Fee 0 gp/.test(met[0]) || met[1] !== 'Sell for 12,000 gp') fails.push('IM-14 a price a Wanted meets reads [deal, press] ' + JSON.stringify(met));
+        if (!/130 gp/.test(over[0]) || !/12,350 gp/.test(over[0]) || !/13,000/.test(over[1]) || /Sell for/.test(over[1])) fails.push('IM-14 a price over the Wanted reads [deal, press] ' + JSON.stringify(over));
+        if (bodies(s, 'market_piece_wants').length !== 1) fails.push('IM-14 typing a price asked the Wanted ' + bodies(s, 'market_piece_wants').length + ' times');
+        await tab(page, 'history'); await page.click(W + '[data-hs-act="mk-list-again"][data-qty="45"]'); await page.waitForTimeout(400);
+        const qty = await page.locator(W + '[data-hs-act="ms-qty"]').inputValue();
+        if (qty !== '30') fails.push('IM-14 List Again of 45 with 30 in Storage fills ' + qty);
+        await end('IM-14', A);
+      }
+    }
     if (runs('IM-9')) fails.push(...await watchRule(ROOT));
     if (runs('IM-6')) {
       const A = await start('IM-6', { live: true });
@@ -443,6 +465,9 @@ const MUTANTS = [
   ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', ', uiIron(ctx.doc)).find(', ').find('],
   ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
   ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
+  ['IM-14 a Rare\'s sheet leaves out another player\'s Wanted', SELL, "best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, ", ''],
+  ['IM-14 a Rare a Wanted takes at once is charged the listing fee', SELL, 'sold = best !== null && ask > 0 && ask <= best', 'sold = false'],
+  ['IM-14 List Again fills more than Storage holds', 'src/shell/windows/market/ledger.js', 'back && held ? Math.min(back, held.qty) : back', 'back'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n    const every', '    const every'],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],

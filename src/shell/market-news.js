@@ -66,12 +66,12 @@ export function offersOf(raw) {
 }
 
 /**
- * What a player has not been told: rows newer than `seenAt` (ms) that nobody pressed for, oldest first, with the newest time
- * to remember. A sale, what an expiry brought back, and a Wanted met by a listing or by Dispatch; a purchase the player pressed is
- * none. Pure; the rows are the server's own history.
+ * What a player has not been told: rows newer than `seenAt` (ms) that they did not press for, oldest first, with the newest time
+ * to remember. A sale, what an expiry or a declined offer sent back, and a Wanted met. A Wanted met by a listing or by Dispatch
+ * (`via`) is the seller's press: news to its buyer, while the seller's page has just answered it. Pure; the rows are the server's own history.
  */
 const MET = Object.freeze(['list', 'dispatch']);
-const isNews = (h) => h.what === 'sold' || h.what === 'returned' || (h.what === 'bought' && MET.includes(h.via));
+const isNews = (h) => (h.what === 'sold' ? !MET.includes(h.via) : h.what === 'returned' || h.what === 'declined' || (h.what === 'bought' && MET.includes(h.via)));
 export function noticesSince(history, seenAt) {
   const fresh = history.map(historyRowOf).filter((h) => h && h.at !== null && h.at > seenAt && isNews(h));
   fresh.sort((a, b) => a.at - b.at);
@@ -82,29 +82,23 @@ export function noticesSince(history, seenAt) {
 const oneItem = (list) => (list.length === 1 || list.every((r) => !r.piece && r.item === list[0].item) ? list[0].item : null);
 
 /** The notices for a batch of rows, one line a kind: the sales (the price and what the seller received, the Weighhouse's cut out of it:
-    history's `gold`, the server's), what the account's Wanted bought, the goods an expiry sent home, and the gold an expired Wanted held. */
+    history's `gold`, the server's), what the account's Wanted bought, the goods an expiry sent home, those a declined offer did, and the gold
+    an expired Wanted held. Several rows of one item are that item and its sum: one buyer's order may take two listings. */
 export function noticeLines(rows, away) {
   const out = [];
-  const sold = rows.filter((r) => r.what === 'sold');
-  if (sold.length === 1 && !away) {
-    const s = sold[0];
-    out.push({ key: 'sold', at: s.at, item: s.item, text: s.piece ? t('shop.news_sold_piece', { name: pieceTitle(s.piece), price: whole(s.each || 0), got: whole(s.gold) })
-      : t('shop.news_sold', { qty: whole(s.qty), item: itemNameFor(s.item, s.qty), price: whole((s.each || 0) * s.qty), got: whole(s.gold) }) });
-  } else if (sold.length) {
-    const gross = sold.reduce((n, s) => n + (s.each || 0) * s.qty, 0);
-    const got = sold.reduce((n, s) => n + s.gold, 0);
-    out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: t(away ? 'shop.news_sold_away' : 'shop.news_sold_lots', { count: sold.length, price: whole(gross), got: whole(got) }) });
-  }
   const add = (key, list, text) => { if (list.length) out.push({ key, at: list[list.length - 1].at, item: oneItem(list), text: text(list[0], list.length) }); };
-  const sum = (list, of) => list.reduce((n, r) => n + of(r), 0), named = (r, qty) => ({ qty: whole(qty), item: itemNameFor(r.item, qty) });
-  const bought = rows.filter((r) => r.what === 'bought'), back = rows.filter((r) => r.what === 'returned');
-  const goods = back.filter((r) => !r.isWanted), held = back.filter((r) => r.isWanted);
-  /* one order met twice in a moment is one purchase of both */
+  const sum = (list, of) => list.reduce((n, r) => n + of(r), 0), all = (list) => { const n = sum(list, (r) => r.qty); return { qty: whole(n), item: itemNameFor(list[0].item, n) }; };
+  const sold = rows.filter((r) => r.what === 'sold'), bought = rows.filter((r) => r.what === 'bought'), back = rows.filter((r) => r.what === 'returned');
+  const goods = back.filter((r) => !r.isWanted), held = back.filter((r) => r.isWanted), declined = rows.filter((r) => r.what === 'declined');
+  const took = { price: whole(sum(sold, (r) => (r.each || 0) * r.qty)), got: whole(sum(sold, (r) => r.gold)) };
+  add('sold', sold, (r, n) => (away ? t('shop.news_sold_away', { count: n, ...took }) : r.piece && n === 1 ? t('shop.news_sold_piece', { name: pieceTitle(r.piece), ...took })
+    : oneItem(sold) ? t('shop.news_sold', { ...all(sold), ...took }) : t('shop.news_sold_lots', { count: n, ...took })));
   const price = whole(sum(bought, (r) => Math.abs(r.gold)));
   add('bought', bought, (r, n) => (r.piece && n === 1 ? t('shop.news_bought_piece', { name: pieceTitle(r.piece), price })
-    : oneItem(bought) ? t('shop.news_bought', { ...named(r, sum(bought, (x) => x.qty)), price }) : t('shop.news_bought_lots', { count: n, price })));
-  add('back', goods, (r, n) => (n > 1 ? t('shop.news_back_lots', { count: n }) : r.piece ? t('shop.news_back_piece', { name: pieceTitle(r.piece) }) : t('shop.news_back', named(r, r.qty))));
+    : oneItem(bought) ? t('shop.news_bought', { ...all(bought), price }) : t('shop.news_bought_lots', { count: n, price })));
+  add('back', goods, (r, n) => (r.piece && n === 1 ? t('shop.news_back_piece', { name: pieceTitle(r.piece) }) : oneItem(goods) ? t('shop.news_back', all(goods)) : t('shop.news_back_lots', { count: n })));
+  add('declined', declined, (r, n) => (oneItem(declined) ? t('shop.news_declined', all(declined)) : t('shop.news_declined_lots', { count: n })));
   const gold = whole(sum(held, (r) => r.gold));
-  add('want-back', held, (r, n) => (n === 1 && r.item ? t('shop.news_want_back', { ...named(r, r.qty), gold }) : t('shop.news_want_back_lots', { count: n, gold })));
+  add('want-back', held, (r, n) => (n === 1 && r.item ? t('shop.news_want_back', { ...all(held), gold }) : t('shop.news_want_back_lots', { count: n, gold })));
   return out;
 }

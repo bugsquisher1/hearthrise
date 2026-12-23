@@ -955,7 +955,7 @@ export const REFUSAL_WORDS = Object.freeze({
   too_many_links: 'Max 3 item links per message',
   bad_link: 'Invalid item link',
   no_player: 'No player by that name',
-  self: 'Same player',
+  self: 'This is your own hero.',
   unavailable: 'Player unavailable',
   /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
   whispers_closed: 'This player is not accepting your whispers.',

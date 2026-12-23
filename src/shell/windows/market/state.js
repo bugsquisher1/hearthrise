@@ -7,12 +7,13 @@
 // loses its answer keeps its gesture (sc.gesture) and its keys, so the next press sends
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
-import { marketBrowse, marketItem, marketMine, marketPieces, mineNow } from '../../../session/market-intents.js';
+import { marketBrowse, marketItem, marketMine, marketPieces, marketPieceWants, mineNow } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
 import { bidsOf, wantedOf, critOf } from '../../market-wanted.js';
+import { pieceWantsOf } from '../../market-demand.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
@@ -41,8 +42,8 @@ export function marketScratch(cs) {
       /* the new interface's own (iron.js); `bought`: the item last pressed to buy, whose sheet stays on Buy when none is left: the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
       iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0, bought: null },
       /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
-         Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
-      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
+         Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it, what other players' Wanted pay (readWants) */
+      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null, wants: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
       /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
@@ -238,6 +239,21 @@ export function readLow(ctx, cs, sc, piece) {
   });
 }
 
+/** What other players' Wanted pay for the free Rares, the picked one `id` among them: one read for them all (50 at most), and again with
+    everything else. A listing at that price or under it sells at once, at the Wanted's own price (1457-market-wanted.sql). */
+export function readWants(ctx, cs, sc, id, free) {
+  if (sc.sell.wants && sc.sell.wants.ids.includes(id)) return Promise.resolve();
+  return once(sc, 'rares-wants', async () => {
+    const ids = [id, ...free.map((p) => p.id).filter((x) => x !== id)].slice(0, NAMED_CHUNK);
+    const r = await marketPieceWants(cs, ids);
+    if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
+    sc.sell.wants = { ids, rows: pieceWantsOf(r.body) };
+    ctx.refresh('market');
+  });
+}
+/** The best another player's Wanted pays for this Rare, or null when there is none or it was not read. */
+export const wantEach = (sc, id) => { const w = sc.sell.wants && sc.sell.wants.rows.get(id); return w ? w.each : null; };
+
 /** The Trade tab's offers both ways (hr_offer_view, its own read bucket), into the account's one view. Works with the switch off. */
 export function readOfferRows(ctx, cs, sc) {
   return once(sc, 'offers', async () => {
@@ -292,6 +308,7 @@ function readOpen(ctx, cs, sc) {
   /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */
   if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
   sc.sell.low = null;
+  sc.sell.wants = null;
   return Promise.all(out);
 }
 

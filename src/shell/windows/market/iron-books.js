@@ -12,12 +12,11 @@ import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
-import { slotWords } from '../../market-pieces.js';
-import { critShort } from '../../market-wanted.js';
+import { critShort, critName } from '../../market-wanted.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelAsked } from './state.js';
-import { pieceSmall, kindWords } from './iron-rares.js';
+import { pieceSmall } from './iron-rares.js';
 import { gp, agoShort, leftShort, leafHtml, rowEl, cell, setRow, noneIn, rowsHtml } from './iron-parts.js';
 
 const title = (word, k) => '<h3 class="mk-lt"' + (k ? ' data-lt="' + k + '"' : '') + '><span>' + esc(word) + '</span><small></small></h3>';
@@ -33,7 +32,6 @@ function patchCancel(li, sc, act, id) {
   text(b, asked ? t('market.mi_confirm') : t('controls.cancel')); prop(b, 'disabled', sc.pending); attr(b, 'aria-pressed', asked ? 'true' : null);
 }
 /* "Rare Helmet": a Wanted for any piece of a kind, by its terms */
-const critName = (c) => kindWords(t('item.rarity_' + c.rarity), slotWords(c.slot));
 export function patchMine(v) {
   const { sc, root, ctx } = v, mine = sc.mine, now = Date.now(), goods = mine ? mine.listings : [], pieces = mine ? mine.pieces : [], want = mine ? mine.wanted : [];
   rows(root.querySelector('[data-l="mgoods"]'), goods, {

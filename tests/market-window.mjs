@@ -165,7 +165,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   ok('W7', N.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
   const away = N.noticeLines(n.rows, true);
   ok('W7', /^The Weighhouse sold 2 lots for 39 gp while you were away\. Received: 36 gp$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
-  ok('W7', /^2 Coal unsold, back in storage$/.test(away[1].text), 'the return: ' + away[1].text);
+  ok('W7', /^2 Coal unsold\. Returned to Storage$/.test(away[1].text), 'the return: ' + away[1].text);
   const one = N.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
   ok('W7', /^The Weighhouse sold 2 Coal for 26 gp\. Received: 24 gp$/.test(one[0].text), 'one sale online: ' + one[0].text);
   /* what else happens without a press (1804-market-word-push.sql): a Wanted met, goods home, a Wanted that ran out; one line a kind, and a
@@ -173,19 +173,34 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const news = (...list) => N.noticeLines(N.noticesSince(list.map((r, i) => ({ item_id: 'coal', qty: 1, gold: 0, at: at(5 + i), ...r })), T0).rows, false).map((l) => l.text);
   const met = { what: 'bought', via: 'list', wanted: 'w1', qty: 2, each: 13, gold: -26 }, back = { what: 'returned', reason: 'expired' }, ran = { ...back, wanted: 'w1', qty: 4, gold: 52 };
   const rare = { base: 'steel_helm', slot: 'head', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }] }, helm = { item_id: 'steel_helm', piece: rare };
+  const sale = { what: 'sold', qty: 2, each: 13, gold: 24 }, no = { what: 'declined', reason: 'declined', qty: 3 };
   for (const [say, want, ...list] of [
     ['a purchase the player pressed', '', { ...met, via: undefined }, { ...met, via: 'want' }],
+    ['a sale into a Wanted the seller pressed, by List and by Dispatch', '', { ...sale, via: 'list' }, { ...sale, via: 'dispatch' }],
+    ['a sale to a Wanted that found the listing', 'The Weighhouse sold 2 Coal for 26 gp. Received: 24 gp', { ...sale, via: 'want' }],
+    ['one buyer taking two listings of one item', 'The Weighhouse sold 5 Coal for 68 gp. Received: 63 gp', sale, { ...sale, qty: 3, each: 14, gold: 39 }],
+    ['two items sold at once', 'The Weighhouse sold 2 lots for 926 gp. Received: 888 gp', sale, { ...sale, ...helm, qty: 1, each: 900, gold: 864 }],
+    ['a declined offer', 'Offer declined: 3 Coal. Returned to Storage', no],
+    ['two declined offers of one item', 'Offer declined: 4 Coal. Returned to Storage', no, { ...no, qty: 1 }],
+    ['two declined offers', '2 offers declined, goods returned', no, { ...no, item_id: 'iron_ore' }],
     ['a Wanted met', 'Wanted listing: 2 Coal bought for 26 gp. Sent to Storage', met],
     ['one Wanted met twice in a moment, once by Dispatch', 'Wanted listing: 5 Coal bought for 65 gp. Sent to Storage', met, { ...met, via: 'dispatch', qty: 3, gold: -39 }],
     ['a Rare Wanted met', 'Wanted listing: Rare Steel Helm bought for 900 gp. Sent to Rares', { ...met, ...helm, qty: 1, each: 900, gold: -900 }],
     ['two Wanted met', 'Wanted listings: 2 lots bought for 926 gp', met, { ...met, ...helm, qty: 1, each: 900, gold: -900 }],
     ['two listings home at once', '2 listings unsold, goods returned', back, { ...back, ...helm }],
+    ['two listings of one item home at once', '3 Coal unsold. Returned to Storage', back, { ...back, qty: 2 }],
     ['a Wanted that ran out', 'Wanted listing expired: 4 Coal. Returned: 52 gp', ran],
     ['a Wanted for any Rare helmet that ran out', '1 Wanted listing expired. Returned: 900 gp', { ...ran, item_id: null, crit: { rarity: 'rare', slot: 'head' }, gold: 900 }],
-    ['goods home and two Wanted that ran out', '1 Coal unsold, back in storage|2 Wanted listings expired. Returned: 104 gp', back, ran, ran],
+    ['goods home and two Wanted that ran out', '1 Coal unsold. Returned to Storage|2 Wanted listings expired. Returned: 104 gp', back, ran, ran],
   ]) ok('W7', news(...list).join('|') === want, say + ' reads ' + JSON.stringify(news(...list)));
   const ended = M.historyWords(N.historyRowOf({ ...ran, item_id: 'coal', at: at(5) }), T0).line;
   ok('W7', ended === 'Wanted listing expired: 4 Coal. Returned: 52 gp', 'History says of a Wanted that ran out: ' + ended);
+  const put = M.historyWords(N.historyRowOf({ what: 'wanted', wanted: 'w1', item_id: 'coal', qty: 12, gold: -133, fee: 1, at: at(5) }), T0).line;
+  ok('W7', put === 'Posted a Wanted for 12 Coal, 132 gp reserved, fee 1 gp', 'History says of a Wanted just posted: ' + put);
+  const asked = N.historyRowOf({ what: 'wanted', wanted: 'w2', item_id: null, qty: 1, gold: -12120, fee: 120, at: at(5) }), any = asked && M.historyWords(asked, T0, 'Rare Helmet').line;
+  ok('W7', any === 'Posted a Wanted for Rare Helmet, 12,000 gp reserved, fee 120 gp', 'History says of a Wanted for any Rare helmet: ' + any);
+  const sales = [M.soldWords([{ low: 9, high: 9, qty: 14 }], 9), M.soldWords([{ low: 9, qty: 1400 }, { low: 8, qty: 2 }], 12)].join('|');
+  ok('W7', sales === '14 sold on 1 day at 9 gp each.|1,402 sold on 2 days, from 8 to 12 gp each.', 'thirty days of sales read: ' + sales);
 
   /* W8 the sample, and no one-press chip from market history */
   const s = M.priceSample({ at: T0, history: [{ day: '2026-10-30', trades: 2 }, { day: '2026-10-01', trades: 9 }] });
@@ -409,7 +424,7 @@ async function pushedSales(base, ok) {
     /* one order takes three lots: the server writes them at one instant */
     for (const x of [sell(10), sell(20), sell(30)]) { phone.tell(x); pc.tell(x); }
     await run(1000);
-    ok('W21', pc.said.length === 2 && /3 lots/.test(pc.said[1]) && pc.gold() === '1156,1156', 'three lots of one moment were told as ' + JSON.stringify(pc.said.slice(1)) + ', gold ' + pc.gold());
+    ok('W21', pc.said.length === 2 && /sold 3 Coal for 72 .* 60 /.test(pc.said[1]) && pc.gold() === '1156,1156', 'three lots of one moment were told as ' + JSON.stringify(pc.said.slice(1)) + ', gold ' + pc.gold());
     const from = [phone.reads(), pc.reads()]; await run(30 * 60000);
     const asked = [phone.reads() - from[0], pc.reads() - from[1]];
     ok('W21', asked.every((n) => n >= 2 && n <= 4), 'two pages the server tells asked for their market ' + asked + ' times in half an hour (want one in ten minutes each)');
@@ -442,7 +457,7 @@ async function pushedSales(base, ok) {
       'a Wanted met was told as ' + JSON.stringify(pc.said.slice(was[1])) + ', ' + (pc.reads() - was[2]) + ' market reads, ' + (db.loads - was[3]) + ' hero reads for the goods');
     for (const x of [word({ what: 'returned', reason: 'expired' }), word({ what: 'returned', reason: 'expired', qty: 3 })]) { phone.tell(x); pc.tell(x); }
     await run(11 * 60000);
-    ok('W21', pc.said.length === was[1] + 2 && phone.said.length === was[0] + 2 && /2 listings/.test(pc.said[was[1] + 1]), 'two listings home in one sweep were told as ' + JSON.stringify(pc.said.slice(was[1] + 1)));
+    ok('W21', pc.said.length === was[1] + 2 && phone.said.length === was[0] + 2 && /^4 Coal unsold/.test(pc.said[was[1] + 1]), 'two listings home in one sweep were told as ' + JSON.stringify(pc.said.slice(was[1] + 1)));
     /* the open Market reads its listings again for a sale, once for a run of them */
     const cs = pc.account.character(0), sc = ST.marketScratch(cs), ctx = { account: pc.account, refresh: () => {}, wm: null };
     sc.fresh = false; ST.patchReads(ctx, cs, sc, null); await settle();
@@ -470,10 +485,15 @@ const MUTANTS = [
   { test: 'W20', file: 'src/shell/market-watch.js', from: ' + lengthOf(body.wanted)', to: '', why: 'an account with only a Wanted up is never told that it was met while the socket was down' },
   { test: 'W21', file: 'src/shell/market-watch.js', from: "    if (rows.some((r) => r.what !== 'sold')) cs.load();", to: '', why: 'the goods a Wanted bought are not in Storage until the next read' },
   { test: 'W21', file: 'src/shell/market-watch.js', from: 'since.filter((r) => !before.includes(r.at))', to: "since.filter((r) => r.what !== 'sold' || !before.includes(r.at))", why: 'the next read says again what an expiry sent home' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: "h.what === 'sold' ? !MET.includes(h.via) : ", to: "h.what === 'sold' || ", why: 'a sale the seller just pressed is told again' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: " || h.what === 'declined'", to: '', why: 'a declined offer is never said' },
+  { test: 'W7', file: 'src/shell/market-news.js', from: 'list.length === 1 || list.every((r) => !r.piece && r.item === list[0].item)', to: 'list.length === 1', why: 'one buyer taking two listings reads as 2 lots' },
   { test: 'W7', file: 'src/shell/market-news.js', from: " || (h.what === 'bought' && MET.includes(h.via))", to: '', why: 'a Wanted met is never said' },
   { test: 'W7', file: 'src/shell/market-news.js', from: "h.what === 'bought' && MET.includes(h.via)", to: "h.what === 'bought'", why: 'a player is told of a purchase they just pressed' },
   { test: 'W7', file: 'src/shell/market-news.js', from: 'goods = back.filter((r) => !r.isWanted), held = back.filter((r) => r.isWanted)', to: 'goods = back, held = []', why: 'a Wanted that ran out is told as goods unsold' },
   { test: 'W7', file: 'src/shell/market-news.js', from: 'if (item === null && !isWanted) return null;', to: 'if (item === null) return null;', why: 'a Rare Wanted that ran out is never said' },
+  { test: 'W7', file: 'src/shell/market-model.js', from: "    wanted: t('market.want_posted'", to: "    posted: t('market.want_posted'", why: 'History lists a Wanted as bare goods, as if bought' },
+  { test: 'W7', file: 'src/shell/market-model.js', from: 'return low === top ?', to: 'return low === 0 ?', why: 'one price reads as a range from itself to itself' },
   { test: 'W7', file: 'src/shell/market-model.js', from: "  if (h.isWanted && h.what === 'returned')", to: "  if (false)", why: 'History says a Wanted that ran out was goods unsold' },
   { test: 'W20', file: 'src/shell/market-watch.js', from: 'lengthOf(body.listings) + lengthOf(body.pieces)', to: 'lengthOf(body.listings)', why: 'an account with only Rares up is never told of a sale' },
   { test: 'W20', file: 'src/shell/market-watch.js', from: '    hearNewest();\n    const every', to: '    const every', why: 'a listing made after sign-in is not watched' },

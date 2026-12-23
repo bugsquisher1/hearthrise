@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1804-market-word-push.sql — A FILLED WANTED REACHES ITS BUYER, AND GOODS BACK FROM AN EXPIRY THEIR SELLER, AT ONCE
+-- supabase/migrations/1804-market-word-push.sql — A FILLED WANTED REACHES ITS BUYER, AND GOODS BACK FROM AN EXPIRY OR A DECLINED OFFER THEIR SELLER, AT ONCE
 --
 -- STATUS: supabase/migration-notes/1804-market-word-push.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1803-market-sale-push.sql (the same event, for sales) and 1550 (hr_market_mine's body).
@@ -7,9 +7,11 @@
 --
 -- WHY. A resting Wanted is filled by the seller's press, and its buyer was never told: the goods stood in Storage in silence. Goods an expiry brings back, and
 --   the gold of a Wanted that expires, were said at the page's next read of hr_market_mine, up to ten minutes later (1803 made that read rare).
--- WHAT. One AFTER INSERT trigger on player_ledger, for four of the Market's own rows and no other (its WHEN clause):
+--   A declined offer's goods came home with no word at all: the sender's page was only told to read its offers again (1092).
+-- WHAT. One AFTER INSERT trigger on player_ledger, for five of the Market's own rows and no other (its WHEN clause):
 --     market_buy:want:…, met by a listing or by Dispatch (meta.via 'list' or 'dispatch')   the Wanted's buyer, who pressed nothing
 --     market_expire:…          a listing's goods, or a Rare, back in Storage or in Rares
+--     market_declined:…        an offer to one player, sent back to its seller's Storage by that player (hr_offer_decline, 1092)
 --     market_want_expire:…     a Wanted's held gold back in the purse
 --   An arriving Wanted that takes listings itself is not told: the player pressed it and reads the answer.
 --   The message is 1803's: event 'market' on the account's private inbox, { t:'market', row, gold, gold_v }, the row as History says it (hr_market_mine), the
@@ -17,7 +19,7 @@
 --   hr_market_mine's History gains `via`, the ledger row's own: a page whose socket was down learns from its next read which purchases were a Wanted met.
 -- WHAT IT NEVER SAYS: the other player, and a piece's id.
 -- A FAILED SEND NEVER FAILS THE SALE OR THE SWEEP: one exception block, as in 1803; what rolls back tells nobody.
--- COST: the WHEN clause on every ledger row (two text prefixes after an equality; player_ledger already runs one such trigger for parties), and for a row it
+-- COST: the WHEN clause on every ledger row (five text prefixes after an equality; player_ledger already runs one such trigger for parties), and for a row it
 --   takes: one row in realtime.messages and one read of the wallet by its key. No statement, row write or ledger row on any settle.
 -- LOCK: create trigger holds player_ledger against writes for the instant it takes; a second apply finds the trigger and takes no lock.
 -- EDGE: none (market_mine's answer is handed on whole). CLIENT: after this file; an older page takes the event for a sale only when the row says so.
@@ -33,7 +35,7 @@ begin
     if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is null then return null; end if;
     select w.gold, w.version into v_gold, v_ver from public.account_wallet w where w.user_id = new.user_id;
     perform realtime.send(jsonb_build_object('t', 'market', 'gold', v_gold, 'gold_v', v_ver, 'row', jsonb_strip_nulls(jsonb_build_object(
-        'at', new.at, 'hero', new.slot, 'what', case when new.intent like 'market\_buy:%' then 'bought' else 'returned' end,
+        'at', new.at, 'hero', new.slot, 'what', case split_part(new.intent, ':', 1) when 'market_buy' then 'bought' when 'market_declined' then 'declined' else 'returned' end,
         'item_id', new.item_id, 'qty', coalesce(new.qty, (new.meta->>'qty')::bigint), 'gold', coalesce(new.gold, 0), 'each', new.meta->'each',
         'deliver', new.meta->'deliver', 'reason', new.meta->'reason', 'wanted', new.meta->'wanted', 'crit', new.meta->'crit',
         'via', new.meta->'via', 'piece', (new.meta->'piece') - 'id'))),
@@ -57,7 +59,7 @@ do $trg$
 begin
   if not exists (select 1 from pg_trigger where tgrelid = 'public.player_ledger'::regclass and tgname = 'trg_market_word_tell') then
     create trigger trg_market_word_tell after insert on public.player_ledger for each row
-      when (new.kind = 'trade' and (new.intent like 'market\_expire:%' or new.intent like 'market\_want\_expire:%'
+      when (new.kind = 'trade' and (new.intent like 'market\_expire:%' or new.intent like 'market\_want\_expire:%' or new.intent like 'market\_declined:%'
             or (new.intent like 'market\_buy:want:%' and new.meta->>'via' in ('list', 'dispatch'))))
       execute function public.hr_market_word_tell();
   end if;
@@ -80,7 +82,7 @@ end $mig$;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED through the players' own verbs, every probe rolled back ──
 -- S sells, B wants. (a) no role may call the function. (b) a resting Wanted met by a listing: one message to B. (c) an arriving Wanted that takes a listing: none
--- to B. (d) S's listing and S's Rare swept, one message each. (e) B's Wanted swept: one, its gold the purse. Every message is private, on its owner's inbox, its
+-- to B. (d) S's listing and S's Rare swept, one message each. (e) B's Wanted swept: one, its gold the purse. (g) S's offer declined by B: one to S. Every message is private, on its owner's inbox, its
 -- row held in the History hr_market_mine answers, its gold and version the wallet's, and names neither the other account nor a piece. (f) with the transport
 -- down (the replay's probe only) the sweep still returns the goods.
 do $check$
@@ -131,7 +133,7 @@ begin
       values (v_s, 0, (select min(b.item_id) from public.hr_item_slots b where b.equip_slot = 'body'), 'body', 60, 'rare', v, null, 'mill_cellar', 0, 3, v_ins, 1,
               floor(extract(epoch from now() - interval '30 minutes') * 1000)::bigint) returning id into v_piece;
 
-    foreach v_step in array array['met', 'arriving', 'back', 'rare back', 'gold back', 'down'] loop
+    foreach v_step in array array['met', 'arriving', 'back', 'declined', 'rare back', 'gold back', 'down'] loop
       continue when v_step = 'down' and v_rt <> 'probe';   -- the real transport is never replaced
       delete from public.hr_rate_counters where user_id in (v_s, v_b);
       v_who := case when v_step in ('met', 'arriving', 'gold back') then v_b else v_s end;
@@ -143,6 +145,7 @@ begin
       else
         perform set_config('request.jwt.claim.sub', v_s::text, true);
         if v_step = 'rare back' then v := public.hr_market_piece_list(v_s, 0, gen_random_uuid(), v_piece, v_pf);
+        elsif v_step = 'declined' then v := public.hr_market_place(v_s, 0, null, gen_random_uuid(), 'storage', v_x, 3, v_each, v_b);   -- hr_offer_send's own body
         else v := public.hr_market_list(v_s, 0, null, gen_random_uuid(), 'storage', v_x, 3, v_each); end if;
       end if;
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(%): the order before it answered %', v_step, v - 'state'; end if;
@@ -159,6 +162,9 @@ begin
       elsif v_step = 'arriving' then
         perform set_config('request.jwt.claim.sub', v_b::text, true);
         v := public.hr_market_want_place(v_b, 0, gen_random_uuid(), v_x, 3, v_each);
+      elsif v_step = 'declined' then
+        perform set_config('request.jwt.claim.sub', v_b::text, true);
+        v := public.hr_offer_decline(0, gen_random_uuid(), (select l.id from public.market_listings l where l.user_id = v_s and l.reserved_for = v_b));
       else
         update public.market_listings set expires_at = posted_at where user_id = v_s;
         update public.market_piece_listings set expires_at = posted_at where user_id = v_s;
@@ -176,7 +182,7 @@ begin
         and event = 'market' and payload->'row'->>'what' <> 'sold';
       select gold, version into v_w from public.account_wallet where user_id = v_who;
       if v_m.topic <> public.hr_chat_inbox_topic(v_who) or v_m.private is distinct from true or v_m.payload->>'t' is distinct from 'market'
-         or v_m.payload->'row'->>'what' is distinct from (case v_step when 'met' then 'bought' else 'returned' end)
+         or v_m.payload->'row'->>'what' is distinct from (case v_step when 'met' then 'bought' when 'declined' then 'declined' else 'returned' end)
          or (v_m.payload->>'gold')::bigint is distinct from v_w.gold or (v_m.payload->>'gold_v')::bigint is distinct from v_w.version then
         raise exception 'VERIFY(%): the message reads % (private %, the purse % v%)', v_step, v_m.payload, v_m.private, v_w.gold, v_w.version; end if;
       if v_m.payload::text like '%' || v_other || '%' or v_m.payload::text like '%' || v_who || '%' or v_m.payload::text like '%' || v_piece || '%' then

@@ -87,6 +87,9 @@ export function critWords(c) {
     + (c.minRank > 1 && ROMAN[c.minRank] ? t('market.want_piece_rank', { rank: ROMAN[c.minRank] }) : '');
 }
 
+/** Its name in a list: "Rare Helmet". */
+export const critName = (c) => t('market.mi_piece_kind', { rarity: t('item.rarity_' + c.rarity), slot: slotWords(c.slot) });
+
 /** The same in a column's small line: "Venom II, Keen II", or "Any Trait". */
 export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait'));
 

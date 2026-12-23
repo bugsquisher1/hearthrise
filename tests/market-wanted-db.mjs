@@ -32,9 +32,9 @@
 //         cuts + the shop's pay); an account's 30-day sums (1550) agree with its purse, and what it received with its sale receipts.
 //   MW-12 EVERY SALE TELLS ITS SELLER ONCE (1803-market-sale-push.sql): over the whole run, and a plain purchase of a stack and of a Rare, one
 //         private message a sale on the seller's own inbox, its row held in the seller's History, its gold the purse that sale's ledger row
-//         names, its version rising; no message names the buyer or the seller's account; a send that fails leaves the sale standing.
-//   MW-13 WHAT HAPPENED WITHOUT A PRESS IS TOLD TOO (1804-market-word-push.sql): over the whole run, and a listing and a Rare whose time ran out:
-//         one private message for each resting order met (as many as orders released their escrow) and each thing an expiry brought back, none for
+//         names, its version rising, and a Wanted's sale saying whose press it was; no message names the buyer or the seller's account; a send that fails leaves the sale standing.
+//   MW-13 WHAT HAPPENED WITHOUT A PRESS IS TOLD TOO (1804-market-word-push.sql): over the whole run, and a listing and a Rare whose time ran out, and a declined offer:
+//         one private message for each resting order met (as many as orders released their escrow) and each thing an expiry or a declined offer brought back, none for
 //         what an arriving order took itself; its row held in the owner's History, its gold the purse that ledger row names; no account in it.
 //
 // mutant-anchors: supabase/migrations/1457-market-wanted.sql supabase/migrations/1803-market-sale-push.sql supabase/migrations/1804-market-word-push.sql
@@ -471,6 +471,13 @@ async function legs(db, problems) {
   await db.exec('update public.market_listings set expires_at = posted_at; update public.market_piece_listings set expires_at = posted_at;');
   const back13 = Number(await one(db, 'select public.hr_market_expire(200)'));
   if (!ok(x13) || !ok(y13) || back13 < 2) bad('MW-13 the sweep brought back ' + back13 + ' after ' + short(x13) + ' and ' + short(y13));
+  /* ...and an offer to one player that the player declines */
+  await fresh(db);
+  const o13 = await one(db, "select public.hr_market_place($1::uuid, 0, null, $2::uuid, 'storage', $3, 2, $4::bigint, $5::uuid)", [S, idem(), X.id, String(X.f + 9), B]);
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [B]);
+  const d13 = ok(o13) ? await one(db, 'select public.hr_offer_decline(0, $1::uuid, $2::uuid)', [idem(), o13.listed.listing_id]) : o13;
+  await db.query("select set_config('request.jwt.claim.sub', '', false)");
+  if (!ok(d13)) bad('MW-13 a declined offer answered ' + short(d13));
   await fresh(db);
   const all = (await db.query("select n, topic, payload, private from realtime.messages where event = 'market' order by n")).rows;
   const told = all.filter((m) => m.payload.row.what === 'sold'), words = all.filter((m) => m.payload.row.what !== 'sold');
@@ -485,6 +492,10 @@ async function legs(db, problems) {
     const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' = 'sold' and m.topic = $1 and not exists (
         select 1 from jsonb_array_elements($2::jsonb) h where h || jsonb_build_object('qty', abs((h->>'qty')::bigint)) @> (m.payload->'row'))`, ['chat:inbox:' + u, JSON.stringify((await mine(db, u)).history)]));
     if (lost) bad(`MW-12 ${lost} of ${who}'s ${sold} messages say a row its History does not hold`);
+    /* a Wanted's sale says whose press it was: the page does not say a player's own again (market-news.js) */
+    const via = (rows, of) => ['list', 'dispatch', 'want'].map((v) => rows.filter((x) => of(x) === v).length).join();
+    const pressed = (await db.query("select meta->>'via' via from public.player_ledger where user_id = $1::uuid and kind = 'trade' and intent like 'market\\_sold:%'", [u])).rows;
+    if (via(mineTold, (m) => m.payload.row.via) !== via(pressed, (r) => r.via)) bad(`MW-12 ${who}'s sales to a Wanted were pressed by a listing, a Dispatch and a buyer ${via(pressed, (r) => r.via)} times, and the messages say ${via(mineTold, (m) => m.payload.row.via)}`);
     const gold = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' = 'sold' and m.topic = $1 and not exists (
         select 1 from public.player_ledger l where l.user_id = $2::uuid and l.kind = 'trade' and l.intent like 'market\\_sold:%' and l.purse = (m.payload->>'gold')::bigint
           and l.gold = (m.payload->'row'->>'gold')::bigint and l.at = (m.payload->'row'->>'at')::timestamptz)`, ['chat:inbox:' + u, u]));
@@ -494,14 +505,14 @@ async function legs(db, problems) {
   if (told.some((m) => m.private !== true || ACCOUNTS.some((u) => JSON.stringify(m.payload).includes(u)))) bad('MW-12 a message is public, or names an account');
   /* MW-13 WHAT HAPPENED WITHOUT A PRESS IS TOLD TOO: the escrow a resting order releases counts the fills nobody pressed */
   const quiet = (await db.query(`select user_id::text u, split_part(intent, ':', 1) k, count(*)::int n from public.player_ledger
-    where kind = 'trade' and split_part(intent, ':', 1) in ('market_want_fill', 'market_expire', 'market_want_expire') group by 1, 2`)).rows;
+    where kind = 'trade' and split_part(intent, ':', 1) in ('market_want_fill', 'market_expire', 'market_want_expire', 'market_declined') group by 1, 2`)).rows;
   const how = (u, ...k) => quiet.filter((x) => (!u || x.u === u) && k.includes(x.k)).reduce((n, x) => n + x.n, 0);
-  if (how(null, 'market_want_fill') < 5 || how(null, 'market_expire') < 2 || !how(null, 'market_want_expire') || !words.some((m) => m.payload.row.piece && m.payload.row.what === 'bought')
+  if (how(null, 'market_want_fill') < 5 || how(null, 'market_expire') < 2 || !how(null, 'market_want_expire') || !how(null, 'market_declined') || !words.some((m) => m.payload.row.piece && m.payload.row.what === 'bought')
     || !words.some((m) => m.payload.row.via === 'dispatch') || !words.some((m) => m.payload.row.piece && m.payload.row.what === 'returned')) bad('MW-13 the run held too little to prove it: ' + JSON.stringify(quiet));
   for (const [who, u] of Object.entries(UID)) {
-    const heard = words.filter((m) => m.topic === 'chat:inbox:' + u), want = [how(u, 'market_want_fill'), how(u, 'market_expire', 'market_want_expire')];
-    const got = ['bought', 'returned'].map((w) => heard.filter((m) => m.payload.row.what === w).length);
-    if (got.join() !== want.join()) { bad(`MW-13 ${who} had ${want[0]} resting fills and ${want[1]} things brought back, and was told of ${got.join(' and ')}`); continue; }
+    const heard = words.filter((m) => m.topic === 'chat:inbox:' + u), want = [how(u, 'market_want_fill'), how(u, 'market_expire', 'market_want_expire'), how(u, 'market_declined')];
+    const got = ['bought', 'returned', 'declined'].map((w) => heard.filter((m) => m.payload.row.what === w).length);
+    if (got.join() !== want.join()) { bad(`MW-13 ${who} had ${want[0]} resting fills ${want[1]} things brought back and ${want[2]} offers declined, and was told of ${got.join(' and ')}`); continue; }
     if (!heard.length) continue;
     const lost = Number(await one(db, `select count(*) from realtime.messages m where m.event = 'market' and m.payload->'row'->>'what' <> 'sold' and m.topic = $1 and not exists (
         select 1 from jsonb_array_elements($2::jsonb) h where h @> (m.payload->'row'))`, ['chat:inbox:' + u, JSON.stringify((await mine(db, u)).history)]));
@@ -549,6 +560,9 @@ const MUTANTS = [
     plant: [[TELL, "'cut', new.tax);", "'cut', new.tax, 'buyer', new.buyer_user_id);"]] },
   { name: 'a send that fails fails the sale (1803)', want: /^MW-12 with the transport down/,
     plant: [[TELL, "    raise warning 'hr_market_sale_tell: a sale was not told to its seller (%)', sqlerrm;\n", '    raise;\n']] },
+  { name: 'a sale does not say it was the seller\'s own press (1803)', want: /^MW-12 \w+'s sales to a Wanted were pressed/,
+    plant: [[TELL, "l.meta->>'via' is not null", 'false']] },
+  { name: 'a declined offer tells nobody (1804)', want: /^MW-13 \w+ had/, trigger: [" or new.intent like 'market\\_declined:%'", ''] },
   { name: 'a Wanted met by Dispatch tells nobody (1804)', want: /^MW-13 (\w+ had|the run held)/, trigger: ["in ('list', 'dispatch')", "in ('list')"] },
   { name: 'a player is told of what an arriving order took itself (1804)', want: /^MW-13 \w+ had/, trigger: [" and new.meta->>'via' in ('list', 'dispatch')", ''] },
   { name: 'a Wanted that expires tells nobody (1804)', want: /^MW-13 \w+ had/, trigger: [" or new.intent like 'market\\_want\\_expire:%'", ''] },

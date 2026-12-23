@@ -105,6 +105,7 @@ function marketStub(book, s, who) {
       book.bought.push({ listing: m.listing, max: m.max });
       return write({ listing_id: l.id, piece: l.piece.id, ask: l.ask, gold_gross: l.ask, cut }, body.verb);
     }
+    if (body.verb === 'market_piece_wants') return { ok: true, wants: { [HELM]: { best: 26000, orders: 1 } } };   // another player's Wanted, under the price asked
     if (body.verb === 'market_cancel') {
       const i = book.listings.findIndex((x) => x.id === m.listing && x.owner === who);
       if (i < 0) return { ok: false, verb: body.verb, error: 'gone' };
@@ -165,6 +166,8 @@ async function checks(overrides, shots, opts) {
       await a.click('.hw-mk-plist [data-piece="' + HELM + '"]');
       await a.fill('#hw-mk-pask', '30000');
       const terms = await wait(a, () => /Listing fee: 300 gp/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
+      const want = await a.evaluate((w) => [...document.querySelectorAll(w + '.hw-mk-pcols [data-f^="want"]')].map((e) => (e.hidden ? '' : e.textContent)).join(' '), W);
+      if (want !== 'Wanted 26,000 gp') fails.push('MPW-SELL the sheet does not show the Wanted that would take the Rare: ' + JSON.stringify(want));
       if (!terms) fails.push('MPW-SELL the sheet does not say the fee and the net before the press: ' + JSON.stringify(await textOf(a, '.hw-mk-pfoot .hw-mk-terms')));
       await shot(a, 'market-pieces-sell-1440x900');
       const before = sent(A.s, 'hr-accrue', 'market_piece_list').length;
@@ -251,6 +254,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['MPW-SELL the bag\'s List on market goes nowhere', 'src/shell/windows/inventory/actions.js', "if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces');", 'void el;'],
   ['MPW-SELL the reason a stack can\'t be sold is lost', 'src/shell/windows/market/sell.js', "attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length", "attr(pane.querySelector('.hw-mk-kept'), 'title', uiIron(ctx.doc) ? pane.querySelector('.hw-mk-kept').textContent : shown.length"],
+  ['MPW-SELL the sheet leaves out another player\'s Wanted', 'src/shell/windows/market/sell-pieces.js', "'hidden', best === null)", "'hidden', true)"],
   ['MPW-SELL a listed piece is still offered', 'src/shell/windows/market/sell-pieces.js', 'const free = sec ? freePiecesOf(cs) : [];', 'const free = sec ? sec.pieces.filter((p) => !p.worn) : [];'],
   ['MPW-BROWSE the first Buy press buys', 'src/shell/windows/market/rares.js', "if (!held && pieceAskStep(sc.rareAsk, l) === 'ask') {", 'if (false) {'],
   ['MPW-BROWSE the buy names a price above the row\'s', 'src/shell/windows/market/rares.js', 'max: l.ask, key: marketKey()', 'max: l.ask + 1, key: marketKey()'],

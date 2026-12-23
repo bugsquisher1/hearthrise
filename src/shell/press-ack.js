@@ -63,7 +63,8 @@ function clearOfAnswer(el) {
   while (box !== body && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
   const own = box !== body && !box.contains(line);
   const a = line.getBoundingClientRect(), b = el.getBoundingClientRect(), foot = own ? Math.min(box.getBoundingClientRect().bottom, a.top) : a.top;
-  if (b.bottom > foot && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
+  /* a part of a pixel under the edge is a whole control: a stack at the foot of its well stood 0.4 px over and slid by 8 (AW-65) */
+  if (b.bottom - foot >= 1 && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
 }
 
 /* A confirm's box, never its parts (.hw-confirm-q, .hw-confirm-do) or a button named for one. */

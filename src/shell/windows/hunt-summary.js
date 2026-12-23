@@ -44,7 +44,7 @@ import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
-import { bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { RELIEF, bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
@@ -71,7 +71,7 @@ import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, p
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
-const blessAsked = (sc) => !!sc.asked && /^(bless|spare):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
+const blessAsked = (sc) => !!sc.asked && /^(bless|spare|room):|^leave$/.test(sc.asked.key);   // or Leave Hunt's own, in the report's foot
 
 /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 export const againOffWords = (cur, cs) => {
@@ -391,7 +391,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
     for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"])')) prop(b, 'disabled', sc.pending);
-    prop(root.querySelector('[data-hs-act="expand"]'), 'hidden', !bagFull(cs));
+    prop(root.querySelector('[data-hs-act="expand"]'), 'hidden', !bagFull(cs) || town.list.some((s) => s.id === 'room'));
   }
   /* THE ANSWER IS THE PRESS'S (party panel 2026-11-03: "Setting out." still up with the hero home from that hunt): a hunt that opens or ends makes it old. */
   const huntNow = open ? open.id + (open.ended ? ':over' : '') : '';
@@ -456,9 +456,10 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
   const ask = townAsk(s);
   if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }
   if (ask) dropAsk(sc);
-  /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
-  if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
-    companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
+  /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step; a nearly full bag's two rows go that way for one hero too */
+  const per = Array.isArray(s.per) ? s.per : [{ slot: cs.slot, step: s }];
+  if (RELIEF.includes(step) || per.some((p) => p.slot !== cs.slot)) {
+    companyPress(ctx, cs, sc, repaint, { ...s, per }, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
       /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };
       mark(r);

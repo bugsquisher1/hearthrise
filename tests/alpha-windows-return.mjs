@@ -965,7 +965,7 @@ async function checks(overrides, shots, opts) {
         });
         const SPANS = ['Away 10h 23m | x | x', 'Away 12h 16m | x | x', 'Away 30m | x · Away 10h 23m | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
-        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Time Remaining: 10m.', '(no job words in Details)'];
+        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Time Remaining: 10m', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
         for (const a of asked.out) {
           if (a.reads !== 'Enter Anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));

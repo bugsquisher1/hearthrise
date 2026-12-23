@@ -1968,7 +1968,7 @@ async function leaveWords(page, s, ctx, tag, fails) {
   if (!(await onBar())) fails.push('PH-16 [' + tag + '] the leave\'s words are not on screen');
   if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8s does not say the connection is slow');
   await ctx.setOffline(true);
-  if (!(await wait(page, () => /No connection/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
+  if (!(await wait(page, () => /^Connection lost/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
   await ctx.setOffline(false);
 }
 

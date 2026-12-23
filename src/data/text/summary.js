@@ -67,17 +67,17 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Deposit: every stack the loot plan marks Deposit, with its worth when the shop bids on any of it. */
   deposit_n: { one: 'Deposit 1 Stack', other: 'Deposit {count} Stacks' },
   deposit_worth: { one: 'Deposit 1 Stack Worth {worth}', other: 'Deposit {count} Stacks Worth {worth}' },
-  deposit_words: { one: 'Marked Deposit: {names}. Frees 1 bag slot.', other: 'Marked Deposit: {names}. Frees {count} bag slots.' },
+  deposit_words: { one: 'Marked Deposit: {names}, frees 1 bag space', other: 'Marked Deposit: {names}, frees {count} bag spaces' },
   /* A NEARLY FULL BAG (src/shell/bag-relief.js, from 80 of 100 spaces): every material to Storage, and the bag's next spaces at their price.
      {n} the spaces each bag gains, {price} what all of them cost, {used} of {cap} the spaces taken */
   mats_n: { one: 'Deposit 1 material', other: 'Deposit {count} materials' },
-  mats_words: { one: 'Frees 1 bag slot: {names}', other: 'Frees {count} bag slots: {names}' },
-  room_one: 'Expand bag: +{n} slots for {price}',
-  room_all: 'Expand {count} bags for {price} total: +{n} slots each',
-  room_used: 'Bag: {used} / {cap} Slots',
+  mats_words: { one: 'Frees 1 bag space: {names}', other: 'Frees {count} bag spaces: {names}' },
+  room_one: 'Expand bag: +{n} spaces for {price}',
+  room_all: 'Expand {count} bags for {price} total: +{n} spaces each',
+  room_used: 'Bag space: {used} of {cap}',
   room_crew: '{name} {used} of {cap}',
-  room_ask: 'Spend {price} on bag slots?',
-  room_done: { one: '+1 bag slot', other: '+{count} bag slots' },
+  room_ask: 'Spend {price} on bag space?',
+  room_done: { one: '+1 bag space', other: '+{count} bag spaces' },
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */

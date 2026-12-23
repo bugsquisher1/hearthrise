@@ -761,7 +761,7 @@ async function runTests(M) {
        sword hero's first gain is the Defense */
     eq(r.steps[0].words, 'Upgrade: Leather Gloves (+1 Medium Armor) and Bronze Belt (+2 Heavy Armor)', 'Equip says what goes on');
     eq(r.steps[2].lines, [{ item: 'wolf_pelt', qty: 3 }], 'Deposit names the plan\'s Deposit stacks whole');
-    eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt. Frees 1 bag slot.', 'Deposit says what it frees');
+    eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
     eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'Free Until Level 30'], 'Bless names the tiers not on');
@@ -1660,8 +1660,8 @@ async function runTests(M) {
     const full = (used, over) => jsteps(Object.assign({ bag: mats.concat(fill(used - mats.length)), near: { used, cap: 100, near: used >= 80 }, bank: [], depot: { used: 10, cap: 100 }, purse: 3500,
       grow: { next: { offer: 'bank.0', gold: 3000, adds: 20 } }, rules: { locked: new Set(['silk_thread']), loot: { iron_ore: 'deposit', copper_ore: 'keep' } } }, over));
     const near = full(80), m = row(near, 'materials'), rm = row(near, 'room');
-    eq(m && [m.title, m.words, m.verb, m.lines], ['Deposit 2 materials', 'Frees 2 bag slots: Wolf Pelt and Coal', 'Deposit', [{ item: 'wolf_pelt', qty: 9 }, { item: 'coal', qty: 2 }]], 'Deposit materials at 80 of 100');
-    eq(rm && [rm.title, rm.words, rm.verb, rm.cost, rm.offer], ['Expand bag: +20 slots for 3,000 gp', 'Bag: 80 / 100 Slots', 'Expand', 3000, 'bank.0'], 'Expand at 80 of 100: what it gives and what it costs, before the press');
+    eq(m && [m.title, m.words, m.verb, m.lines], ['Deposit 2 materials', 'Frees 2 bag spaces: Wolf Pelt and Coal', 'Deposit', [{ item: 'wolf_pelt', qty: 9 }, { item: 'coal', qty: 2 }]], 'Deposit materials at 80 of 100');
+    eq(rm && [rm.title, rm.words, rm.verb, rm.cost, rm.offer], ['Expand bag: +20 spaces for 3,000 gp', 'Bag space: 80 of 100', 'Expand', 3000, 'bank.0'], 'Expand at 80 of 100: what it gives and what it costs, before the press');
     eq([row(full(79), 'materials'), row(full(79), 'room')], [undefined, undefined], 'at 79 of 100 neither shows');
     eq([row(full(80, { rules: null }), 'materials'), row(full(80, { purse: 2999 }), 'room'), row(full(80, { grow: { next: null } }), 'room')], [undefined, undefined, undefined], 'plans unread, a short purse, the last rung');
     eq(row(full(80, { depot: { used: 99, cap: 100 } }), 'materials').lines, [{ item: 'wolf_pelt', qty: 9 }], 'only what Storage has room for');
@@ -1671,12 +1671,12 @@ async function runTests(M) {
     eq(row(full(90, { buy: { kind: 'bag', title: 'Next buy: Bag space (3,000 gp)', words: '', place: {} } }), 'buy') || null, null, 'the card names bag space once');
     /* the company: one purse pays for every bag, so a third bag it cannot cover is not on the row */
     const trio = CC.companyTown([0, 1, 2].map((slot) => ({ slot, name: 'H' + slot, town: full(90 + slot, { purse: 6500 }) }))), rooms = row(trio, 'room');
-    eq([rooms.title, rooms.words, rooms.cost, rooms.per.map((p) => p.slot)], ['Expand 2 bags for 6,000 gp total: +20 slots each', 'H0 90 of 100 · H1 91 of 100', 6000, [0, 1]], 'the company\'s bags on one purse');
+    eq([rooms.title, rooms.words, rooms.cost, rooms.per.map((p) => p.slot)], ['Expand 2 bags for 6,000 gp total: +20 spaces each', 'H0 90 of 100 · H1 91 of 100', 6000, [0, 1]], 'the company\'s bags on one purse');
     eq([row(trio, 'materials').title, plain(row(trio, 'materials').words)], ['Deposit 6 materials', 'H0 2 stacks · H1 2 stacks · H2 2 stacks'], 'the company\'s materials');
     const paid = [], buyer = (slot, r) => ({ slot, edgeIntent: async (verb, args) => { paid.push([slot, verb, args]); return r; } }), rsc = { pending: false, msg: '' };
     const h0 = buyer(0, { ok: true }), h1 = buyer(1, { ok: true });
     await CC.companyPress({ peers: () => [h0, h1], account: null }, h0, rsc, () => {}, rooms, () => []);
-    eq([paid, rsc.msg], [[[0, 'unlock_buy', { offer: 'bank.0', shown: 3000 }], [1, 'unlock_buy', { offer: 'bank.0', shown: 3000 }]], '+40 bag slots'], 'ONE unlock_buy a hero, naming the offer and the price shown');
+    eq([paid, rsc.msg], [[[0, 'unlock_buy', { offer: 'bank.0', shown: 3000 }], [1, 'unlock_buy', { offer: 'bank.0', shown: 3000 }]], '+40 bag spaces'], 'ONE unlock_buy a hero, naming the offer and the price shown');
     const no = await CC.companyPress({ peers: () => [h0], account: null }, buyer(0, { ok: false, error: 'price_changed' }), rsc, () => {}, { ...rm, per: [{ slot: 0, step: rm }] }, () => []);
     eq([no.ok, no.error], [false, 'price_changed'], 'another price is refused and said');
     /* CHOOSE OPENS THE BAG OF THE HERO WHO HOLDS THE PICK (Tyler 2026-12-20: Pellow's platebody, another hero's bag) */

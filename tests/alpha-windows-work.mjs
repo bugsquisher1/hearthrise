@@ -210,7 +210,7 @@ async function jobsRules(base) {
   {
     const T5 = tradeXpTable();
     const w = SK.tradeUnlockLine('smithing', 5, T5[4]), near = SK.tradeUnlockLine('smithing', 10, T5[10] - 1);
-    if (w.one !== u.one || !/^.+ opens at Level 11, about 3h of work away\.$/.test(w.all) || w.more !== u.more) fails.push('AW-J1w the Smithing line with its work reads ' + JSON.stringify(w));
+    if (w.one !== u.one || !/^.+ unlocks at Level 11, about 3h of work away\.$/.test(w.all) || w.more !== u.more) fails.push('AW-J1w the Smithing line with its work reads ' + JSON.stringify(w));
     if (!/, about 5m of work away\.$/.test(near.all)) fails.push('AW-J1w one XP short of Level 11 reads ' + JSON.stringify(near.all));
     if (SK.workToLevel(11, T5[10]) !== '' || SK.workToLevel(11, T5[10] + 5) !== '') fails.push('AW-J1w a reached Level still shows work to it');
   }
@@ -227,7 +227,7 @@ async function jobsRules(base) {
     seen.answer = () => ({ ok: true, body: quotesAnswer(wc, now, 7) });
     const hero = heroOf(5);
     hero.sections = { trade_jobs: { trades: wc.trades, job: null } };
-    want('the Skills line before the quotes are read', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv 21: Chop Willow Logs');
+    want('the Skills line before the quotes are read', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv. 21: Chop Willow Logs');
     await ask(hero, true);
     seen.answer = was;
     want('the Skills line at Woodcutting 15, Oak behind a ground', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Chop Oak Logs · Hunt Mosslight Glade first');
@@ -254,7 +254,7 @@ async function jobsRules(base) {
   if (said.length) fails.push('AW-J1 the card names a closed ground for ' + said.slice(0, 3).join(', '));
   /* QA pass 6: "Buy daily " named no thing to buy, and "Makes 10 for 1,130 gp" read as a value: the label names the blocks, the fee says Cost */
   const W = (await imp('src/data/text/work.js')).WORK_TEXT;
-  if (!/block/i.test(W.rule_label) || /\s$/.test(W.rule_label)) fails.push('AW-J1 the daily rule reads ' + JSON.stringify(W.rule_label));
+  if (!/Purchases/.test(W.rule_label) || /\s$/.test(W.rule_label)) fails.push('AW-J1 the daily rule reads ' + JSON.stringify(W.rule_label));
   if (!/costs \{fee\}/.test(W.job_quote) || / for \{fee\}/.test(W.job_quote)) fails.push('AW-J1 the job quote reads ' + JSON.stringify(W.job_quote));
   return fails;
 }
@@ -374,7 +374,7 @@ async function jobWordRules(base) {
   const purse = (g) => at(null, { state: { active_kind: 'idle', gold: g, gold_v: 1 } });
   want('rung_locked row', JW.shutWords(purse(0), row({ ok: false, error: 'rung_locked', need: 21, level: 3 })), 'Requires Smithing 21, now 3');
   want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No job time left today');
-  want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Costs 113 gp (77 gp short)');
+  want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Cost: 113 gp (77 gp short)');
   want('an unknown refusal row', JW.shutWords(purse(0), row({ ok: false, error: 'bad_recipe' })), 'Not open yet');
   want('an open row', JW.shutWords(purse(0), row({ ok: true, count: 1, fee: 0 })), '');
   /* AW-J2q QA PASS 7: the server's count is the TRIES the time left fits (1109) and `made` what they should make, so a row says both when
@@ -448,7 +448,7 @@ async function jobWordRules(base) {
   }
   want('a quote that cannot miss', WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 2260, ruleMs: 0 }, '1h 26m'), 'Makes 20. Takes ' + nb('1h 26m') + ' and costs ' + nb('2,260 gp') + '.');
   want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3h 26m'), 'Makes about 37. Takes ' + nb('3h 26m') + ' and costs ' + nb('5,537 gp') + '. Includes the Work Time bought each day.');
-  want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Needs 4m of Work Time (1m left)');
+  want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Requires 4m of Work Time (1m left)');
   want('a meal job\'s misses are sets, not goods', JW.shortfallWords({ attempts: 20, plain: 2190, fine: 0, master: 0, sets: 15, refunded: 0 }), '5 failed');
   const ground = JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 }, { band: 2 }));
   if (!/^Hunt [A-Z].* first$/.test(ground) || /metal/.test(ground)) fails.push('AW-J2 band_locked row reads ' + JSON.stringify(ground) + ', want the ground to hunt');
@@ -468,7 +468,7 @@ async function jobWordRules(base) {
   const peer = (slot, name, n, hunt = null) => { const e = { name, inventory: { copper_ore: n }, hunt }; return { slot, status: 'open', read: (k) => e[k] ?? null }; };
   const me = peer(0, 'Tess', 1), held = JW.holderOf([me, peer(1, 'Wren', 3), peer(2, 'Bryn', 312)], me, short);
   if (!held || held.slot !== 2 || held.qty !== 312 || held.item !== 'copper_ore') fails.push('AW-J2c the holder of 312 Copper Ore reads ' + JSON.stringify(held));
-  want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn holds 312');
+  want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn: 312');
   if (JW.holderOf([me, peer(1, 'Wren', 0)], me, short) || JW.holderOf([peer(0, 'Tess', 99)].slice(0, 0), me, short)) fails.push('AW-J2c a hero with none is named');
   const away = peer(3, 'Dorn', 500, { session_id: '5d1c0f2e-0000-4000-8000-000000000001', hunt_id: 'mill_cellar', ended: false });
   if (JW.holderOf([me, away], me, short)) fails.push('AW-J2c a hero out hunting is asked to hand it over');
@@ -750,7 +750,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 5, W, 14000);
         /* (a short input's dot is the house's, kept to "have 0" by its no-break space: qa-mid-1211 b, "have 0 ·" stood alone when the link wrapped) */
-        for (const [id, words] of [['drink_b0', 'Costs 113 gp (77 gp short)'], ['bar_b0', 'Costs 400 gp (364 gp short)'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
+        for (const [id, words] of [['drink_b0', 'Cost: 113 gp (77 gp short)'], ['bar_b0', 'Cost: 400 gp (364 gp short)'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
           await pickJob(id);
           const b = W + ' .hw-job[data-id="' + id + '"] [data-hs-act="work-go"]';
           const seen = await page.evaluate(([w, i]) => { const li = document.querySelector(w + ' .hw-job[data-id="' + i + '"]'); const go = li.querySelector('[data-hs-act="work-go"]'); go.scrollIntoView({ block: 'center' }); return { words: li.querySelector('.hw-job-quote').textContent, off: go.disabled }; }, [W, id]);

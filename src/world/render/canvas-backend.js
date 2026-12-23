@@ -107,7 +107,7 @@ export function createCanvasBackend(o) {
   const phoneMq = () => !!(win.matchMedia && win.matchMedia(MOBILE_QUERY).matches);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
-  let lastCam = null, camFrom = null, insetSince = -Infinity, insetHeard = false;
+  let lastCam = null, camFrom = null, camSide = 0, insetSince = -Infinity, insetHeard = false;
   const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
@@ -594,7 +594,8 @@ export function createCanvasBackend(o) {
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
+    camSide = fv.side;
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike

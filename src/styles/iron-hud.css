@@ -335,6 +335,12 @@
 :root[data-ui="iron"] .hp-your[hidden] { display: none; }
 :root[data-ui="iron"] .hp-fallen { gap: 5px; margin: 0; }
 :root[data-ui="iron"] .hp-fell .hp-state { color: var(--k-loss); }
+:root[data-ui="iron"] .hp-fell.is-two .hp-main { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .hp-fell.is-two .hp-main > * { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hp-fell.is-two .hp-line { display: contents; }
+:root[data-ui="iron"] .hp-fell.is-two .hp-name { grid-column: 1 / -1; max-width: none; }
+:root[data-ui="iron"] .hp-fell.is-two .hp-state { grid-area: 2 / 2; }
+:root[data-ui="iron"] .hp-fell.is-two .hp-fell-now { grid-area: 2 / 1; }
 :root[data-ui="iron"] .hp-fell p { margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .hp-fell p:empty { display: none; }
 :root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; }

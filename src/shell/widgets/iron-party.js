@@ -58,6 +58,8 @@ export function paintBust(doc, canvas, sprite, dye) {
 }
 
 const LONG_NAME = 15;   // letters a name holds at the list's own size at 1366 (iron-hud.css .hp-name.is-long); names go to twenty
+/** A card's name in the size that keeps it whole, a slain hero's too (iron-fallen.js). */
+export const sizeName = (el, name) => cls(el, 'is-long', name.length > LONG_NAME);
 
 /** What the card adds to party-panel.js patchMember. */
 export function patchIronMember(el, m, ctx, selfSeat) {
@@ -77,7 +79,7 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }));
   cls(el, 'is-own', go !== null);
   const name = el.querySelector('.hp-name');
-  cls(name, 'is-long', m.name.length > LONG_NAME);
+  sizeName(name, m.name);
   attr(name, 'title', m.name);
   /* a friend's stamina is the hunt's own word for the seat, when it sends one */
   const stam = own && own.cs ? staminaOf(own.cs) : null, left = stam ? stam.shownMs : m.staminaMs;

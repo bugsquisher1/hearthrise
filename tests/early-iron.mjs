@@ -203,7 +203,7 @@ function slainWorld() {
 /* the page's second route: every read and settle answers the hero of the slot it names; the rest is the shared stub's */
 const twoHeroes = (env) => async (page) => {
   let version = 100;
-  const next = (slot) => (env[slot] ? Object.assign(withServerLevel(clone(env[slot])), { version: ++version, client_state: { chatOpen: { on: true, at: 1 } } }) : { ok: false, error: 'no_character', hero_slots: [0, 1] });
+  const next = (slot) => (env[slot] ? Object.assign(withServerLevel(clone(env[slot])), { version: ++version, client_state: Object.assign({ chatOpen: { on: true, at: 1 } }, env[slot].client_state) }) : { ok: false, error: 'no_character', hero_slots: [0, 1] });
   await iron(page);
   await page.route(/supabase\.co\/.*(hr_boot|hr_load|hr-accrue)/, (r) => {
     const name = r.request().url().split('?')[0].split('/').pop(), body = JSON.parse(r.request().postData() || '{}');
@@ -213,7 +213,7 @@ const twoHeroes = (env) => async (page) => {
 };
 
 async function slainRule({ fails, open, shot }) {
-  const env = slainWorld(), o = await open({ ...VIEW, before: twoHeroes(env) }), W = '[data-hs-win="death"] ', CARD = '.hp-fell ';
+  const env = slainWorld(), o = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(env) }), W = '[data-hs-win="death"] ', CARD = '.hp-fell ';
   const box = (sel) => o.page.$eval(sel, (e) => { const b = e.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom) }; }).catch(() => ({ t: null, b: null }));
   let sent = 900;
   const push = (slot) => o.page.evaluate(([uid, at, e]) => window.__hub.send('hr:' + uid + ':' + at, { t: 'state', frame: e.version, env: e }), [UID, slot, Object.assign(withServerLevel(clone(env[slot])), { version: sent++ })]);
@@ -225,6 +225,19 @@ async function slainRule({ fails, open, shot }) {
     const seats = await o.page.$$eval('.hp-members > .hp-m .hp-name', (l) => l.map((e) => e.textContent)), mine = await text(o.page, '.hp-fallen'), say = await text(o.page, W);
     if (seats.join() !== 'Aldric,Mira') fails.push('EI-7 the party lists ' + seats.join() + ' beside the slain hero');
     if (!/^(1 )?Brannoc Slain Havora · Idle$/.test(mine) || !(await wait(o.page, () => !document.querySelector('.hp-your').hidden, null, 500))) fails.push('EI-7 Your Heroes reads ' + JSON.stringify(mine));
+/* A8 (awkward moments 2026-12-23): "Aldric Va…", and the word beside a name of twenty letters fell under the line's edge: both stand whole, in every language's word */
+    const named = env[1].name;
+    for (const [name, word] of [['Wolframbartholomewed', 'Slain'], ['Wolframbart', 'Nie żyje'], ['Maximilian Thornfiel', 'Nie żyje'], ['Mira Dunhollow', 'Morreu']]) {
+      env[1].name = name; await push(1);
+      await wait(o.page, (n) => (document.querySelector('.hp-fell .hp-name') || {}).textContent === n, name, 4000);
+      const cut = await o.page.evaluate((w) => { const li = document.querySelector('.hp-fell'), box = li.querySelector('.hp-main').getBoundingClientRect(), st = li.querySelector('.hp-state'), was = st.textContent; st.textContent = w;
+        const line = li.querySelector('.hp-line'), clip = line.getClientRects().length ? line.getBoundingClientRect() : box, n = li.querySelector('.hp-name');
+        const bad = [n, st].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || q.right > clip.right + 1 || q.bottom > clip.bottom + 3 || q.left < clip.left - 1; }).map((e) => e.textContent), a = n.getBoundingClientRect(), b = st.getBoundingClientRect();
+        if (a.right > b.left + 1 && a.bottom > b.top + 1) bad.push('one on the other'); st.textContent = was; return bad; }, word);
+      if (cut.length) fails.push('EI-7 the slain hero ' + name + ' (' + word + ') reads cut: ' + cut.join(', '));
+      await shot(o.page, 'early-slain-' + name.slice(0, 12).replace(' ', ''));
+    }
+    env[1].name = named; await push(1); await o.page.waitForTimeout(300);
     if (!/Risk Bold → Steady A death lowers Risk for the rest of the hunt\. On Steady, the party retreats before a hero dies\./.test(say)) fails.push('EI-7 the card does not say what the lower Risk means: ' + say.slice(0, 400));
     if (!/Blessing None/.test(say)) fails.push('EI-7 the card says a Blessing none was held for: ' + say.slice(0, 300));
     /* H147: until that hunt saves, its Risk still reads Bold: the card says what the death made it; a hunt the party began since keeps its own Risk */
@@ -839,6 +852,26 @@ async function upgradeRule({ fails, open, shot }) {
   }
   if (o.errors.length) fails.push('EI-15 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
+  /* ...and one for another hero, in this one's bag: Deposit is the press, so the line under it says who holds it (hunting review H135); names of twenty letters whole */
+  const [holder, taker] = ['Wolframbartholomewed', 'Maximilian Thornfiel'], two = clone([TWO[0], TWO[1]]);
+  base.mutateEnv(two[0]);
+  two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
+  two[0].client_state = clone(base.residue);
+  const p = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
+  if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
+  else {
+    const read = () => p.page.$eval(act, (e) => ({ says: [...e.querySelectorAll('small')].map((x) => x.textContent).filter(Boolean).join(' | '), cut: [...e.querySelectorAll('b, small')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join(), tall: Math.round(e.getBoundingClientRect().height), press: [...e.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }));
+    await wait(p.page, (q) => /Held/.test(document.querySelector(q).textContent), act, 4000);
+    await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
+    const got = await read();
+    await shot(p.page, 'early-held');
+    if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Deposit' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
+    await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
+    const tail = await read();
+    if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
+  }
+  if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
+  await p.ctx.close();
 }
 
 /* EI-18 HUNT AGAIN WITH NOTHING TO EAT (hunting review 2026-12-23 H150): the own party's press is the server's Carry on plan, and it sent four heroes who were home
@@ -883,6 +916,8 @@ const MUTANTS = [
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, foot, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
+  ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', "pick && !box && !on && !cur.live ? holderOf(pick) : ''", "''"],
+  ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));", "cls(sec2, 'is-held', false);"],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || (", "'hidden', !here || ("],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async', 'runIntent(st, repaint, async'],
@@ -912,6 +947,8 @@ const MUTANTS = [
   ['EI-3 a long name takes the Bless press to three lines', 'src/styles/shell.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
   ['EI-3 the card leaves out what the Blessing saved', 'src/shell/windows/death-iron.js', "t('early.dc_saved')", "t('early.dc_level')"],
   ['EI-3 the card stands aside as a centred window does', 'src/styles/iron.css', ':not(.is-moved, [data-hs-win="death"])', ':not(.is-moved)'],
+  ['EI-7 a slain hero\'s long name shares its line with the word beside it (A8)', 'src/shell/widgets/iron-fallen.js', "cls(li, 'is-two', x.name.length > BESIDE);", "cls(li, 'is-two', false);"],
+  ['EI-7 a slain hero\'s name of twenty letters keeps the wide type (A8)', 'src/shell/widgets/iron-fallen.js', 'sizeName(name, x.name);', ''],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
   ['EI-7 the card says Bold until the hunt saves', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "false) plays"],

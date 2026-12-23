@@ -1967,7 +1967,7 @@ const MUTANTS = [
   ['a failed sheet ends the town instead of drawing stubs (B-21)', 'src/world/atlas.js', "}, (e) => {\n        console.warn('[world] atlas", "}, (e) => {\n        throw e;\n        console.warn('[world] atlas"],
   ['a scene shows before its sheets arrive', 'src/world/world-boot.js', "could not be prepared', e));\n      }\n      return null;",
     "could not be prepared', e));\n      }"],
-  ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (panel', '    if (panel'],
+  ['a closed pane still draws a sheet that lands late', 'src/world/world-boot.js', '    if (gone) return;\n    if (running)', '    if (running)'],
   /* B-20: the Privacy Policy and the Terms from the sign-in screens */
   ['the sign-up says nothing of the Terms or the Privacy Policy (B-20)', 'src/app/sign-in.js', "(LEGAL_LINE[mode] || '')", "''"],
   ['the reader takes the form away, and what was typed with it (B-20)', 'src/app/legal-reader.js', '  box.appendChild(host);\n', "  box.innerHTML = '';\n  box.appendChild(host);\n"],

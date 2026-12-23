@@ -90,6 +90,7 @@
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) > .rp-does { justify-content: flex-end; }
 :root[data-ui="iron"] .rp-loot.is-long > .rp-act { min-height: calc(27 * var(--m-ap)); }   /* one find's line takes two: every pick keeps their room */
 :root[data-ui="iron"] .rp-loot.is-cached > .rp-act { min-height: calc(39 * var(--m-ap)); }   /* a report with a cache keeps the room of its two presses for every pick, so nothing under it moves */
+:root[data-ui="iron"] .rp-loot.is-held > .rp-act { min-height: calc(27 * var(--m-ap)); }   /* so does one with a piece another hero holds, for the line that names them */
 :root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
 :root[data-ui="iron"] .rp-falls p { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }

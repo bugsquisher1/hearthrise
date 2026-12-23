@@ -191,7 +191,7 @@ export function mountShell(root, o) {
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal); el.classList.toggle('is-centred', !!p.centred);   // ?ui=iron (iron-sizes.js centreDocked); window-fit.js sets how far down
       if (!p.centred && !p.modal && el.style.translate) el.style.translate = '';
-      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
+      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.id === 'chat' && keep.has('death') && uiIron(doc) ? 9 : p.z);   // under the death card: at 1366x768 a press on its Bless landed in Chat (review H147)
       if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';

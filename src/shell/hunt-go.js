@@ -374,6 +374,19 @@ export function supplyCells(cs, hunt) {
   return out;
 }
 
+/** THE PURSE BUYS NOTHING IN A HUNT: empty, or at the Gold Reserve the store never spends. The line that says so, or ''. Pure. */
+export function reserveWords(cs) {
+  const gp = goldOf(cs), keep = goldFloorOf(cs);
+  return gp === null || keep === null || gp > keep ? '' : keep > 0 ? t('hunts.reserve_ends', { keep: gold(keep) }) : t('prep.go_no_gold');
+}
+
+/** ...and one of the `heroes` a press sends has already run out of what its bar buys: the hunt ends the moment it is needed (played 2026-12-23: with no food
+    and 3 gp a party of four was home 14 seconds after Start Hunt, and Hunt Again did the same). What the press asks with (go-ask.js withDry), or ''. Pure. */
+export function dryWords(heroes, hunt) {
+  const dry = heroes.find((h) => reserveWords(h) && Object.values(supplyCells(h, hunt) || {}).some((c) => c && !c.own && c.store));
+  return dry ? reserveWords(dry) : '';
+}
+
 /**
  * "Before you go": [{ id, text, short }] for the setup in use, or null when the server sent no bar.
  * `o.other` names another setup chosen under Go as: its bar is not in the envelope, so one line says

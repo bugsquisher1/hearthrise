@@ -141,6 +141,7 @@ export const HUNTS = {
   party_not_warned: 'Grupo não avisado. {why}',
   enter_anyway_hint: 'Pressione de novo para ir.',
   bag_near: 'A bolsa de {name} está em {used} de {cap}.',
+  reserve_ends: 'Abaixo da Reserva de Ouro de {keep}, não dá para comprar suprimentos. A caçada termina quando eles acabarem.',
   plan_anyway_hint: 'Pressione Definir mesmo assim para planejar',
   ask_ground: '{ground}: {who}',
   gathering: 'Reunindo o grupo para {ground}…',

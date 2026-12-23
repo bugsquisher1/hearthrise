@@ -479,7 +479,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    hunt_sessions.end_reason's CHECK, and training_stop_hours_max the limits (training.js stopHoursMax). ORDER: right before 1709-training-limits.sql. EDGE: either. */
 /* 1793-tool-fittings-hunt-sessions-catalogue (09-crafting 4.22, 2026-12-23): 1708 is STAGED before it and this forward file carries it whole. Only the
    vendor's values move: three rows added, the fittings. No bound, sheaf, bid or end reason moves. ORDER: after 1690 and 1709. EDGE-ORDER: either. */
-export const OUT_NAME = '1909-open-quickthorn-maze-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1952-crossbow-bolts-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

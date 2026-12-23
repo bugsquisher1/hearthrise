@@ -215,7 +215,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   patchControlsRail(el, cs, set);

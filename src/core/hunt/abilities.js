@@ -248,7 +248,7 @@ function castShotOf(inst, hero, h, atMs) {
   const order = attackOrder(rows.length ? rows : [DEFAULT_ATTACK_ROW]);
   const got = pickSlot(inst, hero, h, order, (slot) => {
     const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;
-    if (!id || !shootsItem(hero.role, itemRow(h, id))) return null;
+    if (!id || !shootsItem(hero.role, itemRow(h, id), h.arm)) return null;
     const l = shotLine(h, id);
     return l.id && !l.why ? { id } : null;
   }, null, undefined, atMs);

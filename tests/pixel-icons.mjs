@@ -83,6 +83,8 @@ import { DRAW as CACHE_ICONS } from '../tools/world-art/cache-icons.mjs';
 import { DRAW as BANDED_ARMOR_ICONS } from '../tools/world-art/banded-armor-icons.mjs';
 import { DRAW as JOURNEYMAN_ICONS } from '../tools/world-art/journeyman-icons.mjs';
 import { DRAW as ARROWHEAD_ICONS, toImage as arrowheadImage } from '../tools/world-art/arrowhead-icons.mjs';
+/* a bolt for every arrow rung (lane/crossbow-bolts), the Iron Bolts' icon in each metal */
+import { DRAW_IMG as BOLT_ICONS, DRAW_PLAIN as PLAIN_BOLT_ICONS } from '../tools/world-art/bolt-icons.mjs';
 import { DRAW as TOOL_ICONS } from '../tools/world-art/tool-icons.mjs';
 import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/world-art/import-signature-icons-2026-12-05.mjs';
 /* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
@@ -407,7 +409,7 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
+  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),
   ...checkTitleList(TITLE_ART), ...checkIcons(join(ROOT, TITLE), TITLE_ART), ...checkDuplicates(join(ROOT, TITLE), TITLE_ART, []),

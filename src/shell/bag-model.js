@@ -32,7 +32,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { REMAINS } from '../data/inner-flame.js';
 import { NAMED_FUELS } from '../data/hearth.js';
 import { CHEST_OUTFITS } from '../data/chests.js';
-import { roleForWeapon, wornRoleKey, shootsItem } from '../data/hunt-roles.js';
+import { roleForWeapon, wornRoleKey, shootsItem, shotArmOf } from '../data/hunt-roles.js';
 import { expandItemSlot, CROPS } from '../data/gathering.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { HELD_HOME_OFFERS, HELD_HOME_ROOMS, STORAGE_CHESTS } from '../data/homestead-tiers.js';
@@ -579,12 +579,12 @@ export function roleOfSet(gear) {
  * the server would refuse is never named). Display and intent only: the server checks the delta.
  */
 function shotToLoad(gear, bag, skills) {
-  const role = roleOfSet(gear);
-  if (!role || (gear.ammo && shootsItem(role, ITEMS[gear.ammo]))) return null;
+  const role = roleOfSet(gear), arm = shotArmOf(gear && ITEMS[gear.weapon]);
+  if (!role || (gear.ammo && shootsItem(role, ITEMS[gear.ammo], arm))) return null;
   let best = null;
   for (const r of bag || []) {
     const it = r && r.qty > 0 ? ITEMS[r.id] : null;
-    if (!it || !shootsItem(role, it)) continue;
+    if (!it || !shootsItem(role, it, arm)) continue;
     const have = skills && skills[it.reqSkill] ? skills[it.reqSkill].level : 1;
     const need = Number(it.reqLv) || 1;
     if (need <= have && (!best || need > best.need)) best = { id: r.id, need };

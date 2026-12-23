@@ -77,7 +77,7 @@ export const AMOUNT = Object.freeze({
   }),
   ammoSteps: Object.freeze({
     iron_arrows: 4, steel_arrows: 8, mithril_arrows: 12, rune_arrows: 15, emberhead_arrows: 18, dawnpoint_arrows: 20,
-    iron_bolts: 4,
+    iron_bolts: 4, steel_bolts: 8, mithril_bolts: 12, rune_bolts: 15, emberhead_bolts: 18, dawnpoint_bolts: 20,
     iron_whetstone: 4, steel_whetstone: 8, mithril_whetstone: 12, rune_whetstone: 15, ember_whetstone: 18, dawn_whetstone: 20,
   }),
 });

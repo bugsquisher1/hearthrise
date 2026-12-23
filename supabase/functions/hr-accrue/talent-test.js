@@ -2,7 +2,7 @@
 // supabase/functions/hr-accrue/talent-test.js — VERB: TEST A TALENT BUILD BEFORE SPENDING POINTS.
 //
 // "What would this build do for me?" The caller names a hero and a draft. The server reads the account's own company
-// (hr_talent_test_read, 1565-talent-test.sql), plays the same practice fights with the build the hero holds and with the draft
+// (hr_talent_test_read, 1810-talent-roads.sql), plays the same practice fights with the build the hero holds and with the draft
 // (src/core/practice-run.js, the engine every hunt plays), and answers damage, healing, damage taken and mana a minute for each
 // with the spread those numbers carry.
 //
@@ -23,7 +23,7 @@ import { ITEMS } from '../../../src/data/items.js';
 import { MONSTERS } from '../../../src/data/monsters.js';
 import { SUPPLIES } from '../../../src/data/supplies.js';
 import { huntGroundOf } from '../../../src/core/hunt-ground.js';
-import { buildProblems } from '../../../src/core/talents.js';
+import { buildProblems, buildOn } from '../../../src/core/roads.js';
 import { PRACTICE, practiceGround, practiceTest } from '../../../src/core/practice-run.js';
 import { memberInput, heroOf } from './hunt-settle.js';
 import { seederFor } from './hunt-seed.js';
@@ -56,11 +56,14 @@ function practiceBag(session, equipment) {
   return bag;
 }
 
+/* what a hero has learned, the draft in place of its build on that weapon type, its Hearth and its Favored Enemy */
+const withDraft = (talents, d) => ({ weapons: { ...(talents.weapons || {}), [d.weapon]: d.build }, hearth: d.hearth, favored: d.favored });
+
 /**
  * THE COMPANY AS IT WALKS INTO A PRACTICE FIGHT: the settle's own member input (hunt-settle.js memberInput, heroOf) from the read, whole and
- * rested on the practice clock, the tested hero on `nodes`. Built afresh for every fight: a fight moves its copy. Null when a hero has no role.
+ * rested on the practice clock, the tested hero on `draft` (null: what it has learned). Built afresh for every fight: a fight moves its copy. Null when a hero has no role.
  */
-export function practiceLineup(read, slot, nodes) {
+export function practiceLineup(read, slot, draft) {
   const inst = { id: 'practice', hunt: read.hunt };
   const at = PRACTICE.startMs;
   const out = [];
@@ -72,7 +75,7 @@ export function practiceLineup(read, slot, nodes) {
       gold_floor: 0, stamina_ms: null, hours_limit: null, leave_at_ms: null, change_at_ms: null, carry_at_ms: null, enabled: true,
       options: { ...(s.options || {}), stop_rules: [], risk: read.risk, danger: read.step } };
     const mi = memberInput({ ...m, session, live_xp: null, unit_id: null, leave_together: false,
-      state: { ...m.state, buffs: [], talents: talents && { ...talents, auto: null, walk: null, ...(mine ? { nodes } : {}) } },
+      state: { ...m.state, buffs: [], talents: talents && { ...talents, auto: false, ...(mine && draft ? withDraft(talents, draft) : {}) } },
       worn_imbues: Array.isArray(m.worn_imbues) ? m.worn_imbues.map((w) => ({ ...w, msLeft: HOUR_MS })) : null }, inst, m.perks && m.perks.ok === true ? m.perks : null);
     mi.hp = Number.MAX_SAFE_INTEGER;
     mi.gold = PLENTY * PLENTY;
@@ -90,12 +93,13 @@ export function testFrom(read, slot, draft, clock) {
   const where = huntGroundOf(read.hunt);
   const ground = where && practiceGround(where.ground, read.risk, MONSTERS);
   if (!ground) return no(409, INTENT_ERRORS.NO_GROUND);
-  if (buildProblems(draft, read.level).length) return no(409, INTENT_ERRORS.BAD_DRAFT);
-  const me = read.members.find((m) => Number(m.slot) === slot);
-  const held = (me && me.state && me.state.talents && me.state.talents.nodes) || {};
-  const company = practiceLineup(read, slot, held);
+  if (buildProblems(buildOn(withDraft({}, draft), draft.weapon), read.level).length) return no(409, INTENT_ERRORS.BAD_DRAFT);
+  const company = practiceLineup(read, slot, null);
   if (!company) return no(409, INTENT_ERRORS.NO_ROLE);
-  const r = practiceTest({ lineup: (which) => practiceLineup(read, slot, which ? draft : held), key: company.find((m) => m.slot === slot).key,
+  const me = company.find((m) => m.slot === slot);
+  /* a build for a weapon type the hero does not hold would answer no difference at all */
+  if (!me.hero.roads || me.hero.roads.weapon !== draft.weapon) return no(409, INTENT_ERRORS.BAD_DRAFT);
+  const r = practiceTest({ lineup: (which) => practiceLineup(read, slot, which ? draft : null), key: me.key,
     ground, grid: where.grid, items: ITEMS, monsters: MONSTERS, seedOf: practiceSeeds, clock, budgetMs: TEST_BUDGET_MS, mostMs: TEST_MOST_MS });
   if (!r.ok) return r.why === 'no_fight' ? no(409, INTENT_ERRORS.TEST_NO_FIGHT) : no(503, INTENT_ERRORS.TEST_BUSY);
   return { status: 200, body: { ok: true, verb: VERB, hunt: read.hunt, risk: read.risk, step: read.step, heroes: company.length, level: read.level,
@@ -107,7 +111,7 @@ export function testFrom(read, slot, draft, clock) {
  * @param o.exec   (text, params) => Promise<rows[]>
  * @param o.user   the VERIFIED JWT subject. Never a request field.
  * @param o.slot   the hero
- * @param o.draft  request.js readDraft: { nodeId: true | whole | pickId }, or null
+ * @param o.draft  request.js readDraft: { weapon, build, hearth, favored }, or null
  * @param o.clock  test seam: ms
  */
 export async function runTalentTest(o) {

@@ -3925,6 +3925,12 @@ jobs:
         run: |
           node tools/gen-first-rare.mjs --check
           node tools/mutant-gate.mjs node tools/gen-first-rare.mjs --selftest
+      # tools/gen-roads.mjs
+      - name: The Talent catalogue - generated from src/data/roads.js, every refusal bites (gen-roads)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-roads.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-roads.mjs --selftest
       # tools/gen-skill-curve.mjs
       - name: The skill curves - generated from src/data/core-model.js, the Level clock and Inner Flame's, every refusal bites (gen-skill-curve)
         if: ${{ !cancelled() }}
@@ -6243,6 +6249,12 @@ jobs:
         run: |
           node tests/store-day-budget.mjs
           node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
+      # tests/talent-roads.mjs
+      - name: The Talents on the server - its points, builds and auto-spend are the game's own, and every press costs and refuses what the approved table says (1810)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/talent-roads.mjs
+          node tools/mutant-gate.mjs node tests/talent-roads.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48

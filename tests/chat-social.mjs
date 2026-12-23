@@ -43,6 +43,8 @@
 //         marker the hunt's name; in a player's line a hunt marker stays as typed
 //   WN-2  A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql) names the piece as a link carrying it (its standing, base, Traits or
 //         Signature, so its card reads as the piece), each Trait by name and rank; its markers are a notice's only
+//   WN-3  A LIVE EVENT'S NOTICE, written with a day and time in UTC, says how long is left and counts down on screen; once that time has
+//         come it says what happened. Never a clock time, never UTC (owner, 2026-12-22)
 //   RB-1  WORLD_NOTICES.rare_drop (src/data/chat-channels.js) is the migration's seeded rule
 //   MN-1  THE MENU lists the data rows its providers allow, in row order: Trade
 //         never (hidden until its lane); no Message or Block on yourself; a
@@ -297,6 +299,18 @@ async function pureRules(M) {
     if (!spoof || spoof.system) fail('WN-1 a player\'s line with the notice\'s role reads as a notice');
     const said = lineOf(row({ body: 'meet in [[hunt:mill_cellar]]' }));
     if (!said || said.system || said.parts.map((x) => x.text || '').join('') !== 'meet in [[hunt:mill_cellar]]') fail('WN-1 a player\'s hunt marker became ' + JSON.stringify(said && said.parts));
+    /* WN-3: A LIVE EVENT'S NOTICE (hr_live_events_announce writes "until Monday at 22:00 UTC") says how long is left, by the server's clock at
+       each draw, and once that time has come what happened: never a clock time (owner, 2026-12-22). The date form crosses the year. */
+    const town = (body, created_at) => lineOf(row({ channel: 'system', from_id: null, from_name: 'Havora', from_level: null, from_weapon: null, body, created_at }));
+    const at3 = (l, now) => M.lines.partsAt(l, Date.parse(now)).map((x) => x.text).join('');
+    const on3 = town('Hearthrise: +25% Level XP until Monday at 22:00 UTC', '2026-12-25T22:00:20Z'), next3 = town('Hearthrise over. Next: Friday 22 January at 22:00 UTC', '2026-12-28T22:00:20Z');
+    const pond = town('Mossback is at the Mill Pond until Monday at 22:00 UTC', '2026-12-25T22:00:20Z'), glade = town('Mosslight Glade Weekend: +25% Rare Drop Chance until Monday at 22:00 UTC', '2026-12-25T22:00:20Z');
+    for (const [l, now, want] of [[on3, '2026-12-25T22:00:20Z', 'Hearthrise: +25% Level XP. Ends in 3d.'], [on3, '2026-12-28T18:35:00Z', 'Hearthrise: +25% Level XP. Ends in 3h 25m.'],
+      [on3, '2026-12-28T22:00:00Z', 'Hearthrise started: +25% Level XP.'], [next3, '2026-12-29T22:00:00Z', 'Hearthrise ended. Starts again in 24d.'], [next3, '2027-01-23T00:00:00Z', 'Hearthrise ended.'],
+      [pond, '2026-12-28T21:15:00Z', 'Mossback is at the Mill Pond. Leaves in 45m.'], [glade, '2026-12-27T22:00:00Z', 'Mosslight Glade Weekend: +25% Rare Drop Chance. Ends in 1d.']])
+      if (at3(l, now) !== want) fail('WN-3 at ' + now + ' the event\'s notice reads ' + JSON.stringify(at3(l, now)) + ', want ' + JSON.stringify(want));
+    if (/UTC|Havora/.test(on3.parts.map((x) => x.text).join(''))) fail('WN-3 the notice as it came reads ' + JSON.stringify(on3.parts));
+    if (said.reads || n.reads || M.lines.partsAt(said, 1) !== said.parts) fail('WN-3 a line with no time to come is read again at each draw');
     /* WN-2: A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql, the server's words from the piece's own row) reads "Mira found a Rare:
        [Mithril Sword] (File Breaker I).": the piece a link carrying itself (its standing, base and Traits, so its card is the piece's), each
        Trait its name and rank; a Signature by its own name; the markers are a notice's only (a player's line keeps them as typed) */
@@ -1326,9 +1340,19 @@ async function startOpen(browser, base) {
       if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000)) fails.push('CW-12 [' + tag + '] Enter did not open Chat with the caret');
       const again = await picksBy(page, s, 3);
       if (JSON.stringify(again) !== '[true,false,true]') fails.push('CW-12 [' + tag + '] opening Chat again put the picks ' + JSON.stringify(again));
+      s.recent = [row({ channel: 'system', from_id: null, from_name: 'Havora', from_level: null, from_weapon: null, body: 'Hearthrise: +25% Level XP until Saturday at 17:00 UTC', created_at: '2026-10-17T12:00:00Z' })];   // five hours on the stub's server clock
       await page.reload({ waitUntil: 'load' });
       await enter(page);
       if (!(await look(page)).open) fails.push('CW-12 [' + tag + '] opened again by the player, a reload did not bring Chat back');
+      /* WN-3 on screen: the drawn notice counts down by the clock, and says it started once the end has passed */
+      await page.click('[data-hs-win="chat"] .ha-tab[data-tab="system"]');
+      const says = (re) => wait(page, (src) => new RegExp(src).test((document.querySelector('[data-hs-win="chat"] .hc-log.is-on .is-system .hc-body') || {}).textContent || ''), re, 4000);
+      const later = (ms) => page.evaluate((add) => { for (const o of [Date, performance]) { const was = o.now.bind(o); o.now = () => was() + add; } }, ms);
+      if (!(await says('^Hearthrise: \\+25% Level XP\\. Ends in (5h|4h 59m)\\.$'))) fails.push('WN-3 [' + tag + '] the event\'s notice does not say how long is left: ' + JSON.stringify(await page.$$eval('[data-hs-win="chat"] .hc-log.is-on .hc-line', (l) => l.map((e) => e.textContent))));
+      await later(3600000);
+      if (!(await says('Ends in (4h|3h 59m)\\.$'))) fails.push('WN-3 [' + tag + '] an hour later the drawn notice has not counted down');
+      await later(5 * 3600000);
+      if (!(await says('^Hearthrise started: \\+25% Level XP\\.$'))) fails.push('WN-3 [' + tag + '] past its end the drawn notice still counts');
     } finally { await ctx.close(); }
   }
   return fails;
@@ -2111,6 +2135,8 @@ const PURE_MUTANTS = [
   ['a block leaves the lines up', 'src/social/blocks.js', "    if (on === true && who) this._onBlocked(who.id);\n", ''],
   ['an unknown id becomes a link', 'src/social/chat-lines.js', "else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });", "else if (kind === 'item') out.push({ item: id });"],
   ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare',", "const NOTICE_ONLY = new Set(['rare',"],
+  ['[WN-3] an event past its end still counts down', 'src/data/server-words.js', 'ms !== null && ms > o.now ?', 'ms !== null ?'],
+  ['[WN-3] a time next year reads as last year\'s', 'src/data/server-words.js', 'return on(year) < at ? on(year + 1) : on(year);', 'return on(year);'],
   ['a System row reads as a player line', 'src/social/chat-lines.js', "if (!whisper && row.channel === 'system') {", 'if (false) {'],
   ['WN-2 a dropped piece\'s Traits stay off its link', 'src/social/chat-lines.js', "      piece = part.piece ? part : null;\n", "      piece = null;\n"],
   ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
@@ -2185,6 +2211,7 @@ const PURE_MUTANTS = [
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
+  ['[WN-3] a drawn event notice stands still', 'src/shell/windows/chat.js', "  if (l.reads) text(el.querySelector('.hc-body'), partsAt(l, now).map((p) => p.text).join(''));\n", ''],
   ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < minH))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
   ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
@@ -2241,7 +2268,7 @@ const PAGE_MUTANTS = [
   ['a refused Unblock is silent (FR-2)', 'src/shell/windows/friends.js', "settle(ctx, body, st, actBlocks(ctx, body, el), '');", 'actBlocks(ctx, body, el);'],
   ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
   ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
-  ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', ': lineEl(ctx, l)), patch: patchName });', ': lineEl(ctx, l)), patch: () => {} });'],
+  ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', ': lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });', ': lineEl(ctx, l)), patch: () => {} });'],
   ['Chat starts full on a new account (CW-12)', 'src/shell/start-open.js', 'defaultOn: !row.peek', 'defaultOn: true'],
   ['the plate of Chat stands over its open window (CW-12)', 'src/shell/widgets/chat-peek.js', "prop(b, 'hidden', ctx.wm.isOpen('chat'));", "prop(b, 'hidden', false);"],
   ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));', '  void startShut;'],

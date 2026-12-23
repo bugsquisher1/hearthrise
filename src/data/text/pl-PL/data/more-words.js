@@ -418,7 +418,7 @@ export const MORE_WORDS = {
   'Mossback comes to the Mill Pond in {start}': 'Mossback pojawi się przy Młyńskim Stawie za {start}',
   'Mossback is at the Mill Pond. Leaves in {end}.': 'Mossback jest przy Młyńskim Stawie. Odejdzie za {end}.',
   'Mossback is at the Mill Pond until {end}': 'Mossback jest przy Młyńskim Stawie do: {end}',
-  'Mossback went back up the brook. Next: {next}': 'Mossback wraca w górę potoku. Następnym razem: {next}',
+  'Mossback went back up the brook. Next: {next}': 'Mossback odszedł w górę potoku. Następnym razem: {next}',
   '{ground} Weekend': 'Weekend: {ground}',
   '{ground} Weekend starts in {start}': 'Weekend: {ground}. Początek za {start}',
   '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Ends in {end}.': '+{pct}% szansy na przedmioty Rzadkie, Bardzo Rzadkie i Unikatowe. Miejsce: {ground}. Koniec za {end}.',

@@ -215,6 +215,9 @@
 :root[data-ui="iron"] .mk-fl.is-end { width: auto; margin-left: auto; }
 :root[data-ui="iron"] .hw-mk.is-iron :is(.mk-fr, .mk-traits) > .hh-tool:not(.is-link) { min-width: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-want]:not(.is-link) { min-width: calc(20 * var(--m-ap)); }
+/* two prices offered beside the one asked: each stands whole, the well gives them its room, and with none left the words take a second line */
+:root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-chip]:not(.is-link) { flex: 0 1 auto; box-sizing: border-box; min-width: min-content; min-height: calc(17 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)); letter-spacing: 0; line-height: .9; white-space: normal; }
+:root[data-ui="iron"] .mk-fr:has(> [data-chip]) > .mk-well { flex: 0 99999 calc(54 * var(--m-ap)); min-width: calc(32 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-well { width: calc(54 * var(--m-ap)); flex: none; }
 :root[data-ui="iron"] .mk-well.is-end { margin-left: auto; }
 :root[data-ui="iron"] .mk-well.is-name { width: auto; flex: 1; }
@@ -250,4 +253,47 @@
   :root[data-ui="iron"] .mk-terms > .ik-row { line-height: 1.2; }
   :root[data-ui="iron"] .mk-glance { margin-bottom: calc(2 * var(--m-ap)); padding: var(--m-ap) 0; }
   :root[data-ui="iron"] .mk-sheet { padding-top: calc(2 * var(--m-ap)); }
+}
+
+/* A NARROW WINDOW (a browser on half the screen; review T134): the scales have no room beside the ledger, so the ledger takes the width and the counter
+   lies under it, what the pick is on the left and its deal on the right. It keeps one height, so no pick moves the rows above it */
+:root[data-ui="iron"] .hs-win[data-hs-win="market"] .hs-win-body:has(.is-iron) { container: market / inline-size; }
+@container market (max-width: 1120px) {
+  :root[data-ui="iron"] .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto calc(18 * var(--m-ap)) / minmax(0, 1fr); }
+  :root[data-ui="iron"] .mk-ctr { grid-area: 3 / 1; height: calc(124 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-scene { display: none; }
+  :root[data-ui="iron"] .mk-sheet { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) min(500px, 60%); column-gap: calc(12 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-sheet > * { grid-column: 1; }
+  :root[data-ui="iron"] .mk-sheet > :is(.mk-form, .mk-scr) { grid-row: 2 / 4; min-height: 0; }
+  :root[data-ui="iron"] .mk-sheet > .mk-deal { grid-area: 1 / 2 / -1 / 3; align-self: start; margin: 0; }
+  :root[data-ui="iron"] :is(.mk-hd, .mk-glance) { flex-wrap: wrap; }
+  :root[data-ui="iron"] .mk-t { flex: 1 0 100%; white-space: normal; }
+  :root[data-ui="iron"] .mk-s { margin-left: 0; }
+  /* the open listings alone: the chart needs a page's width, and the glance over them says the usual price and the last one */
+  :root[data-ui="iron"] .mk-cols { grid-template-columns: minmax(0, 1fr); }
+  /* a Rare's two columns, read as one: its Traits and its price, then what every piece of its kind gives */
+  :root[data-ui="iron"] .mk-cols.mk-piece { display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+  :root[data-ui="iron"] .mk-piece > .mk-scr { flex: none; overflow: visible; }
+  :root[data-ui="iron"] .mk-piece > [data-p="r"] { order: -1; }
+  :root[data-ui="iron"] .mk-hist { display: none; }
+  :root[data-ui="iron"] .mk-fl { width: calc(38 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-well { width: calc(38 * var(--m-ap)); }
+  /* five presses and a count in one row: a press keeps its word, the count gives */
+  :root[data-ui="iron"] .hw-mk.is-iron .mk-fr > .hh-tool[data-want]:not(.is-link) { flex: none; min-width: calc(18 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-fr:has(> [data-chip]) > .mk-well { flex-basis: calc(38 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-fr > .hh-tool[data-want] ~ .mk-well { flex: 0 1 calc(38 * var(--m-ap)); min-width: calc(26 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-sum { grid-template-columns: minmax(0, 1fr) minmax(calc(100 * var(--m-ap)), auto); }
+  :root[data-ui="iron"] .mk-btns { flex-wrap: wrap; }
+  :root[data-ui="iron"] .mk-btns > .mk-big { flex: 1 0 auto; }
+  :root[data-ui="iron"] .mk-form .mk-fr { flex-wrap: wrap; }
+  :root[data-ui="iron"] .mk-form .mk-fr > .mk-drop { flex: 1 0 calc(100% - 42 * var(--m-ap)); text-align: left; }
+  :root[data-ui="iron"] .mk-form .mk-fl.is-end { width: calc(38 * var(--m-ap)); margin-left: 0; }
+  /* the index stands along the ledger's head: down its side it would run past the shorter page */
+  :root[data-ui="iron"] .is-iron .mk-book { margin-left: 0; }
+  :root[data-ui="iron"] .is-iron .mk-book:has(> .mk-idx:not(:empty)) { margin-top: calc(12 * var(--m-ap)); }
+  :root[data-ui="iron"] .mk-idx { inset: auto calc(4 * var(--m-ap)) calc(100% - 3 * var(--m-ap)) calc(6 * var(--m-ap)); width: auto; flex-direction: row; }
+  :root[data-ui="iron"] .mk-idx > .mk-tabx { width: auto; padding-inline: calc(3 * var(--m-ap)); border-right: var(--m-ap) solid var(--k-void); border-bottom: 0; }
+  :root[data-ui="iron"] .mk-idx > .mk-tabx[aria-pressed="true"] { padding-top: calc(3 * var(--m-ap)); box-shadow: inset 2px 2px 0 var(--k-mk-tab-hi); }
+  :root[data-ui="iron"] .mk-idx > .mk-tabx.is-gap { margin: 0 0 0 calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-wide .mk-leaves { flex-direction: column; }
 }

@@ -18,7 +18,7 @@
 --   hr_hunt_place_bar   RESTATED WHOLE over 1181-prep-bar-one-rule.sql's image (pinned in §0): each stored slot is read through hr_hunt_move_of.
 --   hr_hunt_slot_check  RESTATED WHOLE over 2027-03-08-rune-ladder-slots.sql's line (the chain's image pinned in §0): the id of a move a live one
 --                       took over from is a slot's word still. Without it Mend, which no weapon holds any more, would read as an empty slot.
---   hr_hunt_role_rules         ⟦role-rules⟧ full replace from src/data/rule-subjects.js ROLE_RULES (23 rows, 5 roles): a role's list holds every
+--   hr_hunt_role_rules         ⟦role-rules⟧ full replace from src/data/rule-subjects.js ROLE_RULES (26 rows, 5 roles): a role's list holds every
 --                              weapon type's moves, and the bar keeps the worn discipline's.
 --   hr_hunt_condition_metrics  ⟦metrics⟧ full replace: last_move's moves follow the ability table and keep the old ids. Every other row is
 --                              the row it was. Both pinned equal by tests/hunt-core/conditions.mjs sql-rows.
@@ -276,6 +276,7 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('healer', 1, '{"id":"d_circle_of_renewal","action":{"type":"ability","id":"circle_of_renewal","store":"plain_water_rune"},"conditions":[{"metric":"allies_below","op":"gte","value":2,"subject":"under_80"}],"join":"and"}'::jsonb),
   ('healer', 2, '{"id":"d_green_sickness","action":{"type":"ability","id":"green_sickness","store":"plain_poison_rune"},"conditions":[{"metric":"ally_hp_pct","op":"gte","value":70,"subject":"lowest"},{"metric":"self_mana_pct","op":"gte","value":40}],"join":"and"}'::jsonb),
   ('healer', 3, '{"id":"d_spring_tide","action":{"type":"ability","id":"spring_tide","store":"plain_water_rune"},"conditions":[{"metric":"party_hp_pct","op":"lt","value":85},{"metric":"in_fight","op":"eq","value":true},{"metric":"self_mana_pct","op":"gte","value":50}],"join":"and"}'::jsonb),
+  ('healer', 4, '{"id":"d_clear_spring","action":{"type":"ability","id":"clear_spring","store":"plain_water_rune"},"conditions":[{"metric":"allies_below","op":"gte","value":2,"subject":"under_80"}],"join":"and"}'::jsonb),
   ('mage', 0, '{"id":"d_fireball","action":{"type":"ability","id":"fireball","store":"plain_fire_rune"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('mage', 1, '{"id":"d_frost_lance","action":{"type":"ability","id":"frost_lance","store":"plain_ice_rune"},"conditions":[],"join":"and"}'::jsonb),
   ('mage', 2, '{"id":"d_arcane_barrier","action":{"type":"ability","id":"arcane_barrier","store":"plain_earth_rune"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":85}],"join":"and"}'::jsonb),
@@ -286,6 +287,7 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('melee_dps', 3, '{"id":"d_turning_cut","action":{"type":"ability","id":"turning_cut"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('melee_dps', 4, '{"id":"d_harrow","action":{"type":"ability","id":"harrow"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('melee_dps', 5, '{"id":"d_rend","action":{"type":"ability","id":"rend","store":"plain_rupture_rune"},"conditions":[],"join":"and"}'::jsonb),
+  ('melee_dps', 6, '{"id":"d_parry","action":{"type":"ability","id":"parry"},"conditions":[{"metric":"target_winding_up","op":"eq","value":true}],"join":"and"}'::jsonb),
   ('ranger', 0, '{"id":"d_hunters_mark","action":{"type":"ability","id":"hunters_mark"},"conditions":[],"join":"and"}'::jsonb),
   ('ranger', 1, '{"id":"d_precision_shot","action":{"type":"ability","id":"precision_shot"},"conditions":[],"join":"and"}'::jsonb),
   ('ranger', 2, '{"id":"d_raking_shot","action":{"type":"ability","id":"raking_shot"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":3}],"join":"and"}'::jsonb),
@@ -294,7 +296,8 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('ranger', 5, '{"id":"d_skewer","action":{"type":"ability","id":"skewer"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('ranger', 6, '{"id":"d_firepot","action":{"type":"ability","id":"firepot","store":"plain_fire_rune"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('tank', 0, '{"id":"d_challenge","action":{"type":"ability","id":"challenge"},"conditions":[{"metric":"self_hp_pct","op":"gte","value":60}],"join":"and"}'::jsonb),
-  ('tank', 1, '{"id":"d_power_strike","action":{"type":"ability","id":"power_strike"},"conditions":[],"join":"and"}'::jsonb)
+  ('tank', 1, '{"id":"d_power_strike","action":{"type":"ability","id":"power_strike"},"conditions":[],"join":"and"}'::jsonb),
+  ('tank', 2, '{"id":"d_stand_fast","action":{"type":"ability","id":"stand_fast"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}'::jsonb)
 -- ⟦/role-rules⟧
 ;
 
@@ -318,7 +321,7 @@ begin
 end $chk$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED ───────────────────────────────────
--- (a) every default slot passes the slot validator; 23 rows, 5 roles; every weapon type's default bar has a move, and only its own.
+-- (a) every default slot passes the slot validator; 26 rows, 5 roles; every weapon type's default bar has a move, and only its own.
 -- (b) every catalogue move is a last move, and so is each it took over from.
 -- (c) hr_hunt_move_of answers each weapon type its own move for each old one, both ways round, and null for one it has nothing for.
 do $$
@@ -328,7 +331,7 @@ begin
     v := public.hr_hunt_slot_check(r.slot);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(a): the % default slot % is refused: %', r.role, r.ord, v; end if;
   end loop;
-  if (select count(*) from public.hr_hunt_role_rules) <> 23 or (select count(distinct role) from public.hr_hunt_role_rules) <> 5 then
+  if (select count(*) from public.hr_hunt_role_rules) <> 26 or (select count(distinct role) from public.hr_hunt_role_rules) <> 5 then
     raise exception 'VERIFY(a): % default slots of % roles', (select count(*) from public.hr_hunt_role_rules), (select count(distinct role) from public.hr_hunt_role_rules); end if;
   select string_agg(distinct w.weapon_type, ', ') into t from public.hr_hunt_weapon_roles w
    where w.discipline is not null

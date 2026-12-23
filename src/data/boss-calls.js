@@ -52,8 +52,7 @@ export const BOSS_CALL_RULES = Object.freeze({
   dropsLive: true,
   /* Natural wins before the call (Tyler 2026-11-18: "you have to beat the boss in the hunting ground X times before you can call them out"): the
      hero's, and every seat's, kills of the boss the call copies (`of`) on a normal hunt (player_progress ev:kill_monster:<of>; a called fight
-     counts <of>_called, never this). hr_boss_calls.wins; the evidence: 2027-05-05-entry-gates.sql's header. */
-  winsToCall: 10,
+     counts <of>_called, never this). Each call's own count: `wins` on its row below. hr_boss_calls.wins; the evidence: 2027-05-05-entry-gates.sql's header. */
 });
 
 /* `id` the catalogue id the verb names; `hunt` the called room's hunt and ground (hunts.js CALLED_HUNTS, hunt-grounds.js
@@ -61,12 +60,13 @@ export const BOSS_CALL_RULES = Object.freeze({
    called row; `of` the boss it copies; `boss` how a sentence names him (he/him: both are men, as the words say).
    `fight` one fight of a series, charged to EACH hero as it starts, win or lose: `staminaMs` (under the ground's own stamina a
    boss kill, THE PRICE above) and `fee` in gp (hr_boss_calls.fight_stamina_ms, fight_fee; a live event's dial may waive the fee, never the stamina).
+   `wins` the natural wins before the call (the rule above): 5 for the Rat King, the first boss a player meets (Tyler 2026-12-22), 10 for the Chief.
    `callOnly` the piece only his called fight drops (CALL_ITEMS). */
 export const BOSS_CALLS = Object.freeze({
   rat_king: Object.freeze({ id: 'rat_king', hunt: 'millrace_sewer_called', from: 'millrace_sewer', monster: 'rat_king_called', of: 'rat_king',
-    boss: 'the Rat King', Boss: 'The Rat King', fight: Object.freeze({ staminaMs: 2 * 60000, fee: 0 }), callOnly: 'kingstooth' }),
+    boss: 'the Rat King', Boss: 'The Rat King', fight: Object.freeze({ staminaMs: 2 * 60000, fee: 0 }), wins: 5, callOnly: 'kingstooth' }),
   chief_coppercap: Object.freeze({ id: 'chief_coppercap', hunt: 'coppercap_warrens_called', from: 'coppercap_warrens', monster: 'chief_coppercap_called', of: 'chief_coppercap',
-    boss: 'Chief Coppercap', Boss: 'Chief Coppercap', fight: Object.freeze({ staminaMs: 150000, fee: 0 }), callOnly: 'cauldron_lid' }),
+    boss: 'Chief Coppercap', Boss: 'Chief Coppercap', fight: Object.freeze({ staminaMs: 150000, fee: 0 }), wins: 10, callOnly: 'cauldron_lid' }),
 });
 
 /* ── THE CALL-ONLY PIECES (Tyler 2026-11-14: "sprinkle items like this throughout the game", normal stats plus ONE attribute) ──

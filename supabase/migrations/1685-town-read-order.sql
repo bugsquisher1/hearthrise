@@ -7,7 +7,7 @@
 --   stopped one of them after a second: about 1 read in 2,400 in the hunt cost lane's load test (2026-12-22). The reader sees an error.
 -- THE CONTRACT.
 --   hr_town_seen_mark(user, slot, at)   NEW, owner-only: town_seen for a hero the caller sets down under the map's lock (`at` null: it left).
---     It waits 0.2 s for the row at most, then leaves it: the row is held by that hero's own call, which is stamping it now, so it is newer.
+--     It waits 10 ms for the row at most, then leaves it: the row is held by that hero's own call, which is stamping it now, so it is newer.
 --   hr_town_moves_settle: SPLICED (md5-pinned). Its three writes of town_seen go through it. Nothing else moves.
 -- One rule in the one place that holds the map's lock over somebody else's row, so no caller has to keep an order.
 -- MONEY SURFACE: none. COST: a savepoint for a hero that came back from a hunt or left for one, never on a plain read.
@@ -17,7 +17,7 @@ create or replace function public.hr_town_seen_mark(p_user uuid, p_slot int, p_a
 returns void language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_was text := current_setting('lock_timeout');
 begin
-  perform set_config('lock_timeout', '200ms', true);
+  perform set_config('lock_timeout', '10ms', true);
   if p_at is null then
     delete from public.town_seen where user_id = p_user and slot = p_slot;
   else
@@ -79,5 +79,5 @@ begin
     raise exception 'done' using errcode = 'HR685';
   exception when sqlstate 'HR685' then null; when foreign_key_violation then null; end;
   if current_setting('lock_timeout') is distinct from v_was then raise exception '1685 CHECK: the wait outlived its write (%)', current_setting('lock_timeout'); end if;
-  raise notice '1685 town-read-order: a hero set down under the map''s lock never waits past 0.2 s on its own call';
+  raise notice '1685 town-read-order: a hero set down under the map''s lock never waits past 10 ms on its own call';
 end $$;

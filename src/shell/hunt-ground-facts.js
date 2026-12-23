@@ -44,7 +44,7 @@ import { wornWeightOf } from '../core/upgrade-pick.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, OPEN_HALL_GROUNDS, DENSITY_PICK, pullRows } from '../data/hunt-grounds.js';
 import { hallOfHunt, hallBossOf } from '../data/boss-halls.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { MONSTERS } from '../data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../data/monsters.js';
 import { rowsOn, fightersOn, dropMods, signaturesOn } from './ground-fight.js';
 import { castsOf } from '../data/monster-spells.js';
 import { isAttack } from '../data/foe-attacks.js';
@@ -84,7 +84,7 @@ export function residentsOf(hunt) {
   const all = Array.from(points.values()).reduce((tt, n) => tt + n, 0), fighters = fightersOn(g);
   return Array.from(points, ([id, n]) => {
     const m = MONSTERS[id] || {};
-    return { id, name: m.name || id, level: Number.isInteger(m.level) ? m.level : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
+    return { id, name: m.name || id, level: Number.isInteger(m.level) ? shownLevelOf(m) : null, boss: m.boss === true, points: n, share: n / all, band: shareBand(n / all),
       casts: castsOf(fighters[id] || m).filter((s) => !isAttack(s)).map((s) => spellName(s) || s) };
   }).sort((a, b) => b.points - a.points || (a.level || 0) - (b.level || 0) || (a.name < b.name ? -1 : 1));
 }

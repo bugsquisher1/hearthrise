@@ -13,26 +13,26 @@
 // LEVEL_HOURS.pauseAt (the Level the doubling pauses at), lane/early-pace 2026-11-29.
 //
 //   EP-0  the doubling pauses at the Level the company arrives at: LEVEL_HOURS.pauseAt is early.level and the Mill Cellar's end
-//         (hunt-grounds.js endsAtLevel), the first Level played on the Thicket
+//         (hunt-grounds.js endsAtLevel), the first Level played on the Sewer
 //   EP-1  the new player reaches early.level inside early.hours [lo, hi] (early.aim printed)
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
 //         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
-//         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX_H hours (c)
+//         played); and the company's Level itself, the first on the Sewer, at most HANDOFF_MAX_H hours (c)
 //   EP-4  THE START GROUND OPENS AT STEP 0: a scale ground at entryLevel 1 opens a never-held hero at step 0 (danger.js openStepOf), whatever
 //         its band's floor (the designer, lane/regen-throw 2026-12-08: the Cellar's floor 75 read the first kill 1.3x long and EP-2c 2.64x)
 //   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
 //   EP-6  A BAND RE-CUT LEAVES THE HAND-OFF: the Cellar's refStep moved REF_MOVE either way leaves EP-2c to the bit, played on a planted copy
 //         of the tree (the life reads src/data/danger.js from disk); the start ground pays from its opening step (danger.js payRefOf)
 //
-//   node tests/early-pace.mjs           the guard (one life to Level 10 and two to Level 6, about 8 s)
-//   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (one life each)
+//   node tests/early-pace.mjs           the guard (four lives to Level 10 and three to Level 6, about 40 s)
+//   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (four lives each)
 //
 // mutant-anchors: src/core/hunt/danger.js
 // (EP-6's mutant plants the engine's gap on a temp copy of the tree; the rest plant a
 // Level reading or a lever in memory (a monster plant does not reach the scale: its grounds play the monster formula)
 //
 // A red EP-1 or EP-2: the first Levels moved. The dials are LEVEL_HOURS.firstS and pauseAt (then node tools/gen-danger.mjs,
-// gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar or the Thicket is judged here first.
+// gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar or the Sewer is judged here first.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -60,8 +60,20 @@ const stepScaled = (s, f) => (L) => (L <= s ? real(L) : real(L) + Math.round((re
 
 const TO = NP.level, MAX_H = 2 * NP.hours[1];
 /* the company as the new player has it (LEVEL_PACE.newPlayer, one kind of hunt 2026-12-12): its first hero alone to the recruits' Level, then the four */
-const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root,
+const lifeOf = (xp = null, root = undefined, to = TO, seedBase = LIFE_SEEDS[0], fine = false) => playLife({ seedBase, fine, party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root,
   ...(NP.recruits ? { recruits: RECRUITS } : {}) });
+/* THE LIFE IS THE MEDIAN OF THREE (2026-12-22): one life is one roll of the dice. Over eight lives on the early Levels (Sewer 5 to 9) Level 8 -> 9 took
+   1.57 to 1.75 times Level 7 -> 8's in seven and 2.09 in one, seed 7000, where the party fell back five hunts running; on the ground before them the
+   eight read 1.73 to 1.95. The question is whether the climb has a wall, so each Level is dated by the middle life, and the bounds stand.
+   EP-2a ASKS THE FINE LIFE (life.mjs `fine`, three-minute chunks): on quarter hours the first hero waits alone in the ended Cellar until the chunk is over, all of
+   it dated Level 5, so Level 5 -> 6 read 0.17 h and 6 -> 7 0.16 h where the fine life reads 0.09 and 0.18, on every seed. */
+export const LIFE_SEEDS = Object.freeze([7000, 8000, 9000]);
+export function middleLife(lives) {
+  const mid = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)], miles = {};
+  for (const k of Object.keys(lives[0].miles)) if (lives.every((l) => l.miles[k])) miles[k] = { ...lives[0].miles[k], h: mid(lives.map((l) => l.miles[k].h)), exactH: mid(lives.map((l) => l.miles[k].exactH)) };
+  return { ...lives[0], hours: mid(lives.map((l) => l.hours)), miles };
+}
+const climbOf = async (xp = null) => { const lives = []; for (const seed of LIFE_SEEDS) lives.push(await lifeOf(xp, undefined, TO, seed)); return { ...middleLife(lives), fine: await lifeOf(xp, undefined, TO, LIFE_SEEDS[0], true) }; };
 const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].exactH : null);
 
 /** EP-0's verdicts for the levers `k`, the early target `e` and the Cellar's end `end`. Pure. */
@@ -85,13 +97,14 @@ export function judgeStart(g = DANGER_GROUNDS) {
 
 /** Every red line for one life (EP-1, EP-2). Pure. */
 export function judge(life) {
+  const fine = life.fine || life;
   const out = [], t = at(life, E.level);
   if (!(t !== null && t >= E.hours[0] && t <= E.hours[1])) out.push(`EP-1: Level ${E.level} at ${t === null ? 'never (inside ' + MAX_H + ' h)' : t + ' h'}, held to ${E.hours.join('-')} h`);
   if (at(life, TO) === null) { out.push(`EP-2: the life stopped at Level ${life.reached[0]} after ${life.hours.toFixed(1)} h, short of Level ${TO}`); return out; }
   const step = (L) => at(life, L + 1) - at(life, L);
   for (let L = 2; L < TO; L++) {
-    const a = step(L - 1), b = step(L), k = b / a, what = `Level ${L} -> ${L + 1} takes ${b.toFixed(2)} h, ${k.toFixed(2)}x Level ${L - 1} -> ${L}'s ${a.toFixed(2)} h`;
-    if (!(b >= a)) out.push(`EP-2a: ${what} (none less than the one before)`);
+    const a = step(L - 1), b = step(L), k = b / a, fa = at(fine, L) - at(fine, L - 1), fb = at(fine, L + 1) - at(fine, L), what = `Level ${L} -> ${L + 1} takes ${b.toFixed(2)} h, ${k.toFixed(2)}x Level ${L - 1} -> ${L}'s ${a.toFixed(2)} h`;
+    if (!(fb >= fa)) out.push(`EP-2a: Level ${L} -> ${L + 1} takes ${fb.toFixed(3)} h on the fine life, Level ${L - 1} -> ${L} ${fa.toFixed(3)} h (none less than the one before)`);
     if (L === E.level && !(b <= HANDOFF_MAX_H)) out.push(`EP-2c: ${what} (the company's Level at most ${HANDOFF_MAX_H} h)`);
     if (L > E.level && !(k <= SMOOTH.ratio)) out.push(`EP-2b: ${what} (at most ${SMOOTH.ratio}x)`);
   }
@@ -183,19 +196,19 @@ async function main() {
     console.error('early-pace: HARNESS — src/data/core-model.js LEVEL_PACE.early, newPlayer or smooth is missing or malformed');
     process.exit(2);
   }
-  const life = await lifeOf();
-  const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill()), ...(await judgeRefMoves([], life))];
+  const life = await climbOf(), first = await lifeOf(null, undefined, E.level + 1);
+  const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill()), ...(await judgeRefMoves([], first))];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }
     let miss = 0;
     const all = [...MUTANTS, ...FILE_MUTANTS.map((m) => [m.line, m.what, { edits: [[m.file, m.from, m.to]] }])];
     for (const [line, what, plant] of all) {
       const v = (plant.levers ? judgeLevers(plant.levers) : plant.edits ? await judgeRefMoves(plant.edits)
-        : judge(await lifeOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
+        : judge(await climbOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
       console.log(`  ${v.length ? 'ok  ' : 'MISS'} ${line} ${what}${v.length ? ' (' + v[0] + ')' : ''}`);
       if (!v.length) miss++;
     }
-    const again = judge(await lifeOf());
+    const again = judge(await climbOf());
     if (again.length) { console.error('early-pace --mutate: the shipped game reads red after the mutants: ' + again[0]); miss++; }
     console.log(miss ? `early-pace --mutate: ${miss} drift(s) not caught` : `early-pace --mutate: all ${all.length} drifts caught`);
     process.exit(miss ? 1 : 0);

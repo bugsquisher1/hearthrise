@@ -43,7 +43,6 @@ import { renderHonor } from './windows/honor-door.js';
 import { renderHearth } from './windows/hearth-door.js';
 import { renderHavora } from './windows/havora-door.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
-import { renderMonster } from './windows/monster.js';
 import { renderGameMaster } from './windows/game-master.js';
 
 /* A renderer with `.patch` is a component: built once, then patched in place (src/shell/shell.js). */import { renderWiki } from './windows/wiki.js';
@@ -75,6 +74,7 @@ const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.u
 const renderTalentAsk = windowDoor('talent-ask', new URL('./windows/talent-ask.js', import.meta.url).href + stamp, (m) => m.renderTalentAsk);
 const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath);
 const renderCharacters = windowDoor('characters', new URL('./windows/characters.js', import.meta.url).href + stamp, (m) => m.renderCharacters);
+const renderMonster = windowDoor('monster', new URL('./windows/monster.js', import.meta.url).href + stamp, (m) => m.renderMonster);
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
 
 export const WINDOW_RENDERERS = Object.freeze({
@@ -119,6 +119,15 @@ export const WINDOW_RENDERERS = Object.freeze({
   monster: renderMonster,
   wiki: renderWiki,
 });
+
+/* A creature's page comes quietly once the town stands, so its first open waits for nothing: after the town's own files, never beside them. The
+   other late windows wait for their press. */
+const WARM_MS = 3000;
+/** Called with the game's mount (src/app/world-pane.js); returns the cancel. `refresh`: the shell's. */
+export function warmWindows(host, refresh) {
+  const timer = host.setTimeout(() => renderMonster.warm(refresh), WARM_MS);
+  return () => host.clearTimeout(timer);
+}
 
 export const WIDGET_RENDERERS = Object.freeze({
   launchers: renderLaunchers,

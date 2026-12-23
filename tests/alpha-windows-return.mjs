@@ -61,7 +61,7 @@
 //   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
 //         nothing lies on the open panel; shut, the alert and the line stand where they stood
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
-//         foot's "Go to Meadowbrook Thicket", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
+//         foot's "Go to The Sewer", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -109,7 +109,7 @@ async function checks(overrides, shots, opts) {
         const before = await look();
         /* the Sell step is the one gold press: its count and value are the server's (31 Rat Tail at 6, 12 Slime Gel at 5), the locked Sticky Core left out;
            the coach's next step is a press, not the gold one, and the card rings the row it is about */
-        /* (the rows after it are the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Thicket, tests/hunt-summary.mjs T6; and the Next buy
+        /* (the rows after it are the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Sewer, tests/hunt-summary.mjs T6; and the Next buy
            line, this hero's bare helmet slot and where its weight's helmet comes from, AW-98's row; neither is ever gold) */
         if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
         if (before.title !== 'Sell junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
@@ -173,7 +173,7 @@ async function checks(overrides, shots, opts) {
 
       /* AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the Cellar's Level 5 end opened on a greyed
          Hunt again and "Hunt again off: Ground outgrown", and the Next ground row lay under the sticky foot, below the window's edge). The same
-         Level 5 hero, its Cellar hunt ended `outgrown`: the window's ONE gold press is the foot's "Go to Meadowbrook Thicket", inside the window as it
+         Level 5 hero, its Cellar hunt ended `outgrown`: the window's ONE gold press is the foot's "Go to The Sewer", inside the window as it
          opens at 1440x900, 1280x720, 667x375 and 750x342 (a phone's sticky foot that one press alone), Hunt again gone; the press opens Hunts on that ground (the Next ground row's own link) */
       for (const [vp, tag] of [[{ width: 1440, height: 900 }, '1440x900'], [{ width: 1280, height: 720 }, '1280x720'], [{ width: 667, height: 375 }, '667x375'], [{ width: 750, height: 342 }, '750x342']]) {
         const o = await open({ viewport: vp, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
@@ -196,21 +196,21 @@ async function checks(overrides, shots, opts) {
             /* ...and on a short screen the sticky foot is that one press, never a stack over the result (blind newcomer audit v0.3.10: 166 of 248 px at 750x342) */
             foot: Math.round(w.querySelector('.hsum-foot').getBoundingClientRect().height) };
         });
-        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg)
+        if (JSON.stringify(lead.gold) !== '["next-ground:Go to The Sewer:hunts|millrace_sewer|"]' || !lead.inView || lead.again || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(lead.msg)
           || (vp.height < 540 && lead.foot > 64))
-          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to Meadowbrook Thicket alone, in view, no Hunt again, a phone\'s foot one press high');
+          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to The Sewer alone, in view, no Hunt again, a phone\'s foot one press high');
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
         if (tag === '1440x900') {
           await o.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
           await waitWin(o.page, 'hunts', 3000);
           await o.page.waitForTimeout(200);
-          const on = await o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return w ? w.textContent.includes('Meadowbrook Thicket') : false; });
-          if (!on) fails.push('AW-105 Go to did not open Hunts on Meadowbrook Thicket');
+          const on = await o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return w ? w.textContent.includes('The Sewer') : false; });
+          if (!on) fails.push('AW-105 Go to did not open Hunts on The Sewer');
         }
         if (o.errors.length) fails.push('AW-105 console errors at ' + tag + ': ' + o.errors.join(' | ').slice(0, 300));
         await o.ctx.close();
       }
-      /* AW-105c TWO FRIENDS OFF THE CELLAR SEE THE NEXT GROUND TOGETHER (friends playthrough 2026-12-22 F3: the leader's card said Go to Meadowbrook Thicket,
+      /* AW-105c TWO FRIENDS OFF THE CELLAR SEE THE NEXT GROUND TOGETHER (friends playthrough 2026-12-22 F3: the leader's card said Go to The Sewer,
          the friend's a Hunt again for the ground both had outgrown). The leader's one gold press is that ground; the friend's card keeps the Next
          ground row, has no Hunt again, and names the leader who picks it; neither is told to recruit a party. */
       for (const [self, want] of [[0, { gold: ['next-ground'], msg: '' }], [1, { gold: null, msg: 'Bramwell leads the party and picks the hunt.' }]]) {
@@ -231,7 +231,7 @@ async function checks(overrides, shots, opts) {
           return { gold: Array.from(w.querySelectorAll('.hsum-actions button.is-primary')).filter(shown).map((b) => b.getAttribute('data-hs-act')), again: shown(w.querySelector('[data-hs-act="again"]')),
             row: row ? row.textContent : '', msg: w.querySelector('.hh-intent-msg').textContent, recruit: /Recruit your party/.test(w.textContent) };
         });
-        if (!got || got.again || got.recruit || got.row !== 'Next ground: Meadowbrook Thicket' || got.msg !== want.msg || (want.gold ? got.gold.join() !== want.gold.join() : got.gold.length))
+        if (!got || got.again || got.recruit || got.row !== 'Next ground: The Sewer' || got.msg !== want.msg || (want.gold ? got.gold.join() !== want.gold.join() : got.gold.length))
           fails.push('AW-105c the ' + (self ? 'friend\'s' : 'leader\'s') + ' card after a shared Cellar reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         await o.ctx.close();
       }
@@ -313,10 +313,9 @@ async function checks(overrides, shots, opts) {
 
     if (runs('AW-99')) { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
       /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
-         one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 5 to 15, from the recruits' Level 5), the
+         one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 8 to 14: at 10 the Sewer is outgrown), the
          card's and never the advice's (beta audit 2026-12-18), its ring on that page's Enter; another ground pressed, the ring moves to the Thicket's
-         line. (Level 10, was 8: Wickstead opens at 10 since 2026-12-12, so at 8 the advice
-         is the Thicket itself and the page and the ground would be one.) */
+         line. (Level 10: the advice is a ground of its own there.) */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
       const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
       const dressed = (e) => {

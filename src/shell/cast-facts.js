@@ -19,7 +19,7 @@
 import { ABILITIES, ABILITY_RULES, abilitySkill, versionOf, landsBlow, shells } from '../data/abilities.js';
 import { BASIC_EFFECT_SHARE, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { RUNE_FAMILIES, runeTierOf, versionLevel } from '../data/runes.js';
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, shootsItem } from '../data/hunt-roles.js';
@@ -115,16 +115,24 @@ function supplyPart(name, source, have, price, shot, sheaf) {
   return have > 0 ? t('bar.cost_have', { item, n }) : t('bar.cost_none', { item });
 }
 
-/* What one use of a food, drink or attack slot spends: { name, source, have, price, shot }, or null (it spends nothing:
+/** The food or drink a slot naming `id` uses next: the hero's own version of a Shop row while there is any to spend (`c` = castOf's), else `id` itself. */
+export function nextUse(id, c) {
+  const twin = ownVersionOf(id, c && c.set ? c.set.slots : null);
+  return qtyOf(c && c.bag, twin) > 0 ? twin : id;
+}
+
+/* What one use of a food, drink or attack slot spends: { name, source, have, price, shot, after }, or null (it spends nothing:
    a loaded slot with nothing loaded, a shot the worn weapon can't loose, a whetstone or a rune: hunt-roles.js shootsItem,
-   the engine's rule). Own stock first, then the store's row behind it. */
+   the engine's rule). Own stock first, then the store's row behind it (`after`, a Shop food's or drink's own row: { name, price }). */
 function stockOf(a, c, worn) {
   const rows = c.store || [];
   if (a.type === 'consume') {
     const cr = CONSUMABLES[a.id];
     if (cr && cr.source === 'store') {
       const r = rows.find((x) => x.id === a.id);
-      return priced(r) && storeOn(c.set) ? { name: itemName(a.id), source: 'store', price: r.price } : { name: itemName(a.id), source: 'none', have: 0 };
+      const twin = nextUse(a.id, c), have = qtyOf(c.bag, twin), buys = priced(r) && storeOn(c.set);
+      if (twin !== a.id) return { name: itemName(twin), source: 'own', have, after: buys ? { name: itemName(a.id), price: r.price } : null };
+      return buys ? { name: itemName(a.id), source: 'store', price: r.price } : { name: itemName(a.id), source: 'none', have: 0 };
     }
     return { name: itemName(a.id), source: 'own', have: qtyOf(c.bag, a.id) };
   }
@@ -139,7 +147,8 @@ function stockOf(a, c, worn) {
 
 /**
  * THE COST LINE of `a` for this hero: "Cost: 30 mana · 1 Scored Fire Rune (8 g)", "Cost: 1 Salted Shrimp (14 g)",
- * "Cost: 1 shot of Steel Arrows (you have 26)", "No mana" for a free spell, or '' for a slot that spends nothing.
+ * "Cost: 1 Cooked Shrimp, 20 left, then 1 Salted Shrimp (14 g)", "Cost: 1 shot of Steel Arrows (you have 26)", "No mana" for a free spell, or ''
+ * for a slot that spends nothing.
  * `ctx` = castOf's, plus `worn`: the ammo slot's item (a loaded slot's shot).
  */
 export function costLine(a, ctx) {
@@ -154,6 +163,6 @@ export function costLine(a, ctx) {
     return parts.length ? t('bar.cost_line', { parts: parts.join(', ') }) : t('bar.cost_no_mana');
   }
   const s = stockOf(a, c, c.worn);
-  return s ? t('bar.cost_line', { parts: supplyPart(s.name, s.source, s.have, s.price, s.shot, s.sheaf) }) : '';
+  return s ? t('bar.cost_line', { parts: supplyPart(s.name, s.source, s.have, s.price, s.shot, s.sheaf) + (s.after ? t('hunting.and_then') + ' ' + t('bar.cost_price', { item: s.after.name, price: s.after.price }) : '') }) : '';
 }
 

@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1695-attack-conditions.sql — FOUR ACTION-BAR CONDITIONS FOR THE ATTACKS WITH A COUNTER (owner, 2026-12-23: boss mechanics
+-- supabase/migrations/1780-attack-conditions.sql — FOUR ACTION-BAR CONDITIONS FOR THE ATTACKS WITH A COUNTER (owner, 2026-12-23: boss mechanics
 -- to figure out).
 --
--- STATUS: supabase/migration-notes/1695-attack-conditions.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1780-attack-conditions.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). It runs after every file on its base, and after any other full replace of the
 -- metric rows: re-derive the block from the merged registry (below) when a lane between them changed it.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.

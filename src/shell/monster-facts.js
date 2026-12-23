@@ -23,7 +23,7 @@
 // A server-revealed surprise row (`lucky`, `salvage`) stays unlisted,
 // as on the ground's page.
 // ════════════════════════════════════════════════════════════════════════
-import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../data/monsters.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { huntName } from '../session/party-sections.js';
@@ -104,7 +104,7 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
   const mods = dropMods(g, id, at);
   const depth = scale && Number.isInteger(at.step) ? depthOf(g.id, at.step) : null;
   return {
-    id, name: row.name || id, family: row.className || row.family || '', level: monsterLevelOf(row), boss: row.boss === true,
+    id, name: row.name || id, family: row.className || row.family || '', level: shownLevelOf(row), boss: row.boss === true,
     depth: depth ? { at: depth, of: DEPTHS } : null,
     hp: fight.hp,
     maxHit: fight.maxHit,

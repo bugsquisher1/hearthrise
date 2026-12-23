@@ -41,7 +41,7 @@ export function patchRing(root, st, doc, glyphs) {
   text(none, words);
   const buy = pane.querySelector('[data-hs-act="ring-unlock"]');
   prop(pane.querySelector('.hw-ring-do'), 'hidden', ring.unlocked || !ring.offer);
-  /* the price asks once (Sure?), and a purse the server says can't pay it reads "Need 25,000 gp" (QA pass 16: 25,000 gp went on one press) */
+  /* the price asks once (Confirm), and a purse the server says can't pay it reads "Need 25,000 gp" (QA pass 16: 25,000 gp went on one press) */
   text(buy, ring.offer ? payWord(st.sc, 'ring', ring.offer.gold, t('bag.ring_unlock', { gold: gold(ring.offer.gold) }), st.cs) : '');
   /* with no offer the whole row is hidden above; on screen it is off while the press is out or the purse is short */
   prop(buy, 'disabled', !!st.sc.pending || (!!ring.offer && purseShort(st.cs, ring.offer.gold)));

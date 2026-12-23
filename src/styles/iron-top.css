@@ -7,7 +7,7 @@
 
 /* ── the World behind the bar: the canvas fills the screen, the shell (its windows and panels) keeps clear of the bar in town and takes the
    whole height in a hunt (../app/world-pane.js counts the camera's frame from the canvas) ── */
-:root[data-ui="iron"] .app.is-game > .char-strip { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 380px), 1fr) auto minmax(var(--it-r, 290px), 1fr); height: 62px; gap: 10px; align-items: flex-start; padding: 8px 14px 0 !important; border: 0; border-image: none; background: none; pointer-events: none; }
+:root[data-ui="iron"] .app.is-game > .char-strip { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 380px), 1fr) auto minmax(var(--it-r, 290px), 1fr); height: 62px; gap: 10px; align-items: flex-start; padding: 8px 14px 0; border: 0; border-image: none; background: none; pointer-events: none; }
 :root[data-ui="iron"] .app.is-game > .char-strip > * { pointer-events: auto; }
 :root[data-ui="iron"] .game #panel-world { padding: 0; }
 :root[data-ui="iron"] #panel-world .world-stage { border: 0; }
@@ -28,7 +28,7 @@
 :root[data-ui="iron"] .it-heroes :is(.char-unit, .char-unit.is-party) { margin: 0; border: 0; background: none; }
 :root[data-ui="iron"] .it-heroes .char-unit-heroes { gap: 0; }
 :root[data-ui="iron"] .it-heroes :is(.char-unit-head, .char-role, .char-bars) { display: none; }
-:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 142px; min-width: 76px; width: 142px; }
+:root[data-ui="iron"] .it-heroes .char-tab-row { flex: 0 1 auto; min-width: 76px; width: 142px; }
 /* one hero after another, a groove between; a wider one between a party and a hero outside it */
 :root[data-ui="iron"] .it-heroes .char-tab-row + .char-tab-row { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); }
 :root[data-ui="iron"] .it-heroes .char-unit + .char-unit { box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-bronze-d); }
@@ -80,7 +80,7 @@
 :root[data-ui="iron"] .it-go > .hk-n { position: absolute; left: 25px; top: 1px; }
 
 /* ── Tasks, Heroes and the gold ── */
-:root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px !important; right: 14px !important; left: auto !important; }
+:root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hk-tasks-go { width: 50px; min-height: 44px; margin: -4px 0; }
 :root[data-ui="iron"] .hs-launchers > .it-go { margin: -4px 0; }
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hs-purse { gap: 7px; margin: -4px 0; padding: 0 9px 0 11px; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); }
@@ -88,12 +88,12 @@
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) .hs-coin { width: 24px; height: 24px; background: url('../../assets/ui/iron/hud/top-coin.png') center / 24px 24px no-repeat; box-shadow: none; image-rendering: pixelated; }
 
 /* ── in a hunt: small, see-through, beside the Hunt Analyzer; Heroes is its icon alone, the way to a hero outside the party ── */
-:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-widget.is-launchers:has(.it-go) { top: 10px !important; }
+:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-widget.is-launchers:has(.it-go) { top: 10px; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers:has(> .it-go) { height: 34px; border: 0; border-image: none; background: color-mix(in srgb, var(--k-void) 66%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > :is(.hk-tasks-go, .it-go, .hs-purse) { min-height: 34px; margin: 0; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go { padding: 0 8px; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go > span { display: none; }
-:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px !important; }
+:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px; }
 @media (max-height: 899px) {
-  :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 298px !important; }
+  :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 298px; }
 }

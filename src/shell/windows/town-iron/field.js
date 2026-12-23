@@ -120,14 +120,17 @@ function yard(r, x, p) {
   T('scare', p.w * 0.56, 41);
   T('bushA', p.w * 0.83, 24);
   T('well', p.w - 38, 46);
-  if (p.h - p.foot <= 44) return;
-  const y = p.h - 2;
-  T('pumpk', 10, y - 9);
-  T('coldf', 44, y - 24);
-  T('wagon', p.w - 52, y - 18);
-  T('ducks', p.w - 112, y - 10);
-  T('hives', p.mid + 20, y - 22);
-  T('bushA', 86, y - 4);
+  /* the front fence closes the field wherever it fits under the beds; the yard stands before it where there is room for one */
+  const room = p.h - p.foot, y = p.h - 2;
+  if (room < 20) return;
+  if (room > 44) {
+    T('pumpk', 10, y - 9);
+    T('coldf', 44, y - 24);
+    T('wagon', p.w - 52, y - 18);
+    T('ducks', p.w - 112, y - 10);
+    T('hives', p.mid + 20, y - 22);
+    T('bushA', 86, y - 4);
+  }
   for (let X = -4; X < p.w; X += 37) if (Math.abs(X + 18 - p.mid) > 30) std(x, 'fence2', X, p.h + 4);
   std(x, 'gate', p.mid - 15, p.h + 3);
 }

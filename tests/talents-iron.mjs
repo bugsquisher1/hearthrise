@@ -107,6 +107,8 @@ async function checks(overrides, shots, opts) {
         const words = await said(page, '.itl-more');
         if (all) await press(page, act('itl-all'));
         if (await said(page, '.itl-more') !== words || !(await page.$(W + '.itl-more[aria-pressed="' + all + '"]'))) fails.push('TI-1 All Weapons is a switch that changes its words at ' + at);
+        /* read once every mark's picture is in: a busy runner took longer than the 400 ms this waited alone */
+        await wait(page, (w) => { const l = [...document.querySelectorAll(w + '.itl-over .itl-n')]; return l.length > 11 && l.every((b) => { const i = b.querySelector('img'); return !!i && i.complete && i.naturalWidth > 0; }); }, W, 8000);
         await page.waitForTimeout(400);
         const r = await page.evaluate(LOOK, W), where = at + (all ? ', every weapon' : '');
         await shot(page, 'talents-iron-' + at + (all ? '-all' : ''));

@@ -141,7 +141,7 @@ async function checks(overrides) {
     /* BW-1: ALONE, A WARNING AND NEVER A LOCK (the designer's ruling 2, 2026-11-10): the press is on, the warning carries one more line, one confirm calls one fight */
     {
       const { ctx, page, errors, s } = await open({}, QUOTE({ seats: 1, alone: true }));
-      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 50 gp.') fails.push('BW-1 alone reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
+      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2m of stamina and 50 gp.') fails.push('BW-1 alone reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== false) fails.push('BW-1 alone, the press is off');
       if ((await txt(page, '.hw-call-press')) !== 'Call Out the Rat King') fails.push('BW-1 the press reads ' + JSON.stringify(await txt(page, '.hw-call-press')));
       /* BW-10 THE CONFIRM OPENS IN VIEW (QA audit 2026-11-18 N3: it opened under the press, below the page's fold and cut by the Enter foot): the page
@@ -186,14 +186,14 @@ async function checks(overrides) {
     }
     {
       const { ctx, page } = await open({}, QUOTE({ available: false, why: 'call_stamina', covers: 0, seats: 1, alone: true }));
-      if ((await txt(page, '.hw-call-line')) !== 'Requires 2 min of stamina a fight') fails.push('BW-1 a hero with no stamina reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
+      if ((await txt(page, '.hw-call-line')) !== 'Requires 2m of stamina a fight') fails.push('BW-1 a hero with no stamina reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== true) fails.push('BW-1 the press is on with no stamina for a fight');
       await ctx.close();
     }
     /* BW-2: THE SLIDER, THEN ONE PRESS */
     {
       const { ctx, page, s, errors } = await open(PARTY(0), QUOTE({}));
-      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 50 gp.') fails.push('BW-2 the page reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
+      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2m of stamina and 50 gp.') fails.push('BW-2 the page reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== false) fails.push('BW-2 the leader\'s press is off');
       await press(page, '[data-hs-act="call-warn"]', 'BW-2');
       await page.waitForTimeout(150);
@@ -209,14 +209,14 @@ async function checks(overrides) {
       const range = await page.evaluate(() => { const el = document.querySelector('.hw-call-n'); return el ? { min: el.min, max: el.max, value: el.value, shown: el.offsetParent !== null } : null; });
       if (!range || range.min !== '1' || range.max !== String(TOP) || range.value !== '1' || !range.shown) fails.push('BW-2 the slider reads ' + JSON.stringify(range) + ', want 1 to the server\'s ' + TOP);
       const one = await facts(page);
-      const wantOne = { count: 'Fights: 1', 'f-stamina': 'Stamina: 2 min a fight', 'f-cost': 'Cost: 50 gp a fight, win or lose', 'f-limit': 'Time limit: 10 min a fight', 'f-pay': 'Drops on a win. No XP or coin.',
-        'f-total': 'Total: 2.5 min of stamina, 57 gp', 'f-covers': 'Affordable now: 12 fights', 'f-ends': 'Ends on a death, or when stamina runs out' };
+      const wantOne = { count: 'Fights: 1', 'f-stamina': 'Stamina: 2m a fight', 'f-cost': 'Cost: 50 gp a fight, win or lose', 'f-limit': 'Time limit: 10m a fight', 'f-pay': 'Drops on a win. No XP or coin.',
+        'f-total': 'Total: 2.5m of stamina, 57 gp', 'f-covers': 'Affordable now: 12 fights', 'f-ends': 'Ends on a death, or when stamina runs out' };
       if (JSON.stringify(one) !== JSON.stringify(wantOne)) fails.push('BW-2 at one fight the warning reads ' + JSON.stringify(one));
       /* moved to 5, not released: it answers as it moves, and the total is the SERVER'S entry for 5 (10.5 min and 257 gp, not 5 x 2 min and 5 x 50 gp) */
       await slide(page, 5);
       await page.waitForTimeout(150);
       const five = await facts(page);
-      if (five.count !== 'Fights: 5' || five['f-total'] !== 'Total: 10.5 min of stamina, 257 gp') fails.push('BW-2 at five fights the warning reads ' + JSON.stringify({ count: five.count, total: five['f-total'] }));
+      if (five.count !== 'Fights: 5' || five['f-total'] !== 'Total: 10.5m of stamina, 257 gp') fails.push('BW-2 at five fights the warning reads ' + JSON.stringify({ count: five.count, total: five['f-total'] }));
       if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call Out 5 Times') fails.push('BW-2 five fights\' confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
       if (sent(s, 'hr_boss_call').length) fails.push('BW-2 moving the slider sent something');
       await press(page, '[data-hs-act="call-no"]', 'BW-2');
@@ -234,14 +234,14 @@ async function checks(overrides) {
     /* ...a smaller top is the slider's top, and a fight that costs no gold reads so (the server's quote of 0), stamina the same */
     {
       const { ctx, page } = await open(PARTY(0), QUOTE({ max_fights: 7, price: 0, covers: 7, heroes: 2 }));
-      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and no gold.') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
+      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2m of stamina and no gold.') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-2');
       await page.waitForTimeout(150);
       const got = await slide(page, 40);
       await page.waitForTimeout(150);
       const f = await facts(page);
       if (got !== '7' || f.count !== 'Fights: 7') fails.push('BW-2 a top of 7 let the slider reach ' + got + ' and reads ' + JSON.stringify(f.count));
-      if (f['f-cost'] !== 'Cost: no gold' || f['f-total'] !== 'Total: 14.5 min of stamina') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify({ cost: f['f-cost'], total: f['f-total'] }));
+      if (f['f-cost'] !== 'Cost: no gold' || f['f-total'] !== 'Total: 14.5m of stamina') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify({ cost: f['f-cost'], total: f['f-total'] }));
       const heroes = await page.evaluate(() => { const e = document.querySelector('.hw-call-f-heroes'); return e && e.offsetParent !== null ? e.textContent : null; });
       if (heroes !== 'Heroes: 2. Stamina cost applies to each hero.') fails.push('BW-2 two of this account\'s heroes read ' + JSON.stringify(heroes));
       await ctx.close();
@@ -351,7 +351,7 @@ async function checks(overrides) {
       await page.waitForTimeout(500);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/You weren't charged\./.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
-      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 60 gp.') fails.push('BW-3 the page still reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
+      if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2m of stamina and 60 gp.') fails.push('BW-3 the page still reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
       await page.waitForTimeout(500);
@@ -528,9 +528,9 @@ async function checks(overrides) {
       if (b.second.series !== 'Fight 3 of 5' || b.second.name !== 'The Rat King') fails.push('BW-8 the bar of a series reads ' + JSON.stringify({ name: b.second.name, series: b.second.series }));
       if (b.full.series !== '' || b.forged.series !== '' || b.hask.series !== '' || b.chief.series !== '') fails.push('BW-8 a bar with no series reads ' + JSON.stringify([b.full.series, b.forged.series, b.hask.series, b.chief.series]));
       const sr = r.series;
-      if (sr.short.line !== 'Won 2 of 3 fights. Paid 6 min of stamina and 150 gp.') fails.push('BW-8 the summary of a series reads ' + JSON.stringify(sr.short.line));
+      if (sr.short.line !== 'Won 2 of 3 fights. Paid 6m of stamina and 150 gp.') fails.push('BW-8 the summary of a series reads ' + JSON.stringify(sr.short.line));
       if (sr.short.kept !== sr.short.line) fails.push('BW-8 the residue\'s bounds lost the series\' line: ' + JSON.stringify(sr.short.kept));
-      if (sr.free.line !== 'Fight won. Paid 2 min of stamina.') fails.push('BW-8 one fight with no fee reads ' + JSON.stringify(sr.free.line));
+      if (sr.free.line !== 'Fight won. Paid 2m of stamina.') fails.push('BW-8 one fight with no fee reads ' + JSON.stringify(sr.free.line));
       if (sr.none.line !== null || sr.forged.line !== null || sr.lost !== null || sr.none.call !== null) fails.push('BW-8 a room with no series, or a forged one, has a line: ' + JSON.stringify([sr.none.line, sr.forged.line, sr.lost]));
       if (!/^Out of stamina for another fight/.test(sr.words.stamina) || !/^Out of gold for another fight/.test(sr.words.gold)) fails.push('BW-8 a series cut short reads ' + JSON.stringify(sr.words));
       if (!/^Ran out of stamina$/.test(sr.words.ground) || !/^Ran out of stamina$/.test(sr.words.hall)) fails.push('BW-8 a normal hunt, or a hall, reads a series\' end: ' + JSON.stringify(sr.words));

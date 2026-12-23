@@ -339,7 +339,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           read: document.querySelector('[data-hs-win="tally"] .ht-day').innerText, where: document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"] .ht-row-name small')?.innerText,
           who: document.querySelector('[data-hs-win="tally"] .ht-who').textContent, mine: document.querySelector('[data-hs-win="tally"] .ht-mine-head small').textContent, voice: document.querySelector('[data-hs-win="tally"] .ht-voice').textContent }));
         const sp = (s) => String(s).replace(/\u00a0/g, ' ');
-        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid Today: 1 / 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid Today: 1 / 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 25 m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
+        if (head.who !== 'Tamsin Reeve' || head.day !== 'Paid Today: 1 / 3' || head.reset !== '' || sp(head.read).trim() !== 'Paid Today: 1 / 3' || sp(head.where) !== 'Mosslight Glade\nLevel 16, about 25m' || head.mine !== '2 of 3') fails.push('TW-1 her line\'s head reads ' + JSON.stringify(head));
         /* TW-18 NO LINE ENDS ON A DOT (the v0.2.130 gate: "Meadowbrook Thicket ·" / "Level 5"): her window as drawn and squeezed to a phone's 300 px */
         for (const px of [0, 300]) {
           const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -358,7 +358,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25 m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE under it (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -577,7 +577,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* her rows far above this hero wait behind one line (the plain-words pass 2026-12-19), so no row says "Far above your Level" beside it:
            the fold names them once, and the rows behind it are measured with the rest (a closed fold's rows still have their boxes) */
         const fold = await page.evaluate(() => { const d = document.querySelector('[data-hs-win="tally"] .ht-far-more'); return d && { open: d.open, said: d.querySelector('summary').textContent, rows: d.querySelectorAll('.ht-row').length }; });
-        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 25 m') || rows.some((x) => /Far above/.test(x.lvl)))
+        if (!fold || fold.open || fold.said !== '1 more task from Level 16' || fold.rows !== 1 || !rows.some((x) => x.task === 'glade_poachers' && x.lvl === 'Level 16, about 25m') || rows.some((x) => /Far above/.test(x.lvl)))
           fails.push('TW-21 CONTROL: the far row on the phone reads ' + JSON.stringify([fold, rows]));
         const under = rows.filter((x) => x.right > x.pocket);
         if (under.length) fails.push('TW-21 on the phone a row\'s words run under its reward box: ' + JSON.stringify(under));
@@ -596,7 +596,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           const r = document.createRange(); r.selectNodeContents(li.querySelector('.ht-row-name'));
           return { right: Math.round(Math.max(...Array.from(r.getClientRects(), (b) => (b.width ? b.right : -Infinity)))), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
             lvl: li.querySelector('.ht-row-lvl').textContent.replace(/\u00a0/g, ' '), dots: li.querySelectorAll('.ht-row-lvl .hh-sep').length }; });
-        if (!row || row.dots !== 1 || !/^Level 16, about 25 m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
+        if (!row || row.dots !== 1 || !/^Level 16, about 25m · /.test(row.lvl)) fails.push('TW-21 CONTROL: a board of far tasks alone reads ' + JSON.stringify(row));
         else if (row.right > row.pocket) fails.push('TW-21 on the phone a far row\'s words run under its reward box: ' + JSON.stringify(row));
         for (const px of [0, 340, 300, 260]) {
           const dangling = await far.page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"]', px });
@@ -935,12 +935,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         ['here', { tally: null }, { held: [held(9, 25, 'cellar_giant_rats', 'mill_cellar', 'rat')], paid_today: 0 }, Object.assign(boardHeld('cellar_giant_rats'), { hunting: true }),
           (st) => st.voice === '9 down, 16 to go. Every one counts, even while you\'re away.' && st.first.cut === 3 && st.first.where === 'Counting in Mill Cellar'],
         ['paid', clone(TOWN), { held: [], paid_today: 1, recent: [{ claim: 'c9', at: '2025-10-17T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
-          (st) => st.voice === 'There you go, 100 gold and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 4],
+          (st) => st.voice === 'There you go, 100 gp and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 4],
         /* a pay from an older day is not "just paid": her board line */
         ['none', clone(TOWN), { held: [], paid_today: 0, recent: [{ claim: 'c8', at: '2025-10-16T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
           (st) => st.voice === 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.' && st.rows === 4],
         ['capped', clone(TOWN), { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 }, boardHeld('wickstead_turncoats', 'thicket_gray_wolves'),
-          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid Today: 3 / 3' && st.read === 'Paid Today: 3 / 3 · Resets in 6 h' && st.full && st.first.done
+          (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid Today: 3 / 3' && st.read === 'Paid Today: 3 / 3 · Resets in 6h' && st.full && st.first.done
             && st.first.get === 'Complete. Paid after the daily reset. Reward: 780 gp and an Adept Hat' && st.first.cut === 10],
       ];
       for (const [name, env, tally, board, want] of cases) {
@@ -1050,7 +1050,7 @@ const MUTANTS = [
   ['the town coach card docks on top of the Tally', 'src/shell/hud-room.js', '        for (const q of way) if (q.top < top + h + gap && q.bottom + gap > top) { top = q.bottom + gap; moved = true; }', ''],
   /* TW-20 one top bar, the town card hung from its ring (UI audit 2026-11-18 #10, UI-10) */
   ['TW-20 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
-  ['TW-20 the town card points at nothing', 'src/shell/hud-room.js', 'const tip = hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);', 'const tip = null;'],
+  ['TW-20 the town card points at nothing', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);', 'const tip = null;'],
   ['TW-20 the icon row stands short of the bar', 'src/styles/shell.css', '.hs-launchers { display: flex; align-items: stretch; height: calc(54px - var(--art-3));', '.hs-launchers { display: flex; align-items: stretch; height: 40px;'],
   ['TW-20 the ring runs off the top bar', 'src/styles/shell.css', ':is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }', ''],
   /* TW-8 docked (v0.2.130 gate D1) */

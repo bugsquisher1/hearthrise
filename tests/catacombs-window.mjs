@@ -298,7 +298,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.last.join(' | ') !== 'Wing: Bone Wing | Rooms cleared: 11 to 23 | Keys earned: Bronze Bone Key x1 | Key limit reached: 1 not dropped | Rank: #7')
         fails.push('CT-2 the last descent reads ' + JSON.stringify(v && v.last));
       if (!v || v.party.join() !== 'Bram: Room 19') fails.push('CT-2 the party reads ' + JSON.stringify(v && v.party));
-      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3 min per room | Vault door time limit: 10 min')
+      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3m per room | Vault door time limit: 10m')
         fails.push('CT-2 the rules read ' + JSON.stringify(v && v.rules));
       if (!v || v.story) fails.push('CT-2 the Tower\'s Story link shows on the Catacombs tab');
       const bad = await notLabels(page);
@@ -366,7 +366,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const at = (peer) => { C.patchCatacombs(pane, member, S.catacombOf(member), { pending: false }, () => [], [member, peer]);
           const b = pane.querySelector('[data-hs-act="leave-party"]'); return [pane.querySelector('.tk-off-why').textContent, !!b && !b.hidden && b.getClientRects().length > 0]; };
         const idle = at(free), busy = at(boss), b = pane.querySelector('[data-hs-act="leave-party"]');
-        if (b) { b.click(); b.click(); } /* Leave party asks first (Sure?), the second press leaves */
+        if (b) { b.click(); b.click(); } /* Leave party asks first (Confirm), the second press leaves */
         return { idle, busy };
       }, catSection());
       if (JSON.stringify(held.busy) !== JSON.stringify(['Your party leader Brenna is at a job (Catch Shrimp). Leave the party to go alone.', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));

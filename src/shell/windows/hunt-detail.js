@@ -179,10 +179,14 @@ export function patchDo(slot, ctx, l, pending, barWords) {
     patch: (b, x) => {
       text(b, x.act === 'before-bar' ? onBar : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
       if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
+      attr(b, 'data-slot', l.slot === undefined ? null : String(l.slot));   // another own hero's line acts for that hero (heroOf)
       prop(b, 'disabled', pending);
     },
   });
 }
+
+/** The hero a supply line's press is for: the one its line names (`data-slot`), else `cs`, the hero on screen. */
+export const heroOf = (ctx, cs, el) => ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')) || cs;
 
 /* Nobody to bring: the heroes in another party say whose and how to free them; heroes all in this party say nothing; none open, how to play one. */
 export function bringNone(b) {

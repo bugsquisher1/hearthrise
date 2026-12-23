@@ -20,7 +20,7 @@ export const TOWN_TEXT = Object.freeze({
     seat_carried: 'Carried up',
     alert_carried: '{name} was carried up from the Catacombs and lost no XP.',
     /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Your party came home. {member} was carried up and lost no XP.',
+    alert_home: 'Your party returned to town. {member} was carried up from the Catacombs and lost no XP.',
     end_rooms: 'Rooms cleared: {rooms}',
   }),
   clan: Object.freeze({
@@ -63,9 +63,9 @@ export const TOWN_TEXT = Object.freeze({
     the: 'the {name}',
     another_chest: 'another chest',
     max_listings: 'Max listings: {limit}',
-    daily_limit_listings_resets_at: 'You\'ve made all {limit} listings for today. You can list more at {resetWords}.',
-    listing_fee_gold: 'Listing fee: {need} gold',
-    need_gold_have: 'Need {need} gold, have {have}',
+    daily_limit_listings_resets_at: 'You\'ve made all {limit} listings for today. Resets in {left}.',
+    listing_fee_gold: 'Listing fee: {need} gp',
+    need_gold_have: 'Need {need} gp, have {have}',
     there_arent_that_many_left_at_that: 'There aren\'t that many left at that price.',
     only_are_left_at_that_price: Object.freeze({ one: 'Only {available} is left at that price.', other: 'Only {available} are left at that price.' }),
     bag_full_send_it_to_storage: 'Your bag is full. Send it to Storage.',
@@ -165,6 +165,6 @@ export const TOWN_TEXT = Object.freeze({
     fell_blow: 'The last blow',
     alert_spat: '{name} was knocked out in the Burning Tower and lost no XP.',
     /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
-    alert_home: 'Your party came home. {member} was knocked out and lost no XP.',
+    alert_home: 'Your party returned to town. {member} was knocked out and lost no XP.',
   }),
 });

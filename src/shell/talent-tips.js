@@ -50,8 +50,8 @@ function grownAt(n, pick, level) {
   }
   return out;
 }
-/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6 s (from 4 s)") */
-const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%| s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%| s)\))?/gu;
+/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6s (from 4s)") */
+const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%|\s?s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%|\s?s)\))?/gu;
 const num = (s) => Number(String(s || 0).replace(',', '.'));
 /* the tip's numbers matched to the engine's fields: each spot of the tip with its size at `level` (`now`, null when unmatched);
    `any` false when none of them is anything yet */
@@ -66,8 +66,8 @@ function matchSpots(tip, n, pick, level) {
       && (key.startsWith('step.') ? Math.abs(s.v - size) <= 0.3 : s.base ? Math.abs(s.v - s.base - size) < 1e-9 || Math.abs(s.v / s.base - 1 - size / 100) < 1e-9 : Math.abs(s.v - size) < 1e-9);
     const free = spots.filter((s) => s.now === null);
     /* a number the tip says another way (a share of the move's own time, a rounded gain) is the one left of its sort, else the first percent */
-    /* ...a status's or a hold's own length first where it is written "(from 4 s)", a change of anything else where it is not: "Chill 6 s (from 4 s) ·
-       Cooldown +2 s" grows both by 2 s, and the chill's number is never the cooldown's */
+    /* ...a status's or a hold's own length first where it is written "(from 4s)", a change of anything else where it is not: "Chill 6s (from 4s) ·
+       Cooldown +2s" grows both by 2 s, and the chill's number is never the cooldown's */
     const own = (s) => !!s.base === /(statusMs|holdMs)$/.test(key);
     const spot = free.find((s) => fits(s) && own(s)) || free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
     if (!spot) continue;
@@ -114,7 +114,7 @@ export function tipWords(n, pick, level) {
   return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
 }
 
-/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2 s"), one a line (CLAUDE.md §11), or ''
+/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2s"), one a line (CLAUDE.md §11), or ''
     when its tip names no number; the caller then says it in words (talent-says.js). */
 export function effectRows(n, pick, level) {
   const words = tipWords(n, pick, level);

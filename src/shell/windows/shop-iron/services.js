@@ -116,7 +116,7 @@ function stamPan(ctx, st, sc, view, h) {
 const temperRow = (h, view) => { const v = temperPaneOf(h); return v && v.rows.length ? v.rows.find((r) => r.slot === view.tslot) || v.rows[0] : null; };
 function temperPan(ctx, st, sc, view, h) {
   const v = temperPaneOf(h), lv = levelOf(h), max = TEMPER_STEPS.ranks;
-  let pan = title(t('stall.room_temper')) + desc(t(v ? 'stall.temper_what' : 'stall.temper_wait')) + (v ? whoHtml(heroesOf(ctx), h.slot) : ''), foot = saidHtml(sc.msg);
+  let pan = title(t('stall.room_temper')) + desc(v ? t('stall.temper_what', { count: TEMPER_STEPS.ilPerRank }) : t('stall.temper_wait')) + (v ? whoHtml(heroesOf(ctx), h.slot) : ''), foot = saidHtml(sc.msg);
   if (!v) return { pan, foot };
   if (!v.rows.length) {
     if (v.opensAt && Number.isFinite(v.opensAt)) pan += IK.sec(t('stall.sec_needs')) + IK.row(t('stall.hero_level'), (lv ? lv.level : '—') + ' / ' + v.opensAt, { tone: 'loss' }) + IK.row(t('stall.ranks_slot'), String(max)) + IK.row(t('stall.temper_cost'), t('stall.temper_pays'));
@@ -127,7 +127,7 @@ function temperPan(ctx, st, sc, view, h) {
   pan += '<div class="sp-tslots">' + v.rows.map((x) => '<span class="sp-tslot"><button type="button" class="ik-sock is-eq' + (x === r ? ' is-sel' : '') + '" data-hs-act="tslot" data-slot="' + esc(x.slot) + '" aria-pressed="' + (x === r) + '" aria-label="' + esc(slotWord(x.slot) + ', ' + t('stall.rank', { n: x.rank, max })) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.item) + '</span></button>'
     + '<span class="sp-pips" aria-hidden="true">' + Array.from({ length: max }, (_, i) => '<i' + (i < x.rank ? ' class="is-' + (x.kind === 'seat' ? 'off' : 'on') + '"' : '') + '></i>').join('') + '</span></span>').join('') + '</div>'
     + '<h4 class="sp-nm is-small">' + esc(itemName(r.item)) + '</h4><p class="sp-ty">' + esc(slotWord(r.slot) + ' · ' + t(r.kind === 'seat' ? 'stall.rank_off' : 'stall.rank', { n: r.rank, max })) + '</p>';
-  const gains = r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0;
+  const gains = (r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0) * TEMPER_STEPS.ilPerRank;
   /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off; a line each,
      so an arrow or a long price is never cut (review T02) */
   foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) : '')
@@ -156,7 +156,7 @@ function roomWords(ctx, st, h) {
   const q = huntBlockOf(h), v = temperPaneOf(h), p = premiumOf(st.cs);
   return { bless: t('stall.bless_count', { n: blessed, total: heroes.length }),
     stam: !q ? t('stall.unavailable') : q.available ? t(q.party && q.heroes.length > 1 ? 'stall.stam_line_party' : 'stall.stam_line', { hours: span(q.blockMs), price: gold(q.price) }) : t(q.why === 'stamina_full' ? 'stall.stam_full' : q.why === 'block_limit' ? 'stall.stam_limit' : 'stall.unavailable'),
-    temper: !v ? t('stall.unavailable') : v.rows.length || !Number.isFinite(v.opensAt) ? t('stall.temper_line') : t('stall.temper_from', { level: v.opensAt }),
+    temper: !v ? t('stall.unavailable') : v.rows.length || !Number.isFinite(v.opensAt) ? t('stall.temper_line', { count: TEMPER_STEPS.ilPerRank }) : t('stall.temper_from', { level: v.opensAt }),
     prem: !p ? '' : p.active ? t(p.untilMs === null ? 'stall.prem_beta' : 'stall.prem_on') : t('stall.prem_off') };
 }
 
@@ -179,7 +179,7 @@ function askOf(ctx, st, view, key) {
   const r = temperRow(h, view);
   if (!r || r.fee === null || r.why || !canPay(st, r.fee)) return null;
   return r.kind === 'seat' ? { q: t('stall.restore_ask', { slot: slotWord(r.slot), price: gold(r.fee) }), rows: [left(r.fee)], yes: t('stall.restore_verb') }
-    : { q: t('stall.temper_ask', { slot: slotWord(r.slot), rank: r.rank + 1, price: gold(r.fee) }), rows: [[t('stall.item_level'), r.level + ' → ' + (r.level + 1)], [itemName(r.kit), whole(r.kits)], left(r.fee)], yes: t('stall.temper_plain') };
+    : { q: t('stall.temper_ask', { slot: slotWord(r.slot), rank: r.rank + 1, price: gold(r.fee) }), rows: [[t('stall.item_level'), r.level + ' → ' + (r.level + TEMPER_STEPS.ilPerRank)], [itemName(r.kit), whole(r.kits)], left(r.fee)], yes: t('stall.temper_plain') };
 }
 const staminaAsk = (q, h) => (q.party ? t('stall.stam_ask_party', { hours: span(q.blockMs), count: q.heroes.length, price: gold(q.price) }) : t('stall.stam_ask', { hours: span(q.blockMs), name: nameOf(h) || '', price: gold(q.price) }));
 

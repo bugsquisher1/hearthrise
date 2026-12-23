@@ -95,7 +95,7 @@ export function temperPaneHtml() {
     + '<h3 class="hs-sub">' + esc(t('shop.temper_head')) + '</h3>'
     + '<ul class="hw-ledger hw-temper-list"></ul>'
     /* what a rank does, once, behind Details (CLAUDE.md §11: explanations are not standing lines; more.js) */
-    + moreHtml('<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note')) + '</p>', 'hw-temper-more')
+    + moreHtml('<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note', { count: TEMPER_STEPS.ilPerRank })) + '</p>', 'hw-temper-more')
     + '<p class="hh-empty hw-temper-none">' + esc(t('shop.temper_none')) + '</p>'
     + '<p class="hh-intent-msg hw-temper-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -105,7 +105,7 @@ function linesOf(r) {
   const slot = slotWord(r.slot), max = TEMPER_STEPS.ranks;
   const status = r.kind === 'seat' ? t('shop.temper_status_unseated', { slot, rank: r.rank, max })
     : r.level > r.base ? t('shop.temper_status_plus', { slot, rank: r.rank, max, level: r.level, plus: r.level - r.base }) : t('shop.temper_status', { slot, rank: r.rank, max, level: r.level });
-  if (r.kind === 'seat') return [status, t('shop.temper_seat_next', { rank: r.rank }), ''];
+  if (r.kind === 'seat') return [status, t('shop.temper_seat_next'), ''];
   if (r.kind === 'full') return [status, t('shop.temper_full'), ''];
   if (r.kind === 'locked') return [status, r.nextAt ? t('shop.temper_next_at', { level: r.nextAt }) : '', ''];
   /* no "the next rank adds 1 Item Level" line: the section's note says what a rank does once, the press says the price (CLAUDE.md §11).

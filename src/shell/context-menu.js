@@ -128,7 +128,7 @@ export function mountContextMenu(ctx, roots, providers) {
         const e = list.find((x) => x.id === action);
         if (!e) return;
         ev.stopPropagation();
-        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Sure? on its button; a double-click answers nothing */
+        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Confirm on its button; a double-click answers nothing */
         if (e.ask && asked !== e.id) {
           unask();
           if (ev.detail > 1) return;

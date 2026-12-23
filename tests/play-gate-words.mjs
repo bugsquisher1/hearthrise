@@ -39,9 +39,9 @@ async function run(base) {
   const q = { party: true, available: true, blockMs: 7200000, price: 54264, boughtToday: 0, perDay: 2,
     heroes: [{ name: 'Ashwin', price: 54264, n: 1, level: 20 }], skipped: [{ name: 'Brenna', why: 'other_player' }] };
   const ask = SB.staminaAskWords(q);
-  ok('PG-3', ask === 'Buy 2 h of stamina for Ashwin for 54,264 gp? Not covered: Brenna (another player)', 'the party ask reads ' + JSON.stringify(ask));
+  ok('PG-3', ask === 'Buy 2h of stamina for Ashwin for 54,264 gp? Not covered: Brenna (another player)', 'the party ask reads ' + JSON.stringify(ask));
   ok('PG-3', SB.staminaWhoWords(q) === 'For Ashwin · Not covered: Brenna (another player)', 'the Services who line reads ' + JSON.stringify(SB.staminaWhoWords(q)));
-  ok('PG-3', SB.staminaWhoWords({ party: false }) === '' && SB.staminaAskWords({ party: false, blockMs: 7200000, price: 10 }) === 'Buy 2 h of stamina for 10 gp?', 'a hero alone reads party words');
+  ok('PG-3', SB.staminaWhoWords({ party: false }) === '' && SB.staminaAskWords({ party: false, blockMs: 7200000, price: 10 }) === 'Buy 2h of stamina for 10 gp?', 'a hero alone reads party words');
   ok('PG-3', read('src/shell/windows/services.js').includes("text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');"), 'the Services tab\'s Details do not say who the block covers');
   ok('PG-3', read('src/shell/widgets/stamina-buy.js').includes("q.party ? 'hud.stam_quote_one'"), 'a party of one reads "One block" in the panel');
   /* PG-6 */
@@ -64,7 +64,7 @@ async function run(base) {
   const job = { recipe: 'fish_b0', face: 'shrimp', startedAt: t0, endsAt: t0 + 10 * H, due: false, landed: { tries: 2, made: 292 } };
   WI.patchRun(cs, card, job, false);
   const end = parts['.hw-order-end'];
-  ok('PG-8', !parts['.hw-order-run'].hidden && parts['[data-of="left"] dd'].textContent === '7 h 30 m' && parts['[data-of="made"] dd'].textContent === '292 Raw Shrimp'
+  ok('PG-8', !parts['.hw-order-run'].hidden && parts['[data-of="left"] dd'].textContent === '7h 30m' && parts['[data-of="made"] dd'].textContent === '292 Raw Shrimp'
     && parts['.hw-order-bar > i'].style.getPropertyValue('width') === '25%' && end.getAttribute('data-hs-act') === 'tjob-stop' && end.textContent === 'Stop',
     'the running card reads ' + JSON.stringify([parts['.hw-order-run'].hidden, parts['[data-of="left"] dd'].textContent, parts['[data-of="made"] dd'].textContent, parts['.hw-order-bar > i'].style.getPropertyValue('width'), end.getAttribute('data-hs-act'), end.textContent]));
   WI.patchRun(cs, card, Object.assign({}, job, { due: true }), false);

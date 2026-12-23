@@ -1153,6 +1153,8 @@
     "node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate": "in-page-22",
     "node tests/iron-centre.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate": "in-page-22",
+    "node tests/iron-item-look.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate": "in-page-22",
     "node tests/iron-languages.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate": "in-page-22",
     "node tests/iron-market.mjs": "in-page-22",

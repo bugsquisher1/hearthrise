@@ -28,6 +28,13 @@ import { carriedOf } from '../session/item-sections.js';
  */
 export const huntGains = (cs) => cs?.liveLink?.engine.gainsSince?.(savedAt(cs))?.figures() || null;
 
+/** A held task's kills on the ground being hunted as the screen plays them: the server's count (tally section) plus its monster's kills since that
+    save (it stood still 90 s beside a Kills line that rose), one short of done until the server says done. Elsewhere the server's own. */
+export function taskKills(cs, x) {
+  const since = x.done || huntOf(cs)?.huntId !== x.hunt ? 0 : huntGains(cs)?.kinds[x.monster] || 0;
+  return Math.max(x.kills, Math.min(x.target - 1, x.kills + since));
+}
+
 /* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant, else the hunt's own start:
    nothing is saved of it yet), or null out of a hunt. */
 function savedAt(cs) {
@@ -52,6 +59,12 @@ export function carriedNow(cs, since = suppliesSince(cs)) {
 export function heroNow(cs, hero) {
   const f = huntGains(cs), since = suppliesSince(cs), h = hero && f ? f.gained(hero) : hero;
   return h && since ? since.supplied(h, pricesOf(cs).store) : h;
+}
+
+/** The analyzer's party view `party` with what the whole party played since the save (hud-ledger.js crewOf), or `party` itself with no prediction. */
+export function partyNow(cs, party) {
+  const g = cs?.liveLink?.engine.gainsSince?.(savedAt(cs));
+  return party && g?.crew ? g.crew.supplied(g.figures().crew.gained(party), pricesOf(cs).store) : party;
 }
 
 /** The hub's vitals `v` with the XP ring filled by the gains (hud-ledger.js ringWith), or `v` itself with no prediction. */

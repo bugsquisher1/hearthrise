@@ -19,7 +19,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { TOWN_WORKS } from '../../data/town-works.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, prop } from '../../render/paint.js';
-import { gold, whole, clock, localDay, shortTime } from '../../render/format.js';
+import { gold, whole, clock, dayLeft, localDay } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
@@ -34,7 +34,6 @@ import { drawHearth, drawHall, pennant, pennantPole, bowl, flamePip, crest, corn
 import { drawTavern, signsAt } from './town-iron/tavern-scene.js';
 
 const TABS = Object.freeze(['hearth', 'round', 'works']);
-const DAY_MS = 86400000;
 const { powder: POWDERS, round: ROUNDS } = SINK_RULES;
 
 /* ── WHAT BURNS AND WHO BOUGHT IT, at the server's own moment ── */
@@ -138,7 +137,7 @@ function tavernSide(ctx, sc, now) {
   return { ...foot, pan: head(t('estate.tankard')) + desc(t(b ? 'estate.round_does_bonus' : 'estate.round_does', { s: whole(ROUNDS.seconds) }))
     + (b ? IK.sec(t('estate.party_bonus')) + fact('estate.damage_dealt', t('estate.plus_pct', { pct: whole(Math.round((b.pm - 1000) / 10)) }), left ? { tone: 'gain' } : {}) + fact('estate.time_left', left ? span(left) : t('estate.not_active')) : '')
     + IK.sec(t('estate.rounds')) + (up ? fact('estate.fireworks', tick(up.untilMs, 'estate.left_s'), { html: true }) : '')
-    + (q && q.perDay !== null ? fact('estate.rounds_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '') + (q ? fact('estate.resets_in', shortTime(DAY_MS - now % DAY_MS)) : '')
+    + (q && q.perDay !== null ? fact('estate.rounds_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '') + (q ? fact('estate.resets_in', dayLeft(now)) : '')
     + (q ? '<div class="ti-cards">' + roundCards(q).map((c, i) => '<div class="' + (c.done ? 'is-done' : c.next ? 'is-next' : '') + '"><small>' + esc(t('estate.round_' + (i + 1))) + '</small><b>' + esc(c.done ? t('estate.bought') : c.price === null ? '–' : gold(c.price)) + '</b>'
       + (b && b.hours[i] ? '<small>' + esc(t('estate.plus_hours', { n: whole(b.hours[i]) })) + '</small>' : '') + '</div>').join('') + '</div>' : '')
     + (s && s.rounds ? IK.sec(t('estate.recent_rounds')) + none(s.rounds) + s.rounds.filter((r) => r.fromMs <= now).slice(0, 4).map((r) => IK.row(r.by || t('estate.someone'), lasting(r, now) ? t('estate.ago_now') : agoWords(r.untilMs, now), lasting(r, now) ? { tone: 'gain' } : {})).join('') : '') };

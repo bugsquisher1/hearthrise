@@ -735,6 +735,21 @@
 :root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
 
+/* A CONTEXT MENU (float-menu.js: an item's, a player's, an amount): the tip's frame, a row an act, why one is off under it in the muted bone. An item's Loot Rule
+   is its four choices two a line, the one in force lit. */
+:root[data-ui="iron"] .hw-menu { min-width: calc(100 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(3 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; background: none; box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent); }
+:root[data-ui="iron"] .hw-menu-title { padding: calc(1 * var(--m-ap)) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .hw-mi { min-height: calc(14 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); font: 600 var(--t-body)/1.25 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hw-mi:is(:hover, :focus-visible):not(:disabled) { background: color-mix(in srgb, var(--k-bronze-dd) 45%, transparent); color: var(--k-ink); }
+:root[data-ui="iron"] .hw-mi:disabled { color: var(--k-meta); }
+:root[data-ui="iron"] .hw-mi-why { padding: 0 calc(3 * var(--m-ap)) calc(2 * var(--m-ap)); margin-top: calc(-2 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hw-menu-sub { margin-top: calc(2 * var(--m-ap)); padding: calc(3 * var(--m-ap)) calc(3 * var(--m-ap)) calc(1 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .hw-menu-rules { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-menu-rules > .hw-mi { padding: 0 calc(2 * var(--m-ap)); font-size: var(--t-small); text-align: center; box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .hw-menu-rules > .hw-mi[aria-pressed="true"] { color: var(--k-gold); box-shadow: inset 0 0 0 1px var(--k-gold); }
+:root[data-ui="iron"] .hw-menu-rules + .hw-mi-why { margin-top: var(--m-ap); }
+
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */

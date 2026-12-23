@@ -109,8 +109,6 @@ export const DETAILS_TEXT = Object.freeze({
   short_reduction: 'Dmg Red.',
   short_health: 'Health',
   short_mana: 'Mana',
-  ranged_strength: 'Ranged Strength',
-  magic_strength: 'Magic Strength',
   damage_reduction: 'Damage Reduction',
   /* its presses, and what holds one off */
   equip_on: 'Equip on {hero}',

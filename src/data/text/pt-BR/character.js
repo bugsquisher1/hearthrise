@@ -72,7 +72,7 @@ export const CHARACTER = {
   tip_hit: 'A chance de um ataque básico acertar uma criatura do mesmo Nível. Depende da habilidade de combate e do equipamento.',
   tip_hit_2: 'Criaturas com mais defesa são mais difíceis de acertar.',
   tip_crit: 'A chance de um ataque básico causar 50% a mais de dano. Depende do equipamento.',
-  tip_crit_2: 'Habilidades não causam acertos críticos.',
+  tip_crit_2: 'Nas áreas de caça, em vez disso, ela aumenta o dano médio de ataques e habilidades em até 7%.',
   tip_defense: 'A defesa da armadura e do escudo, somada à habilidade Defesa.',
   tip_defense_2: 'Uma Defesa maior faz as criaturas errarem mais.',
   tip_physical: 'Reduz o dano de golpes físicos nas áreas de caça, em comparação com um herói sem equipamento.',

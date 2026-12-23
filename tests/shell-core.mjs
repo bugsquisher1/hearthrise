@@ -1058,7 +1058,8 @@ async function runTests(mods) {
         hunt: { session_id: session, hunt_id: 'meadowbrook_thicket', ended: !!ended, session: ended ? { end_reason: 'stamina' } : {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
-    ok(back && back.kind === 'away' && /^Away 2 h 0 min · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
+    ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
+    ok(back && back.kind === 'away' && /^Away 2h 0m · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
     ok(back && back.id === 'away:s-1:' + T0, 'the line is shown once: its id carries the stamp ' + (back && back.id));
@@ -1105,29 +1106,29 @@ async function runTests(mods) {
     /* A FRIEND'S END SAYS WHAT ENDED IT (friends' panel 2026-11-01: a leader's stamina read "left the hunt"), the server's end_by_why */
     const sentHome = (why) => { const e = env(T0 + H2, true), r = e.read; return Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: why } } : r(k)) }); };
     const tired = AR.awayRecapOf(sentHome('stamina'));
-    ok(tired && /Your party came home\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
+    ok(tired && /Your party returned to town\. Bramwell ran out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
     const walked = AR.awayRecapOf(sentHome(null));
-    ok(walked && /Your party came home. Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
+    ok(walked && /Your party returned to town. Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
     /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
     const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
     const falls = [['the_burning_tower', 'died', undefined, / · Knocked out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
-      ['the_burning_tower', 'party_member_died', 'Beryl', / · Your party came home\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party came home. Beryl died/]];
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Your party returned to town\. Beryl was knocked out and lost no XP/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Your party returned to town. Beryl died/]];
     for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
     const going = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000 + 25 * 60000));
-    ok(going && /Still hunting, 3 h 25 min of stamina left$/.test(going.text), 'a hunt still running says the stamina left: ' + JSON.stringify(going && going.text));
+    ok(going && /Still hunting, 3h 25m of stamina left$/.test(going.text), 'a hunt still running says the stamina left: ' + JSON.stringify(going && going.text));
     const idle = AR.awayRecapOf(withStamina(env(T0 + 8 * 3600000, true), 5 * 3600000 + 46 * 60000, new Date(T0 + 8 * 3600000 - (5 * 3600000 + 46 * 60000)).toISOString()));
-    ok(idle && /Hunt ended 5 h 46 min ago · Out of stamina · Stamina now: 5 h 46 min$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
+    ok(idle && /Hunt ended 5h 46m ago · Out of stamina · Stamina now: 5h 46m$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
     /* A WEEK AWAY READS IN DAYS, ONE SENTENCE A FACT (QA audit 2026-11-18 N6: "Away 176 h 2 min: Wren hunted ...: Level 5 to 10 ... The hunt has ended 164 h 15 min ago") */
     const W = 7 * 24 * 3600000 + 8 * 3600000 + 2 * 60000;
     const week = AR.awayRecapOf(withStamina(env(T0 + W, true), 12 * 3600000, new Date(T0 + W - (6 * 24 * 3600000 + 20 * 3600000 + 15 * 60000)).toISOString()));
     ok(week && /^Away 7 days · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(week.text) && /Hunt ended 6 days ago · /.test(week.text)
       && !/ h \d+ min ago|\d{3,} h /.test(week.text) && !/[a-z]: [A-Z]|\w: Level/.test(week.text), 'a week away: ' + JSON.stringify(week && week.text));
-    eq(AH.spanWords(48 * 3600000), '48 h 0 min', 'two days to the minute still reads in hours');
+    eq(AH.spanWords(48 * 3600000), '48h 0m', 'two days to the minute still reads in hours');
     eq(AH.spanWords(48 * 3600000 + 60000), '2 days', 'past two days, whole days');
     /* QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min": under a minute says seconds */
-    eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50 s | 59 s | 1 min', 'a span under a minute reads in seconds, never 0 min');
+    eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50s | 59s | 1m', 'a span under a minute reads in seconds, never 0 min');
     /* N7 (QA audit 2026-11-18, assumed): a week card counting the 8 h the player had already seen. Ruled out: a return to a hunt still running
        renews the stamp on the first stampAway after the card is read (alerts.js holds it AWAY_READ_MS, 8 s), not ten minutes later, so a tab
        killed a minute after the return leaves the return's stamp, and the next line counts from there (played on the local world: 168 h, Level 8 to 9). */
@@ -1202,12 +1203,12 @@ async function runTests(mods) {
        its own says the night after it (audit 2026-11-29 R-01): the hero waited in town, when and why the hunt ended, nothing earned. */
     const overBefore = endedAt(T0 + H2, T0 - 5 * MIN);
     const night = AR.awayRecapOf(overBefore);
-    ok(night && night.text === 'Away 2 h 0 min · Brannoc waited in town · Hunt ended 2 h 5 min ago · Out of stamina' && night.facts.idle === true
+    ok(night && night.text === 'Away 2h 0m · Brannoc waited in town · Hunt ended 2h 5m ago · Out of stamina' && night.facts.idle === true
       && !night.facts.xp && !night.facts.gold && !night.facts.kills && !night.facts.lvTo,
       'a hunt that ended on its own before the stamp: the night after it, no figure: ' + JSON.stringify(night));
     /* THE CARD NEVER OUTLIVES ITS WORDS (friends' panel): what the hunt does now is the record's; a hunt that ends with the card up takes the card. */
     const up = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000));
-    ok(AR.awayLineNow(withStamina(env(T0 + H2), 2 * 3600000), up) === up.said + ' · Still hunting, 2 h 0 min of stamina left', 'the stamina is the record\'s now');
+    ok(AR.awayLineNow(withStamina(env(T0 + H2), 2 * 3600000), up) === up.said + ' · Still hunting, 2h 0m of stamina left', 'the stamina is the record\'s now');
     ok(AR.awayLineNow(env(T0 + H2, true), up) === null && AR.awayLineNow(env(T0 + H2, false, 's-2'), up) === null, 'the hunt over, or another one open: the card goes');
     /* AN END THAT IS PART OF THE RETURN KEEPS THE CARD (audit 2026-11-15 F9: stamina ran out as the player came back, the settle ended the hunt seconds after the card came up, and "Level 17 to 24" went with it):
        dated by the server within two minutes of the card, the card stays, says the hunt ended and keeps what happened; dated later, the player watched it end and the card goes. */
@@ -1233,7 +1234,7 @@ async function runTests(mods) {
         hunt: { session_id: 's-1', hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } }, watched })[k] });
     const line = AR.awayRecapOf(back(T0 + H2, mark));
-    ok(line && /^Away 1 h 51 min · Brannoc hunted Meadowbrook Thicket · Level 7 to 12, /.test(line.text)
+    ok(line && /^Away 1h 51m · Brannoc hunted Meadowbrook Thicket · Level 7 to 12, /.test(line.text)
       && line.facts.xp === XP_NOW - XP_SEEN && line.facts.gold === (1956 - 1500) - (400 - 300) && line.facts.kills === 244 && line.at === T0 + 9 * MIN,
       'the absence and its numbers count from the server\'s mark, not the renewal: ' + JSON.stringify(line && { text: line.text, facts: line.facts, at: line.at }));
     ok(line && line.facts.xp < XP_NOW - renewal.xp && line.id === 'away:s-1:' + (T0 + 9 * MIN), 'the nine watched minutes are not counted as away: ' + JSON.stringify(line && line.id));
@@ -1273,7 +1274,7 @@ async function runTests(mods) {
     eq(AR.FIRST_AWAY_MIN_MS, 3 * MIN, 'the first return speaks from three minutes');
     ok(AR.awayRecapOf(hero(T0 + 3 * MIN - 1000)) === null, 'under three minutes away is a look, not an absence');
     const first = AR.awayRecapOf(hero(T0 + 3 * MIN));
-    ok(first && /^Away 3 min · Odalys hunted Mill Cellar · Level 3 to 4, /.test(first.text) && /40 kills/.test(first.text) && /\+30 gold/.test(first.text),
+    ok(first && /^Away 3m · Odalys hunted Mill Cellar · Level 3 to 4, /.test(first.text) && /40 kills/.test(first.text) && /\+30 gold/.test(first.text),
       'a new hero back after three minutes is told, from the server\'s numbers: ' + JSON.stringify(first && first.text));
     ok(first && first.minutes === 3 && first.levels === 1 && first.at === T0, 'the line carries its minutes, its Levels and its stamp: ' + JSON.stringify(first));
     /* the hero left at Level 4 and is back at 5: new by the STAMP's Level, not the Level it returns at */
@@ -1312,7 +1313,7 @@ async function runTests(mods) {
     const stamp = { s: 'town:job:' + ID, at: T0, h: 'fish_b0' };
     /* a hero who has never hunted: no hunt section at all */
     const back = AR.awayRecapOf(hero(T0 + H2, true, stamp));
-    ok(back && /^Away 2 h 0 min · Tess at work: Catch Shrimp · /.test(back.text), 'the job line: ' + JSON.stringify(back && back.text));
+    ok(back && /^Away 2h 0m · Tess at work: Catch Shrimp · /.test(back.text), 'the job line: ' + JSON.stringify(back && back.text));
     ok(back && back.action === 'work' && back.button === 'Stop or change it' && back.session === null && back.id === 'away:town:job:' + ID + ':' + T0, 'it opens the Work window and is shown once: ' + JSON.stringify(back));
     /* past its end and not collected yet: the line waits for the server's read */
     const due = hero(T0 + H4 + 5 * MIN, true, stamp);
@@ -1422,17 +1423,17 @@ async function runTests(mods) {
     const hero = (e, stamp) => ({ slot: 0, env: e, record: { residue: stamp ? { awaySeen: { s: 's-y', at: T0, xp: XP.charXpForLevel(30), lv: 30 } } : {} },
       read: (k) => e[k], serverNow: () => T0 + H2, flushResidue: () => Promise.resolve(),
       setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; }, subscribe: () => () => {} });
-    /* the away line: what it did, and why it ended, in training's words */
-    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended \(12 h reached\)$/], ['left', /Training stopped$/]]) {
+    /* the away line: what it did, and why it ended, in training's words ('hours': an older session's 12-hour end; there is no last hour since 1649) */
+    for (const [reason, want] of [['no_fight', /Training ended$/], ['gold_out', /Training ended \(no gold for the next hour\)$/], ['hours', /Training ended$/], ['left', /Training stopped$/]]) {
       const line = AR.awayRecapOf(hero(env('training_yard_ranged', true, reason), true));
-      ok(line && /^Away 2 h 0 min · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
+      ok(line && /^Away 2h 0m · Wren trained Ranged at the Training Yard · /.test(line.text) && want.test(line.text) && !HUNTISH.test(line.text),
         'a yard session ended ' + reason + ': ' + JSON.stringify(line && line.text));
     }
     const still = AR.awayRecapOf(hero(env('training_house_magic', false), true));
     ok(still && /Wren trained Magic on the home dummy · Still training$/.test(still.text) && !HUNTISH.test(still.text), 'a session still running: ' + JSON.stringify(still && still.text));
     /* the alert of a hero not on screen: the label, and Training's own door (never the hunt's restart) */
     const centreOf = (e) => AL.createAlertCenter({ viewed: 1, character: () => hero(e, false), characters: () => [hero(e, false)], subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
-    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended (12 h reached)']]) {
+    for (const [reason, want] of [['gold_out', 'Wren: Training ended (no gold for the next hour)'], ['no_fight', 'Wren: Training ended'], ['hours', 'Wren: Training ended']]) {
       const c = centreOf(env('training_yard_ranged', true, reason));
       const lines = c.list();
       ok(lines.length === 1 && lines[0].kind === 'trained' && lines[0].text === want && lines[0].action === 'training', 'a yard session ended ' + reason + ' alerts ' + JSON.stringify(lines));
@@ -1470,11 +1471,11 @@ async function runTests(mods) {
   const STAMINA_NEXT = 'While your stamina refills, you can work a job.';
   t('R3c the browser closed: the away card says the hero waited in town, and the one thing that would have filled it', () => {
     const night = AR.awayRecapOf(wrenna(NOW, idleSince(END + 8000)));
-    ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town for 5 h 46 min. '
-      + STAMINA_NEXT.replace(/\.$/, '') + ' · Stamina now: 5 h 46 min')
+    ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town for 5h 46m. '
+      + STAMINA_NEXT.replace(/\.$/, '') + ' · Stamina now: 5h 46m')
       && !/ ago\./.test(night.text), 'the second night: ' + JSON.stringify(night && night.text));
     /* the line follows the record while the card is up: the wait grows, and it is the server's clock that says so */
-    ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town for 5 h 56 min.'), 'the wait is the record\'s now');
+    ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town for 5h 56m.'), 'the wait is the record\'s now');
     /* the server put the hero back on its gathering job at the walk home's end (active_since = ended_at + travel): it says so, no wait, no advice */
     const went = AR.awayRecapOf(wrenna(NOW, mining(END)));
     ok(went && went.text.includes('Out of stamina · Back to training') && !/Waited|Start mining/.test(went.text),
@@ -1496,13 +1497,13 @@ async function runTests(mods) {
     ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
     ok(!/Waited in town|Back to /.test((AR.awayRecapOf(wrenna(NOW, mining(END + 2 * H))) || {}).text || ''), 'a job started later was not a resume');
     const unsaid = (AR.awayRecapOf(wrenna(NOW, { gold: 5 })) || {}).text || '';
-    ok(/Hunt ended 5 h 46 min ago · /.test(unsaid) && !/Waited in town|Back to /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
+    ok(/Hunt ended 5h 46m ago · /.test(unsaid) && !/Waited in town|Back to /.test(unsaid), 'no pointer from the server: the old line, nothing guessed: ' + unsaid);
   });
   t('R3d the hunt viewed: the summary card says what came after, from the server\'s pointer', () => {
     const atEnd = AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1');
     eq(atEnd, STAMINA_NEXT, 'watched as it ends: the one next thing, no wait yet');
     const leftOpen = AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000)), 's-1');
-    eq(leftOpen, 'Waited in town for 2 h 0 min. ' + STAMINA_NEXT, 'a page left open on the card');
+    eq(leftOpen, 'Waited in town for 2h 0m. ' + STAMINA_NEXT, 'a page left open on the card');
     eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Back to training', 'a resumed job');
     eq(AH.endCardAfter(wrenna(END + MIN, fueling(END)), 's-1'), '', 'a retired fuel run\'s pointer says nothing');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { session: 's-2' }), 's-1'), '', 'an older summary says nothing of today');
@@ -1555,20 +1556,20 @@ async function runTests(mods) {
   t('R3e the next line fits the end: a boss room says none, a purse run dry with food off the bar says to put it on', () => {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'boss_felled', { hunt: 'krells_hold_hall' }), 's-1'), '', 'Krell\'s Hall won, watched as it ends');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'boss_felled', { hunt: 'millrace_sewer_called' }), 's-1'), '', 'a called room won');
-    eq(AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000), 'died', { hunt: 'krells_hold_hall' }), 's-1'), 'Waited in town for 2 h 0 min.', 'a hall lost, the page left open: the wait, no advice');
+    eq(AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000), 'died', { hunt: 'krells_hold_hall' }), 's-1'), 'Waited in town for 2h 0m.', 'a hall lost, the page left open: the wait, no advice');
     /* A CLIMB (QA gate 2026-11-17: "Start a gathering job" topped the Tower's card after a fall and a party member leaving): its own label
        rows say how it ended, so no hunt advice under any end */
     eq(['died', 'party_member_left', 'gold_out', 'stamina'].map((r) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), r, { hunt: 'the_burning_tower' }), 's-1')),
       ['', '', '', ''], 'a climb\'s end gives no hunt advice');
     const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }] };
     const goldOut = (inventory) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'gold_out', { settings: bar, inventory }), 's-1');
-    eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Put Cooked Trout on your action bar, so you use it before buying more.', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
+    eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Put Cooked Trout on your Action Bar, so you use it before buying more.', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
     eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Lower Gold to keep in Hunt prep, or pack your own supplies.', 'only what the bar names: the old line');
     eq(goldOut({}), 'Lower Gold to keep in Hunt prep, or pack your own supplies.', 'nothing in the bag: the old line');
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
-    ok(away.includes('Waited in town for 5 h 46 min. Put Cooked Trout on your action bar, so you use it before buying more'), 'the away card says it too: ' + away);
+    ok(away.includes('Waited in town for 5h 46m. Put Cooked Trout on your Action Bar, so you use it before buying more'), 'the away card says it too: ' + away);
     const hall = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'boss_felled', { hunt: 'krells_hold_hall' })) || {}).text || '';
-    ok(hall.includes('Waited in town for 5 h 46 min · Stamina now: 5 h 46 min') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
+    ok(hall.includes('Waited in town for 5h 46m · Stamina now: 5h 46m') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
   });
   /* R3f WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/hunt-after.js): the hunt page's one control, the running
      hunt's plan and what came of an ended hunt's choice, each from the server's sections alone. */
@@ -1712,7 +1713,7 @@ async function runTests(mods) {
       const centre = centreOf(cs);
       const line = awayLine(centre);
       ok(line, 'the return raised no card: ' + JSON.stringify(centre.list().map((a) => a.kind)));
-      ok(/^Away 13 h 0 min · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
+      ok(/^Away 13h 0m · Ashwick hunted Mosslight Glade · Level 57 to 58, \+[\d,]+ Level XP · /.test(line.text), 'the hunt the yard took over is told: ' + line.text);
       ok(line.text.includes('Ashwick was killed by Warband Captain in Mosslight Glade · You lost 441,672 Level XP · 3 Blessings saved 1,325,016 Level XP and are now used up'),
         'the death is told, in the server\'s numbers: ' + line.text);
       ok(/Ashwick is training Melee at the yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'then the yard, its levels and where it stands: ' + line.text);
@@ -1728,7 +1729,7 @@ async function runTests(mods) {
       /* the yard ended too: the server's link has moved on to it, and its start past the stamp still says it took over */
       const over = heroOf(yard({ ended: true, from: T0 + 12 * H }), STAMP, T0 + 30 * H);
       const overC = centreOf(over), later = awayLine(overC);
-      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && /Training ended \(12 h reached\)/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
+      ok(later && /Ashwick hunted Mosslight Glade/.test(later.text) && / · Training ended \(/.test(later.text), 'a yard over since: ' + JSON.stringify(later && later.text));
       overC.destroy();
       /* never another session: a yard started before the stamp, with no link to it, is no part of the absence */
       const before = heroOf(Object.assign(yard({ ended: true, from: T0 - H }), {}), STAMP, T0 + 30 * H);
@@ -1751,7 +1752,7 @@ async function runTests(mods) {
         hunt: { session_id: S2, hunt_id: 'training_yard_melee', ended: false, session: {}, hero: {}, pose: { units: [] } } };
       const cs = heroOf(env, { s: S2, at: T0, xp: XP57, lv: 57, h: 'training_yard_melee', k: 'melee', sx: MX40, sl: 40 }, T0 + 10 * H);
       const line = AR.awayRecapOf(cs);
-      ok(line && /^Away 10 h 0 min · Ashwick trained Melee at the Training Yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'the yard\'s line: ' + JSON.stringify(line && line.text));
+      ok(line && /^Away 10h 0m · Ashwick trained Melee at the Training Yard · Melee 40 to 42, \+[\d,]+ Melee XP · Still training$/.test(line.text), 'the yard\'s line: ' + JSON.stringify(line && line.text));
       const block = AW.awayBlockOf(cs, line);
       eq([block.result.level, block.result.figs.map((f) => f.label)], [{ name: 'Melee', from: 40, to: 42 }, ['Melee XP']], 'the card: Melee 40 to 42, and its XP');
       eq([block.go, block.label], ['train', 'Open Training'], 'its door is Training, never "See the hunt"');
@@ -2222,7 +2223,7 @@ async function runTests(mods) {
         const back = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         const centre = centreOf(back);
         const line = awayLine(centre);
-        ok(line && line.facts.idle === true && /^Away 10 h 0 min · Wrenna waited in town · Hunt ended 10 h 30 min ago · Ground outgrown/.test(line.text)
+        ok(line && line.facts.idle === true && /^Away 10h 0m · Wrenna waited in town · Hunt ended 10h 30m ago · Ground outgrown/.test(line.text)
           && !/Level \d+ to|Level XP|gold|kills/.test(line.text), 'the hunt viewed: the night after it is told, with no figure: ' + JSON.stringify(line && line.text));
         const b = line ? AW.awayBlockOf(back, line) : {};
         eq([b.place, b.result && b.result.level, b.result && b.result.figs.length, b.best, b.cause, b.flame, b.why, b.go, b.label],
@@ -2231,7 +2232,7 @@ async function runTests(mods) {
         const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
         seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
         const wait = AW.awayBlockOf(seen, AR.awayRecapOf(seen));
-        ok(/^It ended 10 h 30 min ago\. Recruit your party, /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
+        ok(/^It ended 10h 30m ago\. Recruit your party, /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
         /* read (closed): the stamp goes idle, and the next return, however long, says nothing of this hunt again */
         centre.dismiss(line.key);
         for (const fn of back.subs) fn(back, 'changed');
@@ -2248,7 +2249,7 @@ async function runTests(mods) {
       /* THE BROWSER CLOSED: the stamp was the running hunt's when the game closed, and the Cellar ended in the night: the hunt's own line */
       const closed = heroOf(env(), running, END + 8 * H);
       const hunted = AR.awayRecapOf(closed);
-      ok(hunted && !hunted.facts.idle && /^Away 8 h 1 min · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
+      ok(hunted && !hunted.facts.idle && /^Away 8h 1m · Wrenna hunted Mill Cellar · Level 4 to 5, /.test(hunted.text) && /Ground outgrown/.test(hunted.text),
         'the browser closed: the hunt line, its Levels and why it ended: ' + JSON.stringify(hunted && hunted.text));
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
       eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'The Great Hearth burned 12 Remains for +5% Luck.', 'ground', 'Go to Meadowbrook Thicket'],
@@ -2295,7 +2296,7 @@ async function runTests(mods) {
     t('R10 the analyzer says which figure its coins row is, on the hero\'s tab and the party\'s (post-patch audit, analyzer)', () => {
       const html = AN.renderAnalyzer({});
       ok(/<dt>Coins<\/dt><dd data-stat="gold">/.test(html) && !/<dt>Gold<\/dt><dd data-stat="gold">/.test(html), 'the coins row is labelled Coins');
-      ok(/<dt>Coins \+ Loot\/h<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
+      ok(/<dt>Gold and Loot\/h<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is gold and loot');
     });
 
     t('R11 an own supply says how long it lasts at the hunt\'s rate, once the server rates it (critic 2026-12-13 C1-F28)', () => {
@@ -2303,7 +2304,7 @@ async function runTests(mods) {
         { item: 'small_potion', source: 'own', count: 0 }] };
       const bag = [{ id: 'cooked_shrimp', qty: 83 }, { id: 'raw_meat', qty: 5 }, { id: 'small_potion', qty: 4 }];
       const got = AN.ownSuppliesLast(hero, bag, 60 * MIN);
-      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1 h, 83 left: 1 h 23 m; a store line and an unused one say nothing');
+      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1h, 83 left: 1h 23m; a store line and an unused one say nothing');
       eq(AN.ownSuppliesLast(Object.assign({}, hero, { rated: false }), bag, 60 * MIN).size, 0, 'before the server rates the hunt: no forecast');
       eq(AN.ownSuppliesLast(hero, [], 60 * MIN).size, 0, 'none left in the bag: no line');
     });
@@ -2525,7 +2526,7 @@ const MUTANTS = [
   { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
   { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
-  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lvTo: lv.level, xp: lv.xp - was.xp,', to: 'lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },
@@ -2567,7 +2568,7 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.'", to: "wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins, so your gold fell to your {floor} reserve.'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: 'Set "Out of Stamina or Supplies" to "Continue Hunting" in the Party window.', to: 'set Leave if anyone leaves.' },
+  { test: 'R3p', file: 'src/data/text/away.js', from: 'Set "When Stamina or Supplies Run Out" to "Continue Hunting" in the Party window.', to: 'set Leave if anyone leaves.' },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'To keep your hero busy, open Hunts and choose an option under Completion Settings.'", to: "next_gather: 'To keep your hero busy, open Hunts and choose an option under After the hunt.'" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',

@@ -6606,6 +6606,12 @@ jobs:
         run: |
           node tests/iron-centre.mjs
           node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate
+      # tests/iron-item-look.mjs
+      - name: An item under the new interface - its comparison, its menu and its hover card read whole and alike
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-item-look.mjs
+          node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
       # tests/iron-languages.mjs
       - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
         if: ${{ !cancelled() }}

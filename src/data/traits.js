@@ -164,7 +164,7 @@ export const TRAITS = Object.freeze({
     when: W('self_mana_pct', 'lt', 30), tip: '−{pct}% damage taken below 30% mana' }),
   /* necklace */
   lime_pit: T({ n: 30, name: 'Lime Pit', slot: 'necklace', raises: 'offense', key: 'poison', source: 'catacomb_flooded_wing', seat: 'mage',
-    when: on('sickness'), tip: '+{pct}% damage vs poisoned targets' }),
+    when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
   early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', movesTo: 'hobbs_fell', seat: 'melee_dps',
@@ -187,7 +187,7 @@ export const TRAITS = Object.freeze({
   bolting_team: T({ n: 39, name: 'Bolting Team', slot: 'earrings', raises: 'offense', key: 'rally', source: 'ox_road', seat: 'melee_dps',
     when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party is below 50% health' }),
   sour_vault: T({ n: 40, name: 'Sour Vault', slot: 'earrings', raises: 'defense', key: 'status_guard', source: 'catacomb_flooded_wing', seat: 'tank',
-    when: on('sickness'), tip: '−{pct}% damage taken from poisoned enemies' }),
+    when: on('sickness'), tip: '−{pct}% damage taken from Sick enemies' }),
   /* THE ICEHOUSE (the designer, 2026-12-15, next-grounds-2026-12-15.md section 2): the steel ground at 45-54 drops helmets and boots, so
      its two are a tank's boots and a mage's helmet. Packed ice holds until it cracks; a clear head is one no monster is casting at */
   packed_ice: T({ n: 41, name: 'Packed Ice', slot: 'boots', raises: 'defense', key: 'whole', source: 'the_icehouse', seat: 'tank',
@@ -265,7 +265,7 @@ export const TRAITS = Object.freeze({
   last_light: T({ n: 70, name: 'Last Light', slot: 'boots', raises: 'offense', key: 'dry_healer', source: 'mosslight_glade', seat: 'melee_dps',
     when: W('ally_mana_pct', 'lt', 50, 'healer'), tip: '+{pct}% damage while your healer is below 50% mana' }),
   spore_dust: T({ n: 71, name: 'Spore Dust', slot: 'helmet', raises: 'offense', key: 'poison', source: 'mosslight_glade', seat: 'mage',
-    when: on('sickness'), tip: '+{pct}% damage vs poisoned targets' }),
+    when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   covering_shot: T({ n: 72, name: 'Covering Shot', slot: 'body', raises: 'offense', key: 'cover', source: 'bellstone_cut', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 70, 'healer'), tip: '+{pct}% damage while your healer is below 70% health' }),
   first_blast: T({ n: 73, name: 'First Blast', slot: 'helmet', raises: 'offense', move: 'spell', key: 'fresh', source: 'bellstone_cut', seat: 'mage',

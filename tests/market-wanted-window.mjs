@@ -252,7 +252,7 @@ async function checks(overrides, shots, opts) {
       if (!read || after.length !== 1 || !(after[0].market.items || []).includes('wolf_pelt')) fails.push('MW-TAGS the bag\'s opening did not read ONE market_wants naming its stacks: ' + JSON.stringify(after.map((b) => b.market)));
       await a.hover('.hw-pocket[data-item="wolf_pelt"]');
       /* the tip's rows (CLAUDE.md §11): the Wanted's price beside the shop's own */
-      const tip = await wait(a, () => { const x = (document.querySelector('.hw-tip.is-on') || {}).innerText || ''; return /\bWanted\n90 gp each\b/.test(x) && /\bSell Price\n7 gp each\b/.test(x); }, null, 3000);
+      const tip = await wait(a, () => { const x = (document.querySelector('.hw-tip.is-on') || {}).innerText || ''; return /\bWanted\n90 gp each\b/.test(x) && /\bShop Pays\n7 gp each\b/.test(x); }, null, 3000);
       if (!tip) fails.push('MW-TAGS the bag\'s tip does not say the Wanted beside the shop: ' + JSON.stringify(await textOf(a, '.hw-tip')));
       await shot(a, 'wanted-bag-tip-1440x900');
       await a.hover('.hw-pocket[data-item="rat_tail"]');

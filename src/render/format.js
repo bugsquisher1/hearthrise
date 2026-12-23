@@ -88,12 +88,12 @@ export function hoursMinutes(ms) {
   return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + 'h';
 }
 
-/** "4 h", "1 h 30 m", "45 m" from ms (how long a stamina refill restores, how much is left). */
+/** "4h", "1h 30m", "45m" from ms (how long a stamina refill restores, how much is left). */
 export function hoursWords(ms) {
   if (!ok(ms) || ms < 0) return DASH;
   const m = Math.floor(ms / 60000);
   const h = Math.floor(m / 60), r = m % 60;
-  return h && r ? say('{h} h {m} m', { h, m: r }) : h ? h + ' h' : say('{m} m', { m: r });
+  return h && r ? say('{h}h {m}m', { h, m: r }) : h ? say('{h}h', { h }) : say('{m}m', { m: r });
 }
 
 /* The player's own clock and language, made once (the HUD's display tick reads them several times a second). */
@@ -133,3 +133,18 @@ export function chance(f) {
 
 /** A length of time as the new HUD writes it: 9h 42m, 42m (hoursWords, each number beside its unit). */
 export const shortTime = (ms) => hoursWords(ms).replace(/(\d)\s(?=[^\d\s])/g, '$1');
+/** ...a running one's: 48s before its first minute, '' with none. */
+export const lengthWords = (ms) => (!ok(ms) ? '' : ms < 60000 ? Math.max(0, Math.floor(ms / 1000)) + 's' : shortTime(ms));
+
+/** WHAT IS STILL TO COME, AS A LENGTH (owner, 2026-12-22: "Resets in 4h 12m", never a clock time): "2d 5h" from a day on, else shortTime's
+    "4h 12m", rounded up to the minute and at least one, so it never says 0m of something still waited for. A dash for a time that has passed. */
+export function timeLeft(ms) {
+  if (!ok(ms) || ms < 0) return DASH;
+  const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
+  return d ? d + 'd' + (h ? ' ' + h + 'h' : '') : shortTime(m * 60000);
+}
+/** How long until the server's day turns over (00:00 UTC), when every daily limit resets, from the server's clock (this device's before that is read). */
+export function dayLeft(nowMs) {
+  const now = ok(nowMs) ? nowMs : Date.now();
+  return timeLeft((Math.floor(now / DAY_MS) + 1) * DAY_MS - now);
+}

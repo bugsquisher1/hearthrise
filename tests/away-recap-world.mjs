@@ -224,8 +224,8 @@ try {
       step('CONTROL AR-13 the tab was hidden for real, then shown', hid === 'hidden' && seen === '["hidden","visible"]', JSON.stringify({ hid, seen }));
       const said = card ? Array.from(card.matchAll(/Reached Level (\d+)/g), (m) => Number(m[1])).sort((a, b) => a - b) : [];
       const held = (await levels()).sort((a, b) => a - b);
-      step('AR-13 a page hidden four hours comes back to its card within 35 s, every hero\'s Level the server\'s',
-        !!card && /Away 4 h/.test(card) && said.length === 4 && JSON.stringify(said) === JSON.stringify(held),
+      step('AR-13 a page hidden four hours comes back to its card within 35s, every hero\'s Level the server\'s',
+        !!card && /Away 4h/.test(card) && said.length === 4 && JSON.stringify(said) === JSON.stringify(held),
         JSON.stringify({ after, said, held, card: card && card.slice(0, 400) }));
       tab.close();
     } finally { h.close(); }
@@ -239,7 +239,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel Catch Shrimp\. Done in 1 h \d+ min\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Done in 1h \d+m\./.test(line) && /Everyone is busy\. Nothing needs you right now\./.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -342,7 +342,7 @@ try {
     const q = await enter('nightowl');
     const line = await cardOf(q, 30000);
     await q.shot('ar6c-eight-hours');
-    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line }));
+    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /Away 8h/.test(line), JSON.stringify({ running, line }));
     await q.close();
   }
 
@@ -359,7 +359,7 @@ try {
     const q = await enter('wren');
     const line = await cardOf(q, 30000);
     await q.shot('ar6d-level-one');
-    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line, stamp }));
+    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /Away 8h/.test(line), JSON.stringify({ running, line, stamp }));
     await q.close();
   }
 
@@ -430,7 +430,7 @@ try {
     /* Tyler 27-1 (2026-11-20, src/shell/carry-on.js): Carry on is the card's ONE gold press for the account; the hero's block keeps Hunt again */
     step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt again the hero\'s own under Details, nothing beside it',
       /* the row's gold is what the purse kept (audit 2026-11-18 A6) */
-      !!line && /^Away 14 h \d+ min Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
+      !!line && /^Away 14h \d+m Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
       && !!beside.hero && /^Cardy Meadowbrook Thicket/.test(beside.hero) && /Out of stamina/.test(beside.hero)
       && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt again', JSON.stringify({ line, beside }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-go"]');
@@ -546,8 +546,8 @@ try {
     const line = await cardOf(q, 30000);
     const gold = await q.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="away"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     await q.shot('ar12-night-after');
-    step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
-      !!line && /Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
+    step('AR-12 the night after is told: away 10h, in town, why the hunt ended, no figure, and the next ground is its press',
+      !!line && /Away 10h \d+m/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
       && JSON.stringify(gold) === '["Go to The Sewer"]', JSON.stringify({ line, gold }));
     /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A card is read when it is
        CLOSED (fit bar C2, src/shell/away-recap.js THE CARD STAYS: a page left with it up keeps it for the next load), so the player presses OK;

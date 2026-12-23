@@ -251,7 +251,7 @@ export const REASONS = Object.freeze({
     { cond: '!sends ||', words: "t('annex.changes', { count: sends }) : t('share.nothing')", where: 'Apply Plan with nothing to change: the line at the foot says so' },
   ],
   'src/shell/windows/hearth-iron.js': [
-    { cond: 's.out || s.busy', words: "(s.out ? '<small class=\"is-why\">' + esc(t('annex.hunting')) + '</small>' : '')", where: 'the Auto-burn choices: "Unavailable While Hunting" stands in their heading; busy is a press waiting for its answer' },
+    { cond: 's.out || s.busy', words: "why: s.out ? t('annex.auto_locked') : ''", where: 'the Auto-burn choices: "Setting Locked While Hunting" stands in their heading; busy is a press waiting for its answer' },
     { cond: 's.out || s.busy || !s.flame.keep', words: "k.keep === 'off' ? t('annex.burns_out')", where: 'Sell the Rest: the same heading while hunting; with Auto-burn off, the lit choice right above it reads "Off: Fire burns out"' },
   ],
   'src/shell/windows/house-works-body.js': [

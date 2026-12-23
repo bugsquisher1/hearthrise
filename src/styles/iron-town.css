@@ -283,10 +283,9 @@
 :root[data-ui="iron"] .ti-luck > b { font: 700 var(--t-h1)/1.05 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gold); }
 :root[data-ui="iron"] .ti-luck > span { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .ti-luck i { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
-/* on a low screen two short facts share a line where both fit, so the switches under them stay in view */
-@media (max-height: 899px) { :root[data-ui="iron"] .ti-two { display: flex; flex-wrap: wrap; column-gap: 18px; } :root[data-ui="iron"] .ti .ti-counter .ti-two > .ik-row { flex: 1 1 auto; } }
 :root[data-ui="iron"] .ti-hearth .ik-row.is-hint > b { text-decoration: underline dotted var(--k-bronze); text-underline-offset: 3px; cursor: help; }
-:root[data-ui="iron"] .ti-hearth .ik-sec > small { order: 1; font: 500 var(--t-small)/1.4 var(--f-ui); letter-spacing: 0; color: var(--k-loss); }
+:root[data-ui="iron"] .ti-hearth .ik-sec > small { order: 1; font: 500 var(--t-small)/1.15 var(--f-ui); letter-spacing: 0; color: var(--k-loss); }
+:root[data-ui="iron"] .ti-hearth .ik-sec > .ti-said { order: 1; margin: 0; padding: 0; line-height: 1.15; letter-spacing: 0; text-align: right; }
 :root[data-ui="iron"] .ti-bare { padding: 6px 0 4px; }
 :root[data-ui="iron"] .ti-bare > b { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ti-keeps { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 8px; }
@@ -301,6 +300,19 @@
 :root[data-ui="iron"] .ti-check > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
 :root[data-ui="iron"] .ti-check[aria-checked="true"] > i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .ti .ti-check:disabled { color: var(--k-count); cursor: default; }
+/* a low screen: two short facts share a line, the three Auto-burn choices stand side by side and what it takes lies smaller, so every row of the panel is in view. Where
+   that is not enough, the steps of [data-low] (../shell/windows/hearth-iron.js fit) */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ti-two { display: flex; flex-wrap: wrap; column-gap: 18px; }
+  :root[data-ui="iron"] .ti .ti-counter .ti-two > .ik-row { flex: 1 1 auto; }
+  :root[data-ui="iron"] .ti-hearth .ti-line > :is(.ik-sock, .hw-ico) { width: 40px; height: 40px; }
+  :root[data-ui="iron"] .ti-keeps { flex-direction: row; margin: 4px 0; }
+  :root[data-ui="iron"] .ti .ti-keep { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; height: 38px; padding: 0 7px; white-space: nowrap; }
+}
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck > b { font-size: var(--t-h2); }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck i { display: inline; margin-right: 8px; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-line { padding: 2px 0; }
+:root[data-ui="iron"] .ti-hearth:is([data-low="2"], [data-low="3"]) .ti-next, :root[data-ui="iron"] .ti-hearth[data-low="3"] .ti-more, :root[data-ui="iron"] .ti-hearth[data-low="4"] .ti-rise { display: none; }
 
 /* ── CHOOSE A SIDE: the road to Morrow across the top (town-iron/camp.js), a side under each camp, what joining costs between them ── */
 :root[data-ui="iron"] .ti-join { display: flex; flex-direction: column; height: auto; }
@@ -324,11 +336,13 @@
 :root[data-ui="iron"] .ti-side-do > button { flex: 1; min-width: 0; margin: 0; }
 :root[data-ui="iron"] .ti-side-do > span { flex: 1; text-align: center; font: 700 var(--t-body)/2.1 var(--f-label); letter-spacing: .05em; color: var(--k-meta); }
 :root[data-ui="iron"] .ti-side-do > .is-gain { color: var(--k-gain); }
-/* it stands over the action bar in a large World; in a smaller one the bar and the dock wait under it, as under the Hunt Report */
-:root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: calc(50% - 44px); }
-@media (max-width: 1599px), (max-height: 959px) {
-  :root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: 50%; }
-  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
-  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+/* the bar and the dock wait under it, as under the Hunt Report; in a large World it stands over the action bar and they stay */
+:root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: 50%; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: calc(50% - 44px); }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: visible; }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: var(--hs-op, 1); pointer-events: auto; }
 }
 @media (max-height: 899px) { :root[data-ui="iron"] .ti-join > .ti-scene { height: 252px; } }

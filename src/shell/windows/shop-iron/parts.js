@@ -30,8 +30,8 @@ export function paintFaces(root, ctx) {
   for (const c of root.querySelectorAll('canvas[data-face]')) paintHead(ctx.doc, c, heroAt(ctx, Number(c.getAttribute('data-face'))), Number(c.getAttribute('data-px')));
 }
 
-/** The heroes in a row, the picked one lit: which hero a service is bought for. */
-export const whoHtml = (heroes, picked) => '<div class="sp-who" role="group">' + heroes.map((h) => '<button type="button" class="hh-seg" data-hs-act="who" data-slot="' + h.slot + '" aria-pressed="' + (h.slot === picked) + '">'
+/** The heroes in a row, the picked one lit: which hero a service is bought for. `form`: is-under, the name under the face on a low screen too. */
+export const whoHtml = (heroes, picked, form = '') => '<div class="sp-who ' + form + '" role="group">' + heroes.map((h) => '<button type="button" class="hh-seg" data-hs-act="who" data-slot="' + h.slot + '" aria-pressed="' + (h.slot === picked) + '">'
   + faceHtml(h, 18) + '<span>' + esc(nameOf(h) || '') + '</span></button>').join('') + '</div>';
 
 /** Facts two to a line: [label, value, IK.row options]. */

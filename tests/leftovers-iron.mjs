@@ -15,7 +15,8 @@
 //         nothing; a full fire can't be fed; while a hero hunts Auto-burn is held and says why; with no Remains the window says so
 //   LO-3  the switch off: the live Hearth, Choose a Side and Wardrobe as they were, and the new drawings and their words never asked for
 //   LO-4  Choose a Side at both sizes: the road is drawn with both sides' banners inside it, every press in view without a scroll
-//   LO-5  it says what joining costs, a side's press asks first and one Join is sent; the party then walks to the side it joined, and Close closes
+//   LO-5  it says what joining costs, a side's press asks first and one Join is sent; the party then walks to the side it joined, and Close closes; no
+//         other hero's view opens it again, and a side joined on another device closes it
 //   LO-6  the Faction page's road, joined and changing: each hero stands where the server's own standing puts it, and a press's question stays in view
 //   LO-7  the Wardrobe at both sizes, the Crowns store closed and open: every look stands on its board, no name is cut, the figure and its back in the
 //         mirror are drawn, every fact and press is in view
@@ -25,10 +26,10 @@
 // ci-step: in-page-22 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
+// mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
 // mutant-anchors: src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { CROWN_STORE } from '../src/data/crown-store.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
@@ -51,6 +52,9 @@ const hearth = (height = 9000, o = {}) => (e) => {
   e.bank = Object.assign({}, e.bank, { bones: 409, bone_chips: 128 });
   e.hearth_fire = { marks: 3, of: 5, fuel: 40000, goal: 70000, need: 1240, pm: 1190, full: false, next: { id: 'hr1', starts: new Date(Date.parse(e.now) + 76 * 36e5).toISOString(), ends: new Date(Date.parse(e.now) + 148 * 36e5).toISOString() }, lit: null };
 };
+
+/* the same account with its hero out on a hunt: the fixture's own */
+const hunting = (env) => (e) => { const keep = HUNT.map((k) => [k, e[k]]), st = e.state; env(e); for (const [k, v] of keep) e[k] = v; e.state = st; };
 
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const w = (id) => '[data-hs-win="' + id + '"] ';
@@ -97,7 +101,9 @@ async function joinLooks(open, shot, fails) {
 }
 
 async function joinRules(open, shot, fails) {
-  const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: faction({ canJoin: true }) }), W = w('faction-join');
+  /* two heroes play at once, each on its own reading of the choice */
+  const two = (e) => { faction({ canJoin: true })(e); e.account = Object.assign({}, e.account, { max_concurrent: 2 }); };
+  const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: two }), W = w('faction-join');
   const joins = () => s.calls.filter((c) => c.name === 'hr_faction_join'), read = () => words(page, W + '.ti-sides');
   if (!up || !(await joinUp(page))) fails.push('LO-5 CONTROL: Choose a Side did not open');
   else {
@@ -124,9 +130,23 @@ async function joinRules(open, shot, fails) {
     if (!stand.length || stand.some((x) => x < 40)) fails.push('LO-5 the party did not walk to the side it joined: ' + JSON.stringify(stand));
     await page.click(W + '[data-hs-act="fx-not-now"]');
     if (!(await wait(page, () => !document.querySelector('[data-hs-win="faction-join"]:not(.is-leaving)')))) fails.push('LO-5 Close left the window open');
+    /* the choice was every hero's: one not viewed since still holds the reading from before it until its own answer lands, and must not ask or say it
+       again (town review T52) */
+    await page.route(/hr-accrue|hr_load/, async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.fallback(); });
+    await page.click('.char-tab[data-slot="1"]');
+    if (await wait(page, () => document.querySelector('[data-hs-win="faction-join"]:not(.is-leaving)'), null, 2500)) fails.push('LO-5 viewing another hero after the Join opened the window again: ' + JSON.stringify(await words(page, W + '.hs-win-body')));
   }
   if (errors.length) fails.push('LO-5 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
+  /* joined on another device while the choice stood open here: it closes, for nobody pressed Join in it */
+  const o = await open({ viewport: SIZES[0], before: iron, mutateEnv: faction({ canJoin: true }) });
+  if (!o.up || !(await joinUp(o.page))) fails.push('LO-5 CONTROL: Choose a Side did not open a second time');
+  else {
+    o.s.env.factions = sides(o.s.env, { side: 'first_flame' });
+    await pushEnvelope(o.page, o.s);
+    if (!(await wait(o.page, () => !document.querySelector('[data-hs-win="faction-join"]:not(.is-leaving)'), null, 2500))) fails.push('LO-5 a side joined elsewhere left the window standing: ' + JSON.stringify(await words(o.page, W + '.ti-sides')));
+  }
+  await o.ctx.close();
 }
 
 /* the Faction page: the road over the approved columns, the heroes where the server's own numbers put them */
@@ -171,6 +191,7 @@ async function factionLooks(open, shot, fails) {
 const LOOKS = Object.keys(OUTFIT_ROWS).filter((id) => OUTFIT_ROWS[id].shop), BASE = ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'], WORN = 'frost_reaver', PLACE = 'pine_feller', STAFF = 'grave_warden';
 const wardrobe = (o = {}) => (e) => {
   inTown(e);
+  if (o.heroes) { e.name = 'Ada Thorn'; e.hero_slots = Array.from({ length: o.heroes }, (_, i) => i); e.account = Object.assign({}, e.account, { max_concurrent: o.heroes }); }
   e.outfit = { worn: o.worn === undefined ? WORN : o.worn, base: { head: 13, body: 5, legs: 3, feet: 0 }, owned: BASE.concat(o.premium === false ? o.kept || [] : LOOKS) };
   e.crowns = { open: !!o.open, balance: o.balance === undefined ? 1250 : o.balance, version: 1, owned: o.kept || [], per_day: 10, today: o.today || 0, store: CROWN_STORE.map((r) => ({ item: r.item, kind: r.kind, look: r.look, crowns: r.crowns })) };
 };
@@ -185,13 +206,16 @@ const FITTING = (q) => {
   const root = document.querySelector(q + '.sp'), win = root.closest('.hs-win').getBoundingClientRect(), box = (e) => (typeof e === 'string' ? root.querySelector(e) : e).getBoundingClientRect(), st = box('.sp-stage'), looks = Array.from(root.querySelectorAll('.sp-look'));
   const inked = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lo = -1; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) lo = Math.floor(i / 4 / c.width); return lo; };
   const pan = root.querySelector('.sp-pan'), acts = box('.sp-acts'), me = root.querySelector('.sp-me'), back = root.querySelector('.sp-back');
-  return { looks: looks.length, feet: [...new Set(looks.map((b) => inked(b.querySelector('canvas'))))], cut: looks.filter((b) => { const n = b.querySelector('.sp-bd'); return n.scrollWidth > n.clientWidth + 1; }).map((b) => b.innerText),
+  /* the heroes at the counter: each name whole, on one line under its face */
+  const who = Array.from(root.querySelectorAll('.sp-who > button')), names = who.map((b) => { const f = box(b.querySelector('.sp-face')), n = b.lastElementChild, r = box(n); return r.top >= f.bottom - 1 && r.height < 24 && n.scrollWidth <= n.clientWidth + 1 && r.right <= box(b).right + 1; });
+  const top = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) return Math.floor(i / 4 / c.width); return 99; };
+  return { face: Array.from(root.querySelectorAll('.sp-who canvas')).every((c) => top(c) < 8), who: names.length + (names.every(Boolean) ? ' named under their faces' : ' ' + JSON.stringify(names)), looks: looks.length, feet: [...new Set(looks.map((b) => inked(b.querySelector('canvas'))))], cut: looks.filter((b) => { const n = b.querySelector('.sp-bd'); return n.scrollWidth > n.clientWidth + 1; }).map((b) => b.innerText),
     stage: Math.round(st.height), wall: Math.round(box('.sp-room canvas').height), front: inked(me) > 50, behind: inked(back) > 50 && me.toDataURL() !== back.toDataURL(), acts: acts.height > 20 && acts.bottom <= win.bottom + 1,
     scrolls: Math.max(0, pan.scrollHeight - pan.clientHeight), purse: box('.sp-purse').height > 0 };
 };
 async function wardrobeLooks(open, shot, fails) {
-  for (const [name, o] of [['closed', {}], ['open', { open: true, kept: [PLACE] }]]) for (const viewport of SIZES) {
-    const at = ' (' + name + ') at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: wardrobe(o), shippedFonts: true });
+  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? SIZES.slice(0, 1) : SIZES) {
+    const at = ' (' + name + ') at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: name === 'hunt' ? hunting(wardrobe(o)) : wardrobe(o), shippedFonts: true });
     if (!up || !(await wardrobeUp(page))) fails.push('LO-7 the Wardrobe did not open' + at);
     else {
       await page.mouse.move(5, 300);
@@ -200,7 +224,7 @@ async function wardrobeLooks(open, shot, fails) {
       await page.waitForTimeout(900);
       const r = await page.evaluate(FITTING, S), tall = viewport.height >= 900;
       await shot(page, 'leftovers-wardrobe-' + name + '-' + viewport.width);
-      if (r.looks !== LOOKS.length || r.feet.join() !== '52' || r.cut.length || r.stage !== (name === 'open' ? (tall ? 298 : 156) : tall ? 316 : 174) || r.wall < r.stage - 2 || !r.front || !r.behind || !r.acts || r.scrolls > 1 || r.purse !== tall) fails.push('LO-7 the Wardrobe' + at + ' reads ' + JSON.stringify(r));
+      if (r.who !== '4 named under their faces' || !r.face || r.looks !== LOOKS.length || r.feet.join() !== '52' || r.cut.length || r.stage !== (name === 'hunt' ? 130 : name === 'open' ? (tall ? 298 : 156) : tall ? 316 : 174) || r.wall < r.stage - 2 || !r.front || !r.behind || !r.acts || r.scrolls > 1 || r.purse !== tall) fails.push('LO-7 the Wardrobe' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-7 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -230,8 +254,10 @@ async function wardrobeRules(open, shot, fails) {
     await page.waitForTimeout(900);
     if (sets().length !== 1 || sets()[0].p_outfit !== PLACE) fails.push('LO-8 Equip sent ' + JSON.stringify(sets()));
     if (!(await page.$(S + '.sp-look[data-look="' + PLACE + '"] .sp-flag.is-on')) || !/Unequip/i.test(await read())) fails.push('LO-8 the look put on is not shown as worn: ' + JSON.stringify(await read()));
+    if (!/Pine Feller equipped\./.test(await read())) fails.push('LO-8 Equip did not say what it did: ' + JSON.stringify(await read()));
     await page.click(S + '[data-hs-act="wd-off"]');
     await page.waitForTimeout(900);
+    if (!/Pine Feller unequipped\./.test(await read())) fails.push('LO-8 Unequip did not say what it did: ' + JSON.stringify(await read()));
     if (sets().length !== 2 || sets()[1].p_outfit !== null) fails.push('LO-8 Unequip sent ' + JSON.stringify(sets()));
     /* THE STORE OPENS: a price a look, Keep asks before a Crown is spent */
     await push({ open: true, balance: 1250 });
@@ -256,17 +282,52 @@ async function wardrobeRules(open, shot, fails) {
   }
   if (errors.length) fails.push('LO-8 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
+  /* opened again it serves the hero on screen, not the one picked at the counter the last time */
+  const o = await open({ viewport: SIZES[0], before: iron, mutateEnv: wardrobe({ heroes: 2 }) }), lit = () => o.page.$eval(S + '.sp-who > [aria-pressed="true"]', (b) => b.getAttribute('data-slot'));
+  if (!o.up || !(await wardrobeUp(o.page))) fails.push('LO-8 CONTROL: the Wardrobe did not open for two heroes');
+  else {
+    await o.page.click(S + '.sp-who > [data-slot="1"]');
+    await o.page.waitForTimeout(250);
+    const picked = await lit();
+    await o.page.keyboard.press('Escape');
+    await wait(o.page, () => !document.querySelector('[data-hs-win="shop"]'));
+    await wardrobeUp(o.page);
+    if (picked !== '1' || (await lit()) !== '0') fails.push('LO-8 opened again the Wardrobe serves hero ' + (await lit()) + ' after ' + picked + ' was picked, with hero 0 on screen');
+  }
+  await o.ctx.close();
+}
+
+/* the fire as drawn, art px: how many columns it lights, and the hottest of its two outer ones */
+const FIRE = (q) => {
+  const c = document.querySelector(q + '.ti-canvas canvas'), k = c.width / Math.round(c.getBoundingClientRect().width / 4), W = Math.round(c.width / k), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cols = [];
+  for (let x = 40; x < W - 60; x++) { let n = 0; for (let y = 0; y < 76; y++) { const i = (Math.floor(y * k) * c.width + Math.floor(x * k)) * 4; if (d[i] > 225 && d[i + 1] > 110 && d[i + 2] < 110) n++; } cols.push(n); }
+  const lit = cols.map((n, x) => (n > 1 ? x : -1)).filter((x) => x >= 0);
+  return { wide: lit.length ? lit[lit.length - 1] - lit[0] + 1 : 0, edge: lit.length ? Math.max(cols[lit[0]], cols[lit[lit.length - 1]]) : 0 };
+};
+async function fireLooks(open, shot, fails) {
+  const at = {};
+  for (const height of [900, roomMpts(7)]) {
+    const { ctx, page, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: hearth(height) });
+    if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 CONTROL: the Hearth did not open for its fire');
+    else { await page.waitForTimeout(700); at[height] = await page.evaluate(FIRE, w('hearth')); await shot(page, 'leftovers-hearth-fire-' + height); }
+    await ctx.close();
+  }
+  const low = at[900], full = at[roomMpts(7)];
+  if (!low || !full || low.wide < 12 || low.wide > full.wide * 0.8 || low.edge > 8) fails.push('LO-1 a low fire is cut off at its sides, not smaller: ' + JSON.stringify({ low, full }));
 }
 
 async function hearthLooks(open, shot, fails) {
-  for (const viewport of SIZES) {
-    const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: hearth(), shippedFonts: true });
+  for (const [viewport, out] of [[SIZES[0], ''], [SIZES[1], ''], [SIZES[0], ' in a hunt']]) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height + out, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: out ? hunting(hearth()) : hearth(), shippedFonts: true });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-1 the Hearth did not open' + at);
     else {
       await page.mouse.move(5, 300);
       await page.waitForTimeout(900);
       const r = await page.evaluate(LOOK, [w('hearth'), '.ti-rem, .ti-mark']);
-      await shot(page, 'leftovers-hearth-' + viewport.width);
+      await shot(page, 'leftovers-hearth-' + viewport.width + (out ? '-hunt' : ''));
+      /* every row is in view, the last of them the Hearthrise's date (town review T51) */
+      const said = await words(page, w('hearth') + '.ti-pan');
+      if (r.scrolls > 1 || !/Hearthrise Next XP Bonus \+22% Fuel Required 1,240 Next Hearthrise \S+/i.test(said)) fails.push('LO-1 the panel' + at + ' is cut short: ' + JSON.stringify([r.scrolls, said]));
       if (r.colors < 40 || r.signs !== 7 || r.out.length || r.over.length || !r.foot || !r.wide || r.pan < 120 || r.bar) fails.push('LO-1 the Hearth' + at + ' reads ' + JSON.stringify(r));
     }
     if (errors.length) fails.push('LO-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -276,7 +337,7 @@ async function hearthLooks(open, shot, fails) {
 
 async function hearthRules(open, shot, fails) {
   {
-    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: hearth() });
+    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: hearth(), shippedFonts: true });
     const burns = () => sent(s, 'hr_flame_burn');
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-2 CONTROL: the Hearth did not open');
     else {
@@ -293,7 +354,15 @@ async function hearthRules(open, shot, fails) {
       if (b.length !== 1 || b[0].body.p_item !== 'grave_dust' || b[0].body.p_count !== 96) fails.push('LO-2 one press sent ' + JSON.stringify(b.map((x) => x.body)));
       const after = await words(page, w('hearth') + '.ti-counter');
       if (!/Burned 96/.test(after) || !after.includes('+' + pct(luckPm(plan.height)) + '%')) fails.push('LO-2 after the burn the counter reads ' + JSON.stringify(after));
+      /* the answer stands on the Remains' own heading, over nothing, and the panel still holds every row */
+      const line = await page.evaluate((q) => { const r = document.querySelector(q), p = r.querySelector('.ti-pan'), m = r.querySelector('.ik-sec > .ti-said'); return { on: m ? m.parentElement.innerText.replace(/\s+/g, ' ') : '', scrolls: p.scrollHeight - p.clientHeight }; }, w('hearth') + '.is-iron');
+      if (!/^Remains Burned 96$/i.test(line.on) || line.scrolls > 1) fails.push('LO-2 the burn\'s answer reads ' + JSON.stringify(line));
       await shot(page, 'leftovers-hearth-burned');
+      /* the town's fuel is counted once a minute: the row says so until the server's next number */
+      if (!/Fuel Required Updating/i.test(after)) fails.push('LO-2 after the burn Fuel Required reads ' + JSON.stringify(after));
+      s.env.hearth_fire.need = 1144;
+      await pushEnvelope(page, s);
+      if (!(await wait(page, (q) => /Fuel Required\s+1,144/i.test(document.querySelector(q).innerText), w('hearth') + '.ti-pan', 3000))) fails.push('LO-2 the new count is not shown: ' + JSON.stringify(await words(page, w('hearth') + '.ti-pan')));
       /* a setting answers by its own mark, with no line of words under it */
       s.answer.hr_flame_stoke_set = (q) => { s.env.flame.stoke = q.p_rule; return { ok: true, envelope: s.next() }; };
       const mark = w('hearth') + '[data-hs-act="flame-sell-rest"]', lit = () => page.$eval(mark, (e) => e.matches('.is-on, :checked, [aria-pressed="true"], [aria-checked="true"]') || !!e.querySelector(':checked'));
@@ -307,7 +376,7 @@ async function hearthRules(open, shot, fails) {
     await ctx.close();
   }
   for (const [name, env, off, re] of [['full', hearth(roomMpts(7)), '[data-hs-act="flame-burn"]:disabled', /Fire Full .*Fire Is Full/i], ['bare', (e) => { hearth()(e); e.flame.fuel = { dragon_bones: 128 }; }, '[data-hs-act="flame-burn"]:disabled', /No Remains Dropped by monsters.*Burn Remains/i],
-    ['hunting', (e) => { const keep = HUNT.map((k) => [k, e[k]]), st = e.state; hearth()(e); for (const [k, v] of keep) e[k] = v; e.state = st; }, '[data-hs-act="flame-keep"][data-keep="full"]:disabled', /Auto-burn Unavailable While Hunting/i]]) {
+    ['hunting', hunting(hearth()), '[data-hs-act="flame-keep"][data-keep="full"]:disabled', /Auto-burn Setting Locked While Hunting/i]]) {
     const { ctx, page, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: env });
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-2 CONTROL: the ' + name + ' Hearth did not open');
     else {
@@ -337,7 +406,7 @@ async function switchOff(open, fails) {
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
-    if (runs('LO-1')) await hearthLooks(open, shot, fails);
+    if (runs('LO-1')) { await hearthLooks(open, shot, fails); await fireLooks(open, shot, fails); }
     if (runs('LO-2')) await hearthRules(open, shot, fails);
     if (runs('LO-3')) await switchOff(open, fails);
     if (runs('LO-4')) await joinLooks(open, shot, fails);
@@ -350,6 +419,11 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
+  ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],
+  ['LO-1 the panel is cut short on a low screen', 'src/styles/iron-town.css', '.ti-keeps { flex-direction: row; margin: 4px 0; }', '.ti-keeps { margin: 4px 0; }'],
+  ['LO-1 a hunt cuts the panel short', 'src/shell/windows/hearth-iron.js', "for (const low of ['0', '1', '2', '3', '4'])", "for (const low of ['0'])"],
+  ['LO-2 a burn says nothing', 'src/shell/windows/hearth-iron.js', '{ said: s.said.burn }', '{}'],
+  ['LO-2 Fuel Required keeps the old number after a burn', 'src/shell/windows/hearth-iron.js', "counting ? t('annex.fuel_counting')", "false ? t('annex.fuel_counting')"],
   ['LO-2 the promise forgets the stack before it', 'src/shell/windows/hearth-iron.js', 'units += b.units; height = b.height;', 'units += b.units;'],
   ['LO-2 a setting says itself twice', 'src/shell/windows/hearth.js', 'const quiet = uiIron(ctx.doc);', 'const quiet = false;'],
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
@@ -357,10 +431,17 @@ const MUTANTS = [
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
   ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: 252px; }', '.ti-join > .ti-scene { height: 340px; }'],
   ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
+  ['LO-5 every other hero says it again', 'src/shell/windows/faction-join.js', "all.some((o) => {", "[cs].some((o) => {"],
+  ['LO-5 a side joined elsewhere leaves the choice standing', 'src/shell/windows/faction-join.js', 'if (open && showing && f && f.side &&', 'if (false && f && f.side &&'],
   ['LO-5 the party stays on the road after it joined', 'src/shell/windows/town-iron/camp.js', 'if (from === to || still(doc)) { put(to); stand(); return; }', 'if (from !== to || still(doc)) { put(from); stand(); return; }'],
   ['LO-6 a change does not move the heroes', 'src/shell/windows/character/iron-faction.js', 'stand = at * (1 - 2 * done);', 'stand = at;'],
   ['LO-7 the looks hang over their boards', 'src/shell/windows/shop-iron/wardrobe.js', 'Object.freeze([2, 6, 60, 54])', 'Object.freeze([2, 0, 60, 54])'],
   ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-stage { height: 174px; }', '.sp-stage { height: 316px; }'],
+  ['LO-7 a hero\'s name stands beside a small face', 'src/styles/iron-shop.css', '.sp-who:not(.is-under) > .hh-seg { flex-direction: row;', '.sp-who > .hh-seg { flex-direction: row;'],
+  ['LO-7 a raised ax pushes the face out of its square', 'src/shell/hero-face.js', 'return Math.max(at.top, TOPS.get(sprite));', 'return at.top;'],
+  ['LO-7 a hunt pushes the facts out of view', 'src/shell/windows/shop-iron/wardrobe.js', "for (const low of ['0', '1', '2'])", "for (const low of ['0'])"],
+  ['LO-8 Equip says only that it saved', 'src/shell/windows/shop-iron/wardrobe.js', 'ev, el, repaint, SAID);', 'ev, el, repaint);'],
+  ['LO-8 the Wardrobe opens on the hero picked last', 'src/shell/windows/shop-iron.js', 'build(root); view.who = null;', 'build(root);'],
   ['LO-8 Keep spends Crowns without asking', 'src/shell/windows/shop-iron/wardrobe.js', "if (action === 'wd-keep' || !now || !sc.ask || sc.ask.said !== said)", 'if (!now)'],
   ['LO-8 a closed store shows its prices', 'src/shell/windows/wardrobe.js', 'const offer = c && c.open ? c.store.get(id) || null : null;', 'const offer = c ? c.store.get(id) || null : null;'],
   ['LO-8 the mirror never turns', 'src/shell/windows/shop-iron/wardrobe.js', 'TURN[(at + TURN.length / 2) % TURN.length]', 'TURN[TURN.length / 2]'],

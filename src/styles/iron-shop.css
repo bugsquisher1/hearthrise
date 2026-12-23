@@ -248,6 +248,15 @@
   :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-stage.is-priced { height: 156px; }
   :root[data-ui="iron"] :is(.sp-me, .sp-back) { width: 192px; height: 192px; }
   :root[data-ui="iron"] .sp-me { left: 8px; bottom: 7px; }
+  /* two shelves of looks and their names end inside a hunt's window */
+  :root[data-ui="iron"] .is-looks:not(.is-priced) > .sp-ware { height: 132px; }
+  :root[data-ui="iron"] .is-looks:not(.is-priced) > .sp-ware .sp-bd { top: 110px; }
+  :root[data-ui="iron"] .is-looks:not(.is-priced) > .sp-look .sp-ic { top: 2px; }
+  /* a hunt's window is lower still (../shell/windows/shop-iron/wardrobe.js fit) */
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-counter[data-low="1"] > .sp-stage { height: 130px; }
+  :root[data-ui="iron"] .sp-counter[data-low="1"] :is(.sp-me, .sp-back) { width: 128px; height: 128px; }
+  :root[data-ui="iron"] .sp-counter[data-low="1"] .sp-me { left: 40px; }
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-counter[data-low="2"] > .sp-stage { display: none; }
   :root[data-ui="iron"] .sp-back { left: -26px; bottom: -9px; }
   :root[data-ui="iron"] .sp-look-h { margin: calc(2 * var(--m-ap)) 0 0; }
   :root[data-ui="iron"] .sp-niche { background-size: calc(196 * var(--m-ap)) calc(104 * var(--m-ap)); }
@@ -272,8 +281,8 @@
   /* who it helps reads before the numbers it carries: both are there, the first without a scroll */
   :root[data-ui="iron"] .sp-counter.is-picked .sp-stats { order: 1; margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-who { margin: calc(2 * var(--m-ap)) 0; }
-  :root[data-ui="iron"] .sp .sp-who > .hh-seg { flex-direction: row; justify-content: center; gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap); }
-  :root[data-ui="iron"] .sp .sp-who .sp-face { transform-origin: 50% 50%; width: 32px; height: 32px; padding: 0; overflow: hidden; background: none; }
+  :root[data-ui="iron"] .sp .sp-who:not(.is-under) > .hh-seg { flex-direction: row; justify-content: center; gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap); }
+  :root[data-ui="iron"] .sp .sp-who:not(.is-under) .sp-face { transform-origin: 50% 50%; width: 32px; height: 32px; padding: 0; overflow: hidden; background: none; }
   :root[data-ui="iron"] .sp-tslots { margin: calc(2 * var(--m-ap)) 0; gap: var(--m-ap) 0; }
   /* the heroes one purchase covers, a line each, so the auto-buy under them needs no scroll */
   :root[data-ui="iron"] .sp-covers > .sp-hero { padding: 0; }

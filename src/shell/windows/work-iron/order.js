@@ -9,6 +9,8 @@
 //                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it. An order the server quotes open is never drawn short
+//   at another job   the order says which job the hero is at and its time left, with Stop Current Job in Start's place (Collect once due); the yes
+//                    stops it and the order stays on the board, ready to start (Tyler 2026-12-23)
 //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
 //   train after      "Train After This Job" and the skill (1687-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
 //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
@@ -116,7 +118,9 @@ function boardHtml(cs) {
     + '<p class="wk-supply"><span class="wk-supply-w"></span><span class="wk-go"></span></p>'
     + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('worth', 'bench.shop_value', { tone: 'gold' })
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' }) + '</div>'
-    + '<div class="wk-do">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
+    + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
+    + '<div class="wk-busy-ask" hidden></div>'
+    + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
     + '</div>'
     + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('sent', 'bench.sent_to') + row('gain', 'bench.skill_xp') + row('after', 'bench.after_job') + '</div>'
     + '<div class="wk-run-do"><small class="wk-run-note">' + esc(t('bench.stop_note')) + '</small>' + IK.btn(t('bench.stop_job'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
@@ -347,8 +351,10 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const start = order.querySelector('.wk-start');
   prop(start, 'disabled', !f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0));
   attr(start, 'data-off-why', why || null);
-  /* ...and says it beside the button, not only on a press (town review T88: a gray Start in a hunt or while training, with no reason in view) */
-  const said = !!why && !sc.pending && !f.asking;
+  patchBusy(order, st, v.job, !!sc.pending, view);
+  /* ...and says it over the button, not only on a press (town review T88: a gray Start in a hunt or while training, with no reason in view); the job
+     running is the row over it already */
+  const said = !!why && !sc.pending && !f.asking && (!!v.block || !v.job);
   text(order.querySelector('.wk-why'), said ? why : '');
   prop(order.querySelector('.wk-why'), 'hidden', !said);
   text(start, f.asking ? t('controls.loading') : t('bench.start_trade', { trade: TRADES[r.trade].name }));
@@ -364,11 +370,33 @@ function jobXp(st, job, r) {
 /* a length still to come, rounded UP to the minute: the last minute reads 1m, never 0m (town review: "0m left", 2m 52s read 2m) */
 const leftSpan = (ms) => span(Math.ceil(Math.max(0, ms) / 60000) * 60000);
 
+/* the ask Stop raises, on the running job's board and on another order's */
+const stopAsk = (job) => askHtml({ q: t('bench.stop_ask', { item: itemNameFor(job.face, 2) }), note: t('bench.stop_note'), yes: t('bench.stop_job') });
+const msLeft = (cs, job) => { const srv = serverNowOf(cs); return job.due ? 0 : Math.max(0, job.endsAt - (Number.isFinite(srv) ? srv : Date.now())); };
+
+/* THE HERO IS AT ANOTHER JOB: its name, its time left, and the press that ends it where Start stands without a job; the ask takes the row's place */
+function patchBusy(order, st, job, pending, view) {
+  const row = order.querySelector('.wk-busy'), ask = order.querySelector('.wk-busy-ask'), asking = !!job && !job.due && !!view.ask && view.ask.kind === 'stop';
+  prop(row, 'hidden', !job || asking);
+  prop(ask, 'hidden', !asking);
+  prop(order.querySelector('.wk-do-r'), 'hidden', asking);
+  markup(ask, asking ? stopAsk(job) : '');
+  const end = order.querySelector('.wk-busy-end');
+  prop(end, 'hidden', !job);
+  prop(order.querySelector('.wk-start'), 'hidden', !!job);
+  if (!job) return;
+  text(row.querySelector('.wk-busy-l'), t(job.due ? 'bench.state_done' : 'bench.state_run'));
+  text(row.querySelector('.wk-busy-n'), itemNameFor(job.face, 2));
+  text(row.querySelector('.wk-busy-t'), job.due ? '' : t('bench.left_n', { time: leftSpan(msLeft(st.cs, job)) }));
+  attr(end, 'data-hs-act', job.due ? 'tjob-collect' : 'tjob-stop');
+  text(end, t(job.due ? 'work.job_collect' : 'bench.stop_current'));
+  prop(end, 'disabled', pending);
+}
+
 /* THE RUNNING JOB: its time left and what it has made, the bar on the board on the server's clock, Stop (it asks first), Collect once due */
 function patchRun(board, st, r, job, pending, view) {
   const cs = st.cs;
-  const run = board.querySelector('.wk-run'), srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now();
-  const len = Math.max(1, job.endsAt - job.startedAt), left = job.due ? 0 : Math.max(0, job.endsAt - now);
+  const run = board.querySelector('.wk-run'), len = Math.max(1, job.endsAt - job.startedAt), left = msLeft(cs, job);
   const amount = job.amount ?? job.count * perTryOf(job.recipe), made = job.landed ? job.landed.made : 0;
   const jt = jobThenOf(cs), after = run.querySelector('[data-f="after"]');
   prop(after, 'hidden', !jt);
@@ -395,7 +423,7 @@ function patchRun(board, st, r, job, pending, view) {
   prop(end, 'disabled', pending);
   prop(run.querySelector('.wk-run-note'), 'hidden', !!job.due);
   const asking = !!view.ask && view.ask.kind === 'stop' && !job.due;
-  markup(run.querySelector('.wk-run-ask'), asking ? askHtml({ q: t('bench.stop_ask', { item: itemNameFor(job.face, 2) }), note: t('bench.stop_note'), yes: t('bench.stop_job') }) : '');
+  markup(run.querySelector('.wk-run-ask'), asking ? stopAsk(job) : '');
   prop(run.querySelector('.wk-run-do'), 'hidden', asking);
 }
 
@@ -451,10 +479,10 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   if (action === 'tjob-stop') { view.ask = { kind: 'stop' }; sc.msg = ''; repaint(); return true; }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'stop') { view.ask = null; repaint(); return true; }
   if ((action === 'confirm-yes' && view.ask && view.ask.kind === 'stop') || action === 'tjob-collect') {
-    const early = action === 'confirm-yes', ended = st.jobs && st.jobs.job;
+    const early = action === 'confirm-yes';
     view.ask = null;
-    /* the window stays on the ended job's trade and recipe (town review: it jumped to Farming once the job was gone) */
-    if (ended && ended.trade) { view.trade = ended.trade; view.pick = ended.recipe; }
+    /* the window stays on the job shown: the ended one (town review: it jumped to Farming once the job was gone), or the order it held back */
+    view.trade = r.trade; view.pick = r.id;
     runIntent(sc, repaint, () => endTradeJob(ctx.account, cs, early), t(early ? 'work.job_stopping' : 'work.job_collecting'), () => t(early ? 'work.job_stopped' : 'work.job_collected'), cs);
     return true;
   }

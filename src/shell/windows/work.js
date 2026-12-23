@@ -24,7 +24,7 @@ import '../../data/text/late/wiki.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
 import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine, holdTyped, answerLine } from './work-jobs.js';
-import { actBench } from './work-bench.js';
+import { actBench, actFit } from './work-bench.js';
 import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
@@ -114,12 +114,14 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
     return false;
   }
   if (ev.type === 'change') clearTimeout(sc.typing);
+  if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);
   if (ev.type === 'change') return action === 'tjob-count' ? actJobsPane(ctx, action, el, sc, repaint) : false;
   if (ev.type !== 'click') return false;
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('skills-trade'); repaint(); return true; }
   if (action.indexOf('wblock-') === 0 || action === 'time-rule') return actTimeRule(ctx, action, el, sc, repaint);
   const pane = action.indexOf('hallmark-') === 0 ? HALLMARK.shown(body.querySelector('.hw-hallmark')) : null;
   if (pane) return pane.actHallmarkPane(ctx, action, el, sc, repaint);
+  if (action === 'tjob-fit') return false;   // the picker opening: its change is the press
   if (action.indexOf('tjob-bench') === 0) return actBench(ctx, action, el, sc, repaint);
   if (action === 'work-go' || action.indexOf('tjob-') === 0) return actJobsPane(ctx, action, el, sc, repaint);
   return false;

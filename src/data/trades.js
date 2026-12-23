@@ -601,7 +601,7 @@ export const KIT_BATCHES = Object.freeze([
   /* THE FITTINGS (2026-12-23, 09 4.20): three, one a trade and one a ground, each for another job, so no two are one good under two names */
   batch('work-fittings', [
     kitRow('fit_quick', 1, 'Forge Buckled Grips'),
-    kitRow('fit_precise', 2, 'Engrave Copper Gauges'),
+    kitRow('fit_precise', 2, 'Make Copper Gauges'),
     kitRow('fit_keen', 1, 'Bind Marking Brushes'),
   ]),
 ]);

@@ -359,7 +359,7 @@ async function runPure(X, only = null) {
 
 /* each row: name, the arm that must name it, the file (a literal, so tools/guard-anchors.mjs reads it), the anchor, its replacement */
 const MUTANTS = [
-  ['a fitting no job makes', 'KR-ROWS', 'src/data/trades.js', "    kitRow('fit_precise', 2, 'Engrave Copper Gauges'),\n", ''],
+  ['a fitting no job makes', 'KR-ROWS', 'src/data/trades.js', "    kitRow('fit_precise', 2, 'Make Copper Gauges'),\n", ''],
   ['a fitting takes a part only a later band\'s ground drops (Razor Claw)', 'KR-CLOSED', 'src/data/trades.js', '{ deserters_buckle: 15 }', '{ razor_claw: 20 }'],
   ['a trade without its tool (Artificing buys every graver)', 'KR-ROWS', 'src/data/trades.js', "    kitRow('tool_graver', 1, 'Forge Gravers'),\n", ''],
   ['band 0 carries a kind the first day does not hold (the bolt)', 'KR-ROWS', 'src/data/trades.js',

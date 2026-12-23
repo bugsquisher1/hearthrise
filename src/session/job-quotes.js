@@ -68,7 +68,13 @@ function quoteOf(q, at) {
 function workOf(w) {
   if (!isObj(w)) return null;
   /* `made`: how many of the `tools` the start takes from Storage (a crafted tool); the rest are bought, for tool_gold */
-  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0 };
+  return { tools: count(w.tools) ?? 0, made: count(w.made) ?? 0, toolGold: count(w.tool_gold) ?? 0, gold: count(w.gold) ?? 0, fit: fitOf(w.fit) };
+}
+
+/* THE FITTING A TRADE'S TOOL TAKES (1693-tool-fittings.sql §2), null for none chosen: `on` a start has it, taking `take` fresh ones from Storage;
+   off, none is left, or (`idle`, a quote's only) it would give this job nothing. */
+function fitOf(f) {
+  return isObj(f) && id(f.id) ? { id: f.id, on: f.on === true, idle: f.idle === true, take: count(f.take) ?? 0, leftMs: count(f.left_ms) ?? 0, stock: count(f.stock) ?? 0 } : null;
 }
 
 /** ALL THE GOLD A QUOTE'S START TAKES: the fee, or while the benches are lit the server's `work.gold` (the fee is 0 there and a worn tool is not).
@@ -110,7 +116,10 @@ function benchesOf(w) {
   const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price) } : null;
   /* each trade's own: its bench tier and pace, the work worn into its tool since the last one, the tools the next start replaces and their gold */
   const trades = {};
-  if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, lifeMs: count(v.life_ms), tools: count(v.tools) ?? 0, made: count(v.made) ?? 0, toolGold: count(v.tool_gold) ?? 0, stock: count(v.stock) ?? 0 };
+  if (isObj(w.trades)) for (const [k, v] of Object.entries(w.trades)) if (id(k) && isObj(v)) trades[k] = { tier: count(v.tier), pacePm: count(v.pace) ?? 1000, wornMs: count(v.worn_ms) ?? 0, lifeMs: count(v.life_ms), tools: count(v.tools) ?? 0, made: count(v.made) ?? 0, toolGold: count(v.tool_gold) ?? 0, stock: count(v.stock) ?? 0, fit: fitOf(v.fit) };
+  /* every fitting there is, the server's effect of each, the time left on the ones in use and Storage's stock; none before 1693 */
+  const fits = (Array.isArray(w.fits) ? w.fits : []).filter((f) => isObj(f) && id(f.id) && id(f.item)).map((f) => ({ id: f.id, item: f.item, pacePm: count(f.pace_pm) ?? 1000, yieldPm: count(f.yield_pm) ?? 0, xpPm: count(f.xp_pm) ?? 1000,
+    leftMs: count(f.left_ms) ?? 0, stock: count(f.stock) ?? 0 }));
   const benches = [];
   for (const b of Array.isArray(w.benches) ? w.benches : []) {
     if (!isObj(b) || !id(b.trade)) continue;
@@ -119,7 +128,7 @@ function benchesOf(w) {
     benches.push({ trade: b.trade, tier: count(b.tier) ?? 1, top: count(b.top) ?? 1, pacePm: count(b.pace_pm) ?? 1000, level: count(b.level) ?? 1, next: n && n.tier !== null ? n : null,
       later: (Array.isArray(b.later) ? b.later : []).filter(isObj).map(tierOf).filter((x) => x.tier !== null && x.price !== null) });
   }
-  return { tool, trades, benches };
+  return { tool, trades, fits, benches };
 }
 
 function stockOf(o) {
@@ -209,6 +218,13 @@ export function askAgain(cs) {
   const h = heldOf(cs);
   h.again = true;
   h.askedAt = -Infinity;
+}
+
+/** A press's own answer carried the workstations and tools (1693-tool-fittings.sql §5): they stand at once, and the quotes they moved are asked again. */
+export function takeWork(cs, work) {
+  const h = HELD.get(cs), w = benchesOf(work);
+  if (h && h.list && w) h.list.work = w;
+  askAgain(cs);
 }
 
 /** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */

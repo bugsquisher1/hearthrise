@@ -319,7 +319,7 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
   ('tool_chisel_b1', 'tool_chisel', 'smithing', 1, 2, 11, 'stone_chisel', 'Forge Stone Chisels', '{"tool_haft":1,"iron_bar":4}'::jsonb, null, 1),
   ('tool_graver_b1', 'tool_graver', 'smithing', 1, 2, 11, 'graver', 'Forge Gravers', '{"tool_haft":1,"iron_bar":4}'::jsonb, null, 1),
   ('fit_quick_b1', 'fit_quick', 'smithing', 1, 2, 11, 'buckled_grip', 'Forge Buckled Grips', '{"iron_bar":4,"deserters_buckle":15}'::jsonb, null, 1),
-  ('fit_precise_b2', 'fit_precise', 'artificing', 2, 3, 21, 'copper_gauge', 'Engrave Copper Gauges', '{"steel_bar":4,"glowing_copper_fleck":15}'::jsonb, null, 1),
+  ('fit_precise_b2', 'fit_precise', 'artificing', 2, 3, 21, 'copper_gauge', 'Make Copper Gauges', '{"steel_bar":4,"glowing_copper_fleck":15}'::jsonb, null, 1),
   ('fit_keen_b1', 'fit_keen', 'woodcrafting', 1, 2, 11, 'marking_brush', 'Bind Marking Brushes', '{"oak_plank":4,"granary_whisker":30}'::jsonb, null, 1),
   ('imbuement_fire_ward', 'imbuement', 'artificing', 2, 1, 1, 'imbue_fire_ward', 'Make Fire Ward', '{"ford_weed":5,"bones":4}'::jsonb, 'fire_ward', 1),
   ('imbuement_fire_edge', 'imbuement', 'artificing', 3, 1, 1, 'imbue_fire_edge', 'Make Fire Edge', '{"rake_tine":5,"grave_dust":4}'::jsonb, 'fire_edge', 1),

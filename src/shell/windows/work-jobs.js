@@ -408,7 +408,7 @@ function patchRow(cs, li, r, sc, v) {
   const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
   text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
   cls(lv, 'is-short', lvShort);
-  patchBench(li, cs, s, sc, !!v.job);
+  patchBench(li, cs, s, sc, !!v.job, v.glyphs);
 }
 
 /** The listed row of the job just run (the one running or waiting for Collect, else the last), or undefined when it can't start again. Pure. */
@@ -455,7 +455,7 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
+  const v = { glyphs: ctx.glyphs, purse, job, off: list.off, why: startJobBlock(cs), hold: jobHoldWords(cs), held: heldOf(cs) || {}, peers: typeof ctx.peers === 'function' ? ctx.peers() : [], offWhy: listWhyOf(list) };
   /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
   cls(pane, 'is-out', !!v.why && !job);
   /* said only when there is a why: an empty line held a dead row over the lists (plain-words). A sheet keeps the why inside the day line's room (work.css) */

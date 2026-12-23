@@ -163,6 +163,16 @@
 .hw-jobs-detail > .hw-work-row > .hw-job-tool { flex: 1 1 100%; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); }
 .hw-jobs-detail > .hw-work-row > .hw-job-tool:empty, .hw-bench[hidden], .hw-bench [hidden] { display: none; }
 .hw-jobs-detail > .hw-work-row > .hw-job-tool.is-due { color: var(--ink); }
+/* the fitting its trade's tool takes: the picker with the fitting in its slot, what is left of it under them */
+.hw-job-fit:not([hidden]) { flex: 1 1 100%; min-width: 0; font-size: var(--t-small); line-height: 1.35; }
+.hw-fit-name { display: block; margin-bottom: 2px; color: var(--ink-2); }
+.hw-fit-pick { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hw-fit-pick > .hh-select { flex: 1 1 0; min-width: 0; min-height: 32px; }
+.hw-job-fit > small { display: block; margin: 2px 0 0 38px; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-job-fit > small:empty { display: none; }
+.hw-fit-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--bg-0); box-shadow: var(--steel-well); color: var(--gold-2); }
+.hw-fit-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
+.hw-fit-ico:empty::before { content: '+'; font-weight: 700; }
 .hw-bench { position: relative; flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--t-small); line-height: 1.35; }
 .hw-bench p { margin: 0; }
 .hw-bench-own { font-weight: 700; color: var(--gold-2); }
@@ -184,6 +194,16 @@
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
+  /* the fitting stands on a sheet once the company has one: its slot alone, before the amount, the picker laid over it, and its line under the row */
+  .hs-win .hw-job-fit:not(.is-owned) { display: none; }
+  .hs-win .hw-job-fit:not([hidden]).is-owned, .hs-win .hw-job-fit > label { display: contents; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { order: -2; }
+  .hs-win .hw-fit-name { display: none; }
+  .hs-win .hw-fit-pick { order: -1; position: relative; flex: none; }
+  .hs-win .hw-fit-ico { width: 40px; height: 40px; }
+  .hs-win .hw-fit-pick > .hh-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .hs-win .hw-fit-pick:focus-within { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+  .hs-win .hw-job-fit > small { flex: 1 1 100%; margin: 0; text-align: right; }
   .hs-win .hw-bench { padding-top: 0; }
   .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
   .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }

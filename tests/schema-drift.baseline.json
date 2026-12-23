@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "67be674c36b806a9ec7a7c9a0477044bb2a9d056043143428f40c836454ffec3",
+ "digest": "7bdfb8a33b36b7ba4206854f4543db351f7362f89662d12658b53e5d030d5390",
  "counts": {
   "relations": 471,
-  "functions": 1313,
+  "functions": 1314,
   "policies": 127,
   "indexes": 693,
   "triggers": 171,
@@ -1772,6 +1772,7 @@
    "hr_work_bought(p_user uuid, p_slot integer, p_from timestamp with time zone)",
    "hr_work_day_view(p_user uuid, p_slot integer)",
    "hr_work_extra_ms(p_user uuid, p_slot integer)",
+   "hr_work_fit_for(p_work jsonb, p_level integer, p_r_level integer)",
    "hr_work_fit_set(p_slot integer, p_trade text, p_fit text)",
    "hr_work_fit_yield(p_work jsonb, p_level integer, p_r_level integer)",
    "hr_work_fold(p_day date, p_used bigint, p_from timestamp with time zone, p_to timestamp with time zone, p_base bigint, p_extra bigint, p_today date)",

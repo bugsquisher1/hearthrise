@@ -217,6 +217,18 @@ export const WORK_TEXT = Object.freeze({
   tool_stored: '{name} taken from Storage at start',
   tool_stored_n: '{n} {name} taken from Storage at start',
   tool_mixed: '{stored} from Storage, {bought} {name} bought at start for {gold}',
+  /* the fitting a trade's tool takes (1693-tool-fittings.sql) */
+  fit_label: 'Tool Fitting',
+  fit_none: 'None',
+  fit_option: '{name}: {effect}',
+  fit_success: 'up to +{pct}% success',
+  fit_xp: '+{pct}% trade XP',
+  fit_left: '{time} of work left',
+  fit_left_n: '{time} of work left, {n} in Storage',
+  fit_any: 'fittings',
+  fit_out: 'No {name} in Storage',
+  fit_idle: 'Not used on a job that never fails',
+  fit_setting: 'Changing the fitting…',
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
   why_head: 'Why do this?',
   why_cost: 'Your cost: {cost} per 100',

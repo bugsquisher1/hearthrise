@@ -37,6 +37,8 @@
 //         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early
 //   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy, a worn
 //         tool's price is in the quote and in the Start; off, the card and the fee are as before
+//   AW-FIT A TRADE'S TOOL FITTING, desktop and phone: the card's picker lists every fitting and what it does, one not owned is off; a pick is ONE
+//         hr_work_fit_set and its answer stands at once; the line says the time left, what a start takes, that none is left, or that it does nothing here
 //   AW-60 the windows say what an item is for (the Shop's Sell all junk, the House's short material, a ground's materials, a stack no one buys)
 //   AW-17 the skills are two ledgers (the combat one inside the Character window, tests/character-window.mjs); neither ledger scrolls at 922x423
 //         (the trades are the Work window's Skills tab); a character that has never fought sees the pointer to Hunts
@@ -990,6 +992,73 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    for (const [size, viewport] of [['1440x900', { width: 1440, height: 900 }], ['844x390', { width: 844, height: 390 }]]) {
+      if (!runs('AW-FIT')) continue;   // AW-FIT A TRADE'S TOOL FITTING IS PICKED ON THE JOB'S CARD (1693-tool-fittings.sql), a sheet's too
+      const W = '[data-hs-win="skills-trade"]', HOUR = 3600000, phone = viewport.height < 540, say = (what) => fails.push('AW-FIT ' + size + ' ' + what);
+      const FITS = [{ id: 'quick', item: 'buckled_grip', life_ms: 15 * HOUR, pace_pm: 1100, yield_pm: 0, xp_pm: 1000, left_ms: 0, stock: 0 }, { id: 'precise', item: 'copper_gauge', life_ms: 15 * HOUR, pace_pm: 1000, yield_pm: 100, xp_pm: 1000, left_ms: 0, stock: 2 },
+        { id: 'keen', item: 'marking_brush', life_ms: 15 * HOUR, pace_pm: 1000, yield_pm: 0, xp_pm: 1200, left_ms: 4 * HOUR, stock: 1 }];
+      const town = (e) => {
+        for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+        e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 200000, gold_v: 60 });
+        e.work_day = { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false };
+        e.trade_jobs = tradeJobsFixture(e.now, { cooking: 24, smithing: 5 });
+        const own = { tier: 1, pace: 1000, worn_ms: 0, life_ms: 12 * HOUR, tools: 0, tool_gold: 0, fit: null };
+        for (const r of e.trade_jobs.recipes) if (r.quote && r.quote.ok) r.quote.work = { tools: 0, made: 0, tool_gold: 0, gold: 0, fit: null };
+        e.trade_jobs.work = { tool: { life_ms: 12 * HOUR, price: 5316 }, trades: { cooking: Object.assign({}, own), smithing: Object.assign({}, own) }, fits: JSON.parse(JSON.stringify(FITS)), benches: [] };
+      };
+      const { ctx, page, s, errors, up } = await open({ viewport, mutateEnv: town });
+      /* the server's answer to a pick: the trade's fitting, on while time or stock is left, and each of its jobs' own */
+      s.onCall = (name, b) => {
+        if (name !== 'hr_work_fit_set') return;
+        const tj = s.env.trade_jobs, f = tj.work.fits.find((x) => x.id === b.p_fit), had = !!f && (f.left_ms > 0 || f.stock > 0), fit = f ? { id: f.id, on: had, take: had && !f.left_ms ? 1 : 0, left_ms: f.left_ms, stock: f.stock } : null;
+        tj.work.trades[b.p_trade].fit = fit;
+        for (const r of tj.recipes) if (r.trade === b.p_trade && r.quote && r.quote.ok) r.quote.work.fit = fit && f.yield_pm && r.r_level === 1 ? Object.assign({}, fit, { on: false, take: 0, idle: true }) : fit;
+      };
+      s.answer = { hr_work_fit_set: () => Object.assign({ ok: true }, s.next(), { work: s.env.trade_jobs.work }) };
+      const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job-fit'), el = c && c.querySelector('select'); if (!c || !el.getClientRects().length) return null; const note = c.querySelector('small');
+        return { on: el.value, options: Array.from(el.options).map((o) => o.textContent + (o.disabled ? ' (off)' : '')), note: note.textContent, wide: el.scrollWidth <= el.clientWidth + 1 }; }, W);
+      const pick = async (id) => { await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick'); await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000); };
+      const choose = async (v, note) => { await page.selectOption(W + ' .hw-jobs-detail [data-hs-act="tjob-fit"]', v); return wait(page, ([w, x, n]) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job-fit'), el = c.querySelector('select'); return !el.disabled && el.value === x && c.querySelector('small').textContent === n; }, [W, v, note], 6000); };
+      if (!up || !(await openWin(page, 'g', 'skills-trade')) || !(await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000))) say('the list never came');
+      else {
+        await pick('meal_b0');
+        const none = await card(), OPTIONS = ['None', 'Buckled Grip: +10% speed (off)', 'Copper Gauge: up to +10% success', 'Marking Brush: +20% trade XP'];
+        if (!none || none.on !== '' || none.note !== '' || JSON.stringify(none.options) !== JSON.stringify(OPTIONS)) say('with none picked the card reads ' + JSON.stringify(none));
+        if (shots) await shot(page, 'work-' + size + '-fit-none');
+        /* a pick sends ONE verb with the trade and the fitting, and the line is the server's: the time left, what a start takes, or that it does nothing */
+        let letQuotes = () => {};
+        s.quotesGate = new Promise((ok) => { letQuotes = ok; });   // the answer's own work stands before the list is read again
+        const keen = await choose('keen', '4 h of work left, 1 in Storage');
+        s.quotesGate = null; letQuotes();
+        if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
+        if (shots) await shot(page, 'work-' + size + '-fit-keen');
+        if (!(await choose('precise', 'Not used on a job that never fails'))) say('Copper Gauge on a Level 1 job reads ' + JSON.stringify(await card()));
+        for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
+        if (!(await choose('', '')) || !(await choose('precise', 'Copper Gauge taken from Storage at start'))) say('Copper Gauge on a job that can fail reads ' + JSON.stringify(await card()));
+        const calls = sent(s, 'hr_work_fit_set').map((c) => [c.body.p_slot, c.body.p_trade, c.body.p_fit]);
+        if (JSON.stringify(calls) !== JSON.stringify([[0, 'cooking', 'keen'], [0, 'cooking', 'precise'], [0, 'cooking', null], [0, 'cooking', 'precise']])) say('the picks sent ' + JSON.stringify(calls));
+        /* the last one used up by another hero: said, still the one picked, and Start stands */
+        s.env.trade_jobs.work.fits[1].stock = 0;
+        s.onCall('hr_work_fit_set', { p_trade: 'cooking', p_fit: 'precise' });
+        await reloadAndPlay(page); await openWin(page, 'g', 'skills-trade');
+        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000); await pick('meal_b0');
+        const out = await card(), go = await page.evaluate((w) => document.querySelector(w + ' .hw-jobs-detail [data-hs-act="work-go"]').disabled, W);
+        if (!out || out.on !== 'precise' || out.note !== 'No Copper Gauges in Storage' || out.options[2] !== OPTIONS[2] || go) say('with none left the card reads ' + JSON.stringify(out) + (go ? ', and Start is off' : ''));
+        /* none owned at all: a sheet leaves the row out, the desktop says so; and before 1693, or with the workstations off, there is no row */
+        s.env.trade_jobs.work.fits[2].stock = 0; s.env.trade_jobs.work.fits[2].left_ms = 0; s.onCall('hr_work_fit_set', { p_trade: 'cooking', p_fit: null });
+        await reloadAndPlay(page); await openWin(page, 'g', 'skills-trade');
+        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000); await pick('meal_b0');
+        const bare = await card();
+        if (phone ? bare !== null : !bare || bare.note !== 'No fittings in Storage') say('with none owned the card reads ' + JSON.stringify(bare));
+        delete s.env.trade_jobs.work.fits;
+        await reloadAndPlay(page); await openWin(page, 'g', 'skills-trade');
+        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000); await pick('meal_b0');
+        if (await card()) say('a server with no fittings still draws the row: ' + JSON.stringify(await card()));
+        if (errors.length) say('console errors: ' + errors.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+
     if (runs('AW-17', 'AW-17b', 'AW-73')) { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
       const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now);
@@ -1098,6 +1167,10 @@ const MUTANTS = [
   ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
   ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
   ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
+  ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
+  ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
+  ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
+  ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
   ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],

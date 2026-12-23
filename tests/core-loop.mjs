@@ -134,7 +134,7 @@ import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { recommendedHunt, huntRows } from '../src/shell/hunt-list.js';
 import { jobRecipes } from '../src/core/trades.js';
 import { roleForWeapon, wornRoleKey } from '../src/data/hunt-roles.js';
-import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+import { ROLE_SKILL } from './_role-wear.mjs';
 /* a Cook Shrimp set spends its recipe's Raw Shrimp (146: lane/job-input-ratio, one Raw Shrimp is one Cooked Shrimp), so a cook is counted in sets */
 const COOK_SET = jobRecipes().find((r) => r.id === 'meal_b0').inputs.shrimp;
 /* A free character's pool (lane S1: the cap is per character, free 8 h / premium 12 h). */

@@ -78,6 +78,17 @@
 :root[data-ui="iron"] .hs-tally-sum { font-size: var(--t-small); color: var(--m-bone-1); }
 :root[data-ui="iron"] .hs-tally-open > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .hs-tally-go { color: var(--m-bone-1); text-decoration-color: var(--m-bronze-2); }
+/* Tamsin's Tally: her words on her own paper, Reward and its Change under them, then the tasks two abreast, so a full board of nine stands whole at 1366x768 (Fable reviews 2026-12-23) */
+:root[data-ui="iron"] .hw-tally .ht-voice { padding: 9px 14px; border: 0; background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)); image-rendering: pixelated; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-ink); }
+:root[data-ui="iron"] .hw-tally .ht-pick { justify-content: flex-start; gap: 14px; margin: 0 0 4px; padding: 0 2px; border-top: 0; font-size: var(--t-small); color: var(--k-label); }
+:root[data-ui="iron"] .hw-tally .ht-pick-open { margin: 4px 2px 8px; }
+:root[data-ui="iron"] .hw-tally { container: tally / inline-size; }
+@container tally (min-width: 760px) {
+  :root[data-ui="iron"] .hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  :root[data-ui="iron"] .hw-tally :is(.ht-row, .ht-entry):nth-child(2) { border-top: 0; }
+}
+/* more tasks under the foot: an arrow there, on no task's words, until she is scrolled to the end */
+:root[data-ui="iron"] .hw-tally.is-more::after { content: ''; position: sticky; bottom: 2px; z-index: 2; flex: none; align-self: center; width: calc(6 * var(--m-ap)); height: calc(3 * var(--m-ap)); margin-top: calc(-3 * var(--m-ap)); pointer-events: none; color: var(--k-head); background: linear-gradient(currentColor 0 0) 0 0 / 100% var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% var(--m-ap) / calc(4 * var(--m-ap)) var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% calc(2 * var(--m-ap)) / calc(2 * var(--m-ap)) var(--m-ap) no-repeat; }
 
 /* ══ IRON · hunts-party — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
 /* its presses (Invite, Leave, Sort, Save...) are the foundation's iron press above; nothing to paint here. */
@@ -642,6 +653,8 @@
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated;
   background: none; box-shadow: 0 calc(2 * var(--m-ap)) 0 color-mix(in srgb, var(--k-void) 50%, transparent);
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-bone-0); }
+:root[data-ui="iron"] .hw-tip.is-tall { width: calc(200 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-tip.is-tall .hw-tip-delta { columns: 2; }
 :root[data-ui="iron"] .hw-tip.is-label { width: max-content; columns: auto; padding: calc(1 * var(--m-ap)) calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-tip.is-label > .hw-tip-name { margin: 0; }
 :root[data-ui="iron"] .hw-tip-name { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-ink); }

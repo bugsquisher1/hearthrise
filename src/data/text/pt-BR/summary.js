@@ -179,6 +179,7 @@ export const SUMMARY = {
   ir_fig_gold: 'Lucro Líquido',
   ir_xp: '{amount} XP',
   ir_xp_h: '{amount} XP/h',
+  rp_party_xp_h: '{amount} XP/h do Grupo',
   ir_coins: 'Ouro Coletado +{gold}',
   ir_supplies: 'Suprimentos −{gold}',
   ir_level_up: 'Subiu de Nível',

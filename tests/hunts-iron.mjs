@@ -40,6 +40,9 @@
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
+//   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: five items or more stand in view on the Loot page once it scrolls, and nothing runs off sideways
+//   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
+//         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
@@ -53,13 +56,14 @@
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js
+// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
 import { depthAt } from '../src/core/bands.js';
@@ -424,11 +428,11 @@ async function checks(overrides, shots, opts) {
         if (names.length) fails.push('HU-16 with both rows open a hero\'s name is cut or broken: ' + names.join(', '));
         if (!(two.cap < 450 && low.cap > 450 && low.cap < 530 && one.cap > 530 && [one, low, two].every((x) => x.warned && x.costs))) fails.push('HU-16 CONTROL: ' + JSON.stringify([one, low, two]));
         for (const [n, x] of [['one row', one], ['one row on a screen 720 px high', low], ['both rows', two]]) if (!x.bar || !x.ends) fails.push('HU-16 on a ground far above the party, ' + n + ' of the action bar open, the Depth bar ' + (x.bar ? 'keeps its numbers' : 'is') + ' out of view');
-        /* the browser of a test draws no scrollbar: a thin one's 10 px are taken off the list */
+        /* the browser of a test draws no scrollbar (HR_SCROLLBARS=1 does): a thin one's 10 px are taken off the list */
         for (const { region } of HUNT_CHART) {
           await page.click(W + '.hmap-tab[data-region="' + region + '"]');
           await page.waitForTimeout(250);
-          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + 10 + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
+          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + Math.max(0, 10 - (l.offsetWidth - l.clientWidth)) + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
           if (cut.length) fails.push('HU-16 a name in the list is cut beside its scrollbar: ' + cut.join(', '));
         }
       }
@@ -635,6 +639,53 @@ async function checks(overrides, shots, opts) {
       if (under.length) fails.push('HU-19 the Risk\'s answer lies over' + size + ' ' + JSON.stringify(under));
       await done('HU-19', it);
     }));
+    if (runs('HU-26')) for (const lang of ['pt-BR', 'pl-PL']) {
+      const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-26 CONTROL: the window did not open ' + lang);
+      else for (const tab of ['loot', 'creatures']) {
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
+        if (tab === 'loot') await page.click(W + '.hl-tab[data-tab="materials"]');
+        await page.waitForTimeout(300);
+        const r = await page.evaluate((w) => {
+          const p = document.querySelector(w + '.hw-hd-page'), v = p.getBoundingClientRect(), list = document.querySelector(w + '.hw-hunt-list'), wide = [p, list].map((e) => (e.scrollLeft = 99, e.scrollLeft));
+          p.scrollTop = 140;
+          const at = [...p.querySelectorAll('.hl-item')].filter((e) => { const b = e.getBoundingClientRect(); return b.top >= v.top - 1 && b.bottom <= v.bottom + 1 && e.contains(document.elementFromPoint(b.left + 12, b.top + b.height / 2)); });
+          const sides = [...p.querySelectorAll('*')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > v.right + 1).map((e) => String(e.className).slice(0, 24));
+          return { read: at.length, room: Math.round(v.height), wide, sides: sides.slice(0, 4) };
+        }, W);
+        await shot(page, 'hunts-iron-laptop-' + tab + '-' + lang);
+        if ((tab === 'loot' && r.read < 5) || r.wide.some(Boolean) || r.sides.length) fails.push('HU-26 ' + tab + ' at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+      }
+      await done('HU-26', it);
+    }
+    if (runs('HU-27')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-27 CONTROL: the window did not open ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        const look = () => page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), box = (s) => q(s).getBoundingClientRect(), win = box(''), page = box('.hw-hd-page');
+          const within = (s, v) => { const b = box(s); return b.height > 8 && b.width > 8 && b.top >= v.top - 1 && b.bottom <= v.bottom + 1 && b.right <= v.right + 1; };
+          const over = [...document.querySelectorAll(w + '.hmap-tab, ' + w + '.hi-seat')].map((e) => e.getBoundingClientRect()).some((b, i, l) => i && b.left < l[i - 1].right - 1);
+          return { map: !!q('.hmap-frame').getClientRects().length, seen: ['.dp-bar', '.dp-ends', '.hd-read', '.hd-perf'].filter((s) => !within(s, page)), foot: ['.hf-risks', '.hw-hunt-enter', '.hi-party', '.hmap-tabs'].filter((s) => !within(s, win)), over };
+        }, W.trim() + ' ');
+        const r = await look();
+        await shot(page, 'hunts-iron-laptop-overview-' + lang);
+        if (r.map || r.seen.length || r.foot.length || r.over) fails.push('HU-27 the Overview at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+        if (lang === 'en') {
+          await page.click(W + '[data-hs-act="depth-guide"]');
+          const book = await wait(page, (w) => { const e = document.querySelector(w + '.dg-book'); return !!e && e.getBoundingClientRect().width > 600; }, W, 6000);
+          if (!book) fails.push('HU-27 the Depth Guide has no room at 1366x641 in a hunt');
+          else await page.click(W + '.dg-back');
+          await page.setViewportSize(SIZES[0]);
+          await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
+          await page.waitForTimeout(700);
+          const cap = await page.evaluate((w) => parseFloat(document.querySelector(w).style.maxHeight), W.trim());
+          if (!(cap < 450) || !(await look()).map) fails.push('HU-27 at 1366x768 with both rows open the map is gone: ' + cap);
+        }
+      }
+      await done('HU-27', it);
+    }
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
       const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
@@ -716,6 +767,10 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
+  ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],
+  ['HU-26 the Loot page is all head on a small laptop', 'src/styles/hunts-iron.css', '.is-iron.is-low .hl-head { position: static; }', '.is-iron.is-low .hl-head { position: sticky; }'],
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
   ['HU-17 what a death takes keeps one line in every language', 'src/styles/hunts-iron.css', 'min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }', 'min-content; }'],

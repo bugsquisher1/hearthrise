@@ -23,6 +23,7 @@
 //  THE FIRST OBJECTIVE IS NEVER UNDER CHAT (designer D-1 section 1.3, FB-5): at 1280x720 and 1920x1080 with Chat small or open at its home,
 //  the coach's card and the control it rings stand clear of Chat, the ring is a screen control, and so in the window it opens.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -15,6 +15,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { huntName, partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
+import { trainingPhrase } from '../../session/training-sections.js';
 import { NOTE_MAX } from '../../social/friends.js';
 import { setQuiet } from '../../social/friend-link.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
@@ -34,10 +35,10 @@ const target = (p, slot) => ({ kind: 'player', id: p.id, name: p.name, slot: Num
 /* another of the player's heroes is the one at it (1586-friend-main-hero.sql): its name follows */
 const byWords = (d, doing) => (d.by ? t('social.doing_by', { doing, name: d.by }) : doing);
 
-/** A friend's line: what the hero does, or when the player was last on. Pure. */
+/** A friend's line: what the hero does (a hero at the Training Yard trains, town review T161), or when the player was last on. Pure. */
 export function lineOf(f) {
   const d = f.doing;
-  if (d && d.kind === 'hunting') return byWords(d, t('crew.hunting_in', { hunt: huntName(d.hunt) }));
+  if (d && d.kind === 'hunting') return byWords(d, (trainingPhrase(d.hunt) || {}).doing || t('crew.hunting_in', { hunt: huntName(d.hunt) }));
   if (d && d.kind === 'working' && d.trade) return byWords(d, skillName(d.trade));
   if (f.online) return d ? inTown() : t('social.online');
   return Number.isFinite(f.seenMin) ? t('crew.last_online_ago', { ago: agoWords(f.seenMin) }) : doingWords(f);
@@ -89,7 +90,7 @@ function factsHtml(f, party) {
   const d = f.doing, hunting = d && d.kind === 'hunting', seats = party.seats.get(f.id);
   return '<h3 class="so-name-h' + longName(f.name, 14) + '">' + esc(f.name) + '</h3>' + IK.sec(t('crew.player'))
     + IK.row(t('crew.status'), t(f.online ? 'social.online' : 'social.offline'), f.online ? { tone: 'gain' } : {})
-    + (d ? IK.row(t('crew.activity'), hunting ? byWords(d, t('crew.st_hunting')) : d.kind === 'working' && d.trade ? byWords(d, skillName(d.trade)) : t('crew.idle')) : !f.online && Number.isFinite(f.seenMin) ? IK.row(t('crew.last_online'), agoWords(f.seenMin)) : '')
+    + (d ? IK.row(t('crew.activity'), hunting ? byWords(d, (trainingPhrase(d.hunt) || {}).doing || t('crew.st_hunting')) : d.kind === 'working' && d.trade ? byWords(d, skillName(d.trade)) : t('crew.idle')) : !f.online && Number.isFinite(f.seenMin) ? IK.row(t('crew.last_online'), agoWords(f.seenMin)) : '')
     + (d ? IK.row(t('crew.location'), hunting ? huntName(d.hunt) : TOWN_NAME) : '')
     + clanRow(f) + (seats ? IK.row(t('crew.in_your_party'), seats.map((x) => x.name).join(', ')) : '');
 }

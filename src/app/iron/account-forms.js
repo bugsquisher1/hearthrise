@@ -73,7 +73,7 @@ const FORMS = {
 function mailScreen(S, mode) {
   const sent = mode === 'sent', email = '<b>' + esc(S.typed.email) + '</b>';
   return { title: t(sent ? 'entry.confirm_email' : 'entry.reset'),
-    html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + IK.row(t('entry.not_received'), t('entry.check_spam')) + '<div class="id-gap"></div>'
+    html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + '<p class="id-para">' + t('entry.check_spam') + '</p>' + '<div class="id-gap"></div>'
       + (sent ? messageHtml() + wide(t('entry.resend'), { 'data-id-resend': '' }) + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) : back()) };
 }
 

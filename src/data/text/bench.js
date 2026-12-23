@@ -89,6 +89,9 @@ export const BENCH_TEXT = Object.freeze({
   what_mana: 'Restores {n} Mana',
   station: 'Workstation',
   all_stations: 'All Workstations',
+  /* Work during a hunt on a small laptop screen: the jobs the hero can start after it, and the press to every job */
+  after_hunt: 'After the Hunt',
+  all_jobs: 'All Jobs',
   tier_of: 'Tier {tier} of {top} · {name}',
   tier_next: 'Tier {tier} · {name}',
   tier_needs: '{trade} {level}',

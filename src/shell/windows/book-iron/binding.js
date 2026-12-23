@@ -2,7 +2,8 @@
 // src/shell/windows/book-iron/binding.js — THE OPEN BOOK ITSELF (?ui=iron): leather boards, bronze corners, the leaves under the open two, the
 // sewn gutter, the index's ruled margin and the ribbon; a mastered creature's page has gilt edges and an illuminated border.
 //
-//   drawBook(doc, cv, W, H, o)   draws it W x H screen px (one art px is two); o: { index: the margin's width, gilt }.
+//   drawBook(doc, cv, W, H, o)   draws it W x H screen px (one art px is two); o: { index: the margin's width, mid: where
+//                                the spine stands (the middle unless given), gilt }.
 //                                Answers where the paper lies: { x0, x1, y0, y1, mid, ix } in screen px
 //   turnLeaf(doc, host, at, dir) a leaf swings across the gutter in four drawn steps; nothing where the player asked for less motion
 // ════════════════════════════════════════════════════════════════════════
@@ -19,7 +20,7 @@ const VINE = ['.###...#.#..', '#####.#...##', '.###...#.#..'];
 const VINE_TALL = ['..#.....#...', '.###...#.#..', '#####.#...##', '.###...#.#..', '..#.....#...'];
 
 export function drawBook(doc, cv, W, H, o) {
-  const w = W >> 1, h = H >> 1, m = w >> 1;
+  const w = W >> 1, h = H >> 1, m = (o.mid || w) >> 1;
   cv.width = w; cv.height = h;
   Object.assign(cv.style, { width: w * 2 + 'px', height: h * 2 + 'px' });
   const g = cv.getContext('2d'), P = penOn(doc, g), rnd = rng(4177);

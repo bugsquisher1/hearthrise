@@ -17,14 +17,19 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 
+/* ?ui=iron keeps its own (`iron`): its action bar and buttons stand where today's look left room, and a Chat put or sized there lay over them. */
+const keyOf = (id, iron) => (iron() ? 'iron-' : '') + id;
+const never = () => false;
+
 /** The residue adapter for ONE character: { read(id) -> {w, h}|null, write(id, {w, h}) }. `peers`: every open hero, who take the size too
     (?ui=iron: a Chat made larger was small again on the next hero, at the same place). */
-export function sizeStore(character, peers = () => []) {
+export function sizeStore(character, peers = () => [], iron = never) {
   const all = () => { const r = character && character.record; const v = r && r.residue && r.residue.winSize; return v && typeof v === 'object' ? v : {}; };
   return {
-    read(id) { const s = all()[id]; return Array.isArray(s) && s.length === 2 ? { w: s[0], h: s[1] } : null; },
+    read(id) { const s = all()[keyOf(id, iron)]; return Array.isArray(s) && s.length === 2 ? { w: s[0], h: s[1] } : null; },
     write(id, size) {
       if (!character || !size) return;
+      id = keyOf(id, iron);
       const at = [Math.round(size.w), Math.round(size.h)];
       character.setResidue('winSize', Object.assign({}, all(), { [id]: at }));
       for (const cs of peers()) if (cs && cs !== character && typeof cs.setResidue === 'function') cs.setResidue('winSize', Object.assign({}, (cs.record && cs.record.residue && cs.record.residue.winSize) || {}, { [id]: at }));
@@ -34,12 +39,13 @@ export function sizeStore(character, peers = () => []) {
 
 /** The residue adapter for the places, over every open hero: the newest one held counts.
     { read(id) -> {x, y}|null, write(id, {x, y}|null) (null forgets it) }. Stamped by the server's clock. */
-export function placeStore(heroes) {
+export function placeStore(heroes, iron = never) {
   const held = (cs) => { const p = cs && cs.record && cs.record.residue && cs.record.residue.winPlace; return p && Number.isSafeInteger(p.at) && p.to ? p : { at: 0, to: {} }; };
   const newest = () => heroes().map(held).reduce((a, b) => (b.at > a.at ? b : a), { at: 0, to: {} });
   return {
-    read(id) { const p = newest().to[id]; return Array.isArray(p) && p.length === 2 ? { x: p[0], y: p[1] } : null; },
+    read(id) { const p = newest().to[keyOf(id, iron)]; return Array.isArray(p) && p.length === 2 ? { x: p[0], y: p[1] } : null; },
     write(id, at) {
+      id = keyOf(id, iron);
       const was = newest(), to = Object.assign({}, was.to), t0 = serverNowOf(heroes()[0]);
       if (!at && !to[id]) return;
       if (at) to[id] = [Math.round(at.x), Math.round(at.y)]; else delete to[id];

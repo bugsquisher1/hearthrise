@@ -2,9 +2,15 @@
 // src/render/ui-skin.js — THE NEW INTERFACE'S SWITCH (Hearth Ironwork, the UI overhaul; owner 2026-12-21: off by default until
 // the owner has played it and said yes).
 //
-//   ?ui=iron   turns it on for this device (kept in the device store, so a reload keeps it)
-//   ?ui=off    turns it off again
-//   neither    whatever this device last chose; a device that never chose has the current interface
+// THE TEAM'S SWITCH is status.json's `ui` (tools/site-status.mjs ui; src/net/site-status.js uiOf), so it turns with no release:
+//   absent     off for a player who never picked (today's interface)
+//   "iron"     on for every computer (COMPUTER_QUERY: a mouse), a tablet and a phone keep today's
+//   "off"      off for everyone, whatever they picked: a page that draws it goes back to today's within minutes, with no reload
+// THE DEVICE'S OWN PICK beats all but "off": Settings (Interface Style, ./ui-style.js), or in the address
+//   ?ui=iron   the new one on this device (kept in the device store, so a reload keeps it)
+//   ?ui=off    today's, likewise kept
+//   ?ui=auto   forgets the pick
+// What the file last said is kept too, so a page starts in the right one before the file is read again. A file that could not be read changes nothing.
 //
 // On, <html> carries data-ui="iron". THE BUILD CONVENTIONS every overhaul lane keeps (docs/design/ui-overhaul/OWNER-BRIEFS.md
 // is the brief list, the prototype docs/design/ui-overhaul/P/ on claude/project-thread-f5rq57 the drawing):
@@ -26,34 +32,63 @@
 import { MOBILE_QUERY } from './mobile-query.js';
 
 export const UI_SKIN_KEY = 'hr-ui-skin';
-export const UI_SKINS = Object.freeze(['iron']);
+/** What the team's file last said on this device. */
+export const UI_TEAM_KEY = 'hr-ui-team';
+export const UI_PICKS = Object.freeze(['iron', 'off']);
+/** A computer, the only screen the team's switch turns it on for: a touch screen with no mouse was never played in the new interface. */
+export const COMPUTER_QUERY = '(hover: hover) and (pointer: fine)';
 
-/** The skin a page asked for, given its query string and the device's stored pick: { skin, store } where store is the value to
+/** This device's pick, given the page's query string and the stored one: { pick: 'iron' | 'off' | '', store } where store is the value to
     keep ('' to forget, null to leave alone). Pure. */
 export function pickUiSkin(search, stored) {
   const m = /[?&]ui=([a-z]+)(?:&|$)/i.exec(String(search || ''));
   const asked = m ? m[1].toLowerCase() : null;
-  if (asked === 'off') return { skin: '', store: '' };
-  if (asked && UI_SKINS.includes(asked)) return { skin: asked, store: asked };
-  return { skin: UI_SKINS.includes(stored) ? stored : '', store: null };
+  if (asked === 'auto') return { pick: '', store: '' };
+  if (asked && UI_PICKS.includes(asked)) return { pick: asked, store: asked };
+  return { pick: UI_PICKS.includes(stored) ? stored : '', store: null };
 }
 
-/** The skin drawn: the one picked, except on a phone, which keeps today's game. Pure. */
+/** The skin for a pick, the team's word and the kind of screen: 'iron' or ''. Pure. */
+export const skinFor = (pick, team, computer) => (team !== 'off' && (pick ? pick === 'iron' : team === 'iron' && computer) ? 'iron' : '');
+
+/** The skin drawn: the one that stands, except on a phone, which keeps today's game. Pure. */
 export const skinDrawn = (picked, phone) => (phone ? '' : picked || '');
 
-/** Fired on the window when the skin drawn changes under the page (the size class crossed the phone query). */
+export const asks = (win, q) => typeof win.matchMedia === 'function' && win.matchMedia(q).matches;
+export const kept = (win, k) => (win.HearthriseStorage ? win.HearthriseStorage.get(k) || '' : '');
+export const pickOf = (win) => pickUiSkin(win.location && win.location.search, kept(win, UI_SKIN_KEY)).pick;
+/** The skin that stands for `win` on any screen but a phone's. */
+export const skinPicked = (win) => skinFor(pickOf(win), kept(win, UI_TEAM_KEY), asks(win, COMPUTER_QUERY));
+
+/** Must this page hear the team before it draws? Only a computer that never picked. */
+export const waitsForTeam = (win) => !pickOf(win) && asks(win, COMPUTER_QUERY) && !asks(win, MOBILE_QUERY);
+
+/** Does this browser hold a word of the team's to start from? */
+export const heardBefore = (win) => !!kept(win, UI_TEAM_KEY);
+
+const DRAWS = new WeakMap();   // win -> draw it again
+/** The team's word was read ('iron', 'off', '' for neither; null: could not be read). "off" takes the new interface down at once; turned on, it
+    waits for the next page load, so no player's screen changes under a hand. */
+export function heardTeam(win, said) {
+  const s = win.HearthriseStorage;
+  if (said === null || !s) return;
+  if (kept(win, UI_TEAM_KEY) !== said) { if (said) s.set(UI_TEAM_KEY, said); else s.remove(UI_TEAM_KEY); }
+  if (said === 'off' && uiIron(win.document) && DRAWS.has(win)) DRAWS.get(win)();
+}
+
+/** Fired on the window when the skin drawn changes under the page (the size class crossed the phone query, or the team turned it off). */
 export const UI_SKIN_EVENT = 'hr-ui-skin';
 
 /** Read the switch and write data-ui on `win`'s <html> as the skin drawn (skinDrawn), and keep it so as the phone query changes.
     The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
   const store = win.HearthriseStorage || null;
-  const { skin, store: keep } = pickUiSkin(win.location && win.location.search, store ? store.get(UI_SKIN_KEY) : null);
+  const { store: keep } = pickUiSkin(win.location && win.location.search, null), skin = skinPicked(win);
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
   const phone = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   const draw = () => {
-    const on = skinDrawn(skin, !!(phone && phone.matches));
+    const on = skinDrawn(skin && kept(win, UI_TEAM_KEY) !== 'off' ? skin : '', !!(phone && phone.matches));
     ironSheet(win.document, on === 'iron');
     if (on === 'iron') SEEN.add(win.document);
     for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
@@ -62,13 +97,13 @@ export function mountUiSkin(win) {
     return on;
   };
   let drawn = draw();
-  if (skin && phone && typeof phone.addEventListener === 'function') {
-    phone.addEventListener('change', () => {
-      const was = drawn;
-      drawn = draw();
-      if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
-    });
-  }
+  const again = () => {
+    const was = drawn;
+    drawn = draw();
+    if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
+  };
+  DRAWS.set(win, again);
+  if (skin && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);
   return drawn;
 }
 

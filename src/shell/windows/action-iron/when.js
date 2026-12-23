@@ -38,7 +38,8 @@ function opName(m, op) {
   return m.value === 'count' ? t('configure.num_' + op) : t('configure.val_' + op);
 }
 
-const select = (f, i, list, value, label, c = '') => '<select class="cfa-sel' + (c ? ' ' + c : '') + '" data-hs-act="cfg-f" data-f="' + f + '" data-i="' + i + '" data-focus="' + f + '.' + i + '" aria-label="' + esc(label) + '">'
+/* `--cfa-n`: the letters of what is chosen, so a line of five parts gives each the room its own words need (iron-action.css .is-five) */
+const select = (f, i, list, value, label, c = '') => '<select class="cfa-sel' + (c ? ' ' + c : '') + '" style="--cfa-n:' + (list.find(([v]) => v === value) || ['', ''])[1].length + '" data-hs-act="cfg-f" data-f="' + f + '" data-i="' + i + '" data-focus="' + f + '.' + i + '" data-tip="cond.' + i + '" aria-label="' + esc(label) + '">'
   + list.map(([v, words]) => '<option value="' + esc(v) + '"' + (v === value ? ' selected' : '') + '>' + esc(words) + '</option>').join('') + '</select>';
 const press = (x, i, sign, label, off, c) => IK.btn(sign, { act: 'cfg', cls: c, attrs: { 'data-x': x, 'data-i': i, 'data-focus': x + '.' + i, 'data-off': !!off, 'aria-label': label } });
 
@@ -61,11 +62,18 @@ function gauge(m, c, i, hit) {
   return '<div class="cfa-gauge is-pips" aria-hidden="true">' + Array.from({ length: n }, (_, k) => '<i' + (holds[c.op](k + 1, c.value) ? ' class="is-on"' : '') + '></i>').join('') + '</div>';
 }
 
+/** A condition whole, a row a part: what the tooltip of a choice that does not fit its box reads. */
+export function condTip(c) {
+  const m = metricOf(c), who = m.subject ? whoName(m, c.subject || Object.keys(m.subject)[0]) : '', value = isShare(m) ? c.value + '%' : isNumber(m) ? whole(c.value) : m.value === 'bool' ? '' : valueName(m, String(c.value));
+  return IK.tip({ name: t('configure.test_' + m.id) }, (who ? IK.row(t('configure.whose'), who) : '') + (m.value === 'bool' ? '' : IK.row(t('configure.compared'), opName(m, c.op) + (isNumber(m) ? ' ' + value : '')))
+    + (isNumber(m) || !value ? '' : IK.row(t(m.value === 'move' ? 'configure.move' : 'configure.effect'), value)));
+}
+
 function lineHtml(c, i, bad, hit) {
   const m = metricOf(c), num = isNumber(m), ids = VALUE_IDS[m.value] || null, subject = m.subject ? Object.keys(m.subject) : null;
   const who = subject ? select('subject', i, subject.map((k) => [k, whoName(m, k)]), c.subject || subject[0], t('configure.whose'), 'is-who') : '';
   const [lo, hi] = m.range || [0, 0];
-  return '<li class="cfa-line' + (bad ? ' is-bad' : '') + '" data-cond="' + i + '"><span class="cfa-glue">' + (i ? esc(t('ironhud.and')) : '') + '</span>'
+  return '<li class="cfa-line' + (num && subject ? ' is-five' : '') + (bad ? ' is-bad' : '') + '" data-cond="' + i + '"><span class="cfa-glue">' + (i ? esc(t('ironhud.and')) : '') + '</span>'
     + select('metric', i, METRICS.map((x) => [x.id, t('configure.test_' + x.id)]), m.id, t('configure.test', { n: i + 1 }), 'is-test')
     + (m.subjectAfter ? '' : who)
     + (m.value === 'bool' ? '' : select('op', i, m.ops.map((o) => [o, opName(m, o)]), c.op, t('configure.compared'), 'is-op'))

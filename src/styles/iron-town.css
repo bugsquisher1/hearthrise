@@ -357,4 +357,5 @@
   :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: visible; }
   :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: var(--hs-op, 1); pointer-events: auto; }
 }
-@media (max-height: 899px) { :root[data-ui="iron"] .ti-join > .ti-scene { height: 252px; } }
+/* under 768 px the picture gives up what the screen lacks, so both Join presses and what each side gives stand in view (1366x641) */
+@media (max-height: 899px) { :root[data-ui="iron"] .ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); } :root[data-ui="iron"] .ti-sides { grid-template-rows: minmax(clamp(256px, 100vh - 380px, 300px), auto); } }

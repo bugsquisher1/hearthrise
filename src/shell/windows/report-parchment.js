@@ -7,7 +7,7 @@
 // material (silver, gilt), and nothing else. Nothing here knows a server number.
 //   layOf(stacks)                       where each rarity's stack lies on the shelf: [{ r, n, cx, w }]
 //   drawSheet(canvas, { lay, rarity, at, from, now })   one frame: `at` seconds since the seal broke, null while it is whole, SHEET_DONE or
-//                                       more for the open sheet; `from` the stack that was pressed
+//                                       more for the open sheet; `from` the stack that was pressed. A `rarity` with no wax is an ordinary find's plain sheet
 //   drawSeal(canvas, rarity)            the seal alone at 22 px, for a bag square; false until its picture is here
 //   drawLedge(canvas, n, sel, tick)     the hearthstone `n` heroes stand on, coals lit under hero `sel`
 // ════════════════════════════════════════════════════════════════════════
@@ -183,7 +183,9 @@ const INKED = new Map();
 function inkedSheet(doc, p, r) {
   const had = INKED.get(r);
   if (had) return had;
-  const base = openSheet(doc, p), canvas = canvasOf(doc, W, H), g = canvas.getContext('2d', { willReadFrequently: true });
+  const base = openSheet(doc, p);
+  if (!Object.hasOwn(WAX, r)) return base;   // an ordinary find's: plain paper, no ribbon and no colored stone
+  const canvas = canvasOf(doc, W, H), g = canvas.getContext('2d', { willReadFrequently: true });
   g.drawImage(base.canvas, 0, 0);
   const d = g.getImageData(0, 0, W, H).data, T = ART.tones, tone = T[waxOf(r)], cx = 53, cy = 47;
   const on = (x, y, c, a) => { const i = (y * W + x) * 4; if (d[i + 3] < 255 || d[i] < 120) return; g.globalAlpha = a; g.fillStyle = c; g.fillRect(x, y, 1, 1); g.globalAlpha = 1; };
@@ -261,14 +263,14 @@ export function drawSheet(canvas, { lay = [], rarity, at = null, from = null, no
   }
   if (open > 0) {
     const top = Math.round((MID - 15) * (1 - open)) + 1, foot = Math.round(MID + 15 + (H - 24 - MID) * open), w = Math.round(198 + (W - 22 - 198) * Math.min(1, open * 1.7));
-    const sx = open < 1 ? Math.max(0, Math.round((W - w) / 2) + 2) : 0, sw = W - sx * 2, sheet = inkedSheet(doc, p, rarity in WAX ? rarity : 'rare');
+    const sx = open < 1 ? Math.max(0, Math.round((W - w) / 2) + 2) : 0, sw = W - sx * 2, sheet = inkedSheet(doc, p, rarity);
     g.drawImage(sheet.canvas, sx, top + 4, sw, foot - top - 2, sx, top + 4, sw, foot - top - 2);
     for (const [x, y, phase] of sheet.embers) {
       const k = (frame + phase * 2 + x) % (t < 2.6 ? 6 : 9);
       if (k < 6 && y > top + 4 && y < foot && x >= sx && x < sx + sw) { const f = (k + phase) % 6; g.fillStyle = isGrand(rarity) ? ART.tones[waxOf(rarity)][Math.min(5, f + 1)] : p[FIRE[f]]; g.fillRect(x, y, 1, 1); }
     }
     const fat = Math.round(8 + (1 - open) * 9), up = Math.round((fat - 8) / 2);
-    for (const y of [top - up, foot - 2 - up]) { roll(g, p, y, fat, w); band(g, rarity, y, fat, w); }
+    for (const y of [top - up, foot - 2 - up]) { roll(g, p, y, fat, w); if (Object.hasOwn(WAX, rarity)) band(g, rarity, y, fat, w); }
   } else {
     const shake = t > 0.24 && t < CRACK ? Math.round(Math.sin(t * 70) * Math.min(1, t * 4)) : 0;
     scroll(g, X + shake, wide, { straps: t < BURST, sealed: t < BURST ? rarity : '' });

@@ -7,6 +7,7 @@
 //   node tests/wardrobe-shop.mjs            the rules
 //   node tests/wardrobe-shop.mjs --mutate   every planted defect must turn a rule RED
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-25 | Shop wardrobe tab and the looks' weapon versions (play.html)
 // ci-run: node tests/wardrobe-shop.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate

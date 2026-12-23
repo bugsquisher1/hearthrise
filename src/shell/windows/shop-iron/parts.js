@@ -10,6 +10,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 import { t } from '../../../render/player-text.js';
+import { cls } from '../../../render/paint.js';
 import { paintHead } from '../../hero-face.js';
 
 
@@ -43,6 +44,9 @@ export const askHtml = (ask) => '<div class="hw-confirm is-on sp-ask" role="aler
   + '<div class="hw-confirm-do">' + IK.btn(t('controls.cancel'), { act: 'confirm-no' })
   + '<button type="button" class="hw-primary is-on" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"' + (ask.off ? ' disabled data-off-why="' + esc(ask.off) + '"' : '') + '>' + esc(ask.yes) + '</button></div></div>';
 
+/** A counter under LOW_PX (1366x641 in a hunt) keeps its rows and presses: of the stall only the till's board stands (iron-shop.css .is-least). */
+const LOW_PX = 400;
+export const lowCounter = (host) => cls(host, 'is-least', host.clientHeight > 0 && host.clientHeight < LOW_PX);
 /** The line the last press answered with. */
 export const saidHtml = (words) => '<p class="sp-said" role="status" aria-live="polite">' + esc(words || '') + '</p>';
 

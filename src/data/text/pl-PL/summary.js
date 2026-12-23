@@ -179,6 +179,7 @@ export const SUMMARY = {
   ir_fig_gold: 'Zysk netto',
   ir_xp: '{amount} XP',
   ir_xp_h: '{amount} XP/h',
+  rp_party_xp_h: '{amount} XP/h drużyny',
   ir_coins: 'Zdobyte złoto +{gold}',
   ir_supplies: 'Zapasy −{gold}',
   ir_level_up: 'Nowy Poziom',

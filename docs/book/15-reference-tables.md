@@ -1,6 +1,6 @@
 # 15. Reference tables
 
-Every ground and monster, every tier, move, rune, Trait, Signature, vow and border, plus the named pieces from chests. Each table says whether it's in 0.3.
+Every ground and monster, every tier, move, rune, Trait, Signature and vow, plus the named pieces from chests. Each table says whether it's in 0.3.
 
 ---
 
@@ -416,25 +416,8 @@ Every vow also reads "Requires Level 30" and its weapon. Gain on its condition, 
 Cold Focus and Fire Focus can't both be held.
 
 ## 15.9 Borders
-**[New in 0.3]**
 
-Each border has a town (pick 1 borrowed move), a hybrid crossroads (pick 1 of 3) and a hybrid vow. Every hybrid vow needs a crossroads in both countries.
-
-| Border | Town choices | Hybrid crossroads | Hybrid vow |
-|---|---|---|---|
-| Club · Dual Axe | Rend or Stagger with any weapon | Crushing Cuts, Torn Armor, Heavy Bleed | Butcher: Bleed kills make Stagger ready · +10% Rend mana |
-| Dual Axe · Ranged | Rend or Raking Shot | Barbed Arrows, Marked Wounds, Open Shot | Blood Trail: ranged attacks add 1 Bleed · −3% ranged damage |
-| Ranged · Destruction | Hunter's Mark or Frost Lance | Frost Arrows, Spell Mark, Mana Arrows | Spellbow: ranged attacks deal frost damage · +3 mana per attack |
-| Destruction · Shield | Hoarfrost or Challenge | Cold Shoulder, Frost Shelter, Rime Plate | Winter Guard: Chilled enemies deal 6% less to allies within 3 tiles · −3% damage dealt |
-| Shield · Restoration | Greater Mend or Shelter | Healing Shelter, Guarded Mend, Taunting Guard | Shield Priest: Challenge heals you 3% max health · −3% healing on others |
-| Restoration · Sword | Circle of Renewal or Flame Strike | Mending Strike, Mana Strike, Second Strike | Mending Blade: 10% of melee damage heals the lowest ally · −3% spell healing |
-| Sword · Club | Flame Strike or Stagger | Tempered Strikes, Swinging Weight, Iron Rhythm | Smith's Arm: Stagger ends a wind-up, next Power Strike +40% · Power Strike +2 s cooldown |
-| Destruction · Restoration | Frost Lance or Greater Mend | Cold Mercy, Sick Fire, Still Water | Hedge Healer: a wand uses a borrowed Greater Mend at full power · −3% spell damage |
-| Sword · Shield | Turning Blow or Challenge | Guard Cut, Pressing Guard, Second Front | Off Tank: sword alone, taunted enemy deals 6% less to you · −3% damage dealt |
-| Hearth · Shield (later) | Challenge or Coal Hands | Held and Broken, Stone at Hand, Two Walls | Hearth Guard: wraps use a borrowed Challenge at full hold · −20% aura |
-| Hearth · Restoration (later) | Protective Ward or Warm Stone | Warm Mending, Weak Twice, Spring Fire | Wound Dresser: wraps use a borrowed Greater Mend at full power · −20% aura |
-
-Every other pair (Ranged with Restoration, Shield, Sword or Club, Destruction with Sword, Club or Dual Axe, Restoration with Club or Dual Axe, Shield with Club or Dual Axe, Sword with Dual Axe) is only reachable through the Havora crossing.
+Cut on 2026-12-23. No weapon uses another weapon's moves, so the nine borders and the Havora crossing are gone.
 
 ## 15.10 Crossroads, as drafted
 **[New in 0.3]**

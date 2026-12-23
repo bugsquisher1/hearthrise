@@ -26,7 +26,7 @@ export const PARTY_TEXT = Object.freeze({
   kick_ask: 'Remove {name} from the party?',
   /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
   leave_ask: 'Leave the party?',
-  kicked: '{name} was removed from the party',
+  kicked: '{name} was removed from the party.',
   lead_pin: 'Lead',
   lead_unpin: 'Let the front lead',
   lead_pinned: 'The party has a new leader',

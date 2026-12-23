@@ -54,6 +54,9 @@
 //            lease records the clock it was taken at, and the clock moved); a
 //            deferred one (nothing landed) is not while its body may run, and is
 //            once its body gave the lease back (1004-tick-pack-heroes.sql)
+//   FOLD  ★ the 3-minute dial (fold_windows 2, 1619): a closed hunt waits its 3 minutes and ONE save covers them
+//            (HUNT_SETTLE_SPAN_MS reaches that far); turned off again, a hunt already 3 minutes behind is due at the
+//            next fire and one save catches it up
 //   PACK-HEROES ★ (1004-tick-pack-heroes.sql) a body is cut by heroes too, an instance
 //            never split; the fan-out counts heroes; the old dial is the control
 //   FUSE  ★ a body carries its selectors MOST BEHIND FIRST (aged against md5, so
@@ -741,8 +744,8 @@ async function outagePath(db, M, fx, o) {
   /* EVERY RUN SIZED FOR THE EDGE, ON ANY BOX (lane/a-v0263-reds2): the CPU checks above read this process's clock, and
      a fast runner ran a pre-fix 15-min 4-hero window in under the ~1.2 s of headroom (run 40789905806: the mutant
      survived). The largest window the drain actually journalled, priced at the 4-hero p95 the span is sized on
-     (hunt-settle.js WHY 2 MIN: 6.2 ms of engine per simulated second), must fit beside the budget under the limit:
-     2 min = 744 ms + 800 < 2000; 15 min = 5580 ms. Deterministic: the ledger's window ms, not a timer. */
+     (hunt-settle.js WHY 3 MIN: 6.2 ms of engine per simulated second), must fit beside the budget under the limit:
+     3 min = 1116 ms + 800 < 2000; 15 min = 5580 ms. Deterministic: the ledger's window ms, not a timer. */
   if (!(maxWindowMs > 0)) problems.push(`CONTROL ${o.label}: no combat window was journalled`);
   else if (!((maxWindowMs / 1000) * P95_ENGINE_MS_PER_SIM_S + B < M.HS.EDGE_CPU_MS)) {
     problems.push(`${o.label}: a run settled a ${Math.round(maxWindowMs / 1000)} s window; at the 4-hero p95 (${P95_ENGINE_MS_PER_SIM_S} ms/s) that is ${Math.round((maxWindowMs / 1000) * P95_ENGINE_MS_PER_SIM_S)} ms beside the ${B} ms budget, over the edge's ${M.HS.EDGE_CPU_MS} ms`);
@@ -816,6 +819,35 @@ const SPAN_ARMS = {
       if (r.freed !== b.hunts.length) problems.push(`the body gave back ${r.freed} of its ${b.hunts.length} deferred leases`);
     }
     if (posted(await fire(db)).join() !== [...sids].sort().join()) problems.push('a deferred hunt (its lease given back by its body) was not re-offered at the next fire');
+    return problems;
+  }),
+
+  FOLD: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const [long, short] = await aged(db, M, [185000, 100000]);
+    await armSpan(db);
+    const exec = makeExec(db);
+    const dial = (n) => db.query('update public.hr_tick_config set fold_windows = $1::int, catchup_windows = greatest(catchup_windows, $1::int) where id', [n]);
+    const posted = (f) => f.bodies.flatMap((b) => b.hunts.map((h) => h.session_id)).filter((x) => x === long || x === short).sort();
+    const c0 = await clockOf(db, [long, short]);
+    /* the dial on: the hunt 185 s behind is due and one save takes it to the last few seconds; the one 100 s behind waits */
+    await db.query('savepoint fold');
+    await dial(2);
+    const f = await fire(db);
+    if (posted(f).join() !== long) problems.push(`with 3-minute saves on, a fire offered ${JSON.stringify(posted(f))}, not only the hunt 185 s behind`);
+    for (const b of f.bodies) await M.TK.runTick({ exec, grounds: groundsOf(M), body: b, swingClock: () => 0 });
+    const c1 = await clockOf(db, [long, short]);
+    if (!(c1[long] - c0[long] >= 178000 && c1[long] - c0[long] <= 180000)) problems.push(`one save of a hunt 185 s behind covered ${c1[long] - c0[long]} ms, not its whole 3 minutes`);
+    if (c1[short] !== c0[short]) problems.push('a hunt 100 s behind was saved before its 3 minutes');
+    if (posted(await fire(db)).length) problems.push('the saved hunt was offered again at the next fire: every hunt would take two saves');
+    /* turned off with both unsaved: both are due at the next fire, and one save each catches them up */
+    await db.query('rollback to savepoint fold');
+    await dial(2); await dial(1);
+    const g = await fire(db);
+    if (posted(g).join() !== [long, short].sort().join()) problems.push(`turned off again, a fire offered ${posted(g).length} of the 2 hunts past 90 s`);
+    for (const b of g.bodies) await M.TK.runTick({ exec, grounds: groundsOf(M), body: b, swingClock: () => 0 });
+    const c2 = await clockOf(db, [long, short]);
+    if (!(c2[long] - c0[long] >= 178000 && c2[short] - c0[short] >= 98000)) problems.push(`turned off again, one save each covered ${c2[long] - c0[long]} and ${c2[short] - c0[short]} ms`);
     return problems;
   }),
 
@@ -1197,8 +1229,10 @@ const MUTANTS = [
     from: "    const projected = o.project === true && !(mode === 'settle' && plan.toMs < plan.endMs);", to: '    const projected = o.project === true;' },
   { arm: 'CATCH-UP', name: '[tick-span] the player door settles one slice a call (a mid-hunt verb fails for minutes)', file: join(FN, 'hunt-settle.js'),
     from: "  if (mode !== 'settle' || first.outcome !== 'paid') return first;", to: '  return first;' },
+  { arm: 'FOLD', name: '[fold] a save reaches 2 minutes, so a hunt saved every 3 takes two', file: join(FN, 'hunt-settle.js'),
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;' },
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
 ];
 /* 1573-tick-spread.sql §3's own line, mutated (SPREAD-CHECK runs the text): */
 let checkPatch = null;

@@ -211,8 +211,8 @@ export function swapFacts(cs, p, row) {
   if (!row || row.verdict === 'worn' || row.verdict === 'cannot') return [];
   if (row.verdict === 'build') return [fact(roleWords(row), '')];
   const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity));
-  return row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss'))
-    .concat(row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [], traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
+  return (row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
+    .concat(row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss')), traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
 const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assign({ i }, f)), { key: (f) => String(f.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),
@@ -337,13 +337,15 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
+  /* ...and on a low window a hero's own name on two lines is one row more: with four changes under it the report needed 10 px it had not, and jumped between two heights */
+  const most = lowOf(ctx) ? LINES[0] - (comparing && [...el.querySelectorAll('.rr-heroes b')].some(onTwo) ? 1 : 0) : LINES[1];
   rows(el.querySelector('.rr-facts'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b></p></div><dl></dl><p class="rr-more" hidden></p></section>'),
     patch: (li, o) => {
       cls(li, 'is-sel', on(o));
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
-      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), tall); else patchResult(li, ctx, o, cards, !cur || newest);
+      if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), most - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
@@ -376,8 +378,10 @@ const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf
 const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty'));
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
-/* a hero under the open Rare: what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
-function patchGear(li, ctx, o, p, v, tall) {
+const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
+const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);
+/* a hero under the open Rare: `max` the lines it has for changes, what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
+function patchGear(li, ctx, o, p, v, max) {
   const row = v && v.row, coming = comingOf(o, p), left = coming ? coming.landsAtMs - (serverNowOf(o) ?? Date.now()) : 0, mine = wearsIt(o, p), worn = wornFor(o, p, v), sock = li.querySelector('.rr-worn .ik-sock');
   const key = worn ? (typeof worn === 'string' ? worn : worn.id) : '-';
   if (sock.getAttribute('data-ico') !== key) {
@@ -392,7 +396,7 @@ function patchGear(li, ctx, o, p, v, tall) {
   /* a piece put on in a hunt goes on at the next save: the hero it is for says so, and how long (review 2026-12-23 H20) */
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
-  const all = coming ? [] : swapFacts(o, p, row), max = LINES[ctx.doc.defaultView.innerHeight >= TALL_PX ? 1 : 0] - tall, cut = all.length > max ? max - 1 : all.length;
+  const all = coming ? [] : swapFacts(o, p, row); const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
   const more = li.querySelector('.rr-more');
   prop(more, 'hidden', cut === all.length); text(more, cut < all.length ? t('summary.rp_more', { count: all.length - cut }) : '');

@@ -57,6 +57,8 @@ try {
   for (const [name, way] of [[LEAD, 'tank'], [MATES[0], 'healer'], [MATES[1], 'ranger'], [MATES[2], 'club']]) await boost(name, way, level);
   const uid = (await s.sql('select user_id from public.character_names where name = $1', [LEAD]))[0].user_id;
   for (const [id, n] of Object.entries(STORED)) if (ITEMS[id]) await s.sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict do nothing', [uid, id, n]);
+  /* the purse is faked, so its one offer (Extra Hunting Time, src/shell/time-offer-card.js) is answered Not Now here */
+  await s.sql("insert into public.account_time_offers (user_id, kind, up_to, purse) values ($1, 'hunt', 0, $2) on conflict do nothing", [uid, GOLD * 100]);
   await back();
 
   /* each hero wears the better pieces, at the Inventory's own press */
@@ -74,7 +76,7 @@ try {
   for (const [ground, h] of [['the_icehouse', Math.ceil(hours / 3)], [null, hours]]) {
     at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
     await open('KeyH', 'hunts');
-    if (ground) { await page.click(`[data-hs-win="hunts"] [data-hunt="${ground}"]`); await wait(800); }
+    await page.locator(ground ? `[data-hs-win="hunts"] [data-hunt="${ground}"]` : '[data-hs-win="hunts"] .hw-hunt-list .hw-hunt').first().click(); await wait(800);   // the recommended ground leads the list
     await page.click('[data-hs-win="hunts"] button:has-text("Start Hunt")'); await wait(1500);
     const anyway = await page.$('[data-hs-win="hunts"] button:has-text("Enter Anyway")'); if (anyway) await anyway.click();   // a ground above their Level, a full bag: it asks once
     await page.waitForSelector('[data-hs-widget="hunt-topbar"]'); await wait(3000);
@@ -89,7 +91,6 @@ try {
       await s.sql('delete from public.player_inventory where user_id = $1 and item_id = any($2)', [uid, held]);
     }
     await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(2500);
-    const offer = await page.$('[data-hs-act="time-offer"]:not([data-go])'); if (offer) { await offer.click(); await wait(1500); }   // the purse is faked, so its one offer is too
   }
 } catch (e) {
   failed = true; console.error('NOT READY at "' + at + '": ' + String((e && e.message) || e).slice(0, 400));

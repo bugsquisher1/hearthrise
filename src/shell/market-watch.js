@@ -55,7 +55,7 @@ export function mountMarketWatch(win, account, alerts) {
     const seen = seenOf();
     const { rows, newest } = noticesSince(history, seen);
     if (rows.length) {
-      for (const n of noticeLines(rows, !told)) alerts.say(cs, { id: 'market:' + n.key + '.' + n.at, kind: 'market', session: null, item: n.item, text: n.text });
+      for (const n of noticeLines(rows, !told, iron())) alerts.say(cs, { id: 'market:' + n.key + '.' + n.at, kind: 'market', session: null, item: n.item, text: n.text });
       cs.setResidue('marketSeen', newest);
       cs.load();
     }

@@ -243,9 +243,10 @@ export const SHOP_TEXT = Object.freeze({
   offer_alert: '{name} offered you {qty} {item}',
   offer_alert_many: { one: '{count} trade offer for you', other: '{count} trade offers for you' },
   /* the sale notices (src/shell/market-news.js): one sale seen as it happens, several at once, what sold while away, a stack sent home */
-  news_sold: 'The Weighhouse sold {qty} {item} for {price} gold. Received: {got} gold',
-  news_sold_lots: { one: 'The Weighhouse sold {count} lot for {price} gold. Received: {got} gold', other: 'The Weighhouse sold {count} lots for {price} gold. Received: {got} gold' },
-  news_sold_away: { one: 'While away, the Weighhouse sold {count} lot for {price} gold. Received: {got} gold', other: 'While away, the Weighhouse sold {count} lots for {price} gold. Received: {got} gold' },
+  news_sold: 'The Weighhouse sold {qty} {item} for {price}. Received: {got}',
+  news_sold_lots: { one: 'The Weighhouse sold {count} lot for {price}. Received: {got}', other: 'The Weighhouse sold {count} lots for {price}. Received: {got}' },
+  news_sold_away: { one: 'While away, the Weighhouse sold {count} lot for {price}. Received: {got}', other: 'While away, the Weighhouse sold {count} lots for {price}. Received: {got}' },
+  news_gold: '{n} gold',
   news_back: '{qty} {item} unsold, back in storage',
   /* A SINGLE PIECE ON THE WEIGHHOUSE (src/shell/market-pieces.js, windows/market/rares.js and sell-pieces.js; 1271-market-pieces.sql): a
      Rare, Very Rare or Signature listed, browsed and bought as itself, its numbers the server's. Unsold, it comes back to the account's
@@ -305,7 +306,7 @@ export const SHOP_TEXT = Object.freeze({
   hist_piece_listed: 'Listed {name} at {price}, fee {fee}',
   hist_piece_cancelled: 'Canceled, {name} back to Rares',
   hist_piece_returned: '{name} unsold, back to Rares',
-  news_sold_piece: 'The Weighhouse sold {name} for {price} gold. Received: {got} gold',
+  news_sold_piece: 'The Weighhouse sold {name} for {price}. Received: {got}',
   news_back_piece: '{name} unsold, back to Rares',
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',

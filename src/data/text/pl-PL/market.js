@@ -337,7 +337,7 @@ export const MARKET = {
   mi_active: 'Aktywne oferty',
   mi_listed_today: 'Wystawione dziś',
   mi_listed_value: 'Wartość ofert',
-  mi_earned: 'Zarobione złoto',
+  mi_earned: 'Zarobione złoto (30 dni)',
   mi_date: 'Data',
   mi_spent: 'Wydane złoto',
   mi_paid: 'Zapłacono',

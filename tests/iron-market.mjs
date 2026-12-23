@@ -174,6 +174,9 @@ async function checks(overrides, shots, opts) {
       const spent = (await rowsOf(page, 'spent')).join(' ; '), got = (await rowsOf(page, 'got')).join(' ; '), back = (await rowsOf(page, 'back')).join(' ; ');
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
       if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      await tab(page, 'mine');
+      const mine = await says(page, '.mk-sums');
+      if (old ? /Gold Earned/.test(mine) : !/Gold Earned \(30 Days\)\s*4,321 gp/.test(mine)) fails.push('IM-4 My Listings\' Gold Earned is not the server\'s 30 days: ' + mine);
       await end('IM-4', A);
     }
     if (runs('IM-5')) {
@@ -260,7 +263,7 @@ async function watchRule(base) {
       await run(65000);
       if (quiet !== 1) fails.push('IM-9 with nothing listed the watch read ' + quiet + ' times in two minutes');
       if (skin) {
-        if (said.length !== 1 || !/5 Wolf Pelts?.*225.*216/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
+        if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
         if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
       } else if (said.length || reads !== quiet + 1) fails.push('IM-9 with the switch off the watch changed: said ' + JSON.stringify(said) + ', reads ' + reads);
       watch.destroy();
@@ -288,11 +291,13 @@ const MUTANTS = [
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],
   ['IM-4 a Wanted\'s held gold reads as spent', BOOKS, "(h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold))", 'Math.abs(h.gold)'],
   ['IM-4 a sale into a Wanted reads as the Wanted\'s end', BOOKS, "(h.isWanted && WANTED_BACK[h.what])", "(h.isWanted && WANTED_BACK.cancelled)"],
+  ['IM-4 Gold Earned counts the listings still up', BOOKS, "gp(sum.received), 'gold']]", "gp(goods.reduce((n, l) => n + l.received, 0)), 'gold']]"],
   ['IM-7 the next stack takes the listed one\'s place', 'src/shell/windows/market/sell.js', 'f.pick = null; f.rest = true;', 'f.pick = null;'],
   ['IM-7 the first price is another player\'s', SELL, 'fillPrice(sc, id, s, null, bid, have.qty);', 'fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);'],
   ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
   ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
+  ['IM-9 the sale notice says gold where the Market says gp', WATCH, 'noticeLines(rows, !told, iron())', 'noticeLines(rows, !told)'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];

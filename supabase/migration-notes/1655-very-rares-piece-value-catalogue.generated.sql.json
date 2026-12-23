@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-it94d5, 2026-12-23): the store's price for a Trait piece, whole. One row moves from 1403: a Very Rare's price hours 400 to 40 (src/data/drop-hours.js valueHours), so the store pays twice what it pays for a Rare of the same rank and item Level, and the Market's floor and ceiling for one follow. No Very Rare is owned by anyone before this release (none ever rolled), so no owned piece changes price. The two functions are 1403's byte for byte. Security S-225. After 1654. EDGE-ORDER: before the edge that rolls Very Rares, or the first ones would sell at ten times this."
+}

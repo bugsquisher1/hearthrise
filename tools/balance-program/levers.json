@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "ae51ab10ba462423",
+ "authored": "f59c79b06ab389bf",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,14 +117,27 @@
   }
  },
  "census": {
-  "bindings": 924,
-  "typed": 40029,
+  "bindings": 925,
+  "typed": 40008,
   "files": 369,
-  "lever": 343,
+  "lever": 342,
   "notLever": 581,
-  "unclaimed": 0
+  "unclaimed": 2
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/data/catacomb-armor.js#MIGHT:43 holds 7 typed number(s) [10 4 15 6 20 7 ...] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/data/catacomb-armor.js#STEADY:44 holds 7 typed number(s) [10 4 15 6 20 7 ...] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "home",
+   "what": "src/data/catacomb-armor.js#CATACOMB_ATTRS (gear.uniques) matches no binding that holds a typed number"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -133,7 +146,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -217,7 +230,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -278,7 +291,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -4757,7 +4770,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 267,
+     "line": 282,
      "text": "return { tier: +t, armourClass: cls, pieces: bestCount, critB: (+t) * 0.01 };",
      "binding": "armorSetBonus"
     }
@@ -11370,13 +11383,13 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 168,
+     "line": 172,
      "text": "warmthStepPm: 1750,",
      "binding": "CHEST_LUCK"
     },
     {
      "file": "src/data/chests.js",
-     "line": 169,
+     "line": 173,
      "text": "warmthCapPm: 50000,",
      "binding": "CHEST_LUCK"
     }
@@ -11433,7 +11446,7 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 132,
+     "line": 136,
      "text": "export const CHEST_KEYS = Object.freeze([",
      "binding": "CHEST_KEYS"
     },
@@ -11445,7 +11458,7 @@
     },
     {
      "file": "src/data/chests.js",
-     "line": 121,
+     "line": 125,
      "text": "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 500 });",
      "binding": "KEY_ODDS"
     }
@@ -12374,7 +12387,7 @@
      {
       "table": "src/data/items.js ITEMS",
       "rows": 1521,
-      "carrying": 19,
+      "carrying": 15,
       "distinct": 4,
       "low": 1,
       "high": 4
@@ -12561,15 +12574,15 @@
     ],
     "mentions": [
      "tests/bands.mjs",
+     "tests/break-down.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/first-rare.mjs",
-     "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs"
+     "tests/gear-stats.mjs"
     ],
-    "mentionCount": 23,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12741,15 +12754,15 @@
     ],
     "mentions": [
      "tests/bands.mjs",
+     "tests/break-down.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/first-rare.mjs",
-     "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs"
+     "tests/gear-stats.mjs"
     ],
-    "mentionCount": 23,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12774,31 +12787,31 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 98,
+     "line": 105,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 99,
+     "line": 106,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 100,
+     "line": 107,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 97,
+     "line": 104,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 101,
+     "line": 108,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -12846,15 +12859,15 @@
     ],
     "mentions": [
      "tests/bands.mjs",
+     "tests/break-down.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/first-rare.mjs",
-     "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs"
+     "tests/gear-stats.mjs"
     ],
-    "mentionCount": 23,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13015,19 +13028,19 @@
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 63,
+     "line": 62,
      "text": "rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 64,
-     "text": "very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),",
+     "line": 66,
+     "text": "very_rare: Object.freeze({ everyHours: 80, valueHours: 40, band: Object.freeze([60, 120]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 65,
+     "line": 67,
      "text": "signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),",
      "binding": "DROP_HOURS"
     },
@@ -13050,8 +13063,8 @@
      "binding": "DROP_HOURS"
     }
    ],
-   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
-   "range": "each rung inside its band (rare 6 to 12, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
+   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
+   "range": "each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
    "touches": "hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame's worth",
    "outcomes": [],
    "formulas": [],
@@ -13075,22 +13088,23 @@
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs",
+     "tests/market-wanted-window.mjs",
      "tests/piece-give-db.mjs",
      "tests/rare-open-db.mjs",
      "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "note": "live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)",
+    "note": "live, Rares since v0.3.0 and Very Rares with 12-targets 8.14 (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)",
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (09-crafting 5.6 and 13-market 3.2: 400; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)"
+   "evidence": "STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)"
   },
   {
    "id": "gear.trait-trade",
@@ -13153,15 +13167,15 @@
     ],
     "mentions": [
      "tests/bands.mjs",
+     "tests/break-down.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/first-rare.mjs",
-     "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs"
+     "tests/gear-stats.mjs"
     ],
-    "mentionCount": 23,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13336,7 +13350,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 107,
+     "line": 114,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -13388,12 +13402,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/break-down.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 66,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14411,7 +14425,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 134,
+     "line": 139,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -20331,18 +20345,6 @@
    "pin": "open",
    "bindings": 1
   },
-  "src/data/catacomb-armor.js#CATACOMB_ATTRS": {
-   "pin": "count",
-   "keys": [
-    "#key",
-    "2",
-    "4",
-    "6",
-    "7"
-   ],
-   "typed": 38,
-   "bindings": 1
-  },
   "src/data/catacomb-armor.js#CATACOMB_TIERS": {
    "pin": "count",
    "keys": [
@@ -22185,7 +22187,7 @@
     "topRankPm",
     "valueHours"
    ],
-   "typed": 14,
+   "typed": 15,
    "bindings": 1
   },
   "src/data/power-ledger.js#POWER_LEDGER": {

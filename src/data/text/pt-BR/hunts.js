@@ -159,7 +159,7 @@ export const HUNTS = {
   plan_here: 'Caçar aqui depois',
   plan_when: 'Começa quando você pressionar Continuar',
   plan_goes: 'Continuar traz você para cá',
-  traits_line: 'Equipamento Raro achado aqui pode trazer um destes bônus: {names}.',
+  traits_line: 'Equipamento Raro ou Muito Raro achado aqui tem um destes bônus: {names}.',
   stance_line_careful: 'Não morre · Raso',
   stance_line_steady: 'Não morre · Mais fundo',
   stance_under_careful: 'Não morre · Recua',

@@ -180,6 +180,7 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) delete u.resistPm;
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
+  if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
   /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never persisted, absent with nothing borrowed (abilities.js blowOf). */
   const bb = borrowBlowsOf(m.hero.borrowed, snap.level);
   if (bb) u.borrowBlows = bb; else if (u.borrowBlows) delete u.borrowBlows;

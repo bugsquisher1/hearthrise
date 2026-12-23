@@ -8,7 +8,7 @@ import { rows, text, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
-import { pieceName, traitWords, traitRules, standingWord, levelWords } from '../piece-words.js';
+import { pieceName, traitWords, traitRules, standingWord, levelWords, standingClass } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
 
 const li = (doc, markup) => element(doc, markup);
@@ -34,11 +34,12 @@ export function itemLines(host, ctx, items) {
 export function rareLines(host, ctx, list) {
   rows(host, list, {
     key: (x) => x.p.id,
-    build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
-      + '<span class="hsum-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+    build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare ' + standingClass(x.p) + '"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
+      + '<span class="hsum-name"><small></small><b></b><span class="hsum-traits"></span><span class="hsum-rule"></span></span></li>'),
     patch: (el, x) => {
       text(el.querySelector('small'), [x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p), levelWords(x.p)].filter(Boolean).join(' · '));
-      text(el.querySelector('b'), pieceName(x.p) + (traitWords(x.p) ? ' · ' + traitWords(x.p) : ''));
+      text(el.querySelector('b'), pieceName(x.p));
+      text(el.querySelector('.hsum-traits'), traitWords(x.p));
       text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
     },
   });

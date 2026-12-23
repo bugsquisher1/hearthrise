@@ -107,6 +107,8 @@ function srcFiles() {
 
 /* THE VERY RARE PAIR RULE: the roller's own (src/core/trait-roll.js veryRarePairs), re-exported for the readers that took it from here */
 export { veryRarePairs };
+/* the catalogue is read with every ground open: a necklace's Traits all live on grounds still to come (what rolls today is drop-formula DF-4's) */
+const everyGround = () => true;
 
 /** The candidates doc as rows: { n, name, slot, source } by number, and the similar groups as lists of numbers. */
 export function readDoc(text) {
@@ -249,7 +251,7 @@ export function problems(d) {
   }
   for (const s of Object.keys(G.traitSlots)) {
     const of = rows.filter(([, t]) => t.slot === s);
-    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s));
+    const pairs = [...new Set(of.map(([, t]) => t.source))].flatMap((src) => d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround));
     if (of.length < 2 || new Set(of.map(([, t]) => t.key)).size < 2 || !pairs.length) out.push('GS-5 slot ' + s + ' cannot roll a Very Rare (no allowed pair of 2 keys)');
   }
   for (const g of doc.similar) {
@@ -273,7 +275,7 @@ export function problems(d) {
     const pool = d.traitPool(src);
     if (new Set(pool.map((id) => d.TRAITS[id].best.seat)).size < 2) out.push('GS-5 ' + src + '\'s pool serves one seat');
     for (const s of Object.keys(G.traitSlots)) {
-      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s)) {
+      for (const [a, b] of d.veryRarePairs(d.TRAITS, G.veryRareBanned || [], src, s, everyGround)) {
         if (d.TRAITS[a].key === d.TRAITS[b].key || a === b) out.push('GS-5 a Very Rare pair of one key: ' + a + ' + ' + b);
         if (d.TRAITS[a].slot !== s || d.TRAITS[b].slot !== s) out.push('GS-5 a Very Rare pair off its slot: ' + a + ' + ' + b);
       }

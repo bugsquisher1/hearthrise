@@ -1403,6 +1403,21 @@
         "bytes": 4223424,
         "on": "2026-12-23",
         "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
+      },
+      {
+        "bytes": 4222407,
+        "on": "2026-12-23",
+        "why": "Very Rares roll on every ground (S-225): trait-roll's pair rule and banned pairs, the open-ground check on the second Trait, the rate row in drop-hours, +2.1 KB"
+      },
+      {
+        "bytes": 4224093,
+        "on": "2026-12-23",
+        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
+      },
+      {
+        "bytes": 4227275,
+        "on": "2026-12-23",
+        "why": "the v0.3.39 set (S-229, S-234) joined with the Very Rares (S-225) and the Catacombs' armor (S-224): both branches' reasons above, summed"
       }
     ]
   }

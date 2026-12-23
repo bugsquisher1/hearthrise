@@ -11,7 +11,7 @@
 // ci-run: node tests/item-standing.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
 //
-// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js src/shell/piece-words.js src/shell/windows/inventory/grid.js src/shell/windows/market/browse.js
+// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js src/shell/piece-words.js src/shell/windows/inventory/grid.js src/shell/windows/market/browse.js src/styles/windows.css src/social/chat-lines.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // Plain gear is the floor; a Rare carries a Trait, a Signature is a named piece (06-comparison.md 2c). The step is the PIECE's (the
@@ -34,6 +34,9 @@
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung;
 //         every list that names an item by itself says a named piece's Trait through piece-words.js nameWithTraits or traitWords
 //         (NAMED_LINES)
+//   IS-5  A VERY RARE READS AS ITSELF (12-targets 8.14): every surface that inks a standing's words inks its with --rar-epic, never a Rare's
+//         blue (the chat's link and words, the bag's picked line, the card, the Hunt Report, the return card), a big find's alert is drawn in
+//         its frame, the share card frames and inks one, and a server notice's "Very Rare" is a part in that ink in every language's words
 //   IS-4  THE FRAME'S CSS (hunt.css .hh-std): one art px outside the icon, under it (the icon positioned above), each frame's slice the
 //         slice its PNG is drawn at (tools/make-ui-steel-art.mjs), and a framed pocket's rim steps aside (windows.css)
 // ════════════════════════════════════════════════════════════════════════
@@ -85,9 +88,9 @@ const rel = (base, p) => p.slice(base.length + 1).split('\\').join('/');
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [S, B, P, L, C, SG, TIP, TX, PW, SN, IT] = await Promise.all([imp('src/shell/item-standing.js'), imp('src/shell/widgets/bits.js'), imp('src/shell/windows/inventory/pockets.js'),
+  const [S, B, P, L, C, SG, TIP, TX, PW, SN, IT, CL] = await Promise.all([imp('src/shell/item-standing.js'), imp('src/shell/widgets/bits.js'), imp('src/shell/windows/inventory/pockets.js'),
     imp('src/shell/item-lore.js'), imp('src/shell/share-card.js'), imp('src/data/signatures.js'), imp('src/shell/windows/item-tip.js'), imp('src/data/text/item.js'),
-    imp('src/shell/piece-words.js'), imp('src/render/source-names.js'), imp('src/data/items.js')]);
+    imp('src/shell/piece-words.js'), imp('src/render/source-names.js'), imp('src/data/items.js'), imp('src/social/chat-lines.js')]);
   const out = [];
   const sigIds = Object.keys(SG.SIGNATURES);
   if (sigIds.length < 5) out.push('IS-1 fixture: the Signature sample has ' + sigIds.length + ' rows');
@@ -172,13 +175,13 @@ async function pure(base) {
     /* (lane/d-tower-chests 2026-12-10) a plain item that always carries a Trait (a Tower weapon, traits.js fixedOn) names it on its card
        like a Rare does, so the chest's best find says what it is for */
     const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
-    if (fixed.length !== 1 || !fixed[0].includes('<small>Worrier III</small>+3.5% damage vs bleeding targets')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
+    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+3.5% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
   /* (lane/tower-trait-reads) a Tower weapon reads as the Rare it is, the way a Trait piece does: framed in the bag, named with its Trait and
      rank on every list (piece-words.js nameWithTraits: the pocket, the compare's worn side), "Rare" on its kind line and its worn slot; a
      plain sword none of it (CONTROL) */
   {
-    const tw = 'bierguard_sword', said = B.itemName(tw) + ' · Worrier III';
+    const tw = 'bierguard_sword', said = B.itemName(tw) + ' · Pruning Cut III';
     const twPocket = P.pocketHtml(tw, G);
     if (!framed(twPocket, 'rare') || !twPocket.includes('aria-label="' + said + '"')) out.push('IS-2 the bag pocket of a Tower weapon reads ' + twPocket.slice(0, 260));
     if (!/, Rare$/.test(L.kindWords(tw))) out.push('IS-2 a Tower weapon\'s kind line is ' + L.kindWords(tw));
@@ -219,12 +222,36 @@ async function pure(base) {
   const rule = (css, sel) => { const i = css.indexOf(sel + ' {'); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
   const before = rule(hunt, '.hh-std::before');
   if (!/inset:\s*calc\(-1 \* var\(--art-px\)\)/.test(before)) out.push('IS-4 the frame is not one art px outside the icon: ' + before);
-  for (const [sel, png, src] of [['.hh-std::before', 'std-frame-rare.png', before], ['.hh-std.is-signature::before', 'std-frame-signature.png', rule(hunt, '.hh-std.is-signature::before')]]) {
+  for (const [sel, png, src] of [['.hh-std::before', 'std-frame-rare.png', before], ['.hh-std.is-very_rare::before', 'std-frame-very-rare.png', rule(hunt, '.hh-std.is-very_rare::before')], ['.hh-std.is-signature::before', 'std-frame-signature.png', rule(hunt, '.hh-std.is-signature::before')]]) {
     const im = decodePNG(readFileSync(join(ROOT, 'assets', 'ui', png)));
     const n = (im.width - 1) / 2;
     const re = new RegExp("url\\('\\.\\./\\.\\./assets/ui/" + png.replace('.', '\\.') + "'\\)\\s+" + n + '\\s*/\\s*var\\(--art-' + n + '\\)');
     if (!re.test(src)) out.push('IS-4 ' + sel + ' does not draw ' + png + ' at its slice ' + n + ' (' + n + ' art px): ' + src);
   }
+  /* IS-5 */
+  const inks = { hunt, windows: win, summary: read('src/styles/summary.css') };
+  for (const [name, css] of Object.entries(inks)) for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const [std, ink] of [['very_rare', '--rar-epic'], ['signature', '--rar-unique']]) {
+      if (m[1].split(',').some((s) => s.includes('is-' + std)) && /(?:^|;|\s)color:\s*var\(--rar-/.test(m[2]) && !m[2].includes(ink)) out.push('IS-5 ' + name + '.css inks a ' + std + ' as another standing: ' + m[1].trim().slice(0, 120));
+    }
+  }
+  for (const [name, sel] of [['hunt', '.hc-link'], ['hunt', '.hc-std'], ['hunt', '.hi-name'], ['windows', '.hw-tip-name'], ['summary', '.hsum-rare'], ['summary', '.haway-best'], ['summary', '.haway-find']]) {
+    if (!new RegExp('\\' + sel + '\\.is-very_rare[^{}]*\\{[^{}]*color: var\\(--rar-epic\\)').test(inks[name])) out.push('IS-5 ' + name + '.css never inks ' + sel + '.is-very_rare');
+  }
+  if (!/std-frame-very-rare\.png/.test(rule(win, '.hw-alert.is-big'))) out.push('IS-5 a Very Rare\'s alert is not in its frame');
+  const VERY = { base: 'iron_sword', slot: 'weapon', rarity: 'very_rare', traits: [{ id: 'file_breaker', rank: 1 }, { id: 'soft_scale', rank: 1 }], signature: null };
+  if (!framed(B.itemIconHtml(G, VERY), 'very_rare')) out.push('IS-5 a Very Rare\'s icon is ' + B.itemIconHtml(G, VERY));
+  for (const [p, want] of [[VERY, true], [{ base: 'iron_sword', signature: sig }, true], [RARE, false], [null, false]]) if (PW.isBigFind(p) !== want) out.push('IS-5 isBigFind(' + JSON.stringify(p) + ') is ' + !want);
+  const veryCard = C.cardLayout(Object.assign(C.cardFacts({ kind: 'rare', item: 'iron_sword', piece: VERY }), { icon: 'assets/icons-bundle/pixel/items/iron_sword.png' }));
+  if (!veryCard.steps.some((s) => s.op === 'nine' && /std-frame-very-rare\.png$/.test(s.src)) || !veryCard.steps.some((s) => s.op === 'text' && s.fill === '--rar-epic')) out.push('IS-5 the share card draws a Very Rare as something else');
+  for (const [body, std, words] of [['found a Very Rare: [[very_rare:iron_sword]] ([[trait:file_breaker:1]] · [[trait:soft_scale:1]]).', 'very_rare', 'Very Rare'], ['found a Rare: [[rare:iron_sword]] ([[trait:file_breaker:1]]).', 'rare', 'Rare']]) {
+    const parts = CL.partsOf(body, true), inked = parts.filter((p) => p.std);
+    if (inked.length !== 1 || inked[0].std !== std || inked[0].text !== words) out.push('IS-5 the notice "' + body.slice(0, 30) + '" inks ' + JSON.stringify(inked));
+    if (parts.map((p) => p.text || '#').join('') !== 'found a ' + words + ': # (' + (std === 'rare' ? 'File Breaker I' : 'File Breaker I · Soft Scale I') + ').') out.push('IS-5 the notice reads ' + JSON.stringify(parts.map((p) => p.text || '#').join('')));
+    if (CL.partsOf(body, false).some((p) => p.std)) out.push('IS-5 a player\'s own words are inked as a find');
+  }
+  const sealed = CL.partsOf('found a Very Rare Seal.', true);
+  if (sealed.map((p) => p.text).join('') !== 'found a Very Rare Seal.' || !sealed.some((p) => p.std === 'very_rare' && p.text === 'Very Rare')) out.push('IS-5 a sealed Very Rare reads ' + JSON.stringify(sealed));
   if (!/position:\s*relative/.test(rule(hunt, '.hh-std > .hh-std-art, .hh-std > .hs-glyph'))) out.push('IS-4 the icon is not positioned above its frame');
   if (!/border-color:\s*transparent/.test(rule(win, '.hw-pocket:has(.hh-std), .hw-slot:has(.hh-std)'))) out.push('IS-4 a framed pocket keeps its rim beside the frame');
   /* the summary's drop lines keep a find's whole name (a half-width cell wraps it), so a Signature is never "Barrow Knight's Bl..." */
@@ -252,6 +279,13 @@ const MUTANTS = [
   ['the summary draws its own icon', 'src/shell/windows/hunt-summary-lines.js', "'<li class=\"hsum-item\"><span class=\"hsum-ico\">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'", "'<li class=\"hsum-item\"><span class=\"hsum-ico\"><img src=\"' + PIXEL_DIR + x.it + '.png\"></span>'"],
   ['the frame sits inside the icon', 'src/styles/hunt.css', 'inset: calc(-1 * var(--art-px));', 'inset: 0;'],
   ['the Signature frame at the Rare slice', 'src/styles/hunt.css', "std-frame-signature.png') 4 / var(--art-4)", "std-frame-signature.png') 3 / var(--art-3)"],
+  /* (12-targets 8.14) a Very Rare drawn as a Rare again, one surface at a time */
+  ['a Very Rare wears the Rare frame', 'src/styles/hunt.css', "std-frame-very-rare.png') 4 / var(--art-4)", "std-frame-rare.png') 3 / var(--art-3)"],
+  ['a Very Rare\'s card is inked blue', 'src/styles/windows.css', '.hw-tip-name.is-very_rare { color: var(--rar-epic); }', '.hw-tip-name.is-very_rare { color: var(--rar-rare); }'],
+  ['the Hunt Report inks a Very Rare blue', 'src/styles/summary.css', '.hsum-rare.is-very_rare .hsum-name small, ', ''],
+  ['a Very Rare\'s alert is a plain line', 'src/shell/piece-words.js', "return std === 'very_rare' || std === 'signature';", "return std === 'signature';"],
+  ['the share card inks a Very Rare blue', 'src/shell/share-card.js', "slice: 4, ink: '--rar-epic' }", "slice: 4, ink: '--rar-rare' }"],
+  ['the chat says Very Rare in plain ink', 'src/social/chat-lines.js', '  return notice ? standingInked(out) : out;', '  return out;'],
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],
   ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
   ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],

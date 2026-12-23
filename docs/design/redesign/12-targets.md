@@ -769,6 +769,54 @@ The pool reads wider: Tarred Through is in 35% of kits and beats First Rank on t
 
 **Tests:** `tests/hunt-core/trait-rules.mjs` `wider-whens` (each of the five holds where its old line failed and fails just past its new line; every Trait's tooltip says the number its `when` reads; 4 mutants) and `wider-settle` (both paths: a Pyre Field four wearing the five names each on 40+ events of the real settle where the old lines made at most 13, and settles the same in 10-minute and 100-second windows; 1 mutant). No catalogue carries a `when` or a tooltip (`gen-trait-pieces`, `gen-carry-over`, `gen-flame-temper`, `gen-piece-value`, `gen-trades` all `--check` clean), so no migration. The edge's engine data moves (`traits.js`).
 
+### 8.14 Very Rares on every ground from Level 1, ruled (2026-12-23, designer and systems, claude/project-thread-it94d5)
+
+**Owner, 2026-12-22:** "How soon can a purple item drop? Because in my mind it should be whenever." Then: "Yeah let's make that shit drop! Give the open beta people something to be excited about", and "Same as blue". So a Very Rare drops where a Rare does: every open ground, from Level 1, at any Depth.
+
+**How it plays:** any kill can drop a purple. It has two Traits, the first from the ground it dropped on and the second from any open ground, and it lands on gear one of your heroes can wear. A party of four finds its first after about 28 hunted hours at Depth 1 and 14 at Depth 20, some in the first evening. The find comes up in its own purple frame with a chime, the town's chat says it, and the Hunt Report leads with it.
+
+| # | Call | Ruling | Why |
+|---|---|---|---|
+| 1 | The rate | **One in 80 hunted hours a hero at Depth 1** (`very_rare.everyHours` 80, band 60 to 120), a tenth as often as a Rare, twice as often at Depth 20 | At the old 400 an open beta player would see one in a month. At 40 it comes daily and stops being news. Ten blues to a purple keeps "rarer than blue" plain at a glance |
+| 2 | Pairs over V7's 40% line | **Banned: Hue and Cry + Last Light, File Breaker + Pruning Cut**, beside File Breaker + Ram's Head | On 160 hero cells they were the best Very Rare in 48% and 43% of the cells that hold their slot. After the ban the top pair a player can find is Last Light + Packed Ice at 32% |
+| 3 | Pairs nobody can use both halves of | **Eleven banned** (`gear-steps.js` lists them) | On no measured hero did both Traits reach even 15% of their best hold. The next lowest pair is at 33%. A purple with a dead half is worse than a blue |
+| 4 | The base a pair lands on | **The seat that can use both Traits** (`trait-roll.js fitTraitOf`). With nobody in that seat, a hero of the party who can use every Trait on it (`fitWornFor`), Rares too | Low Beam with First Blast could land on plate, where the spell Trait does nothing. The starting four has no mage and the Thicket's one helmet Trait is a spell's, so every blue helmet there came on a bronze helm (played 2026-12-23) |
+| 5 | What the store pays | **`valueHours` 40**, twice a Rare of the same rank and item Level: about an hour of pay, where a Rare is about half an hour | Two Traits, two times the price. The input stays at or under half `everyHours` (`DF-3`), so nobody farms purples for the store |
+| 6 | The town's chat | **A Very Rare or a Signature is always told** (`1656-very-rare-told.sql`). The three lines a hero a day hold Rares alone | The find of the week after three blues was told to nobody |
+| 7 | Where the second Trait comes from | **An open ground only** (`veryRarePairs`). Carter's Rest, the Ox Road, the Wyvern Roost and both Catacomb wings join on the day they open | The server has no parts of a closed ground, so a purple with its Trait could never be broken down or carried over (the safety review, S-225 C-1; one in eight Thicket purples) |
+
+**MEASURED** (the engine and the kits of `v7/run.sh`, on all 20 open grounds; two fours a ground, Steady with 3 seeds and Bold: 160 hunts, 160 hero cells; scripts and rows in `/mnt/project-files/very-rares/`):
+
+| A party of four, the flame unlit | Depth 1 | Depth 10 | Depth 20 |
+|---|---|---|---|
+| One Very Rare about every | 20 h | 14 h | 10 h |
+| First one, half the parties by | 28 h | 19 h | 14 h |
+| Seen in the first 10 hunted hours | 18% | 27% | 37% |
+| Found in the first 70 hunted hours (a week), average | 2.4 | 3.9 | 5.8 |
+| None in that week | 7% | 1% | under 1% |
+
+- **Power stays bounded.** Every worn Trait shares `conditionalStepsMax` (20 steps a channel), so a full set of blues is already near the cap. One purple at rank I is about 1.4% more damage, healing or protection than the blue in its place. It fills the cap with fewer pieces and does not raise it.
+- **How long an early one lasts.** Unmoved, two useful Traits outlast plain gear about one tier up. Carry over moves both Traits, one price each, and raises them to the rank the new piece holds, so a good pair can stay for the hero's whole life.
+- **Signatures.** One in 45 h a hero for each one on its home ground, so from Level 40 a four meets Signatures more often than purples. Before Level 24 no ground has one and the purple is the top find. Their rates, homes and rules did not move.
+- **Gold.** The ledger with purples at this price and both carry prices: the reference four spends 85.6% of what it earns, a six hour day 92.7%, and `tests/econ-levers.mjs` is green in every row. The Market's highest price is 100 times the store's value, so no purple is held back from a sale.
+- **Wanted.** A Wanted can name a Very Rare again (`market-wanted.js WANT_PICKS`). It could not while no ground dropped one.
+- **Assumed, not measured:** how fast real parties hunt. Live has about 200 hero hours a day, which is about three purples a day across everyone.
+
+**Walk-through (a new party in the Thicket, real data):**
+
+| Step | What the party holds or can reach | Doable? |
+|---|---|---|
+| 1. Four Level 6 heroes hunt the Thicket at Depth 1 | An open ground with two rollable slots or more (`DF-6` rolls every open ground) | Yes |
+| 2. A kill hits the Very Rare chance | `DROP_HOURS.rolls` `['very_rare', 'rare']`, lit by the edge | Yes |
+| 3. The piece has two Traits at rank I on a base one of them wears | The cell, `veryRarePairs`, `fitTraitOf`, `basesFor` | Yes (DF-4) |
+| 4. The server lands it | `hr_trait_pieces_land`: the pair rule, the count, the rank, the pity step (1654) | Yes (TP-2, both doors) |
+| 5. The purple alert, the chime, the chat line, the hunt summary | `piece-words.js`, `alerts.js`, 1656, `hunt-summary.js` (a purple opens the card, over the result) | Yes (played locally, the pity raised for one hero) |
+| 6. It is worn, sold, carried or listed | The same verbs as a Rare. Reroll is refused, and the card says so | Yes |
+
+**Order.** 1654 and 1655 go before the edge: under the old rules a new edge's banned pairs differ, and a purple would be priced at ten times its value. 1656 goes on either side. **Undo:** `rolls` back to `['rare']` and an edge deploy stops new ones. Pieces already found stay.
+
+**Tests:** `tests/drop-formula.mjs` DF-3, DF-4 and DF-6 (both rarities on every open ground, no pair without a wearer, no hit lost to a Trait with no partner; 6 new mutants), `tests/trait-pieces-db.mjs` TP-2 (both doors, two Traits, always told), `tests/item-standing.mjs` IS-5, `tests/sound.mjs` SND-9, `tests/market-wanted-window.mjs` MW-PIECE.
+
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 
 **How it plays.** Your heroes earn gold every hunt. Gold buys extra hunting time, your kit, Temper, imbuements, carry-over, a Blessing before a risky Bold hunt, a Talent reset, and your hall. Each price is a number of hours of pay at your hero's Level, so a reset or a Blessing feels the same at Level 30 and at Level 300.
@@ -1003,7 +1051,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **How it plays:** a new company climbs the Tower for its best floor and its checkpoints. The first key is on Floor 40, a Bronze one, and the Tower says so from the first climb: "Next Key, Bronze Key, Floor 40", and "Next key" stands beside that landing on the drawing.
 
-**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 80, Gold 120, Platinum 140). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
+**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 70, Gold 120, Platinum 130; section 7.2 of `28-named-pieces.md`). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
 
 **Fixed** (client, `tests/tower-window.mjs` TW-2 and its mutant, `tests/catacombs-window.mjs` CT-1): "Next key" and the Next Key box read the first landing past the best that GIVES a key on the server's own rows (`nextKeyLanding`), where they read the next landing whether it gave one or not (a best of 0 said Floor 10, a best of 16 said Floor 20). The same class in the Catacombs' doors (`nextKeyDoor`). The page test's fixture held a Bronze key at Floor 10, which is why it was green, so the new cases read the game's own rows.
 

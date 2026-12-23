@@ -19,6 +19,7 @@ import { manyName } from '../../data/plurals.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, style, attr } from '../../render/paint.js';
 import { t, hasText } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { sourceName } from '../../render/source-names.js';
 import { itemIdOf, standingOf } from '../item-standing.js';
 
@@ -75,6 +76,8 @@ export function runeWords(id, n) {
 
 /** A monster's name from the bestiary rows. */
 export function monsterName(id) { return (MONSTERS[id] && MONSTERS[id].name) || spelled(id); }
+/** "Killed by Sump Slime", the caller's own line `key`; under ?ui=iron "Slain by Sump Slime", the word of its death card, Chat and report (H144). */
+export const slainBy = (id, key) => t(typeof document !== 'undefined' && uiIron(document) ? 'death.slain_short' : key, { monster: monsterName(id) });
 
 /** An ability's name ('basic' is the weapon's basic attack): any source a hunt event names (a move, a monster's spell, a status, an
     engine piece, a Roads reaction: src/render/source-names.js). */

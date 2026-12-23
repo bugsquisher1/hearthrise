@@ -305,13 +305,16 @@
 :root[data-ui="iron"] .hp-m .hp-lv { position: absolute; right: -4px; bottom: -3px; margin: 0; padding: 0 3px; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 15px; color: var(--k-value); background: var(--k-void); }
 :root[data-ui="iron"] .hp-m .hp-main { display: grid; gap: 3px; min-width: 0; }
 :root[data-ui="iron"] .hp-m .hp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; height: calc(var(--t-small) * 1.1 + 2px); overflow: hidden; padding: 0; line-height: 1.1; }
-:root[data-ui="iron"] .hp-m .hp-name { max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .hp-m .hp-name { min-width: 0; max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .hp-m .hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }   /* twenty letters stand whole at 1366 (H60) */
 :root[data-ui="iron"] .hp-m .hp-lead { align-self: center; color: var(--k-bronze); }
 :root[data-ui="iron"] .hp-m .hp-lead .hs-glyph { width: 12px; height: 12px; }
 :root[data-ui="iron"] .hp-m .hp-role { display: none; }
 /* "Targeted" whole or not at all: beside a long name it falls to a second line, which the card does not show */
 :root[data-ui="iron"] .hp-m .hp-state { flex: 1 0 auto; min-width: 0; margin: 0; padding: 0; text-align: right; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-text-stroke: 0; }
+/* ...but a seat that is not hunting has nothing else to say: its word stands, cut where the name leaves no room, whole on the hover (H144) */
+:root[data-ui="iron"] .hp-m.is-out .hp-line { flex-wrap: nowrap; }
+:root[data-ui="iron"] .hp-m.is-out .hp-state { flex: 1 9 auto; min-width: 2.8em; }
 :root[data-ui="iron"] .hp-m .hh-gauge { position: relative; display: block; width: auto; height: 14px; margin: 0; padding: 2px; border: 0; border-image: none; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .hp-m .hh-gauge.is-mana { height: 8px; }
 :root[data-ui="iron"] .hp-m .hh-gauge > .hh-gauge-fill { position: static; display: block; height: 100%; box-shadow: none; background: linear-gradient(var(--k-hp-0) 30%, var(--k-hp-1) 30% 75%, var(--k-hp-2) 75%); }

@@ -17,13 +17,12 @@ import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
 import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, withLateLoot, atStart, levelLine, standingLine, trainedIn, runFallWords } from './summary-model.js';
 import { factionOf } from '../session/faction-sections.js';
-import { trainingOf } from '../session/training-sections.js';
+import { trainingOf, levelBefore } from '../session/training-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
-import { skillLevelFromXp } from '../core/xp.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
@@ -243,7 +242,7 @@ function trainedSoFar(cs, s) {
   const tr = trainingOf(cs), run = tr && tr.run;
   if (!run) return null;
   const has = (skillsOf(cs) || {})[run.skill], xp = Math.floor(Number(((s.tally || {}).xp || {})[run.skill]) || 0);
-  return { session: s.id, skill: run.skill, xp, paid: run.where === 'yard' ? run.paid : 0, from: has ? skillLevelFromXp(run.skill, Math.max(0, has.xp - xp)) : null, level: has ? has.level : null };
+  return { session: s.id, skill: run.skill, xp, paid: run.where === 'yard' ? run.paid : 0, from: has ? levelBefore(run.skill, has.xp, xp) : null, level: has ? has.level : null };
 }
 
 /**

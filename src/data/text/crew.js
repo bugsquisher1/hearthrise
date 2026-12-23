@@ -43,7 +43,7 @@ export const CREW_TEXT = Object.freeze({
   recruit_go: 'Recruit Heroes',
   unlocks: 'Unlocks at Level {n}',
   leaves_when: 'Leaves When {name} Joins',
-  room_made: 'Party full. Your newest heroes leave when a player joins.',
+  room_made: 'Party full. The heroes added last leave when a player joins.',
   promote: 'Promote to Leader',
   promote_ask: 'Promote {name} to Party Leader?',
   lead_now: '{name} was promoted to Party Leader.',

@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js
+// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/window-fit.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -402,7 +402,12 @@ const ARMS = {
     for (const l of [cards, cards, even2, new Map([[0, card(24, 990, 690000)], [1, card(348, 9000, 8100000, { saved: 1200000 })]])]) RL.readMates(ctx([seen, other]), cur, l);
     RL.readMates({ character: lead, peers: () => [lead, mate] }, cur, cards);
     if (asked.join() !== '1,1') out.push('a hero on an old save was read for ' + (asked.join() || 'nothing') + ', want once for each of two saves');
-    if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
+    if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx, cards\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
+    /* ...nor on the finished hunt's report once the friend has left: its seats that took damage name them (play 2026-12-23) */
+    const named = [lead, mate].map((h, n) => Object.assign({}, h, { read: (k) => (k === 'name' ? 'Hero ' + n : h.read(k)) })), alone = { character: named[0], peers: () => named };
+    const past = (...names) => new Map([[0, card(20, 900, 600000, { live: false, report: { depth: { took: names.map((n, i) => [n, i, 300]) } } })], [1, card(7, 300, 600000, { live: false })]]);
+    const whole = [past('Hero 0', 'Hero 1'), past('Hero 0', 'Hero 1', 'Friend'), past('Hero 0', ''), new Map([[0, cur]])].map((l) => RL.allOwn(alone, l)).join();
+    if (whole !== 'true,false,true,true') out.push('a finished hunt is the player\'s own party: ' + whole + ', want the one with a friend in it not');
     return out;
   },
   /* HR-DETAILS (?ui=iron; hunting review 2026-12-23 H48: "Safe", "Never under 25% health", then "The party fell back 5 times ... took Una to 4% health") */
@@ -414,8 +419,9 @@ const ARMS = {
     const card = (id, o) => Object.assign({ id, hunt: 'mill_cellar', at: 9000, ms: 9000, xp: 2000, supplies: [], loot: [] }, o);
     const ivo = card('i', { report: rep({ depth, low: [610, 'rat', 'basic'], rules: [rule('spring_tide', 1, 0, 'unlock'), rule('power_strike', 0, 34, '', 'd', 310), rule('cooked_shrimp', 2, 3), rule('thin_turnip_juice', 3, 0, 'never_true')] }),
       supplies: [['cooked_shrimp', 'own', 3]] });
-    const una = RC.joinCards(card('u2', { at: 9000, ms: 5000, xp: 500 , report: rep({ low: [400, 'rat', 'basic'] }), supplies: [['cooked_shrimp', 'store', 9]] }),
-      [card('u2', { at: 9000, ms: 5000, xp: 500, report: rep({ low: [400, 'rat', 'basic'] }), supplies: [['cooked_shrimp', 'store', 9]] }),
+    const hers = Object.assign({}, depth, { sup: [[1, 243], [4, 90]] });
+    const una = RC.joinCards(card('u2', { at: 9000, ms: 5000, xp: 500 , report: rep({ low: [400, 'rat', 'basic'], depth: hers }), supplies: [['cooked_shrimp', 'store', 9]] }),
+      [card('u2', { at: 9000, ms: 5000, xp: 500, report: rep({ low: [400, 'rat', 'basic'], depth: hers }), supplies: [['cooked_shrimp', 'store', 9]] }),
         card('u1', { at: 3000, ms: 3000, xp: 100, report: rep({ word: 'near', low: [40, 'rat', 'power_strike'], close: 2, dry: [['cooked_shrimp', 180000]] }) })]);
     const party = [{ slot: 0, name: 'Ivo', card: ivo }, { slot: 1, name: 'Una', card: una }];
     const read = (o) => Object.fromEntries(RD.detailsOf(Object.assign({ cur: ivo, party, hero: 0, prev: null, d: depth }, o)).map((s) => [s.id + (s.of ? ' ' + s.of : ''), s.rows.map((r) => r[0] + ' = ' + r[1] + (r[2] ? ' (' + r[2] + ')' : '')).join('; ')]));
@@ -423,7 +429,7 @@ const ARMS = {
       low: 'Ivo = 61% · Giant Rat; Una = 4% · Giant Rat (loss); Times Under 25% Health = 2',
       depth: 'Risk = Steady; Depth at End = 1 / 20; Deepest Depth = 4 / 20; Retreats = 5; Last Retreat = Una at 4% Health (loss); Caused By = Giant Rat',
       xp: 'Ivo = 2,000 XP; Una = 600 XP', heal: 'Mend = 64%; Cooked Shrimp = 18%',
-      sup: 'Cooked Shrimp = ×12; Cooked Shrimp Ran Out = Una, 3m In (loss); Supply Cost/h at Depth 1 = 757 gp',
+      sup: 'Cooked Shrimp = ×12; Cooked Shrimp Ran Out = Una, 3m In (loss); Supply Cost/h at Depth 1 = 1,000 gp',
       'use Ivo': 'Power Strike = ×34 · 31% of Damage; Cooked Shrimp = ×3; Spring Tide = Requires Magic ' + ABILITIES.spring_tide.unlock + ' (off); Thin Turnip Juice = Condition Never Met (off)',
     };
     for (const k of new Set([...Object.keys(want), ...Object.keys(got)])) if (got[k] !== want[k]) out.push('Details\' ' + k + ' reads "' + got[k] + '", want "' + want[k] + '"');
@@ -443,9 +449,9 @@ const ARMS = {
        shrinks it; the report then scrolled with its header cut and an empty band under the foot */
     const { growLeft } = await import(pathToFileURL(join(X.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
     const left = { clientHeight: 509, scrollHeight: 509, children: [{ offsetTop: 0, offsetHeight: 300 }, { offsetTop: 300, offsetHeight: 100 }] };
-    let most = '';
-    const world = { clientHeight: 700 }, win = { offsetHeight: 600, parentElement: world, style: { getPropertyValue: () => most } }, body = { scrollHeight: 600, clientHeight: 560 };
-    const cols = { ownerDocument: { defaultView: { getComputedStyle: () => ({ marginBottom: '0px' }) } }, clientHeight: 509, style: { minHeight: '509px' }, classList: { contains: () => true }, querySelector: () => left, closest: (q) => (q === '.hs-win' ? win : body) };
+    let most = '', above = '';
+    const world = { clientHeight: 700 }, win = { offsetHeight: 600, parentElement: world, style: { maxHeight: '', getPropertyValue: (k) => ({ '--hs-most': most, '--hs-above': above })[k] || '', setProperty: () => {} } }, body = { scrollHeight: 600, clientHeight: 560 };
+    const cols = { ownerDocument: { defaultView: { getComputedStyle: () => ({ marginBottom: '0px' }) } }, clientHeight: 509, style: { minHeight: '509px' }, classList: { contains: () => true }, querySelector: (q) => (/rr-left/.test(q) ? left : null), closest: (q) => (q === '.hs-win' ? win : body) };
     growLeft(cols);
     if (cols.style.minHeight !== '400px') out.push('a column grown once keeps ' + cols.style.minHeight + ' for 400 px of rows');
     /* ...and under a hunt's bar it grows no further than the bar leaves (2026-12-23: Details open in a hunt scrolled the report's header away) */
@@ -455,6 +461,15 @@ const ARMS = {
     win.offsetHeight = 560; body.scrollHeight = 656;
     growLeft(cols);
     if (cols.style.minHeight !== '453px') out.push('a report whose body scrolls 56 px keeps its column at ' + cols.style.minHeight);
+    /* ...and one the shell holds above the action bar for a few px asks for nothing past that (hunting review 2026-12-23 H146: 146 px of nothing under a second scrollbar) */
+    const { roomFor } = await import(pathToFileURL(join(X.ROOT, 'src/shell/window-fit.js')).href), band = [[669, 0], [700, 0], [717, 0], [718, 0], [700, 690]].map(([h, least]) => roomFor(h, 669, 815, least)).join();
+    if (band !== '815,669,669,815,815') out.push('a report of 669, 700, 717 and 718 px, and one whose stage alone takes 690, has the room ' + band);
+    left.children[1].offsetHeight = 240; cols.clientHeight = 540; body.clientHeight = 600; body.scrollHeight = 612; win.offsetHeight = 669; win.style.maxHeight = '669px'; most = '815px'; above = '669px';
+    growLeft(cols);
+    if (cols.style.minHeight !== '528px' || win.style.maxHeight !== '669px') out.push('a report 12 px too tall for the room above the action bar asks for ' + cols.style.minHeight + ' of column, held at ' + win.style.maxHeight + ', want 528px in 669px');
+    left.children[1].offsetHeight = 320;
+    growLeft(cols);
+    if (cols.style.minHeight !== '620px' || win.style.maxHeight) out.push('a report 92 px too tall for it stays held there: ' + cols.style.minHeight + ' in ' + win.style.maxHeight);
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -541,15 +556,20 @@ const MUTANTS = [
   ['the session a hero fell in is left out of its lowest health', 'HR-DETAILS', 'src/shell/windows/report-details.js', '(b[0] < a[0] ? b : a)', '(b[0] > a[0] ? b : a)'],
   ['an ability never used gives no reason', 'HR-DETAILS', 'src/shell/windows/report-details.js', "WHY.includes(why) ? t('early.rd_why_' + why) : ", ''],
   ['what ran out names no hero', 'HR-DETAILS', 'src/shell/windows/report-details.js', "t('early.rd_dry_at', { name, time: shortTime(ms) })", 'shortTime(ms)'],
-  ['the report grows past what a hunt\'s bar leaves', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16", 'world.clientHeight - 16'],
+  ['the report grows past what a hunt\'s bar leaves', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') || world.clientHeight - 16", 'world.clientHeight - 16'],
+  ['the report grows past the action bar it is held above (H146)', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
+  ['a stage that cannot shrink is held above the action bar', 'HR-ROOM', 'src/shell/window-fit.js', ' && least <= above ? above', ' ? above'],
+  ['a report held above the action bar never lets go', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "if (room === whole && frame.style.maxHeight) frame.style.maxHeight = '';", ''],
+  ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
-  ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length;', '.length > 0;'],
+  ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
   ['a hero on an old save is never read (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'o.load().catch', 'Promise.resolve().catch'],
   ['a hero on an old save is read at every paint', 'HR-LIVE', 'src/shell/windows/report-live.js', ' || READ.get(o) === key', ''],
-  ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx)', 'evenOf(cards)'],
+  ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
+  ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];

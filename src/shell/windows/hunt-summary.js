@@ -63,6 +63,7 @@ import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { dryWords } from '../hunt-go.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
@@ -255,7 +256,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
-    text(root.querySelector('.hsum-title'), groundTitle(cur));
+    const title = root.querySelector('.hsum-title'), ground = groundTitle(cur); text(title, ground); cls(title, 'is-long', ground.length > 22);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(cur.since) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
@@ -306,7 +307,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
+    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf, ironOn(ctx));   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
@@ -555,9 +556,9 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter';
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf) */
-  return goAskOf(cs, hunt, { party, rejoining, heroes: goingOwn(ctx.peers(), cs, party, rejoining) });
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), and their supplies */
+  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
+  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while

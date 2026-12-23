@@ -18,6 +18,7 @@
 :root[data-ui="iron"] .rp-place > .hsum-head::before, :root[data-ui="iron"] .rp-place > .hsum-head::after { display: none; }   /* the live card's rule and stud: with no box to stand in they fell to the window's foot (hunting review H10) */
 :root[data-ui="iron"] .rp-place .hsum-when { order: 1; margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); }   /* "Unmarked Catacombs, Flooded Wing" whole */
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
 :root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
@@ -82,6 +83,7 @@
 :root[data-ui="iron"] .rp-does { display: flex; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 4px; }   /* two presses: the name keeps its own line */
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) > .rp-does { justify-content: flex-end; }
+:root[data-ui="iron"] .rp-loot.is-cached > .rp-act { min-height: calc(39 * var(--m-ap)); }   /* a report with a cache keeps the room of its two presses for every pick, so nothing under it moves */
 :root[data-ui="iron"] .rp-falls { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rp-falls > li + li { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--k-groove); }
 :root[data-ui="iron"] .rp-falls p { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
@@ -190,7 +192,7 @@
 /* the skill beside the hero who raised it, one plate as tall as its figure */
 :root[data-ui="iron"] .rr.is-train { display: grid; grid-template-columns: minmax(0, 1fr) calc(104 * var(--m-ap)); align-items: center; align-content: center; column-gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-train > .rr-row { width: 100%; }
-:root[data-ui="iron"] .rr.is-train .rr-facts { min-height: 0; }
+:root[data-ui="iron"] .rr.is-train > .rr-row { min-height: 0; }
 :root[data-ui="iron"] .re-top[data-kind="train"] { height: auto; margin: 0 0 0 calc(3 * var(--m-ap)); padding: calc(9 * var(--m-ap)) calc(9 * var(--m-ap)); gap: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .re-top[data-kind="train"] .re-words { flex: 1; width: auto; margin: 0; }
 :root[data-ui="iron"] .re-top[data-kind="train"] .re-view { flex: none; width: 64px; height: 64px; background: url('../../assets/ui/iron/character/skill-melee.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
@@ -215,7 +217,12 @@
 :root[data-ui="iron"] .rr-msg:empty { display: none; }
 /* with a Rare open it stands beside the tabs, under the presses it answers and over nothing */
 :root[data-ui="iron"] .is-inked ~ .rr-msg { left: auto; right: 0; bottom: auto; top: calc(98 * var(--m-ap)); max-width: calc(116 * var(--m-ap)); transform: none; padding: 2px 0; background: none; box-shadow: none; text-align: right; white-space: normal; }
-:root[data-ui="iron"] .rr-row { width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); margin: 0 auto; }
+/* a seal picked, or a Rare with eight lines of changes: the window keeps its height. The floor (`--rr-floor`, what the facts have under `--rr-figs`, a line of names, the figures
+   and their ledge) is the whole row's, so a name on two lines takes its second from the room under the facts, never from the window (hunting review 2026-12-23 H146) */
+:root[data-ui="iron"] .rr-row { --rr-line: calc(1.25 * var(--t-small)); --rr-figs: calc(81.5 * var(--m-ap)); --rr-floor: calc(117 * var(--m-ap)); display: flex; flex-direction: column; width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); min-height: calc(var(--rr-line) + var(--rr-figs) + var(--rr-floor)); margin: 0 auto; }
+:root[data-ui="iron"] .rr-row[hidden] { display: none; }
+:root[data-ui="iron"] .rr.is-alone > .rr-row { --rr-figs: calc(102 * var(--m-ap)); --rr-floor: calc(86 * var(--m-ap)); }
+:root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-floor: calc(104 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 :root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
@@ -225,11 +232,8 @@
 :root[data-ui="iron"] .rr-heroes > li:not(.is-sel, :hover) canvas { filter: brightness(.75); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen canvas { filter: saturate(.4) brightness(.8); }
 :root[data-ui="iron"] .rr-heroes > li.is-fallen:not(.is-sel, :hover) canvas { filter: saturate(.35) brightness(.6); }
-:root[data-ui="iron"] .rr-ledge { position: relative; z-index: -1; width: 100%; height: calc(21 * var(--m-ap)); }
-/* a seal picked, or a Rare with eight lines of changes: the window keeps its height */
-:root[data-ui="iron"] .rr-facts { min-height: calc(86 * var(--m-ap)); }
-:root[data-ui="iron"] .rr:not(.is-alone) .rr-facts { min-height: calc(117 * var(--m-ap)); }
-:root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(104 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-ledge { flex: none; position: relative; z-index: -1; width: 100%; height: calc(21 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-facts { flex: 1 0 auto; }
 :root[data-ui="iron"] .rr-facts > section { min-width: 0; padding: 0 calc(5 * var(--m-ap)); cursor: pointer; font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rr-facts > section + section { box-shadow: -1px 0 0 var(--k-groove), -2px 0 0 var(--k-void); }
 :root[data-ui="iron"] .rr-facts :is(p, dl) { margin: 0; }
@@ -278,6 +282,7 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-asking > .hh-intent-msg { justify-self: end; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot.is-said > .hsum-actions { grid-row: 1; }
 /* its code still on its way: neither today's card nor its presses show for that moment */
+:root[data-ui="iron"] .hsum.is-loading { min-height: min(520px, calc(100vh - 380px)); }   /* it opens at about its own height, never as a strip that jumps */
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > .hh-tool { flex-shrink: 0; }
 /* the main press wears the ember line, as the approved report draws Break Seal, Continue Hunting and Recruit Heroes (hunting review H17) */
@@ -309,11 +314,11 @@
   :root[data-ui="iron"] .rr-heroes b { line-height: 1.1; }
   :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
-  :root[data-ui="iron"] .rr .rr-row > .rr-facts, :root[data-ui="iron"] .rr .is-inked ~ .rr-row > .rr-facts { min-height: calc(65 * var(--m-ap)); }
+  :root[data-ui="iron"] :is(.rr, .rr.is-alone) > .rr-row, :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-line: calc(1.1 * var(--t-small)); --rr-figs: calc(73.5 * var(--m-ap)); --rr-floor: calc(60 * var(--m-ap)); }   /* 5 less than the page took: in town at 1366 it was 8 px over the World (H146) */
   :root[data-ui="iron"] .rr-facts > section { line-height: 1.15; }
   :root[data-ui="iron"] .rr-verdict { min-height: 18px; }
   :root[data-ui="iron"] .rr-sheet:not(.is-inked) ~ .rr-row { margin-top: calc(4 * var(--m-ap)); }
-  :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row > .rr-facts { min-height: calc(74 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr .rr-sheet:not(.is-inked) ~ .rr-row { --rr-floor: calc(69 * var(--m-ap)); }
 }
 
 /* ── Welcome Back (../shell/return-report.js): the heroes this hunt does not name, then the full card ── */

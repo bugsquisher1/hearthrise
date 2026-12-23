@@ -48,7 +48,7 @@ import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
-import { createShellHud, fightOn } from './shell-hud.js';
+import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
@@ -191,7 +191,7 @@ export function mountShell(root, o) {
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal); el.classList.toggle('is-centred', !!p.centred);   // ?ui=iron (iron-sizes.js centreDocked); window-fit.js sets how far down
       if (!p.centred && !p.modal && el.style.translate) el.style.translate = '';
-      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
+      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.id === 'chat' && keep.has('death') && uiIron(doc) ? 9 : p.z);   // under the death card: at 1366x768 a press on its Bless landed in Chat (review H147)
       if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';
@@ -352,6 +352,7 @@ export function mountShell(root, o) {
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
     for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]'); if (bar) bar.classList.toggle('is-plate-under', iron && plateUnder(box(clearPart(bar)), wins.filter((w) => w.matches('.is-modal, .is-centred')).map(box)));   // ...and the hunt's bar in town, its name over the window's own
   }
   function capDock() {
     platesUnder(); slideBar(doc, worldHud, DOCK_GAP);
@@ -366,7 +367,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(cornersOf(doc).map(rel)), soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(cornersOf(doc).map(rel)), soft, calm: uiIron(doc) && calmOn(opts) } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -466,7 +467,7 @@ export function mountShell(root, o) {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm));
+    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */

@@ -13,12 +13,15 @@ import { huntOf } from '../session/hunt-sections.js';
 import { summaryDone } from '../hunt-view/summary-recorder.js';
 import { outOf } from './fallen.js';
 import { heroIsAlone } from './widgets/party-panel.js';
+import { trainingOf } from '../data/training.js';
 
 /** A hunt is running on this shell's character (not over, its summary aside): its bar's controls are in play. Display only. */
 export function fightOn(opts) {
   const h = opts.inHunt && opts.inHunt() ? huntOf(opts.character) : null;
   return !!h && !h.ended;
 }
+/** ...and it is a training: nothing on the bar is pressed in it, so a window may lie over the bar as in town (window-fit.js). Display only. */
+export const calmOn = (opts) => !!trainingOf((huntOf(opts.character) || {}).huntId);
 
 /**
  * @param {object} o
@@ -36,6 +39,8 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
   const huntUp = (id) => {
     if (!opts.inHunt || !opts.inHunt()) return false;
     const h = huntOf(opts.character);
+    /* ?ui=iron: one of a party trains by itself (1654-job-then-train.sql): the others stand in the top row, with no fight for the panel to follow */
+    if (id === 'party' && h && !h.ended && trainingOf(h.huntId) && uiIron(host.document) && !heroIsAlone(opts.character, opts.account)) return false;
     if (!h || !h.ended) return true;
     /* ...and none while that summary is open: the bar would hold only a Summary press for the window already on
        screen (first-hour playtest 10-29 #10: on a phone, its ground's name given way to the sheet, an empty box). */

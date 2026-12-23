@@ -164,7 +164,7 @@ export const GAME_MODULES = Object.freeze([
   'src/shell/party-end-lines.js', 'src/shell/party-move.js', 'src/shell/party-result.js', 'src/shell/piece-suits.js',
   'src/shell/piece-words.js', 'src/shell/play-prefs.js', 'src/shell/premium-words.js', 'src/shell/presence-strip.js',
   'src/shell/rare-square.js', 'src/shell/readiness.js', 'src/shell/renderers.js', 'src/shell/return-report.js',
-  'src/shell/rune-supply.js', 'src/shell/settings-model.js', 'src/shell/settled-observer.js',
+  'src/shell/role-name.js', 'src/shell/rune-supply.js', 'src/shell/settings-model.js', 'src/shell/settled-observer.js',
   'src/shell/setup-words.js', 'src/shell/shell-hud.js', 'src/shell/shell.js', 'src/shell/sink-words.js',
   'src/shell/slot-waits.js', 'src/shell/social-watch.js', 'src/shell/sound-door.js', 'src/shell/spell-news.js',
   'src/shell/start-open.js', 'src/shell/stop-jobs.js', 'src/shell/talent-ask.js', 'src/shell/talent-news.js',

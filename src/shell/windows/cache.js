@@ -100,7 +100,7 @@ function rewardOf(ctx, o, item, fee) {
       facts: fee === null ? [] : [{ label: t('early.cb_cost'), value: MINUS + gold(fee) }, { label: t('early.cb_net'), value: (o.qty < fee ? MINUS : '+') + gold(Math.abs(o.qty - fee)), tone: 'gold' }] };
   }
   if (o.kind === 'trait') {
-    const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = traitSeat(o.trait), known = seat ? t('early.seat_' + seat) : '';
+    const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = traitSeat(o.trait), known = seat ? t('shell.role_' + seat) : '';
     return { kind: t('early.cb_rare'), name: itemName(o.base), use: r.head, line: r.text || '', rare: true, icon: o.base,
       facts: (known ? [{ label: t('early.cb_best_for'), value: known }] : []).concat(pieceRows(cs, o.base)).slice(0, LINES) };
   }

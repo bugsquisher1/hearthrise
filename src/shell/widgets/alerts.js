@@ -76,7 +76,7 @@ const SHARE_WORDS = Object.freeze({
   cancelled: '', card_failed: t('widgets.card_failed'),
 });
 
-/** A line whose Trait ranks stay with their names: "Sluice Rush" and a lone "I" under it read as two things (hunting review 2026-12-23, H124). Pure. */
+/** A line whose Trait ranks stay with their names: a Trait's name and a lone "I" under it read as two things (hunting review 2026-12-23, H124). Pure. */
 export const rankKept = (s) => String(s).replace(/ (?=(?:I{1,3}|IV|VI{0,3}|IX)(?:$|[ .,)]))/g, '\u00a0');
 
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new

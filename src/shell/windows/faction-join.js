@@ -48,7 +48,7 @@ function joinDismissed(cs) {
   return DISMISSED.has(cs) || (Array.isArray(seen) && seen.includes(JOIN_SEEN));
 }
 
-/** Should the prompt open by itself for this hero now? ONE CHOICE FOR EVERY HERO (hr_faction_join): a side any of them stands on, or a "Not now" to any of
+/** Should the prompt open by itself for this hero now? ONE CHOICE FOR EVERY HERO (session/faction-intents.js joinFaction): a side any of them stands on, or a "Not now" to any of
  *  them, answers it for all. A hero not viewed since still holds the reading from before the join, so its own section alone asked again (town review T52). */
 const joinDue = (ctx) => {
   const cs = ctx.character, f = factionOf(cs), all = ctx.peers ? ctx.peers().concat(cs) : [cs];

@@ -25,6 +25,7 @@ import { dressFoot, patchFoot } from './report-foot.js';
 import { toldOf } from './report-live.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
+import { cacheGroundOf } from '../../data/ground-caches.js';
 import { wearerOf, wornBy } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
@@ -186,7 +187,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       else cls(b, 'is-dep', x.p.stored);
     } });
   const waits = stacks.reduce((n, s) => n + s.n, 0), now = stacks.reduce((n, s) => n + s.now, 0);
-  factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [[t('summary.rp_found_now'), whole(found)], waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
+  factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);
@@ -221,7 +222,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });
-  text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : '');
+  text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it)));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? count(pick) : 0;
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
   const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });

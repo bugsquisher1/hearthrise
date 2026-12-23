@@ -21,6 +21,7 @@ import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
+import { roomFor } from '../window-fit.js';
 import { kindOf } from './report-kind.js';
 export { kindOf };
 import '../../data/text/late/early.js';
@@ -118,16 +119,21 @@ export const leftRoom = (row, rows, spare) => Math.round(row + Math.min(Math.max
 const rowsTall = (left, view) => Math.max(0, ...[...left.children].map((c) => c.offsetTop + c.offsetHeight + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)));
 
 /** The same on screen: the two columns' least height, written only when it changes. The window stands centred in the World, which leaves it
-   16 px (shell.css .hs-win.is-modal max-height), or under a hunt's bar, which leaves it less (`--hs-most`, ../window-fit.js liftModal); what a window
+   16 px (shell.css .hs-win.is-modal max-height), or under a hunt's bar, which leaves it less (../window-fit.js liftModal, roomFor); what a window
    body already scrolls (`over`) is given back first, or its header scrolled away over an empty band (2026-12-23, Details open in a hunt).
    The row is measured, never the column in it: window-fit.js trimEnds cuts the column to a whole line, and asking for that cut again grew the row
    past what it holds, which the next pass gave back: the report shook 100 px, six times a second (review 2026-12-23 H93). */
 export function growLeft(cols) {
   const left = cols.querySelector(':scope > .rr-left'), frame = cols.closest('.hs-win'), world = frame && frame.parentElement, body = cols.closest('.hs-win-body');
   if (!left || !world || !cols.classList.contains('is-staged') || !left.clientHeight) return;
-  const over = body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0, most = parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16;
-  const v = Math.max(0, leftRoom(cols.clientHeight - over, rowsTall(left, cols.ownerDocument.defaultView), most - frame.offsetHeight)) + 'px';
-  if (cols.style.minHeight !== v) cols.style.minHeight = v;
+  const view = cols.ownerDocument.defaultView, stage = cols.querySelector(':scope > .rr'), px = (k) => parseFloat(frame.style.getPropertyValue(k));
+  const row = cols.clientHeight - (body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0), rows = rowsTall(left, view), rest = frame.offsetHeight - row;
+  const whole = px('--hs-most') || world.clientHeight - 16, least = stage ? rest + rowsTall(stage, view) : 0, room = roomFor(rest + rows, px('--hs-above') || whole, whole, least);
+  const v = Math.max(0, leftRoom(row, rows, Math.floor(room) - frame.offsetHeight)) + 'px';
+  if (px('--hs-least') !== least) frame.style.setProperty('--hs-least', least + 'px');
+  if (cols.style.minHeight === v) return;
+  cols.style.minHeight = v;
+  if (room === whole && frame.style.maxHeight) frame.style.maxHeight = '';   // held above the action bar until now: the shell fits it again as it grows
 }
 
 /** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).

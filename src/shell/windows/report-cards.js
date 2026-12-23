@@ -75,7 +75,8 @@ export function cardsOf(ctx, cur, mates) {
   const now = (o) => { const c = cur.live ? liveSummaryOf(o) : null; return c && c.hunt === cur.hunt ? c : null; };
   for (const o of own) { const c = now(o); if (c) { open.push({ o, c }); told.push(c); } }
   for (const m of mates || []) if (m.card) { open.push({ o: m.hero, c: m.card }); told.push(m.card); }
-  let left = grouped ? [cs, ...own].flatMap((o) => sanitizeSummaries(summariesOf(o)).map((c) => ({ o, c }))).filter(({ c }) => c.hunt === cur.hunt && !told.some((x) => x.id === c.id)) : [];
+  const beside = (mates || []).filter((m) => m.card).map((m) => m.hero);   // a mate of that hunt may be in no party with this hero now
+  let left = grouped || beside.length ? [...new Set([cs, ...own, ...beside])].flatMap((o) => sanitizeSummaries(summariesOf(o)).map((c) => ({ o, c }))).filter(({ c }) => c.hunt === cur.hunt && !told.some((x) => x.id === c.id)) : [];
   for (let grew = true; grew;) {
     const next = left.filter(({ c }) => told.some((x) => sameHunt(c, x)));
     grew = next.length > 0;

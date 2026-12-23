@@ -265,6 +265,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     no_job: 'No job running',
     not_due: 'Not done yet',
   }),
+  bank_move: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
   bank_move_many: Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',
@@ -637,7 +638,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bag_full: 'Bag full',
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
-  bank_full: 'Storage full',
+  bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)
   chest_full: 'Chest full',
   storage_full: 'Storage full',
   insufficient_bank: 'Not enough in Storage',

@@ -70,7 +70,7 @@ const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short =
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openTower = async (page) => { await pressBar(page, 'tower'); return wait(page, (q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).position === 'relative' && e.clientHeight > 60; }, W + '.bt-pane:not([hidden]) .bt-shaft', 9000); };
 const tab = async (page, id) => { await page.click(W + '.ik-tab[data-tab="' + id + '"]'); await page.waitForTimeout(350); };
-const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 
 /* the page as a player sees it */
 const LOOK = (w) => {
@@ -80,7 +80,9 @@ const LOOK = (w) => {
   const top = (q) => { const e = pane.querySelector(q); return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().bottom <= side.bottom + 1; };
   const lines = Array.from(pane.querySelectorAll('.bt-side *, .bt-foot *')).filter((e) => e.children.length === 0 && e.textContent.trim() && e.getClientRects().length);
   const go = pane.querySelector('.bt-go');
-  return { plates: Array.from(pane.querySelectorAll('.bt-pl')).map((p) => Array.from(p.children).map((c) => c.textContent).join(' / ')), keeper: said('.bt-keeper'), nx: said('.bt-nx'), head: said('.bt-unlock .ik-sec'), need: said('.bt-need'),
+  /* a head in view with the first line under it out of view (the owner's window, 2026-12-23: Key Tiers over nothing) */
+  const bare = Array.from(pane.querySelectorAll('.bt-side .ik-sec')).filter((h) => { let n = h.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return !!n && h.getClientRects().length > 0 && h.getBoundingClientRect().top < side.bottom - 4 && n.getBoundingClientRect().top >= side.bottom - 4; }).map((h) => h.textContent);
+  return { bare, plates: Array.from(pane.querySelectorAll('.bt-pl')).map((p) => Array.from(p.children).map((c) => c.textContent).join(' / ')), keeper: said('.bt-keeper'), nx: said('.bt-nx'), head: said('.bt-unlock .ik-sec'), need: said('.bt-need'),
     low: Array.from(pane.querySelectorAll('.bt-lim.is-low b')).map((b) => b.textContent), why: said('.bt-why'), facts: said('.bt-facts'), run: said('.bt-run'), go: go && go.getClientRects().length ? (go.disabled ? 'off' : go.textContent) : '',
     seen: ['.bt-go', '.bt-start select', '.bt-door .hw-after-pick'].filter((q) => !whole(q)), under: ['.bt-plates', '.bt-keeper', '.bt-need'].filter((q) => !top(q)),
     over: !!bar && win.bottom > bar.getBoundingClientRect().top + 1, small: lines.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 30)),
@@ -95,6 +97,8 @@ const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 't
 const climbing = world({ run: 22, others: [] });
 const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: null, last_stop: { session: SID, reason: 'left', skill: 'melee', at: new Date().toISOString(), xp: 27240, paid: 1700, level: 14, from: 13 } }); };
+/* ...with four Rares of earlier hunts still sealed: a training finds none, and they stood where its skill is told (town review T112) */
+const sealsWait = (e) => { trained(e); e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [1, 2, 3, 4].map((n) => ({ id: '7c1e2a90-4d3b-4f6a-9b1c-00000000000' + n, rarity: 'rare', unopened: true, found_by: 0, session: '7c1e2a90-4d3b-4f6a-9b1c-0000000000aa', at_ms: Date.now() - 864e5 - n })) }; };
 const MELEE_14 = Object.freeze({ xp: 205641, gained: 27240 });   // Level 14, and 13 before what the session gained (src/core/xp.js)
 /* ...and the yard while Melee still trains (hunting review H132: "Hunting Now" and a Net Profit of 0 gp beside a panel that said 1,700 gp paid) */
 const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); const from = new Date(Date.now() - 2700000).toISOString();
@@ -109,6 +113,8 @@ const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
+    presses: ['Train Again*', 'Close'] }],
+  ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
   ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with the boss at 91% HP: ', 'Food eaten: 3'] }, '.rp-kick'],
@@ -179,7 +185,7 @@ async function checks(overrides, shots, opts) {
         const r = await look(), at = ' on ' + id + ' at ' + v.width + ': ';
         await shot(page, 'tower-iron-' + id + '-' + v.width);
         if (r.go !== (id === 'climb' ? 'Enter Tower' : 'Enter Catacombs') || r.seen.length || r.over || r.under.length) fails.push('TI-2 out of view' + at + JSON.stringify([r.go, r.seen, r.under, r.over]));
-        if (r.small.length || r.cut.length) fails.push('TI-2 small or cut' + at + JSON.stringify([r.small, r.cut]));
+        if (r.small.length || r.cut.length || r.bare.length) fails.push('TI-2 small, cut or a head over nothing' + at + JSON.stringify([r.small, r.cut, r.bare]));
         const want = id === 'climb' ? ['Personal Best / Floor 37 / Tyler, Rank #214', 'Party Checkpoint / Floor 20 / Party Starts at 21', 'Next Milestone / Floor 40 / 3 Floors to Go'] : ['Personal Best / Room 26 / Tyler, Rank #88', 'Party Checkpoint / Room 10 / Party Starts at 11', 'Next Milestone / Room 30 / 4 Rooms to Go'];
         if (r.plates.join() !== want.join()) fails.push('TI-2 the plates' + at + r.plates.join());
         const line = id === 'climb' ? 'Tamsin must clear Floor 30. The party can then start at Floor 31.' : 'Tamsin must clear Room 20. The party can then start at Room 21.';
@@ -198,7 +204,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'tower-iron-first-room');
         if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10 to start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
       });
-      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
+      await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.bare.length) fails.push('TI-3 a head over nothing: ' + r.bare); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
       for (const [w, line] of [[{ me: 24, others: [], cat: [0] }, 'Tyler must clear Room 10 to start at Room 11.'], [{ cat: [26, 26, 14, 12] }, 'Maela and Tamsin must each clear Room 20. The party can then start at Room 21.']]) await play('TI-3', world(w), null, async (page, s, look) => {
         await tab(page, 'catacomb');
         await page.waitForTimeout(500);
@@ -299,6 +305,7 @@ const MUTANTS = [
   ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
   ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
   ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
+  ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];

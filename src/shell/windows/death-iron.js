@@ -23,6 +23,7 @@ import { huntReportOf } from '../../session/report-sections.js';
 import { depthOf } from '../../session/danger-sections.js';
 import { deathLogOf, levelOf } from '../../session/character-sections.js';
 import { leadPlays } from '../go-ask.js';
+import { RISKS } from '../../data/danger.js';
 import { wayBackOf, rejoinAndSay, diedWords } from '../fallen.js';
 import { rejoinIronAsk, whereNow } from '../widgets/iron-fallen.js';
 import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
@@ -82,7 +83,10 @@ export function barOf(lv, row) {
 
 /** What the death changed for the party that hunts on: [label, value] rows, and the line under them when it lowered the Risk. */
 function partyRows(ctx, d, way) {
-  const mate = way.mate || ctx.character, plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null, out = [];
+  const mate = way.mate || ctx.character, out = [], h = huntOf(mate);
+  let plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null;
+  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own */
+  if (plays && plays.risk && (!plays.from || plays.from === plays.risk) && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
   const lowered = !!plays && !!plays.from && plays.from !== plays.risk;
   if (plays && plays.risk) out.push([t('early.dc_risk'), (lowered ? t('hunts.stance_' + plays.from) + ' \u2192 ' : '') + t('hunts.stance_' + plays.risk)]);
   const name = nameOf(d.cs), falls = [mate, d.cs, ctx.character].map((o) => ((huntReportOf(o) || {}).falls || []).filter((f) => f.pm === 0 && f.name === name)).find((l) => l.length) || [];

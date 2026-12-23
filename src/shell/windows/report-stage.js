@@ -287,10 +287,13 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
   readMates(ctx, cur, cards);
-  const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
+  /* a training finds no Rare: the ones that wait hold its stage only when their square in the Inventory was pressed (T112: they stood where its skill is told) */
+  const wish = takeSquareWish(ctx.account);
+  if (wish !== null) st.wished = cur ? cur.id : null;
+  const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
-  const stacks = stacksOf(wait, cards), wish = takeSquareWish(ctx.account);
+  const stacks = stacksOf(wait, cards);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
   if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el)); DRAWN.add(el); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
@@ -395,7 +398,7 @@ function patchResult(li, ctx, o, cards, newest) {
   const seen = !card || counted(card);   // a hero not counted yet reads "–", and has no part of the party's
   prop(lead, 'hidden', xp === null); text(lead.querySelector('b'), xp === null ? '' : seen ? whole(xp) : '–'); text(lead.querySelector('small'), t(k ? WORDS[k] : 'summary.rr_xp'));
   /* its part of the party's, where every hero's card says its own, all of one moment; a friend's heroes have none here (H129: 61% of the player's two was 32% of the four) */
-  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx) && [...cards.values()].every(counted) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
+  const all = k && cards.size > 1 && evenOf(cards) && allOwn(ctx, cards) && [...cards.values()].every(counted) ? [...cards.values()].map((c) => c[k]) : [], sum = all.every((n) => Number.isInteger(n)) ? all.reduce((a, b) => a + b, 0) : 0, share = lead.querySelector('em');
   prop(share, 'hidden', !(sum > 0)); text(share, sum > 0 ? t('summary.rp_share', { pct: Math.round(card[k] * 100 / sum) }) : '');
   attr(li.querySelector('.rr-res'), 'title', k && seen ? [['summary.rr_xp', card.xp], ['summary.rr_gold', netOf(card)], ...Object.entries(WORDS).map(([key, w]) => [w, card[key]])].filter(([, n]) => Number.isFinite(n))
     .map(([w, n]) => t(w) + '  ' + (w === 'summary.rr_gold' ? gold(n) : whole(n))).join('\n') : null);

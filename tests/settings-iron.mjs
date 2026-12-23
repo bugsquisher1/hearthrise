@@ -44,7 +44,7 @@ const W = '[data-hs-win="settings"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const town = (e) => { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
-const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 const openSettings = async (page) => await openWin(page, 'Escape', 'settings') && wait(page, (q) => { const e = document.querySelector(q + '.si-page'); return !!e && getComputedStyle(e.closest('.si')).display === 'grid'; }, W, 9000);
 const cat = async (page, id) => { await page.click(W + '.si-cats [data-cat="' + id + '"]'); await page.waitForTimeout(200); };
 const root = (page, name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);

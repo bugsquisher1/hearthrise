@@ -32,7 +32,7 @@ const goldOf = (c) => { const k = goldKeptOf(c); return k ? k.net : c.gold; };
    the first minute, joined late or climbed on (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin at 34) is in it, and the hunt before
    it on the same ground is not (review 2026-12-23 H56: the hero who died was missing, and its lost XP with it). A hunt still on (`live`) runs from
    its `since`. A card with no length of its own counts when the two ended within a minute. */
-const SAME_END_MS = 60000;
+const SAME_END_MS = 60000, TOGETHER_MS = 10000;
 const fin = Number.isFinite;
 const spanOf = (c) => { const end = c.live ? Infinity : c.at, start = c.live ? c.since : c.at - c.ms; return fin(start) && end > start ? { start, end } : null; };
 export function sameHunt(c, cur) {
@@ -41,6 +41,12 @@ export function sameHunt(c, cur) {
   if (!a || !b) return fin(c.at) && fin(cur.at) && Math.abs(c.at - cur.at) < SAME_END_MS;
   const both = Math.min(a.end, b.end) - Math.max(a.start, b.start);
   return both > 0 && both * 2 >= Math.min(a.end - a.start, b.end - b.start);
+}
+
+/* two hunts that began or ended together, as a party's do: two heroes each alone on one ground were sent there one after the other */
+function atOnce(c, cur) {
+  const a = spanOf(c), b = spanOf(cur);
+  return !!a && !!b && Math.min(Math.abs(a.start - b.start), Math.abs(a.end - b.end)) < TOGETHER_MS;
 }
 
 /* A RUN'S SECTION for a hero on a run ground (the Tower's or the Catacombs'), or null */
@@ -94,9 +100,22 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
 /**
  * THE PARTY'S OWN FINDS (playtest 2026-12-20: Top loot told only the hero on screen): each OTHER own hero's card of this same party hunt (the
  * rows above read the same cards), with its finder. Another player's hero is not this account's to read. [{ hero, name, loot, card }], [] off a party.
+ * `then` (?ui=iron): the party is the one of THAT hunt, by its cards, not today's (review 2026-12-23: a hero out for training was missing from an
+ * older hunt's report, a third of the damage with it). A hero in another party now is of the hunt when both went in, or came home, at one time.
  * Pure over the sections and `cardsOf`.
  */
-export function mateCardsOf(cs, cur, peers, cardsOf) {
+export function mateCardsOf(cs, cur, peers, cardsOf, then = false) {
+  const seated = seatedCards(cs, cur, peers, cardsOf);
+  if (!then || !cs || !cur || cur.train) return seated;
+  const rest = (peers || []).filter((o) => o && o !== cs && !seated.some((m) => m.hero === o));
+  return seated.concat(rest.flatMap((o) => {
+    const card = sanitizeSummaries(cardsOf(o)).find((c) => sameHunt(c, cur) && atOnce(c, cur));
+    return card ? [{ hero: o, name: nameOf(o) || '', loot: card.loot, card }] : [];
+  }));
+}
+
+/* the own heroes seated beside `cs` now that have a card of the hunt */
+function seatedCards(cs, cur, peers, cardsOf) {
   const p = cs ? partyMembershipOf(cs) : null;
   if (!p || !cur || cur.train || p.seats.length < 2) return [];
   const people = partyPeopleOf(cs), me = people.get(p.me);

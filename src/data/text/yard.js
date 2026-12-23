@@ -155,7 +155,6 @@ export const YARD_TEXT = Object.freeze({
   why_hunting: '{name} is hunting. Training is available in town.',
   why_job: '{name} is working. Stop the job to train now.',
   why_level: 'Requires Level {level}.',
-  why_party: 'Training is not available in a party.',
   why_closed: 'The Training Yard is closed.',
   why_busy: '{who} is using the Home Dummy.',
   why_short: 'Need {need} more gp. The first hour costs {fee} gp.',

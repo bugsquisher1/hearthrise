@@ -8,7 +8,7 @@ import { RISKS } from '../data/danger.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
-import { monsterName } from './widgets/bits.js';
+import { slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { lowerFirst } from '../render/format.js';
@@ -72,13 +72,14 @@ function steppedOutOf(account, cs, n, who) {
 }
 
 /** A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type):
-    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.from`) under a leader that is
+    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.risk`: the Risk played now, so
+    never after a death took the party to Steady) under a leader that is
     another player's hero, ONE line for the account's heroes seated there, "Bramwell picked Bold · Annika can die here", and the Blessings press
     while one of them holds none. Display only: the Risk is the leader's server-side pick. Null else. Pure. */
 export function boldPickLine(account, cs, who) {
   const h = huntOf(cs), p = partyMembershipOf(cs), d = dangerOf(cs);
   const play = h && !h.ended && p && !p.isLeader && d && d.playing && d.playing.hunt === h.huntId ? d.playing : null;
-  if (!play || !RISKS[play.from] || RISKS[play.from].breakOff !== false) return null;
+  if (!play || !RISKS[play.risk] || RISKS[play.risk].breakOff !== false) return null;
   /* the leader is this account's own (its people's account id, or an open own hero in that seat): the player picked it himself */
   const people = partyPeopleOf(cs), lead = people.get(p.leader), self = people.get(p.me);
   const mine = (o) => (partyMembershipOf(o) || {}).id === p.id;
@@ -103,7 +104,7 @@ export function seatEnds(p, hero, ownSeat, killer = () => null) {
   const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
   return ends.filter((s) => (s.ended.at || '') === newest && !ownSeat(p.id, s.seat)).map((s) => {
     const by = killer(s);   // a friend's death names its killer (fallen.js seatKiller)
-    const vars = { member: s.name, why: by ? t('death.died_by', { monster: monsterName(by) }) : seatEndWords(s.ended.why, s.ended.hunt), name: hero };
+    const vars = { member: s.name, why: by ? slainBy(by, 'death.died_by') : seatEndWords(s.ended.why, s.ended.hunt), name: hero };
     return { id: seatEndId(p, s), kind: 'party', session: null,
       text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
   });

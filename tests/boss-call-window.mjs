@@ -131,7 +131,9 @@ async function checks(overrides) {
   const sent = (s, n) => s.calls.filter((c) => c.name === n);
   const txt = (page, sel) => page.evaluate((q) => { const e = document.querySelector('.hw-hd-call ' + q); return e ? e.textContent : null; }, sel);
   const shown = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.offsetParent !== null; }, sel);
-  const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
+  /* the Call Out press waits for the server's answer: its busy words end in "…", and on a busy machine they stood past the fixed half second below */
+  const answered = (page) => page.waitForTimeout(100).then(() => page.waitForFunction(() => !/…$/.test((document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || ''), null, { timeout: 9000 })).catch(() => {});
+  const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); if (/call-go/.test(sel)) await answered(page); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
   const off = (page) => page.evaluate(() => { const b = document.querySelector('.hw-call-press'); return b ? b.disabled : null; });
   /* The slider, moved the way a hand moves it: its value set and an `input` fired (no release: it must answer as it moves). */
   const slide = (page, n) => page.evaluate((v) => { const el = document.querySelector('.hw-call-n'); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); return el.value; }, n);

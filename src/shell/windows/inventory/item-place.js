@@ -55,6 +55,14 @@ export function placeItem(root, pane, ctx, on) {
   return { slim: at.width / scale < PANE.slim, short };
 }
 
+/** Where Open Chat's top stands: in Chat's own corner, and under a window that reaches down over it (hunting review 2026-12-23 H140: it lay on the frame's corner)
+    while there is room beside the action bar `bar`. Boxes on the page, `press` { w, h }. Pure. */
+export function chatPressAt(pane, chat, press, bar, high) {
+  const home = chat.bottom - press.h, under = pane.bottom + PANE.gap;
+  if (home >= under || chat.left >= pane.right || chat.left + press.w <= pane.left) return home;
+  return under + press.h <= high && !(bar && chat.left + press.w > bar.left && chat.left < bar.right && under + press.h > bar.top) ? under : home;
+}
+
 /** Its top is the Inventory's, higher when it is too tall to end over the action bar there, and it scrolls only when neither is enough. */
 const HELD = new WeakMap();
 export function seatItem(root, pane, key) {
@@ -79,7 +87,11 @@ export function seatItem(root, pane, key) {
   if (tall > p.height) style(pane, 'min-height', Math.floor(Math.min(tall, floor - y) / scale) + 'px');
   const over = meets && (laps || Math.min(floor, y + Math.max(tall, p.height)) > c.top);
   cls(pane, 'is-lapping', over);
-  if (over) { const b2 = pane.querySelector('.it-chat'), o = box(pane); style(b2, 'left', Math.round((c.left - o.left) / scale - pane.clientLeft) + 'px'); style(b2, 'top', Math.round((c.bottom - o.top) / scale - pane.clientTop - b2.offsetHeight) + 'px'); }
+  if (over) {
+    const press = pane.querySelector('.it-chat'), o = box(pane), at = chatPressAt(o, c, { w: press.offsetWidth * scale, h: press.offsetHeight * scale }, b && drawn(b) ? b : null, view.innerHeight);
+    style(press, 'left', Math.round((c.left - o.left) / scale - pane.clientLeft) + 'px');
+    style(press, 'top', Math.round((at - o.top) / scale - pane.clientTop) + 'px');
+  }
   /* the presses stay in view while the reading scrolls; their reasons are the first thing to go under the edge */
   const why = pane.querySelector('.it-why');
   style(pane.querySelector('.it-acts'), 'bottom', why ? -(why.offsetHeight + 2) + 'px' : '');

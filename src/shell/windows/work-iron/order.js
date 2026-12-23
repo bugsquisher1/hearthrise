@@ -36,7 +36,7 @@ import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
 import { nameOf, roleOf } from '../../../session/item-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords } from '../work-jobs.js';
-import { TOOL_ITEMS } from './benches.js';
+import { TOOL_ITEMS, benchArt } from './benches.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -166,10 +166,9 @@ function patchTrain(order, cs, sc) {
 
 /* the workstation's picture and name: a making trade's bench at the company's tier (Kitchen, Tier 1, Rustic), a gathering trade's place */
 function stationOf(st, trade) {
-  const bench = WORK_BENCHES.trades[trade];
-  if (bench) {
+  if (WORK_BENCHES.trades[trade]) {
     const b = st.list.work ? st.list.work.benches.find((x) => x.trade === trade) : null, tier = b ? b.tier : 1;
-    return { art: art(bench.toLowerCase() + '-' + tier), name: t('bench.board_station', { bench: t('bench.bench_' + trade), tier: whole(tier), name: t('bench.tier_' + tier) }) };
+    return { art: benchArt(trade, tier), name: t('bench.board_station', { bench: t('bench.bench_' + trade), tier: whole(tier), name: t('bench.tier_' + tier) }) };
   }
   return { art: GATHER.includes(trade) || trade === 'artificing' ? art('place-' + trade) : null, name: t('bench.place_' + trade) };
 }

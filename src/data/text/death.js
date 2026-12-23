@@ -14,6 +14,7 @@ export const DEATH_TEXT = Object.freeze({
   title_by: '{name} was killed by {monster} in {ground}',
   slain_by: '{name} was slain by {monster} in {ground}',   // ?ui=iron: the word its death card uses
   killed: 'Killed by {monster}',
+  slain_short: 'Slain by {monster}',   // the same under ?ui=iron, in the Party list, the notices and the Deaths tab
   lost: 'You lost {xp}.',
   lost_none: 'You lost no XP.',
   /* one unit for a death everywhere (death-popup.js deathXp): its Level XP, "+ skill XP" when it took any; the popup and the Deaths tab's opened row list them */

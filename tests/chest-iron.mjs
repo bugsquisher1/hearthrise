@@ -7,7 +7,7 @@
 //   node tests/chest-iron.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                           the tab at each size and state, for the visual gate
 //
-//   HC-1  at 1366×768, 1440×900 and 1920×1080, one chest and several, a boost that adds nothing and Cinders short: Open, the number, the boosts, the count, the odds and
+//   HC-1  at 1366×768, 1440×900, 1911×936 (the owner's window, where the fire and the chest stand too) and 1920×1080, one chest and several, a boost that adds nothing and Cinders short: Open, the number, the boosts, the count, the odds and
 //         the cost in view with no scrolling (a short screen scrolls the keys away for several chests), over no action bar, no words cut; the number is the server's chance at the saved boost
 //   HC-2  a boost press sends ONE hr_chest_stoke_default; Open sends ONE hr_chest_open for every chest, naming the boost on screen, and a second press none
 //   HC-3  a boost the Cinders do not cover on every chest is never sent: Open is off with the Cinders missing, and Reduce and the lower boost each turn it on
@@ -29,7 +29,7 @@ import { chestSection } from './_chest-section.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 
 const W = '[data-hs-win="tower"] ', C = W + '.ic-chest ';
-const SIZES = [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }];
+const SIZES = [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }, { width: 1920, height: 1080 }];
 const town = (o) => (e) => {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(60) });
@@ -83,6 +83,7 @@ async function inView({ fails, open, shot }) {
     await shot(page, 'chest-' + name + '-' + viewport.width);
     const free = viewport.height < 800 && n ? r.scrolls.filter((x) => x !== 'ic-right') : r.scrolls;
     if (r.out.length || free.length || r.over || r.go !== 'ic-open' || !r.screen) fails.push('HC-1 the page' + at + ' reads ' + JSON.stringify(r).slice(0, 900));
+    if (viewport.height > 900 && !(await page.isVisible(C + '.ic-left > .ic-scene'))) fails.push('HC-1 the fire and the chest are not drawn' + at);
     if (!/Cinders$/.test(r.first)) fails.push('HC-1 In Every Chest' + at + ' starts with ' + r.first + ', not the Cinders');
     if (r.big !== big) fails.push('HC-1 the chance' + at + ' reads ' + r.big + ', not ' + big);
     if (errors.length) fails.push('HC-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -231,6 +232,7 @@ const MUTANTS = [
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],
   ['HC-4 a boost that adds nothing is not said', D + 'chest-view.js', 'b.cost > m.sure.cost', 'false'],
   ['HC-5 a Super Rare is left out of the loot', D + 'chest-loot.js', 'if (o.bundle) out.push(', 'if (false) out.push('],
+  ['HC-5 a chest of several names the chance of one with no Cinders, not the next one\'s own', D + 'chest-loot.js', 'const next = then ? then.ppm : k', 'const next = k'],
   ['HC-5 the opening plays with reduced motion on', D + 'chest.js', 'sc.icPlay = still(ctx) ? null :', 'sc.icPlay = false ? null :'],
   ['HC-6 a refusal says nothing', D + 'chest-view.js', "sc.pending ? '' : sc.msg || (w && w.words)", "sc.pending ? '' : (w && w.words)"],
   ['HC-7 the week\'s limit does not hold Open off', D + 'chest-model.js', 'if (m.left === 0) return', 'if (false) return'],

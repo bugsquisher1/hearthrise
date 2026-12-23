@@ -68,10 +68,11 @@ export function checks(o = {}) {
   must('ID-3', heal.verdict === 'same', 'a healing Trait reads ' + heal.verdict + ' for a melee hero');
   /* a Signature helps whoever's weapon plays its moves and runes (G4) */
   const sigOn = (sig, base, eq) => { const r = V.verdictFor(V.itemOf({ id: 's', base, il: 70, signature: sig, traits: [] }), hero(0, eq, 99)); return r.gain.some((x) => x.signature && x.used); };
-  const tank = { weapon: 'steel_sword', shield: 'steel_shield' }, mage = { weapon: 'maple_wand' }, healer = { weapon: 'maple_staff' }, axes = { weapon: 'practice_hatchets' };
+  const tank = { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, mage = { weapon: 'maple_wand' }, healer = { weapon: 'maple_staff' }, axes = { weapon: 'practice_hatchets' };
   for (const [sig, base, eq, who, on] of [['riverstone_earrings', 'spidereye_studs', healer, 'healer', true], ['riverstone_earrings', 'spidereye_studs', tank, 'tank', false], ['riverstone_earrings', 'spidereye_studs', mage, 'mage', false],
+    ['grave_guards_mail', 'mithril_platebody', tank, 'tank', true], ['grave_guards_mail', 'mithril_platebody', mage, 'mage', true], ['grave_guards_mail', 'mithril_platebody', axes, 'hatchet hero', false],
     ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
-    ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'steel_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+    ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
   /* ID-4 */
   const ring = V.itemOf('ruby_signet'), one = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet' }, melee))), two = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet', ring2: 'copper_ring' }, melee)));
   must('ID-4', one === 'ring2' && two === 'ring2', 'a second ring goes to ' + one + ', a third to ' + two);
@@ -85,6 +86,10 @@ export function checks(o = {}) {
   must('ID-5', hunt.side === 'left' && hunt.width === 440 && hunt.x === 185, 'a hunt at 1366: ' + JSON.stringify(hunt));
   const none = at({ left: 171, right: 640, top: 75, bottom: 605 }, [{ left: 650, right: 1345, top: 75, bottom: 585 }], 1358);
   must('ID-5', none.side === 'over' && none.x === 171 && none.width === 469, 'beside Storage: ' + JSON.stringify(none));
+  /* Open Chat, over a window that reaches down to Chat's foot: under the window beside the action bar, never on its frame (hunting review H140) */
+  const chat = { left: 24, right: 384, top: 420, bottom: 606 }, press = { w: 107, h: 34 }, bar = { left: 197, right: 1168, top: 617, bottom: 748 };
+  const spots = [[535, chat], [612, chat], [612, { left: 260, right: 620, top: 420, bottom: 606 }], [740, chat]].map(([low, c]) => P.chatPressAt({ left: 12, right: 460, top: 75, bottom: low }, c, press, bar, 768));
+  must('ID-5', spots.join() === '572,616,572,572', 'Open Chat stands at ' + spots.join() + ', under a short window, a long one, a long one with Chat over the action bar, and one to the screen\'s foot');
   /* ID-6 */
   const keys = Object.keys(DETAILS_TEXT);
   for (const [lang, w] of [['pt-BR', PT], ['pl-PL', pl]]) { const lost = keys.filter((k) => !w[k]); must('ID-6', !lost.length, lang + ' lacks ' + lost.slice(0, 4).join(', ')); }
@@ -121,6 +126,7 @@ const MUTANTS = [
   ['ID-4', 'the first finger always', { slotFor: () => 'ring1' }],
   ['ID-5', 'it covers the party', { placePane: (f, b, lo, hi, w) => Place.placePane(f, [], lo, hi, w) }],
   ['ID-5', 'always on the left', { placePane: (f, b, lo, hi, w) => ({ side: 'left', x: f.left - w - 4, width: w }) }],
+  ['ID-5', 'Open Chat stays on the window\'s frame', { chatPressAt: (o, c, k) => c.bottom - k.h }],
   ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
   ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],

@@ -46,7 +46,7 @@ import { GEAR_STEPS, TRAITS } from '../data/gear-steps.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
 import { killsHeadHour, depthOf, depthRarePm, traitBasesOf, kindOf, rollableCells as cellsOf } from './drop-rate.js';
-import { pityChance, pityAfter } from './personal-loot.js';
+import { pityChance, pityLift, pityAfter } from './personal-loot.js';
 import { ITEMS } from '../data/items.js';
 import { WEAPON_ROLES, wornRoleKey } from '../data/hunt-roles.js';
 
@@ -150,7 +150,8 @@ function basesOf(ground) {
  * `key` the hero's member key, `unit` its unit id, `n` the heroes at the kill, `rng` the hero's own stream, `atMs` the kill's instant and
  * `kill` the dead monster's unit id (the kill that made the piece), `worn` the hero's equipment (the base's kind, step 5), `whole` the share a
  * small company's whole monster pays (danger.js wholePullPay, S-125; 1 for a four), `event` a ground weekend's dial then (1 with none on). THE
- * EVENT NEVER ENTERS THE CARRY: every roll is likelier by the dial and no more, and a miss owes what it owes with no event, so pity stays
+ * EVENT NEVER ENTERS THE CARRY: a pitied roll is likelier by what makes finds come `event` times as often (personal-loot.js pityLift), one with
+ * no pity by the dial itself, and a miss owes what it owes with no event, so pity stays
  * under the server's step a kill (hr_trait_pieces_land pity_over). Pushes a piece
  * onto tr.found and answers it, or null. Pity is held in tr.pity[key][rarity] (the server's carry, hero_pity: read in, written back after
  * the window), in PITY_UNIT parts of the finds owed (src/data/party.js).
@@ -166,7 +167,7 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, wh
     const p = ((chanceOf(hours, tr.kills) || 0) / n) * (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;
     const owed = Number.isSafeInteger(pity[rarity]) && pity[rarity] > 0 ? pity[rarity] : 0;
     const on = tr.pityOn[rarity] === true;
-    const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p)) * event;
+    const hit = rng.next() < (on ? pityChance(p, owed) * pityLift(event) : Math.min(1, p) * event);
     pity[rarity] = on ? pityAfter(owed, p, hit) : 0;
     if (!hit) continue;
     const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit, company);

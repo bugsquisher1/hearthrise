@@ -1285,7 +1285,7 @@ async function rules(M) {
     ok('SC-39', drops((await play(true, null, null))(S0 + 575)).length === 0, 'loot found before the hunt was on screen falls again');
     ok('SC-39', drops((await play(true, null, { crow_quill: 1 }))(S0 + 575)).length === 0, 'a rat drops a crow\'s quill');
     /* a heap of coins from every body that pays: a party of four finds about two items in ten kills, so most bodies had nothing fall */
-    ok('SC-39', coins(top) === 1 && coins((await play(true, null, null))(S0 + 575)) === 1 && !(await play(true, 'value'))(S0 + 575).fx.some((e) => e.drop === 'coins'), 'no coins fall from a rat, or they fall under Valuables');
+    ok('SC-39', coins(top) === 1 && coins((await play(true, null, null))(S0 + 575)) === 1 && (await play(true, 'value'))(S0 + 575).fx.some((e) => e.drop === 'coins') && !(await play(true, 'rare'))(S0 + 575).fx.some((e) => e.drop === 'coins'), 'no coins fall from a rat or under Valuables, or they fall under Rare Only');
     const purse = M.LF.createLootFall(), pays = () => purse.coins('rat').length;
     purse.see(1, {}, 0, true, 0); const early = pays();
     purse.take('rat', 1); purse.see(1, {}, 2, true, 5); const paid = pays();

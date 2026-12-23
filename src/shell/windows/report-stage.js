@@ -35,6 +35,7 @@ import { pieceSeats, pieceSuits } from '../piece-suits.js';
 import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
 import { putOn } from './inventory/piece-acts.js';
 import { huntGear, wearBlock } from '../gear-gate.js';
+import { storeOffWhy } from '../storage-model.js';
 import { ironStat } from '../iron-stats.js';
 import { needOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
@@ -314,7 +315,10 @@ export function patchStage(root, el, ctx, { cur, rares, mates, loot, newest, tow
   const why = loose && who && v.key !== 'no' ? wearBlock(who, p.base, slotOf(p), p.id) : '', wear = show('.rr-wear', loose && !!who && v.key !== 'no', who ? t('bag.piece_wear_on', { name: nameOf(who) }) : '');
   if (why) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
-  show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  /* Storage is in town, for a Rare too (1627): the press is off during a hunt and says so, as the Inventory's is */
+  const away = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  if (away) prop(store, 'disabled', true);
+  attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, paid, recruiting: on2.party, st, stacks, finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || why);
@@ -410,7 +414,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null) {
   }
   if (action === 'rare-store') {
     const p = pieceById(cs, st.pick);
-    if (p && !p.worn && !p.escrow) runIntent(st, repaint, () => storePieces(ctx.account, cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'),
+    if (p && !p.worn && !p.escrow && !storeOffWhy(cs)) runIntent(st, repaint, () => storePieces(ctx.account, cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'),
       () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), cs);
     return true;
   }

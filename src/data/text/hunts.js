@@ -248,7 +248,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
   bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
-  plan_anyway_hint: 'Press Set anyway to plan it',
+  plan_anyway_hint: 'Press Set Anyway to plan it',
   /* one press sending heroes to their own grounds (src/shell/go-ask.js groupAskOf): {who} is seats_under's line */
   ask_ground: '{ground}: {who}',
   gathering: 'Gathering the party for {ground}…',

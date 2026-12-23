@@ -28,7 +28,7 @@ import { takeGuide } from '../depth-door.js';
 import { readingAt } from '../depth-math.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
-import { riskTip } from './hunt-facts.js';
+import { riskTip, pageOn } from './hunt-facts.js';
 import { patchLoot } from './hunt-loot.js';
 import { patchCompare } from './hunt-compare.js';
 
@@ -77,14 +77,14 @@ function patchPerf(det, row, party) {
   text(box.querySelector('[data-k="profit"] b'), b.balanceH > 0 ? gold(b.balanceH) : '–');
 }
 
-const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map
+const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map, at the party's own Depth
 const HELD = new WeakMap();    // the section -> { f, sc, ctx } its listeners read
 
 /** `v`: { r (huntRows row), level, party, bests }. */
 export function patchDepth(root, ctx, sc, v) {
   const cs = ctx.character, hunt = v.r.hunt, det = root.querySelector('.hw-hunt-detail'), box = det.querySelector('.hd-depth');
   const f = depthFacts(cs, hunt, v), risk = riskOn(cs, hunt);
-  if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; }
+  if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; sc.seen = null; }
   if (takeGuide(cs, hunt)) { sc.gtab = null; openGuide(sc, f); }
   if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
   patchNowBar(det, cs, hunt);
@@ -108,6 +108,8 @@ const sceneRoom = (high) => (high < 900 ? 112 : high < 1000 ? 140 : high < 1200 
 function patchSection(box, ctx, sc, hunt, f) {
   const first = !HELD.has(box);
   HELD.set(box, { f, sc, ctx });
+  /* on a return the readings say the sentence over the picture in numbers: where the page is too short for both, it is their tooltip (hunts-iron.css) */
+  if (first) hover(box.querySelector('.hd-trip'), () => { const g = HELD.get(box).f; return g.last === null || g.live ? '' : tipCard(t('depth.head'), '', tipLine(t('depth.returns', { last: g.last, start: g.start }))); });
   if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(previewWords(h.f))); });
   /* a hidden tab has no width: its picture waits for the tab */
   const wide = Math.floor(box.clientWidth / 2);
@@ -132,6 +134,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   cell('deep', 'depth.deep', visited ? f.deep : null);
   cell('start', 'depth.start', f.live && visited ? null : f.start);
   cls(box.querySelector('.hd-trip'), 'is-one', !visited);
+  cls(box, 'is-back', visited);
   /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
   text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: f.of }));
@@ -166,6 +169,7 @@ function openGuide(sc, f) {
 export function actDepth(root, ctx, sc, action, el, repage) {
   if (action === 'depth-guide' && !sc.guide) { sc.versus = null; const h = HELD.get(root.querySelector('.hd-depth')); openGuide(sc, h && h.f); }
   else if (action === 'depth-guide' || action === 'depth-map') sc.guide = false;
+  else if (action === 'depth-more') { pageOn(root.querySelector('.hw-hunt-detail')); return true; }
   else if (action === 'depth-stay') sc.versus = null;
   else if (action === 'depth-loot') sc.lootTab = el.getAttribute('data-tab');
   else if (action === 'depth-tab') sc.gtab = el.getAttribute('data-tab');

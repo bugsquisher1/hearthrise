@@ -68,7 +68,7 @@ import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { patchStopJobs, actStopJobs } from '../stop-jobs.js';
-import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
+import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance, sayFoot } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
@@ -353,7 +353,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin, shown });
   if (r && iron) IRON.body.patchDepth(root, ctx, sc, { r, level, party, bests });
   cls(root, 'is-pending', sc.pending);
-  text(root.querySelector('.hh-intent-msg'), sc.msg);
+  sayFoot(root.querySelector('.hh-intent-msg'), sc);
 };
 
 /* THE PICKED GROUND'S PAGE: its facts (hunt-detail.js), the warning, the pull size, what it carries, Enter. */
@@ -399,7 +399,7 @@ function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move;
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && sc.asked.key !== LEAVE_ASK && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
@@ -561,7 +561,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null;
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk: riskOn(cs, hunt), free: freeHeroes(cs, ctx.peers()), rejoining, full: fullBagsOf(goingOwn(ctx.peers(), cs, lead, rejoining)) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk: riskOn(cs, hunt), free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0, rejoining, full: fullBagsOf(goingOwn(ctx.peers(), cs, lead, rejoining)) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }

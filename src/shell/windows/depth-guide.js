@@ -10,7 +10,7 @@
 //   changed; a leaf's own presses (a Depth, a row) redraw it here. Every number is the engine's own rule (../depth-math.js) or the server's record.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/depth.js';
-import { element, attr } from '../../render/paint.js';
+import { element, attr, cls } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -80,6 +80,10 @@ function rewardsLeaf(L, R, o) {
     + table([[[''], ...three.map((d) => [t('depth.at', { n: d })])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
   drawScene(cv, sceneFit(o.w, art, o.big ? [2, 3] : [2]), { hunt: o.hunt, sprite: o.sprite, pay: three.map((d) => f.factors.loot[d - 1]), after: () => o.ctx.refresh('hunts') });
+  /* the smallest picture is a sliver wider than a short World's page: the way in gives up what does not fit, never the third floor */
+  const cut = parseFloat(cv.style.width) > o.w;
+  cls(cv, 'is-cut', cut);
+  if (cut) cv.style.width = o.w + 'px';
   L.querySelector('.is-three').style.width = cv.style.width;
   compare(R, o);
 }

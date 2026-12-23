@@ -155,7 +155,8 @@ function passInputs(frame, view) {
   let sig = view.innerWidth + 'x' + view.innerHeight + '|' + frame.offsetWidth + 'x' + frame.offsetHeight + '|' + frame.style.maxHeight;
   for (const s of frame.querySelectorAll('*')) {
     if (!s.hasAttribute(TRIM) && !scrolls(s, view)) continue;
-    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + (held.has(s) ? ',held' : '');
+    /* ...and the room it stands in: a tip strip that left gave its parent height back, and the held region alone would never have told */
+    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + ',' + s.parentElement.clientHeight + (held.has(s) ? ',held' : '');
   }
   return sig;
 }

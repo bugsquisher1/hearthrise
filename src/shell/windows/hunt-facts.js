@@ -86,12 +86,44 @@ const PENALTY = Object.freeze([['xp', 'depth.pen_xp'], ['skill', 'depth.pen_skil
 
 /** THE HUNTING RISK, in the page's fixed foot on every tab: three plates, each with the Health it retreats at and whether a hero can die (company-pane.js
     patchStance: which is on, off or why). The tank's lines and what a death takes are in the tooltip (riskTip). */
-export const riskHtml = () => '<section class="hw-stance hf-risk" hidden>' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
+export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
+  + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+  /* what Bold costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
+  + '<div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
+  + '<p class="hw-stance-note"></p>'
   + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
   + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
     + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
-  + '</div><div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
-  + '<p class="hw-stance-note"></p></section>';
+  + '</div></section>';
+
+/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow on the Hunting Risk head says so and goes there
+   (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */
+const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads', FULL = 0.6;
+function lastRow(box, lim, top) {
+  let end = 0;
+  for (const el of box.children) {
+    if (!el.getClientRects().length) continue;
+    const b = el.getBoundingClientRect().bottom - top;
+    if (b <= lim + 1) { if (!el.matches(HEADING)) end = Math.max(end, b); continue; }
+    return el.matches('ul,section,div') && getComputedStyle(el).display === 'block' ? Math.max(end, lastRow(el, lim, top)) : end;
+  }
+  return end;
+}
+/** Cut the page `page` of the ground's page `det` at its last whole row, once for each thing it shows. */
+export function wholeRows(det, page) {
+  const key = [page.getAttribute('data-tab'), det.querySelector('.hw-hd-name').textContent, page.scrollHeight, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight].join('|');
+  if (page.hdRows === key) return;
+  page.style.maxHeight = '';
+  const lim = page.clientHeight, over = page.scrollHeight > lim + 1, end = over ? lastRow(page, lim, page.getBoundingClientRect().top - page.scrollTop) : 0;
+  if (end > lim * FULL) page.style.maxHeight = Math.ceil(end) + 'px';
+  page.hdRows = key;
+}
+
+/** The arrow's press: a page further down, or back to the top from its end. */
+export function pageOn(det) {
+  const page = det.querySelector('.hw-hd-page');
+  page.scrollTo({ top: det.classList.contains('is-end') ? 0 : page.scrollTop + page.clientHeight - 40, behavior: 'smooth' });
+}
 
 const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for the Risk tooltips
 

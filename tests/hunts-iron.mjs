@@ -10,6 +10,11 @@
 //   HU-1  at 1366x768, 1920x1080 and 2560x1440 the list, the map and the ground stand side by side, and the Hunting Risk and the hunt's own
 //         press are whole in view with nothing to scroll; from 1920 up the action bar stays uncovered, and the 2560 window is the wide one
 //   HU-2  the map: no two names lie over each other in any region, and a press on a name picks that ground
+//   HU-11 the whole map and the whole Overview at each size (review 2026-12-23: H02, H04, H11): no scroll on Steady, every ground's name on the paper,
+//         a gap between names on one line, and the Depth Guide's leaves inside the page
+//   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks without naming the heroes again (H21)
+//   HU-13 the plates stand in one place on Steady and on Bold; on Bold the record is still in view, the page ends on a whole row, and the arrow on the
+//         Hunting Risk head goes to the rest and back (H35, H54)
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
@@ -76,6 +81,36 @@ const NAMES = (w) => {
   return { names: names.length, hits };
 };
 
+/* what of the page a player must scroll for, and every ground's name that is off the paper */
+const FITS = (w) => {
+  const root = document.querySelector(w + '.hw-hunts'), sheet = root.querySelector('.hmap-sheet').getBoundingClientRect(), on = (e) => e.getClientRects().length > 0, out = [];
+  const over = (s) => { const e = root.querySelector(s); if (e && on(e) && e.scrollHeight > e.clientHeight + 1) out.push(s + ' ' + e.scrollHeight + '/' + e.clientHeight); };
+  over('.hw-hd-page'); over('.hw-hunt-list');
+  for (const p of root.querySelectorAll('.hmap-pin .hmap-name')) { const b = p.getBoundingClientRect(); if (on(p) && (b.left < sheet.left || b.right > sheet.right || b.top < sheet.top || b.bottom > sheet.bottom)) out.push(p.textContent.trim() + ' off the paper'); }
+  return out;
+};
+/* where the page ends: the plates' top, the record whole in view, the row the page's foot runs through, and the arrow against what is below */
+const PAGE_END = (w) => {
+  const root = document.querySelector(w + '.hw-hunts'), page = root.querySelector('.hw-hd-page'), box = page.getBoundingClientRect(), up = (e) => !!e && e.getClientRects().length > 0;
+  const perf = root.querySelector('.hd-perf-best'), over = page.scrollHeight > page.clientHeight + 2, pane = page.querySelector('[data-pane="' + page.getAttribute('data-tab') + '"]');
+  const cut = [...pane.querySelectorAll('p, li, b, small, button, canvas')].filter(up).map((e) => [e, e.getBoundingClientRect()]).find(([, b]) => b.top < box.bottom - 3 && b.bottom > box.bottom + 3);
+  return { plates: Math.round(root.querySelector('.hf-risks').getBoundingClientRect().top), perf: up(perf) && perf.getBoundingClientRect().bottom <= box.bottom + 1, over, arrow: up(root.querySelector('.hf-more')), cut: cut ? cut[0].className + ' ' + cut[0].textContent.trim().slice(0, 40) : '' };
+};
+/* every name on the paper, a name of the land letter by letter for it follows its river, and the pairs on one line nearer than NEAR px */
+const NEAR = 8;
+const LETTERS = ([w, near]) => {
+  const names = [...document.querySelectorAll(w + '.hmap-pin .hmap-name')].filter((e) => e.getClientRects().length).map((e) => ({ n: e.textContent.trim(), on: [e.getBoundingClientRect()] })), out = [];
+  for (const x of document.querySelectorAll(w + '.hmap-names text')) {
+    if (!x.getClientRects().length) continue;
+    const m = x.getScreenCTM(), on = [];
+    for (let i = 0; i < x.getNumberOfChars(); i++) { const e = x.getExtentOfChar(i); if (e.width) on.push({ left: m.e + e.x * m.a, right: m.e + (e.x + e.width) * m.a, top: m.f + e.y * m.d, bottom: m.f + (e.y + e.height) * m.d }); }
+    names.push({ n: x.textContent.trim(), on });
+  }
+  const runs = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 9 && Math.max(a.left, b.left) - Math.min(a.right, b.right) < near;
+  names.forEach((a, i) => names.slice(i + 1).forEach((b) => { if (a.on.some((p) => b.on.some((q) => runs(p, q)))) out.push(a.n + ' / ' + b.n); }));
+  return { names: names.map((x) => x.n), out };
+};
+
 /* the rules no page is needed for, over the src at `base` */
 async function pure(base = ROOT) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -108,6 +143,31 @@ async function checks(overrides, shots, opts) {
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
+    if (runs('HU-13')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, tops = [];
+      for (const risk of ['steady', 'bold']) {
+        const it = await show(viewport, { risk }), { page } = it;
+        if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-13 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
+        await page.waitForTimeout(500);
+        await shot(page, 'hunts-iron-' + viewport.width + '-' + risk);
+        const r = await page.evaluate(PAGE_END, W);
+        tops.push(r.plates);
+        if (!r.perf) fails.push('HU-13 the record is out of view on ' + risk + size);
+        for (const tab of TABS) {
+          await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
+          await page.waitForTimeout(250);
+          const at = await page.evaluate(PAGE_END, W);
+          if (at.cut) fails.push('HU-13 ' + tab + ' ends through a row on ' + risk + size + ': ' + at.cut);
+          if (at.over !== at.arrow) fails.push('HU-13 the arrow on ' + tab + ' on ' + risk + size + ' ' + JSON.stringify(at));
+          if (at.over) {
+            await page.click(W + '[data-hs-act="depth-more"]');
+            if (!(await wait(page, (w) => document.querySelector(w + '.hw-hd-page').scrollTop > 2, W, 2500))) fails.push('HU-13 the arrow goes nowhere on ' + tab + size);
+          }
+        }
+        await done('HU-13', it);
+      }
+      if (tops[0] !== tops[1]) fails.push('HU-13 the plates move when Bold is on' + size + ': ' + tops.join(' to '));
+    }));
     if (runs('HU-1', 'HU-2', 'HU-3')) await Promise.all(SIZES.map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { risk: 'bold' }), { page } = it;
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-1 the window did not open' + size); await it.ctx.close(); return; }
@@ -133,6 +193,51 @@ async function checks(overrides, shots, opts) {
       const first = await page.evaluate((w) => { const b = document.querySelector(w + '.hmap-pin'); b.click(); return b.getAttribute('data-hunt'); }, W);
       if (!(await wait(page, ([w, h]) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"]'); return !!li && li.getAttribute('aria-selected') === 'true'; }, [W, first], 3000))) fails.push('HU-2 a press on the map did not pick ' + first + size);
       await done('HU-1', it);
+    }));
+    if (runs('HU-11', 'HU-12')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, {}), { page } = it;
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-11 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
+      await page.waitForTimeout(600);
+      if (runs('HU-11')) {
+        for (const hunt of ['mosslight_glade', 'bellstone_cut']) {   // one with the party's record, one with none
+          await pick(page, hunt);
+          await page.waitForTimeout(300);
+          await shot(page, 'hunts-iron-fits-' + viewport.width + '-' + hunt);
+          const cut = await page.evaluate(FITS, W);
+          if (cut.length) fails.push('HU-11 ' + hunt + size + ' does not fit: ' + cut.join(', '));
+        }
+        for (const { region } of HUNT_CHART) {
+          await page.click(W + '.hmap-tab[data-region="' + region + '"]');
+          await page.waitForTimeout(500);
+          const n = await page.evaluate(LETTERS, [W, NEAR]);
+          if (n.out.length) fails.push('HU-11 names run together in ' + region + size + ': ' + n.out.join(', '));
+          if (region === HUNT_CHART[0].region && !['The Meadowbrook', 'Copper Hill'].every((x) => n.names.some((y) => y.toLowerCase() === x.toLowerCase()))) fails.push('HU-11 the map' + size + ' left off a name of the land: ' + n.names.join(', '));
+        }
+        await page.click(W + '[data-hs-act="depth-guide"]');
+        await wait(page, (w) => { const c = document.querySelector(w + '.dg-scene'); return !!c && c.width > 0; }, W, 4000);
+        const tabs = await page.evaluate((w) => [...document.querySelectorAll(w + '.dg [role="tab"]')].map((b) => b.getAttribute('data-tab')), W);
+        if (tabs.length < 3) fails.push('HU-11 CONTROL: the Depth Guide' + size + ' has ' + tabs.length + ' tabs');
+        for (const tab of tabs) {
+          await page.click(W + '.dg-tab[data-tab="' + tab + '"]');
+          await page.waitForTimeout(250);
+          const out = await page.evaluate((w) => [...document.querySelectorAll(w + '.dg-leaf')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className + ' ' + e.scrollWidth + '/' + e.clientWidth), W);
+          if (out.length) fails.push('HU-11 the Depth Guide' + size + ' is cut on ' + tab + ': ' + out.join(', '));
+        }
+        await page.click(W + '.dg-back');
+      }
+      if (runs('HU-12') && viewport.width <= 1920) {
+        await page.click(W + '.hmap-tab[data-region="' + HUNT_CHART[0].region + '"]');
+        await pick(page, 'coppercap_warrens');
+        await page.click(W + '.hw-hunt-enter');
+        await page.waitForTimeout(500);
+        await shot(page, 'hunts-iron-warned-' + viewport.width);
+        const r = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), whole = (e, p) => { if (!e || !e.getClientRects().length) return false; const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
+          return { bar: whole(q('.dp-bar'), q('.hw-hd-page')), go: q('.hw-hunt-enter').textContent.trim(), said: q('.hw-hd-foot > .hh-intent-msg').textContent.trim(), warned: !!q('.is-warned .hf-threat') };
+        }, W);
+        if (!r.warned || !r.bar || r.go !== 'Enter Anyway' || !/again/i.test(r.said) || /Aldric|Brannoc|Maela|Tamsin/.test(r.said)) fails.push('HU-12 the warned ground' + size + ' ' + JSON.stringify(r));
+      }
+      await done('HU-11', it);
     }));
     if (runs('HU-3', 'HU-4', 'HU-9')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
@@ -237,6 +342,13 @@ async function planted(over) {
 const MUTANTS = [
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
+  ['HU-11 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
+  ['HU-11 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
+  ['HU-11 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
+  ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: uiIron(ctx.doc) ? goingOwn(ctx.peers(), cs, lead, rejoining).length : 0', 'own: 0'],
+  ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
+  ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
+  ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = false;'],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],

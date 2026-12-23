@@ -21,9 +21,9 @@
 //   Close                Farm, All characters, the legal reader, every window's corner
 //   Back                 Hunts, Market (was Back to the list), Settings (was All settings), Gathering and crafting
 //                        (was All skills), Create a hero (was Back to your characters)
-//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take anyway
-//   Enter                Hunts: Enter, Enter anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
-//                        that asks first answers with Enter anyway (src/shell/go-ask.js), Set as next hunt with Set anyway
+//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take Anyway
+//   Enter                Hunts: Enter, Enter Anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
+//                        that asks first answers with Enter Anyway (src/shell/go-ask.js), Set as next hunt with Set Anyway
 //   Sure?                the second press of Equip (a two-handed swap) and of Disband
 //   Leave party          the party panel, Hunts
 //   Buy / Sell           Shop tabs, the House, the bag, the Market, the loot plan
@@ -64,12 +64,12 @@ export const CONTROLS_TEXT = Object.freeze({
   load_failed: 'Couldn\'t load this. Retrying…',
   loading: 'Loading…',
   take: 'Take',
-  take_anyway: 'Take anyway',
+  take_anyway: 'Take Anyway',
   abandon: 'Abandon',
   enter: 'Enter',
-  enter_anyway: 'Enter anyway',
+  enter_anyway: 'Enter Anyway',
   enter_with_party: 'Enter with party',
-  set_anyway: 'Set anyway',
+  set_anyway: 'Set Anyway',
   sure: 'Sure?',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
   pay_ask: 'Pay {price}? You\'ll have {left} left.',

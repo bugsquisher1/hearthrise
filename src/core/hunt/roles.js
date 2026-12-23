@@ -41,7 +41,7 @@ import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
-import { pinsOf, closeHolds } from './monster-roles.js';
+import { pinsOf, closeHolds, rowOf } from './monster-roles.js';
 
 /* role/dist/chase/tmode: the hero's settings. queued: a monster with no surround slot.
    aiMs: ms until the unit re-picks its goal. */
@@ -355,6 +355,11 @@ function inBand(d2, want) {
 /* HELD IN MELEE: a monster beside hero `h` has it as its target (`by`: only a monster it accepts). It is in contact, as a Melee hero is. */
 const heldInMelee = (h, mons, by) => mons.some((m) => m.target === h.id && cheb(m, h) <= 1 && (!by || by(m)));
 
+/* IS A HERO UP IN THE FRONT ROW? Both rules of 2026-12-23 below (the leader kept in reach, the way round his ring) are for a party whose front
+   holds the pack. With nobody in front the pack catches whom it reaches (THE CLOSE), and three Mages and a healer must not walk clear of it
+   (tests/lineup-v4.mjs V4-3: they out-earned every party with a front on two grounds). */
+const fronted = (inst) => livingHeroesOf(inst).some((x) => rowOf(x) === 'front');
+
 /*
  * KEEPS THE LEADER IN REACH (2026-12-23, the outside combat review section 3.4). A healer chose its tile by the monster it attacks alone, so
  * it could stop to shoot with a wall between it and the tank and cast no heal on him for the whole pull. Which tile it first shot from
@@ -363,11 +368,11 @@ const heldInMelee = (h, mons, by) => mons.some((m) => m.target === h.id && cheb(
  * Greater Mend landed half as often and the party held 70 steps shallower.
  * A role that `tends` (hunt-roles.js) stands where it can shoot its target AND reach the pull leader (its range, in sight: abilities.js
  * inReach, the rule its heals land by). With no such tile it stands and shoots, as before. Answers a test of a tile, or null: no such
- * role, the leader itself, a leader down.
+ * role, the leader itself, a leader down, nobody in front.
  */
 function leaderInReach(inst, h) {
   const row = roleOf(h);
-  const k = row.tends ? leaderOf(inst) : null;
+  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;
   if (!k || k === h || !k.alive) return null;
   return (x, y) => dist2({ x, y }, k) <= row.range * row.range && los(inst.grid, { x, y }, k);
 }
@@ -391,6 +396,7 @@ function rangedPos(inst, h, mons, marked) {
      walked back as the pack ran to the tank). One that tends the leader and can't reach him from there looks, once a re-aim, for a tile
      it can. */
   const far = want * 10 + SPOT.bandAboveTenths;
+  const front = fronted(inst);
   const reaches = leaderInReach(inst, h);
   const shoots = !walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
     && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y);
@@ -398,7 +404,7 @@ function rangedPos(inst, h, mons, marked) {
   if (shoots && (h.aiMs > 0 || !reaches || reaches(h.x, h.y))) { stand(); return; }
   const on = mons.filter((m) => cheb(m, h) <= 1);
   /* (a monster beside it: it looks at once, unless it found no way off a moment ago) */
-  if (h.aiMs > 0 && (!on.length || (!h.spot && !h.path.length))) return;
+  if (h.aiMs > 0 && (!on.length || (front && !h.spot && !h.path.length))) return;
   h.aiMs = AI_REPATH_MS.ranged;
   const beside = besideNear(living, tgt, SPOT.searchRadius);
   const valid = (x, y) => inBand(dist2({ x, y }, tgt), want) && los(inst.grid, { x, y }, tgt) && !beside(x, y)
@@ -430,6 +436,7 @@ function rangedPos(inst, h, mons, marked) {
   /* ITS WAY KEEPS OUT OF MELEE (2026-12-23, the Sewer's seat orders): it passes beside no monster but, on its way out, the ones beside it
      already and any its first step can't avoid. It walked the straight way, through the tank and the ring round him, and stood boxed in
      there under every splash on him. */
+  if (!front) return;
   const others = besideNear(living.filter((m) => !on.includes(m)), tgt, SPOT.searchRadius);
   const off = (x, y) => others(x, y) && !(on.length && cheb(h, { x, y }) <= 1);
   const free = (x, y) => standable(inst, h, tgt.pocket, x, y) && !(marked && marked(x, y));

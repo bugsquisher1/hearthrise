@@ -162,6 +162,8 @@ export const EFFECT_IDS = Object.freeze(Object.values(/** @type {Record<string, 
    row that did, conditions.js holdsNamed). */
 export const MOVE_IDS = Object.freeze([...new Set(Object.values(ABILITIES).flatMap((a) => (a.takes ? [a.id, a.takes] : [a.id])))]);
 /* The named values a value kind takes, by kind: what the server's `vals` column holds for a row of that kind (hr_hunt_cond_check). */
+/** The tests whose value names a move (the last ability cast, today). */
+export const NAMES_MOVE = new Set(METRICS.filter((m) => m.value === 'move').map((m) => m.id));
 export const VALUE_IDS = Object.freeze({ effect: EFFECT_IDS, move: MOVE_IDS });
 
 /** Every problem with the registry, as strings. Empty = valid. */

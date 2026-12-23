@@ -177,8 +177,9 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', of: 'frost_lance', do: 'ready', move: 'hoarfrost' }] }),
   brewers_apron: sig({ id: 'brewers_apron', n: 18, name: 'Brewer\'s Apron', slot: 'body', move: 'circle_of_renewal',
     home: { kind: 'monster', id: 'troll_brewer' }, best: { seat: 'healer', ground: 'carters_rest' },
-    tip: 'Circle of Renewal: the hurt ally lowest on health is healed a second time',
-    reacts: [{ on: 'cast', of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 1000 }] }),
+    /* (the Staff's two party heals: Clear Spring joined the Circle 2026-12-23) */
+    tip: 'Circle of Renewal or Clear Spring: the ally with the lowest health is healed a second time',
+    reacts: [{ on: 'cast', of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 1000 }, { on: 'cast', of: 'clear_spring', do: 'heal', to: 'again', pm: 1000 }] }),
 
   /* ── BATCH 2 (lane/signatures-batch-2) ── */
   ossuary_helm: sig({ id: 'ossuary_helm', n: 2, name: 'Ossuary Helm', slot: 'helmet', move: 'frost_slam',
@@ -191,7 +192,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
-    tip: 'Flame Strike or Kindled Edge: its target\'s next blow lands at half damage',
+    tip: 'Flame Strike or Kindled Edge: its target\'s next blow deals half damage',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }] }),
   pikemans_gauntlets: sig({ id: 'pikemans_gauntlets', n: 5, name: 'Pikeman\'s Gauntlets', slot: 'gloves', move: 'flame_strike',
     home: { kind: 'monster', id: 'barrow_pikeman' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
@@ -236,7 +237,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }] }),
   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Recovery ability below 45% health: the next blow of every monster next to you lands at half',
+    tip: 'Recovery ability used below 45% health: the next blow of every monster next to you deals half damage',
     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
     reacts: [{ on: 'cast', of: 'mend', belowPm: 450, do: 'status', status: 'blunted', r: 1 }] }),
 
@@ -289,7 +290,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Power Strike, Lunge or Crack Plate: the next blow you take lands at half',
+    tip: 'Power Strike, Lunge or Crack Plate: the next blow you take deals half damage',
     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
@@ -297,7 +298,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'hit', boss: true, belowPm: 250, do: 'boon', to: 'party', status: 'emboldened', pw: 1500, ms: 10000, clockMs: 600000, per: 'target' }] }),
   night_carters_boots: sig({ id: 'night_carters_boots', n: 42, name: 'Night Carter\'s Boots', slot: 'boots',
     home: { kind: 'monster', id: 'night_carter' }, best: { seat: 'healer', ground: 'pyre_field' },
-    tip: 'When a monster winds up a blow at an ally below half health, that blow lands at half',
+    tip: 'When a monster winds up a blow at an ally below half health, that blow deals half damage',
     reacts: [{ on: 'windup', belowPm: 500, do: 'status', status: 'blunted' }] }),
   bulls_tooth: sig({ id: 'bulls_tooth', n: 43, name: 'Bull\'s Tooth', slot: 'earrings',
     home: { kind: 'monster', id: 'bull_wyvern' }, best: { seat: 'ranger', ground: 'muster_barrows' },

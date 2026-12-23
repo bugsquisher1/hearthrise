@@ -1571,6 +1571,10 @@ const cases = {
     const x = p.circle[0].amount;
     if (p.again.length || o.again.length) return 'a plain Circle, or a Greater Mend under the Apron, healed again: ' + JSON.stringify([p.again, o.again]);
     if (w.again.length !== 1 || w.again[0].t !== 3 || w.again[0].amount !== x || w.b !== 200 + 2 * x) return 'the Apron\'s Circle healed again ' + JSON.stringify(w.again) + ', the mage at ' + w.b + ' (want the mage, the lowest, once more by ' + x + ')';
+    /* the Staff's other party heal: once more on the lowest, by its own heal's amount */
+    const c = play(true, 'clear_spring'), d = play(false, 'clear_spring');
+    if (!c.cast || !d.cast || d.circle.length !== 1 || !(d.circle[0].amount > 0) || d.again.length) return 'CONTROL: the Clear Spring casts ' + JSON.stringify([c, d]);
+    if (c.again.length !== 1 || c.again[0].t !== 3 || c.again[0].amount !== d.circle[0].amount) return 'the Apron\'s Clear Spring healed again ' + JSON.stringify(c.again);
     return null;
   },
   'real-settle': async (M) => {
@@ -2071,7 +2075,8 @@ const mutants = [
   { name: 'the Boots read any ally\'s wind-up', case: 'windup-blunt', edits: [[SG, "{ on: 'windup', belowPm: 500, do: 'status', status: 'blunted' }", "{ on: 'windup', do: 'status', status: 'blunted' }"]] },
   { name: 'a cast keeps no heals', case: 'circle-again', edits: [[HRL, '  if (cast && cast.healed) cast.healed.push([t, n]);\n', '']] },
   { name: 'again picks the highest', case: 'circle-again', edits: [[RX, 'if (a.alive === true && (!t || share(a) < share(t) ||', 'if (a.alive === true && (!t || share(a) > share(t) ||']] },
-  { name: 'the Apron heals again at half', case: 'circle-again', edits: [[SG, "do: 'heal', to: 'again', pm: 1000 }", "do: 'heal', to: 'again', pm: 500 }"]] },
+  { name: 'the Apron heals again at half', case: 'circle-again', edits: [[SG, "of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 1000 }", "of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 500 }"]] },
+  { name: 'the Apron stops hearing Clear Spring', case: 'circle-again', edits: [[SG, ", { on: 'cast', of: 'clear_spring', do: 'heal', to: 'again', pm: 1000 }", '']] },
   { name: 'the settle never syncs the Signature', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  void syncSignature;']] },
   { name: 'the member drops the Signature', case: 'real-settle', edits: [['src/core/member.js', "        ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),\n", '']] },
   { name: 'Signatures switched back off', case: 'live', edits: [['src/data/signatures.js', '  live: true,', '  live: false,']] },

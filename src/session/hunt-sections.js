@@ -20,7 +20,7 @@
 
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { moveOf } from '../data/abilities.js';
-import { METRICS } from '../data/condition-metrics.js';
+import { NAMES_MOVE } from '../data/condition-metrics.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -161,15 +161,12 @@ function actionOf(a) {
     Array.isArray(a.own) ? { own: a.own.filter((id) => str(id)).slice(0, 8) } : {}, RUNE_ON_EMPTY.includes(a.onEmpty) ? { onEmpty: a.onEmpty } : {});
 }
 
-/* A MOVE'S NAME ON THE BAR, AS THE WORN WEAPON PLAYS IT (abilities.js `takes`, 2026-12-23: every weapon type has its own abilities). A bar
-   saved before a weapon's own move took over still names the old one: the engine casts the new one for it (conditions.js placeBar), so
-   every screen reads it here, once, and the stored bar is never rewritten. A name this weapon has nothing for stays as it is saved. */
-const MOVE_TESTS = new Set(METRICS.filter((m) => m.value === 'move').map((m) => m.id));
+/* A MOVE'S NAME ON THE BAR, AS THE WORN WEAPON PLAYS IT (abilities.js moveOf; the engine's half is conditions.js placeBar): a bar saved with an
+   old name is read here, once, for every screen, and never rewritten. A name this weapon has nothing for stays as it is saved. */
 const playedBy = (d, id) => (d && moveOf(d, id)) || id;
 function playedSlot(s, d) {
-  if (s.empty) return s;
-  if (s.action.type === 'ability') { s.action.id = playedBy(d, s.action.id); s.item = s.action.id; }
-  for (const c of s.conditions) if (MOVE_TESTS.has(c.metric)) c.value = playedBy(d, c.value);
+  if (!s.empty && s.action.type === 'ability') { s.action.id = playedBy(d, s.action.id); s.item = s.action.id; }
+  for (const c of s.conditions || []) if (NAMES_MOVE.has(c.metric)) c.value = playedBy(d, c.value);
   return s;
 }
 

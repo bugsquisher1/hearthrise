@@ -1063,6 +1063,7 @@ const MUTANTS = [
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-J9 Start lies under the board\'s fold', 'src/styles/iron-work.css', '.wk-do { position: sticky; bottom: 0;', '.wk-do {'],
+  ['AW-J9 Start can stick no higher than the order, which starts under the fold', 'src/styles/iron-work.css', '.wk-order:not([hidden]) { display: contents; }', '.wk-order:not([hidden]) { display: flex; }'],
   ['AW-J9 in a hunt the off Start says nothing', 'src/shell/windows/work-iron/order.js', "attr(start, 'data-off-why', why || null);", "attr(start, 'data-off-why', null);"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl.firstElementChild, !day ? '' : leftMs > 0", "  text(dayEl.firstElementChild, true ? '' : leftMs > 0"],

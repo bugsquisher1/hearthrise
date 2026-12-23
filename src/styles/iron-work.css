@@ -246,7 +246,12 @@
   :root[data-ui="iron"] .wk-conv .wk-sock { width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-station { width: calc(56 * var(--m-ap)); height: calc(35 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-order { gap: calc(2 * var(--m-ap)); }
+  /* a sticky row stays inside its parent: in a hunt the picture alone fills the board and the order starts under the fold, Start with it. Its rows are
+     the board's own here, so Start keeps the board's foot whatever stands over it */
+  :root[data-ui="iron"] .wk-order:not([hidden]) { display: contents; }
+  :root[data-ui="iron"] .wk-order > * { flex: none; }
+  :root[data-ui="iron"] .wk-order > * + * { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-order > .wk-do { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .wk .wk-num { width: 52px; }
   :root[data-ui="iron"] .wk-tiers { gap: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-tiers-note { display: none; }

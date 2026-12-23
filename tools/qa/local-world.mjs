@@ -980,6 +980,15 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       if (!task) await page.unroute(FIRST, refuse);
       if (hunt) await this.enterHunt('mill_cellar');
     },
+    /** Settings -> Show every window, as a player turns it on: a window the Path opens later (Work, at Level 5) then answers its key at once. */
+    async showEveryWindow() {
+      const box = '[data-hs-win="settings"] [data-sid="ui.showEveryWindow"]';
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(box, { state: 'attached' });
+      await page.$eval(box, (e) => { if (!e.checked) e.click(); });
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('[data-hs-win="settings"]'));
+    },
     /** Hunts window -> the ground -> Enter (the same two presses a player makes). Entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
       const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);

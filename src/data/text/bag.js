@@ -35,10 +35,10 @@ export const BAG_TEXT = Object.freeze({
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's), the item card's stat names */
   stat_max_hp: 'Max health',
   stat_max_mana: 'Max mana',
-  stat_melee_plus: 'Melee skill',
-  stat_ranged_plus: 'Ranged skill',
-  stat_magic_plus: 'Magic skill',
-  stat_defense_plus: 'Defense skill',
+  stat_melee_plus: 'Melee Skill',
+  stat_ranged_plus: 'Ranged Skill',
+  stat_magic_plus: 'Magic Skill',
+  stat_defense_plus: 'Defense Skill',
   /* COPY LOOT PLAN FROM <HERO> (audit 2026-11-15 F11; src/shell/windows/inventory/plan-copy.js, 2027-04-24-loot-plan-copy.sql): one press per
      other hero of the account, a confirm that says what the copy does, then the server's plan on screen. */
   plan_copy_from: 'Copy Loot Rules from {hero}',

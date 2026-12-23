@@ -140,11 +140,9 @@ function temperPan(ctx, st, sc, view, h) {
 }
 
 /* ── PREMIUM ── */
-/* the shared Premium lines write "12 h"; every length in this window closes up ("12h") */
-const tight = (s) => s.replace(/(\d) (?=h(?![a-z]))/gi, '$1');
 function premPan(ctx, st, sc) {
-  const p = premiumOf(st.cs), says = tight(premiumStatus(p, serverNowOf(st.cs)));
-  return { pan: title(t('stall.room_prem')) + desc(says || t('shop.premium_loading')) + IK.sec(t('stall.sec_gives')) + premiumGives().map(tight).map((g) => { const at = g.indexOf(': '); return at > 0 ? IK.row(g.slice(0, at), g.slice(at + 2), { cls: 'sp-give' }) : desc(g); }).join(''),
+  const p = premiumOf(st.cs), says = premiumStatus(p, serverNowOf(st.cs));
+  return { pan: title(t('stall.room_prem')) + desc(says || t('shop.premium_loading')) + IK.sec(t('stall.sec_gives')) + premiumGives().map((g) => { const at = g.indexOf(': '); return at > 0 ? IK.row(g.slice(0, at), g.slice(at + 2), { cls: 'sp-give' }) : desc(g); }).join(''),
     foot: saidHtml(sc.msg) + '<div class="sp-acts">' + IK.btn(t('shop.wd_tab'), { act: 'tab', cls: 'is-wide', attrs: { 'data-tab': 'wardrobe' } }) + '</div>' };
 }
 

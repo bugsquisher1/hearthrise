@@ -79,6 +79,8 @@ const enter = async (account) => {
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
 /* Work by its key: its bar button may stand in the Town menu */
 const startWork = async (p, row) => {
+  /* Work and its key open at Level 5 (key-locked.js), and this hero has only ever worked */
+  if (!(await p.page.$('.hs-launchers [data-hs-too="skills-trade"], .hs-launchers [data-hs-open="skills-trade"]'))) await p.showEveryWindow();
   if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.keyboard.press('g');
   /* the Jobs board (work-jobs.js): the job's category, its line, then its card's Start */
   await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
@@ -276,7 +278,7 @@ try {
     await q.page.waitForFunction(() => /Raw Shrimp \+[\d,]+/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
     const told = await q.page.evaluate(() => document.querySelector('[data-hs-win="away"]')?.innerText.replace(/\s+/g, ' ') || null);
     await q.shot('ar3-job-done');
-    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy Catch Shrimp [\d,]+ Raw Shrimp \+[\d,]+/.test(told), told);
+    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy Catch Shrimp\. Finished with [\d,]+ Raw Shrimp and [\d,]+ Fishing XP/.test(told), told);
     await q.close();
   }
 
@@ -315,7 +317,7 @@ try {
     await p.createHero('Hunter');
     await levelTo(p, 6, 20000);
     await p.enterHunt('meadowbrook_thicket');
-    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });
     await world.skip(30);
     await p.page.waitForTimeout(3000);
     /* the goodbye writes at most one stamp a minute: leave after that minute, as any real hunt is left */
@@ -339,7 +341,7 @@ try {
     await p.createHero('Nightowl');
     await levelTo(p, 6, 200000);
     await p.enterHunt('meadowbrook_thicket');
-    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });
     await world.skip(10);
     await p.page.waitForTimeout(62000);
     await leave(p, '%-%-%-%-%', { goodbye: true });
@@ -357,7 +359,7 @@ try {
     await p.createHero('Wren');
     await levelTo(p, 6, 200000);
     await p.enterHunt('meadowbrook_thicket');
-    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });
     await leave(p, null);
     await world.wait(480, { away: true });
     const running = (await world.db.query(`select count(*)::int n from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1 and h.ended_at is null`, [p.email])).rows[0].n;
@@ -375,7 +377,7 @@ try {
     await p.createHero('Crasher');
     await levelTo(p, 6, 20000);
     await p.enterHunt('meadowbrook_thicket');
-    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });
     await world.skip(30);
     await p.page.waitForTimeout(3000);
     await p.page.waitForTimeout(62000);
@@ -409,7 +411,7 @@ try {
     const p = await open('watcher');
     await p.createHero('Watcher');
     await p.enterHunt('mill_cellar');
-    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]', { state: 'attached' });
     await p.page.waitForTimeout(1500);
     await world.wait(30, { away: true });
     const line = await noCard(p);

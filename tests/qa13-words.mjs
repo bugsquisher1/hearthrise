@@ -41,6 +41,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
   'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',
+  'src/shell/windows/work-bench.js': 'the fitting on a tool: a fitting asks no Level (1692 holds none), and the line under it says how many are owned',
   'src/shell/windows/inventory/doll.js': 'the fits line (needOf), its Equip off with it',
   'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
   'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',

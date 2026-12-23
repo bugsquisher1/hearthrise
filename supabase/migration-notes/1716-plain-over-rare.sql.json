@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-zgagy4, 2026-12-23): a plain item replaces a worn Rare of the same item. The equip doors compared names, so the press did nothing, in town and in a hunt. One line of rule each in hr_apply and hr_hunt_equip, spliced, and a loadout saved with the plain one still keeps the Rare on; md5 pinned before and after. No new verb, table or grant; nothing is minted. 13-security-list.md S-252. ORDER: after 1490. EDGE: none. CLIENT: either."
+}

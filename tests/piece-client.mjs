@@ -416,19 +416,19 @@ async function pure(base) {
   }
 
   /* PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait, was
-     never offered by Equip better pieces, and sat under seven Practice weapons): Ram's Head is sized on the melee seat, so a melee hero in a
+     never offered by Equip better pieces, and sat under seven Practice weapons): Worrier is sized on the melee seat, so a melee hero in a
      plain Steel Sword is offered the account's free Rare Steel Sword, its Trait the gain, put on by its own hr_piece_wear and never in the
      `equip` delta; it beats its plain twin in the bag; a tank is offered nothing (CONTROL); a plain sword of more steps still wins (CONTROL);
      in a hunt it is an op of the one hr_hunt_equip by the hunt's rules (Tyler 2026-12-21); in town the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
   {
-    const RH = [{ id: 'rams_head', rank: 1 }];
+    const RH = [{ id: 'worrier', rank: 1 }];
     const freeEnv = (role, bag) => Object.assign(heroEnv(bag, []), { role: { id: role, weapon: 'sword' },
       pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH })], sell_left: 20 } });
     const planOf = (e) => UL.upgradeOf(Object.assign(csOf(e), { slot: 0 }));
     const wantWear = JSON.stringify([{ slot: 'weapon', piece: F }]);
     const fits = planOf(freeEnv('melee_dps', {}));
     if ('weapon' in fits.ops || JSON.stringify(fits.wear) !== wantWear || !fits.picks.some((k) => k.piece === F)) out.push('PC-13 a melee hero\'s plan for its seat\'s free Rare reads ' + JSON.stringify({ ops: fits.ops, wear: fits.wear }));
-    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Ram\'s Head I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
+    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Worrier I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
     const twinBag = planOf(freeEnv('melee_dps', { steel_sword: 1 }));
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));
@@ -446,6 +446,11 @@ async function pure(base) {
     const at = (base, slot, id, pend) => (GG.huntSwapRefusal(base, GG.huntOps(slot, id, base, F), pend || []) || { error: null }).error;
     const rules = [at({ weapon: 'steel_sword' }, 'weapon', 'steel_sword'), at({ weapon: 'steel_sword' }, 'weapon', 'shortbow'), at({}, 'helmet', 'iron_helm', ['helmet']), at({ body: 'steel_platebody' }, 'body', 'adept_body')];
     if (JSON.stringify(rules) !== JSON.stringify([null, 'hunt_weapon_type', 'equip_pending', 'hunt_vitals'])) out.push('PC-13 the hunt\'s rules read a Rare as ' + JSON.stringify(rules));
+    /* ...and the plain one over the worn Rare goes on too (1716-plain-over-rare.sql); over a plain one it is no change (CONTROL) */
+    const hunting = (worn) => Object.assign(csOf(Object.assign(freeEnv('melee_dps', { steel_sword: 1 }), { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' },
+      pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH, worn: worn ? { slot: 0, equip_slot: 'weapon' } : null })], sell_left: 20 } })), { slot: 0 });
+    const over = [GG.huntWearWhy(hunting(true), 'weapon', 'steel_sword'), GG.huntWearWhy(hunting(false), 'weapon', 'steel_sword')];
+    if (JSON.stringify(over) !== JSON.stringify(['', 'Already wearing that'])) out.push('PC-13 a plain sword over the worn Rare, then over a plain one, reads ' + JSON.stringify(over));
     const calls = [];
     const pcs = { slot: 0, status: 'ready', edgeIntent: async (v, body) => { calls.push(v + ':' + JSON.stringify(body)); return { ok: true }; }, load: async () => true, resync: async () => true };
     const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);
@@ -563,6 +568,7 @@ const MUTANTS = [
   ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
   ['a hunt\'s plan leaves the Rare for town', 'src/shell/gear-gate.js', 'Object.entries(plan.ops || {}).concat(rares)', 'Object.entries(plan.ops || {})'],
   ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
+  ['a plain item over a Rare of its base is no change', 'src/shell/gear-gate.js', 'huntPendingSlots(cs), huntPieceSlots(cs))', 'huntPendingSlots(cs))'],
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],

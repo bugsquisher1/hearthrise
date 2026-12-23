@@ -125,6 +125,7 @@ export const AWAY = {
   next_gather: 'Żeby bohater nie czekał bezczynnie, otwórz Polowania i wybierz opcję w sekcji Warunki zakończenia.',
   next_died: 'Otwórz Polowania i ustaw Ryzyko na Zwykłe.',
   next_party: 'W oknie Drużyna ustaw „Gdy skończy się wigor lub zapasy” na „Kontynuuj polowanie”.',
+  next_bag: 'Sprzedaj przedmioty lub schowaj je w magazynie, żeby zrobić miejsce.',
   next_longer: 'Możesz ustawić dłuższe polowanie, na ile starczy wigoru.',
   next_food: 'Następnym razem zabierz więcej jedzenia.',
   next_ammo: 'Następnym razem zabierz więcej amunicji.',

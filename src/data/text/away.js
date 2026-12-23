@@ -173,6 +173,7 @@ export const AWAY_TEXT = Object.freeze({
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
   next_party: 'Set "When Stamina or Supplies Run Out" to "Continue Hunting" in the Party window.',
+  next_bag: 'Sell or deposit items to make room.',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',

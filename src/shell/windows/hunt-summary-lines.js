@@ -8,7 +8,7 @@ import { rows, text, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
-import { pieceName, traitWords, traitRules, standingWord, levelWords, standingClass } from '../piece-words.js';
+import { pieceName, traitWords, ruleWords, standingWord, levelWords, standingClass } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
 
 const li = (doc, markup) => element(doc, markup);
@@ -40,7 +40,7 @@ export function rareLines(host, ctx, list) {
       text(el.querySelector('small'), [x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p), levelWords(x.p)].filter(Boolean).join(' · '));
       text(el.querySelector('b'), pieceName(x.p));
       text(el.querySelector('.hsum-traits'), traitWords(x.p));
-      text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
+      text(el.querySelector('.hsum-rule'), ruleWords(x.p));
     },
   });
 }

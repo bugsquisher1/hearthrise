@@ -793,6 +793,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over one body; hr_hunt_party_invite_cancel is a plain create or replace' },
   '1707-party-closed-while-waiting.sql': { patches: ['hr_party_invite_core', 'hr_party_seat_own', 'hr_hunt_party_leave'],
     why: 'the same loop as 1705, over three bodies' },
+  '1716-plain-over-rare.sql': { patches: ['hr_apply', 'hr_hunt_equip'],
+    why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
 };
 
 /**

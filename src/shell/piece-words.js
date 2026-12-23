@@ -69,6 +69,9 @@ export function nameWithTraits(p) {
 export function traitRules(p) {
   return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
+/** What a found piece does, in one line: each Trait's rule, or a Signature's own ('' for a plain piece). */
+export const ruleWords = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].tip || ''
+  : traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));

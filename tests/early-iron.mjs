@@ -11,7 +11,7 @@
 //   EI-1  Recruit Heroes: a row for each hero the server offers, its weapon saying the role; a bad name stops the press and says why; one ask
 //   EI-2  the Cache: its price before it is paid, asked once; the three rewards wait with Keep off until one is chosen
 //   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless; a window opened beside it never moves it over the hero tabs
-//   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, and no other (a job, training, another hunt, the switch off)
+//   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, one that ended before the player left too (H177), and no other (a job, training, another hunt, the switch off); a job's own card has no gray plates
 //   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
 //   EI-6  the first Hunt Report: no Town Tasks, gold or stamina on it (owner 2026-12-22: "i thought we were removing town tasks from this screen?");
 //         the Recommended Hunt drawn, its Travel opening Hunts on that ground; Your Party Awaits with Recruit Heroes over what the hunt raised; no task list and no empty Seals row (H65, H03); Close.
@@ -36,6 +36,7 @@
 //   EI-17 a running report has one scrollbar, its column's: held a few px short above the action bar it asks for no more, and a name on two lines makes no window taller (H146)
 //   EI-18 Hunt Again for the player's own four with no food and gold under the Gold Reserve asks first, as Start Hunt does, and the second press goes (H150)
 //   EI-19 a hunt that ended on a full bag: the report's main press is Open Inventory while the bag is full, and only then; every press lies whole in the foot
+//   EI-20 under an open Rare the name of the piece each hero wears stands whole, the verdicts on one line, and the window no taller for it
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
@@ -356,8 +357,13 @@ async function returnRule({ fails, open }) {
   if (got.error || !got.held) fails.push('EI-4 CONTROL: no stored hunt to tell: ' + JSON.stringify(got));
   else {
     if (got.tells !== 7200000) fails.push('EI-4 the report does not tell the return of its own hunt: ' + JSON.stringify(got));
-    for (const k of ['job', 'idle', 'other', 'hero', 'off']) if (got[k] !== null) fails.push('EI-4 the report tells a return that is not its hunt\'s (' + k + ')');
+    if (got.idle !== 7200000) fails.push('EI-4 a break after a hunt that ended itself opens the old card (H177): ' + JSON.stringify(got));
+    for (const k of ['job', 'other', 'hero', 'off']) if (got[k] !== null) fails.push('EI-4 the report tells a return that is not its hunt\'s (' + k + ')');
   }
+  /* a job's return keeps its own card: its rows stand on the window's charcoal, never on the old gray plates */
+  const plates = await o.page.evaluate(() => { const d = document.createElement('div'); d.className = 'haway'; d.innerHTML = '<ul class="haway-rows"><li></li></ul><table class="ir-roster"></table>'; document.querySelector('.hs-shell').append(d);
+    const bad = [...d.children].filter((e) => getComputedStyle(e).borderImageSource !== 'none').map((e) => e.className); d.remove(); return bad; });
+  if (plates.length) fails.push('EI-4 the return card stands on gray plates: ' + plates.join());
   await o.ctx.close();
 }
 
@@ -406,8 +412,9 @@ async function fullBagRule({ fails, open, shot }) {
     } });
     if (!o.up || !(await openReport(o))) fails.push('EI-19 CONTROL: no report, ' + name);
     else {
-      await wait(o.page, ([w, say]) => [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length).map((b) => b.textContent + (b.classList.contains('is-primary') && !b.disabled ? '*' : '')).join(' ') === say, [HS, want], 6000);   // the foot settles once the bag is known
-      await o.page.waitForTimeout(300);
+      /* the stage is late code, and it dresses the foot: on a busy machine it came 0.9 s after the window, past any fixed wait */
+      await wait(o.page, (w) => !!document.querySelector(w + '.rr-facts > section'), HS, 8000);
+      await o.page.waitForTimeout(150);
       await shot(o.page, 'early-bag-' + name);
       const at = await o.page.evaluate((w) => {
         const foot = document.querySelector(w + '.hsum-foot').getBoundingClientRect(), l = [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length);
@@ -558,6 +565,30 @@ async function findRule({ fails, open, shot }) {
   }
   if (o.errors.length) fails.push('EI-9 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
+}
+
+/* EI-20 A WORN PIECE'S NAME STANDS WHOLE under an open Rare (played 2026-12-23: "Reinforced Apprentice…"; 172 of the game's 1,143 pieces have such a name): the
+   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar */
+async function wornNameRule({ fails, open, shot }) {
+  for (const [helmet, name] of [['bronze_helm', 'Bronze Helm'], ['studded_helmet_reinforced', 'Reinforced Studded Leather Hood']]) {
+    const base = homeReport(false, 15120000), o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
+    if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-verdict'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-20 no Rare opens over ' + name); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(400);
+    const at = await o.page.evaluate((w) => {
+      const all = (q) => [...document.querySelectorAll(w + q)].filter((e) => e.getClientRects().length), box = (e) => e.getBoundingClientRect(), body = document.querySelector(w + '.hs-win-body');
+      const read = () => ({ names: all('.rr-worn b').map((b) => b.textContent), cut: all('.rr-worn b').filter((b) => b.scrollHeight > b.clientHeight + 1 || getComputedStyle(b).webkitLineClamp !== 'none').length,
+        under: all('.rr-cmp').filter((c) => box(c.children[0]).bottom > box(c.children[1]).top + 1).length, lines: new Set(all('.rr-verdict').map((v) => Math.round(box(v).top))).size, facts: new Set(all('.rr-facts dl').map((d) => Math.round(box(d).top))).size });
+      const drawn = read(), changes = all('.rr-facts dl')[0].children.length + all('.rr-more').slice(0, 1).length, over = body.scrollHeight - body.clientHeight, one = all('.rr-worn b')[1];
+      one.textContent = 'Reinforced Studded Leather Bracers';   // one hero of the four in the longest name there is
+      return { drawn, changes, over, mixed: read() };
+    }, HS);
+    if (at.drawn.names.length !== 4 || at.drawn.names[0] !== name || at.changes < 3) fails.push('EI-20 CONTROL: ' + at.changes + ' changes for heroes in ' + JSON.stringify(at.drawn.names));
+    if (helmet !== 'bronze_helm' && at.over > 1) fails.push('EI-20 a long name makes the whole report scroll ' + at.over + ' px');
+    for (const [who, r] of [['all four', at.drawn], ['one of four', at.mixed]]) if (r.cut || r.under || r.lines !== 1 || r.facts !== 1) fails.push('EI-20 ' + name + ', ' + who + ': ' + JSON.stringify(r));
+    if (helmet !== 'bronze_helm') await shot(o.page, 'early-worn-name');
+    if (o.errors.length) fails.push('EI-20 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
 }
 
 /* EI-10 A CACHE FROM THE REPORT, WHOEVER HOLDS IT (review 2026-12-23 H84): four heroes home with one each; the hunt found one of them */
@@ -849,7 +880,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -873,6 +904,10 @@ const MUTANTS = [
   ['EI-14 the Inventory loses the hunt being read', 'src/shell/window-manager.js', 'if (returning) cameBack.add(id); else cameBack.delete(id);', ''],
   ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
   ['EI-11 a report first opened on an empty hunt never picks a Seal (H89)', 'src/shell/windows/report-stage.js', 'if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {', 'if (st.pick === undefined || gone) {'],
+  ['EI-20 a worn piece\'s name is cut at two lines', 'src/styles/report.css', '.rr-worn b { display: block;', '.rr-worn b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;'],
+  ['EI-20 one long name drops its own hero\'s verdict', 'src/styles/report.css', 'grid-template: subgrid / minmax(0, 1fr); }', 'grid-template: auto auto 1fr / minmax(0, 1fr); }'],
+  ['EI-20 the label keeps its line beside a long name', 'src/styles/report.css', '.rr-facts.is-tall .rr-worn small { display: none; }', '.rr-facts.is-tall .rr-worn small { }'],
+  ['EI-20 the changes give up no line for a long name', 'src/shell/windows/report-stage.js', 'TALL_PX ? 1 : 0] - tall, cut', 'TALL_PX ? 1 : 0], cut'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 the next Cache is looked for in one bag', 'src/shell/windows/cache.js', 'all = slotFor(shell) === null ? [cs] : heroes', 'all = [cs]'],
   ['EI-10 every Cache is opened for the hero on screen', 'src/shell/windows/cache.js', '? { ...ctx, character: o } : ctx;', '? ctx : ctx;'],
@@ -899,7 +934,9 @@ const MUTANTS = [
   ['EI-7 the card stays up in town', 'src/shell/death-popup.js', '(!mine || mine.ended) && ctx.wm', 'false && ctx.wm'],
   ['EI-7 no way back once the card is closed', 'src/shell/widgets/iron-fallen.js', "IK.btn('', { act: 'fallen-back', cls: 'is-primary' })", "IK.btn('', { act: 'fallen-back', attrs: { hidden: true } })"],
   ['EI-4 the report tells a hunt it does not hold', 'src/shell/return-report.js', 'top && top.id === a.session ?', 'top ?'],
+  ['EI-4 the gray plates come back to the return card', 'src/styles/iron.css', '.haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }', '.haway :is(.ir-roster, .haway-rows) { padding: 0; }'],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
+  ['EI-4 the old card tells a hunt that ended before the break (H177)', 'src/shell/return-report.js', '!a.facts || a.facts.tookOver', '!a.facts || a.facts.idle === true || a.facts.tookOver'],
   ['EI-8 the foot\'s facts sit on its rail', 'src/styles/report.css', '.hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }', '.hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { }'],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],
   ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],

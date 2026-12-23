@@ -13,7 +13,7 @@ export const HUNT_TUTORIAL = {
   'Load Arrows': 'Ponha Flechas na Barra de Ação',
   'Collect from Tamsin': 'Receba da Tamsin',
   'Spend Talent Points': 'Gaste os Pontos de Talento',
-  'Buy a Hunting Block': 'Compre um Bloco de Caça',
+  'Buy Extra Hunting Time': 'Compre Tempo Extra de Caça',
   'Cook More Food': 'Cozinhe Mais Comida',
   'Brew Drinks': 'Prepare Bebidas',
   'Collect Job Rewards': 'Receba as Recompensas do Serviço',

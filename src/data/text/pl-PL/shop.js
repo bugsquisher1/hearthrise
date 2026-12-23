@@ -237,7 +237,7 @@ export const SHOP = {
   offer_history_declined: '{what}: odrzucono, wraca do magazynu',
   swing_bow: 'Łuk',
   swing_axe: 'Topór',
-  swing_mace: 'Buzdygan',
+  swing_mace: 'Młot',
   store_spent: 'Dzienny limit na towary miejskie osiągnięty',
   dispatch_unsold: 'Nic nie sprzedano',
   dispatch_unsold_why: 'Nic nie sprzedano: {why}',

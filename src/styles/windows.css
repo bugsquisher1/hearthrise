@@ -1623,10 +1623,8 @@
 .ht-row-name { display: flex; flex-direction: column; min-width: 0; }
 .ht-row-name b { font-weight: 700; color: var(--ink); line-height: 1.2; }
 .ht-row-name small, .ht-pay small { font-size: var(--t-micro); color: var(--ink-2); line-height: 1.2; }
-/* each piece of a row's Level line unbroken, the line wrapping only at the dot between pieces, which goes with the break (QA phone 2026-12-11:
-   the whole line nowrap ran under the reward box at 922x423) */
-.ht-row-lvl { white-space: nowrap; }
-.ht-row-lvl .hh-sep { white-space: normal; }
+/* a row's Level line never runs under the reward box: too long for its column ("Poziom 5, około 1 h 30 min"), it breaks into two even lines */
+.ht-row-lvl { text-wrap: balance; }
 /* the ground on one line and its Level under it on EVERY row: a short ground's name pulled the Level up beside it, so rows read two ways */
 .ht-row-go, .ht-row-lvl { display: block; }
 .ht-row-name small > .ht-row-sep { display: none; }

@@ -123,7 +123,11 @@ export function gearPicks(o) {
 
 /** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). `purse`: what to spend
     instead (the new Shop's Savings Goals ask with no limit: what the party would put on, whatever it costs). */
-export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => (Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })) : []);
+export const gearPicksOf = (cs, plan, purse = goldOf(cs)) => {
+  /* ...never for a slot a free Rare is about to take (`plan.wear`): the Rare goes on and the bought piece would stay in the bag */
+  const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot));
+  return Number.isSafeInteger(purse) ? gearPicks(Object.assign(inputsOf(cs, plan), { purse })).filter((p) => !taken.has(p.slot)) : [];
+};
 
 function gearBuy(o) {
   const p = gearPicks(o)[0];

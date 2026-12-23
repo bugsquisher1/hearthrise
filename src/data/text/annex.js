@@ -247,7 +247,7 @@ export const ANNEX_TEXT = Object.freeze({
   ld_gear: 'Gear',
   ld_gear_v: 'Follows what is equipped',
   ld_follows: 'Follows Equipped Gear',
-  ld_keep: 'To Keep It',
+  ld_keep: 'Keep This Loadout',
   ld_keep_v: 'New Loadout, then change gear',
   ld_takes_off: 'Unequips',
   ld_bar_only: 'Bar Only',

@@ -17,7 +17,6 @@ const MAP = Object.freeze({ short: 216, tall: 320, least: 130 });
 const seenOn = (rec, lib) => (hunt) => !rec.log || ((lib.grounds.get(hunt) || {}).creatures || []).some(rec.known);
 /** The map with ground `hunt` ringed, or nothing where no map shows it. Places this hero has not hunted are in pencil. */
 export const mapOf = (k, hunt, w, h, rec) => chart(k.doc, hunt, w, h, seenOn(rec, k.lib));
-export const levelsOf = (g) => t('book.levels_n', { levels: span(g.band) });
 
 export function groundPage(k, L, R, o) {
   const { rec, short } = o, g = k.lib.grounds.get(o.id), all = g.creatures.map((id) => k.lib.creatures.get(id)), levels = all.map((c) => c.level), tall = short ? MAP.short : MAP.tall, map = mapOf(k, g.id, o.w, tall, rec);

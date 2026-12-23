@@ -32,8 +32,9 @@ export const span = ([a, b]) => (a === b ? whole(a) : whole(a) + '–' + whole(b
 /** What an item is, in one short line: the kind of material, then fuel or food, or its price when a sale is all it is for. */
 export function useLine(id) {
   if (cacheGroundOf(id)) return t('book.use_cache');
-  const it = ITEMS[id] || {}, trades = usePlaces(id).filter((p) => p.place && p.place.kind === 'job'), uses = [], also = [];
+  const it = ITEMS[id] || {}, jobs = usePlaces(id).filter((p) => p.place && p.place.kind === 'job'), trades = jobs.filter((p) => /** @type {any} */ (p.place).trade), uses = [], also = [];
   if (trades.length) uses.push(trades.length > 1 ? t('book.use_crafting') : t('book.use_trade', { trade: skillName(/** @type {any} */ (trades[0].place).trade) }));
+  if (jobs.length > trades.length) uses.push(t('book.use_bench'));   // the Workstations' row names no trade
   if (houseSpends(id)) uses.push(t('book.use_house'));
   if (temperSpends(id)) uses.push(t('book.use_temper'));
   if (carrySpends(id)) uses.push(t('book.use_carry'));

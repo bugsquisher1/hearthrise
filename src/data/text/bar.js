@@ -10,7 +10,7 @@
 export const BAR_TEXT = Object.freeze({
   /* The Configure action window's tabs (a rune spell is a spell: Tyler 2026-11-08), and the loaded-ammo slot's name. */
   tab_spells: 'Spells',
-  tab_food: 'Food & drink',
+  tab_food: 'Food & Drink',
   tab_ammo: 'Ammo',
   loaded_ammo: 'Gear ammo',
   loaded_ammo_named: 'Gear ammo: {item}',
@@ -225,12 +225,12 @@ export const BAR_TEXT = Object.freeze({
   col_gold: 'Gold',
   /* (one line each, UI audit 2026-11-18: "g per HP, cheapest first" stood four lines tall over a phone's list; the column's
      bold numbers show the order) */
-  col_per_hp: 'g per HP',
+  col_per_hp: 'gp per HP',
   col_carry: 'Carried',
   col_mana: 'Mana',
-  col_per_mana: 'g per mana',
+  col_per_mana: 'gp per Mana',
   col_damage: 'Damage',
-  col_per_shot: 'g / {n} shots',
+  col_per_shot: 'gp / {n} Shots',
   col_cooldown: 'Cooldown',
   col_rune: 'Rune',
   /* the name column's head where its run has no name of its own (Spells; a run's name heads it: Food, Drink) */
@@ -242,7 +242,7 @@ export const BAR_TEXT = Object.freeze({
      what this hero can use now ({n}: every row of the list) */
   move_up: 'Move up',
   move_down: 'Move down',
-  show_all: 'Show all {n}',
+  show_all: 'Show All ({n})',
   slot_need_level: 'Lv {level}',
   /* the details pane of an empty slot, by tab, until a row is pointed at or picked (action-table.js pickHint) */
   pick_spells: 'Select a spell for details',
@@ -250,7 +250,7 @@ export const BAR_TEXT = Object.freeze({
   pick_ammo: 'Select ammo for details',
   run_food: 'Food',
   run_drink: 'Drink',
-  run_ammo: 'Arrows and bolts',
+  run_ammo: 'Arrows and Bolts',
   secs: '{secs}s',
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',

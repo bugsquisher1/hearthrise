@@ -17,7 +17,7 @@ import { keyFor } from './keys.js';
 import { groundHtml, paintGround } from './preview.js';
 
 /* the panels whose name does not fit their box on the plan */
-const SHORT = Object.freeze({ hud_online: 1, hud_chat: 1, hud_events: 1, hud_bar: 1, hud_an: 1, hud_boss: 1, hud_act: 1 });
+const SHORT = Object.freeze({ hud_alerts: 1, hud_online: 1, hud_chat: 1, hud_events: 1, hud_bar: 1, hud_an: 1, hud_boss: 1, hud_act: 1 });
 
 export function planHtml(ctx, v, s) {
   const mine = s.rows.filter((id) => visible(ctx, ROWS[id]));

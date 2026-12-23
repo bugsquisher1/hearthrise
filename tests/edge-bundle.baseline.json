@@ -1438,6 +1438,11 @@
         "bytes": 4194271,
         "on": "2026-12-23",
         "why": "capes and jewelry drop from monsters (S-240): the slot ladders and the lent Traits' homes, on the tree joined with S-224 and S-225"
+      },
+      {
+        "bytes": 4194798,
+        "on": "2026-12-23",
+        "why": "Soft Scale and Ram's Head fix (it94d5 8011da0f12, S-225 follow-up): weapon-type weakness rule and the caster/archer Ram's Head rows in trait-rules/trait-roll/traits"
       }
     ]
   }

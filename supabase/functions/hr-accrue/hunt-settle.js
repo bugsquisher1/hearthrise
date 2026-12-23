@@ -309,12 +309,14 @@ const perfNow = () => (globalThis.performance && typeof globalThis.performance.n
    one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
    and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
    HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A player's own ask always runs.
-   A worker still handed work WORKER_RELEASE_MS after it first refused some was not retired: the meter read high, and starts again, so no
-   hunt waits on it twice. Pacing only, like the budget: where a run stops never moves an outcome. */
+   A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
+   zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
+   on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
 export const WORKER_SAFE_MS = 1750;
 export const WORKER_BOOT_MS = 200;
 export const WORKER_RUN_MS = 80;
 export const WORKER_RELEASE_MS = 8000;
+export const WORKER_RETIRES_MS = 1000;
 export const HUNT_RUN_MIN_MS = 300;
 export function workerMeter(now = perfNow) { return { cpuMs: WORKER_BOOT_MS, fullAt: null, now }; }
 let liveWorker = null;
@@ -324,11 +326,13 @@ const workerRoom = (b) => (b.worker ? WORKER_SAFE_MS - b.worker.cpuMs - WORKER_R
 /** Whether this worker has no room for another engine run (above). */
 export function workerFull(b) {
   if (workerRoom(b) >= HUNT_RUN_MIN_MS) return false;
-  const w = b.worker, at = w.now();
-  if (w.fullAt === null) w.fullAt = at;
-  if (at - w.fullAt < WORKER_RELEASE_MS) return true;
-  w.cpuMs = WORKER_BOOT_MS; w.fullAt = null;
-  return false;
+  if (b.worker.fullAt === null) b.worker.fullAt = b.worker.now();
+  return true;
+}
+/* a new call, handed over long after the worker was full (above) */
+function handedWork(w) {
+  if (!w || w.fullAt === null || w.now() - w.fullAt < WORKER_RELEASE_MS) return;
+  w.cpuMs = WORKER_RETIRES_MS; w.fullAt = null;
 }
 /* how long the next run may play: HUNT_RUN_CUT_MS, or the room the worker has left */
 const runCutMs = (b) => Math.max(HUNT_RUN_MIN_MS, Math.min(HUNT_RUN_CUT_MS, workerRoom(b)));
@@ -341,6 +345,7 @@ function charge(b, ms) {
     `spentMs`, `runs` and `maxRunMs` are what the request's engine runs measured. */
 export function engineBudget(limitMs, clock, swingClock, worker = liveWorker) {
   const lim = Number(limitMs);
+  handedWork(worker);
   return { limitMs: Number.isFinite(lim) && lim >= 0 ? lim : HUNT_ENGINE_BUDGET_MS,
     clock: typeof clock === 'function' ? clock : perfNow, swingClock: typeof swingClock === 'function' ? swingClock : perfNow, worker, spentMs: 0, runs: 0, maxRunMs: 0 };
 }

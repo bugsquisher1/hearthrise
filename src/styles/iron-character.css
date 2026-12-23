@@ -97,7 +97,7 @@
 :root[data-ui="iron"] .ic-mile > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-tp)) calc(13 * var(--m-tp)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(14.5 * var(--m-ap));
   color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(38 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill > span { font-size: var(--t-small); line-height: 1; }
 :root[data-ui="iron"] .ic-skill > b { text-align: right; color: var(--k-value); }
 :root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }

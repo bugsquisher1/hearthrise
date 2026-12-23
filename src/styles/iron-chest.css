@@ -9,7 +9,7 @@
 :root[data-ui="iron"] .ic-chest[hidden] { display: none; }
 :root[data-ui="iron"] .ic-chest :is(p, i, em) { margin: 0; font-style: normal; }
 :root[data-ui="iron"] .ic-chest[data-view="keys"] > :is(.ic-loot, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="loot"] > :is(.ic-cols, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="play"] > :is(.ic-cols, .ic-loot) { display: none; }
-:root[data-ui="iron"] .ic-cols { flex: 1; display: grid; grid-template-columns: calc(168 * var(--m-ap)) minmax(0, 1fr); gap: calc(9 * var(--m-ap)); min-height: 0; }
+:root[data-ui="iron"] .ic-cols { flex: 1; display: grid; grid-template-columns: calc(168 * var(--m-tp)) minmax(0, 1fr); gap: calc(9 * var(--m-ap)); min-height: 0; }
 :root[data-ui="iron"] .ic-left, :root[data-ui="iron"] .ic-right { min-width: 0; min-height: 0; padding-right: var(--m-ap); overflow: hidden auto; scrollbar-width: thin; }
 :root[data-ui="iron"] .ic-left > *, :root[data-ui="iron"] .ic-loot { min-width: 0; }
 :root[data-ui="iron"] .ic-chest .ik-sec { gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); line-height: 1.1; }
@@ -82,7 +82,7 @@
 :root[data-ui="iron"] .ic-head > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .ic-head > .hh-tool.is-link { flex: none; min-height: 0; margin: 0 0 0 calc(5 * var(--m-ap)); padding: 0; font-size: var(--t-micro); line-height: 1.1; }
 :root[data-ui="iron"] .ic-boosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3.5 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { display: block; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0 0 calc(4 * var(--m-ap)); text-align: center; letter-spacing: 0; text-transform: none; font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { display: block; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0 0 calc(4 * var(--m-tp)); text-align: center; letter-spacing: 0; text-transform: none; font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .ic-boost > b { display: block; font: 700 var(--t-small)/1.15 var(--f-ui); }
 :root[data-ui="iron"] .ic-boost u { margin-left: calc(3 * var(--m-ap)); text-decoration: none; color: var(--k-new); }
 :root[data-ui="iron"] .ic-boost > span { display: block; }

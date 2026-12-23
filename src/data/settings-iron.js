@@ -75,8 +75,8 @@ export const ROWS = Object.freeze(Object.fromEntries([...Object.keys(WORDS).map(
 
 /* ── The HUD panels on the little screen ── */
 export const PLAN = Object.freeze({
-  'panel.alerts': [250, 26, 74, 30], 'panel.online': [284, 6, 40, 12], 'panel.chat-peek': [6, 150, 78, 26], 'panel.events': [250, 62, 74, 22], 'panel.hunt-topbar': [104, 6, 122, 16],
-  'panel.party': [6, 22, 62, 74], 'panel.analyzer': [250, 90, 74, 60], 'panel.tally': [6, 104, 62, 24], 'panel.boss-bar': [118, 28, 94, 12], 'panel.action-bar': [96, 154, 138, 26],
+  'panel.alerts': [250, 26, 74, 30], 'panel.online': [272, 6, 52, 16], 'panel.chat-peek': [6, 150, 78, 26], 'panel.events': [250, 62, 74, 22], 'panel.hunt-topbar': [104, 6, 122, 16],
+  'panel.party': [6, 22, 62, 74], 'panel.analyzer': [250, 90, 74, 60], 'panel.tally': [6, 104, 62, 24], 'panel.boss-bar': [118, 26, 94, 16], 'panel.action-bar': [96, 154, 138, 26],
 });
 
 /* ── Combat text: the table's rows, and what each preset shows over monsters (m) and over bosses (b) ── */

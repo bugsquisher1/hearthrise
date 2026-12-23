@@ -6,11 +6,13 @@
 // Show Online Status stands in the Friends window too (../friends-iron.js), under the same name with the same ask. Restore Defaults never touches
 // the three (KEEP).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/clan.js';
 import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
 import { setContact, setQuiet } from '../../../social/friend-link.js';
 import { refusalWords } from '../../intent-words.js';
 import { prop, text } from '../../../render/paint.js';
+import { t } from '../../../render/player-text.js';
 import { visible } from '../../settings-model.js';
 import { pressOf, rowHtml } from './control.js';
 
@@ -25,12 +27,13 @@ export const privacyHtml = (ctx, v, s) => s.rows.filter((id) => visible(ctx, ROW
 
 /** Off until the server has said how they stand, and while an ask is out (patchRows has drawn them). */
 export function patchPrivacy(page, ctx, v) {
+  const waits = ROWS['social.online'].shown(ctx) === null;
   for (const id of Object.keys(ASKS)) {
     const b = page.querySelector('[data-sid="' + id + '"]');
-    if (b) prop(b, 'disabled', v.busy === 'privacy' || ROWS[id].shown(ctx) === null);
+    if (b) prop(b, 'disabled', v.busy === 'privacy' || waits);
   }
   const said = page.querySelector('[data-said="privacy"]');
-  if (said) text(said, v.said.privacy || '');
+  if (said) text(said, waits ? t('clan.quiet_wait') : v.said.privacy || '');
 }
 
 /** The press, when `r` is one of the three. */

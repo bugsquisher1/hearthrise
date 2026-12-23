@@ -253,7 +253,7 @@ export const SETWIN = {
   row_mark_yellow: 'Amarelo',
   row_mark_white: 'Branco',
   row_isize: 'Tamanho da Interface',
-  row_isize_h: 'Tamanho de todas as janelas, painéis e textos. Tamanhos que não cabem nesta janela não podem ser escolhidos.',
+  row_isize_h: 'Tamanho de todas as janelas, painéis e textos. Tamanhos que não cabem na janela do jogo não podem ser escolhidos.',
   row_full: 'Tela Cheia',
   row_full_h: 'Ocupa a tela inteira. Esc sai.',
   row_fps: 'Limite de Quadros',

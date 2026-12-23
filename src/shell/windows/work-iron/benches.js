@@ -26,7 +26,10 @@ export const TOOL_ITEMS = Object.freeze({ pick: 'pickaxe', axe: 'woodcutters_axe
 /* the benches in the prototype's order, and how many tiers each is drawn with (assets/ui/iron/work/<bench>-<tier>.png) while the server is dark */
 const BENCHES = Object.freeze(['cooking', 'smithing', 'woodcrafting', 'runecutting']);
 const DRAWN = Object.freeze({ cooking: 5, smithing: 5, woodcrafting: 4, runecutting: 3 });
-const art = (trade, tier) => new URL('../../../../assets/ui/iron/work/' + WORK_BENCHES.trades[trade].toLowerCase() + '-' + tier + '.png', import.meta.url).href;
+/* a file's name is never the bench's word: that one is in the player's language */
+const FILE = Object.freeze({ cooking: 'kitchen', smithing: 'forge', woodcrafting: 'workshop', runecutting: 'library' });
+/** A making trade's workstation as it is drawn at `tier`. */
+export const benchArt = (trade, tier) => new URL('../../../../assets/ui/iron/work/' + FILE[trade] + '-' + tier + '.png', import.meta.url).href;
 const opensAt = (tier) => 1 + (tier - 1) * WORK_BENCHES.levelSpan;
 const pct = (pacePm) => Math.round((pacePm - 1000) / 10);
 
@@ -68,7 +71,7 @@ function tierHtml(trade, tier, b, lv) {
   const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? esc(t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: HOLE })).replace(HOLE, nw(gold(row.price)))
     : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
-    + '<span class="wk-tc-art" style="background-image:url(' + art(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
+    + '<span class="wk-tc-art" style="background-image:url(' + benchArt(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'
     + (speed ? '<span class="wk-tc-speed">' + esc(speed) + ' </span>' : '') + esc(recipes) + '</small>'
     /* the next tier: its price on a line, then Upgrade, each inside the card's column (T87: "Upgrade · 530,000 gp" overran into the next tier) */
@@ -106,7 +109,7 @@ export function patchTiers(panel, ctx, st, view, trade) {
     text(row.querySelector('.wk-bench-lv'), lv !== null ? t('bench.trade_level', { trade: TRADES[tr].name, level: whole(lv) }) : '');
     cls(row, 'is-on', tr === trade);
     markup(row.querySelector('.wk-tcs'), Array.from({ length: b.top }, (_, i) => tierHtml(tr, i + 1, b, lv)).join(''));
-    house.push('<span class="wk-house-p" style="background-image:url(' + art(tr, b.tier) + ')" title="' + esc(t('bench.tier_label', { tier: whole(b.tier), name: t('bench.bench_' + tr) })) + '"></span>');
+    house.push('<span class="wk-house-p" style="background-image:url(' + benchArt(tr, b.tier) + ')" title="' + esc(t('bench.tier_label', { tier: whole(b.tier), name: t('bench.bench_' + tr) })) + '"></span>');
   }
   markup(panel.querySelector('.wk-house-f'), house.join(''));
   const ask = view.ask && view.ask.kind === 'tier' ? view.ask : null, next = ask ? (benchOf(st, ask.trade) || {}).next : null;

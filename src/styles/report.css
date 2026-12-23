@@ -284,7 +284,7 @@
 :root[data-ui="iron"] .is-loading > .hsum-card > .hsum-foot, :root[data-ui="iron"] .is-loading .rr-left { visibility: hidden; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions > .hh-tool { flex-shrink: 0; }
 /* the main press wears the ember line, as the approved report draws Break Seal, Continue Hunting and Recruit Heroes (hunting review H17) */
-:root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off) { border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off) { border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); border-image-slice: 4 4 5 fill; border-image-width: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off):hover { filter: brightness(1.18); }
 :root[data-ui="iron"] .hs-win.is-size-r :is(.hh-tool.is-primary, .hw-primary):not(.is-second, :disabled, .is-off):active { filter: brightness(.86); }
 :root[data-ui="iron"] .rp-purse { display: flex; flex-wrap: wrap; gap: 2px calc(7 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }

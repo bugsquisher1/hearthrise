@@ -288,7 +288,7 @@ export const SETWIN_TEXT = Object.freeze({
 
   /* Display */
   row_isize: 'Interface Size',
-  row_isize_h: 'Size of all windows, panels and text. Sizes that do not fit this window cannot be selected.',
+  row_isize_h: 'Size of all windows, panels and text. Sizes too large for the game window cannot be selected.',
   row_full: 'Full Screen',
   row_full_h: 'Fills the whole screen. Esc leaves it.',
   row_fps: 'Frame Rate Limit',

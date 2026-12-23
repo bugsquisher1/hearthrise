@@ -141,6 +141,7 @@ import { withServerLevel } from './_server-level.mjs';
 import { pressBar, rowIcon, pressAccount } from './_bar.mjs';
 import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
 /* B-18's hero stands at the Thicket's floor: under it a Got it quiets nothing (src/shell/coach-rest.js firstHourOf), so nothing would wait in the debounce */
@@ -160,7 +161,7 @@ async function sheetsOf(mapId) {
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, ss] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
     'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/scene-sets.js'].map(imp));
   const manifests = {};
-  for (const s of ATLAS_SETS) manifests[s] = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8'));
+  for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: ter.MATERIALS, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || bookm.STUB_SPRITE }), openClasses: ter.OPEN_CLASSES, lights: ter.LIGHTS };
   const row = WORLD_MAPS.find((m) => m.id === mapId);
@@ -182,7 +183,7 @@ async function townStands() {
     'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
     'src/data/world/town/folk.js', 'src/world/core/shadows.js', 'src/world/core/camera.js'].map(imp));
   const manifests = {};
-  for (const s of ATLAS_SETS) manifests[s] = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8'));
+  for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
   const tables = { materials: ter.MATERIALS, sprites: new Proxy(book.sprites, { get: (t, k) => t[k] || bookm.STUB_SPRITE }), openClasses: ter.OPEN_CLASSES, lights: ter.LIGHTS };
   const map = mapc.compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), tables);

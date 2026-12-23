@@ -118,6 +118,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { withoutFacings } from './_art-without.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -162,7 +163,7 @@ async function load(base) {
   M.cueSoundOf = M.HS.cueSoundOf;
   M.SOUND_CUE = M.SW.SOUND_CUE;
   const manifests = {};
-  for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   M.manifests = manifests;
   M.book = M.B.createBook(manifests);
   const sprites = new Proxy(M.book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });

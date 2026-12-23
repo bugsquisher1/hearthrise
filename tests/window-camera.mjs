@@ -90,13 +90,14 @@ import { at as planAt } from '../src/data/world/town/plan.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* WC-11: the cellar patrol's east corner (its path's second corner), a panel's width from the art's east edge */
 const CELLAR_EAST = CELLAR.path[1];
 /* WC-12: a new hero's first stand, and the Great Hearth's visible top (art px: its contact row less the art's measured height) */
 const HEARTH_STAND = STATION_BY_ID.hearth_square.stands[0];
-const HEARTH_ART = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-hearth.json'), 'utf8')).sprites.great_hearth;
+const HEARTH_ART = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-hearth.json'), 'utf8'))).sprites.great_hearth;
 const HEARTH_ROW = SHOWPIECES.find((r) => r.id === 'great_hearth');
 const HEARTH_TOP = (planAt(HEARTH_ROW.x, HEARTH_ROW.y)[1] + HEARTH_ART.footprint[1]) * 32 - 1 - HEARTH_ART.height;
 const clone = (o) => JSON.parse(JSON.stringify(o));

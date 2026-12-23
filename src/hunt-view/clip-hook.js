@@ -30,6 +30,8 @@
 //      the guard stance follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
+import { isSkill } from '../session/hunt-sections.js';
+export { isSkill };
 
 export const CLIP_RULES = Object.freeze({
   reach: 1,           // a swing or flinch may turn its unit one 45° step at most (to the nearest facing it has)
@@ -53,9 +55,6 @@ export function swingerOf(ev, foes) {
 export function struckBy(ev) {
   return ev && ev.type === 'dmg' && Number.isInteger(ev.t) && ev.amount > 0 && !ev.dot ? ev.t : null;
 }
-
-/** Is blow `ev` a skill (H5): a named ability, or a cast. */
-export const isSkill = (ev) => !!ev && (ev.type === 'cast' || (typeof ev.ability === 'string' && ev.ability !== 'basic'));
 
 /* How long a one-shot clip runs (ms) on its longest facing, and where its blow lands. */
 function spanOf(book, id, clip, name) {

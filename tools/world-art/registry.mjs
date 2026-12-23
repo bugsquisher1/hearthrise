@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ATLAS_SETS, MASK_SETS } from '../../src/data/world/atlas-sets.js';
+import { openManifest } from '../../src/data/world/art-budget.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SETS = ATLAS_SETS.concat(Object.keys(MASK_SETS));
 // Decisions (Art Director). Default: retain. The 2026-10-15 rows were for the pre-style-1 sets, retired
@@ -31,7 +32,7 @@ for (const id of ['outfit_knight_mask', 'outfit_berserker_mask', 'outfit_brute_m
 for (const id of ['havora_weighhouse_staked', 'havora_weighhouse_footings', 'havora_weighhouse_framed', 'havora_weighhouse_walled', 'havora_weighhouse_finished', 'havora_weighhouse_plaque']) D[id] = ['staged', 'on no map yet (Town Works, 2026-11-04)'];
 const rows = [];
 for (const set of SETS) {
-  const man = JSON.parse(readFileSync(ROOT + 'assets/world/atlas-' + set + '.json'));
+  const man = openManifest(JSON.parse(readFileSync(ROOT + 'assets/world/atlas-' + set + '.json')));
   for (const f of readdirSync(ROOT + 'art/world/' + set).filter((x) => x.endsWith('.json'))) {
     const s = JSON.parse(readFileSync(ROOT + 'art/world/' + set + '/' + f));
     const m = (man.sprites || {})[s.id] || (man.terrain || {})[s.id];

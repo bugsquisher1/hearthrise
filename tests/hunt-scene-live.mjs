@@ -128,6 +128,7 @@ import { judgeMutants } from './_mutant-batch.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -166,7 +167,7 @@ async function load(base) {
 
 function bookOf(M) {
   const manifests = {};
-  for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return M.B.createBook(manifests);
 }
 
@@ -1826,10 +1827,10 @@ async function nodeRules(M) {
 
   { // LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY: the real worn sets (src/world/worn-sets.js) over a book of the first-open sets, as a pane has
     const LOOK = 'outfit_flamebearer', UID = '11111111-2222-3333-4444-555555555555', THEM = '99999999-8888-4777-8666-555555555555';
-    const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8'));
+    const manifest = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8')));
     const newPane = () => {
       const m = {}; let land = null;
-      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
       const b = M.B.createBook(m), p = { book: b, asked: false, land: () => land && land(manifest) };
       const worn = M.W.createWornSets({ book: b, sheets: { ensure: async () => true }, wake: () => {}, manifest: () => { p.asked = true; return new Promise((k) => { land = k; }); } });
       return Object.assign(p, { wear: worn.ready });

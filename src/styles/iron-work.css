@@ -186,8 +186,10 @@
 :root[data-ui="iron"] .wk-train-skills { flex-wrap: wrap; }
 :root[data-ui="iron"] .wk-train-note { flex-basis: 100%; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .wk-tip-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
-/* why Start is off, on its own line over it: beside the skills it ran over the last of them (Tyler 2026-12-23) */
-:root[data-ui="iron"] .wk-why { flex: 1 0 100%; order: -1; font: 500 var(--t-small)/1.3 var(--f-ui); text-align: right; color: var(--k-label); }
+/* why Start is off: beside it, and on its own line over it while the skills are out (it ran over the last of them: Tyler 2026-12-23) */
+:root[data-ui="iron"] .wk-why { flex: 0 1 auto; max-width: 45%; margin-left: auto; font: 500 var(--t-small)/1.3 var(--f-ui); text-align: right; color: var(--k-label); }
+:root[data-ui="iron"] .wk-train:not([hidden]):has(> .wk-train-skills:not([hidden])) ~ .wk-why { flex: 1 0 100%; order: -1; max-width: none; }
+:root[data-ui="iron"] .wk-why:not([hidden]) + .wk-start { margin-left: 0; }
 :root[data-ui="iron"] .wk-why[hidden] { display: none; }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
 /* the job at work: its facts, the note and Stop, the ask Stop raises */

@@ -251,6 +251,7 @@ export class ChatStore {
       for (const a of alerts.list().slice().reverse()) {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);
+        if (a.id.startsWith('piece:')) continue;   // a piece found is the server's own line here ("found a Rare Seal.", 1207, 1511): the alert's would say it twice
         this._push('system', Object.assign(systemLine('alert:' + a.id, a.text, this._serverNow()), a.brief ? { brief: a.brief } : null), true);   // brief: the new interface's shorter line (chat-iron.js)
         any = true;
       }

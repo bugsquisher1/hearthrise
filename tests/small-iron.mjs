@@ -16,7 +16,7 @@
 //   SM-5  Report Player: who, the Level and the quoted line are the server's; Report waits for a reason; one report is sent, Block only when marked
 //   SM-6  Share Plan: Copy copies the hero's own code; a broken code says so; a read code lists what changes, and Use sends those settings alone
 //   SM-7  Credits: every author of the shipped art, sounds and fonts, each license link its own file
-//   SM-9  in Portuguese and Polish at 1366×768, alone and as a page of Settings: nothing cut or scrolled sideways, and the title says the window it came from beside its own name
+//   SM-9  in Portuguese and Polish at 1366×768, alone and as a page of Settings: nothing cut or scrolled sideways, and the title holds the page's one name with Back beside it
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -113,7 +113,7 @@ const LOOK = (id) => {
 const fill = async (page, id, name, value) => page.fill(w(id) + name, value);
 const VIEWS = [
   ['account', {}, [['form', (r) => r.act('del-open')], ['ready', async (r) => { await fill(r.page, 'account', '[name="ac-word"]', 'DELETE'); await fill(r.page, 'account', '[name="ac-password"]', 'pw'); }]]],
-  ['hud', {}, [['ask', (r) => r.act('hud-ask')]]],
+  ['hud', {}, [['ask', async (r) => { await r.page.click(w('hud') + '.sm-hl-row[data-wid="online"] .sm-mark'); await r.act('hud-ask'); }]]],
   ['report-player', {}, [['reason', (r) => r.page.click(w('report-player') + '.sm-rp-reasons label')]]],
   ['plan-share', {}, [['wrong', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE.slice(0, -4) + '0000'); await r.act('ps-read'); }], ['plan', async (r) => { await fill(r.page, 'plan-share', '.sm-ps-paste', CODE); await r.act('ps-read'); }]]],
   ['credits', {}, []],
@@ -135,9 +135,9 @@ async function looks(open, shot, fails) {
   await Promise.all([0, 1].map(async () => { while (jobs.length) await one(jobs.shift()); }));
 }
 
-/* the title's two names and whether they lie over each other, and what stands past the edge of the thing that holds it */
-const HEAD = (id) => { const h = document.querySelector('[data-hs-win="' + id + '"] > .hs-win-head'), box = (e) => e.getBoundingClientRect(), crumb = h.querySelector('.hs-win-crumb:not([hidden])'), name = h.querySelector('.hs-win-name'), plate = box(h.querySelector('.hs-win-title'));
-  return { says: h.querySelector('.hs-win-title').innerText.replace(/\s+/g, ' ').trim(), over: !!crumb && box(crumb).right > box(name).left + 1, tight: !!crumb && box(name).left - box(crumb).right < 3 && !/\s$/.test(crumb.textContent), past: box(name).right > plate.right || box(crumb || name).left < plate.left }; };
+/* the page's title: the names in sight on its plate, whether the last stands past it, and Back */
+const HEAD = (id) => { const h = document.querySelector('[data-hs-win="' + id + '"] > .hs-win-head'), box = (e) => e.getBoundingClientRect(), seen = (e) => e.getClientRects().length > 0, names = [...h.querySelectorAll('.hs-win-title > span')].filter(seen), plate = box(h.querySelector('.hs-win-title'));
+  return { names: names.map((e) => e.innerText.trim()), past: names.some((e) => box(e).right > plate.right || box(e).left < plate.left), back: seen(h.querySelector('.hs-back')) }; };
 async function tongues(open, shot, fails) {
   const jobs = ['pt-BR', 'pl-PL'].flatMap((lang) => VIEWS.map((view) => ({ lang, view }))).concat([null, 'pt-BR', 'pl-PL'].map((lang) => ({ lang, page: true })));
   const one = async ({ lang, view, page: asPage }) => {
@@ -151,7 +151,7 @@ async function tongues(open, shot, fails) {
         await page.waitForTimeout(600);
         const h = await page.evaluate(HEAD, 'settings'), l = await page.evaluate(LOOK, 'account');
         await shot(page, 'small-page-' + at('account' + (form ? '-form' : '')));
-        if (h.over || h.tight || h.past || !/›/.test(h.says)) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
+        if (h.names.length !== 1 || h.past || !h.back) fails.push('SM-9 the title of ' + at('account') + ' in Settings reads ' + JSON.stringify(h));
         if (form && !(await page.$eval(w('account') + '.sm-ac-town', (e) => /1\/1/.test(e.textContent)))) fails.push('SM-9 CONTROL: ' + at('account') + ' does not count the heroes in town, so it is a line shorter than a player\'s');
         if (l.out.length || l.cut.length || l.wide > 1 || l.scrolls > 1) fails.push('SM-9 ' + at('account' + (form ? '-form' : '')) + ' in Settings reads ' + JSON.stringify(l));
       }
@@ -178,6 +178,9 @@ async function accountRules(open, shot, fails) {
     hr_account_keep: (b, srv) => { srv.leaving = false; return { ok: true }; } } }), { page, srv } = r;
   if (r.ok) {
     const off = () => page.$eval(ACC + '[data-hs-act="delete"]', (b) => b.disabled), said = (k) => page.$eval(ACC + '[data-said="' + k + '"]', (e) => e.textContent);
+    /* opened from Settings the band also holds that window's name: the plate shows one title (hunting review 2026-12-23, H80: two lay on each other) */
+    const plate = await page.$eval(ACC.trim() + ' .hs-win-title', (e) => { const c = e.querySelector('.hs-win-crumb'), was = [c.textContent, c.hidden]; c.textContent = 'Settings › '; c.hidden = false; const s = e.innerText.replace(/\s+/g, ' ').trim(); [c.textContent, c.hidden] = was; return s; });
+    if (!/^account$/i.test(plate)) fails.push('SM-2 the title plate reads ' + JSON.stringify(plate));
     if (!/Account Data Download My Data .*Daily Limit ?3 .*Delete Account This Account and All Heroes Deleted after 7 days/i.test(await r.words())) fails.push('SM-2 Account reads ' + JSON.stringify(await r.words()));
     const file = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
     await r.act('export');
@@ -252,6 +255,8 @@ async function hudRules(open, shot, fails) {
   if (r.ok) {
     const shown = () => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, panel), said = () => r.words('.sm-said');
     if (!/No changes/i.test(await said()) || !(await shown())) fails.push('SM-4 a layout nobody touched says ' + JSON.stringify(await said()));
+    if (!(await page.$(HUD + '[data-hs-act="hud-ask"]:disabled'))) fails.push('SM-4 Reset Layout is lit with nothing to reset');
+    if ((await page.$eval(row('launchers') + '.sm-mark > span', (e) => getComputedStyle(e).color)) === (await page.$eval(row('online') + '.sm-mark > span', (e) => getComputedStyle(e).color))) fails.push('SM-4 the row that cannot be switched off looks like one that can');
     if (!(await page.$(row('launchers') + 'input[type="checkbox"]:disabled'))) fails.push('SM-4 the menu can be hidden');
     await page.hover(row('online') + '.sm-mark');
     await page.waitForTimeout(150);
@@ -417,6 +422,8 @@ const MUTANTS = [
   ['SM-1 a small screen keeps the large rows', 'src/styles/iron-small.css', '.sm .ik-row { line-height: 1.34; }', '.sm .ik-row { line-height: 1.8; }'],
   ['SM-2 Delete lights with no password', DIR + 'account.js', 'wordTyped(word.value) && !!pass.value', 'wordTyped(word.value)'],
   ['SM-2 Cancel keeps what was typed', DIR + 'account.js', "for (const f of root.querySelectorAll('input')) f.value = '';", ''],
+  ['SM-2 Account stands under Settings\' name', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-crumb { display: none; }', ''],
+  ['SM-4 Reset Layout is lit with nothing to reset', DIR + 'layout.js', 'off: !changed && !windowMoved(ctx)', 'off: false'],
   ['SM-3 Keep Account sends without waiting', 'src/app/iron/leaving.js', "if (r.code === 'purge_started') {", "if (r.code === 'never') {"],
   ['SM-3 a week just asked for reads as six days', 'src/app/iron/leaving.js', 'Math.round(ms / DAY)', 'Math.floor(ms / DAY)'],
   ['SM-3 the way back forgets the date', 'src/app/iron/leaving.js', "IK.row(t('annex.lv_date'), localDay(at))", "''"],
@@ -431,7 +438,7 @@ const MUTANTS = [
   ['SM-6 Current counts the plan, not what is learned', 'src/session/plan-share.js', 'learned: roads ? pointsSpent(roads.nodes) : null', 'learned: roads ? pointsSpent(roads.builds[PLAN_KEY] || roads.nodes) : null'],
   ['SM-6 saved talents do not say where they went', DIR + 'share.js', "kept = r.state === 'same' && !r.held", 'kept = false'],
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
-  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb:not([hidden]) + .hs-win-name { margin-left: 0; }', '.hs-win-crumb:not([hidden]) + .hs-win-name { }'],
+  ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
   ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
   ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],

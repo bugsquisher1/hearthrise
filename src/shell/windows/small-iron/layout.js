@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
 import { defaultsFor } from '../../hud.js';
+import { placeStore } from '../../window-sizes.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { armAsk, askStands, dropAsk, holdAsks } from '../../armed-ask.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -31,6 +32,8 @@ const HTML = (rows) => '<div class="sm sm-hl">' + secHtml(t('annex.hud_always'))
 
 /* how far the slider's fire reaches */
 const fill = (fade) => fade.style.setProperty('--at', String((Number(fade.value) - LEAST) / (MOST - LEAST)));
+/* has any window been put somewhere of its own? Reset Layout sends those home too, so it stays lit for them */
+const windowMoved = (ctx) => { const kept = placeStore(ctx.peers); return ctx.wm.rows().some((r) => !!(ctx.wm.placedAt(r.id) || kept.read(r.id))); };
 const panelIn = (doc, id) => doc.querySelector('[data-hs-widget="' + id + '"]');
 /* the pointer on a panel in the World marks its row; gone with the window */
 function followPanels(doc, root) {
@@ -78,7 +81,7 @@ export function patchLayout(host, ctx, rows) {
   const asks = askStands(sc, 'reset');
   text(root.querySelector('.sm-said'), asks ? sc.msg : changed ? t('annex.hud_changed', { n: changed }) : sc.msg || t('share.nothing'));
   cls(root.querySelector('.sm-said'), 'is-ask', asks);
-  markup(root.querySelector('.sm-hl-do'), asks ? IK.btn(t('controls.cancel'), { act: 'hud-keep' }) + IK.btn(t('annex.hud_reset'), { primary: true, attrs: { 'data-hs-wreset': '' } }) : IK.btn(t('annex.hud_reset'), { act: 'hud-ask' }));
+  markup(root.querySelector('.sm-hl-do'), asks ? IK.btn(t('controls.cancel'), { act: 'hud-keep' }) + IK.btn(t('annex.hud_reset'), { primary: true, attrs: { 'data-hs-wreset': '' } }) : IK.btn(t('annex.hud_reset'), { act: 'hud-ask', off: !changed && !windowMoved(ctx) }));
 }
 
 function tipFor(row) {

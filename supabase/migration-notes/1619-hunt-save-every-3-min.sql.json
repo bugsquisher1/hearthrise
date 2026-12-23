@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-m4q94d, 2026-12-22). A hunt nobody watches is saved every 3 minutes instead of 90 seconds (fold_windows 2), and the stall alarm reads the new line; the tick leaves a watched hunt to its own page for one poll past the flush (watched_grace_s 16, both rosters md5-pinned splices), so its 90 s are not simulated twice. EDGE-ORDER: after (an older edge takes 2 minutes a fire, so a 3-minute hunt would need two)."
+  "note": "STAGED, NOT APPLIED (claude/project-thread-m4q94d, 2026-12-22). The stall alarm reads flush x fold_windows (the dial itself stays at 1: 3-minute saves wait for a whole-worker CPU budget); the tick leaves a watched hunt to its own page for one poll past the flush (watched_grace_s 16, both rosters md5-pinned splices), so its 90 s are not simulated twice. EDGE-ORDER: either (either edge settles what the roster offers)."
 }

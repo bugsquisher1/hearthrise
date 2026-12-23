@@ -228,6 +228,7 @@ const CASES = {
       if (anchor !== g.refStep) apart++;
       if (at === anchor && dz.pull[0] !== refPull) return gid + ': the reference four meets a pull of ' + dz.pull[0] + ' on the formula\'s anchor, not 4 x encounterPerHero';
       const scaleAt = Math.pow(1 + M.dangerData.DANGER.powerStep, at - anchor) * (refPull / dz.pull[0]);
+      const own = (g.hpPm || 1000) / 1000;   // the ground's own health dial (the Bone Wing's 900)
       /* the pull grows from the anchor's (4 x encounterPerHero there) by pullStep a step, so at the pay's reference it is that pull's */
       const { DANGER: DZ } = M.dangerData, wantRefPull = Math.max(1, Math.min(DZ.pullMax, Math.round(refPull * Math.pow(1 + DZ.pullStep, g.refStep - anchor))));
       /* the pull at step 0, before any rounding, is sized from the anchor: where a ground's refStep sits a few steps off it the rounded pull
@@ -244,7 +245,7 @@ const CASES = {
         const s = M.mf.roleStats(a.role, g, a.boss === true ? 'boss' : 'pull');
         const hp = M.tiers.atTier(b, dz).hp;
         /* (the row is written in whole points at step 0, so the dial carries its rounding: half a point of the row) */
-        if (!close(hp, s.hp * scaleAt, 0.5 / b.hp + 0.001)) return gid + ': ' + id + ' stands at ' + hp + ' health at step ' + at + ', its role says ' + Math.round(s.hp * scaleAt);
+        if (!close(hp, s.hp * scaleAt * own, 0.5 / b.hp + 0.001)) return gid + ': ' + id + ' stands at ' + hp + ' health at step ' + at + ', its role says ' + Math.round(s.hp * scaleAt * own);
         const R = M.roleData.MONSTER_ROLES[a.role], mine = M.spells.spellsOf(a).map((sid) => [sid, M.spells.spellRow(sid)]);
         const strike = mine.find(([, r]) => !M.spells.mends(r)), heal = mine.find(([, r]) => M.spells.mends(r));
         /* [the id it casts, the role's own id for that strike or mend]: the row's own when it has one, else the role's */

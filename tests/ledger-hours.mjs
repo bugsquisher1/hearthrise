@@ -53,7 +53,7 @@ const MIG = '1047-hourly-journal.sql';
    Named, not gen-hunt-sessions OUT_NAME (run 50580202829): 1361 writes the same shape after 1322-account-privacy.sql, which pins the fence
    (hr_ledger_immutable) two mutants here rewrite, so a replay past it refuses the mutant before an arm can. A new shape moves this line. */
 const STANDS_ON = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
-/* The items the engine drops today are newer than that file: in 36 minutes of a closed hunt (12 saves of 3 minutes, 1619) one can fall that
+/* The items the engine drops today are newer than that file: in 20 minutes of a closed hunt one can fall that
    the older chain refuses (unknown_item, value_over). A mutant's fixtures save at the older pace, and one refused so plays again. */
 const OLD_CLOSED_MS = 100000;
 const OLD_TRIES = 3;

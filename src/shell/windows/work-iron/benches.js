@@ -14,7 +14,11 @@ import { IK } from '../../../render/iron-kit.js';
 import { TRADES, WORK_BENCHES } from '../../../data/trades.js';
 import { buyBench } from '../../../session/trade-intents.js';
 import { askAgain } from '../../../session/job-quotes.js';
-import { runIntent, sayOff, refusalWords } from '../../intent-words.js';
+import { goldOf, heldOf } from '../../../session/item-sections.js';
+import { itemNameFor } from '../../widgets/bits.js';
+import { runIntent } from '../../intent-words.js';
+import { feeShort, benchName } from '../../job-words.js';
+import { goodsRows, goodsHtml } from '../work-bench.js';
 import { askHtml } from '../shop-iron/parts.js';
 
 /** The item each trade's tool is (src/data/trades.js TRADES[].tool, src/data/items.js). */
@@ -26,12 +30,12 @@ const art = (trade, tier) => new URL('../../../../assets/ui/iron/work/' + WORK_B
 const opensAt = (tier) => 1 + (tier - 1) * WORK_BENCHES.levelSpan;
 const pct = (pacePm) => Math.round((pacePm - 1000) / 10);
 
-/** A making trade's workstation as the jobs read holds it: { tier, top, next, lit } (`lit`: the benches are open and priced); null for a trade
+/** A making trade's workstation as the jobs read holds it: { tier, top, next, later, lit } (`lit`: the benches are open and priced); null for a trade
     that works with a tool alone. While dark every bench stands at its first tier with no price. Pure over the read. */
 export function benchOf(st, trade) {
   if (!WORK_BENCHES.trades[trade]) return null;
   const w = st.list.work, b = w ? w.benches.find((x) => x.trade === trade) : null;
-  return { tier: b ? b.tier : 1, top: Math.min(b ? b.top : DRAWN[trade], DRAWN[trade]), next: b ? b.next : null, lit: !!w };
+  return { tier: b ? b.tier : 1, top: Math.min(b ? b.top : DRAWN[trade], DRAWN[trade]), next: b ? b.next : null, later: b ? b.later : [], lit: !!w };
 }
 const GATHERING = Object.freeze(['mining', 'fishing', 'farming', 'woodcutting', 'artificing']);
 const place = (trade) => new URL('../../../../assets/ui/iron/work/place-' + trade + '.png', import.meta.url).href;
@@ -49,22 +53,38 @@ export function tiersHtml() {
 }
 
 /* one tier's card: its picture (a check when owned, a lock when its Level is not reached), its name, what it gives, its state: Owned, the
-   Upgrade press at the server's price, or the Level that opens it with that price */
+   Upgrade press at the server's price, or the Level that opens it with that price (the next tier's Materials open the same question, its yes off) */
 function tierHtml(trade, tier, b, lv) {
-  const owned = tier <= b.tier, next = b.next && b.next.tier === tier ? b.next : null, opens = next ? next.opens : opensAt(tier);
+  const owned = tier <= b.tier, next = b.next && b.next.tier === tier ? b.next : null, row = next || b.later.find((x) => x.tier === tier), opens = row ? row.opens : opensAt(tier);
   const reached = lv !== null && lv >= opens, press = !owned && !!next && next.open && b.lit;
+  const tierBtn = (words, tone) => IK.btn(words, { act: 'wtier', cls: 'wk-tc-state' + tone, attrs: { 'data-trade': trade, 'data-tier': tier, 'data-price': next.price } });
   const upTo = tier < DRAWN[trade] ? opensAt(tier + 1) - 1 : null;
-  const speed = tier > 1 ? t('bench.tier_speed', { pct: whole(next ? pct(next.pacePm) : Math.round(WORK_BENCHES.speedStep * 100 * (tier - 1))) }) : '';
+  const speed = tier > 1 ? t('bench.tier_speed', { pct: whole(row ? pct(row.pacePm) : Math.round(WORK_BENCHES.speedStep * 100 * (tier - 1))) }) : '';
   const recipes = upTo ? t('bench.tier_recipes', { from: whole(opens), to: whole(upTo) }) : t('bench.tier_recipes_up', { from: whole(opens) });
-  const state = owned ? t('bench.tier_owned') : press ? '' : next && b.lit ? t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: gold(next.price) })
+  const state = owned ? t('bench.tier_owned') : press ? '' : row && b.lit ? t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: gold(row.price) })
     : t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) });
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
     + '<span class="wk-tc-art" style="background-image:url(' + art(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'
     + (speed ? '<span class="wk-tc-speed">' + esc(speed) + ' </span>' : '') + esc(recipes) + '</small>'
-    + (press ? IK.btn(t('bench.tier_upgrade', { gold: gold(next.price) }), { act: 'wtier', cls: 'wk-tc-state is-gold', attrs: { 'data-trade': trade, 'data-tier': tier, 'data-price': next.price } })
-      : '<span class="wk-tc-state">' + esc(state) + '</span>')
+    + (press ? tierBtn(t('bench.tier_upgrade', { gold: gold(next.price) }), ' is-gold')
+      : '<span class="wk-tc-state">' + esc(state) + '</span>' + (next && b.lit && Object.keys(next.goods).length ? tierBtn(t('work.bench_goods'), '') : ''))
     + '</div>';
+}
+
+/* why the next tier can't be bought now: its Level, then the purse, then the first material short; '' when it can */
+function whyOff(cs, trade, next, goods) {
+  const purse = goldOf(cs), lack = goods.find((g) => g.missing > 0);
+  if (!next.open) return t('bench.tier_needs_why', { trade: TRADES[trade].name, level: whole(next.opens) });
+  if (purse !== null && purse < next.price) return feeShort(cs, next.price);
+  return lack ? t('work.job_short_of', { need: whole(lack.need), item: itemNameFor(lack.id, lack.need), have: whole(lack.have) }) : '';
+}
+
+/* the question over the panel's foot: the tier's materials (Required, Owned over the bag and Storage, Missing; 1676-bench-goods.sql), then its answers */
+function askTierHtml(cs, ask, next) {
+  const goods = goodsRows(next, heldOf(cs)), name = benchName(ask.trade, ask.tier);
+  return (goods.length ? '<table class="wk-goods">' + goodsHtml(goods) + '</table>' : '')
+    + askHtml({ q: t(goods.length ? 'work.bench_ask_goods' : 'work.bench_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
 }
 
 /** Draw the panel from the jobs read's `work` (null while dark). */
@@ -80,8 +100,8 @@ export function patchTiers(panel, ctx, st, view, trade) {
     house.push('<span class="wk-house-p" style="background-image:url(' + art(tr, b.tier) + ')" title="' + esc(t('bench.tier_label', { tier: whole(b.tier), name: t('bench.bench_' + tr) })) + '"></span>');
   }
   markup(panel.querySelector('.wk-house-f'), house.join(''));
-  const ask = view.ask && view.ask.kind === 'tier' ? view.ask : null;
-  markup(panel.querySelector('.wk-tiers-ask'), ask ? askHtml({ q: t('bench.tier_ask', { tier: t('bench.tier_' + ask.tier), bench: t('bench.bench_' + ask.trade), gold: gold(ask.price) }), yes: t('bench.tier_buy', { gold: gold(ask.price) }) }) : '');
+  const ask = view.ask && view.ask.kind === 'tier' ? view.ask : null, next = ask ? (benchOf(st, ask.trade) || {}).next : null;
+  markup(panel.querySelector('.wk-tiers-ask'), next && next.tier === ask.tier ? askTierHtml(st.cs, ask, next) : '');
   cls(panel, 'is-asking', !!ask);
 }
 
@@ -90,7 +110,6 @@ export function actTiers(ctx, st, view, action, el, repaint) {
   const sc = st.sc;
   if (action === 'wtier') {
     const price = Number(el.getAttribute('data-price')), tier = Number(el.getAttribute('data-tier')), trade = el.getAttribute('data-trade');
-    if (st.gold !== null && price > st.gold) { sayOff(sc, repaint, refusalWords('insufficient_gold', 'bench_buy')); return true; }
     view.ask = { kind: 'tier', trade, tier, price };
     sc.msg = '';
     repaint();

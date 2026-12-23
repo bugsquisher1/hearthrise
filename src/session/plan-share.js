@@ -22,6 +22,7 @@ import { normalize, pointsSpent } from '../core/talents.js';
 import { companyPlanOf, planGroundOf } from './company-sections.js';
 import { PLAN_KEY } from './talent-sections.js';
 import { dangerOf } from './danger-sections.js';
+import { DEFAULT_RISK } from '../data/danger.js';
 import { setHeroPlan } from './company-intents.js';
 import { setRisk } from './danger-intents.js';
 import { setCompanyLine } from './carry-on-intents.js';
@@ -55,7 +56,7 @@ function heroPlanOf(cs) {
   const nodes = roads ? roads.builds[PLAN_KEY] || roads.nodes : null;
   return {
     ground,
-    risk: d ? d.risk : null,
+    risk: d ? d.risk || DEFAULT_RISK : null,   // a hero that never picked plays the default (danger-sections.js riskOn)
     lines: { wear_upgrades: co ? (co.wearOn ? 'on' : 'off') : null, if_one_falls: co && co.falls !== 'mixed' ? co.falls : null },
     nodes: nodes && Object.keys(nodes).length ? nodes : null,
   };
@@ -77,7 +78,7 @@ export function planChanges(cs, plan) {
     const from = co ? groundOf(cs, co) : null;
     rows.push({ part: 'ground', to: plan.ground, from, state: !co ? 'unread' : from === plan.ground ? 'same' : 'send' });
   }
-  if (plan.risk) rows.push({ part: 'risk', to: plan.risk, from: d ? d.risk : null, state: !d ? 'unread' : d.risk === plan.risk ? 'same' : 'send' });
+  if (plan.risk) rows.push({ part: 'risk', to: plan.risk, from: d ? d.risk || DEFAULT_RISK : null, state: !d ? 'unread' : (d.risk || DEFAULT_RISK) === plan.risk ? 'same' : 'send' });
   for (const line of ['wear_upgrades', 'if_one_falls']) {
     const to = plan.lines && plan.lines[line];
     if (!to) continue;

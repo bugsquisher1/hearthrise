@@ -10,7 +10,7 @@
 // ci-run: node tests/party-one-unit-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
 //
-// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/data/text/away.js
+// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/shell/windows/report-cards.js src/data/text/away.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PU-1  THE TOP BAR'S UNITS: a party's own heroes stand in ONE unit, headed by its size, the leader marked; a hero in no party stands alone;
@@ -22,6 +22,9 @@
 //         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
 //   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone;
 //         a climb (qa-mid-1211 e) lists every hero of the party, each with the floor its own run ended on, "Climbing" while it still climbs
+//   PU-7  THE SAME PARTY HUNT: a hero who fell early or joined late has its card in it, the hunt before or after on the same ground has not.
+//   PU-8  A HERO WHO FELL AND WENT BACK IN is one hero on the report: both its cards summed, its Level from the first to the last, its death and what it
+//         found there kept, whoever is on screen and whether the hunt is over or still on; a mate who fell before it came back is in it too
 //   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
 //         hero's summary open; never with a window open, for an old end, or after a press on another hero's tab
 //   PU-5  THE YARD IN A PARTY says what to do ("Leave the party to train"), never "Training is solo"
@@ -59,6 +62,7 @@ async function pure(base) {
     PR: await import(u('src/shell/party-result.js')),
     PT: await import(u('src/render/player-text.js')),
     LS: await import(u('src/shell/last-stand.js')),
+    RC: await import(u('src/shell/windows/report-cards.js')),
   };
   const fails = [];
 
@@ -155,6 +159,33 @@ async function pure(base) {
     if (lv !== '7|5 → 6|6|–') fails.push('PU-4 the Level cells read ' + lv);
   }
 
+  { // PU-7 the same party hunt (review 2026-12-23 H56: the finished report left out the hero who died, and its lost XP)
+    const M1 = 60000, T0 = Date.parse(NOW), c = (from, to, more) => Object.assign({ hunt: 'coppercap_warrens', at: T0 + to * M1, ms: (to - from) * M1 }, more), cur = c(0, 60);
+    const live = { hunt: 'coppercap_warrens', at: null, ms: 60 * M1, live: true, since: T0 };
+    const said = [c(0, 1), c(20, 45), c(0, 60.4), c(-40, 0.5), c(60.2, 90), c(0, 60, { hunt: 'mosslight_glade' }), c(0, 60.5, { ms: null }), c(0, 70, { ms: null })].map((x) => +M.PR.sameHunt(x, cur)).join('')
+      + ' ' + [c(0, 1), c(30, 45), c(-40, -1)].map((x) => +M.PR.sameHunt(x, live)).join('');
+    if (said !== '11100010 110') fails.push('PU-7 the heroes of one party hunt read ' + said + ', want the one who fell first, the one who joined late, the one who left with them and a card with no length; never the hunt before, after or elsewhere');
+  }
+
+  { // PU-8 a hero who fell and went back in (review 2026-12-23 H56: Rook died, rejoined, and the report read "XP Gained 0" with no Deaths)
+    const M1 = 60000, T0 = Date.parse(NOW), all = [0, 1, 2, 3], sid = (slot, n) => '6666666' + slot + '-000' + n + '-4000-8000-000000000000';
+    const c = (slot, n, from, to, more = {}) => Object.assign({ id: sid(slot, n), hunt: 'coppercap_warrens', at: T0 + to * M1, ms: (to - from) * M1, kills: (to - from) * 2, xp: (to - from) * 10, gold: 5, lootValue: 10, balance: 12, lvFrom: 5, lvTo: 5,
+      loot: [['bones', 2]], supplies: [], deaths: [] }, more);
+    const fell = { report: { word: 'near', deaths: [[178, 0, 0]] }, lvTo: 4, loot: [['bones', 1], ['copper_ore', 3]] };
+    const cards = { 0: [c(0, 2, 0, 20), c(0, 1, -30, -10)], 1: [c(1, 3, 6, 20, { lvFrom: 4, lvTo: 4, xp: 0 }), c(1, 2, 0, 5, fell), c(1, 1, -30, -10)], 2: [c(2, 2, 0, 4, fell)], 3: [] };
+    const row = (slot, over) => ({ id: 1, at: NOW, hunt: 'coppercap_warrens', session: sid(slot, 2), monster: 'giant_rat', xp: 178, ...over });
+    const heroes = all.map((s) => Object.assign(partyHero(s, all, [], { death_log: s === 1 || s === 2 ? [row(s)] : [] }), { record: { residue: { huntSummaries: cards[s] } } }));
+    const read = (slot, cur) => {
+      const got = M.RC.cardsOf({ character: heroes[slot], peers: () => heroes }, cur, []);
+      return [...got].sort((a, b) => a[0] - b[0]).map(([k, x]) => [NAMES[k], x.xp, x.ms / M1, x.lvFrom + '>' + x.lvTo, x.xpH, x.loot.map((l) => l.join('')).join('+'), M.RC.deathsOf(heroes[k], x).map((d) => d.xp + d.monster).join()].join(':')).join(' ');
+    };
+    const want = 'Brenna:200:20:5>5::bones2: Ferrin:50:19:5>4:158:bones3+copper_ore3:178giant_rat Alma:40:4:5>4::bones1+copper_ore3:178giant_rat';
+    for (const [slot, n] of [[1, 0], [0, 0], [1, 1]]) if (read(slot, cards[slot][n]) !== want) fails.push('PU-8 the report of ' + NAMES[slot] + '\'s card ' + n + ' reads ' + read(slot, cards[slot][n]) + ', want ' + want);
+    /* still on: Ferrin back in since minute 6, no end yet */
+    const live = c(1, 3, 6, 20, { at: null, live: true, since: T0 + 6 * M1, xp: 0, lvFrom: 4, lvTo: 4 }), on = M.RC.joinCards(live, [live, cards[1][1]]);
+    if (!on.live || on.since !== live.since || on.id !== live.id || on.xp !== 50 || M.RC.idsOf(on).join() !== [sid(1, 2), sid(1, 3)].join()) fails.push('PU-8 a hunt still on joins to ' + JSON.stringify([on.live, on.since, on.id, on.xp, M.RC.idsOf(on)]));
+  }
+
   { // PU-4 a climb (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin climbed on, and the card listed only the first two)
     const T0 = Date.parse(NOW), MIN = 60000, TOWER = 'the_burning_tower', sid = (n) => '5555555' + n + '-0000-4000-8000-000000000000';
     const rules = { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 };
@@ -223,7 +254,13 @@ const MUTANTS = [
   ['the party line\'s press opens the first hero, not the one on screen', 'src/shell/widgets/alerts.js', 'const at = a.fold && ctx.character', 'const at = false && ctx.character'],
   ['the summary rows invent another player\'s figures', 'src/shell/party-result.js', 'xp: card ? card.xp : null', 'xp: card ? card.xp : 0'],
   ['the summary rows drop the mates', 'src/shell/party-result.js', '  return out.length > 1 ? out : [];', '  return out.filter((r) => r.self);'],
-  ['a climb lists only the heroes out at the same moment (qa-mid-1211 e)', 'src/shell/party-result.js', '(near(c.at, cur.at) || near(startOf(c), startOf(cur)))', 'near(c.at, cur.at)'],
+  ['a climb lists only the heroes out at the same moment (qa-mid-1211 e)', 'src/shell/party-result.js', '  if (!a || !b) return fin(c.at)', '  if (true) return fin(c.at)'],
+  ['the hunt before on the same ground is this one (H56)', 'src/shell/party-result.js', 'return both > 0 && both * 2 >= Math.min(a.end - a.start, b.end - b.start);', 'return both > 0;'],
+  ['a hero who fell is out of a hunt still on (H56)', 'src/shell/party-result.js', 'const end = c.live ? Infinity : c.at', 'const end = c.at'],
+  ['the death is lost once the hero is back (H56)', 'src/shell/windows/report-cards.js', 'Object.assign({}, main, { parts })', 'Object.assign({}, main)'],
+  ['only the last card is told (H56)', 'src/shell/windows/report-cards.js', '  if (list.length < 2) return main;', '  if (list.length < 9) return main;'],
+  ['a mate who fell before the hero came back is left out (H56)', 'src/shell/windows/report-cards.js', 'grew = next.length > 0;', 'grew = false;'],
+  ['a hero who lost a Level reads its Level now (H56)', 'src/shell/windows/report-cards.js', 'lvFrom: began ? began.lvFrom : null', 'lvFrom: main.lvFrom'],
   ['a hero still climbing is left out (qa-mid-1211 e)', 'src/shell/party-result.js', '    if (o && !card && !on) continue;', '    if (o && !card) continue;'],
   ['every hero reads the floor of the hero on screen (qa-mid-1211 e)', 'src/shell/party-result.js', "spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });", "spot: on ? 'on' : o ? spotOf(cs, cur, cur.hunt) : null });"],
   ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train.',", "  train_party: 'Training is solo.',"],

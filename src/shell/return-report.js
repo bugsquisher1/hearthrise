@@ -8,7 +8,7 @@
 //                      job, a training session, a climb or the night after a hunt that ended itself, the return card stands (windows/away.js)
 //   othersOf(ctx, slots, slainWords)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
 //   leaveNow(ctx)      Leave Hunt, the hunt bar's own: the account's whole party when more than one of it is out
-// windows/away.js `follow` opens the report and reads the lines once it is closed; Away Details opens the full card over the same lines.
+// windows/away.js `follow` opens the report and reads the lines once it is closed.
 // Every number is the server's. No DOM but leaveNow's press.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../render/ui-skin.js';

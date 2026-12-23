@@ -235,7 +235,7 @@ export function mountCharacterStrip(host, o) {
   /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. */
   function clearLaunchers() {
     const row = doc.querySelector('.hs-launchers');
-    style(host, 'padding-right', row ? row.offsetWidth + 8 + 'px' : null);
+    style(host, 'padding-right', row && !row.querySelector('.it-go') ? row.offsetWidth + 8 + 'px' : null);   // the new top bar keeps its right piece a column (iron-top.css)
   }
 
   function patch() {

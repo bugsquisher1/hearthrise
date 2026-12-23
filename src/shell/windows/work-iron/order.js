@@ -304,7 +304,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || (f.ok && day && Number.isFinite(f.lenMs));
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(Object.keys(r.inputs || {})[0] || r.face, 2) }) : sup ? sup.words
-    : f.ok && day && Number.isFinite(f.lenMs) ? t('bench.of_day', { time: span(f.lenMs), name: nameWord(cs), day: span(day.capMs) }) : '');
+    : f.ok && day && Number.isFinite(f.lenMs) ? t('bench.of_day', { time: span(f.lenMs), day: span(day.capMs) }) : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow ? sup.tip : null);
   cls(supEl, 'is-short', shortNow);
   markup(supEl.querySelector('.wk-go'), maker ? IK.btn(t(GATHER.includes(maker.trade) ? 'bench.go_gather' : 'bench.go_open', { trade: TRADES[maker.trade].name }), { act: 'wgoto', attrs: { 'data-id': maker.id } }) : '');

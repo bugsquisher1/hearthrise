@@ -129,11 +129,12 @@ function fitIron(root, key) {
   if (!frame || !body || !view || !frame.offsetHeight) return;
   root.setAttribute('data-key', key);
   const pane = root.querySelector('.ic-pane:not([hidden])'), needs = NEEDS.get(root) || {};
-  if (root.getAttribute('data-form') !== 'short') needs[key] = root.offsetHeight - pane.offsetHeight + pane.scrollHeight + hidden(pane);
+  const whole = root.getAttribute('data-form') !== 'short', asks = root.offsetHeight - pane.offsetHeight + pane.scrollHeight;
+  if (whole) needs[key] = asks + hidden(pane);
   NEEDS.set(root, needs);
-  /* a language or a face that needs more than the sheet's height gets it, once: the window grows to the tallest tab seen and never shrinks under the pointer */
-  const most = Math.max(...Object.values(needs));
-  if (most > (parseFloat(root.style.height) || root.offsetHeight) && root.offsetHeight >= Math.floor(parseFloat(view.getComputedStyle(root).height))) root.style.height = most + 'px';
+  /* a language or a face that needs more than the sheet's height gets it, once: the window grows to the tallest tab seen and never shrinks under the pointer.
+     What a column of the Outfit tab hides asks for no height: it scrolls there, and the window keeps its one size */
+  if (whole && asks > (parseFloat(root.style.height) || root.offsetHeight) && root.offsetHeight >= Math.floor(parseFloat(view.getComputedStyle(root).height))) root.style.height = asks + 'px';
   const short = (needs[key] || 0) > root.offsetHeight + 1;
   attr(root, 'data-form', short ? 'short' : 'full');
   formOverview(root.querySelector('[data-pane="sheet"]'), short);

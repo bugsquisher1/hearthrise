@@ -43,7 +43,7 @@ export function tiersHtml() {
     + BENCHES.map((tr) => '<div class="wk-bench" data-trade="' + tr + '"><div class="wk-bench-n"><b>' + esc(t('bench.bench_' + tr)) + '</b><small class="wk-bench-lv"></small></div><div class="wk-tcs"></div></div>').join('')
     + '<div class="wk-bench is-gather"><div class="wk-bench-n"><b>' + esc(t('bench.gathering')) + '</b><small>' + esc(t('bench.no_tiers')) + '</small></div><div class="wk-tcs">'
     + GATHERING.map((tr) => '<div class="wk-tc is-own"><span class="wk-tc-art" style="background-image:url(' + place(tr) + ')"><i class="wk-tc-chk" aria-hidden="true"></i></span>'
-      + '<b>' + esc(t('bench.place_' + tr)) + '</b><small>' + esc(t('bench.tool_only', { trade: TRADES[tr].name })) + '</small><span class="wk-tc-state">' + esc(t('bench.tier_owned')) + '</span></div>').join('') + '</div></div>'
+      + '<b>' + esc(t('bench.place_' + tr)) + '</b><small>' + esc(t('bench.tool_only')) + '</small><span class="wk-tc-state">' + esc(t('bench.tier_owned')) + '</span></div>').join('') + '</div></div>'
     + '<div class="wk-house"><b>' + esc(t('bench.in_house')) + '</b><div class="wk-house-f"></div></div>'
     + '<div class="wk-tiers-ask"></div></div>';
 }

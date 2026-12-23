@@ -16,6 +16,8 @@ import { tradingShut } from '../market-door.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { nameOf } from '../../../session/item-sections.js';
+import '../../../data/text/late/chests.js';
+import '../../../data/text/late/details.js';
 
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:

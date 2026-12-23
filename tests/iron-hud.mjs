@@ -159,6 +159,7 @@ export function check(M) {
   ok('IH-2', !!rare && !!cheap && !!dear, 'the catalogue has no Rare, no 1 gp item or no dear one to try: ' + [rare, cheap, dear]);
   ok('IH-2', shows('all', cheap) && shows('all', rare), 'All hides a drop');
   ok('IH-2', shows('value', rare) && shows('value', dear) && !shows('value', cheap), 'Valuables shows ' + cheap + ' or hides ' + rare + ' or ' + dear);
+  ok('IH-2', shows('value', 'coins') && !shows('rare', 'coins') && !shows('none', 'coins'), 'gold is not a valuable, or falls under Rare Only or Hidden');
   ok('IH-2', shows('rare', rare) && !shows('rare', dear), 'Rare Only shows ' + dear + ' or hides ' + rare);
   ok('IH-2', !shows('none', rare), 'None shows ' + rare);
   /* IH-3 */
@@ -314,6 +315,7 @@ const MUTANTS = [
   ['IH-1', 'the channels fill from the top', { channelAt: (x, y) => channelAt(x, 99 - y) }],
   ['IH-2', 'the picks stop at the last', { nextGroundLoot: (m) => GROUND_LOOT[Math.min(GROUND_LOOT.length - 1, GROUND_LOOT.indexOf(m) + 1)] }],
   ['IH-2', 'Rare Only shows a dear common item', { showsOnGround: (m, id, lv) => showsOnGround(m === 'rare' ? 'value' : m, id, lv) }],
+  ['IH-2', 'Valuables hides the gold', { showsOnGround: (m, id, lv) => id !== 'coins' && showsOnGround(m, id, lv) }],
   ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],

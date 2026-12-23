@@ -56,6 +56,9 @@ async function townRule({ fails, open, shot, runs }) {
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
+    /* the room for the right piece is counted once: twice, and four heroes at 1366 read "O...", "Sab..." */
+    const kept = await o.page.$eval('.char-strip', (e) => getComputedStyle(e).paddingRight);
+    if (kept !== '14px') fails.push('IT-1 the bar keeps ' + kept + ' free at its right end, so the names are cut');
     const seats = await o.page.$$eval('.char-tool.is-recruit .it-seat', (l) => l.length);
     if (seats !== 3) fails.push('IT-1 three recruits wait and ' + seats + ' seats are open');
     await o.page.click('.char-tool.is-recruit', { timeout: 3000 }).catch(() => {});
@@ -225,6 +228,7 @@ const MUTANTS = [
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
+  ['IT-1 the bar keeps the right piece\'s room twice', 'src/app/character-strip.js', "row && !row.querySelector('.it-go') ?", 'row ?'],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 236', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],

@@ -151,7 +151,6 @@ export const DEPTH = Object.freeze({
   trophy: 'Troféu',
   chance_at: 'Chance na Profundidade {n}',
   risk: 'Risco da Caçada',
-  risk_next: 'Vale para a próxima caçada.',
   scroll_down: 'Rolar para Baixo',
   short_careful: 'Recua cedo',
   short_steady: 'Progresso equilibrado',

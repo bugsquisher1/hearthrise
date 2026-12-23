@@ -171,7 +171,6 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE FIXED HUNTING RISK */
   risk: 'Hunting Risk',
-  risk_next: 'Applies to your next hunt.',
   scroll_down: 'Scroll Down',
   short_careful: 'Retreat early',
   short_steady: 'Balanced progression',

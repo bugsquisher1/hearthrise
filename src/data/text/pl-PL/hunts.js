@@ -118,6 +118,7 @@ export const HUNTS = {
   bringing_all: 'Dodawanie bohaterów…',
   joined_all: 'Dołączają do drużyny: {names}',
   go_on_now: 'Aktywny',
+  risk_next: 'Dotyczy następnego polowania.',
   go_puts_on: 'Wejdź najpierw założy: {setup}',
   stance_careful: 'Ostrożne',
   stance_steady: 'Zwykłe',

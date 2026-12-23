@@ -195,6 +195,7 @@ export const HUNTS_TEXT = Object.freeze({
   bringing_all: 'Adding Heroes…',
   joined_all: '{names} joined the party',
   go_on_now: 'Active',
+  risk_next: 'Applies to your next hunt.',
   go_puts_on: 'Enter equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
   head_stance: 'Risk',

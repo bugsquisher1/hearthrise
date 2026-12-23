@@ -21,7 +21,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
-import '../../data/text/late/depth.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -163,7 +162,7 @@ export function actPlan(ctx, sc, repaint, action, el) {
     if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
     const iron = uiIron(ctx.doc), busy = t('heroes.sending'), out = () => partyOutOf(ctx.account, cs);
     /* the new page's plates say which Risk is on, so its answer is only when it starts, on the head's own line (sayFoot): no plate moves under the pointer */
-    const said = () => (!iron ? stanceSavedWords(dangerOf(cs), risk, out()) : (dangerOf(cs) || {}).playing || out() ? t('depth.risk_next') : '');
+    const said = () => (!iron ? stanceSavedWords(dangerOf(cs), risk, out()) : (dangerOf(cs) || {}).playing || out() ? t('hunts.risk_next') : '');
     if (iron) sc.risked = busy;
     runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), busy, () => { const words = said(); if (iron) sc.risked = words; return words; }, cs);
     return true;

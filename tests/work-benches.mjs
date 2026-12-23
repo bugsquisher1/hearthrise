@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/work-benches.mjs — WORK WITH NO JOB FEE: A BENCH IS SOLD AND A TOOL REPLACED BY THE SERVER ONLY, AND NOTHING MOVES WHILE DARK
-//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*, 1614 and 1615 full-price-tools*, 1662, 1675 and 1676 bench-*; docs/design/redesign/09-crafting.md section 4.19).
+//   (1500-work-pace-*, 1501-work-benches-catalogue.generated.sql, 1502-work-benches.sql, 1521 to 1523-work-tools*, 1614 and 1615 full-price-tools*, 1662, 1676 bench-*, 1799 and 1800 tools-wear-from*; docs/design/redesign/09-crafting.md section 4.19).
 //
 //   node tests/work-benches.mjs            the guard (every arm)
 //   node tests/work-benches.mjs --only WB-MADE,WB-TOOL [--mutate]   those arms alone
@@ -37,6 +37,8 @@
 //   WB-WEAR     one job run whole and one cut into stops and starts wear the tool by the time worked; a landing adds none
 //   WB-TOOL     a worn tool is in the quote; two heroes who both read it pay for one: the second start is quote_changed with a fresh quote, also when it
 //               was replaced while that start waited for the depot key; two worn out cost two; an empty purse starts nothing and takes nothing, and its key starts the job once it can pay
+//   WB-NEW      (1800-tools-wear-from.sql) under TOOL_WEARS_FROM two nights of four heroes on one trade, the browser closed, wear nothing and cost nothing; from
+//               that Level on a job wears its own hours and none before, and the read names the Level only while it is ahead
 //   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace
 //   WB-ITEM     a Shop tool is never an item: a replacement puts nothing in the bag or in Storage
 //   WB-MADE     a tool's recipe is refused and unlisted while dark; lit, a finished one lands in Storage, page open or browser closed. A worn tool
@@ -77,7 +79,7 @@ import { HARNESS as H } from './hunt-sessions-settle.mjs';
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const T = await mod('src/core/trades.js');
 const { WORK_BENCHES, WORK_TOOL, WORK_FITS, fitItemOf } = await mod('src/data/trades.js');
-const { WORK_BENCH_GOODS } = await mod('src/data/bench-goods.js');
+const { WORK_BENCH_GOODS, TOOL_WEARS_FROM } = await mod('src/data/bench-goods.js');
 const { askJobQuotes, jobListOf } = await mod('src/session/job-quotes.js');
 const { wageListPrice, wage } = await mod('src/data/wage.js');
 const { toolPrice } = await mod('tools/gen-work-benches.mjs');
@@ -157,6 +159,7 @@ const worn = async (db, u, trade = 'cooking') => Number((await one(db, 'select w
 const tradeXp = async (db, u, trade = 'cooking') => Number((await one(db, 'select xp::text from public.company_trade_xp where user_id = $1 and trade_id = $2', [u, trade])) || 0);
 const bank = async (db, u, item) => Number((await one(db, 'select qty::text from public.account_bank where user_id = $1 and item_id = $2', [u, item])) || 0);
 const lastJob = async (db, u, slot = 0) => (await q(db, 'select * from public.trade_jobs where user_id = $1 and slot = $2 order by started_at desc, settled_at desc nulls first limit 1', [u, slot]))[0];
+const setHero = (db, u, level) => db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [u, level]);
 const freshDay = (db, u) => db.query('update public.player_state set work_day = null, work_ms = 0 where user_id = $1', [u]);
 /* everything a press may move but the seen quote */
 const moved = async (db, u) => JSON.stringify(await q(db, `select (select gold::text from public.account_wallet where user_id = $1) as purse,
@@ -168,7 +171,7 @@ const moved = async (db, u) => JSON.stringify(await q(db, `select (select gold::
   (select count(*) from public.player_intents where user_id = $1) as keys`, [u]));
 
 /* An account made through the real verb (FIXTURE rows after it: a record on every ground, Cooking's Level, goods and gold), the clock at 10:00 */
-async function company(db, { level = 21, heroes = 1, gold = 50000000 } = {}) {
+async function company(db, { level = 21, heroes = 1, gold = 50000000, hero = TOOL_WEARS_FROM } = {}) {
   const u = '000000c1-0000-4000-8000-' + String(150200000000 + (++seq)).padStart(12, '0');
   await pin(db, at('10:00'));
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [u]);
@@ -183,6 +186,7 @@ async function company(db, { level = 21, heroes = 1, gold = 50000000 } = {}) {
   await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 1000000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) on conflict (user_id, item_id) do update set qty = 1000000', [u]);
   await setTrade(db, u, 'cooking', level);
+  await setHero(db, u, hero);
   await setPurse(db, u, gold);
   await freshDay(db, u);
   return u;
@@ -551,6 +555,36 @@ const ARMS = {
       if (!mine || !mine.each || mine.each.ms !== sent.each.ms || mine.each.xp !== sent.each.xp || js(mine.each.short) !== js(sent.each.short)) p.push(when + 'the page reads ' + js(mine && mine.each));
     }
     if (!opened) p.push('HARNESS: no job was open (gathering takes no materials)');
+    return p;
+  },
+
+  'WB-NEW': async (db) => {
+    const p = [], ORE = 'ore_b0';
+    const u = await company(db, { heroes: 4, gold: 4000, hero: TOOL_WEARS_FROM - 1 });
+    await lit(db);
+    const from = async () => { const v = await read(db, u), w = (v && v.work && v.work.tool) || {}; return 'wears_from' in w ? w.wears_from : 'missing'; };
+    if (await from() !== TOOL_WEARS_FROM) p.push('under the Level, the read says tools wear from ' + js(await from()));
+    /* two nights of all four on one trade, the browser closed: the first alone was three tools */
+    const night = async (n) => {
+      await pin(db, Date.parse(at('10:00')) + n * DAY_MS);
+      await freshDay(db, u);
+      for (let s = 0; s < 4; s++) { const a = await start(db, u, ORE, 100, 0, idem(), s); if (!okd(a)) p.push('night ' + n + ', hero ' + s + ' was refused ' + err(a)); }
+      await pin(db, Date.parse(at('10:00')) + n * DAY_MS + 10 * HOUR);
+      await sweep(db);
+    };
+    await night(0); await night(1);
+    const xp = await tradeXp(db, u, 'mining');
+    if (!(xp > 0) || await worn(db, u, 'mining') !== 0 || await purse(db, u) !== 4000) p.push(`two nights of work under the Level: ${xp} XP, ${await worn(db, u, 'mining')} ms worn, a purse of ${await purse(db, u)}`);
+    /* one hero there: from the next job on, exactly its hours, and none of those before; stopped by hand or by the sweep */
+    await setHero(db, u, TOOL_WEARS_FROM);
+    if (await from() !== null) p.push('at the Level, the read still says ' + js(await from()));
+    await night(2);
+    const all = await worn(db, u, 'mining'), did = Number(await one(db, "select sum(extract(epoch from (settled_at - started_at)) * 1000)::bigint::text from (select * from public.trade_jobs where user_id = $1 order by started_at desc limit 4) j", [u]));
+    if (!(all > 0) || all > did) p.push(`at the Level, four jobs of ${did} ms wore ${all} ms`);
+    await pin(db, Date.parse(at('10:00')) + 3 * DAY_MS);
+    await freshDay(db, u);
+    const due = Math.floor(all / LIFE), a = await start(db, u, ORE, 100, 0);
+    if (due < 1 ? !okd(a) : a.error !== 'insufficient_gold' && a.error !== 'quote_changed') p.push(`at the Level, ${due} tools due and the next start answered ${err(a)}`);
     return p;
   },
 
@@ -1028,6 +1062,9 @@ const MUTANTS = [
   { arm: 'WB-BOTH', name: 'the settle rolls at the base pace', fn: CLOSE, find: 'j.pace, j.count, j.tail, j.out, v_ms, j.seed, j.yield_pm)', repl: '1000, j.count, j.tail, j.out, v_ms, j.seed, j.yield_pm)' },
   { arm: 'WB-BOTH', name: 'the fee is still charged', fn: QUOTE, find: 'else 0 end;', repl: 'else 1 end;' },
   { arm: 'WB-WEAR', name: 'the wear is a flat amount', fn: CLOSE, find: 'values (p_user, j.trade, v_ms)', repl: 'values (p_user, j.trade, 60000)' },
+  { arm: 'WB-NEW', name: "a new company's tools wear", fn: CLOSE, find: '>= (select t.wears_from from public.hr_work_tool t)', repl: '>= 1' },
+  { arm: 'WB-NEW', name: 'no tool ever wears', fn: CLOSE, find: '>= (select t.wears_from from public.hr_work_tool t)', repl: '>= 1000' },
+  { arm: 'WB-NEW', name: 'the read names the Level for good', fn: 'public.hr_work_view(uuid)', find: 'case when public.hr_faction_top_level(p_user) < t.wears_from then t.wears_from end', repl: 't.wears_from' },
   { arm: 'WB-TOOL', name: 'the tools due are not read again under the depot key', fn: START, find: "  if v_q ? 'work' and (", repl: "  if false and v_q ? 'work' and (" },
   { arm: 'WB-TOOL', name: 'a replaced tool stays worn', fn: START, find: '    if v_tools > 0 then\n', repl: '    if false then\n' },
   { arm: 'WB-TOOL', name: 'the tool is quoted and not charged', fn: START, find: "             'gold', -v_gold,\n", repl: "             'gold', -v_fee,\n" },

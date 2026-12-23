@@ -248,6 +248,9 @@ export function settingsView(s) {
   };
 }
 
+/** The ability ids on the active preset's action bar, or null before the server has said (what a Signature's Requires row reads). */
+export const barAbilities = (cs) => { const s = settingsOf(cs); return s ? s.slots.filter((x) => !x.empty && x.action.type === 'ability').map((x) => x.action.id) : null; };
+
 /* One store row: { id, kind, partner, amount (HP or mana a use; 0 for ammo), price (gold a use) }. The cap is a bound on a bad answer, well over the catalogue's rows (49 with the rune ladder): a row cut here would lose its price. */
 const STORE_ROWS_MAX = 256;
 function storeRowOf(b) {
@@ -278,8 +281,7 @@ export function liveHpOf(cs, unit, serverMax) {
   return { hp: Math.min(r.hp, maxHp), maxHp };
 }
 
-/** Is blow `ev` a skill (H5): a named ability, or a cast. Here, and not beside the World's clips (hunt-view/clip-hook.js), so the action bar's
-    target frame reads it without bringing the clips with it. */
+/** Is blow `ev` a skill (H5): a named ability, or a cast. Here, not in hunt-view/clip-hook.js, so the target frame reads it without the clips. */
 export const isSkill = (ev) => !!ev && (ev.type === 'cast' || (typeof ev.ability === 'string' && ev.ability !== 'basic'));
 
 /**
@@ -444,8 +446,7 @@ function suppliesOf(sup, price) {
   };
 }
 
-/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour, `supply_h`, what the best XP hunt's supplies cost an hour, and `deep`, the deepest
-   Danger step: 1643), or null. */
+/* One mode's personal best ({ xp_h, balance_h }, whole numbers an hour; `supply_h`, its supplies an hour; `deep`, the deepest Danger step: 1643), or null. */
 const bestOf = (b) => (isObj(b) && int(b.xp_h) !== null && int(b.balance_h) !== null ? { xpH: b.xp_h, balanceH: b.balance_h, supplyH: int(b.supply_h), deep: int(b.deep) } : null);
 
 /**
@@ -516,8 +517,7 @@ export function analyzerOf(cs) {
   const a = section(cs, 'hunt_analyzer');
   return analyzerFrom(cs, a);
 }
-/** What the party's kills dropped this hunt, every hero's share of it, as the server counts it ({ item: n }, the section's own record: the
-    same one until the next save), or null. */
+/** What the party's kills dropped this hunt, every hero's share, as the server counts it ({ item: n }, one record until the next save), or null. */
 export const lootCountsOf = (cs) => (partyFind(cs) || {}).loot || null;
 /** ...and the gold those kills paid, or null. */
 export const coinsCountOf = (cs) => num((partyFind(cs) || {}).coins);

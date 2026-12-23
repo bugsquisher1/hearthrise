@@ -20,6 +20,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
 import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
+import { barAbilities } from '../../../session/hunt-sections.js';
 import { wornWeights, weightSentence, WEIGHT_ORDER } from '../../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -486,7 +487,7 @@ export function dollTip(ctx, st, el, action) {
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */
   const pid = el.getAttribute('data-piece');
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
-  showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
+  showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq, bar: barAbilities(st.cs),
     bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece,
     /* another player's Wanted this free piece would fill (market-demand.js), never a worn one's */
     want: piece && action !== 'slot' ? pieceDemandOf(st.cs, piece.id) : null,

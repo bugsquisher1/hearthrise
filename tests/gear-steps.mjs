@@ -25,6 +25,8 @@
 //         keys (so a Very Rare can roll), every similar group the doc lists shares one key, no Very Rare pair shares a key, every
 //         ground's pool serves 2 or more seats (one not open yet is read as it opens, movesTo); every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
+//         NO SHADOW: no Trait works only while another of its slot and kind already does, or the narrower one is never worth finding
+//         (2026-12-23: Stand Between moved to 70% and shut Barred Door and Hangman's Knot out of every shield). SHADOWS names the ones agreed
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
 //         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js), the cache
@@ -60,6 +62,16 @@ import { veryRarePairs } from '../src/core/trait-roll.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* the two grounds 12-targets.md section 7 makes of the Catacombs in wave 2; a Trait may name them before their rows exist */
 const PLANNED_SOURCES = Object.freeze(['catacomb_bone_wing', 'catacomb_flooded_wing']);
+/* NO SHADOW (GS-5): does every moment `a` holds also hold `b`? Read for the metrics whose lines nest. */
+const NESTS = {
+  allies_below: (a, b) => a.op === 'gte' && b.op === 'gte' && a.value >= b.value && Number(a.subject.slice(6)) <= Number(b.subject.slice(6)),
+  enemy_casting: (a, b) => a.value >= b.value && (a.subject === b.subject || b.subject === 'any'),
+};
+const nests = (a, b) => a.metric === b.metric && (NESTS[a.metric] ? NESTS[a.metric](a, b)
+  : a.op === b.op && (a.subject || '') === (b.subject || '') && (a.op === 'lt' ? a.value <= b.value : a.op === 'gt' ? a.value >= b.value : a.value === b.value));
+const shadows = (a, b) => a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
+/* the shadows agreed, narrow Trait first. Floodmark still ties Liquor Soak on a tank, whom every caster strikes */
+const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack', 'floodmark<liquor_soak'];
 /* THE TRAITS' OWN SUBJECTS: a value only the named Trait reads (the engine takes the number from the word, conditions.js allies_below). The
    rule editor lists exactly METRICS' subjects and the server's slot check holds the same ones (2026-10-25-action-conditions.sql on), so
    one of these in METRICS would offer players a rule the server refuses: GS-4 holds it out */
@@ -92,7 +104,7 @@ const DOC_GROUNDS = Object.freeze({
   'Mill Cellar': 'mill_cellar', 'Millrace Sewer': 'millrace_sewer', 'Meadowbrook Thicket': 'meadowbrook_thicket', 'Wickstead': 'wickstead',
   /* the five grounds for the last art pool (2026-12-15) */
   'The Tanyards': 'the_tanyards', 'Lime Kilns': 'lime_kilns', 'Sallow Moss': 'sallow_moss', 'Cobalt Delvings': 'cobalt_delvings', 'Gallowgate': 'gallowgate', 'Charwood': 'charwood', 'The Icehouse': 'the_icehouse', 'The Ash Gardens': 'ash_gardens',
-  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens',
+  'Mosslight Glade': 'mosslight_glade', 'Coppercap Warrens': 'coppercap_warrens', 'Quickthorn Maze': 'quickthorn_maze', 'Greenfire Smelter': 'greenfire_smelter',
 });
 const DOC_SLOTS = Object.freeze({ Weapon: 'weapon', Shield: 'shield', Body: 'body', Legs: 'pants', Helmet: 'helmet', Boots: 'boots',
   Gloves: 'gloves', Belt: 'belt', Cape: 'cape', Necklace: 'necklace', Ring: 'ring', Earrings: 'earrings' });
@@ -272,6 +284,9 @@ export function problems(d) {
     const keys = new Set(g.map((n) => (d.TRAITS[byN.get(n)] || {}).key));
     if (keys.size !== 1) out.push('GS-5 the similar group #' + g.join(' #') + ' does not share one stacking key');
   }
+  const shut = rows.flatMap(([a, x]) => rows.filter(([b, y]) => a !== b && shadows(x, y)).map(([b]) => a + '<' + b)).sort();
+  for (const k of shut) if (!SHADOWS.includes(k)) out.push('GS-5 ' + k.replace('<', ' only works while ') + ' already does, in one slot: nobody would hunt for the first');
+  for (const k of SHADOWS) if (!shut.includes(k)) out.push('GS-5 SHADOWS lists ' + k + ', which is no longer so: take it off');
   const pools = new Set(rows.map(([, t]) => t.source));
   /* THE ROLL: slot first, then one Trait of the (ground, slot) cell; a cell holds at most cellMax (a new Trait dilutes only its cell) */
   const roll = G.traitRoll || {};
@@ -347,6 +362,8 @@ const MUTANTS = [
   ['GS-3 rank 1 not from Level 1', (d) => { d.GEAR_STEPS.rankFrom = [5, 40, 85]; }],
   ['GS-3 carry-over onto a lower tier', (d) => { d.GEAR_STEPS.carryOver = { slot: 'same', tierMin: -1 }; }],
   ['GS-3 carry-over across slots', (d) => { d.GEAR_STEPS.carryOver = { slot: 'any', tierMin: 0 }; }],
+  ['GS-5 a shield Trait shuts another out', (d) => { d.TRAITS.hangmans_knot.when.subject = 'under_60'; }],
+  ['GS-5 a listed shadow that is gone', (d) => { d.TRAITS.low_lamp.when.value = 30; }],
   ['GS-5 an entry Level off its band', (d) => { d.DANGER_GROUNDS.muster_barrows.entryLevel = 70; }],
   ['GS-5 a max rank over its entry', (d) => { d.DANGER_GROUNDS.muster_barrows.maxRank = 3; }],
   ['GS-3 rank spread a third of a tier', (d) => { d.GEAR_STEPS.traitSteps = [2, 5, 9]; }],
@@ -372,7 +389,7 @@ const MUTANTS = [
   ['GS-4 a value outside the picker', (d) => { d.TRAITS.last_file.when.value = 140; }],
   ['GS-4 a subject the metric lacks', (d) => { d.TRAITS.floodmark.when.subject = 'everyone'; }],
   ['GS-4 the rule editor offers a Trait\'s own subject', (d) => { d.METRICS = d.METRICS.map((m) => (m.id === 'allies_below' ? { ...m, subject: { ...m.subject, under_65: '65% health' } } : m)); }],
-  ['GS-4 another Trait on Drowned Oath\'s subject', (d) => { Object.values(d.TRAITS).find((t) => t.when.subject === 'under_60').when.subject = 'under_65'; }],
+  ['GS-4 another Trait on Drowned Oath\'s subject', (d) => { Object.values(d.TRAITS).find((t) => t.when.subject === 'under_70').when.subject = 'under_65'; }],
   ['GS-4 a Trait subject nobody uses', (d) => { d.TRAITS.drowned_oath.when.subject = 'under_70'; }],
   ['GS-4 a Trait subject its tooltip misstates', (d) => { d.TRAITS.drowned_oath.tip = d.TRAITS.drowned_oath.tip.replace('65%', '60%'); }],
   ['GS-4 an effect that is no status', (d) => { d.TRAITS.worrier.when.value = 'burning'; }],

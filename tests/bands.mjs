@@ -102,7 +102,7 @@ if (process.argv.includes('--mutate')) {
      lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free; lane/movement-dials re-cut
      the Flooded Wing to hold on its anchor (refStep 470, no refHeld) and Carter's Rest to carry one (155 on refStep 160), so the plant drops
      Carter's Rest's: lane/release-batch-1206) */
-  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 250, refKillsHead: 140, refHeld: 205, coinPm: 2100,', 'topStep: 250, refKillsHead: 140, coinPm: 2100,']]],
+  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120,', 'topStep: 250, refKillsHead: 122, coinPm: 4120,']]],
   ['tests/bands.mjs', 'depth floors, not half up', [['src/core/bands.js', '(DEPTHS - 1) + span * den) / (2 * span * den));', '(DEPTHS - 1)) / (2 * span * den));']]],
   ['tests/bands.mjs', 'the top wears the base', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel']]],
   /* lane/scale-early-grounds: the strong four wears what its top Level can wear, at the Level its hunt still plays */

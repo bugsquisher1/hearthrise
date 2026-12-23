@@ -173,7 +173,9 @@ ok(rewriteRow(src, 'muster_barrows', DANGER_GROUNDS.muster_barrows) === src, 'NG
 ok(rewriteRow(src, 'nowhere_field', { refStep: 1, floorStep: 0, topStep: 2 }) === null, 'NG-4 a ground with no row was written');
 /* NG-10 THE OPENING (lane/v0312-grounds-design, new-ground --open): a staged ground's OPENING_MOVES land on the moved rows alone, each row
    keeping every band field it carries; a move onto a ground with no row, or of a key that is not a band field, writes nothing */
-for (const [sg, moves] of Object.entries(OPENING_MOVES)) {
+/* no staged ground may be left with a move (the Saltings' is the only one, 2026-12-23): then a planted move on the same field plays the rule */
+const OPENINGS = Object.keys(OPENING_MOVES).length ? OPENING_MOVES : { planted_ground: { pyre_field: { refKillsHead: DANGER_GROUNDS.pyre_field.refKillsHead + 1 } } };
+for (const [sg, moves] of Object.entries(OPENINGS)) {
   const o = applyOpening(src, DANGER_GROUNDS, moves);
   ok(o != null, 'NG-10 ' + sg + '\'s opening wrote nothing');
   for (const g of Object.keys(DANGER_GROUNDS)) {
@@ -184,7 +186,7 @@ for (const [sg, moves] of Object.entries(OPENING_MOVES)) {
     ok(BAND_KEYS.every((k) => (want[k] === undefined ? !new RegExp('\\b' + k + ': ').test(line) : new RegExp('\\b' + k + ': ' + want[k] + ',').test(line))), 'NG-10 ' + sg + ' opens ' + g + ' as ' + line.slice(0, 140));
   }
 }
-ok(Object.keys(OPENING_MOVES).length > 0 && applyOpening(src, DANGER_GROUNDS, { nowhere_field: { refKillsHead: 1 } }) === null, 'NG-10 a move onto a ground with no row was written');
+ok(applyOpening(src, DANGER_GROUNDS, { nowhere_field: { refKillsHead: 1 } }) === null, 'NG-10 a move onto a ground with no row was written');
 ok(applyOpening(src, DANGER_GROUNDS, { pyre_field: { gearLevel: 1 } }) === null, 'NG-10 a move of a field that is not a band field was written');
 /* refHeld (lane/depth-reading-fix): added after refKillsHead when the band carries it, dropped when it does not, nothing else moved */
 const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235, refHeld: 600 });

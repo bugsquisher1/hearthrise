@@ -41,6 +41,7 @@ import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
@@ -384,7 +385,9 @@ export function reserveWords(cs) {
     and 3 gp a party of four was home 14 seconds after Start Hunt, and Hunt Again did the same). What the press asks with (go-ask.js withDry), or ''. Pure. */
 export function emptyWords(heroes, hunt) {
   const dry = heroes.find((h) => reserveWords(h) && Object.values(supplyCells(h, hunt) || {}).some((c) => c && !c.own && c.store));
-  return dry ? reserveWords(dry) : '';
+  if (!dry) return '';
+  const gp = goldOf(dry) || 0;   // today's Hunts names both amounts, as its Before You Go line does
+  return gp > 0 && !(typeof document !== 'undefined' && uiIron(document)) ? t('prep.go_gold_under', { gold: gold(gp), keep: gold(goldFloorOf(dry) || 0) }) : reserveWords(dry);
 }
 
 /** ...or of Stamina: each of `heroes` whose Stamina reads 0m, "Maela ran out of stamina.", or '' (review 2026-12-23: one such hero had the party home

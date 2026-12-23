@@ -1833,6 +1833,13 @@ async function playtestRules(base) {
   const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
   const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);
   if (own.join() !== '0:mithril_arrows' || lent.join() !== '1:mithril_arrows') fails.push('AW-81 the company Start loads ' + JSON.stringify({ own, lent }) + ' (want each hero its own stack, none passed through Storage)');
+  /* what a saved loadout wears (upgrade-pick.js loadoutNeeds): the most copies one of them wears, less the ones on; no plain copy for a Rare's slot; none for the
+     one in use while the worn set fights as it does, all of it while it does not */
+  const { loadoutNeeds } = await imp('src/core/upgrade-pick.js');
+  const kit = (gear, o = {}) => ({ gear, discipline: 'shield', wearing: false, ...o }), rings = kit({ ring1: 'copper_ring', ring2: 'copper_ring', body: 'iron_platebody' });
+  const needs = [[[rings, kit({ ring1: 'copper_ring' })], 'shield', { ring1: 'copper_ring' }], [[kit({ body: 'iron_platebody' }, { pieces: { body: 'x' } })], 'shield', {}],
+    [[{ ...rings, wearing: true }], 'shield', {}], [[{ ...rings, wearing: true }], 'ranged', {}], [null, null, null]].map((a) => JSON.stringify(loadoutNeeds(.../** @type {[any, any, any]} */ (a)))).join(' ');
+  if (needs !== '{"copper_ring":1,"iron_platebody":1} {} {} {"copper_ring":2,"iron_platebody":1} {}') fails.push('AW-81 saved loadouts need ' + needs);
   /* AW-82 */
   const { CONSUMABLES } = await imp('src/data/consumables.js');
   const storeFood = Object.keys(CONSUMABLES).find((id) => CONSUMABLES[id].source === 'store' && CONSUMABLES[id].kind === 'food');

@@ -29,6 +29,8 @@
 //         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop);
 //         a Tower weapon's pocket is framed Rare and named with its Trait and rank, its kind line and worn slot say Rare, and the compare
 //         against it names its Trait (lane/tower-trait-reads)
+//   IS-6  WHAT ITS RULE NEEDS (2026-12-23): a Signature whose rule starts from an ability has a Requires row naming it and the weapon that
+//         plays it, red when this hero's weapon can't or its bar lacks it, and never red before the server has said either
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung;
@@ -157,6 +159,26 @@ async function pure(base) {
     const one = '<small>' + TX.ITEM_TEXT.sig_limit + '</small>' + TX.ITEM_TEXT.sig_one;
     for (const [what, tip] of [['the Signature piece', belt], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {})])]) if (!tip.includes(one)) out.push('IS-2 ' + what + '\'s card never says one plays a hero');
     if ([TIP.tipHtml('iron_sword', { piece: RARE }), TIP.tipHtml('steel_sword', {})].some((tip) => tip.includes(one))) out.push('IS-2 a Rare or a plain piece says one Signature plays a hero');
+  }
+  /* IS-6 THE REQUIRES ROW */
+  {
+    const piece = (sig, base) => ({ base, slot: 'x', rarity: 'signature', signature: sig, traits: [] });
+    const row = (sig, base, hero) => (TIP.tipHtml(base, { piece: piece(sig, base), ...hero }).match(/<p class="hw-tip-line hw-tip-needs( is-short)?"><small>Requires<\/small>([^<]*)<\/p>/) || []).slice(1).join('|');
+    const sword = { weapon: 'mithril_sword' }, shield = { weapon: 'mithril_sword', shield: 'practice_shield' }, hammer = { weapon: 'mithril_warhammer' }, staff = { weapon: 'maple_staff' };
+    for (const [what, got, want] of [
+      ['Kobold Idol in a shop, no hero', row('kobold_idol', 'cobalt_necklace', {}), '|Flame Strike (Sword)'],
+      ['Kobold Idol on a sword with Flame Strike on the bar', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: ['mend', 'flame_strike'] }), '|Flame Strike (Sword)'],
+      ['Kobold Idol on a sword without it', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: ['mend'] }), ' is-short|Flame Strike (Sword). Missing from the action bar'],
+      ['Kobold Idol before the server said the bar', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: null }), '|Flame Strike (Sword)'],
+      ['Kobold Idol on a hammer', row('kobold_idol', 'cobalt_necklace', { equipment: hammer, bar: ['stagger'] }), ' is-short|Flame Strike (Sword)'],
+      ['Barrow Knight\'s Blade beside a shield', row('barrow_knights_blade', 'mithril_sword', { equipment: shield, bar: ['challenge'] }), ' is-short|Turning Blow, no shield equipped'],
+      ['Barrow Knight\'s Blade for a hammer hero', row('barrow_knights_blade', 'mithril_sword', { equipment: hammer, bar: ['stagger'] }), '|Turning Blow, no shield equipped'],
+      ['Grave Guard\'s Mail on a healer\'s ward', row('grave_guards_mail', 'mithril_platebody', { equipment: staff, bar: ['protective_ward'] }), '|Any ability that casts a shield'],
+      ['Grave Guard\'s Mail on a hammer', row('grave_guards_mail', 'mithril_platebody', { equipment: hammer, bar: ['stagger'] }), ' is-short|Any ability that casts a shield'],
+      ['Ferry Pennies without Mend', row('ferry_pennies', 'mithril_earrings', { equipment: shield, bar: ['challenge'] }), ' is-short|Mend. Missing from the action bar'],
+      ['Cairn Belt, whose rule starts from no ability', row('cairn_belt', 'mithril_belt', { equipment: shield, bar: [] }), ''],
+    ]) if (got !== want) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+    if (/hw-tip-needs/.test(TIP.tipHtml('iron_sword', { piece: RARE }))) out.push('IS-6 a Rare carries a Requires row');
   }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
@@ -293,6 +315,12 @@ const MUTANTS = [
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],
   ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
   ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],
+  ['a Signature\'s card never says what it requires', 'src/shell/windows/item-tip.js', "  if (starts) h +=", "  if (false) h +="],
+  ['the Requires row is never red', 'src/shell/windows/item-tip.js', "(starts.short ? ' is-short' : '')", "''"],
+  ['the bar is never read', 'src/shell/item-lore.js', "|| !Array.isArray(hero.bar) ||", "|| true ||"],
+  ['the weapon is never read', 'src/shell/item-lore.js', "return { text: needs, short: true };", "return { text: needs, short: false };"],
+  ['Grave Guard\'s Mail asks for Shelter alone', 'src/data/signatures.js', "move: 'shelter', needs: 'any_shield',", "move: 'shelter',"],
+  ['a blade a shield silences says nothing of it', 'src/shell/item-lore.js', "s.weapon === 'sword' && !a.disciplines.includes('shield')", 'false'],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
   ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of []) h +="],
   ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],

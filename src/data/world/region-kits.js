@@ -117,19 +117,27 @@ export const REGION_KITS = Object.freeze({
       mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill
       bc_block_stack bc_split_block bc_stone_sledge bc_quarry_tools bc_windlass bc_water_butt bc_spear_stack bc_arms_crate bc_lean_to bc_cookpot
       bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game
-      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier`),
+      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
+      hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
+      gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile tower_scorch_mark`),
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
       shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
       banded_deserter cut_jackdaw turncoat_bowman pit_drowned sergeant_brill
-      body_taker gibbet_crow resurrection_woman gravedigger_ox hangman_crale`),
+      body_taker gibbet_crow resurrection_woman gravedigger_ox hangman_crale
+      lost_visitor quickthorn rosehip topiary_bull sir_yew
+      slagling goblin_coaler turncoat_smelter crucible the_old_furnace`),
     /* vaultdead and vaultliving: the Unmarked Catacombs' bodies, its own dead and what came in from outside; vault: its painted floor and its two
        signature pieces (lane/a-catacomb-art, tools/world-art/import-catacombs-2026-11-16.mjs) */
     /* bellstone: Bellstone Cut's five bodies; quarry: its painted floor and its two signature pieces (tools/world-art/import-bellstone-2026-12-14.mjs) */
+    /* mazefolk, maze: Quickthorn Maze's five, re-poured from bodies already drawn (tools/world-art/quickthorn-maze-2026-12-23.mjs), and its painted
+       hedges; it stands the bigger homes' garden pieces (homes, atlas-sets.js PLACE_SETS). STAGED with the ground */
+    /* smeltfolk, smelter: the Greenfire Smelter's five and its two standing pieces, re-poured from art already drawn (greenfire-smelter-2026-12-23.mjs), and
+       its painted floor; it stands the Lime Kilns' and the Burning Tower's coal pieces (kilns, tower). STAGED with the ground */
     /* gallowfolk, gallows: Gallowgate's five (the Gibbet Crow re-poured by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props (gg_*) and
        pieces, staged with the ground */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows'),
+    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows mazefolk maze homes smeltfolk smelter kilns tower'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
@@ -145,6 +153,10 @@ export const REGION_KITS = Object.freeze({
       bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
       /* the gibbet row on its mound and the body cart */
       gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_gibbet_row gg_body_cart') }),
+      /* STAGED (src/data/grounds/quickthorn_maze): the fountain on its lawn and Sir Yew's empty plinth */
+      quickthorn_maze: Object.freeze({ family: 'meadow', signature: ids('hm_stone_fountain statue') }),
+      /* STAGED (src/data/grounds/greenfire_smelter): the furnace over its run of slag and the crane with its copper bars */
+      greenfire_smelter: Object.freeze({ family: 'cave', signature: ids('gs_furnace gs_copper_crane') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
        the Carters' hoist): art/briefs/ground-unmarked_catacombs.txt. The two signature pieces landed in set vault (lane/a-catacomb-art). */

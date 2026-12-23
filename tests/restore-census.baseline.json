@@ -1431,7 +1431,7 @@
   },
   "hr_carry_parts": {
    "class": "seeded",
-   "replay": 120,
+   "replay": 130,
    "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
   },
   "hr_carry_ranks": {
@@ -2284,7 +2284,7 @@
   },
   "hr_piece_traits": {
    "class": "seeded",
-   "replay": 74,
+   "replay": 84,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Trait's slot, key, home ground and scope. Empty, every found piece is refused (piece_traits). Rebuilt from repo, never restored."
   },
   "hr_piece_value_hours": {
@@ -2485,7 +2485,7 @@
   },
   "hr_store_grounds": {
    "class": "seeded",
-   "replay": 27,
+   "replay": 29,
    "note": "Generated catalogue (1081-bench-cut-store-terms-catalogue.generated.sql, carrying 1061-store-step-catalogue whole; tools/gen-store-prices.mjs from src/data/danger.js DANGER_GROUNDS): each Danger scale ground's reference depth in the wage's unit (its gearLevel). Empty, hr_store_step prices a scale hunt's store at the hero's Level instead of its depth (never a refusal, no gold minted). Rebuilt from repo, never restored."
   },
   "hr_store_terms": {
@@ -2719,7 +2719,7 @@
   },
   "hr_trade_ground_bands": {
    "class": "seeded",
-   "replay": 27,
+   "replay": 29,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/data/danger.js DANGER_GROUNDS): one row a Danger scale ground, its band (gearLevel / tierSteps). hr_trade_band_open reads it: empty, every band past 0 is band_locked. Rebuilt from repo, never restored."
   },
   "hr_trade_kinds": {

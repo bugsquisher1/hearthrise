@@ -42,7 +42,7 @@ import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-as
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
-import { huntOf } from '../../../session/hunt-sections.js';
+import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { gold } from '../../../render/format.js';
 import { moveStorageMany, lockItems, giveItem } from '../../../session/storage-intents.js';
@@ -123,6 +123,7 @@ export function bagTipOpts(st, id) {
     skills: skillsOf(st.cs),
     level: heroLevel(st.cs),
     equipment: st.eq,
+    bar: barAbilities(st.cs),
     ground: heroGroundOf(st.cs),
     want: demandOf(st.cs, id),
   };

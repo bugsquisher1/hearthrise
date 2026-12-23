@@ -39,8 +39,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1081-bench-cut-store-terms-catalogue is APPLIED history; 1255-new-grounds-store-terms-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged
    items of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1248 and 1252, one file). */
 /* 1281-two-grounds-store-terms-catalogue is APPLIED history; 1297-six-grounds-store-terms-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
-/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1297-six-grounds-store-terms-catalogue.generated.sql is history; the store's ground prices whole: the Sewer's price Level 12 to 7. */
-export const OUT_NAME = '1605-early-levels-store-terms-catalogue.generated.sql';
+/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1297-six-grounds-store-terms-catalogue.generated.sql is history; 1605-early-levels-store-terms-catalogue (v0.3.39): the Sewer's price Level 12 to 7. */
+/* THE SECOND CHOICES (2026-12-23): 1605 ships before it; the Quickthorn Maze's and the Greenfire Smelter's price Levels, both grounds closed. A ground opened with no row here has no store depth. */
+export const OUT_NAME = '1720-closed-grounds-store-terms-catalogue.generated.sql';
 export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* The steps every row's twin is pinned at: the bottom, the Levels the econ lane measured (46, 60, 63, 70), Muster's held band in the

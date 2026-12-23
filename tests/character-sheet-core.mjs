@@ -7,7 +7,7 @@
 //                                                 a `fixture:` line or a line with no CS id is HARNESS, never a catch
 //                                                 (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/core/progression.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
+// mutant-anchors: src/data/text/character.js src/core/progression.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
 //
 //   CS-X1 ONE XP FORMULA: grantXp pays exactly base × (1 + all + combat on a
 //         combat skill) with the parts xpMultiplierParts answers, and the sheet's
@@ -19,6 +19,7 @@
 //   CS-M1 THE ARMOUR LINES ARE THE FIGHT'S (ruling K7): the sheet's dodge, absorb and ward
 //         are mitigation.js's profile for the worn set at the character's own Level, the
 //         one the settle writes on the hero's unit
+//   CS-D1 THE DEFENSE NUMBER takes a shield and no armor, and the Character window's tooltip says so
 //   CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the
 //         engine's own roll on a regular of its Level as the formula writes one (a foe with no evasion is the rail)
 //   CS-V1 THE ENGINE VERSION RIDES EVERY PUT: runSheet hands the put the
@@ -93,6 +94,12 @@ async function rules(root) {
   if (sm.dodge_pct !== want.dodgePm / 10 || sm.absorb_pct !== want.absorbPm / 10 || sm.ward !== want.ward) {
     fails.push('CS-M1 the sheet shows dodge ' + sm.dodge_pct + '% absorb ' + sm.absorb_pct + '% ward ' + sm.ward + ', the settle fights at ' + JSON.stringify(want) + ' (Level 10)');
   }
+  // CS-D1 THE DEFENSE NUMBER: a shield adds to it and armor does not, and the tooltip of the Character window says so (town review T61)
+  const defOf = (equipment) => S.characterSheetOf(Object.assign({}, env, { equipment }), perks, Date.now()).defence;
+  const bare = defOf({}), plate = defOf({ helmet: 'bronze_helm', body: 'mithril_platebody' }), shield = defOf({ offhand: 'ironbound_shield' });
+  if (plate !== bare || !(shield > bare)) fails.push('CS-D1 Defense reads ' + bare + ' bare, ' + plate + ' in plate and ' + shield + ' with a shield: the Character window\'s tooltip says only a shield adds to it');
+  const tip = (await imp('src/data/text/character.js')).CHARACTER_TEXT.tip_defense;
+  if (!/shield/i.test(tip) || !/armor counts toward physical and elemental protection/i.test(tip)) fails.push('CS-D1 the Defense tooltip reads: ' + tip);
   // CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the engine's own roll against a
   // regular of its Level as the formula writes one; a hero whose Melee is the reference hero's at that Level reads the formula's 85%.
   {
@@ -134,6 +141,7 @@ async function rules(root) {
 }
 
 const MUTANTS = [
+  ['the Defense tooltip counts armor', 'src/data/text/character.js', 'Defense from a shield, added to the Defense skill. Armor counts toward Physical and Elemental Protection.', 'Defense from armor and a shield, added to the Defense skill.'],
   ['grantXp drops the combat part', 'src/core/progression.js', 'const combat = COMBAT_XP_SKILLS.indexOf(skillId) >= 0 ? parts.combat : 0;', 'const combat = 0;'],
   ['the sheet prices its own XP split', SHEET, "perks: round(lasting.all, 4)", "perks: round(lasting.all + now.combat, 4)"],
   ['the sheet reads a key its fingerprint misses', SHEET, "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS);", "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS); void env.enchant;"],

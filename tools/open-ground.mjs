@@ -184,7 +184,7 @@ const seqs = (/** @type {boolean} */ own) => readdirSync(MIG).filter((f) => (f.i
 const free = Math.max(...seqs(false)) + 1, from = argv.includes('--from') ? Number(argv[argv.indexOf('--from') + 1]) : seqs(true)[0] || free;
 if (!(from >= free)) die('--from ' + from + ' stands under a file already on this tree (' + (free - 1) + '): this opening refills whole lists, so its files come last. Use ' + free + ' or higher');
 const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPLIED (' + ids.join(' and ') + ' opened, tools/open-ground.mjs): the whole ';
-const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, before the edge deploy. Undo: the file it replaces, applied again.';
+const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, EDGE-ORDER: before. Undo: the file it replaces, applied again.';
 /** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
 function whole(/** @type {string} */ tool, /** @type {string} */ to, /** @type {string} */ what) {
   const names = /(const OUT_NAME = '|const OUT_FILE = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/;

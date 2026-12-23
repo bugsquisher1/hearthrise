@@ -94,7 +94,7 @@ export const LAUNCHER_GROUPS = Object.freeze([
 ]);
 
 export const SHELL_WINDOWS = Object.freeze([
-  Object.freeze({ id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts' }),
+  Object.freeze({ id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts', ironHelp: 'windows.help_hunts_iron' }),
   Object.freeze({ id: 'inventory', size: 'm', ironWidth: 880, besideWidth: Object.freeze({ id: 'storage', w: 472 }), keepsPlace: true, label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
@@ -106,7 +106,7 @@ export const SHELL_WINDOWS = Object.freeze([
      Under ?ui=iron it is the approved map with the picked talent beside it (2026-12-22), one face: a map, so L (it rises over the bar in town),
      at its own width. */
   Object.freeze({ id: 'talents', size: 'l', ironWidth: 1104, label: 'Talents', key: null, noShortcut: true, launcher: false, section: 'talents', glyph: 'uiStar', width: 1000,
-    object: 'plain', over: true, help: 'windows.help_talents' }),
+    object: 'plain', over: true, help: 'windows.help_talents', ironHelp: 'windows.help_talents_iron' }),
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */

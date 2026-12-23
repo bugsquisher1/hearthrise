@@ -130,7 +130,7 @@ export function gainsOf(before, after, cost = false) {
     const d = cost ? before[k] - after[k] : after[k] - before[k];
     if (d < EPS) continue;
     /* less damage taken reads with a minus, so a cost there reads with a plus */
-    const sign = (k === 'steady') === cost ? '+' : '-';
+    const sign = (k === 'steady') === cost ? '+' : MINUS;
     out.push({ label: label[k], text: sign + (k === 'steady' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;

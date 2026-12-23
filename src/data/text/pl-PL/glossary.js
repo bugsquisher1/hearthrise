@@ -10,7 +10,7 @@ export const GLOSSARY = {
   tip_risk: 'Określa, jak dużo drużyna ryzykuje, zanim cofnie się na mniejszą Głębię. Na Śmiałym potwory biją o 15% mocniej i bohaterowie mogą zginąć, ale Rzadkie trafiają się o 25% częściej.',
   word_stamina: 'Wigor',
   tip_stamina: 'Dzienny czas polowania: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie mogą wrócić do ostatniej pracy w mieście.',
-  word_hunting_block: 'Blok polowania',
+  word_hunting_block: 'Dodatkowy czas polowania',
   tip_hunting_block: '{hours} h wigoru więcej, za złoto. Każdy następny kosztuje więcej, do {perDay} dziennie.',
   tip_target: 'Którego potwora bohater atakuje najpierw.',
   tip_distance: 'Jak daleko od celu trzyma się bohater. Z włączonym Pościgiem podchodzi do celu.',

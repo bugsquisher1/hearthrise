@@ -799,7 +799,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         || sent[0].body.p_stokes !== null || sent[0].body.p_count !== 1 || sent[0].body.p_key !== 'bronze' || sent[0].body.p_chest !== 'great_hearth') fails.push('TW-4 Use sent ' + JSON.stringify(sent));
       c = await chestView(page);
       /* a piece the hero is under says what it asks after its line (qa13-ui, gear-gate.js withNeed), as every row that lists it does */
-      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Worrier II · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
+      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Pruning Cut II · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
         fails.push('TW-4 the answer reads ' + JSON.stringify([c.result, c.keysShown, c.hand]));
       /* THE REVEAL, WHERE THE CHEST SITS: the opened key's own strip, its box over the shut chest's place (2 CSS px an art px), the weapon the
          server named rising in its column; a repaint never replays it */

@@ -1363,6 +1363,11 @@
         "bytes": 4211792,
         "on": "2026-12-22",
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4213540,
+        "on": "2026-12-23",
+        "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
       }
     ]
   }

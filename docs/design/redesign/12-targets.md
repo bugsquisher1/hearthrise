@@ -1003,7 +1003,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **How it plays:** a new company climbs the Tower for its best floor and its checkpoints. The first key is on Floor 40, a Bronze one, and the Tower says so from the first climb: "Next Key, Bronze Key, Floor 40", and "Next key" stands beside that landing on the drawing.
 
-**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 80, Gold 120, Platinum 140). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
+**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 70, Gold 120, Platinum 130; section 7.2 of `28-named-pieces.md`). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
 
 **Fixed** (client, `tests/tower-window.mjs` TW-2 and its mutant, `tests/catacombs-window.mjs` CT-1): "Next key" and the Next Key box read the first landing past the best that GIVES a key on the server's own rows (`nextKeyLanding`), where they read the next landing whether it gave one or not (a best of 0 said Floor 10, a best of 16 said Floor 20). The same class in the Catacombs' doors (`nextKeyDoor`). The page test's fixture held a Bronze key at Floor 10, which is why it was green, so the new cases read the game's own rows.
 

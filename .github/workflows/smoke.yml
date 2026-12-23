@@ -8038,6 +8038,12 @@ jobs:
         run: |
           node tests/hunt-restock-race.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      # tests/loadout-race.mjs
+      - name: Saved loadout races - Equip Loadout, a Save, a sale and a hunt's end beside a Start (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/loadout-race.mjs
+          node tools/mutant-gate.mjs node tests/loadout-race.mjs --mutate
       # tests/market-race.mjs
       - name: Market and store races - two buyers, a cancel, the sweep, a give, the day caps, the store's day and Wanted orders at once (PostgreSQL 17)
         if: ${{ !cancelled() }}

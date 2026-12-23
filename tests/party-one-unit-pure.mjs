@@ -60,6 +60,7 @@ async function pure(base) {
     PU: await import(u('src/app/party-unit.js')),
     PF: await import(u('src/world/party-follow.js')),
     PEL: await import(u('src/shell/party-end-lines.js')),
+    AL: await import(u('src/shell/alerts.js')),
     WA: await import(u('src/shell/widgets/alerts.js')),
     PR: await import(u('src/shell/party-result.js')),
     PT: await import(u('src/render/player-text.js')),
@@ -148,6 +149,20 @@ async function pure(base) {
     if (JSON.stringify(shown) !== JSON.stringify(['Party ended: out of stamina', 'Solo’s hunt has ended'])) fails.push('PU-3 the lines read ' + JSON.stringify(shown));
     const got = [await press('alert-x', 2), await press('alert-do', 2)];
     if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
+    /* a climb goes on without the heroes knocked out: no line says the party ended while one fights, and the last one's does (?ui=iron, T121) */
+    const climb = (iron, on, viewed = 5) => {
+      const spat = { ...ended(0, 'died'), hunt_id: 'the_burning_tower' }, seats = partySection(0, [0, 1, 2, 3]), kept = new Map();
+      seats.members[1].hunting = on;
+      const cs = { ...partyHero(0, [0, 1, 2, 3], [], { hunt: spat, party: seats }), record: { residue: {} }, subscribe: () => () => {}, setResidue: (k, v) => { kept.set(k, v); return true; } };
+      const had = globalThis.document, away = { ...hero(5, { now: NOW, name: 'Solo' }), record: { residue: {} }, subscribe: () => () => {}, setResidue: () => true };
+      globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: () => (iron ? 'iron' : null) } });
+      try {
+        const list = M.AL.createAlertCenter({ viewed, character: (slot) => (slot === 5 ? away : cs), characters: () => [cs, away], subscribe: () => () => {} }).list();
+        return list.length + ':' + M.WA.shownAlerts({ alerts: { list: () => list } }).map((a) => a.text).join();
+      } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
+    };
+    const climbs = [climb(true, true), climb(true, false), climb(false, true)].join(' | ');
+    if (climbs !== '1: | 1:Party ended: knocked out | 1:Party ended: knocked out') fails.push('PU-3 a hero knocked out of a climb that goes on: ' + climbs);
     /* the party's own Leave under ?ui=iron: each hero leaves at its own swing, and the open report says them all (hunting review 2026-12-23) */
     const leave = (slot, why, s) => partyHero(slot, [0, 1, 2, 3], [], { hunt: { ...ended(slot, why), session: { end_reason: why, ended_at: new Date(Date.parse(NOW) + s * 1000).toISOString() } } });
     const told = (iron, rest, why = 'left') => { const on = leave(0, why, 0); return rest.map((cs) => M.PEL.onCard(cs, { viewed: 0, character: () => on }, iron)).join(); };
@@ -271,6 +286,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
   ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'if (leftOf(cs, cur.id)) return null;', ''],

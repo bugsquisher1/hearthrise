@@ -35,6 +35,7 @@
 //   EI-16 Leave Hunt on the report asks on the foot's own line, beside its Confirm, and the second press leaves once (H136)
 //   EI-17 a running report has one scrollbar, its column's: held a few px short above the action bar it asks for no more, and a name on two lines makes no window taller (H146)
 //   EI-18 Hunt Again for the player's own four with no food and gold under the Gold Reserve asks first, as Start Hunt does, and the second press goes (H150)
+//   EI-19 a hunt that ended on a full bag: the report's main press is Open Inventory while the bag is full, and only then; every press lies whole in the foot
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
@@ -394,6 +395,29 @@ const openReport = async (o) => {
   return wait(o.page, (w) => { const h = document.querySelector(w + '.hsum-title'); return !!h && h.getClientRects().length > 0; }, HS, 8000);
 };
 const drawn = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel);
+/* a hunt the full bag ended, and the same with room made since: what stands in the foot, the main press marked */
+async function fullBagRule({ fails, open, shot }) {
+  const KINDS = ['rat_tail', 'bones', 'slime_gel', 'wolf_pelt', 'copper_ore', 'tin_ore', 'iron_ore', 'oak_log', 'pine_log'];
+  for (const [name, cap, want] of [['full', KINDS.length, 'Hunt Again Open Inventory* Expand Bag Close'], ['room', 100, 'Return to Town Hunt Again']]) {
+    const f = firstHunt({ card: { reason: 'bag_full', lvFrom: 21, lvTo: 21, ups: [] } });
+    const o = await open({ ...VIEW, before: iron, oneHero: true, residue: f.residue, mutateEnv: (e) => {
+      f.mutateEnv(e); e.recruits = null; e.level = Object.assign({}, e.level, { level: 21 }); e.inventory = Object.fromEntries(KINDS.map((k) => [k, 30]));
+      e.state = Object.assign({}, e.state, { bank_cap: cap }); e.bag_expand = { cap, rung: 0, max: 5, next: { offer: 'bag.first', gold: 2000, adds: 5 } };
+    } });
+    if (!o.up || !(await openReport(o))) fails.push('EI-19 CONTROL: no report, ' + name);
+    else {
+      await o.page.waitForTimeout(500);
+      await shot(o.page, 'early-bag-' + name);
+      const at = await o.page.evaluate((w) => {
+        const foot = document.querySelector(w + '.hsum-foot').getBoundingClientRect(), l = [...document.querySelectorAll(w + '.hsum-actions button')].filter((b) => b.getClientRects().length);
+        return { say: l.map((b) => b.textContent + (b.classList.contains('is-primary') && !b.disabled ? '*' : '')).join(' '), out: l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < foot.left || r.right > foot.right + 1; }).map((b) => b.textContent) };
+      }, HS);
+      if (at.say !== want || at.out.length) fails.push('EI-19 with the bag ' + name + ' the foot offers ' + JSON.stringify(at));
+    }
+    if (o.errors.length) fails.push('EI-19 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
 async function reportRule({ fails, open, shot }) {
   let o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt() });
   if (!o.up || !(await openReport(o))) fails.push('EI-6 the first Hunt Report did not open');
@@ -824,7 +848,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -880,6 +904,8 @@ const MUTANTS = [
   ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],
   ['EI-6 a row of empty Seal squares', 'src/shell/windows/report-side.js', "prop(seals, 'hidden', !any);", "prop(seals, 'hidden', false);"],
   ['EI-6 a healer without recruits is told no Healing Done (H165)', 'src/shell/windows/report-side.js', "['ironhud.healed', cur.healed || null], ", ''],
+  ['EI-19 a full bag leads back out', 'src/shell/windows/report-foot.js', 'full = !!room && room.used >= room.cap;', 'full = false;'],
+  ['EI-19 Open Inventory leads with room in the bag', 'src/shell/windows/report-foot.js', 'full = !!room && room.used >= room.cap;', 'full = !!room;'],
   ['EI-6 the way on lies over an unopened Rare', 'src/shell/windows/report-stage.js', 'open: !p, paid', 'open: true, paid'],
   ['EI-6 Travel goes nowhere', 'src/shell/windows/report-next.js', "attr(go, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['EI-6 every lone report is the first hunt', 'src/shell/windows/hunt-summary.js', '&& !!cur && cur.lvFrom === 1', ''],

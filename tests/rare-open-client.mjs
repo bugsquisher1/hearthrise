@@ -147,6 +147,11 @@ async function pure(base) {
   is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
+  /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */
+  const HS = await load('src/session/hunt-summaries.js'), ten = Array.from({ length: 10 }, (_, i) => ['kind_' + i, i + 1]), kept10 = HS.sanitizeSummary({ id: 's', loot: ten }).loot, all = LF.topLoot([], kept10, [], 'a', 0);
+  is('RC-6 Loot Kept is every kind found', D.lootKept(new Map([[0, { loot: kept10 }]]), all).map((r) => [r.it, r.n]), ten);
+  is('RC-6 every kind kept is judged for the heroes', all.map((r) => r.it), ten.map((r) => r[0]));
+  is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
@@ -288,6 +293,9 @@ const MUTANTS = [
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 Loot Kept follows the hero on screen', 'src/shell/loot-for.js', 'if (at !== null) finds.sort((a, b) => place(a) - place(b));', ''],
+  ['RC-6 the card keeps the best six', 'src/session/hunt-summaries.js', 'const LOOT_KEPT = 96;', 'const LOOT_KEPT = 6;'],
+  ['RC-6 Loot Kept is a top list', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', '(list || []).slice(0, TOP_FINDS)'],
+  ['RC-6 Top Loot lists the lot', 'src/shell/loot-for.js', 'at === null ? (list || []).slice(0, TOP_FINDS) : list || []', 'list || []'],
   ['RC-6 the first kills follow the hero on screen', RD, '[...cards].sort(([a], [b]) => a - b).flatMap(', '[...cards].flatMap('],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],

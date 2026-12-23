@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/qa/fastforward/ready.mjs — A LOCAL WORLD WITH A READY ACCOUNT, SO EVERY SCREEN OPENS WITHOUT LEVELING (2026-12-23, for the owner's play of ?ui=iron).
+//
+//   node tools/qa/fastforward/ready.mjs --port 8787        the game at http://127.0.0.1:8787/play.html?ui=iron, the door at http://127.0.0.1:8788
+//   ... --level 40 --hours 10                              the heroes' Level, and the hours of their first hunt
+//
+// It is tools/qa/fastforward/serve.mjs beside this process, then one player at its real screens: signs up, makes the first hero, recruits the other three (one of
+// each way), wears what the jump gave them, hunts and comes home. The jump, the gold and the Storage goods are FAKED (serve.mjs /boost and /sql); the Rares, the
+// caches, the kills and the Hunt Report are the engine's own. Any other address and password makes a fresh account in the same world. Nothing leaves the machine
+// and the world ends with this process (the seeding browser's profile stays in the temp folder). It prints READY with the sign-in, or NOT READY with the step
+// that failed and exits 1.
+// mutant-anchors: none — a manual QA tool, no guard
+// ════════════════════════════════════════════════════════════════════════
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ITEMS } from '../../../src/data/items.js';
+
+const opt = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
+const port = Number(opt('--port', 8787)), level = Number(opt('--level', 40)), hours = Number(opt('--hours', 10));
+const ACCOUNT = 'ready', LEAD = 'Aldric', MATES = ['Maela', 'Corin', 'Brannoc'], GOLD = 3000000;
+/* Storage: what the trades take and make, a few hundred of each (an id this build does not have is left out) */
+const STORED = { oak_log: 600, willow_log: 400, maple_log: 300, iron_ore: 500, coal: 500, mithril_ore: 200, iron_bar: 200, steel_bar: 200, mithril_bar: 80,
+  raw_trout: 300, raw_salmon: 200, cooked_trout: 200, cooked_salmon: 150, cooked_lobster: 150, bones: 400, wheat: 300, turnip: 200, carrot: 150 };
+
+/* its own process: the world refuses every fetch off its own port, and the door is one */
+const world = spawn(process.execPath, [fileURLToPath(new URL('./serve.mjs', import.meta.url)), '--port', String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
+process.on('exit', () => world.kill());
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(0));
+await new Promise((up, down) => { world.stdout.on('data', (b) => { process.stdout.write(b); if (String(b).includes('fastforward: game')) up(); }); world.on('exit', (c) => { console.error('NOT READY: the world stopped (' + c + ')'); process.exitCode = 1; down(new Error('the world stopped')); }); });
+const { session, PASSWORD } = await import('./player.mjs');
+let at = 'open the page', s = null, failed = false;
+try {
+  s = await session({ port, account: ACCOUNT, profile: mkdtempSync(join(tmpdir(), 'hr-ready-')), viewport: { width: 1911, height: 936 } });
+  const { page } = s, wait = (ms) => page.waitForTimeout(ms), act = (win, name) => `[data-hs-win="${win}"] [data-hs-act="${name}"]`;
+  page.setDefaultTimeout(30000);
+  await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+  const back = async () => { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(2500); };
+  const boost = async (name, way, to) => { const r = await s.door('boost', { name, way, level: to, gold: GOLD, food: 400 }); if (!r.ok) throw new Error(r.error); return r; };
+
+  at = 'sign up'; await s.ensureSignedIn();
+  at = 'make the first hero'; await s.createHero(LEAD, 'tank'); await wait(2000);
+  at = 'recruit the other three'; await boost(LEAD, 'tank', 5); await back();
+  await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'recruit'); document.querySelector('.hs-shell').append(b); b.click(); });
+  await page.waitForSelector('[data-hs-win="recruit"] .rc-name input');
+  const names = await page.$$('[data-hs-win="recruit"] .rc-name input');
+  for (const [i, n] of names.entries()) await n.fill(MATES[i]);
+  await page.click(act('recruit', 'recruit-send'));
+  for (let i = 0; (await s.sql('select 1 from public.character_names where name = any($1)', [MATES])).length < 3; i++) { if (i > 40) throw new Error('three recruits never came'); await wait(500); }
+  at = 'jump them to Level ' + level;
+  for (const [name, way] of [[LEAD, 'tank'], [MATES[0], 'healer'], [MATES[1], 'ranger'], [MATES[2], 'club']]) await boost(name, way, level);
+  const uid = (await s.sql('select user_id from public.character_names where name = $1', [LEAD]))[0].user_id;
+  for (const [id, n] of Object.entries(STORED)) if (ITEMS[id]) await s.sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict do nothing', [uid, id, n]);
+  await back();
+
+  /* each hero wears the better pieces, at the Inventory's own press */
+  const see = async (slot) => { await page.click(`.char-tab[data-slot="${slot}"]`); await wait(1500); };
+  const open = async (code, win) => { if (!(await page.$(`[data-hs-win="${win}"]`))) await page.keyboard.press(code); await page.waitForSelector(`[data-hs-win="${win}"]`); await wait(1000); };
+  for (const slot of [0, 1, 2, 3]) {
+    at = 'gear hero ' + (slot + 1); await see(slot); await open('KeyB', 'inventory');
+    const up = await page.$(act('inventory', 'equip-upgrades') + ':not([disabled])');
+    if (up) { await up.click(); await wait(2500); }
+  }
+  await page.keyboard.press('Escape'); await see(0);
+
+  /* two hunts with the browser away, a day in town after each: their finds, their reports, full Stamina */
+  for (const [ground, h] of [[null, hours], ['the_icehouse', Math.ceil(hours / 3)]]) {
+    at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
+    await open('KeyH', 'hunts');
+    if (ground) { await page.click(`[data-hs-win="hunts"] [data-hunt="${ground}"]`); await wait(800); }
+    await page.click('[data-hs-win="hunts"] button:has-text("Start Hunt")'); await wait(1500);
+    const anyway = await page.$('[data-hs-win="hunts"] button:has-text("Enter Anyway")'); if (anyway) await anyway.click();   // a ground above their Level, a full bag: it asks once
+    await page.waitForSelector('[data-hs-widget="hunt-topbar"]'); await wait(3000);
+    await page.goto('about:blank');
+    await s.door('wait', { minutes: h * 60, away: 1 });
+    await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(3000);
+    at = 'leave the hunt'; const leave = page.locator('[data-hs-act="leave"]:has-text("Leave Hunt")').first();
+    await leave.click(); await wait(400); await leave.click(); await wait(6000);
+    await page.goto('about:blank'); await s.door('wait', { minutes: 24 * 60 });
+    await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(2500);
+  }
+} catch (e) {
+  failed = true; console.error('NOT READY at "' + at + '": ' + String((e && e.message) || e).slice(0, 400));
+  if (s) await s.page.screenshot({ path: join(tmpdir(), 'hr-not-ready.png') }).catch(() => {});
+}
+if (s) await s.close().catch(() => {});
+if (failed) process.exit(1);
+console.log(`READY  http://127.0.0.1:${port}/play.html?ui=iron   ${ACCOUNT}@local-world.test   ${PASSWORD}`);

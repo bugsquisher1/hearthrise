@@ -35,7 +35,7 @@ import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
 import { subjectOf, afterIt, huntHold } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
-import { tw } from './iron-words.js';
+import { keptWords, kitInUse, tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
 
 /** A plain stack whose sale comes to this or more is asked about first. */
@@ -152,7 +152,7 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
   const { sc } = st, me = heroFacts(cs), row = me && verdictFor(itemOf(sub.piece || sub.id), me);
   if (!row || !row.slot || row.need || huntHold(row, sub.id, sub.piece)) return;
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
-  if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
+  if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off), kit: kitInUse(cs) }; repaint(); return; }
   sc.ask = null;
   afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {
@@ -161,7 +161,7 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
     itemDoors.wear(st, repaint, row.slot, sub.id, 'item').then((r) => { if (r && r.error === 'armed') itemDoors.wear(st, repaint, row.slot, sub.id, 'item'); });
     return;
   }
-  const hunt = huntGear(cs), done = () => (hunt ? t('bag.hunt_goes_on') : mine ? '' : t('details.said_equipped', { item: itemName(sub.id), hero }));
+  const hunt = huntGear(cs), done = () => (hunt ? t('bag.hunt_goes_on') : mine ? keptWords(cs) : t('details.said_equipped', { item: itemName(sub.id), hero }));
   if (mine) sc.wearing = { slots: [row.slot], items: [] };
   speak(st, repaint, async () => { try { return await putOn(st.account, cs, sub.piece, row.slot); } finally { sc.wearing = null; } }, t('bag.equipping'), done, 'item');
 }

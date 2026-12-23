@@ -155,12 +155,12 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3', 'TI-4')) {
       await play('TI-3', world({ me: 13, others: [17, 14, 12], paid: 20, cat: [0, 0, 0, 0] }), null, async (page, s, look) => {
         const r = await look();
-        if (r.need !== 'All heroes must clear Floor 20. The party can then start at Floor 21.') fails.push('TI-3 all of them reads ' + r.need);
+        if (r.need !== 'All heroes must clear Floor 20 to start at Floor 21.') fails.push('TI-3 all of them reads ' + r.need);
         if (/gp/.test(r.keeper) || !/^Next Key: Bronze, Floor 40Keeper: Goblin Scavenger27 Floors to Go$/.test(r.nx)) fails.push('TI-4 a landing already paid, under the first key, reads ' + JSON.stringify([r.keeper, r.nx]));
         await tab(page, 'catacomb');
         const c = await look();
         await shot(page, 'tower-iron-first-room');
-        if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10. The party can then start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
+        if (!/^Personal Best \/ None Yet \/ Tyler$/.test(c.plates[0]) || c.need !== 'All heroes must clear Room 10 to start at Room 11.') fails.push('TI-3 a first descent reads ' + JSON.stringify([c.plates[0], c.need]));
       });
       await play('TI-3', world({ me: 24, others: [] }), null, async (page, s, look) => { const r = await look(); await shot(page, 'tower-iron-alone'); if (r.need !== 'Tyler must clear Floor 30 to start at Floor 31.' || !/^Checkpoint \/ Floor 20/.test(r.plates[1])) fails.push('TI-3 a hero alone reads ' + JSON.stringify([r.need, r.plates[1]])); });
       for (const [w, line] of [[{ me: 24, others: [], cat: [0] }, 'Tyler must clear Room 10 to start at Room 11.'], [{ cat: [26, 26, 14, 12] }, 'Maela and Tamsin must each clear Room 20. The party can then start at Room 21.']]) await play('TI-3', world(w), null, async (page, s, look) => {

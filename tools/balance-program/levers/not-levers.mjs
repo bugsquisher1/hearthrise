@@ -94,7 +94,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/crown-store.js#CROWN_STORE_RULE', why: 'perDay, the most things one account may buy from the store a UTC day: a blast radius against a runaway client (the file\'s header), never a price or a pace' },
   { at: 'src/data/crown-store.js#CROWN_PRICE_MAX', why: 'the dearest a store row may be: the buy verb\'s shape check and the table\'s CHECK, a bound on the CROWN_STORE prices above, not a price' },
   { at: 'src/data/crown-store.js#crownStoreProblems', why: 'the store rows\' validator: its bounds (1 to 500 rows, perDay 1 to 100) are the valid range of the non-lever tables above' },
-  { at: 'src/data/lang.js#formFor', why: 'the plural rule of a language (words)' }, { at: 'src/data/server-words.js#whenWords', why: 'the parts of a date as the server writes it (words)' }, { at: 'src/data/clans.js#*', why: 'clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)' },
+  { at: 'src/data/lang.js#formFor', why: 'the plural rule of a language (words)' }, { at: 'src/data/server-words.js#WEEK_MS', why: 'the length of a week' }, { at: 'src/data/server-words.js#whenMs', why: 'the parts of a date as the server writes it (words)' }, { at: 'src/data/clans.js#*', why: 'clan names, tags, the member limit, and the days an invite, a request and an absent leader wait: who is in a clan and who leads it, never gold, items or XP (the founding gold is econ.clans)' },
   { at: 'src/data/danger.js#DEPTHS', why: 'how many depths a ground\'s band is cut into for the player\'s "Depth N of 20" words (12-targets 3.1): display, the server and the engine read steps' },
   { at: 'src/core/hunt/danger.js#stepRatio', why: 'a memo bound (4096 power-step ratios kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/amount.js#ratioOf', why: 'a memo bound (8192 power-step ratios kept): a cache size, no outcome reads it' },
@@ -110,7 +110,6 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/personal-loot.js#waitAt', why: 'the numeric area under the pity curve: its span and slices, no outcome moves with them; the levers are PERSONAL_LOOT' },
   { at: 'src/core/personal-loot.js#pityLift', why: 'the halvings of a root find: a precision, the lever is the bonus it is handed (RISKS.bold.findPm, a weekend row)' },
   { at: 'src/core/reference-company.js#HEROES', why: 'the reference company is four heroes by definition (04 section 1): a shape, as REF_HEROES' },
-  { at: 'src/core/borrow-blow.js#referenceBlow', why: 'a memo bound (4096 discipline and Level blows kept): a cache size, no outcome reads it; the blow itself is combat.js playerCombatRolls on the gear and reference-hero rows' },
   /* rulings (Tyler's numbers, not dials: validate refuses a move) */
   { at: 'src/data/time-blocks.js#RULED', why: 'Tyler\'s ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting and 4 town-work blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)' },
   { at: 'src/core/gold-estimate.js#roundAbout', why: 'display rounding of the Hunts window\'s estimate to two significant figures (a power of ten): no fight, purse or clock reads it' },
@@ -138,8 +137,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/statuses.js#slowAt', why: 'rounding (+500 / 1000)' }, { at: 'src/core/hunt/heal-cut.js#healCutPmOf', why: 'a bound: a heal cut never takes a heal whole (999 of 1000)' }, { at: 'src/data/gear-tiers.js#round5', why: 'rounding to fives' },
   /* the Roads (lane/roads-sample): units, rounding, a memo bound, a road's stone numbering */
   { at: 'src/core/hunt/talent-rows.js#scaled', why: 'a unit conversion (two permilles in millionths)' }, { at: 'src/core/hunt/talent-rows.js#moddedRow', why: 'a unit conversion (two permilles in millionths)' },
-  { at: 'src/core/talents.js#borrowBand', why: 'rounding (an epsilon under a whole openRound)' }, { at: 'src/core/talents.js#grantsOf', why: 'a memo bound (2048 grants kept): a cache size, no outcome reads it' },
-  { at: 'src/core/hunt/talent-rows.js#lentModsOf', why: 'a memo bound (256 borrow lists kept a grant): a cache size, no outcome reads it (lane/e5-borrowing)' },
+  { at: 'src/core/talents.js#grantsOf', why: 'a memo bound (2048 grants kept): a cache size, no outcome reads it' },
   { at: 'src/core/talents.js#standingBuild', why: 'a memo bound (512 Levels of the standing rule\'s build kept a standing): a cache size, no outcome reads it (lane/arm-talents-temper)' },
   { at: 'src/core/talent-picks.js#FAR', why: 'a bound: the Level a route\'s order is asked at, past every Level there is, so the whole route is listed; no hero plays at it' },
   { at: 'src/core/talent-picks.js#SPARE', why: 'a bound: how long a saved route goes on in its first skill, past every point a hero can earn; the server judges each point (1360)' },

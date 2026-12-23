@@ -8,7 +8,7 @@ import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../src/da
 import { ABILITIES } from '../../src/data/abilities.js';
 import { TALENT_SAYS } from '../../src/data/talent-says.js';
 import { TALENTS_TEXT } from '../../src/data/text/talents.js';
-import { spendSuggested, pointsAt, pointsSpent, buildProblems, grantsOf, optionsOf, borrowBand, vowSlotsAt, spendProblem } from '../../src/core/talents.js';
+import { spendSuggested, pointsAt, pointsSpent, buildProblems, grantsOf, optionsOf, vowSlotsAt, spendProblem } from '../../src/core/talents.js';
 import { nodeStates, routeTo, stonesFor } from '../../src/core/talent-route.js';
 import { tipWords, tipAt } from '../../src/shell/talent-tips.js';
 import { DANGER } from '../../src/data/danger.js';
@@ -31,14 +31,13 @@ const early = { name: 'early', hero: 'Maela', disc: 'restoration', level: 6, aut
   plan: [['greater_mend.r3', true], ['greater_mend.x1', 'split_mending'], ['greater_mend.w1', true]],
   focus: 'greater_mend.x1', hunting: true };
 
-// 2. ADVANCED: Maela, Level 60, most of Restoration owned, the Lifeline vow raised, Use Shelter at the border town, 1 point left,
+// 2. ADVANCED: Maela, Level 60, most of Restoration owned, the Lifeline vow raised, points left,
 //    and Protective Ward's second choice open in front of her.
 const advB = take({}, fill([
   ...road('greater_mend', 'w2'), ...road('circle_of_renewal', 'w2'), ...road('spring_tide', 'w2'), ...road('green_sickness', 'w2'),
   ...road('protective_ward', 'r5'), ...road('mend', 'w2')]));
 advB['greater_mend.open'] = 4;
 advB['vow.lifeline'] = true;
-advB['border.shield_restoration.town'] = 'use_shelter';
 const advanced = { name: 'advanced', hero: 'Maela', disc: 'restoration', level: 60, auto: false, build: advB,
   plan: [['protective_ward.x2', 'quick_ward']], focus: 'protective_ward.x2', hunting: false };
 
@@ -47,17 +46,14 @@ const taken = { name: 'taken', hero: 'Maela', disc: 'restoration', level: 60, au
   before: advB, plan: [], focus: 'protective_ward.x2', justTaken: 'protective_ward.x2', hunting: false };
 
 // 4. BRANNOC: Level 60 guard (sword and shield: the shield discipline casts Power Strike and Flame Strike too, so the Sword
-//    country's first two roads count). Last Stand raised, the Sword and Shield border taken to its hybrid crossroads, a plan to
-//    the hybrid vow Off Tank in the second vow slot.
+//    country's first two roads count). Last Stand raised, a plan to Mend's second choice.
 const brB = take({}, fill([
   ...road('challenge', 'w2'), ...road('power_strike', 'w2'), ...road('frost_slam', 'w2'), ...road('shelter', 'w2'),
   ...road('flame_strike', 'w2'), ...road('mend', 'r5')]));
 brB['challenge.open'] = 2;
 brB['vow.last_stand'] = true;
-brB['border.sword_shield.town'] = 'use_turning_cut';
-brB['border.sword_shield.x'] = 'pressing_guard';
 const brannoc = { name: 'brannoc', hero: 'Brannoc', disc: 'shield', level: 60, auto: false, build: brB,
-  plan: [['border.sword_shield.vow', true], ['mend.x2', 'light_mend']], focus: 'border.sword_shield.vow', hunting: false };
+  plan: [['mend.x2', 'light_mend']], focus: 'mend.x2', hunting: false };
 
 const says = (o) => { const k = TALENT_SAYS[o.id]; return k ? TALENTS_TEXT['say_' + k] : null; };
 
@@ -77,19 +73,18 @@ function dump(S) {
   const states = nodeStates(S.build, S.level);
   const g = grantsOf(S.build, S.disc, S.level);
   const nodes = TALENT_NODES.map((n) => {
-    const o = { id: n.id, kind: n.kind, country: n.country || null, countries: n.countries || null, move: n.move || null, n: n.n, after: n.after,
+    const o = { id: n.id, kind: n.kind, country: n.country || null, move: n.move || null, n: n.n, after: n.after,
       state: states[n.id], owned: S.build[n.id] ?? (n.id === 'hearth' ? true : null) };
     o.tipNow = n.tip ? tipWords(n, null, S.level) : null;
     o.tipFull = n.tip || null;
     if (PICK_KINDS.includes(n.kind)) o.options = optionsOf(n).map((x) => ({ id: x.id, n: x.n, say: says(x), suggested: x.suggested || false,
-      now: tipWords(n, x, S.level), full: x.tip, grows: tipAt(n, x, S.level).ramps,
-      band: x.effects.find((e) => e.kind === 'borrow') ? borrowBand(x.effects.find((e) => e.kind === 'borrow').move, n.kind === 'crossing' ? 'havora' : 'border') : null }));
+      now: tipWords(n, x, S.level), full: x.tip, grows: tipAt(n, x, S.level).ramps }));
     return o;
   });
   const focusRoute = routeTo(S.build, S.level, S.focus, left);
   const out = { name: S.name, hero: S.hero, disc: S.disc, level: S.level, auto: S.auto, hunting: S.hunting, points: { have, spent, left },
     vows: { held: Object.keys(S.build).filter((k) => NODE_INDEX[k] && NODE_INDEX[k].kind === 'vow').length, open: vowSlotsAt(S.level), at: TALENT_RULES.vowSlots },
-    borrowed: g.borrowed, idle: g.idle, idlePct: +(g.idle * TALENT_RULES.pointSharePm / 1000 * DANGER.powerStep * 100).toFixed(2),
+    idle: g.idle, idlePct: +(g.idle * TALENT_RULES.pointSharePm / 1000 * DANGER.powerStep * 100).toFixed(2),
     ramp: Math.min(1, S.level / 200), plan, mine: [...stonesFor(S.disc, 'party')], focus: S.focus, focusRoute, justTaken: S.justTaken || null,
     grants: { mods: g.mods, reacts: g.reacts, healIn: g.healIn, unit: g.unit, ledger: g.ledger, when: g.when }, nodes };
   if (S.before) {
@@ -97,7 +92,7 @@ function dump(S) {
     out.before = { mods: g0.mods, idle: g0.idle };
   }
   fs.writeFileSync(OUT + 'state-' + S.name + '.json', JSON.stringify(out, null, 1));
-  console.log(S.name, 'L' + S.level, 'points', have, 'spent', spent, 'left', left, 'vows', JSON.stringify(out.vows), 'idle', g.idle, out.idlePct + '%', 'borrowed', g.borrowed.join(','));
+  console.log(S.name, 'L' + S.level, 'points', have, 'spent', spent, 'left', left, 'vows', JSON.stringify(out.vows), 'idle', g.idle, out.idlePct + '%');
   console.log('  plan', JSON.stringify(plan));
   console.log('  focus route', JSON.stringify(focusRoute));
 }

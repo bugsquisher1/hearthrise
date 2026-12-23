@@ -1,7 +1,6 @@
 // src/app/word-tables.js — EVERY TABLE THAT HOLDS A WORD A PLAYER READS (generated: node tests/lang-pack.mjs --write).
 // Only a page in another language loads it (src/app/in-language.js): src/data/lang.js wordsInPlace puts their words in it.
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
-import { CROSSING_OPTIONS as core_talents_CROSSING_OPTIONS } from '../core/talents.js';
 import { ABILITIES as data_abilities_ABILITIES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
@@ -165,7 +164,6 @@ import { IDLE_MOTION as data_world_motion_IDLE_MOTION } from '../data/world/moti
 
 export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
-  core_talents_CROSSING_OPTIONS,
   data_abilities_ABILITIES,
   data_alerts_ALERT_INDEX,
   data_auras_AURAS,

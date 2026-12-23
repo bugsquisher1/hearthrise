@@ -119,10 +119,10 @@ The window is called **Talents**. Inside it is **the Roads**: a map of the count
 ## 3.8 The map
 **[New in 0.3]**
 
-- **The Great Hearth** is where every hero starts, for free. It holds Mend's road and the Havora crossing.
+- **The Great Hearth** is where every hero starts, for free. It holds Mend's road.
 - **Seven countries**, one per weapon way: Shield, Sword, Club, Dual Axe, Ranged, Destruction and Restoration.
 - **The Hearth**, the support's country, sits beside the Great Hearth. It ships with the wraps (chapter 4). It may slip to 0.3.1.
-- **Shared moves sit where their weapons meet.** Turning Blow lives in Club. Flame Strike and Power Strike live in Sword. A Shield hero reaches them through Havora.
+- **Shared moves sit where their weapons meet.** Turning Blow lives in Club. Flame Strike and Power Strike live in Sword.
 
 ## 3.9 The kinds of node
 **[New in 0.3]**
@@ -132,8 +132,6 @@ The window is called **Talents**. Inside it is **the Roads**: a map of the count
 | Rank stone | Small square stone | +1 rank of the move whose road it's on | 1 point |
 | Crossroads | Diamond | Pick 1 of 3. Changes how the move plays | 1 point |
 | Waystone | Ringed dot off the road | A small rule | 1 point |
-| Border town | Gabled house on a border road | Use one move from the next country with any weapon | 1 point |
-| Hybrid crossroads | Diamond with a diamond inside | Pick 1 of 3 that mixes two countries. Needs a crossroads in each | 1 point |
 | Vow | Standing stone | A strong rule with a cost. Takes a vow slot | 1 point |
 | Open road | Three dots | +1 rank of that move per point, forever | 1 point each |
 | Final form | Diamond at the end of a road | Level 200. Pick 1 of 3 on one move | 1 point |
@@ -173,35 +171,9 @@ Examples:
 
 Every vow is listed in chapter 15.
 
-## 3.12 Borders and borrowing
-**[New in 0.3]**
+## 3.12 Every weapon keeps its own moves
 
-- **Border towns** let a hero use one move from a neighboring country with any weapon.
-- **The Havora crossing** offers any move from any country, but with a harsher penalty.
-- **Two borrowed moves at most**, counting the crossing.
-- A borrowed move costs power by how strong it is. A weak move borrows with no penalty. A strong one comes in at −30% or −50%. The strongest can't be borrowed at Havora at all.
-- A borrowed move opens at a Level set by how strong it is, from Level 20 up.
-
-| Move | Penalty at a border town | Opens at Level |
-|---|---|---|
-| Challenge | None | 20 |
-| Hunter's Mark | None | 30 |
-| Frost Lance | None | 60 |
-| Fireball | −50% | 80 |
-| Shelter | −30% | 120 |
-| Hoarfrost | −50% (not at Havora) | 120 |
-| Protective Ward | −50% (not at Havora) | 120 |
-| Greater Mend | Waiting on a test | 80 to 150 |
-
-**Rules for a borrowed move:**
-- It hits like the native weapon's normal blow at your Level, never your own weapon's. A club is never the best healer.
-- A borrowed heal shares one 6-second clock with Mend.
-- It uses its own rune or arrows.
-- A borrowed spell trains Magic at Mend's rate.
-
-**Nine borders exist.** Club and Dual Axe, Dual Axe and Ranged, Ranged and Destruction, Destruction and Shield, Shield and Restoration, Restoration and Sword, Sword and Club, Destruction and Restoration, Sword and Shield. The Hearth adds two more (Hearth and Shield, Hearth and Restoration). Every other pair is Havora only. Chapter 15 lists each border's options.
-
-Not final: whether a borrowed Greater Mend ships in 0.3. If its test fails, Greater Mend can't be borrowed in 0.3.
+A hero uses only the moves of the weapon in hand. No talent lends a move from another weapon, so another country's roads only strengthen moves the two weapons share. Shared moves are being replaced with a move of each weapon's own (owner, 2026-12-23).
 
 ## 3.13 Numbers grow with Level
 **[New in 0.3]**
@@ -212,7 +184,7 @@ Not final: whether a borrowed Greater Mend ships in 0.3. If its test fails, Grea
 - The card always shows your hero's own number.
 - **Level 200 is the day your build is full size.** It also opens the third vow slot and one final form.
 
-This growth applies only to what a hero grows into (talents, vows, borrowed moves, consumables). It never applies to gear, Traits or Signatures, so a lucky drop counts in full at any Level.
+This growth applies only to what a hero grows into (talents, vows, consumables). It never applies to gear, Traits or Signatures, so a lucky drop counts in full at any Level.
 
 ## 3.14 How much a build can matter
 **[New in 0.3]**
@@ -227,7 +199,7 @@ This growth applies only to what a hero grows into (talents, vows, borrowed move
 
 | Country | Moves | Points to own it all |
 |---|---|---|
-| The Great Hearth | Mend, the Havora crossing | 10 |
+| The Great Hearth | Mend | 9 |
 | Shield | 3 | 31 |
 | Sword | 3 (Parry in wave 3) | 31 |
 | Club | 2 (Stagger, Turning Blow) | 22 |
@@ -236,7 +208,6 @@ This growth applies only to what a hero grows into (talents, vows, borrowed move
 | Destruction | 4 | 40 |
 | Restoration | 5 | 49 |
 | The Hearth (support) | 7 | 48 |
-| 9 borders | | 27 |
 
 - A pure healer owns Restoration and Mend by about Level 60.
 - The whole map is full at about Level 275. After that the choice is which move gets the next rank, plus the Mileposts.

@@ -23,7 +23,7 @@ import { moveLine, moveNow, talentLines } from '../../../render/talent-lines.js'
 import { draw } from '../character/iron-parts.js';
 import { abilityIcon, artReady, hearthFire, pieceUrl, talentIcon } from './iron-art.js';
 import { PLACE, STOPS_AT, UP, layOf, passivesOf, placeOf, stoneOf, vowsIn } from './iron-stone.js';
-import { abilityRows, borrowedCount, branchOf, canLearn, countryName, countryOf, inReach, leadsTo, levelNeeded, nameOf, needName, nextSlotAt, optionOf, optionsOf, own, pathPick, pays, rankOf, toneOf,
+import { abilityRows, branchOf, canLearn, countryName, countryOf, inReach, leadsTo, levelNeeded, nameOf, needName, nextSlotAt, optionOf, optionsOf, own, pathPick, pays, rankOf, toneOf,
   upcoming, whenOf, RANKS, VOW_LEVEL } from './iron-facts.js';
 
 const HEARTH = Object.freeze({ w: 72, h: 60 });
@@ -113,15 +113,12 @@ function vowsHtml(ctx, sc, v, book) {
 }
 
 function lowHtml(ctx, sc, v, book) {
-  const list = sharedOf(v, sc.view), xs = STOPS_AT[list.length], room = xs.length > 1 ? xs[1] - xs[0] : 150, held = borrowedCount(v.nodes), of = TALENT_RULES.maxBorrowed, x = xs[xs.length - 1];
+  const list = sharedOf(v, sc.view), xs = STOPS_AT[list.length], room = xs.length > 1 ? xs[1] - xs[0] : 220;
   /* three abilities leave a locked one no room for what it needs beside its name: the lock says it and its card names the points */
   const locked = (m) => !rankOf(v.nodes, m) && !inReach(v, m + '.r1'), short = (m) => list.length > 2 && locked(m);
   return list.map((m, i) => '<button type="button" class="ik-sock v0 itl-n is-shared is-' + toneOf(v, m + '.r1') + (rankOf(v.nodes, m) ? ' is-eq' : '') + '"' + at(xs[i], PLACE.low, PLACE.choice) + ' data-hs-act="itl-view" data-country="' + countryOf(m) + '" data-ic-tip="'
       + book.add('m|' + m, { ...abilityCard(v, m), sub: t('roads.country_talents', { country: countryName(countryOf(m)) }) })['data-ic-tip'] + '" aria-label="' + esc(ABILITIES[m].n) + '">' + img(abilityIcon(m), 'itl-art') + (locked(m) ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>'
-      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, short(m) ? '' : rankWords(v, m))).join('')
-    + '<button type="button" class="ik-sock v0 itl-n is-shared is-' + (held ? 'learned is-eq' : 'locked') + (sc.sel === 'havora' ? ' is-cur' : '') + '"' + at(x, PLACE.low, PLACE.choice) + ' data-hs-act="itl-pick" data-node="havora" data-ic-tip="'
-    + book.add('n|havora', { name: t('roads.crossing'), sub: t('roads.crossing_sub'), rows: [[t('roads.borrowed_label'), whole(held) + '/' + whole(of)]] })['data-ic-tip'] + '" aria-label="' + esc(t('roads.crossing')) + '">' + img(pieceUrl(ctx.doc, 'sign'), 'itl-sign') + '</button>'
-    + label('is-road', x + 27, PLACE.low - 42, PLACE.w - x - 34, t('roads.crossing'), t('roads.borrowed_n', { n: held, of }));
+      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, short(m) ? '' : rankWords(v, m))).join('');
 }
 
 // ── THE FIRE'S CLOCK ────────────────────────────────────────────────────

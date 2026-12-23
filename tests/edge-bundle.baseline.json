@@ -1403,6 +1403,11 @@
         "bytes": 4222846,
         "on": "2026-12-23",
         "why": "the new UI copy joined with set/v0.3.39 fc25bab571: training has no longest session (13w51h, trainingStopMs) and workstation prices in goods (1675); no new module"
+      },
+      {
+        "bytes": 4184459,
+        "on": "2026-12-23",
+        "why": "cut locked in (38387 bytes)"
       }
     ]
   }

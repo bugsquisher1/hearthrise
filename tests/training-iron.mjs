@@ -228,7 +228,7 @@ async function checks(overrides, shots, opts) {
         if (u.length !== 1 || u[0].p_skill !== 'melee' || u[0].p_on !== false || o.length !== 1 || o[0].p_item !== 'training_sword_12h') fails.push('TI-5 the switch sent ' + JSON.stringify(u) + ', Open ' + JSON.stringify(o));
       }
       await ctx.close();
-      for (const [name, o, re] of [['ten bought', { today: 10 }, /^Daily limit reached\. Resets in \d+[hm]/], ['a short purse', { gold: 23600 }, /^Need 226,400 More gp\.$/]]) {
+      for (const [name, o, re] of [['ten bought', { today: 10 }, /^Daily limit reached\. Resets in \d+[hm]/], ['a short purse', { gold: 23600 }, /^Need 226,400 More gp$/]]) {
         const r = await on(o), note = r.ready ? await said(r.page, '.tr-note.is-why') : null, off = r.ready && await r.page.$(W + '[data-hs-act="gear-buy"]:disabled');
         if (!re.test(note || '') || !off) fails.push('TI-5 with ' + name + ' it says ' + JSON.stringify(note) + (off ? '' : ', and Buy is on'));
         await r.ctx.close();

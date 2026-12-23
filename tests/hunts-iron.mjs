@@ -39,6 +39,8 @@
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
 //   HU-21 another player's hero, whose Stamina this one is not told, has no Stamina line under the map (H130)
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22)
+//   HU-22 with the world boss here and a ground weekend on: his panel leads the grounds on every tab with its presses and two grounds in view, and
+//         the Loot tab's Rares and Signatures stand a quarter likelier on that ground (played 2026-12-23: he was found on one tab alone, the odds any day's)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
@@ -62,7 +64,7 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
@@ -75,6 +77,12 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
   if (now) e.hunt.hunt_id = now;
+  if (events) {
+    const at = (h) => new Date(Date.parse(e.now) + h * 3600e3).toISOString();
+    e.live_events = [{ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(-6), ends: at(60), live: true, lit: true }];
+    e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
+      marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
+  }
   if (!dry) return;   // food and drink bought as they are used, and gold under the Gold Reserve; the fourth hero another player's, whose Stamina this one is not told
   e.gold = e.state.gold = 3; e.hunt_settings.gold_floor = 300;
   const eats = e.hunt_settings.slots.filter((x) => x && x.action && x.action.type === 'consume');   // its bar's food and drink, bought from the store
@@ -564,6 +572,31 @@ async function checks(overrides, shots, opts) {
       if (!/1,240 gp\/h$/.test(cost[0] || '')) fails.push('HU-10 the supply cost reads ' + JSON.stringify(cost));
       await done('HU-10', it);
     }));
+    if (runs('HU-22')) {
+      const odds = [];
+      for (const events of [false, true]) {
+        const it = await show(SIZES[0], { events }), { page } = it, tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
+        if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push('HU-22 CONTROL: the window did not open'); await it.ctx.close(); continue; }
+        for (const k of TABS) {
+          await tab(k);
+          const r = await page.evaluate((w) => {
+            const list = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), whole = (e) => { const b = e.getBoundingClientRect(); return e.getClientRects().length > 0 && b.top >= list.top - 1 && b.bottom <= list.bottom + 1; };
+            const map = document.querySelector(w + '.hmap-sheet').getBoundingClientRect(), box = document.querySelector(w + '.hw-boss'), up = !!box && box.getClientRects().length > 0;
+            return { up, left: up && box.getBoundingClientRect().right <= map.left, presses: [...document.querySelectorAll(w + '.hw-boss button')].filter((b) => b.getClientRects().length).map((b) => b.textContent),
+              grounds: [...document.querySelectorAll(w + '.hw-hunt')].filter(whole).length };
+          }, W);
+          if (r.up !== events || (events && (!r.left || r.presses.join() !== 'Claim Rewards,Enter' || r.grounds < 2))) fails.push('HU-22 on ' + k + ' ' + (events ? 'with' : 'without') + ' the event the window reads ' + JSON.stringify(r));
+        }
+        await shot(page, 'hunts-iron-events-' + events);
+        await tab('loot');
+        await page.click(W + '.hl-tab[data-tab="rares"]');
+        await page.waitForTimeout(200);
+        odds.push(await page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(w + '.hl-item')].map((e) => [e.dataset.item, ((x) => (/%/.test(x) ? parseFloat(x) / 100 : 1 / Number((x.match(/([\d,]+)\D*$/) || [])[1]?.replace(/,/g, ''))))(e.querySelector('small').textContent)])), W));
+        await done('HU-22', it);
+      }
+      const up = Object.keys(odds[0] || {}).map((id) => (odds[1] || {})[id] / odds[0][id]).filter(Number.isFinite);
+      if (!up.some((x) => Math.abs(x - 1.25) < 0.05) || up.some((x) => x < 0.99 || x > 1.35)) fails.push('HU-22 the weekend\'s Rares read ' + JSON.stringify(odds));
+    }
     if (runs('HU-8')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account() });
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('HU-8 the live window did not open');
@@ -636,6 +669,8 @@ const MUTANTS = [
   ['HU-10 a creature nobody has killed reads as killed', 'src/shell/windows/hunt-iron-page.js', 'some((k) => k[m.id] > 0)', 'some((k) => k)'],
   ['HU-10 a kill the party shared counts once a hero', 'src/shell/windows/hunt-iron-page.js', '((log && log.kills[cs.slot]) || {})[m.id] || 0', 'Object.values((log && log.kills) || {}).reduce((n, k) => n + (k[m.id] || 0), 0)'],
   ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
+  ['HU-22 the world boss stands on one tab alone', 'src/shell/windows/hunts-iron.js', "</p>' + v.event", "</p>'"],
+  ['HU-22 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
   ['HU-8 the new window is drawn for everyone', 'src/shell/windows/hunts.js', "  if (ctx && uiIron(ctx.doc)) return '<div class=\"hw-hunts is-iron\"></div>';", "  if (ctx) return '<div class=\"hw-hunts is-iron\"></div>';"],

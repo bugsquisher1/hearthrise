@@ -12,6 +12,8 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   health: 'Boss Health',
   defeated: 'Defeated',
   points: 'Event Points',
+  loot: 'Gold and Loot',
+  loot_none: 'None',
   rewards: 'Rewards',
   no_rewards: 'None in test events',
   at_points: '{n} Points',

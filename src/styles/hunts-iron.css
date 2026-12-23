@@ -46,6 +46,24 @@
 :root[data-ui="iron"] .is-iron .hw-fold-go { min-height: 0; padding: calc(2 * var(--m-ap)) 0; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-meta); text-align: center; }
 :root[data-ui="iron"] .is-iron .hw-fold-go:hover { background: none; color: var(--k-label); }
 
+/* ── THE WORLD BOSS (world-boss-pane.js), over the grounds while his event is open to the account: his name, label and value rows, the three rewards, the presses ── */
+:root[data-ui="iron"] .is-iron .hw-boss { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 calc(4 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(4 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)) calc(2 * var(--m-ap));
+  border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/panel-sel.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .hw-boss-head { display: contents; }
+:root[data-ui="iron"] .is-iron .hw-boss-name { font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
+:root[data-ui="iron"] .is-iron .hw-boss-kind { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .is-iron :is(.hw-boss-rows, .hw-boss-bar, .hw-boss-marks, .hw-boss-why) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .is-iron .hw-boss-rows { display: grid; gap: 0; margin: 0; }
+:root[data-ui="iron"] .is-iron .hw-boss-rows > div { justify-content: space-between; }
+:root[data-ui="iron"] .is-iron .hw-boss-rows dt { color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-boss-rows dd { color: var(--k-value); font-weight: 700; }
+:root[data-ui="iron"] .is-iron .hw-boss-marks { grid-template-columns: minmax(0, 1fr); margin-top: calc(2 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-boss-marks li { justify-content: space-between; color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .hw-boss-marks b { font-weight: 700; color: var(--k-tab-n); }
+:root[data-ui="iron"] .is-iron .hw-boss-marks :is(.is-ready, .is-ready b) { color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .hw-boss [data-hs-act] { order: 1; grid-column: 1 / -1; margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-boss-why { order: 2; text-align: center; color: var(--k-meta); }
+
 /* ── THE MAP (hunt-map.js): the region tabs stand on the frame; the drawn land is one px a px, every picture on it at the zoom's whole scale (--hmap-s) ── */
 :root[data-ui="iron"] .hmap { --hmap-s: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .hmap-tabs { position: relative; z-index: 1; display: flex; gap: var(--m-ap); align-items: flex-end; padding-left: calc(4 * var(--m-ap)); margin-bottom: calc(-1 * var(--m-ap)); }

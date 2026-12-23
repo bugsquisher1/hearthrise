@@ -187,9 +187,11 @@ const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPL
 const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, before the edge deploy. Undo: the file it replaces, applied again.';
 /** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
 function whole(/** @type {string} */ tool, /** @type {string} */ to, /** @type {string} */ what) {
-  if (!edit(tool, (s) => s.replace(/(const OUT_NAME = '|const OUT_FILE = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/, '$1' + to + '\''))) die(tool + ' names its file some other way');
+  const names = /(const OUT_NAME = '|const OUT_FILE = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/;
+  if (!names.test(readFileSync(join(ROOT, tool), 'utf8'))) die(tool + ' names its file some other way');
+  edit(tool, (s) => s.replace(names, '$1' + to + '\''));   // a second run finds its own name there and writes the file again
   node(tool);
-  registerNew(ROOT, to, say + what + ' with ' + whose + after);
+  if (!existsSync(join(NOTES, to + '.json'))) registerNew(ROOT, to, say + what + ' with ' + whose + after);
 }
 
 /* the second run: the pay, measured on the tree the first run opened */

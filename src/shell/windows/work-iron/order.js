@@ -266,7 +266,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   text(board.querySelector('.wk-who-n'), running ? nameWord(cs) : '');
   markup(board.querySelector('.wk-out > .wk-sock'), itemIconHtml(ctx.glyphs, r.face));
   const amount = running ? (v.job.amount ?? v.job.count * perTryOf(r.id)) : f.made, made = running && v.job.landed ? v.job.landed.made : 0;
-  text(board.querySelector('.wk-out-n'), (running ? whole(made) + ' / ' : f.about ? '~' : '') + whole(amount) + ' ' + itemNameFor(r.face, amount));
+  text(board.querySelector('.wk-out-n'), (running && !done ? whole(made) + ' / ' : !running && f.about ? '~' : '') + whole(amount) + ' ' + itemNameFor(r.face, amount));   // finished: the whole amount, as Made says (town review T68)
   text(board.querySelector('.wk-out-name'), withNeed(cs, r.face, v.what));   // ...and what it asks of this hero, before the order is paid for
   cls(conv, 'is-done', done);
   /* the order, or the running job in its place */

@@ -18,7 +18,7 @@
 //              hash; after both are saved to one instant, every row a player could own is equal: XP, skills, gold, bag, gear, hp, tally,
 //              the world. And no poll saves later with the look-ahead than without it (a death, a Level or a rare drop is told as soon)
 //   ONCE     ★ the look-ahead simulates each saved second once (at most 1.05 of the span), where the replaying rule needs over 3
-//   SPAN     ★ a closed hunt saved every 2 minutes (one settle's longest span) holds every row one saved every 90 s does
+//   SPAN     ★ a closed hunt saved every 3 minutes (one settle's longest span) holds every row one saved every 90 s does
 //   CUT      ★ and so does one whose every engine run the cut stops part way (hunt-settle.js HUNT_RUN_CUT_MS)
 //   TEXT     ★ the world's text and hash, written without a copy, are the long way's to the byte at every swing of real fights
 //   LEVEL    ★ a hero that gains a Level between two polls, mid-window: the save lands at the very poll it does without the look-ahead, from the
@@ -216,7 +216,7 @@ function notes(M, arm) {
 
 /* A CLOSED HUNT, saved by the world tick every 90 s, every 180 s, and by an engine the run's cut stops every half minute or so: one hunt. */
 async function spans(db, M, { arm, rewind, inPlace }) {
-  const TOTAL = 720000;
+  const TOTAL = 720000; const LONG = M.HS.HUNT_SETTLE_SPAN_MS;
   for (const name of ['krell4_L80_deadly_closed', 'party4_L20_millrace_sewer', 'supply4_L50_hasks_ford_deadly']) {
     const way = async (step, budget = null) => {
       await rewind();
@@ -237,10 +237,10 @@ async function spans(db, M, { arm, rewind, inPlace }) {
       });
     };
     const base = await way(90000);
-    const three = await way(120000);
-    arm(`SPAN ${name}`, three.saves !== TOTAL / 120000 ? `${three.saves} saves of 2 minutes` : firstDiff(base.holdings, three.holdings), `${three.saves} saves hold every row ${base.saves} do`);
+    const three = await way(LONG);
+    arm(`SPAN ${name}`, three.saves !== TOTAL / LONG ? `${three.saves} saves of ${LONG / 60000} minutes` : firstDiff(base.holdings, three.holdings), `${three.saves} saves hold every row ${base.saves} do`);
     /* a clock that says each swing took 60 ms: the cut stops a run about every 17 swings */
-    const slow = await way(120000, () => { let t = 0; return M.HS.engineBudget(1e9, null, () => (t += 60)); });
+    const slow = await way(LONG, () => { let t = 0; return M.HS.engineBudget(1e9, null, () => (t += 60)); });
     arm(`CUT ${name}`, slow.saves < 15 ? `the cut stopped nothing: ${slow.saves} saves` : firstDiff(base.holdings, slow.holdings), `${slow.saves} saves of a run cut short hold them too`);
   }
 }

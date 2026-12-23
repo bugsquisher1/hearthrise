@@ -108,10 +108,10 @@ export const IMBUE_RULES = Object.freeze({
 /* THE EARLY GROUNDS' PARTS: the grounds under Level 40 are rows of hunts.js and monsters.js, not packs, so the few of their parts an imbuement is
    made from name their home here: [ground, its hunt's band floor]. tests/imbue.mjs IM-1 reads the two tables and holds every row */
 export const EARLY_PART_HOME = Object.freeze({
-  briar_burr: Object.freeze(['meadowbrook_thicket', 5]),
+  briar_burr: Object.freeze(['meadowbrook_thicket', 8]),
   kobold_scale: Object.freeze(['millrace_sewer', 5]),
   culvert_bat_fang: Object.freeze(['millrace_sewer', 5]),
-  barn_wasp_sting: Object.freeze(['wickstead', 10]),
+  barn_wasp_sting: Object.freeze(['wickstead', 12]),
   mosslight_tendril: Object.freeze(['mosslight_glade', 16]),
 });
 

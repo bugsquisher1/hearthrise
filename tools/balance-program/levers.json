@@ -3,8 +3,8 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e3",
-  "found": false
+  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
+  "ruleCodeSameAsBaseline": false
  },
  "authored": "2eecf56ef37d76ab",
  "fields": {
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 916,
-  "typed": 39958,
+  "typed": 39146,
   "files": 368,
   "lever": 338,
   "notLever": 578,
@@ -6493,7 +6493,7 @@
     },
     {
      "file": "src/data/monsters.js",
-     "line": 93,
+     "line": 95,
      "text": "export const MONSTER_RANGE = Object.freeze({ min: 2, max: 6 });",
      "binding": "MONSTER_RANGE"
     }
@@ -7123,11 +7123,9 @@
      "tests/boss-hall-advice.mjs",
      "tests/boss-hall-db.mjs",
      "tests/boss-hall.mjs",
-     "tests/entry-gates.mjs",
-     "tests/envelope-contract.mjs",
      "tests/hunt-core/ring-dance.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 6,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8277,12 +8275,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8327,19 +8325,19 @@
     {
      "file": "src/data/danger.js",
      "line": 292,
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 215, refKillsHead: 125, refHeld: 160, coinPm: 41100, fadeSteps: 75, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refKillsHead: 125, refHeld: 155, coinPm: 31500, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 327,
-     "text": "wickstead: ground({ refStep: 72, floorStep: 35, topStep: 190, refKillsHead: 140, refHeld: 125, coinPm: 16900, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),",
+     "text": "wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refKillsHead: 140, refHeld: 120, coinPm: 16100, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 328,
-     "text": "millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 19, entrySteps: 4, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
+     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8519,12 +8517,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8688,12 +8686,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10966,7 +10964,7 @@
       "table": "src/data/monsters.js MONSTERS",
       "rows": 249,
       "carrying": 249,
-      "distinct": 216,
+      "distinct": 218,
       "low": 0,
       "high": 21720
      },
@@ -12668,13 +12666,14 @@
      }
     ],
     "mentions": [
+     "tests/early-pace.mjs",
      "tests/gear-cuts.mjs",
      "tests/gear-stats.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/market-window.mjs",
      "tests/personal-loot-play.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13231,12 +13230,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13256,7 +13255,7 @@
     {
      "file": "src/data/danger.js",
      "line": 292,
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 215, refKillsHead: 125, refHeld: 160, coinPm: 41100, fadeSteps: 75, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refKillsHead: 125, refHeld: 155, coinPm: 31500, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -13306,12 +13305,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13388,12 +13387,12 @@
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
+     "tests/boss-call.mjs",
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs",
-     "tests/content-coherence.mjs",
-     "tests/danger-client.mjs"
+     "tests/content-coherence.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 66,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14781,13 +14780,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 126,
+     "line": 127,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 283,
+     "line": 284,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14903,7 +14902,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 61,
+     "line": 62,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -14966,7 +14965,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 119,
+     "line": 120,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "AMMO_SHEAF"
     }
@@ -16648,7 +16647,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 68,
+     "line": 69,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -16711,7 +16710,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 73,
+     "line": 74,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -17909,7 +17908,7 @@
      "tests/needs-you.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19824,6 +19823,7 @@
     "hp",
     "level",
     "poison",
+    "shownLevel",
     "speed",
     "tier",
     "xp"
@@ -19908,9 +19908,10 @@
   "src/data/boss-calls.js#BOSS_CALLS": {
    "pin": "count",
    "keys": [
-    "staminaMs"
+    "staminaMs",
+    "wins"
    ],
-   "typed": 2,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/boss-calls.js#CALL_ITEMS": {
@@ -21497,10 +21498,9 @@
   "src/data/boss-calls.js#BOSS_CALL_RULES": {
    "pin": "count",
    "keys": [
-    "limitMs",
-    "winsToCall"
+    "limitMs"
    ],
-   "typed": 3,
+   "typed": 2,
    "bindings": 1
   },
   "src/data/hunt-grounds.js#DENSITY_FULL_BOX": {

@@ -54,7 +54,7 @@
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
 import { ABILITIES, suggestedTrigger, areaSpec } from '../../data/abilities.js';
-import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
+import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -386,9 +386,10 @@ export function placeBar(stored, role, allowed, level = 1) {
   if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
-  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still
-     holds its lane (the player set that lane up: no defaults stand in for it) but never fires. */
-  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: s, at }); });
+  /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
+     defaults stand in for it) but never fires; a store food whose own version it names only `buys` (consumables.js ownVersionOf). */
+  const buys = (s) => s.action.type === 'consume' && ownVersionOf(s.action.id) !== ownVersionOf(s.action.id, list);
+  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
   out.push(DEFAULT_ATTACK_ROW);
   return { rows: out, fresh };
 }
@@ -542,12 +543,12 @@ function kindLeft(hs, kind) {
   }
   return n;
 }
-/* The stock a slot's own action draws on. */
+/* The stock a slot's own action draws on: a store food's or drink's is the hero's own version of it, spent first (action-rules.js resolveLine). */
 function slotStock(cx) {
   const a = cx.slot && cx.slot.action;
   const hs = cx.h && cx.h.hs;
   if (!a) return 0;
-  if (a.type === 'consume') return leftOf(hs, a.id);
+  if (a.type === 'consume') return leftOf(hs, cx.slot.buys ? a.id : ownVersionOf(a.id));
   if (a.type === 'attack_with_item') return leftOf(hs, a.id);
   const row = ABILITIES[a.id];
   return row && row.rune ? leftOf(hs, row.rune) : 0;

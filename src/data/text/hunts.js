@@ -150,9 +150,9 @@ export const HUNTS_TEXT = Object.freeze({
   bring_enter: 'Bring all and enter',
   bring_enter_one: 'Bring {name} and enter',
   enter_alone: 'Enter alone',
-  /* Bold at the ground's floor Level: a death takes a Level, under the floor */
-  bold_floor: 'Bold: a death drops {who} under Level {level}',
-  bold_floor_you: 'Bold: a death drops you under Level {level}',
+  /* Bold at the ground's floor Level: a death takes some total XP, so it CAN take the Level, under the floor (levelDeathLoss) */
+  bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
+  bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
@@ -227,7 +227,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
   /* the recommendation with both its numbers, over the list */
   bringing: 'Bringing {name}…',
-  joined: '{name} joined the party',
+  joined: '{name} joined the party.',
   telling: 'Notifying party…',
   party_warned: 'Your party was warned. Press again to go.',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */

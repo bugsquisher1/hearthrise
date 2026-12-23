@@ -93,8 +93,8 @@ async function run(base) {
   const { HUNT_GROUNDS } = await import(pathToFileURL(join(base, 'src/data/hunt-grounds.js')).href + '?t=' + Math.random());
   const kept = Object.values(HUNT_GROUNDS).filter((g) => g.soloFrom !== undefined || (g.pockets || []).some((p) => p.forParty !== undefined)).map((g) => g.id);
   ok('G2', kept.length === 0, 'a ground keeps a room or a Level for a party or a hero alone: ' + kept.join(', '));
-  const hallRow = pg, pair = [12, hallRow ? hallRow.band[1] : NaN];
-  ok('G2', !!hallRow && hallRow.band[0] <= pair[0] && pair[0] < pair[1], 'the Sewer does not hold Level 12 under its top: ' + (hallRow && hallRow.band));
+  const hallRow = pg, pair = [hallRow ? hallRow.band[0] + 2 : NaN, hallRow ? hallRow.band[1] : NaN];
+  ok('G2', !!hallRow && hallRow.band[0] <= pair[0] && pair[0] < pair[1], 'the Sewer has no room for two Levels above its start: ' + (hallRow && hallRow.band));
   const duo = HL.recommendation(pair, rows);
   ok('G2', !!duo.row && duo.row.band[0] <= pair[0] && pair[1] <= duo.row.band[1], 'a party at Levels ' + pair.join(' and ') + ' is recommended ' + (duo.row && duo.row.hunt));
   /* G4 THE WARRENS KEEPS NO LEVEL FOR A HERO ALONE (its soloFrom 45 retired with the split, Tyler 2026-12-12): one hero and a four at 32 to 44 read the same road (G1) */
@@ -153,16 +153,9 @@ async function run(base) {
   const down = HL.recommendation([20, 20, 20, 20], rows, downPays);
   ok('G8', down.said && down.row.band[1] >= 20 || down.row.hunt === HL.bestPaid(rows.filter((r) => Object.hasOwn(downPays, r.hunt)), downPays).hunt,
     'a four of 20 past Wickstead is sent down to ' + down.row.hunt + ' (band to ' + down.row.band[1] + ')');
-  /* (Wickstead opens at Level 10, level-curve C6 2026-12-12: the four keeps to the Level 5 grounds through Level 9; of the Thicket and the Sewer,
-     one floor and a tie on pay, the one that pays more: bestPaid) */
-  const firstFloor = (a) => ['meadowbrook_thicket', 'millrace_sewer'].filter((h) => Object.hasOwn(a.pays, h)).sort((x, y) => a.pays[y] - a.pays[x])[0];
-  ok('G8', (await advice(10, 4)).row.hunt === 'wickstead' && (await advice(9, 4)).row.hunt === firstFloor(await advice(9, 4)) && (await advice(5, 4)).row.hunt === firstFloor(await advice(5, 4)),
-    'a four at 10, at 9 and a fresh four at 5 are sent to ' + [10, 9, 5].map((l) => l).join('/') + ': ' + JSON.stringify(await Promise.all([10, 9, 5].map(async (l) => (await advice(l, 4)).row.hunt))));
-  /* ...and a NEW new4, never below, is sent to the Sewer whichever of the two pays it more: the tag said the Thicket beside a coach that said the Sewer (played 2026-12-19) */
-  const rowAt = (h) => rows.find((r) => r.hunt === h), paid1 = { row: rowAt('meadowbrook_thicket'), said: true, levels: [5, 5, 5, 5], pays: { meadowbrook_thicket: 1000, millrace_sewer: 800 } };
-  const new4 = { seats: [0, 1, 2, 3] }, go1 = (a, p, seen) => HL.firstFour(a, p, seen, rows).row.hunt;
-  ok('G8', go1(paid1, new4, new Set(['mill_cellar'])) === 'millrace_sewer' && go1(paid1, new4, new Set(['millrace_sewer'])) === 'meadowbrook_thicket' && go1(paid1, null, new Set()) === 'meadowbrook_thicket'
-    && go1(paid1, { seats: [0, 1] }, new Set()) === 'meadowbrook_thicket' && go1({ ...paid1, row: rowAt('wickstead') }, new4, new Set()) === 'wickstead', 'a new new4 is not sent to the Sewer first, or somebody else is');
+  /* THE FIRST THREE STEPS (owner 2026-12-22): the Sewer from 5, the Thicket from 8, Wickstead from 12, and a four is sent up at each door */
+  const ladder = await Promise.all([5, 7, 8, 9, 11, 12, 13].map(async (l) => (await advice(l, 4)).row.hunt));
+  ok('G8', ladder.join() === 'millrace_sewer,millrace_sewer,meadowbrook_thicket,meadowbrook_thicket,meadowbrook_thicket,wickstead,wickstead', 'a four at 5, 7, 8, 9, 11, 12 and 13 is sent to ' + ladder.join());
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
   const mute = { ...HL.recommendation([20, 20], rows, null), levels: [20, 20], pays: null };
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
@@ -187,7 +180,7 @@ async function run(base) {
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
-  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick Meadowbrook Thicket and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
+  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;
@@ -214,7 +207,7 @@ async function run(base) {
   const tagged = async (lv, size = 1) => { const pays = await paysFor(base, { level: lv, size }), rec = HL.recommendation(Array(size).fill(lv), baseRows, pays), step = STEP.gearStep(baseRows, lv, rec.row.hunt);
     return baseRows.filter((r) => HL.adviceTag(r, rec, step)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step)).join(); };
   ok('G6', await tagged(1) === 'mill_cellar:Recommended', 'Level 1 reads ' + await tagged(1));
-  ok('G6', await tagged(11) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 11 reads ' + await tagged(11));
+  ok('G6', await tagged(12) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 12 reads ' + await tagged(12));
   ok('G6', await tagged(17) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 17 reads ' + await tagged(17));
   /* G6 A PARTY READS THE LEVEL TAG, NEVER A PARTY CLAIM (lane/d-party-pace, the full-game sweep's A1: "Recommended for the party" sat on the Mill Cellar) */
   const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
@@ -517,7 +510,7 @@ const MUTANTS = [
   ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
-  ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'firstFour(soon === lv.level ? now : at(soon), p', 'firstFour(now, p'],
+  ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'return soon === lv.level ? now : at(soon);', 'return now;'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
   ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],

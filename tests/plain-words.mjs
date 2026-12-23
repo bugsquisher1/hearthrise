@@ -124,6 +124,11 @@ export const RULES = [
     good: [['en', 'Select {ground}, then Enter.'], ['en', 'View Talents and spend Talent Points.'], ['en', 'Press the Take button beside {label}.'], ['en', 'Press Take on a task.']] },
   /* owner, 2026-12-23: the ring's row said "Surge   6.7% of your spells, abilities and heals land half again as hard". The line was signed by a reader on
      2026-12-20, before labels and values were the rule, and no guard knew it stood where a number belongs. */
+  { id: 'hair-range', why: 'A range whose ends are 0.1% apart tells a player nothing. Show one number, rounded to one decimal (owner, 2026-12-23).',
+    instead: '1.6%. Keep a range only where the gap matters: 0.8–1.6%.',
+    hit: each(hairRange),
+    bad: [['en', '1.5–1.6%'], ['en', 'Healing on Hit 1.5% to 1.6%'], ['pt-BR', '1,5% a 1,6%'], ['pl-PL', '1,5–1,6%']],
+    good: [['en', '0.8–1.6%'], ['en', '80–100%'], ['en', '5–15'], ['en', '1–2 gp'], ['en', '1.6%'], ['pl-PL', '0,8–1,6%']] },
   { id: 'value-sentence', why: 'A number that runs on into a clause is a sentence in a value\'s place. A stat is a label and its value, one fact a row (CLAUDE.md §11).',
     instead: 'Chance per Ability   6.7%, then Damage, Healing and Shields   +50%.',
     hit: { en: (s) => !ENDS.test(s) && SHARE.test(s) && CLAUSE_WORD.en.test(s),
@@ -169,6 +174,12 @@ const CARD = /^(?:coach\.|talents\.guide_|hunt-tutorial\.js |the-path\.js |[\w-]
 const cardsOf = (/** @type {{ lang: string, id: string, text: string }[]} */ words) => new Set(words.filter((w) => w.lang === 'en' && CARD.test(w.id)).map((w) => '"' + w.text.slice(0, 70) + '"'));
 /* a label, heading or button: no full stop, no clause after one, at most seven words */
 function isLabel(s) { const t = s.trim(); return !/[.!?:]['"”)]?$/.test(t) && !/[.!?] /.test(t) && t.split(/\s+/).length <= 7; }
+/* two percentages with a decimal, no more than 0.1 apart, joined as a range; a percent sign may stand after the second alone */
+const RANGE = /(\d+(?:[.,]\d+)?) ?%? ?(?:[–-]|to|até|a|do) ?(\d+(?:[.,]\d+)?) ?%/gu;
+function hairRange(s) {
+  const n = (x) => Number(x.replace(',', '.'));
+  return [...s.matchAll(RANGE)].some(([, lo, hi]) => /[.,]/.test(lo + hi) && Math.abs(n(hi) - n(lo)) < 0.1001);
+}
 function each(f) { return Object.fromEntries(ALL.map((l) => [l, f])); }
 function has(words) { const re = any(words); return (/** @type {string} */ s) => re.test(s); }
 

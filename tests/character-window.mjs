@@ -359,15 +359,15 @@ async function checks(overrides, shots) {
         else {
           await page.click('[data-hs-act="of-dye"][data-dye="7"]');
           const colors = () => page.evaluate(() => { const b = document.querySelector('[data-hs-act="of-colors"]'); return { words: b.textContent, off: b.disabled, why: b.getAttribute('data-off-why'), line: document.querySelector('.hw-of-why').textContent }; });
-          await wait(page, () => /Save colors: 1,550 gp/.test(document.querySelector('[data-hs-act="of-colors"]').textContent), null, 4000);
+          await wait(page, () => /Save Colors — 1,550 gp/.test(document.querySelector('[data-hs-act="of-colors"]').textContent), null, 4000);
           const rich = await colors();
-          if (rich.words !== 'Save colors: 1,550 gp' || rich.off || rich.line) fails.push('CW-4b with 5,200 gp Save colors reads ' + JSON.stringify(rich));
+          if (rich.words !== 'Save Colors — 1,550 gp' || rich.off || rich.line) fails.push('CW-4b with 5,200 gp Save colors reads ' + JSON.stringify(rich));
           const was = s.env.state;
           s.env.state = Object.assign({}, was, { gold: 400, gold_v: 3 });
           await push(page, s);
           await wait(page, () => document.querySelector('[data-hs-act="of-colors"]').disabled, null, 4000);
           const poor = await colors();
-          if (!poor.off || poor.line !== 'Need 1,150 gp more' || poor.why !== 'Need 1,150 gp more' || poor.words !== 'Save colors: 1,550 gp') fails.push('CW-4b with 400 gp Save colors reads ' + JSON.stringify(poor));
+          if (!poor.off || poor.line !== 'Need 1,150 gp more' || poor.why !== 'Need 1,150 gp more' || poor.words !== 'Save Colors — 1,550 gp') fails.push('CW-4b with 400 gp Save colors reads ' + JSON.stringify(poor));
           await page.evaluate(() => document.querySelector('[data-hs-act="of-colors"]').click());
           await page.waitForTimeout(300);
           if (s.calls.some((c) => c.name === 'hr_hero_colors_set')) fails.push('CW-4b a press on a 400 gp purse went to the server');

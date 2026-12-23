@@ -3,7 +3,7 @@ export const SHELL = {
   hero: 'Herói',
   level: 'Nível',
   saving: 'Salvando…',
-  shop_wont_buy_this: 'A Loja não compra isto',
+  shop_wont_buy_this: 'A Loja não compra este item',
   character: 'Herói {slot}',
   this_hero: 'Este herói',
   name: 'Nome',

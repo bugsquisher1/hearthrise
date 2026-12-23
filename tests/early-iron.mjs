@@ -527,7 +527,7 @@ async function footRule({ fails, open, shot }) {
     const was = where(await presses(o.page));
     await o.page.click(HS + '.rp-spare'); await o.page.waitForTimeout(350);
     if (sold()) fails.push('EI-8 the first press on Sell Spare Gear sells ' + sold() + ' times');
-    if (!/Sell 4 spare pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Confirm | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
+    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Confirm | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
     const near = (x, y) => x.split(/[-,]/).every((n, i) => Math.abs(Number(n) - Number(y.split(/[-,]/)[i])) <= 1);
     if (!near(where(await presses(o.page)), was) || Math.abs((await tall()) - before) > 1) fails.push('EI-8 the question moves the presses or the window: ' + was + ' to ' + where(await presses(o.page)) + ', ' + before + ' to ' + (await tall()));
     await o.page.waitForTimeout(500);

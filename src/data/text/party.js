@@ -42,7 +42,7 @@ export const PARTY_TEXT = Object.freeze({
      (hr_party_seat_own; audit 2026-11-15 F16 read "You are already in a party" to a hero in none). A label (Tyler 2026-11-14). */
   /* An own hero invited while one of the two hunts (1051 hr_party_seat_own `pending`): no party yet, it forms at the next Start (QA pass 2) */
   joins_later: '{name} joins when you start the next hunt. One of you is hunting now.',
-  invitee_partied: '{name} is already in a party. Switch to them and press Leave party.',
+  invitee_partied: '{name} is already in a party. Switch to them and press Leave Party.',
   /* A FRIEND'S JOIN (1238-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
      makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
   join_hunting: '{name} is still out hunting. Try Join again in a moment.',

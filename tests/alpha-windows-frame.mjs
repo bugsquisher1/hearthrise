@@ -231,7 +231,7 @@ async function checks(overrides, shots, opts) {
           /* the fixture hero is Level 7: the Cellar's hunt ends at 5 (hunt-grounds.js endsAtLevel) and its door refuses it, so Enter is off and
              says so (blind playthrough 2026-11-19, P1; tests/hunt-floor-warning.mjs G9 holds the rule); the hero goes on to the Thicket */
           const cellarOff = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { off: w.querySelector('.hw-hunt-enter').disabled, why: w.querySelector('.hw-enter-why').textContent }; });
-          if (!cellarOff.off || cellarOff.why !== 'You outgrew this ground at Level 5. Pick a harder one.') fails.push('AW-14 a Level 7 hero\'s Cellar Enter reads ' + JSON.stringify(cellarOff));
+          if (!cellarOff.off || cellarOff.why !== 'You\'ve outgrown this hunting ground. Maximum Level: 5.') fails.push('AW-14 a Level 7 hero\'s Cellar Enter reads ' + JSON.stringify(cellarOff));
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="millrace_sewer"]');
           await page.waitForTimeout(300);
           await page.click('[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter');

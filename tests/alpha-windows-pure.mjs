@@ -200,7 +200,7 @@ async function planRules(base) {
     const { gearLockWhy, wearBlock, huntSwapWords } = await imp('src/shell/gear-gate.js');
     /* a club hero's refusal names its own weapon (blind newcomer audit v0.3.10: "Only another hammer while hunting"); a sword's stays (CONTROL) */
     const clubWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'hammer' }), swordWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'sword' });
-    if (clubWhy !== 'Only another club or hammer while hunting' || swordWhy !== 'Only another sword while hunting') fails.push('AW-32 the hunt\'s weapon rule reads ' + JSON.stringify([clubWhy, swordWhy]));
+    if (clubWhy !== 'Only another club or hammer can be equipped during a hunt.' || swordWhy !== 'Only another sword can be equipped during a hunt.') fails.push('AW-32 the hunt\'s weapon rule reads ' + JSON.stringify([clubWhy, swordWhy]));
     const { useBlock } = await imp('src/shell/windows/tower-chest.js');
     const at = (huntId) => ({ read: (k) => ({ hunt: { session_id: 's-1', hunt_id: huntId, ended: false, session: {}, hero: {}, pose: { units: [] } },
       state: { active_kind: 'combat' }, inventory: { bones: 3 }, bag_rules: { locked: [], loot: { bones: 'sell' } } })[k] });
@@ -754,7 +754,7 @@ async function planRules(base) {
      ammo costs, own first, then the store's, and no store behind a free arrow */
   const loadedSays = (worn, bag) => factsOfSlot({ type: 'attack_with_item', id: 'loaded' }, { store: LIVE, bag, worn, set: { role: 'ranger', supplySource: 'mine', onEmpty: 'switch' } }).cost;
   for (const [worn, bag, text] of [
-    ['steel_arrows', [{ id: 'bronze_arrows', qty: 2600 }], 'Cost: 1 g per 2 shots of Plain Steel Arrows'],
+    ['steel_arrows', [{ id: 'bronze_arrows', qty: 2600 }], 'Cost: 1 gp per 2 shots of Plain Steel Arrows'],
     ['iron_arrows', [{ id: 'iron_arrows', qty: 9 }], 'Cost: 1 shot of Iron Arrows, 9 left'],
     ['bronze_arrows', [{ id: 'bronze_arrows', qty: 2600 }], 'Cost: 1 shot of Bronze Arrows, never runs out'],
   ]) if (loadedSays(worn, bag) !== text) fails.push('AW-64 the loaded slot on ' + worn + ' reads ' + JSON.stringify(loadedSays(worn, bag)));
@@ -769,7 +769,7 @@ async function planRules(base) {
   const pickSays = (set) => (STARTER_PICKS.find((p) => p.set === set) || {}).cost;
   const sheafSaid = [castSays([]).replace(/^Cost: \d+ mana, /, ''), castSays([{ id: 'chalked_fire_rune', qty: 9 }]).replace(/^Cost: \d+ mana, /, ''),
     storeChoiceWords({ name: 'Scored Fire Rune', price: 2, needs: '', short: false }, ''), RUN_COLUMNS.ammo[2], (/A store rune is \d+ casts\.$/.exec(pickSays('mage')) || [])[0], (/A store rune is \d+ heals\.$/.exec(pickSays('healer')) || [])[0]];
-  const sheafWant = ['1 Plain Fire Rune per ' + N + ' casts (1 g)', '1 Chalked Fire Rune, 9 left', 'Scored Fire Rune, 2 g per ' + N + ' casts', 'gp / 100 Shots', 'A store rune is ' + N + ' casts.', 'A store rune is ' + N + ' heals.'];
+  const sheafWant = ['1 Plain Fire Rune per ' + N + ' casts (1 gp)', '1 Chalked Fire Rune, 9 left', 'Scored Fire Rune, 2 gp per ' + N + ' casts', 'gp / 100 Shots', 'A store rune is ' + N + ' casts.', 'A store rune is ' + N + ' heals.'];
   if (!(N >= 2) || JSON.stringify(sheafSaid) !== JSON.stringify(sheafWant)) fails.push('AW-64s a store charge\'s cost reads ' + JSON.stringify(sheafSaid) + ', want ' + JSON.stringify(sheafWant));
   if (STARTER_PICKS.some((p) => /uses 1 /.test(p.cost || ''))) fails.push('AW-64s a creation card still says one rune a cast');
   }
@@ -843,16 +843,16 @@ async function planRules(base) {
       const BM = await imp('src/shell/bag-model.js');
       const said = (l) => l.map((x) => x.text + ' ' + x.label + (x.delta === undefined ? '' : x.delta > 0 ? ' (gain)' : ' (loss)')).join(', ');
       for (const [got, want] of [
-        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Plant monsters'],
-        [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −6.5% Fire damage taken'],
-        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Vermin monsters'],
+        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Plant Monsters'],
+        [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −6.5% Fire Damage Taken'],
+        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee damage (Halls, Tower, Catacombs), +7% Damage to Vermin Monsters'],
         /* a named piece is its tier's numbers (28-named-pieces.md): the compare is its rule alone */
-        [said(BM.compare('kingstooth', 'iron_sword')), '+7% Damage to Vermin monsters (gain)'],
-        [said(BM.compare('iron_sword', 'kingstooth')), '−7% Damage to Vermin monsters (loss)'],
+        [said(BM.compare('kingstooth', 'iron_sword')), '+7% Damage to Vermin Monsters (gain)'],
+        [said(BM.compare('iron_sword', 'kingstooth')), '−7% Damage to Vermin Monsters (loss)'],
         [said(BM.compare('farmhouse_crook', 'apprentice_staff')), '+20% Surge (gain)'],
         [said(BM.compare('apprentice_staff', 'farmhouse_crook')), '−20% Surge (loss)'],
-        [said(BM.compare('cauldron_lid', 'coppercap_shield')), '−6.5% Fire damage taken (gain)'],
-        [said(BM.compare('coppercap_shield', 'cauldron_lid')), '+6.5% Fire damage taken (loss)'],
+        [said(BM.compare('cauldron_lid', 'coppercap_shield')), '−6.5% Fire Damage Taken (gain)'],
+        [said(BM.compare('coppercap_shield', 'cauldron_lid')), '+6.5% Fire Damage Taken (loss)'],
       ]) if (got !== want) fails.push('AW-21 a piece\'s own attribute: wanted "' + want + '", read "' + got + '"');
       if (!BM.statLines('bramble_blade').some((s) => s.key === 'bane.plant')) fails.push('AW-21 the Bramble Blade\'s bane line is not keyed bane.plant (the special catalogue reads the card by field and class)');
     }
@@ -877,8 +877,8 @@ async function planRules(base) {
     {
       const BM = await imp('src/shell/bag-model.js');
       const line = (id, key) => { const s = BM.statLines(id).find((x) => x.key === key); return s ? s.label + ' ' + s.text : 'no line'; };
-      if (line('banded_legguards', 'resistPm.physical') !== 'Physical damage taken −3%') fails.push('AW-21 the Banded Legguards\' card reads ' + line('banded_legguards', 'resistPm.physical') + ', not Physical damage taken −3%');
-      if (line('krells_tollgate', 'resistPm.ember') !== 'Fire damage taken −6.5%') fails.push('AW-21 Krell\'s Tollgate\'s card reads ' + line('krells_tollgate', 'resistPm.ember') + ', not Fire damage taken −6.5%');
+      if (line('banded_legguards', 'resistPm.physical') !== 'Physical Damage Taken −3%') fails.push('AW-21 the Banded Legguards\' card reads ' + line('banded_legguards', 'resistPm.physical') + ', not Physical Damage Taken −3%');
+      if (line('krells_tollgate', 'resistPm.ember') !== 'Fire Damage Taken −6.5%') fails.push('AW-21 Krell\'s Tollgate\'s card reads ' + line('krells_tollgate', 'resistPm.ember') + ', not Fire Damage Taken −6.5%');
       /* (its guard is its tier's plain shield's, the Dawnsteel Shield's: tests/special-attributes.mjs SA2) */
       if (line('krells_tollgate', 'defB') !== 'Defense +' + IT0.dawn_shield.defB || BM.statLines('krells_tollgate').length !== 2) fails.push('AW-21 Krell\'s Tollgate\'s card is not its guard and its one attribute: ' + JSON.stringify(BM.statLines('krells_tollgate')));
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
@@ -906,7 +906,7 @@ async function planRules(base) {
       if (out.doing.kind !== 'hunting' || out.readyLine !== '' || !out.doing.text || out.bagValue !== null) fails.push('AW-21 a hunting hero\'s card reads ' + JSON.stringify([out.doing.kind, out.readyLine, out.bagValue]));
       if (tx('hunts.party_lead', { count: 1 }) !== 'Party leader, 1 hero') fails.push('AW-21 a party of one reads ' + tx('hunts.party_lead', { count: 1 }));
       const cmp = JSON.stringify(BM.compare('banded_legguards', 'dawn_platelegs'));
-      if (cmp !== '[{"label":"Physical damage taken","delta":30,"text":"−3%"}]') fails.push('AW-21 the Banded Legguards against Dawnsteel Platelegs read ' + cmp + ', not the 3% alone');
+      if (cmp !== '[{"label":"Physical Damage Taken","delta":30,"text":"−3%"}]') fails.push('AW-21 the Banded Legguards against Dawnsteel Platelegs read ' + cmp + ', not the 3% alone');
       /* WHERE THEY COME FROM (found on the card at runtime, lane/c-krell-uniques: every one of Krell's pieces read "Dropped by creatures on grounds that
          aren't open yet", his 14 standard pieces too): an open hall's boss is a place a player can reach, and the link opens the ground his door is on. */
       const LORE = await imp('src/shell/item-lore.js'), GF = await imp('src/shell/hunt-ground-facts.js');
@@ -918,7 +918,7 @@ async function planRules(base) {
       }
       if (LORE.sourcesOf('hall_key').join() !== 'Dropped by Gatekeeper at Krell\'s Hold') fails.push('AW-21 the Hall Key\'s source moved: ' + LORE.sourcesOf('hall_key'));
       const back = BM.compare('dawn_platelegs', 'banded_legguards');
-      if (back.length !== 1 || back[0].delta !== -30 || back[0].text !== '+3%') fails.push('AW-21 taking the Banded Legguards off for Dawnsteel Platelegs does not read as +3% physical damage taken: ' + JSON.stringify(back));
+      if (back.length !== 1 || back[0].delta !== -30 || back[0].text !== '+3%') fails.push('AW-21 taking the Banded Legguards off for Dawnsteel Platelegs does not read as +3% physical Damage Taken: ' + JSON.stringify(back));
     }
     const steelOverIron = plan({ weapon: 'practice_sword' }, [['iron_sword'], ['steel_sword']], lv1, 30);
     if (ops2(steelOverIron) !== '{"weapon":"steel_sword"}') fails.push('AW-21 of two better swords it would put on ' + ops2(steelOverIron));
@@ -1086,7 +1086,7 @@ async function planRules(base) {
   const noBid = new Map([['bones', 1]]);
   const planSaid = [planBlock('rat_tail', 'sell', noBid, false), planBlock('rat_tail', 'sell', noBid, true), planBlock('rat_tail', 'sell', noBid),
     planBlock('practice_bow', 'sell', noBid, false)].join('|');
-  if (planSaid !== '|The Shop won\'t buy this|The Shop won\'t buy this|Sell starting kit items from the Inventory') fails.push('AW-21 a loot plan off for a stack not held reads ' + JSON.stringify(planSaid));
+  if (planSaid !== '|The Shop does not buy this item|The Shop does not buy this item|Sell starting kit items from the Inventory') fails.push('AW-21 a loot plan off for a stack not held reads ' + JSON.stringify(planSaid));
   /* AW-70 SELL SPARE GEAR (designer 2026-11-03; optimizer panel, its quit moment: "sell-all, hand-sell 17-20 armor stacks" each return). One sale with its total first: what the hero has outgrown,
      of any weight or family; never what Equip upgrades wants, an empty slot's piece, a higher tier than worn, a Rare, the start kit, or a stack locked or planned Keep or Deposit. */
   const { spareSale } = await imp('src/shell/bag-model.js');
@@ -1224,9 +1224,9 @@ async function planRules(base) {
     if (!big || big[0].max !== 100000 || big[0].have !== 250000) fails.push('AW-65 a stack past one carry offers ' + JSON.stringify(big));
     const pack = carryRows(hunting(open));
     const food = reasonOf(bar[0], { slots: bar, store: STORE }, [], null, null, null, pack);
-    if (!food || !food.strike || food.text !== 'None in this hunt. You have 40 Cooked Shrimp in your backpack. Press to carry them in.') fails.push('AW-65 the struck food slot reads ' + JSON.stringify(food));
+    if (!food || !food.strike || food.text !== 'None in this hunt. Cooked Shrimp ×40 in the Inventory. Press to bring them on the hunt.') fails.push('AW-65 the struck food slot reads ' + JSON.stringify(food));
     const rune = reasonOf(spell, { slots: bar, store: STORE, discipline: 'destruction', supplySource: 'mine', onEmpty: 'end' }, [], null, null, null, pack);
-    if (!rune || rune.text !== 'No Fire rune in this hunt. You have 14 in your backpack. Press to carry them in.') fails.push('AW-65 the struck rune spell reads ' + JSON.stringify(rune));
+    if (!rune || rune.text !== 'No Fire rune in this hunt. 14 in the Inventory. Press to bring them on the hunt.') fails.push('AW-65 the struck rune spell reads ' + JSON.stringify(rune));
     /* RUNE-TRUTH (2027-02-21-hunt-carry-in.sql): the server struck a spell whose runes are all above the hero's level: the slot says that, not "the server says". */
     const locked = reasonOf({ ...spell, usable: false, why: 'rune_level' }, { slots: bar, store: STORE, discipline: 'destruction', supplySource: 'mine', onEmpty: 'end' }, [{ id: 'graven_fire_rune', qty: 2 }], null, null, null, null);
     if (!locked || locked.code !== 'rune_level' || !locked.strike || !/^You can't cast Fire runes yet\. Carry a lower tier\.$/.test(locked.text)) fails.push('AW-65 a spell whose runes are above the level reads ' + JSON.stringify(locked));
@@ -1250,7 +1250,7 @@ async function planRules(base) {
     const [atLevel] = carryFor(archer(MITH), waitSlot.action) || [];
     if (!atLevel || atLevel.wait !== null) fails.push('AW-65 a shot at its level still says it waits: ' + JSON.stringify(atLevel));
     const woke = reasonOf(waitSlot, shotSet, [], null, null, { ranged: { xp: 1, level: MITH } }, carryRows(archer(MITH)));
-    if (!woke || woke.code !== 'stock' || woke.text !== 'None in this hunt. You have 40 Mithril Arrows in your backpack. Press to carry them in.') fails.push('AW-65 at its level the shot in the backpack reads ' + JSON.stringify(woke));
+    if (!woke || woke.code !== 'stock' || woke.text !== 'None in this hunt. Mithril Arrows ×40 in the Inventory. Press to bring them on the hunt.') fails.push('AW-65 at its level the shot in the backpack reads ' + JSON.stringify(woke));
     const none = reasonOf(bar[0], { slots: bar, store: STORE }, [], null, null, null, null);
     if (!none || none.text !== 'You\'re out of Cooked Shrimp. Your next food or drink slot takes over.') fails.push('AW-65 with nothing in the bag the food slot reads ' + JSON.stringify(none));
   }
@@ -1282,7 +1282,7 @@ async function itemTruthRules(base) {
     if (/Sell it at the shop/.test(said) && !(Number(it.v) > 0)) fails.push('AW-60 ' + id + ' says to sell it, and the shop bids nothing on it');
     if (it.seed && !/Plant it on the Farm/.test(said)) fails.push('AW-60 the seed ' + id + ' reads ' + said);
     /* a training item is opened in Training (its skill and hours, the row's own), never "sell it" (lane/c-training-gear-arm read it so) */
-    if (it.type === 'training' && (said !== 'Open in Training: ' + it.training.hours + 'h of 200% ' + ({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic', defense: 'Defense' })[it.training.skill] + ' XP' || kindWords(id) !== 'Training item')) fails.push('AW-60 the training item ' + id + ' reads ' + JSON.stringify([kindWords(id), said]));
+    if (it.type === 'training' && (said !== 'Open in Training: ' + it.training.hours + 'h of 200% ' + ({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic', defense: 'Defense' })[it.training.skill] + ' XP' || kindWords(id) !== 'Training Item')) fails.push('AW-60 the training item ' + id + ' reads ' + JSON.stringify([kindWords(id), said]));
     if (kindWords(id) === 'Junk' && /(Made|Gathered|Grown) with/.test(srcs)) fails.push('AW-60 ' + id + ' is headed Junk and reads ' + srcs);
     if (kindWords(id) === 'Junk' && /^Used in /.test(said)) fails.push('AW-60 ' + id + ' is headed Junk and reads ' + said);
     /* who buys it: the row's book value, and for the starting kit, which the market won't list, the Shop's own bid (its food has none) */
@@ -1359,14 +1359,14 @@ async function itemTruthRules(base) {
   const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { carrot_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
   if (!lines(inStorage(starter)).includes('Not on the Action Bar: 1,460 Carrot Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
   const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('carrot_juice')])).filter((l) => l.bar).length;
-  if (bars !== 'carrot_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
+  if (bars !== 'carrot_juice|0') fails.push('AW-60 Add to Action Bar for juice in Storage reads ' + bars);
   /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
-     stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
+     stack carries the item Add to Action Bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
      stack the bar names carries none */
   const presses = (cs) => beforeLines(cs).filter((l) => l.bar).map((l) => l.id + '=' + l.bar).join();
-  if (presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=carrot_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
-  if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
-  if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
+  if (presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=carrot_juice') fails.push('AW-60 Before you go offers Add to Action Bar for ' + presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
+  if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Add to Action Bar for a stack the bar names');
+  if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Add to Action Bar');
   /* THE RARE PICK OVER AN EMPTY GRID POINTS AT THE RARE PIECES (fast-forward round 3, pass G: "No matches" with the Signature in the strip right
      under it): the account's free pieces under Rare; a worn piece, another pick or a search reads as before */
   {
@@ -1378,7 +1378,7 @@ async function itemTruthRules(base) {
       noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
     /* ...and a search that finds nothing under its pick names the picks it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
     said.push(noneWords(st('gear', [], 'bone')), noneWords(st('gear', [], 'rook')));
-    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches here. Found in Materials.', 'No matches', 'Rare pieces: 1, shown below', 'No matches here. Found in Materials.', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+    if (JSON.stringify(said) !== JSON.stringify(['Rare Items: 1', 'No matches', 'No matches', 'No matches here. Found in Materials.', 'No matches', 'Rare Items: 1', 'No matches here. Found in Materials.', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
   }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
@@ -1754,7 +1754,7 @@ async function panelLeftovers(base) {
    AW-80 Sell all junk never sells a carry-over part (the server's hr_carry_parts, tools/gen-carry-over.mjs), and its card says its use
    AW-81 better ammo LOADS: the bag's press is Equip, and Equip upgrades (the bag's and the company Start's on the server) loads the highest rung
          the weapon looses and the hero meets, from the hero's own stack
-   AW-82 packed own food the bar never names while it buys the store's: the bag's press is Put on the bar, which slots it in front of that store slot
+   AW-82 packed own food the bar never names while it buys the store's: the bag's press is Add to Action Bar, which slots it in front of that store slot
    AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
    AW-84 an item card shows its item Level, a worn slot's Temper and its imbuement's time left
    AW-85 Talents: the reset quote is read from the server's section, Reset sends that price, and "Spend as suggested" placing points at a
@@ -1775,7 +1775,7 @@ async function playtestRules(base) {
   if (extra.length) fails.push('AW-80 the bag keeps as carry parts what hr_carry_parts never takes: ' + extra.join(', '));
   if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
   const { usesOf } = await imp('src/shell/item-lore.js');
-  if (!usesOf(parts[0]).includes('Used to carry Traits over')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
+  if (!usesOf(parts[0]).includes('Used for Trait Transfer')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
   /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1681-work-switch-marker.sql): off, or not said, no item's card
      names workstations. On, every good a tier takes says so. Sell all junk keeps the nine hunted parts either way: Carry over spends each
      of them too. Through the page's own door (src/app/game-half.js). */
@@ -1846,13 +1846,13 @@ async function playtestRules(base) {
   const slot = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }] });
   const tank = (slots) => stOf([['cooked_shark', 400]], { weapon: 'bronze_sword' }, slots);
   const food = [primaryOf(tank([slot(storeFood)]), 'cooked_shark'), primaryOf(tank([]), 'cooked_shark'), primaryOf(tank([slot('cooked_shark'), slot(storeFood)]), 'cooked_shark')].map(String);
-  if (food.join('|') !== 'bar,Put on the bar|eat,Eat|eat,Eat') fails.push('AW-82 400 Cooked Shark offer ' + food.join(' | ') + ' (want Put on the bar while the bar buys ' + storeFood + ', else Eat)');
+  if (food.join('|') !== 'bar,Add to Action Bar|eat,Eat|eat,Eat') fails.push('AW-82 400 Cooked Shark offer ' + food.join(' | ') + ' (want Add to Action Bar while the bar buys ' + storeFood + ', else Eat)');
   const { assignToBar } = await imp('src/shell/bar-assign.js');
   let wire = null;
   const barCs = { read: csOf([slot(storeFood)]).read, setHuntOptions: async (p, o) => { wire = o.slots; return { ok: true }; } };
   await assignToBar(barCs, 'cooked_shark');
   const put = wire ? wire.slice(0, 2).map((w) => (w ? w.action.id + '@' + JSON.stringify(w.conditions) : null)) : null;
-  if (!put || put[0] !== 'cooked_shark@' + JSON.stringify(slot(storeFood).conditions) || !String(put[1]).startsWith(storeFood + '@')) fails.push('AW-82 Put on the bar wrote ' + JSON.stringify(put) + ' (want the shark in front of the store slot, on its trigger)');
+  if (!put || put[0] !== 'cooked_shark@' + JSON.stringify(slot(storeFood).conditions) || !String(put[1]).startsWith(storeFood + '@')) fails.push('AW-82 Add to Action Bar wrote ' + JSON.stringify(put) + ' (want the shark in front of the store slot, on its trigger)');
   /* AW-83 */
   const { foodOf } = await imp('src/shell/widgets/vitals-hub.js');
   const hub = (slots) => foodOf([{ id: 'cooked_shark', qty: 400 }], slots === null ? null : settingsOf(csOf(slots)));
@@ -1934,7 +1934,7 @@ const MUTANTS = [
   ['work switch: AW-WS any section reads as on', 'src/session/work-switch.js', '!!section && section.benches === true', '!!section'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);', ' || TEMPER_SPENDS.has(id) || benchSpends(id);'],
-  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['ff6: ammo offers Add to Action Bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
   ['ff6: a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
@@ -2018,7 +2018,7 @@ const MUTANTS = [
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
   ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return", "if (false) return"],
-  ['item truth: Before you go offers no Put on the bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text:', 'out.push({ id: kind, take, ...(cook ? { cook: cook.job } : {}), text:'],
+  ['item truth: Before you go offers no Add to Action Bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text:', 'out.push({ id: kind, take, ...(cook ? { cook: cook.job } : {}), text:'],
   ['item truth: panel: a pending friend request or invite is saved as seen (FF round 3 pass I)', 'src/shell/alerts.js', 'if (!c.transient && !WAITS.has(c.kind) && c.kind !== \'away\') keepSeenByAll(cs, stored, ids);', 'if (!c.transient && c.kind !== \'away\') keepSeenByAll(cs, stored, ids);'],
   ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],
   ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient && !WAITS.has(c.kind) && c.kind !== \'away\') keepSeen', '    if (!WAITS.has(c.kind) && c.kind !== \'away\') keepSeen'],
@@ -2091,7 +2091,7 @@ const MUTANTS = [
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],
-  ['plans: AW-64s the shop rune list says each', 'src/data/text/bar.js', "  shop_rune_plain: '{name}, {price} g per {n} casts',", "  shop_rune_plain: '{name}, {price} g each',"],
+  ['plans: AW-64s the shop rune list says each', 'src/data/text/bar.js', "  shop_rune_plain: '{name}, {price} gp per {n} casts',", "  shop_rune_plain: '{name}, {price} gp each',"],
   ['plans: AW-64s the creation card says one rune a cast', 'src/data/how-to-play.js', "cost: 'Fireball uses Fire runes and some mana.", "cost: 'Each Fireball uses 1 rune and some mana."],
   ['plans: AW-64 the store\'s arrows read as one gold a shot', 'src/shell/hunt-go.js', "x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));", "x2: '' })));"],
   ['plans: AW-27 three spells read as a fallback ("then")', 'src/shell/hunt-go.js', "acast: A_CAST })).join('. ');", "acast: A_CAST })).join(', then ');"],

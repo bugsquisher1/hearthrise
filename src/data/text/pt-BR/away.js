@@ -139,7 +139,7 @@ export const AWAY = {
   next_food: 'Leve mais comida da próxima vez.',
   next_ammo: 'Leve mais munição da próxima vez.',
   next_runes: 'Leve mais runas da próxima vez.',
-  next_gold: 'Diminua a Reserva de Ouro na Preparação da Caçada, ou leve suprimentos.',
+  next_gold: 'Diminua a Reserva de Ouro ou leve suprimentos.',
   next_gold_gone: 'Venda alguns espólios, ou leve seus próprios suprimentos.',
   next_bar: 'Ponha {item} na Barra de Ação, para usar antes de comprar mais.',
   when_ends: 'Condições de Término',

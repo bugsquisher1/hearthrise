@@ -1141,7 +1141,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.waitForTimeout(250);
         const armed = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
         const usesBefore = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use').length;
-        if (armed !== 'Press again to unlock for good' || usesBefore !== 0) fails.push('TW-9 the menu\'s first Use reads ' + JSON.stringify([armed, usesBefore]));
+        if (armed !== 'Press again to unlock permanently' || usesBefore !== 0) fails.push('TW-9 the menu\'s first Use reads ' + JSON.stringify([armed, usesBefore]));
         /* a confirm not on screen was never given (QA pass 9 F1's sweep): the menu shut and opened again asks again, and so does the strip after it */
         await page.keyboard.press('Escape');
         await wait(page, () => !document.querySelector('.hw-menu.is-on'), null, 3000);
@@ -1150,7 +1150,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
         await page.waitForTimeout(250);
         const reopened = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
-        if (reopened !== 'Press again to unlock for good' || s.calls.some((c) => c.name === 'hr_outfit_bundle_use')) fails.push('TW-9 a menu opened again used the bundle unasked, or reads ' + JSON.stringify(reopened));
+        if (reopened !== 'Press again to unlock permanently' || s.calls.some((c) => c.name === 'hr_outfit_bundle_use')) fails.push('TW-9 a menu opened again used the bundle unasked, or reads ' + JSON.stringify(reopened));
         if (reopened) await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
         for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_outfit_bundle_use'); i++) await page.waitForTimeout(50);
         const sent = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use');

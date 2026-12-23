@@ -50,12 +50,12 @@ export const ITEM_TEXT = Object.freeze({
   type_jewelry: 'Jewelry',
   type_tool: 'Tool',
   type_trophy: 'Trophy',
-  type_training: 'Training item',
+  type_training: 'Training Item',
   type_gear: 'Gear',
   type_item: 'Item',
   tier: 'Tier {tier}',
   /* A plain crafted jewel's card (src/shell/windows/item-tip.js): the perks a gem set in it at its bench can add (post-140 audit C11). */
-  perks_possible: 'Possible perks',
+  perks_possible: 'Possible Perks',
   /* a perk's rows, under its name (src/shell/perk-rows.js) */
   perk_per_ability: 'Chance per Ability',
   perk_power: 'Damage, Healing and Shields',
@@ -78,11 +78,11 @@ export const ITEM_TEXT = Object.freeze({
 
   /* A piece's resistance, one stat line a kind (src/shell/bag-model.js statLines): {element} is the monster page's own word for it
      (monster.el_ember "Fire", monster.el_physical "Physical"), and the number beside it is how much less the wearer takes. */
-  resist_taken: '{element} damage taken',
+  resist_taken: '{element} Damage Taken',
 
   /* A piece's bane, one stat line a kind (src/shell/bag-model.js statLines and compare): {kind} is the Bestiary's name for it, and the
      number beside it is how much more the wearer deals (src/core/bane.js, the engine's clamped multiplier). */
-  stat_bane: 'Damage to {kind} monsters',
+  stat_bane: 'Damage to {kind} Monsters',
   /* A bane weapon: its damage against one kind of monster (src/core/bane.js), in Equip upgrades' words (src/shell/upgrade-plan.js). */
   bane_more: '+{pct}% damage to {kind} monsters',
   /* The piece on the hero's ground (src/shell/item-lore.js groundEdgeWords): its bane and its element resistance against the monsters
@@ -121,19 +121,19 @@ export const ITEM_TEXT = Object.freeze({
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
-  carry_asks: 'Used to carry Traits over',
+  carry_asks: 'Used for Trait Transfer',
   bench_asks: 'Used to upgrade workstations',
   /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
   tool_use: 'Lasts {hours} of work in {skill} jobs',
   fit_use: 'Tool Fitting: {effect} for {hours} of work',
-  imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
+  imbue_use: 'Imbues the {slot} slot for {hours}h of hunting. Applied in town.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',
   place_tempering: 'Tempering',
   place_bench: 'Workstations',
   sell_it: 'Sell it at the shop',
-  keep_only: 'Shop won\'t buy it',
+  keep_only: 'Cannot be sold to the shop',
   ammo_rune: 'Used by spells',
   ammo_whetstone: 'Ammo slot: sharpens a melee weapon, wears out every {swings} swings',
   ammo_shot: 'Bow or crossbow ammo. Each shot uses one.',

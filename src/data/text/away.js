@@ -190,7 +190,7 @@ export const AWAY_TEXT = Object.freeze({
   next_food: 'Pack more food next time.',
   next_ammo: 'Pack more ammo next time.',
   next_runes: 'Pack more runes next time.',
-  next_gold: 'Lower the Gold Reserve in Hunt Preparation, or pack supplies.',
+  next_gold: 'Lower the Gold Reserve, or pack supplies.',
   next_gold_gone: 'Sell some loot, or pack your own supplies.',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
   next_outgrown: 'Recruit your party, then take it to the Sewer.',

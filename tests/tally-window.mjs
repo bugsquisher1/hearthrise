@@ -729,7 +729,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* it says what her tasks pay and reads as the press it is: a real click on those words opens her window (2026-12-18: a gray line nobody pressed) */
         const go = await met.page.$('[data-hs-widget="tally"] .hs-tally-go');
         const line = await met.page.evaluate(() => (document.querySelector('[data-hs-widget="tally"] .hs-tally-none') || {}).innerText || '');
-        if (line.replace(/\s+/g, ' ') !== "Kill tasks pay gold and armor Open Tamsin's board") fails.push('TW-10 once met (a weight asked), the empty Tally box reads ' + JSON.stringify(line));
+        if (line.replace(/\s+/g, ' ') !== "Kill tasks pay gold and armor Open Tamsin's Board") fails.push('TW-10 once met (a weight asked), the empty Tally box reads ' + JSON.stringify(line));
         if (shots) await met.page.screenshot({ path: join(shots, 'tally-none-1440x900.png') });
         if (go) await go.click({ timeout: 3000 }).catch(() => null);
         if (!(await wait(met.page, () => document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 3000))) fails.push('TW-10 a press on "Open Tamsin\'s board" opens nothing');

@@ -162,7 +162,7 @@ async function pure(base) {
     const MD = await imp('src/hunt-view/summary-model.js'), AH = await imp('src/shell/after-hunt.js'), NY = (await imp('src/shell/needs-you/cannot-start.js')).default;
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
-    if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and the hunt earned 400 gp in coins.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
+    if (at(0) !== 'You ran out of gold. Supplies cost 1,200 gp and monsters dropped 400 gp.' || MD.goldOutWords({}, 0) !== 'You ran out of gold, so you stopped buying supplies.') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
     if (!/^Gold Reserve of 300 gp reached\./.test(at(300)) || MD.goldOutWords({}, null) !== 'Gold Reserve Reached') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
     const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
@@ -205,7 +205,7 @@ async function pure(base) {
     const ON = await imp('src/social/players-online.js');
     /* the new UI's short count says nothing before the server's first answer (copy-tonight QA #11: "— online") */
     if (ON.onlineShort(null) !== '' || ON.onlineShort(214) !== '214 Players Online') fails.push('QW-UNIT the short counter reads ' + JSON.stringify([ON.onlineShort(null), ON.onlineShort(214)]));
-    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— players online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
+    if (ON.onlineWords(1) !== '1 Player Online' || ON.onlineWords(4) !== '4 Players Online' || ON.onlineWords(null) !== '— Players Online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
     const SO = await imp('src/app/slot-offer.js');
     const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
@@ -227,7 +227,7 @@ async function pure(base) {
     const left = () => ['rat_tail', 'silk_thread'].filter((i) => held[i] > 0).map((item) => ({ item, qty: Math.min(1000, held[item]) }));
     const BT = await imp('src/shell/back-in-town.js');
     const sale = BT.townSteps({ bag: [{ id: 'rat_tail', qty: 2345 }], rules: { loot: {}, locked: new Set() }, bids: new Map([['rat_tail', 2]]) }).steps.find((x) => x.id === 'sell');
-    if (!sale || sale.title !== 'Sell junk for 4,690 gp') fails.push('QW-UNIT a stack of 2,345 is offered as ' + JSON.stringify(sale && sale.title));
+    if (!sale || sale.title !== 'Sell Junk for 4,690 gp') fails.push('QW-UNIT a stack of 2,345 is offered as ' + JSON.stringify(sale && sale.title));
     const r = await HX.sellOut(sell, left, [{ item: 'rat_tail', qty: 1000 }]);
     if (sales.join(' / ') !== 'rat_tail:1000 / rat_tail:1000 / rat_tail:345' || r.paid !== 2345 || held.silk_thread !== 5) fails.push('QW-UNIT one press of Sell junk sold ' + JSON.stringify([sales, r]));
     let n = 0;

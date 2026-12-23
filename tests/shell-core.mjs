@@ -1495,7 +1495,7 @@ async function runTests(mods) {
     ok(nextOf('heals_out').includes('Pack more food next time'), 'out of food: ' + nextOf('heals_out'));
     ok(nextOf('ammo_out').includes('Pack more ammo next time'), 'out of ammo: ' + nextOf('ammo_out'));
     ok(nextOf('runes_out').includes('Pack more runes next time'), 'out of runes: ' + nextOf('runes_out'));
-    ok(nextOf('gold_out').includes('Lower the Gold Reserve in Hunt Preparation, or pack supplies'), 'out of gold: ' + nextOf('gold_out'));
+    ok(nextOf('gold_out').includes('Lower the Gold Reserve, or pack supplies'), 'out of gold: ' + nextOf('gold_out'));
     /* an outgrown Cellar (Level 5, the recruits' Level): the tip agrees with the end card's gold press, Recruit your party (re-read 2026-12-10) */
     ok(nextOf('outgrown').includes('Recruit your party, then take it to the Sewer') && !nextOf('outgrown').includes('Recommended'), 'an outgrown ground points at the party: ' + nextOf('outgrown'));
     ok(nextOf('died').includes(PT.t('away.next_died').replace(/\.$/, '')) && !nextOf('died').includes(PT.t('away.next_gather').replace(/\.$/, '')), 'a death points at a safer Risk (QA pass 6): ' + nextOf('died'));
@@ -1580,8 +1580,8 @@ async function runTests(mods) {
     const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }] };
     const goldOut = (inventory) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'gold_out', { settings: bar, inventory }), 's-1');
     eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Put Cooked Trout on your Action Bar, so you use it before buying more.', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
-    eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Lower the Gold Reserve in Hunt Preparation, or pack supplies.', 'only what the bar names: the old line');
-    eq(goldOut({}), 'Lower the Gold Reserve in Hunt Preparation, or pack supplies.', 'nothing in the bag: the old line');
+    eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Lower the Gold Reserve, or pack supplies.', 'only what the bar names: the old line');
+    eq(goldOut({}), 'Lower the Gold Reserve, or pack supplies.', 'nothing in the bag: the old line');
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
     ok(away.includes('Waited in town for 5h 46m. Put Cooked Trout on your Action Bar, so you use it before buying more'), 'the away card says it too: ' + away);
     const hall = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'boss_felled', { hunt: 'krells_hold_hall' })) || {}).text || '';

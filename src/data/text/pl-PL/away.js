@@ -139,7 +139,7 @@ export const AWAY = {
   next_food: 'Następnym razem zabierz więcej jedzenia.',
   next_ammo: 'Następnym razem zabierz więcej amunicji.',
   next_runes: 'Następnym razem zabierz więcej run.',
-  next_gold: 'Obniż rezerwę złota w Przygotowaniu albo zabierz zapasy.',
+  next_gold: 'Obniż rezerwę złota albo zabierz zapasy.',
   next_gold_gone: 'Sprzedaj trochę łupów albo zabierz własne zapasy.',
   next_outgrown: 'Zrekrutuj drużynę i weź ją do Kanałów.',
   next_bar: 'Umieść na pasku akcji: {item}. Zużyjesz to, zanim kupisz więcej.',

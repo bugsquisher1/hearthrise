@@ -36,7 +36,7 @@
 //                  opens the popup with its cost and says nothing about a Blessing
 //   DP-4 RELOAD IN TOWN  an ordinary end opens its summary; closed, the hunt bar leaves town. A reload
 //                  brings neither back and the Town / Home strip stands (the panel 2026-11-01, twice:
-//                  "Last hunt: Wickstead | Summary" in its place until Summary was pressed)
+//                  "Last Hunt: Wickstead | Summary" in its place until Summary was pressed)
 //   DP-5 BAR IN TOWN  a hunt bar left standing in town (a death's summary opens by no one) keeps the Town / Home
 //                  row, clear of the bar; a running hunt hides the row (Andy 2026-11-01: no way out of the house)
 //   DP-6 HERO SWITCH  a CLOSED summary, then a switch of the viewed hero: on the way back the "Last hunt" bar stays out of
@@ -48,7 +48,7 @@
 //                  (a phone: its one sheet); a summary already seen, left unclosed and the page loaded again since, does not open with them
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
-//                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
+//                  still reads "Last Hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
 //   DP-10 A NEWER FIGHT  the Defeated card up (undismissed, as after a reload), the server's hunt section names a newer running session: the
 //                  card yields (QA pass 15 B: it sat over the next boss fight)
 //   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too", of a hero it ended off screen, stands
@@ -319,7 +319,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           /* DP-9 THE PLATE BEHIND A WINDOW (v0.2.131 gate, 922x423: an empty box with only Summary in it): over, the bar keeps its name. */
           const plate = await a.page.evaluate(() => { const g = document.querySelector('.ht-bar .ht-ground'), r = g && g.getClientRects().length ? g.getBoundingClientRect() : null;
             return { words: g ? g.textContent : null, w: r ? Math.round(r.width) : 0 }; });
-          if (!/^Last hunt: \S/.test(plate.words || '') || plate.w < 40) fails.push('DP-9 [' + tag + '] behind the popup the hunt bar names nothing: ' + JSON.stringify(plate));
+          if (!/^Last Hunt: \S/.test(plate.words || '') || plate.w < 40) fails.push('DP-9 [' + tag + '] behind the popup the hunt bar names nothing: ' + JSON.stringify(plate));
           /* DP-8 OK STAYS ON SCREEN: the smallest phone the game plays on, the longest why line (the card scrolls; its answers do not). */
           if (vp.height < 500) {
             await a.page.setViewportSize({ width: 667, height: 375 });
@@ -447,7 +447,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         }
         await e.ctx.close();
         /* DP-5 A HUNT BAR LEFT STANDING IN TOWN KEEPS THE TOWN / HOME ROW (Andy 2026-11-01: "the button's not there to go back").
-           A death's summary never opens by itself, so its bar stands in town ("Last hunt: ... Summary") until Summary is pressed and
+           A death's summary never opens by itself, so its bar stands in town ("Last Hunt: ... Summary") until Summary is pressed and
            closed; the row of Town / Home buttons shares its way out with the house and must stand under it. A running hunt hides the row. */
         const rowView = (page) => page.evaluate(() => {
           const box = (n) => { const r = n && n.getClientRects().length ? n.getBoundingClientRect() : null; return r ? { top: r.top, bottom: r.bottom } : null; };

@@ -60,6 +60,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Age | 12m ago, 3h ago | 12 mins ago |
 | Level | Level 25; Lv. 25 only where Level 25 can't fit | Level:25, L25 |
 | Range | 5–15 (en dash, no spaces) | 5 - 15 |
+| Estimate with near-equal ends | 1.6% | 1.5–1.6% |
 | Progress | 250 / 500 (amounts), 4/4 (small counts of heroes or slots) | 250/500 |
 | Item count | Turnip Juice ×730 | 730x |
 | Rare chance | 1 in 1,400 | 0.0714% |
@@ -67,6 +68,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Estimate | about 5h | ~5.13 h |
 
 - **Drop rates:** a percentage at 1% or more, "1 in N" below that. Don't mix the two forms for one item across screens.
+- **One number, not a hair-wide range** (owner, 2026-12-23): when an estimate's two ends are 0.1% apart or less, show one number rounded to one decimal. Keep a range where the gap is real (Damage 12–18, 0.8–1.6%).
 - No needless decimals. Trait effects keep their half steps (2.5%) because that is the value.
 - Large numbers may shorten to 18.4k or 1.2M only where the exact number is in the tooltip. Prices are never shortened.
 - **Allowed abbreviations:** XP, XP/h, HP, MP, DPS, HPS, gp, Lv., Max. No others in labels.

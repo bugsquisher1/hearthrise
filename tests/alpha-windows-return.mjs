@@ -112,7 +112,7 @@ async function checks(overrides, shots, opts) {
         /* (the rows after it are the Next ground line, a Level 5 back from the Cellar: the Hunts list recommends the Sewer, tests/hunt-summary.mjs T6; and the Next buy
            line, this hero's bare helmet slot and where its weight's helmet comes from, AW-98's row; neither is ever gold) */
         if (JSON.stringify(before.gold) !== '["town:sell"]' || JSON.stringify(before.steps) !== '["sell","ground","buy"]') fails.push('AW-78 the gold presses on the summary are ' + JSON.stringify(before));
-        if (before.title !== 'Sell junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
+        if (before.title !== 'Sell Junk for 246 gp' || before.words !== 'Marked Sell: Rat Tail and Slime Gel') fails.push('AW-78 the Sell row reads ' + JSON.stringify([before.title, before.words]));
         if (before.next !== 'Next: Sell Junk') fails.push('AW-78 the card\'s next step is not a press on the summary: ' + JSON.stringify(before.next));
         if (JSON.stringify(before.ring) !== '["town:sell"]') fails.push('AW-78 the return card rings ' + JSON.stringify(before.ring) + ', want the summary\'s Sell row');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town');
@@ -124,7 +124,7 @@ async function checks(overrides, shots, opts) {
         const sales = sent(s, 'hr-accrue', 'vendor_sell_many');
         if (sales.length !== 1 || JSON.stringify(sales[0].body.lines) !== '[{"item":"rat_tail","qty":31},{"item":"slime_gel","qty":12}]') fails.push('AW-78 the Sell step sent ' + JSON.stringify(sales.map((c) => c.body.lines)));
         const after = await look();
-        if (JSON.stringify(after.steps) !== '["sell:done","ground","buy"]' || after.done !== 'Done' || after.title !== 'Sell junk for 246 gp') fails.push('AW-78 after the sale the row reads ' + JSON.stringify(after));
+        if (JSON.stringify(after.steps) !== '["sell:done","ground","buy"]' || after.done !== 'Done' || after.title !== 'Sell Junk for 246 gp') fails.push('AW-78 after the sale the row reads ' + JSON.stringify(after));
         if (JSON.stringify(after.gold) !== '["again:"]') fails.push('AW-78 after the sale the gold presses are ' + JSON.stringify(after.gold) + ', want Hunt again alone');
         if (shots) await shot(page, 'alpha-1440x900-back-in-town-done');
         if (errors.length) fails.push('AW-78 console errors: ' + errors.join(' | ').slice(0, 300));
@@ -295,7 +295,7 @@ async function checks(overrides, shots, opts) {
             words: li ? li.querySelector('small').textContent : null, verb: b ? b.textContent : null, gold: b ? b.classList.contains('is-primary') : null,
             go: b ? b.getAttribute('data-hs-goto') : null, inside: !!r && r.left >= body.left - 1 && r.right <= body.right + 1 };
         });
-        if (JSON.stringify(row.steps.slice(-1)) !== '["buy"]' || row.title !== 'Next buy: Leather Belt (110 gp)' || row.words !== '+1 Medium Armor, +0.2% Critical Chance, empty belt slot'
+        if (JSON.stringify(row.steps.slice(-1)) !== '["buy"]' || row.title !== 'Next Purchase: Leather Belt (110 gp)' || row.words !== '+1 Medium Armor, +0.2% Critical Chance, empty belt slot'
           || row.verb !== 'Show' || row.gold !== false || row.go !== 'shop|buy|leather_belt' || !row.inside) fails.push('AW-98 at ' + tag + ' the next buy reads ' + JSON.stringify(row));
         if (shots) await shot(page, 'alpha-' + tag + '-back-in-town-buy');
         if (tag === '1440x900') {
@@ -411,7 +411,7 @@ async function checks(overrides, shots, opts) {
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
         /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
         const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
-        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        if (said.rows.length > 2 || said.rows.some((r) => !buyAll(r) && (r.verb !== 'Show' || !r.go || !/^Next Purchase: /.test(r.title) && r.kind !== 'block'))) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
         if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
         if (shots) await shot(page, 'alpha-1440x900-shop-goal');
         if (blk) {
@@ -452,7 +452,7 @@ async function checks(overrides, shots, opts) {
             line: (document.querySelector('.hw-shop > .hw-shop-foot > .hh-intent-msg') || {}).textContent || '' };
         });
         const a = await look();
-        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
+        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop does not buy this item", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
         else if (a.rows[0].words !== 'File Breaker I · Item Level 60' || a.rows[1].words !== 'Item Level 60') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
@@ -479,7 +479,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         await page.waitForTimeout(250);
         const d = await look();
-        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop won't buy this" : "The shop won't buy more today"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
+        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? "The shop does not buy this item" : "Daily shop limit reached"))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
         if (errors.length) fails.push('AW-112 console errors: ' + errors.join(' | ').slice(0, 300));
       } else fails.push('AW-112 the Shop did not open');
       await ctx.close();

@@ -3203,7 +3203,7 @@ async function pageRules(overrides, shots) {
         await page.click(P + '[data-hs-act="invite-name"]');
         await wait(page, (q) => /in a party/.test((document.querySelector(q + '.hh-intent-msg') || {}).textContent || ''), P, 3000);
         const said = await page.evaluate((q) => (document.querySelector(q + '.hh-intent-msg') || {}).textContent || '', P);
-        if (said !== 'Tyler is already in a party. Switch to them and press Leave party.') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
+        if (said !== 'Tyler is already in a party. Switch to them and press Leave Party.') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
         await page.click(P + '.hw-tab[data-tab="invites"]');
         await shot('party-invites');
         const acc1 = sent(s, 'hr_hunt_party_join_with').length;

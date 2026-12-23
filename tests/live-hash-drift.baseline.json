@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-22",
-  "replay_ms": 4131,
+  "replay_ms": 11381,
   "counts": {
     "tracked_names": 1510,
     "entries": 1307
@@ -15710,8 +15710,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "df806a2f5445da5879d7398c83e0c8a0",
-        "norm_len": 4265,
+        "md5": "3cf1a4632e25b24eb3a8e191fcba3821",
+        "norm_len": 5551,
         "source": "computed-from-replay"
       },
       "agree": false,

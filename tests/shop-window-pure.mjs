@@ -11,7 +11,7 @@
 // ci-run: node tests/shop-window-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/shop.js src/shell/party-outfit.js src/shell/next-buy.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js
+// mutant-anchors: src/shell/windows/shop.js src/shell/party-outfit.js src/shell/next-buy.js src/shell/back-in-town.js src/session/item-sections.js src/shell/intent-words.js src/session/refusal.js src/shell/windows/inventory/state.js src/shell/windows/inventory/menu.js src/shell/piece-words.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // THE AUDIT (2026-11-29, tools/qa/audit-2026-11-29/RANKED.md R-14). Breaker BR1: a Farming 1 hero's Carrot Seed row said "Requires
@@ -35,6 +35,9 @@
 //         bag's question and its menu's Sell now say the same. The why names the gold left while there is some: a dear stack is cut first
 //   SH-8  ONE PRESS OUTFITS THE PARTY (src/shell/party-outfit.js): each hero's own next pieces, weapons first, inside the purse and the server's
 //         30 calls a minute, each bought by its own hero at the price shown; the first refusal stops it and is the answer
+//   SH-9  WHAT IS PAID FOR GOES ON, a tie with a piece of the bag's or not
+//   SH-10 the end card names the party's gear before the House, never its small change
+//   SH-11 a Signature's row says what it does
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -215,15 +218,62 @@ async function pure(base) {
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
 
+  /* SH-9 WHAT IS PAID FOR GOES ON (played 2026-12-23: 15,000 gp of gloves stayed in the bag beside a rival pair): two capes that trade off leave
+     the slot to the player on a plain Equip upgrades, never after the press that bought one of them */
+  {
+    const { upgradeOf } = await imp('src/shell/widgets/upgrade-line.js');
+    const skills = { defense: { level: 20, xp: 0 }, melee: { level: 20, xp: 0 }, magic: { level: 20, xp: 0 }, ranged: { level: 20, xp: 0 } }, env = { name: 'Piet', skills, level: { xp: 1, level: 20, into: 0, need: 100 },
+      equipment: { weapon: 'iron_sword', cape: 'woolen_cloak' }, inventory: { grayjaws_ruff: 1, mossback_cloak_focus_1: 1 } };
+    const verbs = [], h = { slot: 0, status: 'ready', record: { residue: {} }, read: (k) => env[k], edgeIntent: async (v, a) => { verbs.push([v, a]); return { ok: true }; } };
+    if (upgradeOf(h).ops.cape || !upgradeOf(h).choices.some((c) => c.slot === 'cape')) fails.push('SH-9 CONTROL: the two capes are no tie: ' + JSON.stringify(upgradeOf(h)));
+    const buy = { slot: 0, at: 'cape', offer: 'equip.mossback', id: 'mossback_cloak_focus_1', gold: 15000 };
+    await O.outfitPress({ account: null, peers: () => [h] }, h, { pending: false, msg: '' }, () => {}, { buys: [buy], total: 15000 });
+    const on = (verbs.find((v) => v[0] === 'equip') || [])[1];
+    if (!on || on.equip.cape !== 'mossback_cloak_focus_1') fails.push('SH-9 the piece paid for was not put on: ' + JSON.stringify(verbs));
+    /* ...and the Shop sells nothing for a slot a free Rare is about to take */
+    env.state = { gold: 1000 }; env.inventory = {}; env.equipment = {}; env.shop = { offers: [{ offer: 'equip.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 120 }], bids: {} };
+    const free = NB.gearPicksOf(h, { ops: {}, wear: [] }).map((p) => p.id).join(), rare = NB.gearPicksOf(h, { ops: {}, wear: [{ slot: 'gloves', piece: 'r1' }] }).length;
+    if (free !== 'leather_gloves' || rare !== 0) fails.push('SH-9 beside a free Rare for the slot the Shop still sells one: ' + JSON.stringify([free, rare]));
+  }
+
+  /* SH-10 THE PARTY'S GEAR BEFORE THE HOUSE (played 2026-12-23: "Next buy: House (26,000 gp)" at 755,952 gp with 24 upgrades on the shelf, each
+     too cheap beside the purse to be named alone) */
+  {
+    const { buyOf } = await imp('src/shell/back-in-town.js');
+    const offers = [['bronze_helm', 9000], ['bronze_platebody', 9000], ['bronze_boots', 9000], ['bronze_belt', 9000]].map(([item, price]) => ({ offer: 'equip.' + item, item, kind: 'gear', price }));
+    const skills = { defense: { level: 10, xp: 0 }, melee: { level: 10, xp: 0 } };
+    const four = (gold) => [0, 1].map((slot) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ name: ['Piet', 'Orla'][slot], skills, level: { xp: 1, level: 10, into: 0, need: 100 },
+      equipment: { weapon: 'practice_sword' }, inventory: {}, state: { gold }, shop: { offers, bids: {} },
+      home: { tier: 0, tiers: [{ offer: 'property.house', tier: 1, name: 'House', need: 0, gold: 26000, items: {}, owned: false }], rooms: [] }, hall_works: { owned: 0, count: 5, open: false, next: null } })[k] }));
+    const at = (gold) => { const p = four(gold); return buyOf(p[0], { ops: {}, wear: [] }, p) || {}; };
+    const rich = at(400000), vast = at(40000000);
+    if (rich.kind !== 'outfit' || rich.title !== 'Next buy: Upgrades for your party (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-10 the card names ' + JSON.stringify(rich));
+    if (vast.kind === 'outfit') fails.push('SH-10 small change holds the line at 40,000,000 gp: ' + JSON.stringify(vast));
+  }
+
+  /* SH-11 A SIGNATURE SAYS WHAT IT DOES wherever a find or a fit is listed (played 2026-12-23: Quarry Chain's row named no effect) */
+  {
+    const { ruleWords } = await imp('src/shell/piece-words.js'), chain = { id: 'p1', base: 'iron_belt', traits: [], signature: 'quarry_chain' };
+    if (!/take 10% less damage/.test(ruleWords(chain)) || ruleWords({ id: 'p2', base: 'iron_belt', traits: [] }) !== '') fails.push('SH-11 the rule reads ' + JSON.stringify(ruleWords(chain)));
+    const says = [['src/shell/windows/hunt-summary-lines.js', 'ruleWords(x.p)'], ['src/shell/windows/away.js', 'ruleWords(p)'], ['src/shell/windows/inventory/doll.js', 'traitWords(p) || ruleWords(p)']];
+    for (const [f, call] of says) if (!readFileSync(join(base, f), 'utf8').includes(call)) fails.push('SH-11 ' + f + ' lists a Signature with no effect');
+  }
+
   return fails;
 }
 
 const MUTANTS = [
+  /* SH-9 to SH-11 */
+  ['a piece paid for stays in the bag beside a rival', 'src/shell/party-outfit.js', '    ops[b.at] = b.id;\n', ''],
+  ['the Shop sells a piece for a slot a free Rare takes', 'src/shell/next-buy.js', '.filter((p) => !taken.has(p.slot))', ''],
+  ['the House is named before the party\'s gear', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (buy) return buy;'],
+  ['the party\'s small change holds the line', 'src/shell/back-in-town.js', 'if (!all || !worthIt(purse)({ gold: all.total })) return buy;', 'if (!all) return buy;'],
+  ['a Signature names no effect', 'src/shell/piece-words.js', "SIGNATURES[p.signature].tip || ''", "''"],
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
   ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.add(h);", "got.add(h);"],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };\n    got.set(", "got.set("],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],
@@ -261,5 +311,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-8)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, a Buy pressed while another is out goes after it, and a Sell stays inside the store\'s day (SH-1 to SH-11)' })
   .then((code) => process.exit(code));

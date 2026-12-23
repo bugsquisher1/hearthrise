@@ -218,6 +218,8 @@ export const SETWIN = {
   keys_swap: '{name} agora é {key}. {other} agora é {own}.',
   keys_no: '{key} não pode ser usada.',
   keys_edit: '{name}: {key}. Alterar tecla.',
+  key_prep: 'Preparação da Caçada',
+  key_action: 'Configurar Ação',
   key_services: 'Loja, Serviços',
   key_escape: 'Fechar janela / Configurações',
   key_leave: 'Sair da caçada (pressione duas vezes)',

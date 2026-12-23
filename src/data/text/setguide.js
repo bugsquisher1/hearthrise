@@ -39,7 +39,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_talents: 'Talents',
   top_talents_1: 'Each Level from Level {opens} grants 1 Talent Point.',
   top_talents_2: 'Points can be spent automatically on the recommended build or on a planned route, including offline. Change this in Character, under Talents.',
-  top_talents_3: 'Talents can be reset at any time. Resets are free until Level {resetFree}.',
+  top_talents_3: 'Talents can be reset any number of times. Resets are free until Level {resetFree}.',
 
   /* Weapons and Roles */
   top_weapon: 'Weapons and Roles',

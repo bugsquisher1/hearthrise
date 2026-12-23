@@ -218,6 +218,8 @@ export const SETWIN = {
   keys_swap: '{name}: teraz {key}. {other}: teraz {own}.',
   keys_no: 'Nie można użyć klawisza {key}.',
   keys_edit: '{name}: {key}. Zmień klawisz.',
+  key_prep: 'Przygotowanie do polowania',
+  key_action: 'Ustaw akcję',
   key_services: 'Sklep, Usługi',
   key_escape: 'Zamknij okno / Ustawienia',
   key_leave: 'Opuść polowanie (naciśnij dwa razy)',

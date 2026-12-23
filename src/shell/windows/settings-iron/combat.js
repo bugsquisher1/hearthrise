@@ -22,7 +22,7 @@ const lit = (ctx) => { const shows = standing(ctx.character), from = read(ctx, R
 
 export function combatHtml() {
   return '<div class="si-presets" role="group" aria-label="' + esc(t('setwin.sec_presets')) + '">' + PRESETS.map((p) => IK.btn(t('setwin.pre_' + p.id), { act: 'preset', attrs: { 'data-id': p.id, title: t('setwin.pre_' + p.id + '_h') } })).join('') + '</div>'
-    + '<div class="si-copy"></div>' + rowHtml(ROWS['text.from']) + rowHtml(ROWS['loot.ground'])
+    + '<div class="si-copy"></div>' + '<div class="si-pair">' + rowHtml(ROWS['text.from']) + rowHtml(ROWS['loot.ground']) + '</div>'
     + '<div class="si-table"><b>' + esc(t('setwin.show_over')) + '</b><b>' + esc(t('setwin.monsters')) + '</b><b>' + esc(t('setwin.bosses')) + '</b>'
     + FLOATS.map((f) => '<span>' + esc(t('setwin.flt_' + f)) + '</span><span>' + switchHtml(ROWS['float.' + f + '.regular']) + '</span><span>' + switchHtml(ROWS['float.' + f + '.boss']) + '</span>').join('') + '</div>';
 }

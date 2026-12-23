@@ -20,12 +20,15 @@ const keysNow = (ctx) => Object.assign({}, KEY_OWNERS, keysOf(wordNow(ctx)));
 /** The key that opens window `id`. */
 export const keyFor = (ctx, id) => keysNow(ctx)[id] || (SHELL_WINDOWS.find((w) => w.id === id) || {}).key || '';
 
+/* the windows whose new title is not the one the live window keeps */
+const NAMED = Object.freeze({ 'hunt-prep': 'setwin.key_prep', 'hunt-summary': 'panes.hunt_summary', 'configure-action': 'setwin.key_action' });
+
 /** Every key a player can press, in the order the windows are listed: [{ id, name, key, label, fixed }]. */
 export function keyList(ctx) {
   /** @type {any} */
   const now = keysNow(ctx);
   /** @type {any[]} */
-  const out = SHELL_WINDOWS.filter((w) => w.key && !Object.hasOwn(w, 'escape')).map((w) => ({ id: w.id, name: w.label, key: now[w.id] || w.key, fixed: !now[w.id] }));
+  const out = SHELL_WINDOWS.filter((w) => w.key && !Object.hasOwn(w, 'escape')).map((w) => ({ id: w.id, name: NAMED[w.id] ? t(NAMED[w.id]) : w.label, key: now[w.id] || w.key, fixed: !now[w.id] }));
   out.splice(out.findIndex((k) => k.id === 'shop') + 1, 0, { id: 'shop:services', name: t('setwin.key_services'), key: now['shop:services'], fixed: false });
   return out.concat([{ id: 'escape', name: t('setwin.key_escape'), key: 'esc', fixed: true }, { id: 'leave', name: t('setwin.key_leave'), key: 'backspace', fixed: true }])
     .map((k) => Object.assign(k, { label: keyLabel(k.key) }));

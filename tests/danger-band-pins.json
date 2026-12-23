@@ -77,7 +77,7 @@
    "refStep": 470,
    "floorStep": 385,
    "topStep": 555,
-   "refKillsHead": 133,
+   "refKillsHead": 138,
    "refHeld": 515,
    "coinPm": 3800,
    "print": "d47fe2de68d076f9",
@@ -95,7 +95,7 @@
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-held.json",
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-deep.json"
    ],
-   "hand": "lane/d-props-dials 2026-12-09: solid props cut the held four's kills about 13% (C7 L170 0.76x); 140 -> 121 puts C7 at 0.98x/0.88x (held four, 3 seeds x 2 h). The band's steps stand as measured on 2026-12-06; lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 L160 at 1.29x (the held four killing 146 a head); 121 -> 133 puts it at 1.17x/0.88x. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 495 -> 555, refHeld undefined -> 515; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
+   "hand": "lane/d-props-dials 2026-12-09: solid props cut the held four's kills about 13% (C7 L170 0.76x); 140 -> 121 puts C7 at 0.98x/0.88x (held four, 3 seeds x 2 h). The band's steps stand as measured on 2026-12-06; lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 L160 at 1.29x (the held four killing 146 a head); 121 -> 133 puts it at 1.17x/0.88x. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 495 -> 555, refHeld undefined -> 515; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand party order fix 2026-12-23 (12-targets section 42): 133 -> 138: C7 0.97x at 160 and 1.22x at 170 (0.87x and 1.08x before the fix) -> 0.94x and 1.17x."
   },
   "mill_cellar": {
    "refStep": 120,
@@ -621,9 +621,17 @@
    "refStep": 50,
    "floorStep": 15,
    "topStep": 150,
-   "refKillsHead": 125,
+   "refKillsHead": 137,
    "refHeld": 65,
    "coinPm": 2000,
+   "hand": "party order fix 2026-12-23 (12-targets section 42): refKillsHead 125 -> 137, by hand. The healer, the Mage and the bow keep out of the ring round the tank, so C7's hammer four holds 88 where it held 38 and read 1.26x at 142 and 1.29x at 150 (3 seeds x 2 h; 1.08x and 1.10x before the fix); 137 puts it at 1.15x and 1.18x. Not lower: a four behind a shield holds what it held, 0.99 to 1.03 of the table at its hold with a Mage and 0.82 to 0.88 without, and pays the whole cut. The drop rows keep their hours (tools/gen-drop-hours.mjs); the band's steps stand as measured, and coinPm stands: that four's first 2 h from the floor pay 1.035 of the wage (the four behind a shield, which the fix leaves at the Depth it held, 0.83, 6 seeds).",
+   "firstHours": {
+    "level": 142,
+    "hours": 2,
+    "seeds": 3,
+    "coinPm": 2000,
+    "wagePm": 1035
+   },
    "print": "0a9e4932fc942e96",
    "verdict": "OPEN",
    "levels": {

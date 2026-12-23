@@ -310,7 +310,7 @@ delete from public.hr_piece_grounds;
 insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare) values
   ('ash_gardens', 3, 80, 974286, 97429),
   ('bellstone_cut', 1, 20, 1082540, 108254),
-  ('charwood', 3, 140, 1091200, 109121),
+  ('charwood', 3, 140, 995621, 99563),
   ('cobalt_delvings', 3, 140, 1091200, 109121),
   ('coppercap_warrens', 1, 40, 1136667, 113667),
   ('gallowgate', 3, 160, 960564, 96057),

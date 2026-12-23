@@ -1450,7 +1450,22 @@
         "why": "tool fittings (S-231, claude/project-thread-exm6eo): three item rows, their recipes and the fitting terms in src/data/trades.js and src/core/trades.js, on set/v0.3.40 b6788fbc74"
       },
       {
-        "bytes": 4234977,
+        "bytes": 4201364,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 5949870628 merged into set/v0.3.40: training stop conditions (1709: gold reserve, target level, own hours) and the rest of v0.3.39 since the last join"
+      },
+      {
+        "bytes": 4206528,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 a2390d7c37 joined: party-order fix c8f9367c1b (roles.js seat order, kill rates) + training stops engine read of stop_level + Gold Reserve end words (training-words 0a229c185c), 5,164 bytes"
+      },
+      {
+        "bytes": 4206537,
+        "on": "2026-12-23",
+        "why": "set/v0.3.39 merge 84614257e1: training-words-2 7bbc9042f3, the end words of a training stopped at its Gold Reserve say it was kept (+9 B, as raised on set39)"
+      },
+      {
+        "bytes": 4243914,
         "on": "2026-12-23",
         "why": "the two second choices (closed): the Quickthorn Maze and the Greenfire Smelter with their gear, Traits and monsters; and the Fell, the Saltings, Carter's Rest, the Ox Road and the Roost on their own maps"
       }

@@ -99,7 +99,7 @@ function marketStub(book, s, rules = RULES) {
     if (body.verb === 'market_list') {
       /* the bids take what they want at their price: 3 pelts at 90 */
       const qty = Math.min(3, m.qty);
-      return write(body.verb, { receipt: { listing_id: 'dddddddd-0000-4000-8000-000000000001', fee: 3 }, sold_now: { qty, gross: qty * 90, cut: Math.floor(qty * 90 * 0.04), net: qty * 90 - Math.floor(qty * 90 * 0.04) } });
+      return write(body.verb, { receipt: { listing_id: 'dddddddd-0000-4000-8000-000000000001', fee: 3 }, sold_now: { qty, gross: qty * 90, cut: Math.ceil(qty * 90 * 0.04), net: qty * 90 - Math.ceil(qty * 90 * 0.04) } });
     }
     return Object.assign({ ok: true, accrued: true }, s.next());
   };

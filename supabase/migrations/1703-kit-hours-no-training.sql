@@ -2,7 +2,7 @@
 -- supabase/migrations/1703-kit-hours-no-training.sql: TRAINING IS NOT HUNTING IN A KIT'S HOURS
 --
 -- STATUS: supabase/migration-notes/1703-kit-hours-no-training.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 1646-kit-real-hours.sql (hr_trade_hour_use, restated here). Independent of 1699, 1700 and 1704.
+-- ORDER: the sequence in this file's name. After 1646-kit-real-hours.sql (hr_trade_hour_use, restated here). Independent of 1700 and 1704.
 --
 -- WHY. Work said 592 Cooked Shrimp last 778 hours of hunting; the party burns about 240 an hour. A training session is a hunt_sessions row, so
 --   hr_trade_hour_use counted its hours, which use no food; and the three heroes with a 14 minute hunt were dropped while the trained one counted, so

@@ -130,7 +130,7 @@ async function world(m) {
   w.one = async (sql, p) => { const r = (await db.query(sql, p)).rows[0]; return r ? Object.values(r)[0] : null; };
   w.cfg = async (set) => { await db.exec('update public.hr_market_config set ' + set); };
   /* the store's price for the fixture's Rares, its fee and its cut, as the server reckons them */
-  const b = (await db.query(`select b.floor_ask::bigint f, floor(b.floor_ask * c.house_tax_bp::numeric / 10000)::bigint cut
+  const b = (await db.query(`select b.floor_ask::bigint f, ceil(b.floor_ask * c.house_tax_bp::numeric / 10000)::bigint cut
       from public.trait_pieces p cross join public.hr_market_config c cross join lateral public.hr_market_piece_band(p.rarity, p.item_level, p.traits) b where p.id = $1`, [w.P.dear])).rows[0];
   w.ask = Number(b.f); w.net = w.ask - Number(b.cut);
   await db.query('insert into public.friend_links (user_lo, user_hi) values ($1, $2)', [S, D]);   // S may give D its seat's piece (P.cheap)
@@ -188,7 +188,7 @@ async function ordered(w, g, qty) {
   if (!r || r.ok !== true || !r.wanted || !r.wanted.id) throw harness('the order answered ' + js(r).slice(0, 200));
   return r.wanted.id;
 }
-const netOf = (w, gross) => gross - Math.floor(gross * w.bp / 10000);
+const netOf = (w, gross) => gross - Math.ceil(gross * w.bp / 10000);
 
 /* until pg_stat_activity shows this press parked on a lock (true), or it answered first (false) */
 async function parked(w, c, promise, ms = 15000) {
@@ -325,7 +325,7 @@ const RACES = {
       return { stuck, p };
     });
     const swept = await mid.p;
-    const out = judge([], 'R4', r, open, ['ok', 'ok'], b0, await books(w, w.P.dear, l.item), { S: w.net + 5 * l.each - Math.floor(5 * l.each * w.bp / 10000), B: -w.ask, D: -5 * l.each },
+    const out = judge([], 'R4', r, open, ['ok', 'ok'], b0, await books(w, w.P.dear, l.item), { S: w.net + 5 * l.each - Math.ceil(5 * l.each * w.bp / 10000), B: -w.ask, D: -5 * l.each },
       { piece: 'B:free:-', listings: 0, sales: 1, stack: js([0, 0, 5]), left: 0 });
     if (mid.stuck) out.push('R4: the sweep waited on a buy in flight');
     if (swept !== 0) out.push('R4: the sweep beside two buys returned ' + js(swept) + ', wanted 0');

@@ -1342,13 +1342,22 @@ async function runFuzz({ seed, ops, injection }) {
   /* THE LISTING FEE ROUNDS UP and never falls under its minimum (the migration's §4a). */
   const feeOf = (qty, ask) => Math.max(FEE_MIN, Math.ceil((qty * ask * FEE_BP) / 10000));
   const ROOM_CAP = Number((await q('select base_stacks from hr_depot_config'))[0].base_stacks);
-  /* THE HOUSE TAX, AND THE MODEL MUST ROUND THE SAME WAY as the body it audits: down since 1699-market-cut-floor.sql (never over the rate the
-     Market shows), up before it, where a plant's replay may stop. A model that rounds differently from the server reports arithmetic as theft. */
-  const DOWN = (await q("select strpos(prosrc, 'floor(v_gross_n * v_cfg.house_tax_bp') > 0 d from pg_proc where proname = 'hr_market_buy'"))[0].d === true;
+  /* THE HOUSE TAX ROUNDS UP, AND THE MODEL MUST ROUND THE SAME WAY.
+     2026-08-17-market-v2.sql section 7(5) computes
+       v_tax := ceil(v_gross_n * house_tax_bp::numeric / 10000)::bigint
+     - the Designer's ruling on Security condition 12 (64e8a99c, 2026-08-15): trunc
+     let a whole-number split to ZERO tax (sixty 1-gold buys paid 0), and rounding
+     in the SINK's favour is what an anti-inflation drain is for. This model kept
+     Math.trunc from 0f362815 (2026-08-11) and was never moved with it, so every
+     buy whose gross*bp did not divide 10000 exactly booked one gold less tax than
+     the server took: measured live here as `house tax: db 10, expected 9` on a
+     650-gold buy (650*150/10000 = 9.75). The SERVER is right; the model was wrong.
+     Keep these two expressions in step - a conservation model that rounds
+     differently from the thing it audits reports arithmetic as theft. */
   /* ONE EXPRESSION, THREE CALL SITES. The drift above happened because the
      same arithmetic was typed out three times and only the copies somebody
      was looking at got moved. A function cannot drift from itself. */
-  const houseTax = (gross) => Math[DOWN ? 'floor' : 'ceil']((gross * TAX_BP) / 10000);
+  const houseTax = (gross) => Math.ceil((gross * TAX_BP) / 10000);
   const MAX_LISTINGS = Number(cfg.max_listings);
 
   // A SMALL working set — a fuzz that spreads 400 items over 400 ops never

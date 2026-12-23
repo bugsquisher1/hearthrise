@@ -279,9 +279,7 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
   const ITEM = goods[0].item_id; const FLOOR = Number(goods[0].f); const CEIL = Number(goods[0].c);
   const rules = await one('select list_fee_bp f, list_fee_min::text m, house_tax_bp t from public.hr_market_config');
   const feeOf = (qty, ask) => Math.max(Number(rules.m), Math.ceil(qty * ask * rules.f / 10000));
-  /* 1699-market-cut-floor.sql rounds the cut down; a mutant's replay stops before it, where it rounds up */
-  const down = (await one(`select strpos(prosrc, 'floor(v_gross_n * v_cfg.house_tax_bp') > 0 d from pg_proc where proname = 'hr_market_buy'`)).d === true;
-  const cutOf = (gross) => Math[down ? 'floor' : 'ceil'](gross * rules.t / 10000);
+  const cutOf = (gross) => Math.ceil(gross * rules.t / 10000);
   const nameOf = async (u) => (await one('select public.hr_social_name($1) n', [u])).n;
   const bag = async (u) => Number((await one('select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)::text q', [u, ITEM])).q);
   const store = async (u) => Number((await one('select coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0)::text q', [u, ITEM])).q);

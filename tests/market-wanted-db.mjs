@@ -131,7 +131,7 @@ export async function fixture(db) {
   const cfg = await one(db, 'select to_jsonb(c) from public.hr_market_config c');
   return { X, Y, cfg };
 }
-const cutOf = (cfg, gross) => Math.floor(gross * Number(cfg.house_tax_bp) / 10000);
+const cutOf = (cfg, gross) => Math.ceil(gross * Number(cfg.house_tax_bp) / 10000);
 const feeOf = (cfg, held) => Math.max(Number(cfg.list_fee_min), Math.ceil(held * Number(cfg.list_fee_bp) / 10000));
 
 /* ONE CASE: every leg, problems collected (a mutant is judged by the leg it reddens) */
@@ -511,8 +511,6 @@ const MUTANTS = [
     plant: [[WANTS, 'sum(w.qty_left) filter (where w.top) as best_qty', 'sum(w.qty_left) as best_qty']] },
   { name: 'the item page counts every price (1700)', want: /^MW-10 the item page/,
     plant: [[PAGE, 'sum(w.qty_left) filter (where w.top)', 'sum(w.qty_left)']] },
-  { name: 'a resting fill takes more than the rate (1699)', want: /^MW-/,
-    plant: [[SETTLE, 'floor(v_gross::numeric * v_cfg.house_tax_bp', 'ceil(v_gross::numeric * v_cfg.house_tax_bp']] },
   { name: 'a piece list pays its ask, not the order\'s max', want: /^MW-9 the piece (list did not sell|seller was paid)/,
     plant: [[PLIST, "v_p.id, v_w.max_each, null, v_w.id, 'list');", "v_p.id, p_ask, null, v_w.id, 'list');"]] },
   { name: 'an arriving piece order pays its max, not the ask', want: /^MW-9 an arriving piece order/,

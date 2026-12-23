@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/1704-party-invite-cancel.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1653-hidden-hero-doors.sql.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-240.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-241.
 --
 -- WHY. An invitation stood for its hour and nobody could take it back: a name typed wrong could walk in, and the party waited on it.
 -- WHAT. hr_hunt_party_invite_cancel(slot, invite, idem)  NEW, a player's: takes back ONE open invitation of the party the hero in `slot` sits in. The account

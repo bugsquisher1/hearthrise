@@ -2,8 +2,8 @@
 -- supabase/migrations/1700-wanted-top-quantity.sql — HOW MANY ARE WANTED AT THE HIGHEST PRICE
 --
 -- STATUS: supabase/migration-notes/1700-wanted-top-quantity.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name. After 1699-market-cut-floor.sql. Independent of it.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-240.
+-- ORDER: the sequence in this file's name. After 1550-market-trait-filter.sql.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-241.
 --
 -- WHY. An item page and the Wanted read answered the highest price and ONE quantity over every price, so six wanted read as six at 29 gp when one was.
 -- WHAT. Both answers gain best_qty: the units wanted at best_each itself, over every order at that price (item page: 0 when nobody wants it).

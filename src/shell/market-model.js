@@ -72,16 +72,16 @@ export function feeOf(rules, qty, ask) {
   return Math.max(rules.feeMin, Math.ceil(qty * ask * rules.feeBp / 10000));
 }
 
-/** What one sold unit pays the seller: the ask less the Weighhouse's cut, rounded down as the server rounds it (1699: never over its rate). */
+/** What one sold unit pays the seller: the ask less the Weighhouse's cut, rounded up as the server rounds it. */
 export function netEachOf(rules, ask) {
-  return ask - Math.floor(ask * rules.cutBp / 10000);
+  return ask - Math.ceil(ask * rules.cutBp / 10000);
 }
 
 /** What one sale of `qty` pays the seller: the cut comes off that sale's whole price (hr_market_buy), so one buyer
     taking 10 at 35 pays 336, not ten times the 33 a single unit nets. */
 export function netLotOf(rules, qty, ask) {
   const total = qty * ask;
-  return total - Math.floor(total * rules.cutBp / 10000);
+  return total - Math.ceil(total * rules.cutBp / 10000);
 }
 
 /** The lowest ask that pays at least the shop's `bid` after the cut, the same test as the sheet's warning. */

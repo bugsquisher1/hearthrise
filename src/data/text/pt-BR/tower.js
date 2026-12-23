@@ -121,7 +121,7 @@ export const TOWER = {
   end_rank_up: '{rank} (+{plus})',
   end_passed: 'Ultrapassados',
   again_off: 'Abra a Torre Ardente e pressione Entrar na aba Subida.',
-  climb_again: 'Subir de novo',
+  climb_again: 'Subir de Novo',
   fell: '{name} ficou fora de combate',
   fell_blow: 'O último golpe',
   alert_spat: '{name} caiu na Torre Ardente. Nenhum XP perdido.',

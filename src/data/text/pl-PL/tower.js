@@ -121,7 +121,7 @@ export const TOWER = {
   end_rank_up: '{rank} (+{plus})',
   end_passed: 'Wyprzedzeni',
   again_off: 'Otwórz Płonącą Wieżę i kliknij Wejdź w zakładce Wspinaczka.',
-  climb_again: 'Wejdź jeszcze raz',
+  climb_again: 'Wejdź ponownie',
   fell: 'Powalenie: {name}',
   fell_blow: 'Ostatni cios',
   alert_spat: '{name} pada w Płonącej Wieży, ale nie traci XP.',

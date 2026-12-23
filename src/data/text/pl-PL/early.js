@@ -174,7 +174,7 @@ export const EARLY = {
   re_cleared: 'Ukończone piętra',
   re_out: 'Powalenie',
   re_monster_level: 'Poziom potworów',
-  re_first: 'Nagroda za pierwsze przejście',
+  re_first: 'Nagroda za pierwsze ukończenie',
   re_withheld: 'Osiągnięto limit kluczy',
   re_highest: 'Najwyższe piętro',
   re_before: 'Poprzedni rekord',

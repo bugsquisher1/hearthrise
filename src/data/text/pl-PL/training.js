@@ -77,7 +77,7 @@ export const TRAINING = {
   bar_at_house: 'na manekinie w domu',
   bar_left_title: 'Czas do końca tej sesji treningu',
   bar_stop_wide: 'trening',
-  an_level: '{skill}, poziom {level}',
+  an_level: '{skill}, Poziom {level}',
   an_xp_h: 'XP na godzinę, {skill}',
   an_xp_h_item: '{xp} przy 200%',
   an_fee_h: 'Opłata za godzinę',

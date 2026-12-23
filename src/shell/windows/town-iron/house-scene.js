@@ -3,7 +3,8 @@
 // standing in it (?ui=iron; the owner's approved House, 2026-12-22). Drawn at 1 art px, shown at 2.
 //
 // ./home-*.js and ./estate*.js paint the walls and the land; this hangs the works, the garden, the chests and the living things on them. `o` is what
-// the server says is built: { tier, preview, chests, skills, cellar, garden, works, open: { garden, works } }.
+// the server says is built: { tier, preview, chests, skills, cellar, garden, works, trophy (the creature whose head hangs
+// indoors, or null), open: { garden, works } }.
 // ════════════════════════════════════════════════════════════════════════
 import { IMG, el, lit, pxCanvas, trim } from './brush.js';
 import { homeGeo, homeSky, homeLand, homeGrounds, homeEarth, homeFront, homeShade } from './home-land.js';
@@ -14,6 +15,7 @@ import { workArt } from './work-art.js';
 import { chestFront } from './chest-front.js';
 import { beast, cottagePic } from './beasts.js';
 import { strip, actor, pxCss } from './strip.js';
+import { hangTrophy } from './trophies.js';
 
 /* the ten works in the order they are built (src/data/hall-works.js), three rows across the yard */
 const WORKS = Object.freeze(['lamp', 'pile', 'well', 'coop', 'pole', 'board', 'scare', 'butt', 'brazier', 'oven']);
@@ -120,6 +122,7 @@ export function drawHome(host, doc, o, who) {
     homeLand(r, x, g); homeGrounds(r, x, g); homeEarth(r, x, g);
     if (o.tier >= 2) homeCellar(r, x, g, o.cellar);
     homeHouse(r, x, g, { chests: Math.min(o.chests, 4), dummy: o.skills });
+    if (o.trophy) hangTrophy(r, x, g, o.trophy);
     homeFront(r, x, g);
     worksIn(x, g, o, YW, false); gardenIn(r, x, g, o, YW, false);
     const v = x.createRadialGradient(w * 0.45, h * 0.55, h * 0.4, w * 0.5, h * 0.5, w * 0.72);

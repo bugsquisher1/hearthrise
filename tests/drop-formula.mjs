@@ -166,7 +166,8 @@ const CASES = {
        necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
        seat that uses both: the base is that seat's kind */
     const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
-      : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+      : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+    /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows next to nothing resists (0 of 866 at home, weapon types counted) */
     for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
       if (!M.grounds.HUNT_GROUNDS[gid]) continue;
@@ -332,13 +333,13 @@ const CASES = {
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== 'armor:cloth') return 'with no mage at the kill, ' + pc.traits.map((t) => t.id).join('+') + ' came on ' + pc.base;
       }
       if (spells.rare < 20 || spells.very_rare < 20) return 'CONTROL: only ' + JSON.stringify(spells) + ' casters\' pieces found with no mage';
-      /* and Ram's Head at home, the same three heroes: on the finder's hammer, as any melee Trait (a monster resists a weapon type too) */
+      /* and Ram's Head at home, the same three heroes: never on the finder's hammer */
       const warrens = sampler(M, 'coppercap_warrens', M.D.DANGER_GROUNDS.coppercap_warrens.floorStep, { hours: { rare: 0.01, very_rare: 0.02 }, worn: plate, company: [plate, hide, cloth] });
       for (let i = 0; i < 6000; i++) warrens.kill(1);
-      const rams = warrens.tr.found.filter((pc) => pc.rarity === 'rare' && pc.traits.some((t) => t.id === 'rams_head'));
+      const rams = warrens.tr.found.filter((pc) => pc.traits.some((t) => t.id === 'rams_head'));
       if (rams.length < 20) return 'CONTROL: only ' + rams.length + ' Ram\'s Heads found in the Warrens';
-      const off = rams.find((pc) => ['ranged', 'magic'].includes(M.ITEMS[pc.base].weaponType));
-      if (off) return 'the melee hero\'s Ram\'s Head came on ' + off.base;
+      const melee = rams.find((pc) => !['ranged', 'magic'].includes(M.ITEMS[pc.base].weaponType));
+      if (melee) return 'with no mage at the kill, Ram\'s Head came on ' + melee.base + ', whose blows nothing resists';
     }
     return null;
   },
@@ -543,8 +544,7 @@ const CASES = {
       const step = M.D.DANGER_GROUNDS[gid].refStep, fast = { hours: { rare: 0.2, very_rare: 2 }, seed: gid };
       const finds = (cut) => {
         const s = sampler(M, gid, step, fast), at = [];
-        /* a ground whose every Trait is a cape or a jewel (Krell's Hold, once Bailey Stand goes home to Hobb's Fell) is read with one slot against all of them */
-        if (cut) for (const r of ['rare', 'very_rare']) { const plain = s.sw.slots[r].filter((x) => !ladder.includes(x)); s.sw.slots[r] = plain.length ? plain : s.sw.slots[r].slice(0, 1); }
+        if (cut) for (const r of ['rare', 'very_rare']) s.sw.slots[r] = s.sw.slots[r].filter((x) => !ladder.includes(x));
         for (let k = 0; k < 40000; k++) { const p = s.kill(); if (p) at.push({ k, p }); }
         return at;
       };
@@ -599,12 +599,7 @@ const MUTANTS = [
   /* the November plan: capes and jewelry made at a bench, so no monster drops one */
   { name: 'capes and jewelry never roll', case: 'DF-8', edits: [['src/core/drop-rate.js', 'for (const s of row ? Object.keys(traitSlots) : [])', 'for (const s of [])']] },
   { name: 'a ground finds more Rares for each slot it rolls', case: 'DF-8', edits: [['src/core/trait-roll.js', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole;', '* (tr.rarePm / 1000) * ((1000 + luck) / 1000) * whole * (tr.slots[rarity].length / 2);']] },
-  { name: 'no open ground is home to a necklace again', case: 'DF-8', edits: [
-    /* by its slot, not its ground: Early Start goes home the day Hobb's Fell opens */
-    ['src/data/traits.js', "name: 'Early Start', slot: 'necklace'", "name: 'Early Start', slot: 'ring'"],
-    /* the closed grounds' necklaces too, so the mutant still bites once they open */
-    ['src/data/traits.js', "key: 'mass_heal', source: 'quickthorn_maze'", "key: 'mass_heal', source: 'catacomb_bone_wing'"],
-    ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"]] },
+  { name: 'no open ground is home to a necklace again', case: 'DF-8', edits: [['src/data/traits.js', "source: 'the_slake', movesTo: 'hobbs_fell'", "source: 'ox_road', movesTo: 'hobbs_fell'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */
@@ -623,7 +618,8 @@ const MUTANTS = [
   { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'with no mage a spell\'s Trait lands on the finder\'s plate', case: 'DF-4', edits: [['src/core/trait-roll.js', ' || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w)))', '']] },
-  { name: 'Ram\'s Head on a caster\'s weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'melee_dps',", "source: 'coppercap_warrens', seat: 'mage',"]] },
+  { name: 'Ram\'s Head back on a melee weapon', case: 'DF-4', edits: [['src/data/traits.js', "source: 'coppercap_warrens', seat: 'mage',", "source: 'coppercap_warrens', seat: 'melee_dps',"]] },
+  { name: 'a melee hero counts as one who can use a resisted element', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] :", "t.when.metric === 'target_resists' ? null :"]] },
   { name: 'anyone counts as one who can Challenge', case: 'DF-4', edits: [['src/core/trait-roll.js', "t.when.metric === 'last_move' ? ['tank'] : null);", 'null);']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },

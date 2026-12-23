@@ -91,8 +91,9 @@ export const TRAITS = Object.freeze({
       lamplighters_wand: 2, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
-  /* (a monster resists a weapon type since 2026-12-23, src/core/combat.js weaknessInfo, so the melee hero's sword meets this in its own Warrens) */
-  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'melee_dps',
+  /* (measured 2026-12-23 with weapon types resisted, ten grounds, Steady) the mage's: a resisted hit is 30 to 80% of a mage's on eight of the ten, 17 to
+     91% of a ranger's on nine, and 0% of a hammer's on eight. Its home asks it of the tank's sword alone */
+  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'mage',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',

@@ -209,6 +209,10 @@ function walk(root, tops) {
   return out.sort();
 }
 
+/** CHANGELOG.md as the site serves it: its newest release alone, all the notice board reads (src/app/iron/notices.js). Pure. */
+export const newestNotes = (text) => (/^## [\s\S]*?(?=^## |$(?![\s\S]))/m.exec(text) || [text])[0];
+const NOTES = 'CHANGELOG.md';
+
 /** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
 export function publishSet(root = ROOT, rows = PUBLISH) {
   const res = rows.map(globRe), hit = new Set(), files = new Map();
@@ -217,7 +221,7 @@ export function publishSet(root = ROOT, rows = PUBLISH) {
     const rowsHit = res.map((r, k) => (r.test(rel) ? k : -1)).filter((k) => k >= 0);
     if (!rowsHit.length) continue;
     for (const k of rowsHit) hit.add(k);
-    files.set(rel, statSync(join(root, rel)).size);
+    files.set(rel, rel === NOTES ? Buffer.byteLength(newestNotes(readFileSync(join(root, rel), 'utf8'))) : statSync(join(root, rel)).size);
   }
   for (const f of unasked(files, (p) => readFileSync(join(root, p), 'utf8'))) files.delete(f);
   return { files, dead: rows.filter((_, k) => !hit.has(k)), repo };

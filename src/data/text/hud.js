@@ -234,13 +234,12 @@ export const HUD_TEXT = Object.freeze({
   an_session: 'Session',
   /* THE NEW HUD'S OWN WORDS (?ui=iron; owner's language brief 2026-12-22 sections 1, 2 and 14): the lines beside them stay today's */
   /* the players-online line under the switch, short (the approved HUD's "214 online"), as it shares the line over the dock with the zoom */
-  ir_online: '{n} online',
+  ir_online: { one: '{n} Player Online', other: '{n} Players Online' },
   ir_retreats: 'Retreats',
   ir_carried: 'Carried',
   ir_left: 'About {time} left',
   ir_next: 'Next Level: {time}',
   ir_duration: 'Session Duration',
-  ir_leave_ask: 'Leave Hunt?',
   ir_runs_out: 'When Stamina or Supplies Run Out',
   ir_runs_out_by: 'When Stamina or Supplies Run Out (Set by {name})',
   ir_remove_ask: 'Remove?',

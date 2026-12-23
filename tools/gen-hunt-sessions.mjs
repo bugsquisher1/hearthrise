@@ -469,11 +469,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    vendor values move: ten rows added, the tools and their haft. No bound, sheaf, bid or end reason moves. ORDER: after 1520. EDGE-ORDER: either. */
 /* 1595-journeyman-hunt-sessions-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1524 is STAGED before it and this forward file
    carries it whole. The vendor's bids gain the five new pieces; no row moves. EDGE: before the engine. */
-/* 1649-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21, brought onto v0.3.39 2026-12-22; Tyler: "I don't want there to be a limit on how long a
+/* 1653-train-no-limit-hunt-sessions-catalogue (claude/project-thread-13w51h, 2026-12-21, brought onto v0.3.39 2026-12-22; Tyler: "I don't want there to be a limit on how long a
    person can train"): 1595 is staged before it and this forward file carries it whole. hr_training_rules.max_hours goes nullable and reads null:
-   no longest training session. No ground, spawn, bid or end reason moves. Then 1650-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
+   no longest training session. No ground, spawn, bid or end reason moves. Then 1654-job-then-train.sql (hunt_sessions.hours_limit past 24 for the
    yard). EDGE: the hr-accrue carrying the same training.js right after (its yard cut no longer stops at 12 hours). */
-export const OUT_NAME = '1649-train-no-limit-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1653-train-no-limit-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

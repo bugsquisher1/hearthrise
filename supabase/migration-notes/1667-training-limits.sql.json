@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (iron-fs-server, 2026-12-23; Security S-218): a training start may set a time limit, a target level and a Gold Reserve, and the first one reached ends the session. Pinned to the bodies after 1654-job-then-train.sql. Right after 1666. No later file on this base rewrites one of its bodies. EDGE-ORDER: either: the old engine reads no target level, so the hour's edge ends that session until the new hr-accrue lands. ON THE PRE-EA SECURITY LIST."
+}

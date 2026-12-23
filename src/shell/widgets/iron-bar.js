@@ -447,7 +447,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   hideIronTip(el);
   if (slot) {
     if (!empty) openMenu(ctx, el, li);
-    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')));
+    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells');
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));

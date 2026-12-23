@@ -20,7 +20,7 @@ export function lockedKeyNote(doc, row) {
   if (!level || !view) return;
   let el = doc.querySelector('.hs-key-note');
   if (!el) { el = element(doc, '<p class="hs-key-note" role="status" aria-live="polite"><b></b><span></span></p>'); doc.body.appendChild(el); }
-  text(el.querySelector('b'), row.label);
+  text(el.querySelector('b'), row.id === 'hunt-summary' ? t('panes.hunt_summary') : row.label);   // its title under the new UI, "Hunt Report" (hunting review 2026-12-23, H99)
   text(el.querySelector('span'), t('shell.key_locked', { level }));
   /* over the dock, where the window's icon will stand */
   const dock = doc.querySelector('.hi-dock'), r = dock ? dock.getBoundingClientRect() : null;

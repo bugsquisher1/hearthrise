@@ -1293,6 +1293,10 @@ async function rules(M) {
     purse.see(1, { bones: 1 }, 3, true, 5); const idle = pays();
     purse.take('rat', 4); purse.see(1, {}, 5, true, 5);
     ok('SC-39', early === 1 && paid === 1 && idle === 1 && pays() === 0 && purse.coins('sewer_door').length === 0, 'coins fall from kills the server paid nothing for: ' + [early, paid, idle, pays()]);
+    /* ...and none at all on a climb, whose mode pays no coin (town review 2026-12-23 T98: gold heaps by every body in the Catacombs) */
+    const climb = M.LF.createLootFall(); climb.see(1, {}, 0, true, 0, false); const dry = climb.coins('rat').length; climb.see(2, {}, 1, true, 0, true);
+    const reads = (hunt) => M.S.readHunt({ read: (s) => (s === 'hunt' ? { hunt_id: hunt, session_id: 's1', hero: { unit: 1 } } : null) }).pays;
+    ok('SC-39', dry === 0 && climb.coins('rat').length === 1 && reads('the_burning_tower') === false && reads('unmarked_flooded_wing') === false && reads('mill_cellar') === true, 'coins fall on a climb, or not after it: ' + [dry, climb.coins('rat').length, reads('the_burning_tower'), reads('mill_cellar')]);
     const wait = M.LF.createLootFall();
     wait.see(1, {}, 0, true); wait.see(1, { crow_quill: 1 }, 100, true);
     ok('SC-39', wait.take('rat', 200).length === 0 && wait.take('carrion_crow', 300).join() === 'crow_quill' && wait.take('carrion_crow', 400).length === 0, 'the quill waits for no crow, or falls twice');
@@ -1456,6 +1460,8 @@ const MUTANTS = [
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) fx.push(', 'if (spot && 0) fx.push('],
   ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
   ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
+  ['coins fall on a climb (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt) pays = pay; else', 'if (id !== hunt) pays = true; else'],
+  ['the scene never asks what a mode pays (SC-39)', 'src/hunt-view/scene-read.js', 'pays: !h || sessionModeOfHunt(h.huntId).coin,', 'pays: true,'],
   ['coins fall from kills that paid none (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins > gold', 'pays = true'],
   ['no coins fall (SC-39)', 'src/hunt-view/scene.js', '...lootFall.coins(kindOf(ev.t)), ', ''],
   ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],

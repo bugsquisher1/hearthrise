@@ -15,6 +15,7 @@
 
 import { ABILITIES } from '../data/abilities.js';
 import { MONSTERS } from '../data/monsters.js';
+import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, coinLevelRatio, heroCount } from '../core/hunt/danger.js';
 
 /* How many swings are kept: past the flush (90 s = 45 swings) and a save that comes late. */
@@ -44,8 +45,10 @@ function movesOf(events, unit) {
 }
 
 /** The scale's coin a kill pays the viewer of the engine's state `s`, permille of the row's: the dial's, by its own Level's gap (as hunt-rewards.js
-    payKill); undefined off the scale. */
+    payKill); undefined off the scale; 0 where the hunt's mode pays no coin (the Burning Tower, the Catacombs: 194 gp stood in the Analyzer after seven
+    seconds and the save took it back; town review 2026-12-23 T98). */
 export function viewerCoinPm(s) {
+  if (s.sessionMode && !sessionPayOf(s.sessionMode).coin) return 0;
   if (!s.world || !dangerOn(s.world)) return undefined;
   const me = s.sides.find((x) => x.mi && x.mi.self === true), id = me && me.member ? me.member.unitId : null;
   const u = s.world.units.find((x) => x.id === id), { ground } = s.where, step = s.world.danger;

@@ -28,7 +28,7 @@ import { askHtml, dayLeftWords, heroesOf, pairsHtml, saidHtml } from './parts.js
 import { effectsOf } from '../inventory/item-facts.js';
 import { fitsOf, fitsHtml } from './compare.js';
 import { headHtml, stageHtml, statsHtml } from './counter.js';
-import { groupOf, levelOfItem, typeWords, SELL_GROUPS } from './kinds.js';
+import { groupOf, levelOfItem, typeLine, typeWords, SELL_GROUPS } from './kinds.js';
 import { speak } from './say.js';
 
 /* a sale of these asks first: what is hard to get back */
@@ -79,7 +79,7 @@ function restHtml(ctx, st, sc, sales) {
 function stackHtml(ctx, st, sc, view, r) {
   const id = r.id, bids = st.shop ? st.shop.bids : new Map(), locked = isLocked(st, id), pays = bids.has(id), n = Math.max(1, Math.min(view.amt || r.qty, r.qty));
   const plan = locked || !pays ? null : stackPlan(st, id, n), take = plan && plan.lines.length ? plan.lines[0].qty : 0, lv = levelOfItem(id), gear = !!(ITEMS[id] || {}).slot;
-  const pan = headHtml(itemName(id), typeWords(id) + (lv ? ' · ' + t('stall.item_level') + ' ' + lv : ''), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
+  const pan = headHtml(itemName(id), typeLine(id, lv), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
     + (gear ? IK.sec(t('stall.sec_compare')) + fitsHtml(fitsOf(heroesOf(ctx), id), null) : '');
   const amounts = amountsOf(r.qty);
   const why = locked ? t('stall.unlock_first') : !pays ? t('stall.nothing') : !take ? storeWords(st.shop && st.shop.store) : '';

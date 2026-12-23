@@ -18,8 +18,9 @@
 // Data-API request, marked `closed: true` here so the app shows the closed notice.
 //
 // The token is asked for on every call (auth.freshToken, refreshed when about to
-// expire); no token, no request. A 401 renews it once (auth.renewToken) and retries
-// that call once; a session that cannot be renewed sends nothing more (live
+// expire); no token, no request: 'offline' or 'auth_unavailable' while the login is
+// held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
+// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more (live
 // 2026-10-20: a background tab sent a dead token 805 times).
 //
 // A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the
@@ -123,6 +124,7 @@ export function lostAnswer(ans) {
  * @param {string} o.publishableKey    the project's public key
  * @param {() => string|null|Promise<string|null>} o.token   the signed-in user's access token, valid for the call
  * @param {() => string|null} [o.held]   the token in hand now, unexpired, with no wait (auth.tokensFor held): a keepalive call sends with it at once
+ * @param {() => boolean} [o.kept]   is the player's login still held, its token run out or not (auth.tokensFor kept)
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
@@ -169,10 +171,16 @@ export function createServerLink(o) {
        returns. Behind `await o.token()` the fetch started too late on a slow machine, so the last-seen stamp never left and the away
        card counted the hunt the player had watched. A keepalive call sends with the token in hand (o.held); only with none does it wait. */
     let jwt = keep && o.held ? held() : null;
-    if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
-    if (!jwt) return { ok: false, status: 0, error: 'no_token', closed: false };
-    let res, body = null, cut = false;
+    /* The wait for a token is part of the ask (2026-12-23): with the login server down nothing left the page, and a hunt stood still with no word on
+       screen. No token for a login still held is a failed ask, and is never said as signed out; for one that is over it is the sign-in screen's. */
     const ask = o.watch ? o.watch.asked() : 0;
+    if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
+    if (!jwt) {
+      const kept = !!(o.kept && o.kept());
+      if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);
+      return { ok: false, status: 0, error: !kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable', closed: false };
+    }
+    let res, body = null, cut = false;
     const unsent = offline();
     const ender = new AbortController();
     const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));

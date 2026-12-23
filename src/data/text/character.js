@@ -69,7 +69,7 @@ export const CHARACTER_TEXT = Object.freeze({
   tip_mana_2: 'Spent to use abilities.',
   tip_stamina: 'Hunting time left today.',
   tip_stamina_2: 'A hunt ends for this hero when it runs out.',
-  tip_item_level: 'The average Item Level of equipped gear.',
+  tip_item_level: 'The average Item Level across all equipment slots. The weapon and body armor count most. An empty slot counts as 0.',
   tip_item_level_2: 'Higher Item Level raises damage and lowers damage taken.',
   tip_damage: 'The range of one basic attack against an unarmored target. Based on Level, combat skill and weapon.',
   tip_damage_2: 'Most abilities deal a share of this damage.',

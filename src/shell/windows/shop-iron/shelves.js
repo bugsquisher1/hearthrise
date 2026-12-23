@@ -12,12 +12,14 @@ import { ITEMS } from '../../../data/items.js';
 import { bandedArmorFrom } from '../../../data/banded-armor.js';
 import { weightOf } from '../../../core/upgrade-pick.js';
 import { bagOf, bankOf, equipmentOf } from '../../../session/item-sections.js';
+import { levelOf } from '../../../session/character-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { markup, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { rowNeed } from '../../gear-gate.js';
+import { fitsLevel } from '../../next-buy.js';
 import { t } from '../../../render/player-text.js';
 import { heroesOf } from './parts.js';
 import { wantsIt } from './compare.js';
@@ -73,8 +75,12 @@ function lockOf(o, heroes) {
   return heroes.every((h) => rowNeed(h, o.item)) ? t('stall.level', { level: levelNeeded(o.item) }) : '';
 }
 
+/** Is `id` an upgrade worth buying for any of `heroes`: Equip Upgrades would put it on, and it is no more than a tier behind the hero, as Party
+    Upgrades at the counter asks (the shelves' arrow stood on a Copper Ring at Level 64 beside "Upgrades for Sale: None"). Pure. */
+export const upFor = (heroes, id) => heroes.some((h) => wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level));
+
 function wareHtml(ctx, o, v) {
-  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && v.heroes.some((h) => wantsIt(h, o.item)), held = v.owned.get(o.item) || 0, name = itemName(o.item);
+  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item), held = v.owned.get(o.item) || 0, name = itemName(o.item);
   const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');
   return '<button type="button" class="sp-ware' + (lock ? ' is-lock' : '') + '" data-hs-act="ware" data-offer="' + esc(o.offer) + '" data-item="' + esc(o.item) + '" data-hs-find="' + esc(o.item) + '" aria-label="' + esc(label) + '">'
     + '<span class="sp-ic">' + itemIconHtml(ctx.glyphs, o.item) + '</span><span class="sp-bd">' + esc(name) + '</span>'

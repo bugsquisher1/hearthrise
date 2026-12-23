@@ -58,5 +58,5 @@ export const CATACOMB = {
   alert_home: 'O grupo voltou à cidade. Resgataram {member} das Catacumbas. Nenhum XP perdido.',
   end_rooms: 'Salas vencidas: {rooms}',
   again_off: 'Abra a Torre Ardente e pressione Entrar na aba Catacumbas.',
-  descend_again: 'Descer de novo',
+  descend_again: 'Descer de Novo',
 };

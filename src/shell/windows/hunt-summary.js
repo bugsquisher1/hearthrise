@@ -286,8 +286,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(toClimb, 'hidden', (!(climb && tw) && !descent) || (!!cur.live && ironOn(ctx)));   // no Climb Again beside a climb still on (H108)
     text(toClimb, t(descent ? 'catacomb.descend_again' : 'tower.climb_again'));
     /* A Call out series: how many fights the server counted, how many were won, what it charged (hunt-view/boss-loss.js seriesLine). */
-    text(root.querySelector('.hsum-series'), cur.series || '');
-    prop(root.querySelector('.hsum-series'), 'hidden', !cur.series);
+    text(root.querySelector('.hsum-series'), cur.live ? '' : cur.series || '');   // a fight still on is not lost yet
+    prop(root.querySelector('.hsum-series'), 'hidden', !!cur.live || !cur.series);
     /* A lost called fight: where it was lost and what answers it (hunt-view/boss-loss.js). */
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);

@@ -73,6 +73,7 @@
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
+import { runRulesOf } from './tower.js';
 import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { nextUnlocks } from './skill-unlocks.js';
 import { reachableSources } from './catalogue-coherence.js';
@@ -630,7 +631,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('into_the_thicket', 'Into the Thicket',
     'Open Hunts, pick ' + HUNT_INDEX[THICKET].name + ' and press Enter.',
     'hunt_picker', { kind: 'enter', hunt: THICKET },
-    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN] }),
+    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN, { kind: 'not_climbing' }] }),
   /* ── D / E. The second hunt and the second return ─────────────────── */
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
@@ -843,6 +844,8 @@ const FACTS = Object.freeze({
   been: (p, f) => reached(f, p.hunt, p.past === true),
   not_in: (p, f) => f.huntId !== p.hunt,
   not_elsewhere: (p, f) => !f.huntId || f.huntId === p.hunt,
+  /* not in the Burning Tower or a Catacomb wing: a card that sends the hero to a ground waits for the end of the climb (town review 2026-12-23) */
+  not_climbing: (p, f) => !runRulesOf(f.huntId),
   /* out of that hunt now, or already hunting past it (back in it later is not a step back) */
   ended: (p, f, c) => f.huntId !== c.openedIn || (!!c.openedIn && reached(f, c.openedIn, true)),
   hunt_age: (p, f) => (!f.huntId || !HUNT_INDEX[f.huntId] || !past(f.huntId, p.past) ? false : known(f.huntMs, (ms) => ms >= p.min)),
@@ -1209,7 +1212,8 @@ const SAY = Object.freeze({
     const i = foodSlot(f);
     if (i < 0) return Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_rule_any'), textIn: t('coach.cellar_rule_in_any'), barSlot: f.slots.findIndex(on) } : null;
     const pct = hpBelow(f.slots[i]);
-    return { text: f.grouped ? f.grouped.rule(pct) : t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
+    /* the new bar keeps food in Supplies, which has no such rule page: the same words inside a window too (hunting review 2026-12-23, H98) */
+    return f.grouped ? { text: f.grouped.rule(pct), barSlot: i } : { text: t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {

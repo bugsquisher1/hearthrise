@@ -47,7 +47,7 @@ export function targetView(cs, unit) {
   const x = h.units.get(unit), kind = (x && x.kind) || cs.timeline?.kindOf?.(unit), row = MONSTERS[kind];
   const hp = row ? liveHpOf(cs, unit, x ? x.hpMax : NaN) : null;
   if (!hp) return null;
-  return { kind, name: row.name, level: levelWords(row), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
+  return { kind, name: row.name, level: levelWords(row, cs), boss: !!row.boss, hp: Math.max(0, hp.hp), maxHp: hp.maxHp };
 }
 
 /** What the frame shows at `now`: the living target; one that fell while it stood there stays, its health empty, for FALL_MS (the next creature

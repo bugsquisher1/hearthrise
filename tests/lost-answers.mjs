@@ -183,7 +183,7 @@ async function rules(base) {
   }
   if (!/Nothing was sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
   if (!/It's safe to try again/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
-  for (const c of ['network', 'unanswered', 'held']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
+  for (const c of ['network', 'unanswered', 'held', 'auth_unavailable']) if (!M.G.answerLost({ ok: false, error: c })) fails.push(`LA-2 the market reads ${c} as a refusal and drops its gesture's key`);
 
   { // LA-3
     const w = fakeWorld({ plan: ['drop', 'down', 'down'] }), t = linkOf(M, w);
@@ -310,6 +310,7 @@ async function rules(base) {
   { // LA-10
     const boot = readFileSync(join(base, 'src/app/boot.js'), 'utf8');
     if ((boot.match(/createServerLink\(\{/g) || []).length !== 1 || !/createServerLink\(\{[^}]*press: G\.createPressKeys,/.test(boot)) fails.push('LA-10 boot does not hand the press layer to its one link');
+    if (!/createServerLink\(\{[^}]*kept: tokens\.kept,/.test(boot)) fails.push('LA-10 the link is not told whether the login is held: with the login server down a press reads as signed out');
     if (!/account\.backOnline\(\)/.test(boot)) fails.push('LA-10 boot re-reads nothing when the server can be reached again');
     const w = fakeWorld({ plan: ['drop'] }), t = linkOf(M, w);
     const p = give(t);
@@ -363,6 +364,8 @@ const MUTANTS = [
   ['offline on a resend ends the press (LA-6)', PK, "new Set(['offline', 'no_token',", "new Set(['no_token',"],
   ['a rolled back transaction is asked about (LA-7)', 'src/session/server.js', '&& !(ans.body && /^[0-9A-Z]{5}$/.test(ans.body.code))', ''],
   ['a resend refused settle_first is caught up under a new key (LA-8)', PK, "'settle_first', ", ''],
+  ['the market drops its key while the login server is down (LA-2)', 'src/session/market-gesture.js', " || r.error === 'auth_unavailable'", ''],
+  ['boot does not say whether the login is held (LA-10)', 'src/app/boot.js', ' kept: tokens.kept,', ''],
   ['boot leaves the press layer out (LA-10)', 'src/app/boot.js', ' press: G.createPressKeys,', ''],
   ['a word from the server wakes no press (LA-10)', 'src/session/server.js', '    if (res.status < 500) keys.wake();\n', ''],
   ['an unanswered press re-reads nothing (LA-11)', 'src/session/refusal.js', "  if (ans && ans.error === 'unanswered') return true;", '  if (!ans) return true;'],

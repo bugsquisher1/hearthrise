@@ -257,6 +257,17 @@ async function pureRules(M) {
     if (a.steps('chat', false, true)) fail('CW-8d a Chat the player opened in this hunt steps aside when cramped');
     a.pass(false); a.pass(true);
     if (!a.steps('chat', false, true)) fail('CW-8d the Chat opened in the last hunt counts as opened in this one');
+    /* ?ui=iron: a reload (a new account object, the tab's store kept) finds the Chat the player opened in this hunt, cramped or not, until they shut it */
+    const tab = new Map(), hunting = (id) => ({ slot: 0, record: hero.record, setResidue: hero.setResidue, read: (k) => (k === 'hunt' ? { session_id: id, hunt_id: 'millrace_sewer' } : undefined) });
+    const load = (id, skin) => { ctx.account = {}; ctx.character = hunting(id); ctx.doc = { documentElement: { getAttribute: () => skin, dataset: { ui: skin } }, defaultView: { HearthriseStorage: { session: { get: (k) => tab.get(k) ?? null, set: (k, v) => tab.set(k, v), remove: (k) => tab.delete(k) } } } }; return make(); };
+    a = load('s1', 'iron'); if (a.asked(row)) fail('CW-8d a Chat nobody opened counts as asked for');
+    a.pass(true); a.keep('chat', true);
+    a = load('s1', 'iron'); if (!a.asked(row)) fail('CW-8d a reload shuts the Chat the player opened in the hunt');
+    a.pass(true); if (a.steps('chat', false, true)) fail('CW-8d after a reload the Chat opened in this hunt steps aside');
+    a = load('s2', 'iron'); a.asked(row); a.pass(true); if (!a.steps('chat', false, true)) fail('CW-8d after a reload the Chat opened in the last hunt stands cramped in the next');
+    if (load('s1', null).asked(row)) fail('CW-8d today\'s interface keeps the Chat over a reload');
+    a = load('s1', 'iron'); a.asked(row); a.pass(true); a.keep('chat', false);
+    if (load('s1', 'iron').asked(row) || tab.size) fail('CW-8d a Chat the player shut is back after a reload');
   }
   // CL-1
   const l = lineOf(row({ from_role: 'healer', created_at: '2026-10-18T09:05:00Z' }), { tz: 'utc' });
@@ -2085,14 +2096,15 @@ const PURE_MUTANTS = [
   ['[WH-3] the tab a press opened keeps an older name', 'src/social/whispers.js', '    if (name) c.name = name;\n', ''],
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
+  ['a reload shuts the Chat opened in the hunt (CW-8d)', 'src/shell/start-open.js', "    if (v) tab.set(KEPT, v);", '    if (!v) tab.set(KEPT, v);'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
   ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
   ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
   ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],
   ['the Chat opened in this hunt steps aside cramped (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || now === id || (', ' || ('],
-  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      was = hunting;\n      now = '';\n", '      was = hunting;\n'],
+  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      now = hunting && kept()[1] && kept()[1] === huntId() ? kept()[0] : '';\n", ''],
   ['a Chat shut in a hunt stays shut in town (CW-8d)', 'src/shell/start-open.js', '      if (!was) keepStart(', '      keepStart('],
-  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { ASKED.set(key(), id); now = id; }\n', ''],
+  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { note(id, true); now = id; }\n', ''],
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
@@ -2244,7 +2256,7 @@ const PAGE_MUTANTS = [
   ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', ': lineEl(ctx, l)), patch: patchName });', ': lineEl(ctx, l)), patch: () => {} });'],
   ['Chat starts full on a new account (CW-12)', 'src/shell/start-open.js', 'defaultOn: !row.peek', 'defaultOn: true'],
   ['the plate of Chat stands over its open window (CW-12)', 'src/shell/widgets/chat-peek.js', "prop(b, 'hidden', ctx.wm.isOpen('chat'));", "prop(b, 'hidden', false);"],
-  ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));', '  void startShut;'],
+  ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row)));', '  void startShut;'],
   ['Chat open at start takes the caret (CW-12)', 'src/shell/windows/chat.js', "if (ctx.wm.takeCaret('chat') && can", 'if (can'],
   ['Enter closes the open Chat (CW-12)', 'src/shell/window-manager.js', 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', 'return toggle(r.id);'],
   ['the player\'s close of Chat is not kept (CW-12)', 'src/shell/window-manager.js', '    if (rows.get(id).startsOpen) keep(id, false);\n', ''],

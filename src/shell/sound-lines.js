@@ -8,11 +8,12 @@
 //                              rare     whose find and what. An own hero's is the rare-drop alert's already (alerts.js, which the chat
 //                                       follows), so it is said here only when that hero's rare alerts are switched off
 //   askLine(id, entry)       PURE: the line of an accepted buy or sale that sounded: what the server says was paid, or null
+//   createBlessedNote(o)     ?ui=iron: one line for everyone a press blessed, sound or none
 // The other rows (a blow, a fall, a knock, a click, a refusal) are no chime, and the tally's payment is its alert's line.
 // Said only when the sound played (src/shell/sound-watch.js), through ChatStore.note(). Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../render/player-text.js';
-import { gold } from '../render/format.js';
+import { gold, listWords } from '../render/format.js';
 import { itemName, monsterName } from './widgets/bits.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { alertShown } from './alert-prefs.js';
@@ -36,11 +37,28 @@ export function cueLine(id, d, heroes) {
   return null;
 }
 
-/** @param {string} id @param {{verb?: string, result?: any}} entry @param {boolean} [iron]  ?ui=iron: a Blessing is named (the purchase answers no price) @returns {string|null} */
+/** @param {string} id @param {{verb?: string, result?: any}} entry @param {boolean} [iron]  ?ui=iron: a Blessing is said once for all it went to (createBlessedNote) @returns {string|null} */
 export function askLine(id, entry, iron) {
   const paid = entry.result && entry.result.paid, known = Number.isSafeInteger(paid);
-  if (iron && entry.verb === 'blessing_buy') return t('town.blessed');
+  if (iron && entry.verb === 'blessing_buy') return null;
   if (id === 'buy') return known ? t('town.paid', { math: gold(Math.abs(paid)) }) : t('town.bought');
   if (id === 'sell') return known ? t('town.the_shop_paid', { paid: gold(paid) }) : t('town.sold');
   return null;
+}
+
+/* one press blesses the party, a purchase at a time: a purchase that starts this soon after the last belongs to it */
+const BLESSED_WAIT_MS = 400;
+/** ?ui=iron: WHO WAS BLESSED, one line for a press's whole run of purchases ("Blessing received." named nobody; hunting review 2026-12-23). Feed it
+    the intent ledger's events. @param {{later: (fn: () => void, ms: number) => any, drop: (id: any) => void, say: (line: string) => void}} o */
+export function createBlessedNote({ later, drop, say }) {
+  const names = new Set();
+  let open = 0, due = null;
+  return (kind, entry, name) => {
+    if (entry.verb !== 'blessing_buy') return;
+    if (due !== null) { drop(due); due = null; }
+    if (kind === 'begin') { open += 1; return; }
+    open = Math.max(0, open - 1);
+    if (entry.result && entry.result.ok) names.add(name || t('battle.someone'));
+    if (names.size && !open) due = later(() => { due = null; say(t('town.blessed', { names: listWords(names, 4) })); names.clear(); }, BLESSED_WAIT_MS);
+  };
 }

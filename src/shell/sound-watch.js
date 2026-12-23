@@ -21,7 +21,8 @@ import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
-import { cueLine, askLine } from './sound-lines.js';
+import { cueLine, askLine, createBlessedNote } from './sound-lines.js';
+import { nameOf } from '../session/item-sections.js';
 import { uiIron } from '../render/ui-skin.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
@@ -59,8 +60,10 @@ export function mountSoundWatch(win, account) {
   const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') arm(); };
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('keydown', onKey, true);
+  const blessed = createBlessedNote({ later: (fn, ms) => win.setTimeout(fn, ms), drop: (id) => win.clearTimeout(id), say: (line) => say(line, false) });
   const off = account && account.intents && typeof account.intents.subscribe === 'function'
     ? account.intents.subscribe((kind, entry) => {
+      if (uiIron(doc)) blessed(kind, entry, nameOf(heroes().find((cs) => cs.slot === entry.slot)));
       if (kind === 'begin') { if (armed) pressedAsks.add(entry.id); return; }
       const pressed = pressedAsks.delete(entry.id);
       const id = askSoundOf(entry, pressed);

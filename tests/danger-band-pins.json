@@ -293,12 +293,12 @@
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 15700 -> 15850, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
   "carters_rest": {
-   "refStep": 160,
+   "refStep": 155,
    "floorStep": 25,
    "topStep": 250,
-   "refKillsHead": 140,
+   "refKillsHead": 122,
    "refHeld": 205,
-   "coinPm": 2100,
+   "coinPm": 4120,
    "print": "ddcaabb95b97356c",
    "verdict": "OPEN",
    "levels": {
@@ -307,6 +307,7 @@
     "mid": 117
    },
    "measured": "2026-12-15",
+   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refStep 160 -> 155, refKillsHead 140 -> 122, coinPm 2100 -> 4120: a four earned well under the hours table and under Sallow Moss beside it; now 0.86 to 1.10 of the table at 112 to 120, no deaths. The rest of the band stands as measured.",
    "evidence": [
     "tools/balance-program/redesign/grounds/carters_rest-ref.json",
     "tools/balance-program/redesign/grounds/carters_rest-top.json",
@@ -316,12 +317,12 @@
    ]
   },
   "ox_road": {
-   "refStep": 100,
+   "refStep": 80,
    "floorStep": 0,
-   "topStep": 205,
-   "refKillsHead": 125,
+   "topStep": 200,
+   "refKillsHead": 121,
    "refHeld": 120,
-   "coinPm": 2400,
+   "coinPm": 2990,
    "print": "53b7c6cceb02ceea",
    "verdict": "OPEN",
    "levels": {
@@ -330,6 +331,7 @@
     "mid": 120
    },
    "measured": "2026-12-15",
+   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refStep 100 -> 80, refKillsHead 125 -> 121, coinPm 2400 -> 2990 (topStep 205 -> 200 keeps CC-1's 120 over refStep): a four earned well under the hours table and under Sallow Moss beside it; now 0.81 to 0.97 of the table at 112 to 120, no deaths. The rest of the band stands as measured.",
    "evidence": [
     "tools/balance-program/redesign/grounds/ox_road-ref.json",
     "tools/balance-program/redesign/grounds/ox_road-top.json",
@@ -366,9 +368,9 @@
    "refStep": 110,
    "floorStep": 0,
    "topStep": 220,
-   "refKillsHead": 140,
+   "refKillsHead": 122,
    "refHeld": 125,
-   "coinPm": 2100,
+   "coinPm": 2520,
    "print": "b06db014dee685df",
    "verdict": "OPEN",
    "levels": {
@@ -377,6 +379,7 @@
     "mid": 140
    },
    "measured": "2026-12-15",
+   "hand": "the designer 2026-12-23 (the unopened grounds' check, 2 seeds x 1 h, fours): refKillsHead 140 -> 122, coinPm 2100 -> 2520: a four earned well under the hours table at its Levels. The rest of the band stands as measured.",
    "evidence": [
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",

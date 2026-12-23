@@ -91,8 +91,8 @@ const TOP_FINDS = 6;
  * read for its finder; `what` is a named row's use without its finder (the iron report's best find labels the finder itself).
  * `at`: the slot of the hero on screen: finds of one worth then keep the account's own order of heroes, whoever that is (?ui=iron; town review
  * 2026-12-23: Loot Kept came in another order each time the report opened). None: this hero's own finds first.
- * With no `at` the list is a TOP list, each hero's best TOP_FINDS; with one it is all that was kept (the new UI's Loot Kept), and a rare drop nobody's
- * use is read for stands before armor of another weight and the materials (H171: the boss's Kingsgrate was 22nd of 26, after 130 Bones).
+ * With no `at` the list is a TOP list, each hero's best TOP_FINDS; with one it is all that was kept (the new UI's Loot Kept), and a rare
+ * drop stands before the everyday finds, whoever can use it (H171: the boss's Kingsgrate, one in 25 hours, was 22nd of 26, after 130 Bones and every trade-off).
  * A use another hero has keeps its hero, `to`: the iron report says who holds the piece on a line of its own (hunting review H135).
  * @returns {{it:string, n:number, use:string, by?:string, what?:string, to?:string}[]}
  */
@@ -112,7 +112,7 @@ export function topLoot(heroes, loot, mates = [], self = '', at = null) {
     const to = !sealed && f && f.name && holder && f.name !== holder && f.verdict in RANK ? f.name : '';
     const held = to && !by ? t('summary.for_held', { use: what, holder }) : what;
     return { it, n, by, what, to, use: [by ? t('summary.found_by', { name: by }) : '', held].filter(Boolean).join(' · '), i,
-      r: sealed ? -1 : f && f.verdict in RANK ? RANK[f.verdict] : at !== null && isRareOnly(it) ? 2.5 : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
+      r: sealed ? -1 : at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what, to }) => Object.assign({ it, n, use }, named ? { by, what } : to ? { what } : null, to ? { to } : null));
 }

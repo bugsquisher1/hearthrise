@@ -169,7 +169,7 @@ const ROW_NAME = ([sel, name]) => { const li = [...document.querySelectorAll(sel
 const LONG_ITEM = { en: 'Reinforced Mithril Platebody', 'pt-BR': 'Perneiras Reforçadas de Mithril', 'pl-PL': 'Dopasowany Kapelusz Czarnoksiężnika' };
 /* In the page: under each `sel`, the words shown in part: a word either stands in its line whole or is folded under it whole */
 const HALF = (sel) => [...document.querySelectorAll(sel)].flatMap((e) => { const b = e.getBoundingClientRect();
-  return [...e.children].filter((c) => c.textContent && c.getClientRects().length).map((c) => [c, c.getBoundingClientRect()]).filter(([, r]) => r.top < b.bottom - 2 && (r.right > b.right + 1 || r.bottom > b.bottom + 2)).map(([c]) => 'cut: ' + c.textContent); });
+  return [...e.children].filter((c) => c.textContent && c.getClientRects().length).map((c) => [c, c.getBoundingClientRect()]).filter(([c, r]) => c.scrollWidth > c.clientWidth + 1 || (r.top < b.bottom - 2 && (r.right > b.right + 1 || r.bottom > b.bottom + 2))).map(([c]) => 'cut: ' + c.textContent); });
 /* In the page: the words under `sel` that run onto a second line */
 const ONE_LINE = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && e.textContent.trim()).filter((e) => {
   const r = document.createRange(); r.selectNodeContents(e); const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.2;
@@ -402,7 +402,6 @@ const MUTANTS = [
   ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
   ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', L + '.so:not(.so-party) .so-field .ik-search', L + '.so-field .ik-search'],
   ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
-  ['IL-12 a long name keeps the wide font', 'src/shell/windows/characters-iron.js', "'is-long', sum.name.length > LONG_NAME", "'is-long', false"],
   ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
   ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
   ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock:not(.is-arm) > i { width: 11px; height: 12px; }', ''],

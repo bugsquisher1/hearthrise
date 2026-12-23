@@ -154,6 +154,10 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     if (a.w.t < a.bar.b || a.w.b > a.action.t || a.under || !a.leave || !b.free || Math.abs(b.off) > 1) fails.push('IC-10 ' + id + ' stands over the hunt\'s bar, the corner or the action bar' + size + ': ' + JSON.stringify([a, b]));
     if (!(b.foot < 0)) fails.push('IC-10 a strip of the World shows in the foot of ' + id + size);
     if (b.dock !== 'visible' || b.bar !== 'visible' || (id === 'hunt-summary') !== /brightness/.test(b.dim)) fails.push('IC-10 under ' + id + ' the dock and the action bar are ' + JSON.stringify(b) + size);
+    if (id === 'configure-action') {
+      const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('.ca-list > *')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
+      if (ca[0] !== 'Configure Action' || !ca[1] || ca[2]) fails.push('IC-10 an empty slot is not its list under the window\'s name' + size + ': ' + JSON.stringify(ca));
+    }
     if (id === 'hunt-summary') {   // longer than the screen (its details open): it scrolls inside, from the hunt's bar to the World's foot
       const long = await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hsum { min-height: 1400px; }' }), c = await still(id);
       if (c.w.t < c.bar.b || c.w.b > viewport.height - 8 || !c.leave) fails.push('IC-10 a long Hunt Report passes the hunt\'s bar or the screen\'s foot' + size + ': ' + JSON.stringify(c));
@@ -273,6 +277,7 @@ const MUTANTS = [
   ['IC-6 a dragged window gives the bar its name back', 'src/styles/iron-hud.css', "[data-hs-win=\"chat\"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {", "[data-hs-win=\"chat\"], .is-floating), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {"],
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [])', 'liftModal(w, layer, bars, gap)'],
   ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = (r && h >', 'const room = (h >'],
+  ['IC-10 an empty slot tells the player to choose', 'src/styles/iron.css', '.ca.is-unpicked .ca-sentence { display: none; }', '.ca.is-unpicked .ca-sentence { gap: 0; }'],
   ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],

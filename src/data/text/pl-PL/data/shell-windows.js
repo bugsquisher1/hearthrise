@@ -25,7 +25,7 @@ export const SHELL_WINDOWS = {
   'Hearth Chest': 'Skrzynia Paleniska',
   'Hunt prep': 'Przygotowanie polowania',
   'Offline Progress': 'Postęp offline',
-  'Configure action': 'Ustaw akcję',
+  'Configure Action': 'Ustaw akcję',
   Defeated: 'Porażka',
   'Hero Limit Reached': 'Limit bohaterów',
   Inspect: 'Podgląd',

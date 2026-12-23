@@ -23,10 +23,13 @@
 //   HU-17 over a fight at 1366x768 in Polish and Portuguese what a death takes stands word by word apart, inside its strip, with Bold inside the page and the
 //         Depth bar and its numbers in view with one row of the action bar open and with both, the same in English at 1911x936 (2026-12-23: the words ran together and pushed half of Bold under the frame)
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
+//   HU-19 the answer to a Risk press in a hunt lies over no Risk, no press and no penalty at any size
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
 //   HU-5  leaving a hunt for another ground opens the comparison and sends nothing; its presses and the foot's are whole in
 //         view at every size; Keep Current Hunt closes it and sends nothing
+//   HU-18 a far too hard ground picked in a fight: one press in the comparison (its own, or the foot's) moves the party, a double-click on the foot
+//         moves nobody, and what the comparison does not say (a friend under the ground) is asked in it, not on the foot behind it (H91)
 //   HU-6  the Loot tab's chances: Depth 20 pays more a kill than Depth 1 on every ground (between them a bigger pack may pay less a kill), a Rare
 //         Seal's rank odds add up to 100 percent, and a party that can use nothing of a drop has no chance at it
 //   HU-7  the warning: none at or over the ground's Level, and the loss it names grows with every Level short
@@ -39,7 +42,7 @@
 // ci-step: in-page-22 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js
+// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -57,14 +60,14 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric' } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
   e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(level), gold: 48200 }, now ? {} : { active_kind: 'idle', active_id: null });
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
-    members: kit.map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
+    members: (alone ? kit.slice(0, 1) : kit).map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
@@ -142,6 +145,11 @@ async function pure(base = ROOT) {
   if (threatOf(row, [{ name: 'a', level: entry, kit: weak }]) !== null) bad('HU-7', 'a party at the ground\'s Level is warned', entry);
   const far = threatOf(row, [{ name: 'a', level: entry, kit: weak }, { name: 'b', level: entry - 20, kit: weak }]);
   if (!far || far.gap !== 20 || far.worst !== loss[3]) bad('HU-7', 'the warning reads the lowest hero', far);
+  /* H91: with the two hunts side by side, a party that is all this account's is not asked of the ground's Levels again; a bag nearly full, a friend, a seat away still are */
+  const { enterAskOf } = await imp('src/shell/go-ask.js'), far4 = { r: { hunt: 'bellstone_cut', band: [24, 35], name: 'Bellstone Cut' }, level: 5, risk: 'steady', free: [], own: 4, compared: true };
+  const seats = [0, 1, 2, 3].map((seat) => ({ seat, name: 'H' + seat, level: 5 })), party = { id: 'p', isLeader: true, me: 0, seats };
+  const asks = (o) => enterAskOf({ ...far4, party, ...o });
+  if (asks({}) || !asks({ compared: false }) || !asks({ own: 3 }) || !asks({ full: [{ name: 'H1', used: 97, cap: 100 }] }) || !asks({ party: { ...party, seats: seats.map((x) => (x.seat === 3 ? { ...x, away: true } : x)) } })) bad('HU-18', 'what the comparison\'s press still asks', [asks({}), asks({ compared: false }), asks({ own: 3 })]);
   return fails;
 }
 
@@ -456,6 +464,46 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-5', it);
     }));
+    /* a Level 5 party in a fight, to a ground far above it: the comparison's own press is the answer to the warning beside it (H91) */
+    if (runs('HU-18')) await Promise.all(['.hc-go', '.hw-hunt-enter', 'friend'].map(async (by) => {
+      const it = await show(SIZES[0], { now: 'meadowbrook_thicket', level: 5, alone: by !== 'friend' }), { page, s } = it, press = by === 'friend' ? '.hc-go' : by;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) { fails.push('HU-18 CONTROL: the window did not open'); await it.ctx.close(); return; }
+      await page.waitForTimeout(500);
+      const from = s.calls.length, read = () => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), up = (e) => !!e && e.getClientRects().length > 0; return { up: up(q('.hc')), go: up(q('.hc-go')) ? q('.hc-go').textContent : '', foot: q('.hw-hunt-enter') ? q('.hw-hunt-enter').textContent : '', ask: up(q('.hc-ask')) ? q('.hc-ask').textContent : '' }; }, W);
+      await page.click(W + '.hw-hunt-enter', { clickCount: 2, delay: 30 });
+      await page.waitForTimeout(400);
+      const open = await read(), early = acts(s, from);
+      if (!open.up || early.length) fails.push('HU-18 a double-click on the foot\'s press ' + (early.length ? 'moved the party: ' + JSON.stringify(early) : 'opened no comparison'));
+      if (/Anyway/.test(open.go + open.foot) || open.ask) fails.push('HU-18 the comparison asks before it is pressed ' + JSON.stringify(open));
+      await page.waitForTimeout(700);
+      await page.click(W + press);
+      await page.waitForTimeout(600);
+      const after = await read(), sent = acts(s, from);
+      await shot(page, 'hunts-iron-far-' + by.replace(/\W/g, ''));
+      if (by !== 'friend') { if (!sent.length || /Anyway/.test(after.foot)) fails.push('HU-18 one press of ' + press + ' in the comparison did not move the party: ' + JSON.stringify([after, sent])); }
+      else {
+        if (!after.up || after.go !== 'Enter Anyway' || !/notified/i.test(after.ask) || sent.some((x) => !/party_warn/.test(x))) fails.push('HU-18 a friend under the ground is not asked about in the comparison: ' + JSON.stringify([after, sent]));
+        await page.click(W + '.hc [data-hs-act="depth-stay"]');
+        await page.waitForTimeout(400);
+        const kept = await read();
+        if (kept.up || /Anyway/.test(kept.foot)) fails.push('HU-18 Keep Current Hunt left the question on the foot: ' + JSON.stringify(kept));
+      }
+      await done('HU-18', it);
+    }));
+    /* a Risk's own answer (in a hunt: when it starts) stands on the head's line: it was a box down the foot's right side for 30 s, over Bold and the press (2026-12-23, played) */
+    if (runs('HU-19')) await Promise.all(SIZES.map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { now: 'bellstone_cut', answer: { hr_hunt_risk_set: (b) => { it.s.env.danger = Object.assign({}, it.s.env.danger, { risk: b.p_risk }); return { ok: true, envelope: it.s.next() }; } } }), { page } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) { fails.push('HU-19 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
+      await page.click(W + '[data-risk="bold"]');
+      if (!(await wait(page, (w) => { const l = document.querySelector(w + '.hh-intent-msg[data-of="risk"]'); return !!l && !!l.textContent && l.getClientRects().length > 0; }, W, 4000))) fails.push('HU-19 CONTROL: the Risk press answered nothing' + size + ': ' + JSON.stringify(await page.evaluate((w) => { const l = document.querySelector(w + '.hh-intent-msg'); return [l.textContent, l.getAttribute('data-of')]; }, W)));
+      await page.waitForTimeout(500);
+      await page.mouse.move(3, 300);
+      await page.waitForTimeout(300);
+      const under = await page.evaluate((w) => [...document.querySelectorAll(w + '.hf-risk-go, ' + w + '.hw-hd-foot > button, ' + w + '.hf-pen')].filter((b) => b.getClientRects().length).filter((b) => { const r = b.getBoundingClientRect(), l = document.querySelector(w + '.hh-intent-msg').getBoundingClientRect(); return Math.min(r.right, l.right) - Math.max(r.left, l.left) > 1 && Math.min(r.bottom, l.bottom) - Math.max(r.top, l.top) > 1; }).map((b) => b.textContent.trim().slice(0, 40)), W);
+      await shot(page, 'hunts-iron-' + viewport.width + '-risk-said');
+      if (under.length) fails.push('HU-19 the Risk\'s answer lies over' + size + ' ' + JSON.stringify(under));
+      await done('HU-19', it);
+    }));
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
       const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
@@ -535,6 +583,10 @@ const MUTANTS = [
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = false;'],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "on = v.risk === 'bold';", 'on = true;'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
+  ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],
+  ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  return !o.compared && rangeWords(r, level)', '  return rangeWords(r, level)'],
+  ['HU-18 the rest of a double-click moves the party', 'src/shell/windows/hunt-compare.js', '!(ev && ev.detail === 1)', 'false'],
+  ['HU-18 a friend under the ground is asked about on the foot alone', 'src/shell/windows/hunt-compare.js', "  return !el.closest('.hc') &&", "  if (el.closest('.hc')) sc.versus = null;\n  return !el.closest('.hc') &&"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
   ['HU-5 the comparison\'s presses scroll away', 'src/styles/hunts-iron.css', '.hc-do { position: sticky;', '.hc-do { position: static;'],
   ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],

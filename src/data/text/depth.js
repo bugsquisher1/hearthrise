@@ -60,7 +60,7 @@ export const DEPTH_TEXT = Object.freeze({
   damage_healing_sub: 'Compared with full power',
   minus: '−{pct}%',
   risk_high: 'High',
-  risk_none: 'No Death Risk',
+  risk_none: 'None',
 
   /* WHAT A DEATH ON BOLD COSTS */
   pen_head: 'Death Penalty',

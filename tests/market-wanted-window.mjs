@@ -290,6 +290,27 @@ async function checks(overrides, shots, opts) {
       }
       await C.ctx.close();
     }
+    /* MW-PHONE: where what is bought goes is read beside Buy, "Post a Wanted" one line under (played at 844x390, 2026-12-23: the pick stood 15 px wide) */
+    if (runs('MW-PHONE')) {
+      const D = await open({ mutateEnv: inTown, viewport: { width: 844, height: 390 } });
+      D.s.answer = { 'hr-accrue': marketStub({ wanted: [], verbs: [] }, D.s) };
+      if (!D.up) fails.push('MW-PHONE the world did not mount');
+      else {
+        await openWin(D.page, 'm', 'market');
+        await wait(D.page, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"]'), W, 8000);
+        await pickItem(D.page, 'wolf_pelt', 'wolf');
+        await wait(D.page, (w) => { const b = document.querySelector(w + '.hw-mk-do .hw-primary'); return !!b && !b.disabled && b.getClientRects().length > 0; }, W, 6000);
+        const at = () => D.page.evaluate((w) => { const r = (q) => { const e = document.querySelector(w + '.hw-mk-do ' + q); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), b: Math.round(b.bottom) }; };
+          return { goes: r('.hw-mk-goes select'), buy: r('.hw-primary'), want: r('.hw-mk-wopen'), forget: r('.hw-mk-forget') }; }, W);
+        const p = await at();
+        if (!p.goes || !p.buy || !p.want || p.goes.w < 90 || Math.abs(p.goes.t - p.buy.t) > 4 || p.want.t < p.buy.b) fails.push('MW-PHONE the page\'s foot stands ' + JSON.stringify(p));
+        await D.page.click(W + '.hw-mk-do .hw-primary');
+        await wait(D.page, (w) => { const b = document.querySelector(w + '.hw-mk-do .hw-mk-forget'); return !!b && b.getClientRects().length > 0; }, W, 4000);
+        const c = await at();
+        if (!c.forget || c.want || Math.abs(c.forget.t - c.buy.t) > 4) fails.push('MW-PHONE the question\'s foot stands ' + JSON.stringify(c));
+      }
+      await D.ctx.close();
+    }
     /* THE PHONE (922x423): the nobody page and its form, read whole on the sheet */
     if (shots && !opts) {
       const P = await open({ mutateEnv: inTown, viewport: { width: 922, height: 423 } });
@@ -325,6 +346,8 @@ const MUTANTS = [
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
   ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],
   ['MW-TAGS the tip never says the Wanted', 'src/shell/windows/item-tip.js', 'const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;', 'const want = null;'],
+  ['MW-PHONE where it goes is squeezed to its arrow', 'src/styles/market.css', '  .hw-mk-do > .hw-mk-wopen { order: 1; flex: 1 1 100%; }\n', ''],
+  ['MW-PHONE the question keeps the pick beside Cancel', 'src/styles/market.css', '> :is(.hw-mk-goes, .hw-mk-wopen) { display: none; }', '> .hw-mk-none { display: none; }'],
   ['MW-PURE Dispatch guesses the shop', 'src/shell/market-demand.js', "if (Number.isSafeInteger(bid) && bid >= 0) out.push(", "out.push("],
 ];
 

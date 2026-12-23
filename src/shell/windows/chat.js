@@ -158,13 +158,14 @@ function logOf(body, tab) {
 }
 
 /** THE TAB CHAT SHOWS (friends playthrough 2026-12-13 F13: inside a party it opened on "Message everyone..."): the Party tab once each party the server
-    names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. Pure but
-    for the party it marks seen on `social`. */
+    names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. A party of
+    this account's own heroes alone opens on Global (`alone`; played 2026-12-23: a first line asked for company where nobody else could read it).
+    Pure but for the party it marks seen on `social`. */
 export function openTabOf(tabs, social, current) {
-  const has = (id) => tabs.some((tt) => tt.id === id), party = social.chat.party || null;
+  const has = (id) => tabs.some((tt) => tt.id === id), party = (!social.chat.alone && social.chat.party) || null;
   if (party !== (social.chatParty || null)) { social.chatParty = party; if (party && has('party')) return 'party'; }
   if (has(current)) return current;
-  return social.chatTab && has(social.chatTab) ? social.chatTab : has('party') ? 'party' : 'global';
+  return social.chatTab && has(social.chatTab) ? social.chatTab : party && has('party') ? 'party' : 'global';
 }
 
 renderChat.patch = function patchChat(body, ctx) {
@@ -242,6 +243,12 @@ function patchInput(body, ctx, social, st) {
   if (ctx.wm.takeCaret('chat') && can && !ctx.isPhone() && field.ownerDocument.activeElement !== field) field.focus({ preventScroll: true });
 }
 
+/* A whisper to a name the server is to find: read as two words first, then as one, and only "nobody by that name" asks again. */
+async function sendNamed(whispers, wh) {
+  const r = wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null;
+  return r && (r.ok || r.error !== 'no_player') ? r : whispers.sendName(wh.name, wh.body);
+}
+
 async function doSend(ctx, body, st) {
   const social = socialOf(ctx);
   const field = body.querySelector('.hc-field');
@@ -263,7 +270,7 @@ async function doSend(ctx, body, st) {
   /* the box's channel button says where a line goes (./chat-iron.js); on today's window it is the tab */
   const room = ironOf(body) && !wh ? st.say : tab;
   const store = isWhisperTab(room) ? social.whispers : social.chat;
-  const r = wh && !wh.id ? await social.whispers.sendName(wh.name, wh.body) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
+  const r = wh && !wh.id ? await sendNamed(social.whispers, wh) : await store.send(room, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
   st.sending = false;
   /* a "no player" note goes once the conversation proves that player exists (patchInput) */
   st.missing = !r.ok && wh ? wh.name : null;

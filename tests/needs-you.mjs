@@ -18,7 +18,8 @@
 //   NY-NEAR    the hunt report's Near death (FB-7, GR-66) is a row last in the costs band: the lowest fall named first, in the house's
 //              voice for its blow, "Change the plan"; a Close hunt, a death and a running hunt are none; three close calls are Near death
 //   NY-REGEAR  a hero OUT HUNTING with a plain upgrade in its bag: the row is the visiting press, "Equip upgrades and go back in", for that
-//              hero (D-2 rule 8); never for a boss room (rule 9); a hero in town waiting on a choice goes first
+//              hero (D-2 rule 8); never for a boss room (rule 9); a hero in town waiting on a choice goes first; a Rare, which that press
+//              leaves in the bag, reads "Choose" on that hero's Inventory instead, and so does one in town with "Wear upgrades" on
 //   NY-HEROES  the real providers over four heroes' envelopes (one outgrown, one died with no Blessing on, one with better gear in its bag,
 //              one the server's plan refuses for a full bag): the card shows outgrown, cannot start, death, in that order, and one more;
 //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
@@ -42,6 +43,9 @@ import { harnessFail, verdict } from './_mutant-verdict.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* a Trait sized on the fixture hero's own seat */
+const RARE_TRAIT = 'short_drop';
 
 async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
@@ -235,6 +239,16 @@ ARMS['NY-REGEAR'] = async (X) => {
   const town = hero(1, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) });
   const r3 = X.N.needsRowsOf({ peers: () => [out0(2, 'mill_cellar'), town], plan: null, wearOn: false }).find((r) => r.kind === 'gear_choice');
   if (!r3 || r3.go !== 'bag' || r3.slot !== 1) out.push('a hero in town waiting on gear does not go first: ' + JSON.stringify(r3));
+  /* A RARE ALONE (played 2026-12-23: the press took the tank out of its hunt and back, the ring stayed in the bag and the row still asked) */
+  const withRare = (h) => { const inner = h.read; return Object.assign({}, h, { read: (k) => (k === 'equipment' || k === 'inventory' ? FIXTURE[k] : k === 'pieces'
+    ? { sell_left: 9, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-000000000111', base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null, at_ms: 1, worn: null, escrow: null, sell: 100 }] } : inner(k)) }); };
+  const gearRow = (peers, wearOn) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn }).find((r) => r.kind === 'gear_choice');
+  const r4 = gearRow([withRare(out0(2, 'mill_cellar'))], true);
+  if (!r4 || r4.go !== 'bag' || r4.slot !== 2 || r4.label !== 'Choose' || r4.text !== '1 hero has better gear in the bag.') out.push('a hunting hero with only a Rare to put on reads ' + JSON.stringify(r4));
+  const r5 = gearRow([withRare(out0(2, 'mill_cellar')), out0(3, 'mill_cellar')], true);
+  if (!r5 || r5.go !== 'regear' || JSON.stringify(r5.slots) !== '[3]') out.push('the press names a hero it puts nothing on: ' + JSON.stringify(r5));
+  const r6 = gearRow([withRare(hero(1, 'Bryn', 'stamina'))], true);
+  if (!r6 || r6.go !== 'bag' || r6.slot !== 1) out.push('a Rare no Start puts on is not said in town: ' + JSON.stringify(r6));
   return out;
 };
 
@@ -393,11 +407,13 @@ const MUTANTS = [
   ['the recruits row shows before the press is ready', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', '      if (!o || !o.ready) continue;\n', '      if (!o) continue;\n'],
   ['the recruits row opens nothing', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', "go: 'recruits', slot: cs.slot", 'slot: cs.slot'],
   ['the visiting press is offered for a boss room', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '!!hunt && !roomOfHunt(hunt) && ', '!!hunt && '],
-  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'if (plan.picks.length && regearable(h.huntId)) hunting.push(cs);', 'void regearable;'],
+  ['a hero out hunting is never offered the press', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'if (plain) hunting.push(cs); else ', ''],
+  ['the visiting press takes a hero out for a Rare it never puts on', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', 'plain = plan.picks.some((p) => !p.piece)', 'plain = plan.picks.length > 0'],
+  ['a Rare no Start puts on is never said', 'NY-REGEAR', 'src/shell/needs-you/gear-choice.js', '|| rare || plan', '|| plan'],
   ['the rows lose the data\'s order', 'NY-RANK', 'src/shell/needs-you.js', '  const all = [...byKind.values()].sort((a, b) => RANK.get(a.kind) - RANK.get(b.kind));', '  const all = [...byKind.values()];'],
   ['four rows show', 'NY-RANK', 'src/shell/needs-you.js', 'return { shown: all.slice(0, shown), more: Math.max(0, all.length - shown) };', 'return { shown: all.slice(0, shown + 1), more: Math.max(0, all.length - shown - 1) };'],
   ['a kind shows twice', 'NY-RANK', 'src/shell/needs-you.js', " || byKind.has(r.kind)) continue;\n    byKind.set(r.kind, r);", ") continue;\n    byKind.set(r.kind + byKind.size, Object.assign({}, r));"],
-  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plan.picks.length) || plan.choices.length)', 'if (plan.picks.length || plan.choices.length)'],
+  ['plain gear is a decision with the line on', 'NY-HEROES', 'src/shell/needs-you/gear-choice.js', 'if ((!ctx.wearOn && plain) || ', 'if (plain || '],
   ['a death with a Blessing missing is not a row', 'NY-HEROES', 'src/shell/needs-you/death.js', "h.endReason !== 'died' || blessingsMissing(cs) !== true", "h.endReason !== 'died' || blessingsMissing(cs) !== false"],
   ['an ending may run a hunt', 'NY-DATA', 'src/data/hunt-after.js', "    if (/hunt/.test(c.runs)) out.push(c.id + ': an ending may not start a hunt');\n", ''],
   ['four shown by the data', 'NY-DATA', 'src/data/hunt-after.js', 'export const NEEDS_SHOWN = 3;', 'export const NEEDS_SHOWN = 4;'],

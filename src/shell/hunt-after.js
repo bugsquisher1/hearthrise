@@ -19,9 +19,11 @@
 import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { trainingOf as trainingHuntOf } from '../data/training.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -111,13 +113,18 @@ function planWords(choice, skill, job) {
   return t('away.then_wait');
 }
 
+/* The town job the running session goes back to. A training session spends no stamina, and only spent stamina starts the last town job (1575), so
+   after one the hero waits in town (played on v0.3.40: the yard said "When stamina runs out ..."). */
+const jobNext = (cs, a) => { const h = huntOf(cs); return a.job && a.job.kind === 'trade_job' && h && trainingHuntOf(h.huntId) ? null : a.job; };
+
 /** The running session's plan as a row's value ("Wait in town", "Train Melee at the yard"): the Hunts window's own option words, so one
     choice reads the same in both places. '' when none runs or the server has not said. Pure. */
 export function thenValue(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  const row = AFTER_INDEX[a.now.choice], doing = doingOf(a.job);
+  const row = AFTER_INDEX[a.now.choice], job = jobNext(cs, a), doing = doingOf(job), work = workOf(job);
   if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
+  if (row && row.runs === 'job' && work) return t('away.opt_work', { job: work });
   if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
   return t('away.opt_wait');
 }
@@ -126,7 +133,7 @@ export function thenValue(cs) {
 export function thenWords(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  return planWords(a.now.choice, a.now.skill, a.job);
+  return planWords(a.now.choice, a.now.skill, jobNext(cs, a));
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */

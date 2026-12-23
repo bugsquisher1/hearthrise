@@ -44,6 +44,7 @@ export function fightTip(id, val, s) {
   if (id === 'stance') return { name: (HUNT_STANCES[val] || HUNT_STANCES.balanced).label, line: styleWords(val) };
   if (id === 'setup') return { name: t('bar.tip_setup'), line: t('bar.tip_setup_line') };
   if (id === 'prep') return { name: t('bar.tip_prep'), line: t('bar.tip_prep_line'), key: keyLabel(keyOf(PREP)) };
+  if (id === 'loadouts') return { name: t('windows.loadouts'), line: t('windows.loadouts_line'), key: keyLabel(keyOf(PREP)) };
   if (id === 'more') return { name: t('bar.tip_more'), line: t('bar.tip_more_line') };
   if (id === 'target') return { name: t('prep.target'), line: t('bar.tip_target_line') };
   /* the fold-out's settings: what each does, here and never as a standing paragraph under it (iron play-test P1-4) */

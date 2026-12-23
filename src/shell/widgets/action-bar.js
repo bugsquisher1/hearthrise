@@ -116,9 +116,10 @@ function slotHtml(i) {
    name, drawn from the window's own row (shell-windows.js): its glyph, its name and its key, so it never reads as a confirm tick; the
    bar's tooltip says its name, its key and what it is for (fight-tips.js). */
 const PREP = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep');
-const prepName = () => { const key = keyLabel(keyOf(PREP)); return PREP.label + (key ? ' (' + key + ')' : ''); };
-function prepDoorHtml(g) {
-  return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="prep" aria-label="' + esc(prepName()) + '"'
+const prepName = (name) => { const key = keyLabel(keyOf(PREP)); return name + (key ? ' (' + key + ')' : ''); };
+/* `iron`: the new interface's window is Loadouts (../windows/hunt-prep/loadouts.js) */
+function prepDoorHtml(g, iron = false) {
+  return '<button type="button" class="hh-tool hb-prep" data-hs-act="setups" data-tip-for="' + (iron ? 'loadouts' : 'prep') + '" aria-label="' + esc(prepName(iron ? t('windows.loadouts') : PREP.label)) + '"'
     + '>' + glyphSvg(g, PREP.glyph) + '</button>';
 }
 
@@ -126,7 +127,7 @@ function prepDoorHtml(g) {
 export function renderActionBar(ctx) {
   const g = ctx.glyphs;
   const hud = ironHud(ctx.doc);
-  if (hud) return hud.ironBarHtml(ctx, { prepDoor: prepDoorHtml(g) });   // ?ui=iron: the approved HUD's bar over the same slots
+  if (hud) return hud.ironBarHtml(ctx, { prepDoor: prepDoorHtml(g, true) });   // ?ui=iron: the approved HUD's bar over the same slots
   /* Each row of ten splits round the hub: its first half on the left, its second on the right. */
   const half = BAR_SLOTS.cols / 2;
   const side = (right) => {
@@ -295,7 +296,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);
-  attr(el.querySelector('.hb-prep'), 'aria-label', prepName());
+  attr(el.querySelector('.hb-prep'), 'aria-label', prepName(iron ? t('windows.loadouts') : PREP.label));
   patchFightTip(el, ctx);
   const tip = iron ? null : el.querySelector('.hb-tip.is-on:not(.is-fight)');
   if (tip) { const li = el.querySelector('.hb-slot[data-slot="' + tip.getAttribute('data-for') + '"]'); if (li) showTip(el, li, ctx); }

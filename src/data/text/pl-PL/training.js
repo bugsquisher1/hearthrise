@@ -43,7 +43,6 @@ export const TRAINING = {
   run_clock: 'Minęło: {time}',
   run_paid: 'Zapłacono: {gold} gp',
   ended_gold_out: 'Koniec treningu (brak gp na kolejną godzinę)',
-  ended_gold_reserve: 'Koniec treningu, żeby nie naruszyć rezerwy złota',
   ended_hours: 'Koniec treningu (minęło {hours} h)',
   ended_target_level: 'Koniec treningu (osiągnięto docelowy Poziom)',
   ended_gold_reserve: 'Koniec treningu (osiągnięto rezerwę złota)',

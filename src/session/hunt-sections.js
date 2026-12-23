@@ -12,10 +12,8 @@
 // The shapes below are the SERVER's (lane S1: hr_hunt_section_view,
 // hr_hunt_settings_view, hr_hunt_analyzer_view, hr_hunt_party_view,
 // hr_stamina_view, hr_premium_view); tests/envelope-contract.mjs feeds the real
-// projections through these readers, and tests/fixtures/hunt-envelope.json
-// follows the same shapes.
-// A field this reader does not know is ignored; a field it needs and cannot
-// read makes that ROW null, not the whole section.
+// projections through these readers, and tests/fixtures/hunt-envelope.json follows the same shapes.
+// A field this reader does not know is ignored; a field it needs and cannot read makes that ROW null, not the whole section.
 // ════════════════════════════════════════════════════════════════════════
 
 import { roleForWeapon } from '../data/hunt-roles.js';

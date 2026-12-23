@@ -116,8 +116,8 @@ async function pure(base) {
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
   const row = (label, text) => ({ label, text });
-  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+1'), row('Magic accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
-  is('RC-4 different ones stay', G.foldStyles([row('Melee accuracy', '+1'), row('Ranged accuracy', '+2'), row('Magic accuracy', '+1')]).length, 3);
+  is('RC-4 a shared bonus is one row', G.foldStyles([row('Melee Accuracy', '+1'), row('Ranged Accuracy', '+1'), row('Magic Accuracy', '+1'), row('Defense', '+2')]).map((x) => x.label), ['All Accuracy', 'Defense']);
+  is('RC-4 different ones stay', G.foldStyles([row('Melee Accuracy', '+1'), row('Ranged Accuracy', '+2'), row('Magic Accuracy', '+1')]).length, 3);
 
   const kept = hero({ pieces: [raw(1, 'bronze_helm', 'helmet', { stored: true }), raw(2, 'bronze_sword', 'weapon'), raw(3, 'bronze_helm', 'helmet')] });
   is('RC-5 stored is not free', [S.storedPiecesOf(kept).map((p) => p.id), S.freePiecesOf(kept).map((p) => p.id)], [[ID(1)], [ID(2), ID(3)]]);
@@ -261,7 +261,7 @@ const MUTANTS = [
   ['RC-2 the alert forgets the sealed ones', PW, 'sec.pieces.concat(sec.sealed)', 'sec.pieces'],
   ['RC-2 the alert offers its card', PW, 'hero: who }), share: null,', 'hero: who }), share: { id: p.id },'],
   ['RC-2 a purple is a plain line', PW, "std === 'very_rare' || std === 'signature'", "std === 'signature'"],
-  ['RC-2 every Rare is a big find', PW, '...(isBigFind(p) ? { cue', '...(p ? { cue'],
+  ['RC-2 every Rare is a big find', PW, '...(isBigFind(p) ? { cue: \'find\', find: { lead: standingWord(p)', '...(p ? { cue: \'find\', find: { lead: standingWord(p)'],
   ['RC-2 a sealed find opens the Inventory', PW, "share: null, action: 'seal'", "share: null, action: 'inventory'"],
   ['RC-8 the square draws the blue over the purple', SQ, "Object.freeze(['signature', 'very_rare', 'rare'])", "Object.freeze(['rare', 'very_rare', 'signature'])"],
   ['RC-9 the words run under the buttons', RS, "name.offsetTop + name.offsetHeight > ink.offsetHeight * PRESS_TOP", 'false'],

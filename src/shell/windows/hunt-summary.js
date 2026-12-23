@@ -142,6 +142,7 @@ export function resultOf(cur) {
       goldFig(goldKeptOf(cur), cur.gold),
       /* A called boss counts no kill (src/data/boss-calls.js): the reason line says he's down, and "Kills 0" would say he isn't. */
       called ? { key: 'ms', label: t('summary.fig_time'), value: took(cur.ms) || whole(null) }
+        : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' }, ...(cur.points === null || cur.points === undefined ? [] : [{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]),   // the world boss's (1796)
     ],
   };
 }

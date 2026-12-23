@@ -409,6 +409,8 @@ const PLANTS = [
     find: "  v_r := public.hr_hunt_open_refusal('item_lock', v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n", replace: '' },
   { name: 'hr_party_leave_together_set writes the leader\'s line directly again (C-2)', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: '  perform public.hr_party_leave_together_put(v_uid, p_slot, p_on);', replace: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;' },
+  { name: 'hr_party_fall_together_set writes the second line directly (1823)', fn: 'public.hr_party_fall_together_set(integer,boolean,uuid)',
+    find: '  perform public.hr_party_fall_together_put(v_uid, p_slot, p_on);', replace: '  update public.player_state set party_fall_together = p_on where user_id = v_uid and slot = p_slot;' },
   { name: 'hr_company_line_set writes every hero\'s line directly again (E-2)', fn: 'public.hr_company_line_set(text,text,uuid)',
     find: "        perform public.hr_party_leave_together_put(v_uid, v_slot, p_value = 'all_home');",
     replace: "        update public.player_state set party_leave_together = (p_value = 'all_home') where user_id = v_uid and slot = v_slot;" },

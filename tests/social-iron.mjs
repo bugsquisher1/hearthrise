@@ -313,7 +313,7 @@ async function kept(open, fails) {
     if (!/Awaiting Rook/.test(waits)) fails.push('SO-7 a member in town reads ' + JSON.stringify(waits));
     await m.click('[data-tab="more"]');
     const rule = await m.words('.so-set');
-    if (!/When Stamina or Supplies Run Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
+    if (!/When Stamina or Supplies Run Out Keep Hunting(?! Everyone)/.test(rule) || !/When a Hero Dies or a Bag Fills Keep Hunting(?! Everyone)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
   }
   await m.done();
   const i = await up(open, fails, 'SO-7', 'hunt-party', S.invited);

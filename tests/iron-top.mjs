@@ -206,7 +206,7 @@ async function huntRule({ fails, open, shot, runs }) {
     /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
     const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-acts');
       return { says: [label, ...e.querySelectorAll('.hp-rule-by, .hh-seg')].filter((x) => x.offsetWidth).map((x) => x.textContent), lines: Math.round(r(label).height / parseFloat(getComputedStyle(label).lineHeight)), gap: Math.round(r(leave).top - r(e).bottom) }; });
-    if (rule.says.length !== 3 || !/^Set by /.test(rule.says[1]) || rule.says[2] !== 'Return Together' || rule.lines !== 1 || rule.gap > 16) fails.push('IT-3 the leader\'s rule reads ' + JSON.stringify(rule));
+    if (rule.says.length !== 3 || !/^Set by /.test(rule.says[1]) || rule.says[2] !== 'Everyone Returns' || rule.lines !== 1 || rule.gap > 16) fails.push('IT-3 the leader\'s rule reads ' + JSON.stringify(rule));
     /* a window over the feed's corner (narrow, so there is room between it and the bar): the feed waits, it never prints beside it */
     await o.page.setViewportSize({ width: 2300, height: 1000 });
     await o.page.keyboard.press('b');

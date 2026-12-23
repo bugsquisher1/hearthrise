@@ -1478,6 +1478,11 @@
         "bytes": 4251041,
         "on": "2026-12-23",
         "why": "vf72nq 9f0a86d721: a tank who comes back into a running hunt is walked to the leader (src/core/hunt/movement.js, +8 lines)"
+      },
+      {
+        "bytes": 4251455,
+        "on": "2026-12-23",
+        "why": "1823 the party's second line: a death or a full bag ends the hunt for the others when the leader says Everyone Returns (combat-sim cascadeFrom, hunt-settle's read)"
       }
     ]
   }

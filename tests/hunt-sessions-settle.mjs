@@ -7136,7 +7136,7 @@ const MUTANTS = [
     from: '  bag_full: (hs) => hs.bagFull === true,', to: '  bag_full: () => false,' },
   /* lane/bag-full-party: the cascade as it was, a full bag a trigger like a Leave (the QA day-6 party came home together) */
   { arm: 'BAG-CAP-PARTY', name: '[bag full] one full bag sends the party home', file: 'src/core/combat-sim.js',
-    from: ' || (!room && ENDS_ALONE.includes(why))) return;', to: ') return;' },
+    from: "const rule = ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether';", to: "const rule = 'leaveTogether';" },
   { arm: 'BAG-CAP', name: '[bag full] the hunt bag\'s lines take no space (the walk home passes the cap)', file: 'src/core/member.js',
     from: '    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;\n', to: '' },  { arm: 'BAG-CAP', name: '[bag full] the settle hands the engine no cap', file: join(FN, 'hunt-settle.js'),
     from: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,', to: 'bagCap: null,' },
@@ -7305,10 +7305,6 @@ const MUTANTS = [
     from: '        fallTogether: h.fallTogether === true,\n', to: '' },
   { arm: 'PARTY-FALL', name: '[fall together] the settle never reads the line', file: join(FN, 'hunt-settle.js'),
     from: '    _fallTogether: m.fall_together === true,', to: '    _fallTogether: false,' },
-  { arm: 'PARTY-FALL', name: '[fall together] an unsaid line brings everyone back', fn: 'public.hr_party_fall_together_of(uuid,integer,uuid)',
-    find: 'and p.closed_at is null), false)', replace: 'and p.closed_at is null), true)' },
-  { arm: 'PARTY-FALL', name: '[fall together] an ended hunt names nobody', fn: 'public.hr_hunt_view(uuid)',
-    find: 'and o.ended_at <= s.ended_at and o.ended_at > s.entered_at', replace: 'and false' },
   /* LEAVE TOGETHER (Tyler 2026-10-22): each rule of the box goes red on its own defect. */
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] the cascade reaches an unticked hero', file: 'src/core/combat-sim.js',
     from: "    if (o.hero && o.hero[rule] === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';",
@@ -7344,7 +7340,7 @@ const MUTANTS = [
     from: '    _leaveTogether: m.leave_together === true,', to: '    _leaveTogether: false,' },
   /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23); a ticked hero arriving with the end goes home (the walk-in gap). */
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] a kicked member’s end sends the ticked home', file: 'src/core/combat-sim.js',
-    from: ' || LEAVES_ALONE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;', to: ' || LEAVES_ALONE.includes(why) || (!room && ENDS_ALONE.includes(why))) return;' },
+    from: ' || LEAVES_ALONE.includes(why) || m.hs.kicked === true) return;', to: ' || LEAVES_ALONE.includes(why)) return;' },
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] the session drops the kick', file: 'src/core/action-rules.js',
     from: '    kicked: s.kicked === true,', to: '    kicked: false,' },
   { arm: 'PARTY-LEAVE-KICK', name: '[leave together] the settle never reads the kick', file: join(FN, 'hunt-settle.js'),
@@ -7510,6 +7506,11 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
+  /* THE SECOND LINE (1823-party-fall-together.sql) */
+  { arm: 'PARTY-FALL', name: '[fall together] an unsaid line brings everyone back', fn: 'public.hr_party_fall_together_of(uuid,integer,uuid)',
+    find: 'and p.closed_at is null), false)', replace: 'and p.closed_at is null), true)' },
+  { arm: 'PARTY-FALL', name: '[fall together] an ended hunt names nobody', fn: 'public.hr_hunt_view(uuid)',
+    find: 'and o.ended_at <= s.ended_at and o.ended_at > s.entered_at', replace: 'and false' },
   /* THE ONE CLOSE (1191-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
   { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
     find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },

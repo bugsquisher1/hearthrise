@@ -104,7 +104,8 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 | Gold Reserve | Gold Floor, Gold to Keep | gold a hunt never spends |
 | When Stamina Runs Out | If One Runs Out | see 15.7 |
 | When Supplies Run Out | On Depletion | |
-| Continue Hunting, Return Together | The Rest Hunt On, All Come Home | |
+| When a Hero Dies or a Bag Fills | | the party's second choice, beside When Stamina or Supplies Run Out |
+| Keep Hunting, Everyone Returns | The Rest Hunt On, All Come Home, Return Together | the party's two answers; the Hunt Report's button stays Continue Hunting |
 | Rare Drop, Seal Found | Loot Acquired | |
 | Show Loot, Loot Kept | Ground Loot, Loot Retained | |
 | Next Level | To Level 26 | time or XP to it |

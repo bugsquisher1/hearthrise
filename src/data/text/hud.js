@@ -242,6 +242,7 @@ export const HUD_TEXT = Object.freeze({
   ir_next: 'Next Level: {time}',
   ir_duration: 'Session Duration',
   ir_runs_out: 'When Stamina or Supplies Run Out',
+  ir_goes_down: 'When a Hero Dies or a Bag Fills',
   ir_set_by: 'Set by {name}',
   ir_remove_ask: 'Remove?',
   ir_disband: 'Disband Party',

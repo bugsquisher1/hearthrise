@@ -242,10 +242,12 @@ const choiceHtml = (mine, off, picks) => (mine ? '<span class="so-seg">' + picks
 function settingsHtml(c, sc, card) {
   const r = c.r, rule = ruleView(r), hold = r.hold, off = sc.pending, who = rule.leader || '';
   let h = IK.sec(t('crew.settings'));
-  if (rule.show) {
-    const name = tipped(card('rule', { name: t('crew.rule'), sub: rule.isLeader ? t('crew.set_by_leader') : t('crew.set_by', { name: who }), lines: [t('crew.rule_on'), t('crew.rule_home'), t('crew.rule_also'), t('crew.rule_alone')] }), esc(t('crew.rule')));
-    const pick = choiceHtml(rule.isLeader, off, [{ act: 'rule-hunt-on', label: t('crew.rule_on_l'), on: !rule.together }, { act: 'rule-all-home', label: t('crew.rule_home_l'), on: rule.together }]);
-    h += rule.isLeader ? setRow(name, '', ' is-head') + setRow('', pick) : setRow(name, pick);
+  for (const v of [rule, ruleView(r, 'fall')]) {
+    if (!v.show) continue;
+    const down = v.id === 'fall', word = t(down ? 'crew.down' : 'crew.rule'), act = down ? 'fall-' : 'rule-';
+    const name = tipped(card(down ? 'down' : 'rule', { name: word, sub: v.isLeader ? t('crew.set_by_leader') : t('crew.set_by', { name: who }), lines: [t('crew.rule_on'), t('crew.rule_home'), t(down ? 'crew.down_also' : 'crew.rule_also'), t('crew.rule_alone')] }), esc(word));
+    const pick = choiceHtml(v.isLeader, off, [{ act: act + 'hunt-on', label: t('crew.rule_on_l'), on: !v.together }, { act: act + 'all-home', label: t('crew.rule_home_l'), on: v.together }]);
+    h += v.isLeader ? setRow(name, '', ' is-head') + setRow('', pick) : setRow(name, pick);
   }
   if (hold && hold.show) {
     h += setRow(esc(t('crew.tanking')), choiceHtml(hold.isLeader, off, [{ act: 'hold-turns', label: t('crew.take_turns'), on: !hold.one }].concat(hold.tanks.map((x) => ({ act: 'hold-seat', label: x.name, on: x.on, seat: x.seat })))))
@@ -436,7 +438,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
     return true;
   }
   if (holdAct(ctx, cs, sc, repaint, action, el, c.r ? c.r.hold : { show: false })) return true;
-  if (c.r && ruleAct(ctx, cs, sc, repaint, action, ruleView(c.r))) return true;
+  if (c.r && ruleAct(ctx, cs, sc, repaint, action, c.r)) return true;
   if (action === 'party-hunts' && !c.p) { ctx.wm.goTo('hunts', { tab: null }); return true; }
   return false;
 }

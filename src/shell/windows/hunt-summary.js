@@ -38,7 +38,7 @@ import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sect
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
-import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, mateCardsOf } from '../party-result.js';
+import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, partyTimes, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
@@ -290,7 +290,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
     const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
-    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
+    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt), partyTimes(cs, cur, ctx.peers(), summariesOf));
     /* THE NEW INTERFACE (?ui=iron): the same figures in the genre's words, each with its unit (./hunt-summary-iron.js) */
     patchResult(root.querySelector('.hres'), climb ? climbResult(resultOf(cur), crew.length) : ironOn(ctx) && !cur.train ? ironResultOf(resultOf(cur), cur) : resultOf(cur));
     /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's, live or ended, names this hero (qa-late-1211 d) */

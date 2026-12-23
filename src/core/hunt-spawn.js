@@ -42,7 +42,7 @@ export function huntFor(activeId) {
  *
  * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party),
  *            hold (the party's hold seat: hunt_parties.hold_seat, null = take turns),
- *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql),
+ *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql), fallTogether (the same for a death or a full bag),
  *            wornTraits, wornSignature, wornImbues (the server's projections, hr_hunt_instance_read), readAtMs (the hunt session's
  *            settled_to that read stood at: a worn imbuement's msLeft counts from it) }
  */
@@ -102,6 +102,7 @@ export function heroSetup(o) {
        for every member (hr_hunt_instance_read `leave_together`); anything but an explicit true is off, so an
        engine reading a server that does not carry it sends nobody home (combat-sim.js cascadeFrom). */
     leaveTogether: o.leaveTogether === true,
+    fallTogether: o.fallTogether === true,
     /* THE GATHERING SHARE: stored, INERT until the gathering engine lands (hunt-sessions.js GATHER_SHARE). */
     gatherShare: Number.isInteger(opt.gather_share) ? opt.gather_share : 0, gatherInert: true,
     actionSet: pick('action_set', 'hunt'),

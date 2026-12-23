@@ -365,6 +365,16 @@ export async function setLeaveTogether(account, cs, on) {
 }
 
 /**
+ * WHEN A HERO DIES OR FILLS ITS BAG (1823-party-fall-together.sql): this hero's answer (true: everyone returns; false: the others keep hunting), its
+ * party's while it leads. Its own line beside the one above; the answer carries every own seat's envelope, so none is asked for again.
+ */
+export async function setFallTogether(account, cs, on) {
+  if (!usable(account, cs) || typeof on !== 'boolean') return { ok: false, error: 'bad_intent', seats: [] };
+  const peers = partyPeersOf(account, cs);
+  return askVia(cs, 'party_fall_together', async () => settled(cs, await account.server.rpc('hr_party_fall_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));
+}
+
+/**
  * LEAVE A FRIEND'S PARTY TOGETHER (1238-party-join-with.sql, the way back): in a party that seats another account, this account's heroes
  * there leave it in one press (each its own hr_hunt_party_leave, `cs` first) and stay grouped, `cs` leading them (hr_hunt_party_invite_own),
  * so one Bring then brings the rest of the company. In a party of this account's own, only `cs` leaves, as before. The first refusal

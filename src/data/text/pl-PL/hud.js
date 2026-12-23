@@ -183,6 +183,7 @@ export const HUD = {
   ir_next: 'Następny Poziom: {time}',
   ir_duration: 'Czas trwania sesji',
   ir_runs_out: 'Gdy skończy się wigor lub zapasy',
+  ir_goes_down: 'Gdy bohater polegnie lub zapełni torbę',
   ir_set_by: 'Ustawia: {name}',
   ir_remove_ask: 'Usunąć?',
   ir_disband: 'Rozwiąż drużynę',

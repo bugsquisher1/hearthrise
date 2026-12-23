@@ -190,6 +190,11 @@ export const SUMMARY_TEXT = Object.freeze({
   end_boss_felled: 'Boss defeated, new title earned',
   end_party_member_died: 'A party member died',
   end_party_member_left: 'A party member left',
+  /* THE PARTY'S TIME IN THE HUNT (src/shell/hunt-times.js): a row a hero, how long it hunted and what ended it */
+  times_head: 'Time in Hunt',
+  times_with: 'Returned with party',
+  times_on: 'Hunting',
+  times_row: '{time} · {why}',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
   end_outgrown: 'You\'ve outgrown this hunting ground.',

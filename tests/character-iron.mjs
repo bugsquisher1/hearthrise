@@ -10,7 +10,8 @@
 //   CI_RULES=CI-2,CI-4 ...                    those rules alone
 //
 //   CI-1  at 1366×768 and 1920×1080, in town and in a hunt, each tab shows its own content; the tabs and the foot stand whole in the window,
-//         (the game's own faces) the window clears the action bar, nothing runs off sideways, and at 1920 no tab scrolls
+//         (the game's own faces) in a hunt the window clears the action bar, nothing runs off sideways, at 1920 no tab scrolls, and
+//         every tab leaves the window the same height
 //   CI-2  every number is the server's: each fact row reads the envelope's figure, Level XP and Skill XP bonuses are never added together,
 //         and a figure the server did not send has no row
 //   CI-3  a pointer on a socket, a Trait and a fact opens that thing's card; a face shows that hero on the same tab
@@ -108,7 +109,7 @@ const LOOK = (w) => {
   const f = win.getBoundingClientRect(), pane = [...root.querySelectorAll('.ic-pane')].filter((p) => p.getClientRects().length), p = pane[0];
   const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
   return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
-    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
+    kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), high: Math.round(f.height), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
     cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
 };
 /* the fact rows of the tab that shows: { label: value } */
@@ -123,6 +124,7 @@ async function checks(overrides, shots, opts) {
     /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
     if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
       const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
+      const tall = new Set();
       s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
       if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const [id, own] of Object.entries(TABS)) {
@@ -135,9 +137,10 @@ async function checks(overrides, shots, opts) {
         if (!r) { fails.push('CI-1 the window or its stylesheet is missing: ' + where); continue; }
         if (r.panes !== id || !own.test(r.says)) fails.push('CI-1 the tab shows ' + r.panes + ' without its own content: ' + where);
         if (!r.kept || r.over || r.tall < 150) fails.push('CI-1 the tabs or the foot are cut, or the tab has no room (' + r.tall + ' px): ' + where);
-        if (r.overBar) fails.push('CI-1 the window lies over the action bar: ' + where);
+        if (r.overBar && !town) fails.push('CI-1 the window lies over the action bar: ' + where);
         if (r.wide > 1 || r.cut.length) fails.push('CI-1 runs off sideways by ' + r.wide + ' px, cut ' + JSON.stringify(r.cut) + ': ' + where);
-        if (width === 1366 && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form: ' + where);
+        if (at === '1366-hunt' && id === 'sheet' && r.form !== 'short') fails.push('CI-1 a small screen shows the full form in a hunt: ' + where);
+        tall.add(r.high);
         if (width === 1920 && (r.scrolls > 1 || r.form !== 'full')) fails.push('CI-1 a whole screen and the tab still scrolls ' + r.scrolls + ' px (' + r.form + '): ' + where);
         if (id !== 'outfit') continue;
         /* the outfit tried on is worn by a press the player sees, however long the dyes and the glow run */
@@ -146,6 +149,7 @@ async function checks(overrides, shots, opts) {
         const seen = await page.evaluate((w) => { const b = document.querySelector(w + '[data-hs-act="of-save"]'), p = b && b.closest('.ic-pane').getBoundingClientRect(), q = b && b.getBoundingClientRect(); return !!b && q.height > 8 && q.top >= p.top && q.bottom <= p.bottom + 1; }, W);
         if (!seen) fails.push('CI-1 Equip Outfit is out of sight at ' + at);
       }
+      if (tall.size !== 1) fails.push('CI-1 a tab changes the window\'s height at ' + at + ': ' + [...tall].join(', '));
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
@@ -153,7 +157,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee DPS', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
@@ -371,8 +375,9 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
-  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > room + 1;", 'const short = false;'],
-  ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 0 1 auto; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
+  ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
+  ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],

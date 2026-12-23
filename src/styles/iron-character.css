@@ -5,14 +5,14 @@
    One unit: 1 art px = var(--m-ap). A socket is 22 of them, its gap 2; the hero stands at x4 (2 units an art px of its own).
    ════════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .ic { --ic-step: calc(24 * var(--m-ap)); --ic-doll: calc(118 * var(--m-ap)); --ic-gap: calc(12 * var(--m-ap));
-  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; gap: calc(6 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; gap: calc(4 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ic [hidden] { display: none; }
 :root[data-ui="iron"] .ic :is(.ic-a, .ic-b, .ic-c, .ic-d, .ic-faction > section) { min-width: 0; }
-:root[data-ui="iron"] .ic .ik-row { font-size: var(--t-small); line-height: 1.4; }
+:root[data-ui="iron"] .ic .ik-row { font-size: var(--t-small); line-height: 1.34; }
 :root[data-ui="iron"] .ic .ik-row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"]:not(:lang(en)) .ic .ik-row > :first-child { white-space: normal; line-height: 1.15; }
 :root[data-ui="iron"] .ic [data-ic-tip]:not(button) { cursor: help; }
-:root[data-ui="iron"] .ic-gap { height: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-gap { height: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-gap + .ik-sec { margin-top: 0; }
 :root[data-ui="iron"] .ic-mut { margin: 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .ic-wait { margin: 0 0 var(--m-ap); color: var(--k-count); }
@@ -24,9 +24,13 @@
 :root[data-ui="iron"] .ic .ik-sock .hh-std::before { display: none; }
 :root[data-ui="iron"] .ic .ik-sock:not(.is-empty) > .ik-sil { display: none; }
 
-/* what a tab has no room for scrolls inside it: the tabs, the faces and the foot stay */
-:root[data-ui="iron"] .ic-panes { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .ic-pane { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+/* one size whatever the tab, so a tab never moves the window (the approved composition); what a tab has no room for scrolls inside it: the tabs,
+   the faces and the foot stay. A screen with less room gives the window what it has (iron.js fitIron) */
+:root[data-ui="iron"] .hs-win[data-hs-win="character"] > .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .hs-win[data-hs-win="character"] > .hs-win-body > :not(.ic) { flex: none; }
+:root[data-ui="iron"] .ic { flex: 0 1 auto; height: calc(262 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-panes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ic-pane { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
 :root[data-ui="iron"] :is(.ic-top, .ic-foot) { flex: none; }
 
 /* ── THE TOP: the tabs, then the account's heroes. The one shown is lit by its own hearth ── */
@@ -82,11 +86,11 @@
 /* ── OVERVIEW and STATISTICS: columns of facts ── */
 :root[data-ui="iron"] .ic-over { display: grid; grid-template-columns: var(--ic-doll) calc(124 * var(--m-ap)) minmax(0, 1fr); column-gap: var(--ic-gap); }
 :root[data-ui="iron"] .ic-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr); column-gap: calc(14 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-lv { display: flex; justify-content: space-between; align-items: baseline; margin: calc(5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-lv { display: flex; justify-content: space-between; align-items: baseline; margin: calc(3 * var(--m-ap)) 0 var(--m-ap); font-size: var(--t-micro); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ic-lv b { margin-left: var(--m-ap); font: 700 var(--t-h2)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .ic-under { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-mile > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-ap)) calc(13 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(16.5 * var(--m-ap));
+:root[data-ui="iron"] .ic-skill { display: grid; grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-ap)) calc(13 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(4 * var(--m-ap)); height: calc(14.5 * var(--m-ap));
   color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(38 * var(--m-ap)) calc(12 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill > span { font-size: var(--t-small); line-height: 1; }
@@ -144,17 +148,19 @@
 :root[data-ui="iron"] .ic[data-form="short"] .ic-turn > span { display: none; }
 
 /* ── OUTFIT: the look tried on, the wardrobe, its facts and dyes ── */
-:root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-ap)); column-gap: var(--ic-gap); }
+:root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-ap)); column-gap: var(--ic-gap); height: 100%; }
+:root[data-ui="iron"] .ic-outfit > * { min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .ic-outfit > .ic-b { display: flex; flex-direction: column; overflow: hidden; }
 :root[data-ui="iron"] .ic-outfit .ic-doll { height: calc(126 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-turn { display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-find { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-find > .ik-search { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ic-check { flex: none; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); cursor: pointer; color: var(--k-label); }
-:root[data-ui="iron"] .ic-looks { display: grid; grid-template-columns: repeat(auto-fill, calc(42 * var(--m-ap))); gap: calc(3 * var(--m-ap)); max-height: calc(4 * 45 * var(--m-ap)); margin: 0; padding: var(--m-ap); overflow-y: auto;
+:root[data-ui="iron"] .ic-looks { display: grid; grid-template-columns: repeat(auto-fill, calc(38 * var(--m-ap))); gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow-y: auto;
   list-style: none; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
-:root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(42 * var(--m-ap)); height: calc(42 * var(--m-ap)); padding: 0; overflow: hidden; background: none; cursor: pointer; }
+:root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(38 * var(--m-ap)); height: calc(42 * var(--m-ap)); padding: 0; overflow: hidden; background: none; cursor: pointer; }
 :root[data-ui="iron"] .ic-card > canvas { position: absolute; left: 50%; top: 50%; width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); transform: translate(-50%, -50%); }
-:root[data-ui="iron"] .ic-card.is-locked > canvas { filter: brightness(.5) saturate(.45); }
+:root[data-ui="iron"] .ic-card.is-locked > canvas { filter: brightness(.92) saturate(.2); }
 :root[data-ui="iron"] .ic-card:is(:hover, :focus-visible) { filter: brightness(1.18); }
 :root[data-ui="iron"] .ic-card:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 :root[data-ui="iron"] .ic-region { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); color: var(--k-label); }

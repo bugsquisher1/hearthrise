@@ -17,9 +17,11 @@
 /* ── THE TOP: the way back, the weapons, the search, the account's heroes ── */
 :root[data-ui="iron"] .itl-top { flex: none; display: flex; align-items: center; gap: 10px; min-height: 42px; }
 :root[data-ui="iron"] .itl-back { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px 0 2px; border: 0; border-right: 1px solid var(--k-vdiv); background: none; cursor: pointer; font: 700 var(--t-micro)/1.8 var(--f-label); letter-spacing: .06em; color: var(--k-gold); }
-:root[data-ui="iron"] .itl-more { flex: none; padding: 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-micro)/1.8 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .itl-more { flex: none; display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 700 var(--t-micro)/1.8 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] :is(.itl-back, .itl-more):is(:hover, :focus-visible) { color: var(--k-tl-cur); }
 :root[data-ui="iron"] .itl-back > i { width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+:root[data-ui="iron"] .itl-more > i { box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--k-void); outline: 1px solid var(--k-bronze-d); background: var(--k-tip-head); }
+:root[data-ui="iron"] .itl-more[aria-pressed="true"] > i { background: linear-gradient(var(--k-tl-flare), var(--k-tl-lit)); }
 :root[data-ui="iron"] .itl-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
 :root[data-ui="iron"] .itl-find { flex: 0 1 200px; min-width: 120px; }
 :root[data-ui="iron"] .itl-find.is-none { box-shadow: 0 0 0 1px var(--k-loss); }
@@ -82,7 +84,7 @@
 :root[data-ui="iron"] .itl-label > small { display: block; font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; font-variant-numeric: lining-nums; color: var(--k-tab-n); }
 :root[data-ui="iron"] .itl-label.is-mine { color: var(--k-tl-own); }
 :root[data-ui="iron"] .itl-label.is-road { font-family: var(--f-label); letter-spacing: .03em; color: var(--k-tl-own); }
-:root[data-ui="iron"] .itl-label.is-left { text-align: right; }
+:root[data-ui="iron"] .itl-label.is-left { text-align: right; letter-spacing: 0; }
 :root[data-ui="iron"] .itl-label.is-under { text-align: center; }
 :root[data-ui="iron"] .itl-label.is-low { display: flex; flex-direction: column; justify-content: flex-end; height: 34px; }
 :root[data-ui="iron"] .itl.is-all .itl-tabs .ik-tab { padding-inline: 4px; }

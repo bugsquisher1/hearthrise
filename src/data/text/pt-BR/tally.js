@@ -20,7 +20,6 @@ export const TALLY = {
   say_paid_cache: 'Aqui está: {gold} gp, {pick} e {cache}. Quer mais uma tarefa?',
   say_capped: 'Já foram {n} hoje, e eu só pago {n}. Amanhã você recebe esta: {label}.',
   say_capped_none: 'Já foram {n} hoje, e eu só pago {n}. Volte amanhã.',
-  say_released: 'Você já passou do nível de {ground}, então tirei {task} da sua contagem. Escolha uma mais difícil.',
   count_1: 'uma',
   count_2: 'duas',
   count_3: 'três',

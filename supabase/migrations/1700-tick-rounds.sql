@@ -18,6 +18,8 @@
 --   hr_tick_rounds(p_copies int, p_every_s int) returns jsonb   THE SWITCH, the owner's session only. (0, 0): off, today's values (save_pools 0,
 --     hunt_bodies_max 54, the job every cadence_seconds). (N 1..32, S 2..5): save_pools N, hunt_bodies_max 2N, the job every S seconds. One statement,
 --     so the three can never disagree. Every copy must be live first (tools/deploy-edge.local.mjs --copies N).
+--   hr_ops.hr_tick_calls_waiting(p_url text, p_over int) returns boolean   NEW. Whether pg_net still holds more than p_over calls to p_url. It reads
+--     pg_net's queue, so it stands in hr_ops: no routine in an exposed schema reads that table (2026-09-28-tick-harvest-off-rpc-surface.sql, h1).
 --   hr_tick_cron_run: SPLICED (md5-pinned).
 -- CONCURRENCY / IDEMPOTENCY. The advisory lock is still taken first: two runs never overlap. A round leases as a fire does (30 s, hr_hunt_roster_sharded,
 --   untouched), so a party one round posted is not posted by the next. pg_net sends one batch and waits for its slowest call before the next, so rounds
@@ -39,6 +41,20 @@ end $$;
 -- ── §1 THE DIAL ─────────────────────────────────────────────────────────
 alter table public.hr_tick_config add column if not exists save_every_s int not null default 0 check (save_every_s = 0 or save_every_s between 2 and 5);
 comment on column public.hr_tick_config.save_every_s is '1700-tick-rounds.sql: the seconds between two rounds of hunt saves; 0: the whole tick every cadence_seconds, as before. Set by hr_tick_rounds, which moves the cron job with it.';
+
+-- ── §1b THE CALLS PG_NET STILL HOLDS ────────────────────────────────────
+create or replace function hr_ops.hr_tick_calls_waiting(p_url text, p_over int) returns boolean
+language plpgsql stable set search_path to 'public' as $fn$
+declare v_over boolean := false;
+begin
+  if to_regclass('net.http_request_queue') is null then return false; end if;
+  execute 'select count(*) > $1 from net.http_request_queue q where starts_with(q.url, $2)' into v_over using p_over, p_url;
+  return coalesce(v_over, false);
+end $fn$;
+revoke all on function hr_ops.hr_tick_calls_waiting(text, int) from public, anon, authenticated, service_role;
+do $$ declare r text; begin
+  foreach r in array array['hr_engine', 'hr_tick'] loop
+    if exists (select 1 from pg_roles where rolname = r) then execute format('revoke all on function hr_ops.hr_tick_calls_waiting(text, int) from %I', r); end if; end loop; end $$;
 
 -- ── §2 THE SPLICES ──────────────────────────────────────────────────────
 -- The image this file was written over, or this file's own (a second apply leaves it alone). Every anchor exactly once.
@@ -84,9 +100,7 @@ begin$b$),
     (4, $a$  if not coalesce(v_owe_g, true) then$a$,
       $b$  -- ROUNDS: pg_net sends one batch and waits for its slowest call, and a call's row stays in the queue until then. More rows than a round posts
   -- mean one round is out and another waits: a third would land on the same workers as the second, so this fire leaves the hunts to the next.
-  if v_every > 0 and to_regclass('net.http_request_queue') is not null then
-    execute 'select count(*) > $1 from net.http_request_queue q where starts_with(q.url, $2)' into v_busy using v_cfg.hunt_bodies_max, v_cfg.edge_url;
-  end if;
+  if v_every > 0 then v_busy := hr_ops.hr_tick_calls_waiting(v_cfg.edge_url, v_cfg.hunt_bodies_max); end if;
   if v_round then null;   -- ROUNDS: the town's half waits for the whole fire, its cursor where it stood
   elsif not coalesce(v_owe_g, true) then$b$),
     (5, $a$  if coalesce(v_owe_h, true) then$a$,
@@ -144,7 +158,9 @@ begin
   if position('if v_round then null;' in v_run) = 0 or position('if not v_round then' in v_run) = 0 or position('if v_round and v_nh = 0 then return' in v_run) = 0
      or position('make_interval(secs => c.cadence_seconds - 1)' in v_run) = 0 or position('if coalesce(v_owe_h, true) and not v_busy then' in v_run) = 0 then
     raise exception '1700 §4: a round is not the hunts'' half alone'; end if;
-  foreach f in array array['public.hr_tick_cron_run()', 'public.hr_tick_rounds(integer,integer)'] loop
+  if v_run ~* 'net[.]http_request_queue' then raise exception '1700 §4: the tick reads pg_net''s queue from an exposed schema'; end if;
+  if hr_ops.hr_tick_calls_waiting('https://no.such.host/', 0) is distinct from false then raise exception '1700 §4: calls to nobody are waiting'; end if;
+  foreach f in array array['public.hr_tick_cron_run()', 'public.hr_tick_rounds(integer,integer)', 'hr_ops.hr_tick_calls_waiting(text,integer)'] loop
     for r in select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick') loop
       if has_function_privilege(r.rolname, f, 'execute') then raise exception '1700 §4: % is executable by %', f, r.rolname; end if; end loop; end loop;
   select * into v_c from public.hr_tick_config where id;

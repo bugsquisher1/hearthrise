@@ -19,7 +19,7 @@
 // Every colour written is a palette colour. Then: build.mjs --set smeltfolk, --set smelter, anim-audit --check, tests/world-assets.mjs, tests/pixel-icons.mjs.
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
-import { R, INK, lum, hueSat, at, same, pour, readArt, repours, runRepour } from './repour.mjs';
+import { R, INK, lum, hueSat, at, same, pour, readArt, repours, runRepour, facingOf, topOf } from './repour.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const SET = 'smeltfolk';
@@ -53,6 +53,21 @@ const BODIES = Object.freeze({
   slagling: 'kilnfolk/kiln_mote', crucible: 'saltfolk/pan_fire', the_old_furnace: 'kilnfolk/chalk_golem', goblin_coaler: 'warren/goblin_scavenger', turncoat_smelter: 'pyrefolk/stoker',
 });
 
+/* two clips the sources draw unsteadily (tools/world-art/anim-audit.mjs, read frame by frame 2026-12-23) */
+const STEADY = Object.freeze({
+  /* standing north-east, the scavenger shuffles its feet twice a breath: every frame stands on the second one's legs */
+  goblin_coaler: { steadied: 'the legs of its north-east idle, held on one frame', steady: (img, cell, side) => {
+    const f = facingOf(img, cell, side, 'idle', 'ne');
+    for (let i = 0; i < f.n; i++) if (i !== 1) for (let y = 31; y < cell; y++) for (let x = 0; x < (y < 37 ? 30 : cell); x++) f.put(i, x, y, f.rgba(1, x, y));
+  } },
+  /* walking north, the stoker's fork goes out of its hands after two steps: the first frame's body, arms and fork ride every step, over that step's own legs */
+  turncoat_smelter: { steadied: 'its north walk, where the tongs stay in hand for all six steps', steady: (img, cell, side) => {
+    const f = facingOf(img, cell, side, 'walk', 'n'), HIP = 50, top = topOf(f, 0), body = [];
+    for (let y = 0; y <= HIP; y++) for (let x = 0; x < cell; x++) body.push([x, y, f.rgba(0, x, y)]);
+    for (let i = 1; i < f.n; i++) { const dy = topOf(f, i) - top; for (let y = 0; y <= HIP + dy; y++) for (let x = 0; x < cell; x++) f.put(i, x, y, [0, 0, 0, 0]); for (const [x, y, c] of body) f.put(i, x, y + dy, c); }
+  } },
+});
+
 /* a black body's edge catches blue-green light, not the kiln mote's gray: a gray ring drew a sticker */
 const RIMS = Object.freeze({ slagling: { steps: 1, into: { shadow: ['mithril', 1] } } });
 
@@ -83,6 +98,6 @@ export const clinkerFill = (rockTile) => pour(rockTile, (c) => { const l = lum(c
 
 /** Every file this writes: path -> bytes. */
 export const outputs = () => repours({ set: SET, ground: 'The Greenfire Smelter', tool: 'tools/world-art/greenfire-smelter-2026-12-23.mjs', icons: ICONS, props: PROPS, propSet: 'smelter',
-  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, from]) => [id, { from, pour: POURS[id], rim: RIMS[id] }])) });
+  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, from]) => [id, { from, pour: POURS[id], rim: RIMS[id], ...STEADY[id] }])) });
 
 if (isMain(import.meta.url)) process.exit(runRepour('greenfire-smelter', outputs()));

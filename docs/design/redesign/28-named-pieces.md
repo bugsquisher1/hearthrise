@@ -370,3 +370,12 @@ seen in the combat log (Greater Mend at 77 to 81 beside 47 to 69; "Rook gains Gu
 and are fixed: Equip Upgrades never offered Wasp Sting, because +7% on a small whole-number hit rounded away, and a comparison left out a perk.
 
 Server rows (v0.3.38): the items in 1557, 1592; bounds in 1558, 1595; item Levels in 1561, 1594; Quarry Chain in 1579, 1580, 1604; the chest's weapon families in 1581.
+
+## 12. The Quickthorn Maze's and the Greenfire Smelter's named pieces, 2026-12-23
+
+Both grounds are built and closed (`src/data/grounds/quickthorn_maze`, `greenfire_smelter`). Each piece's Trait was fixed in `src/data/traits.js` with its ground; this table records that ruling.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `rose_wreath` | Rose Wreath | helmet, 20 | Quickthorn Maze, Rosehip | (b) | Keeper's Carry II |
+| 2 | `smelters_ring` | Smelter's Ring | ring, 40 | Greenfire Smelter, Turncoat Smelter | (b) | Strike Hot II |

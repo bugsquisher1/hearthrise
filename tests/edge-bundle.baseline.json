@@ -1488,6 +1488,11 @@
         "bytes": 4252255,
         "on": "2026-12-23",
         "why": "lane/v0340-settle-split: combat-sim.js stampCertain, the certain ends land first at every boundary inside a window too, so one window and its cut list read the same party (nightly 2026-12-23 settle-properties SPLIT; combat-sim.js +704 bytes, mostly the why)"
+      },
+      {
+        "bytes": 4252841,
+        "on": "2026-12-23",
+        "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
       }
     ]
   }

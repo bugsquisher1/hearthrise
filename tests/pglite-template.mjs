@@ -60,7 +60,7 @@
 
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, readdir, stat, rm, rename, utimes } from 'node:fs/promises';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, normalize, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -677,6 +677,15 @@ async function storeSnapshot(db, key, persist) {
   }
 }
 
+/** The fingerprints of a folder of snapshots: { key: fp }. An entry whose .json cannot be read is null, and holds no replay. */
+export function fingerprintsIn(dir) {
+  let names = [];
+  try { names = readdirSync(dir); } catch { return {}; }
+  return Object.fromEntries(names.filter((n) => /^[0-9a-f]{32}\.json$/.test(n)).map((n) => {
+    try { return [n.slice(0, 32), JSON.parse(readFileSync(join(dir, n), 'utf8')).fp || null]; } catch { return [n.slice(0, 32), null]; }
+  }));
+}
+
 /**
  * Boot a chain of steps from the longest snapshot this exact text has, then apply the rest.
  *
@@ -693,10 +702,12 @@ async function storeSnapshot(db, key, persist) {
  * @param {(db:any)=>Promise<void>} [o.session]   per-boot session state (runs on both paths)
  * @param {(db:any)=>void} [o.onBoot]  called with the database as soon as it exists (a failed
  *                                 step still leaves it to be closed)
+ * @param {(key:string, n:number, db:any)=>Promise<void>} [o.onStep]  called after step n is applied (never for a
+ *                                 restored one), with the key of the first n steps (tools/shared-db.mjs --hold)
  * @returns {Promise<{db:any, restoredAt:number, endCapture:()=>number, restoreMs:number, applyMs:number}>}
  */
 export async function bootChain({ PGlite, baseParts, steps, stopAt = steps.length,
-  firstPatched = steps.length, build0, applyStep, session, onBoot }) {
+  firstPatched = steps.length, build0, applyStep, session, onBoot, onStep }) {
   const use = cacheEnabled();
   const keys = chainKeys(baseParts, steps);
   const snapAt = Math.min(stopAt, firstPatched);
@@ -722,6 +733,7 @@ export async function bootChain({ PGlite, baseParts, steps, stopAt = steps.lengt
   for (let i = restoredAt; i < stopAt; i++) {
     await applyStep(db, i);
     const n = i + 1;
+    if (onStep) await onStep(keys[n], n, db);
     if (!use) continue;
     if (n === snapAt && snapAt >= MIN_PREFIX_FILES) await storeSnapshot(db, keys[n], persist);
     else if (n < snapAt && n % CHECKPOINT_EVERY === 0 && !onDisk.has(keys[n]) && !MEM.has(keys[n])) {

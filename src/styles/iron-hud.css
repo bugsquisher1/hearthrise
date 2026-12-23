@@ -289,14 +289,12 @@
 /* ── THE PARTY'S CARDS (iron-party.js): no window round them. A plaque a seat, the hero's face and Level in a socket; the one on screen wears
    the bronze rim. The details press adds DPS, HPS and stamina, Party Settings the party's own controls. ── */
 :root[data-ui="iron"] .hh-panel.hp-party { width: 316px; border: 0; border-image: none; box-shadow: none; background: none; }
-:root[data-ui="iron"] .hp-party:not(.is-expanded, .is-managed) { width: 260px; }
+:root[data-ui="iron"] .hp-party:not(.is-expanded) { width: 260px; }
 :root[data-ui="iron"] .hh-panel.hp-party::before { display: none; }
 :root[data-ui="iron"] .hp-party > .hh-panel-head { min-height: 24px; padding: 0 2px; gap: 6px; justify-content: flex-start; box-shadow: none; }
 :root[data-ui="iron"] .hp-party .hh-panel-title { flex: none; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
 :root[data-ui="iron"] .hp-party [data-hs-act="expand"] { background-image: url('../../assets/ui/iron/hud/down.png'); }
 :root[data-ui="iron"] .hp-party [data-hs-act="expand"][aria-pressed="true"] { background-image: url('../../assets/ui/iron/hud/up.png'); }
-:root[data-ui="iron"] .hi-cell.is-more { background: linear-gradient(var(--k-head) 0 0) 3px 9px / 4px 4px no-repeat, linear-gradient(var(--k-head) 0 0) 9px 9px / 4px 4px no-repeat, linear-gradient(var(--k-head) 0 0) 15px 9px / 4px 4px no-repeat, url('../../assets/ui/iron/kit/cell.png') center / 22px 22px no-repeat; }   /* three dots */
-:root[data-ui="iron"] .hi-cell.is-more[aria-pressed="true"] { filter: brightness(1.35); }
 :root[data-ui="iron"] .hp-party .hh-panel-body { padding: 0; font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hp-members { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .hp-m.is-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 8px 4px 4px; background-color: transparent; }
@@ -351,10 +349,25 @@
 :root[data-ui="iron"] .hp-fell p:empty { display: none; }
 :root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; }
 :root[data-ui="iron"] .hp-fell .hp-fell-msg:not(:empty) { font-weight: 700; color: var(--k-warn); }
-:root[data-ui="iron"] .hp-manage { display: none; margin-top: 5px; padding: 6px 8px; }
-:root[data-ui="iron"] .is-managed .hp-manage { display: block; }
-:root[data-ui="iron"] .hp-party:not(.is-managed) .hp-kick { display: none; }   /* a card open by itself offers no Remove */
-:root[data-ui="iron"] .hp-party:has(.hp-msg:not(:empty)) .hp-manage { display: block; }
+:root[data-ui="iron"] .hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }   /* a card open by itself offers no Remove */
+/* PARTY SETTINGS: its press at the right of the cards' head, its panel beside the cards; the ways out under a line of their own, apart from the choices */
+:root[data-ui="iron"] .hp-set-go { margin-left: auto; padding: 0 2px; min-height: 22px; border: 0; background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-label); white-space: nowrap; cursor: pointer; paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .hp-set-go:is(:hover, [aria-expanded="true"]) { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .hp-set-go:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+:root[data-ui="iron"] .hs-widget:has(.hp-manage.is-open) { z-index: 9; }
+:root[data-ui="iron"] .hp-manage { display: none; }
+:root[data-ui="iron"] .hp-manage.is-open { position: absolute; left: calc(100% + 8px); top: 0; display: flex; flex-direction: column; box-sizing: border-box; width: 300px; padding: 8px 10px 10px; }
+:root[data-ui="iron"] .hp-manage.is-open.is-left { left: auto; right: calc(100% + 8px); }
+:root[data-ui="iron"] .hp-set-title { margin: 0 0 6px; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-title); }
+:root[data-ui="iron"] .hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--k-groove); }
+:root[data-ui="iron"] .hp-manage .hp-acts { margin: 0; gap: 8px; }
+:root[data-ui="iron"] .hp-manage .hp-acts > .hh-tool { flex: 1 1 0; }
+:root[data-ui="iron"] .hp-manage > .hp-leave-own { order: 3; margin-top: 8px; }
+:root[data-ui="iron"] .hp-manage > .hp-leave-own[hidden] { display: none; }
+:root[data-ui="iron"] .hp-manage > .hp-msg { order: 4; }
+/* what a press answered stands under the cards while the panel is shut */
+:root[data-ui="iron"] .hp-party:has(.hp-msg:not(:empty)) .hp-manage:not(.is-open) { display: block; margin-top: 5px; padding: 6px 8px; }
+:root[data-ui="iron"] .hp-manage:not(.is-open) > :not(.hp-msg) { display: none; }
 :root[data-ui="iron"] .hp-manage .hp-rule-picks { display: flex; gap: 6px; }
 /* a rule the leader set, read by another: who set it and the answer, no presses */
 :root[data-ui="iron"] .hp-manage .hp-rule.is-read .hp-rule-picks { align-items: baseline; justify-content: space-between; padding: 0; border: 0; background: none; box-shadow: none; }

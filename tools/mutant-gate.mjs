@@ -203,7 +203,7 @@ const shipsFrom = (env) => /^release\//.test(env.GITHUB_REF_NAME || '') || env.G
 
 // ── THE DIFF ──────────────────────────────────────────────────────────────
 /* Where the diff and GitHub come from. The selftest hands planFor a stand-in of the same shape; nothing in the environment can. */
-const REAL = Object.freeze({
+export const REAL = Object.freeze({
   git: (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 }),
   ok: (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).status === 0,
   diff: (range) => committedDiff(ROOT, range),
@@ -469,7 +469,7 @@ function makePlan(env, mode, io, stand) {
  * --nightly-gate says so in its own step. `lost` is what a push no longer runs since the release's base, red as under every value.
  */
 function nightPlan(env, mode, io, get, stand) {
-  const plan = { full: false, night: true, all: null, base: null, tip: null, how: '', changed: [], deferred: 0, selected: {}, red: {}, lost: [] };
+  const plan = { full: false, night: true, all: null, base: null, tip: null, how: '', changed: [], deferred: 0, selected: {}, red: {}, nightly: null, lost: [] };
   if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') {
     let proved = null;
     try { proved = stand?.history ? stand.history.proved : readProved(env, get); } catch { /* not proved: the push's own diff decides */ }
@@ -479,7 +479,7 @@ function nightPlan(env, mode, io, get, stand) {
   if (!mode.rehearsal) {
     try {
       const n = stand?.history ? stand.history.nightly : stand?.files ? null : readNightly(get, sweepJudged);
-      if (n) plan.red = redRuns(n, flatSteps(parseWorkflow(text())), n.id);
+      if (n) Object.assign(plan, { red: redRuns(n, flatSteps(parseWorkflow(text())), n.id), nightly: n.id });
     } catch (e) { console.log(`mutant-gate: the last nightly could not be read (${String(e.message).split('\n')[0]}): what it did not prove is not asked again here`); }
   }
   try {
@@ -498,7 +498,7 @@ function nightPlan(env, mode, io, get, stand) {
     const scope = releaseScope(files, 'protected');
     Object.assign(plan, { changed: scope.changed, deferred: scope.deferred });
     const guards = registeredGated(text()).map(guardFileOf);
-    plan.selected = Object.fromEntries(editedGuards(files, guards, guardSources(ROOT)));
+    plan.selected = editedOnce(files, guards);
     if (release) {
       const [was, now] = [workflowAt(io, release), workflowAt(io, plan.tip || 'HEAD')];
       if (was !== now) plan.lost = lostSteps(workflowShape(was), workflowShape(now));
@@ -507,6 +507,14 @@ function nightPlan(env, mode, io, get, stand) {
     plan.all = `the diff could not be read (${String(e.message).split('\n')[0]}) — fail safe`;
   }
   return plan;
+}
+
+/* One process may plan 33 jobs (planOf), and most of them share one diff: the walk over the tools' imports takes 3 s of each. */
+const edits = new Map();
+function editedOnce(files, guards) {
+  const key = JSON.stringify([files, guards]);
+  if (!edits.has(key)) edits.set(key, Object.fromEntries(editedGuards(files, guards, guardSources(ROOT))));
+  return { ...edits.get(key) };
 }
 
 /* ciBase, but a job with no green to measure from on a branch longer than one list (next) is measured from the release's base: the
@@ -518,6 +526,13 @@ function nightBase(env, io, get) {
   let from = b;
   try { from = greenBase(env, io, get, b); } catch { /* no green to measure from */ }
   return { ...from, release: b.sha };
+}
+
+/** The plan the first gated command of `job` would make in this run, for a job that has not started (tools/lib/idle-jobs.mjs). Never cached. */
+export function planOf(env, job, io = REAL, stand = null) {
+  const e = { ...env, GITHUB_JOB: job };
+  const mode = decideMode(e);
+  return mode.full ? mode : { rehearsal: !!mode.rehearsal, ...makePlan(e, mode, io, stand) };
 }
 
 /** The job's plan; computed once (cached under $RUNNER_TEMP), always fails safe to the full sweep. */

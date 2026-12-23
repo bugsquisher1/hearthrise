@@ -123,7 +123,7 @@ export const HUD = {
   leaving_late: 'Ainda saindo…',
   leaving_lost: 'Ainda sem conexão…',
   leaving_slow: 'Ainda conectando…',
-  leave_why: 'Sai depois da luta atual',
+  leave_why: 'A caçada continua até lá.',
   last_hunt: 'Última caçada: {ground}',
   depth_now: 'Risco {stance} · Profundidade {depth} de {of}',
   depth_after: 'Risco {stance} após uma morte · Profundidade {depth} de {of}',

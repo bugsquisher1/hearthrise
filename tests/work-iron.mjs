@@ -30,7 +30,7 @@
 //         Hunt comes back, All Jobs opens the trades; at 1366x768 in a hunt the order stands as ever
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
+// ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
 // mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
@@ -253,8 +253,9 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'work-iron-laptop-' + where.split(' ').pop());
         /* the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23) */
         const seen = async () => { await page.waitForTimeout(250); return page.evaluate((w) => { const e = document.querySelector(w + '.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(); return !!x && e.contains(document.elementFromPoint(x.left + 20, x.top + 6)) && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }, W); };
-        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 0; const all = [...document.querySelectorAll(w + '.wk-job')], e = all[all.length - 1], x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
-        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at + (far ? '' : ' (it was in sight before)'));
+        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 9999; const e = document.querySelector(w + '.wk-jobs .wk-job:not([aria-selected="true"])'), x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
+        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at);
+        if (!far) fails.push('WK-12 no job was out of sight to begin with' + at + ', so nothing is proven');
         if (r.whole < Math.min(where === 'in town' ? 3 : 2, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
         if (hunt) {
           await page.click(W + '[data-hs-act="wafter"]');

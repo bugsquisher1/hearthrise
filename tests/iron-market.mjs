@@ -436,7 +436,7 @@ const MUTANTS = [
   ['IM-13 one leaf over the other on a double page', IRON, "getComputedStyle(root.querySelector('.mk-leaves')).flexDirection === 'row'", 'true'],
   ['IM-13 the index runs down past the shorter page', 'src/styles/iron-market.css', 'width: auto; flex-direction: row; }', 'width: auto; }'],
   ['IM-11 the names keep the English columns', 'src/styles/iron-market.css', ':not(:lang(en)) .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 72px 78px 100px; }', ':not(:lang(en)) .mk-g-browse { --x: 0; }'],
-  ['IM-11 three lists keep their air', 'src/styles/iron-market.css', '.mk-drops:has(> :nth-child(3)) > .hh-tool,', '.mk-drops:has(> :nth-child(9)) > .hh-tool,'],
+  ['IM-11 three lists keep their air', 'src/styles/iron-market.css', 'padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }', 'padding-inline: calc(24 * var(--m-ap)); letter-spacing: 0; }'],
   ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: visible; }'],
   ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
   ['IM-12 the last one bought, and Post Wanted takes the place of Buy', 'src/shell/windows/market/iron-browse.js', "if (sc.iron.bought === sc.pick) return 'buy';", ''],

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "05a3d124a5166bce",
+ "authored": "ae51ab10ba462423",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 917,
-  "typed": 39984,
-  "files": 368,
-  "lever": 342,
-  "notLever": 575,
+  "bindings": 924,
+  "typed": 40029,
+  "files": 369,
+  "lever": 343,
+  "notLever": 581,
   "unclaimed": 0
  },
  "problems": [],
@@ -1274,7 +1274,7 @@
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-restock-storage.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3270,7 +3270,7 @@
      "tests/fight-explains.mjs",
      "tests/glossary.mjs"
     ],
-    "mentionCount": 37,
+    "mentionCount": 38,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3946,7 +3946,7 @@
      "tests/glossary.mjs",
      "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5011,7 +5011,7 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5314,7 +5314,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5388,7 +5388,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5457,7 +5457,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5532,7 +5532,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5609,7 +5609,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5675,7 +5675,7 @@
      "tests/hunt-live.mjs",
      "tests/instant-press.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6860,7 +6860,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7436,7 +7436,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7491,7 +7491,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7965,7 +7965,7 @@
     {
      "file": "src/data/danger.js",
      "line": 550,
-     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, blowPm: 1150 }),",
+     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),",
      "binding": "RISKS"
     }
    ],
@@ -8151,7 +8151,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8220,7 +8220,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8282,7 +8282,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8524,7 +8524,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8693,7 +8693,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8836,7 +8836,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9970,7 +9970,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10039,7 +10039,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10107,7 +10107,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10350,7 +10350,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10414,7 +10414,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10481,7 +10481,7 @@
      "tests/boss-hall.mjs",
      "tests/cadence-recovery-floor.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11273,7 +11273,7 @@
       "trophy"
      ],
      "rows": 461,
-     "distinct": 135,
+     "distinct": 136,
      "low": 0.0005,
      "high": 0.05
     }
@@ -12358,7 +12358,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12456,7 +12456,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13236,7 +13236,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13311,7 +13311,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13393,7 +13393,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15381,7 +15381,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 140,
+    "mentionCount": 141,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15578,7 +15578,7 @@
      "tests/hunt-core/movement.mjs",
      "tests/hunt-core/pull-cycle.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17246,10 +17246,16 @@
      "line": 104,
      "text": "levelSpan: 20, speedStep: 0.05, hours: Object.freeze([0, 10, 30, 75, 150]),",
      "binding": "WORK_BENCHES"
+    },
+    {
+     "file": "src/data/bench-goods.js",
+     "line": 6,
+     "text": "export const WORK_BENCH_GOODS = Object.freeze({",
+     "binding": "WORK_BENCH_GOODS"
     }
    ],
-   "definition": "a bench tier opens its trade's recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold); tier 1 is owned",
-   "range": "the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1614, generated by tools/gen-work-benches.mjs)",
+   "definition": "a bench tier opens its trade's recipes every 20 trade Levels (1, 21, 41, 61, 81), works batches 5% faster a tier and costs 10, 30, 75 and 150 hours of wage at the first band it opens (150k, 530k, 1.6M, 3.7M gold), and from tier 2 bars, planks and one hunted part (src/data/bench-goods.js: about 9, 16, 25 and 35 work-hours of bars and planks); tier 1 is owned",
+   "range": "the game designer 2026-12-22 (09 4.19). Lit only together with a job fee of 0 (econ.job-fee): at fee 0 alone econ-levers EL-SINK is red. SQL: hr_bench_tiers (1675, generated by tools/gen-work-benches.mjs)",
    "touches": "the sink that replaces the job fee; how fast a batch works, never its yield or its trade XP an hour",
    "outcomes": [],
    "formulas": [],
@@ -17263,7 +17269,7 @@
     "asserts": [
      {
       "file": "tests/work-benches.mjs",
-      "what": "WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing",
+      "what": "WB-BUY: a tier takes exactly its price once; WB-FORGE: a forged price or tier takes nothing; WB-GOODS: a tier takes its goods once, one short takes nothing",
       "reads": [
        "WORK_BENCHES"
       ]
@@ -21658,10 +21664,10 @@
   "src/data/danger.js#RISKS": {
    "pin": "count",
    "keys": [
-    "blowPm",
     "cleanPm",
     "fallPm",
     "findPm",
+    "foeBlowPm",
     "lastPm"
    ],
    "typed": 9,
@@ -22957,6 +22963,34 @@
     "speedStep"
    ],
    "typed": 6,
+   "bindings": 1
+  },
+  "src/data/bench-goods.js#WORK_BENCH_GOODS": {
+   "pin": "count",
+   "keys": [
+    "barge_nail",
+    "bear_pelt",
+    "bowmans_fletching",
+    "crow_quill",
+    "cutters_tongs",
+    "dawn_bar",
+    "dented_copper_pot",
+    "duskwood_plank",
+    "ice_shard",
+    "iron_bar",
+    "magic_essence",
+    "oak_plank",
+    "pike_ferrule",
+    "rake_tine",
+    "rune_bar",
+    "silk_thread",
+    "snare_wire",
+    "steel_bar",
+    "willow_plank",
+    "wolf_pelt",
+    "yew_plank"
+   ],
+   "typed": 39,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {

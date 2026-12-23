@@ -14,6 +14,7 @@
 // TWO SHARDS (lane/ci-inpage-shard, 2026-11-28). In in-page-40 the plain run took 5.8 min, then --mutate a 5.8 min clean control
 // and 156 mutants in 20.2 (each on its own pages, BLOCKS_OF): 34.7 of the job's 45 on run 46132371081. Half the mutants stay
 // beside the plain run, about 25 min; the other half have a job of their own, about 19 min, x2 = 39.
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-40 | Phone touch, the rules and mutants shard 1 of 2 (play.html)
 // ci-run: node tests/phone-touch.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2

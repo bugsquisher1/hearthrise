@@ -91,7 +91,8 @@
 :root[data-ui="iron"] .itl-label.is-value.is-zero { color: var(--k-meta); }
 :root[data-ui="iron"]:not(:lang(en)) .itl-label:not(.is-value) { font-family: var(--f-ui); letter-spacing: 0; }
 /* the line between the seven open steps and the Upper Talents */
-:root[data-ui="iron"] .itl-upper { position: absolute; display: flex; align-items: center; gap: 6px; height: 14px; white-space: nowrap; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .itl-upper { position: absolute; display: flex; align-items: center; justify-content: center; gap: 6px; height: 14px; white-space: nowrap; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"]:not(:lang(en)) .itl-upper { font-family: var(--f-ui); letter-spacing: 0; }
 :root[data-ui="iron"] .itl-upper > i { flex: 1; min-width: 4px; height: 2px; background: linear-gradient(var(--k-void) 50%, var(--k-bronze-dd) 50%); }
 
 /* the build added up, cut into the slab beside the Roads */
@@ -105,9 +106,6 @@
 :root[data-ui="iron"] .itl-line > b.is-zero { font-weight: 500; color: var(--k-meta); }
 :root[data-ui="iron"] .itl-line i { font-style: normal; font-weight: 500; color: var(--k-meta); }
 :root[data-ui="iron"] .itl-line em { font-style: normal; color: var(--k-tl-open); }
-:root[data-ui="iron"] .itl-line.is-link { cursor: pointer; color: var(--k-head); }
-:root[data-ui="iron"] .itl-line.is-link:is(:hover, :focus-visible) { color: var(--k-tl-cur); }
-:root[data-ui="iron"] .itl-line.is-link > b { color: inherit; }
 :root[data-ui="iron"] :is(.itl-foot, .itl-pop) button { flex: none; }
 
 /* ── THE SIDE PANEL ── */
@@ -189,4 +187,7 @@
 :root[data-ui="iron"] .itl-over-foot:has(> .is-top) { bottom: auto; top: 98px; }
 :root[data-ui="iron"] .itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px; bottom: auto; width: 640px; max-width: none; }
 :root[data-ui="iron"] .itl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-:root[data-ui="iron"] .itl .itl-grid > .itl-choice { margin: 0; }
+:root[data-ui="iron"] .itl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:root[data-ui="iron"] .itl :is(.itl-grid, .itl-three) > .itl-choice { margin: 0; align-content: start; }
+:root[data-ui="iron"] .itl-pop:has(> .itl-three) > .ik-row { max-width: 300px; }
+:root[data-ui="iron"] .itl-three .itl-facts { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }

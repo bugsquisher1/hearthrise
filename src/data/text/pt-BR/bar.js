@@ -67,7 +67,7 @@ export const BAR = {
   effect_opens: '+{pct}% de dano a este alvo até atingir outro',
   effect_leech: 'Cura {pct}% do dano causado',
   effect_heal_hp_over: 'Cura {pct}% dos seus PV máximos ao longo de {secs} s',
-  effect_guard: 'Dano sofrido −{pct}% por {secs} s',
+  effect_guard: 'Dano sofrido reduzido em {pct}% por {secs} s',
   effect_cleanse: 'Remove efeitos nocivos',
   effect_status_for_armor: 'Causa {status} por {secs} s: armadura do inimigo −{pct}%',
   effect_status_for_ticks: 'Causa {status} por {secs} s: {pct}% do dano de um ataque básico por segundo',

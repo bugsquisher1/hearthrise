@@ -147,21 +147,21 @@ const strip = scene('AC-2', () => L.kits(), async (page, s, must) => {
   must(await lit() === '0:attack' && /^Unsaved Changes$/i.test(await say() || '') && (await texts(page, foot('cancel')))[0].toLowerCase() === 'discard', 'another slot takes the change unasked', [await lit(), await say()]);
   must(!bars(s).length, 'the question sent a bar', bars(s).length);
   await press(page, foot('cancel'));
-  must(await lit() === '1:support_healing' && !bars(s).length && !(await say()), 'Discard does not drop the change and go on', [await lit(), bars(s).length, await say()]);
+  must(await lit() === '1:attack' && !bars(s).length && !(await say()), 'Discard does not drop the change and go on', [await lit(), bars(s).length, await say()]);
   await press(page, slot(0));
   must((await lines(page)).length === 0, 'a discarded condition is still there', await lines(page));
   await press(page, x('add')); await press(page, slot(1)); await press(page, foot('save')); await wait(page, () => !!document.querySelector('.cfa-slot.is-on[data-slot="1"]')); await settle(page);
   const b = bars(s);
-  must(b.length === 1 && b[0][0].conditions.length === 1 && await lit() === '1:support_healing', 'Save does not send the change once and go on', [b.length, b[0] && b[0][0], await lit()]);
+  must(b.length === 1 && b[0][0].conditions.length === 1 && await lit() === '1:attack', 'Save does not send the change once and go on', [b.length, b[0] && b[0][0], await lit()]);
   /* the whole bar goes with it, unharmed */
-  must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,mend,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
+  must(b.length === 1 && b[0].filter(Boolean).map((w) => w.action.id).join() === 'rend,red_harvest,cooked_trout,salted_trout,goldenroot_tea,thin_turnip_juice', 'the saved bar', b[0] && b[0].filter(Boolean).map((w) => w.action.id));
 });
 
 const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   const names = () => texts(page, C + '.cfa-list .cfa-ab > span > b'), held = () => page.evaluate(() => [...document.querySelectorAll('.cfa-list .is-held')].map((e) => e.getAttribute('data-id')).join());
   const some = await names();
   must(some.length > 2 && !await page.locator(C + '.cfa-ab.is-locked').count(), 'an ability the hero can\'t use is listed first', some);
-  must(await held() === 'rend,mend', 'the ticks are not on what the bar holds', await held());
+  must(await held() === 'red_harvest,rend', 'the ticks are not on what the bar holds', await held());
   const all = Number((/\d+/.exec(await one(page, x('every')) || '') || [])[0]);
   await press(page, x('every'));
   const every = await names();
@@ -171,7 +171,7 @@ const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   await press(page, x('every'));
   must((await names()).length === some.length, 'Show Usable does not go back', await names());
   await press(page, slot(0));
-  must(await held() === 'mend', 'the open slot\'s own action is ticked as held elsewhere', await held());
+  must(await held() === 'red_harvest', 'the open slot\'s own action is ticked as held elsewhere', await held());
   await press(page, x('tab', '[data-tab="food"]'));
   const heads = await texts(page, C + '.cfa-head'), trout = await page.evaluate(() => [...document.querySelectorAll('.cfa-row[data-id="cooked_trout"] .cfa-n')].map((e) => e.textContent));
   must(heads.length === 2 && /FOOD\s+HEALTH\s+PRICE\s+PER 100\s+CARRIED/i.test(heads[0]) && /DRINK\s+MANA/i.test(heads[1]), 'the columns of Food and Drink', heads);
@@ -190,9 +190,10 @@ const none = scene('AC-3', () => () => {}, async (page, s, must) => {
 const pointed = scene('AC-4', () => L.kits(), async (page, s, must) => {
   const off = async () => { await page.mouse.move(4, 4); await settle(page); };
   must((await facts(page)).name === 'Empty Slot', 'an empty slot\'s facts', await facts(page));
-  await page.hover(pick('mend')); await settle(page);
-  const mend = await facts(page);
-  must(mend.name === 'Mend' && /15/.test(mend.rows['Mana Cost']) && !!mend.rows.Cooldown && !!mend.rows.Healing && !!mend.rows.Targets, 'the facts do not follow the pointer', mend);
+  await page.hover(pick('red_harvest')); await settle(page);
+  const own = await facts(page);
+  must(own.name === 'Red Harvest' && /10/.test(own.rows['Mana Cost']) && !!own.rows.Cooldown && !!own.rows.Damage && !!own.rows.Targets, 'the facts do not follow the pointer', own);
+  must(own.rows.Healing === '40% of Damage Dealt', 'an ability that heals by the damage it deals does not say so', own.rows);
   await off();
   must((await facts(page)).name === 'Empty Slot', 'the pointer off the list, the facts stay', await facts(page));
   await supply(page, 2);
@@ -207,10 +208,12 @@ const pointed = scene('AC-4', () => L.kits(), async (page, s, must) => {
 
 const conditions = scene('AC-5', () => L.kits(), async (page, s, must) => {
   const val = (i) => page.inputValue(C + '[data-f="value"][data-i="' + i + '"]');
-  await press(page, pick('mend'));
-  must((await lines(page)).join() === 'Health Below 50', 'Mend does not start with its own condition', await lines(page));
-  await press(page, x('dec', '[data-i="0"]')); must(await val(0) === '45', '− does not take 5%', await val(0));
-  await press(page, x('inc', '[data-i="0"]')); await press(page, x('inc', '[data-i="0"]')); must(await val(0) === '55', '+ does not add 5%', await val(0));
+  await press(page, pick('red_harvest'));
+  must((await lines(page)).length === 2, 'Red Harvest does not start with its own two conditions', await lines(page));
+  await press(page, x('drop', '[data-i="1"]'));
+  must((await lines(page)).join() === 'Health Below 70', 'a condition removed takes the other with it, or changes it', await lines(page));
+  await press(page, x('dec', '[data-i="0"]')); must(await val(0) === '65', '− does not take 5%', await val(0));
+  await press(page, x('inc', '[data-i="0"]')); await press(page, x('inc', '[data-i="0"]')); must(await val(0) === '75', '+ does not add 5%', await val(0));
   await page.fill(C + '[data-f="value"][data-i="0"]', '500'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   must(await val(0) === '100' && await page.isDisabled(x('inc', '[data-i="0"]')), 'a number over the range is not kept at its end', await val(0));
   const bar = await page.locator(C + '.cfa-gauge').first().boundingBox();
@@ -230,7 +233,7 @@ const conditions = scene('AC-5', () => L.kits(), async (page, s, must) => {
   const effect = await page.inputValue(C + '[data-f="effect"][data-i="2"]');
   await press(page, foot('save')); await settle(page, 500);
   const c = (bars(s)[0] || [])[6];
-  must(bars(s).length === 1 && c && c.action.id === 'mend' && JSON.stringify(c.conditions.map((k) => [k.metric, k.op, k.value])) === JSON.stringify([['self_hp_pct', 'lt', 30], ['enemies_in_aoe', 'gte', n], ['effect_missing', c.conditions[2].op, effect]]), 'Save sent', c);
+  must(bars(s).length === 1 && c && c.action.id === 'red_harvest' && JSON.stringify(c.conditions.map((k) => [k.metric, k.op, k.value])) === JSON.stringify([['self_hp_pct', 'lt', 30], ['enemies_in_aoe', 'gte', n], ['effect_missing', c.conditions[2].op, effect]]), 'Save sent', c);
   must(!await page.locator(WIN).count(), 'the window stays open once it is saved');
   /* one removed: the others keep their places */
   await openWin(page, 'k', 'configure-action'); await wait(page, () => !!document.querySelector('.cfa-foot'));
@@ -300,7 +303,7 @@ const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   const say = await one(page, C + '.cfa-say');
   must(!!say && !/_/.test(say) && await page.evaluate(() => document.querySelector('.cfa-say').classList.contains('is-bad')), 'a refusal says', say);
   must((await page.evaluate(() => [...document.querySelectorAll('.cfa-line.is-bad')].map((e) => e.getAttribute('data-cond')).join())) === '1', 'the refused condition is not marked', await lines(page));
-  must((await lines(page)).length === 2, 'the refusal drops the change', await lines(page));
+  must((await lines(page)).length === 3, 'the refusal drops the change', await lines(page));
   s.answer.hr_action_set_options = fine;
   await press(page, foot('save')); await settle(page, 500);
   must(bars(s).length === 2 && !await page.locator(WIN).count(), 'it can\'t be saved after a refusal', bars(s).length);
@@ -321,7 +324,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
     const v = await page.evaluate(() => [...document.querySelectorAll('.ik-tip, .hs-tip, .hw-tip, [role="tooltip"]')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
     must(want.test(v), sel + ' says', v);
   };
-  await says(slot(1), /Mend/); await says(x('slot', '.is-plus'), /Available Slot/); await says(C + '.is-held > .cfa-tick', /On Action Bar/i);
+  await says(slot(1), /Red Harvest/); await says(x('slot', '.is-plus'), /Available Slot/); await says(C + '.is-held > .cfa-tick', /On Action Bar/i);
   await press(page, slot(0));
   await says(C + '[data-focus="earlier"]', /Use Earlier/); await says(C + '[data-focus="later"]', /Use Later/);
   await says(x('rune'), /Rune.*Mana Cost.*Carried/s); await says(x('store'), /Shop Price/); await says(x('leave'), /Leave Hunt/);

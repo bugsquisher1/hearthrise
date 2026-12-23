@@ -41,6 +41,7 @@
 //   IH-27 on a climb a target reads the floor's or the room's Level, as the engine fights it, whatever its own row says (town review 2026-12-23 T97: a
 //         Shrouded Pauper with 11 Health read Level 166 in Room 6); with the floor not known yet it says none
 //   IH-28 a hero hunting alone wears no crown and no Targeted; a party's leader and its targeted hero do (town review 2026-12-23)
+//   IH-29 an ability's rows say all it does: its number against the basic attack, and what a weapon's own ability adds to it (2026-12-23)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -82,7 +83,9 @@ import { keepsRow } from '../src/shell/widgets/party-leave.js';
 import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
 import { tipTop } from '../src/shell/iron-tip.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
-import { rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
+import { effectRows, landsWords, rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
+import { ABILITIES, DISCIPLINE_IDS } from '../src/data/abilities.js';
+import { castOf } from '../src/shell/cast-facts.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
 import { supplyPlan, offersOf, splitOf } from '../src/shell/widgets/iron-supplies.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
@@ -147,7 +150,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { effectRows, landsWords, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -243,9 +246,9 @@ export function check(M) {
   ok('IH-13', [...g.groups.flatMap((x) => x.at), ...Object.values(g.supplies).flat(), ...g.free].sort((a, b) => a - b).join() === BAR.map((_, i) => i).join(), 'a slot is lost or shown twice');
   ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
-  const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('power_strike'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
+  const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
-  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'mend', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
   ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
   const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
   ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
@@ -332,6 +335,17 @@ export function check(M) {
   /* IH-28 */
   const seat = { seat: 0, aggro: true }, seen28 = (n, card) => M.seatSeen(seat, { leaderSeat: 0, roster: { members: Array(n).fill(seat) } }, card), flat = (x) => +x.leads + '' + +x.seen.aggro;
   ok('IH-28', [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat).join() === '00,11,11' && seat.aggro, 'crown and Targeted alone, in a party of two and with the switch off: ' + [seen28(1, true), seen28(2, true), seen28(1, false)].map(flat));
+  /* IH-29 */
+  const rows29 = (id) => { const k = castOf({ type: 'ability', id }, {}); return (M.landsWords(k) + ' ' + M.effectRows(k)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  const extra = Object.values(ABILITIES).filter((a) => a.few || a.vsStatus || a.opens || a.leechPm || a.selfStatus || a.patch || (a.fx && a.fx.cleanse));
+  ok('IH-29', extra.length > 7 && extra.every((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) !== ''), 'an ability says nothing of what it adds: ' + extra.filter((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) === '').map((a) => a.id));
+  const odd = Object.keys(ABILITIES).filter((id) => /undefined|NaN|null|ironhud\.|[{}]/.test(rows29(id)));
+  ok('IH-29', !odd.length, 'broken words on ' + odd.map((id) => id + ': ' + rows29(id)));
+  const want29 = { cross_cut: /^\d+% of Basic Attack 3 or Fewer Enemies \+60% Damage$/, harrow: /Enemies with Bleed \+40% Damage$/, lunge: /Until Target Changes \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
+    stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
+  const off29 = Object.keys(want29).filter((id) => !want29[id].test(rows29(id)));
+  ok('IH-29', !off29.length, 'the rows read ' + off29.map((id) => id + ': ' + rows29(id)));
+  ok('IH-29', DISCIPLINE_IDS.every((d) => typeof en['arm_' + d] === 'string' || typeof enIron['arm_' + d] === 'string'), 'a lock has no word for a weapon type: ' + DISCIPLINE_IDS.filter((d) => !enIron['arm_' + d]));
   /* IH-22 */
   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));
@@ -414,6 +428,8 @@ const MUTANTS = [
   ['IH-27', 'the frame reads the creature\'s own row', { levelWords: (row) => levelWords(row, null) }],
   ['IH-27', 'an unknown floor reads the row', { levelWords: (row, cs) => levelWords(row, cs) || levelWords(row, null) }],
   ['IH-28', 'a lone hero leads itself', { seatSeen: (m, party) => seatSeen(m, party, false) }],
+  ['IH-29', 'what an ability adds is left out', { effectRows: () => '' }],
+  ['IH-29', 'only the number is said', { landsWords: (k) => String(k.row.hitPm) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
@@ -437,5 +453,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-28 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-29 hold');
 process.exit(reds.length ? 1 : 0);

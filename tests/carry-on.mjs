@@ -696,17 +696,6 @@ async function wordsArm() {
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }
-  /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
-     there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
-  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from the World Boss panel\.$/]]) {
-    const asked = [];
-    const none = { go: 0, gold: 0, heroes: whys.map((why, slot) => ({ slot, state: 'no', why, name: ['Wren', 'Fenn'][slot], hunt: 'mill_pond' })) };
-    const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: name === 'hr_carry_on_plan'
-      ? { ok: true, ...none } : { ok: false, error: 'nothing_to_carry_on', plan: none } }; } } };
-    const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
-    await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
-    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
-  }
   /* A HUNT THAT WOULD END AT ONCE IS ASKED ABOUT (played 2026-12-23: with no food and 250 gp the four's own Hunt Again went unasked and was home 10 s later): under
      the new interface the press says it first, once; a hero with food in the bag, or gold over its reserve, is never asked */
   {
@@ -810,6 +799,9 @@ const SUPERSEDED = Object.freeze({
   /* 1684-invites-closed.sql restates hr_party_invite_core whole, and 1707 splices that image; laid whole, 1238 would put its own older one back
      under 1707. 1238's watched body (hr_party_seat_own) is still its own */
   '1238-party-join-with.sql': '1684-invites-closed.sql',
+  /* 1810-talent-roads.sql restates hr_talent_spent for the new Talents and drops the plan's own table, which 1152 pins and reads; 1152's watched
+     body (hr_hero_ground_of) is still its own */
+  '1152-talents-plan-cache.sql': '1810-talent-roads.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).

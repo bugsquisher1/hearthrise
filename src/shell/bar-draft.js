@@ -20,7 +20,7 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, abilitySkill, disciplineAbilities, moveName, moveOf } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t, hasText } from '../render/player-text.js';
@@ -42,10 +42,11 @@ export function moveOffWeapon(discipline, abilityId) {
 }
 
 /** THE BAR OF ANOTHER WEAPON TYPE: `set`'s bar (settingsOf) holds abilities that need a weapon type, and the worn weapon can use none of them (2026-12-23: a bow
-    put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. */
+    put on over a tank's loadout read Ready, and the hunt locked every ability of the bar). A slot switched Off never fires, so it asks for nothing. The small
+    heal does not count: every weapon type has its own (Red Harvest reads as Bind Wounds with a bow on), so it plays on while every attack is locked. */
 export function barForAnother(set) {
   const held = set && set.discipline ? set.slots.filter((/** @type {any} */ sl) => sl && !sl.empty && sl.enabled !== false && sl.action.type === 'ability').map((/** @type {any} */ sl) => sl.action.id) : [];
-  const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal);
+  const typed = held.filter((id) => ABILITIES[id] && !ABILITIES[id].universal && !isMove(id, 'mend'));
   return typed.length > 0 && typed.every((id) => moveOffWeapon(set.discipline, id));
 }
 

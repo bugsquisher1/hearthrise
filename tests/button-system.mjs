@@ -102,14 +102,14 @@ export const CONTROLS = Object.freeze({
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
-  /* the Talents window of the new interface: a rank on the stone, a talent's option, its rows, and the two worded switches */
-  'itl-stop': 'choice', 'itl-option': 'choice', 'itl-auto': 'choice', 'itl-level': 'choice', 'itl-way': 'row', 'itl-back': 'row', 'itl-more': 'choice',
+  /* the Talents window of the new interface (talents/iron*.js): a rank on the stone, one of two Talents, a Road or a saved build in a list, the switch of Auto-Allocate */
+  'itl-stop': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
-  // talents (character/talents.js, talent-ask.js): the two ways to spend, a pair of wells; a skill's line, opened whole to its choices
-  'hw-tl-way': 'choice', 'hw-tl-head': 'row',
+  // the Talents window (talents/index.js): a Road's name, its stops, one of two Talents
+  'rw-name': 'row', 'rw-stop': 'choice', 'rw-option': 'choice',
   // the Weighhouse under ?ui=iron (windows/market/iron*.js): the kit's tabs, the ledger's index tabs, the sheet's two faces, a line of an open list, and the small stamp inked on the
   // ledger's paper (Cancel, List Again), where a steel frame has no place
   'ik-tab': 'tab', 'mk-tabx': 'tab', 'mk-face': 'tab', 'mk-opt': 'row', 'mk-ink': 'row',

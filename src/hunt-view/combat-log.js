@@ -120,8 +120,6 @@ export function lineOf(ev, n) {
   const line = (type, text) => ({ key: ev.key, type, units: [ev.u, ev.t].filter(Number.isInteger), text: ev.tr ? traitsSaid(ev, text) : text });
   switch (ev.type) {
     case 'dmg': {
-      /* a Bodyguard's share (damage.js landOn): the guard takes part of a blow at a back-row ally */
-      if (ev.ability === 'bodyguard') return line('taken', t('log.guard', { target: b, n: ev.amount }));
       const how = ev.ability && ev.ability !== 'basic' ? ' ' + t('battle.with', { ability: abilityName(ev.ability) }) : '';
       /* a shooter's plain blow is a shot from range, not a hit at arm's length */
       if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot', { who: a, target: b, n: ev.amount }));

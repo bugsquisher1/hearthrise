@@ -207,37 +207,42 @@ export const GEAR_ECONOMY = [
     tests: [['tests/hunt-core/status-effects.mjs', 'aura-party-rule: reach, one per key, the ally\'s cap, the power step, never cast']], testReads: ['AURAS'],
     perturb: NP('not-built', 'no move names an aura yet (the Wraps stay hidden); the Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json)'),
     ev: 'MEASURED (roads-run.mjs --plan e3, lane/e2-e3-statuses)' }),
-  /* THE ROADS SAMPLE (lane/roads-sample, 17-talent-tree.md v3, 19 L8): every number on a node is a lever of the build slice; the rules
-     and near fall-back are its dials. All dark behind TALENT_RULES.live */
-  L('roads.rules', 'equipment', 'global', 'The Roads: a point a Level, vow slots, the idle point\'s cost', {
-    at: [at('src/data/talents.js', 'pointSharePm: 333,'), at('src/data/talents.js', 'healInCapPm: 300,'), at('src/data/talents.js', 'outPm: 10, full: 5, pastPm: 50,')],
-    def: 'one point a Level from pointFrom; vows at vowSlots Levels; an unspent point, or a rank stone on a move never cast, costs pointSharePm of a step on offense and defense, never ramped (src/core/talents.js grantsOf, the ledger\'s ranks slice); a rank on a move the hero casts gives that move RANK_BONUS (rankGives): outPm permille of its hit, heal or shield, or its byMove row, and past full ranks pastPm permille of it, never ramped',
-    range: 'RANK_BONUS outPm 10, full 5, pastPm 50 (owner 2026-12-22, gentler past the rank stones after two-hour hunts: 19 row 2); pointSharePm 333 (19 row 2: a third of a Level\'s step); vow slots 30 / 50 / 200 (R8); healInCapPm 300, the healing a hero receives from every source added (PROVISIONAL: 15 "Healing done: add", the Lab sets the cap)',
-    touches: 'how much a hero loses by not spending, how many vows a build holds and when', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'path-rules, idle-points, walk-through']], testReads: ['TALENT_RULES'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live; the Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs'),
-    ev: 'STATED (17-talent-tree.md v3 section 2, 19-power-ledger.md row 2)' }),
-  L('roads.nodes', 'equipment', 'content', 'The Roads sample\'s nodes: crossroads, waystones and vows, in steps and move modifiers', {
-    at: [at('src/data/talents.js', "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),"), at('src/data/talents.js', "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),"),
-      at('src/data/talents.js', "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),"),
-      /* (lane/roads-countries) the whole map: one anchor in each country */
-      at('src/data/talents.js', "opt('heavy_strike', 'Heavy Strike',"), at('src/data/talents.js', "opt('wide_turn', 'Wide Turn',"), at('src/data/talents.js', "opt('deep_cuts', 'Deep Cuts',"), at('src/data/talents.js', "opt('aimed_shot', 'Aimed Shot',"), at('src/data/talents.js', "opt('chilling_lance', 'Chilling Lance',"),
-      /* (lane/roads-wave3) wave 3's three roads */
-      at('src/data/talents.js', "opt('riposte', 'Riposte',"), at('src/data/talents.js', "opt('long_stagger', 'Long Stagger',"), at('src/data/talents.js', "opt('deep_gash', 'Deep Gash',")],
-    def: 'each node\'s effects at full size: step rows in the build slice (x ramp, the net clamped at buildStepsMax x ramp) and move modifiers (numbers x ramp, tiles whole); a vow +18 on its condition and -8 always; and the engine pieces (lane/talent-effects): a heal over time, healing received, per-target output, more targets, a status\'s strength, mana returns, reactions with their clocks and caps, unit rules (src/data/talents.js MOD_FX, REACT_ON / REACT_DO, UNIT_FIELDS; src/core/hunt/heal-rules.js, reactions.js) (src/data/talents.js, src/core/talents.js grantsOf)',
-    range: 'crossroads options within 3 steps on any ground, waystones at most 3 on their best cell, vows +10 best / -8 worst (17 section 9)',
-    touches: 'which build is best on which ground, and the gap between the best saved build and the suggested road', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'ramp-and-caps, engine-rows, real-settle-both-paths'], ['tests/hunt-core/talent-effects.mjs', 'every case']], testReads: ['TALENT_NODES'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live; alloc-run.mjs measures the five allocations'),
-    ev: 'STATED (17-talent-tree.md v3 sections 5 to 7; the Lab sizes them)' }),
-  L('roads.near-fall', 'equipment', 'global', 'Near fall-back: how close to the stance\'s line a Roads condition fires', {
+  /* THE TALENTS (owner approved 2026-12-23): the Roads, The Hearth and the Favored Enemy, src/data/roads.js. They multiply a hero's own
+     numbers and never enter the build slice. Off behind hr_talent_config.live */
+  L('roads.rules', 'equipment', 'global', 'The Talents: points a Level, the second Road and Vow, Bonus Ranks, both Talents at a choice', {
+    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'),
+      at('src/core/roads.js', 'road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),')],
+    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself',
+    range: 'Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5',
+    touches: 'how many Talents a hero holds at a Level and what the late Levels still add', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'points, steps, the second Road, Bonus Ranks'], ['tests/talent-roads.mjs', 'TR-TWINS: the server gives the same points at every Level']], testReads: ['ROAD_RULES'],
+    perturb: P('a patch on a line of ROAD_RULES; a cell hands each seat its build (cell.mjs learnedBySeat)'),
+    ev: 'MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)' }),
+  L('roads.nodes', 'equipment', 'content', 'The Talents\' own numbers: ranks, choices, Vows, The Hearth and the Favored Enemy', {
+    at: [at('src/data/roads.js', "[opt('narrow_gate', 'Narrow Gate', [fx('packTaken', -800)])"), at('src/data/roads.js', "[opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')])"),
+      at('src/data/roads.js', 'export const HEARTH = Object.freeze(['), at('src/data/roads.js', 'export const FAVORED = Object.freeze(['), at('src/data/roads.js', 'export const LINES = Object.freeze({')],
+    def: 'each Talent\'s effect in hundredths of a percent of the hero\'s own number (damage dealt or taken, Critical Chance, health, healing, mana, food, one ability type), some on a condition (LINES: Health lines in permille, monsters in the fight), a few on the party or on every monster; src/core/roads.js grantsOf adds them, src/core/hunt/road-rows.js reads them at each blow, heal and shield, in amount.js and in the older chain of damage.js',
+    range: 'the two Talents of a choice each win on some ground, stance or party; a damage Vow +1 to 2% party XP; no condition under half Health',
+    touches: 'which build is best on which ground', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'every effect, watched and with the browser closed']], testReads: ['ROADS', 'HEARTH', 'FAVORED'],
+    perturb: P('a patch on one Talent\'s line (no knob: the rows are content)'),
+    ev: 'MEASURED (2026-12-23, 72 four-hero hunts; each Road against no Talents and against its two neighbors)' }),
+  L('roads.limits', 'equipment', 'global', 'The most Talents may do', {
+    at: [at('src/data/roads.js', 'export const LIMITS = Object.freeze({')],
+    def: 'the helpful side of an effect is held at LIMITS (a drawback never is): own damage taken, healing received, mana, damage taken while wounded or against a pack; the last three count every source on the party (statuses, Signatures and Talents): party takes 20% less, monsters deal 20% less, party deals 15% more',
+    range: 'own damage taken 35%, healing received 30%, mana 50%',
+    touches: 'how far a stack of protection or party bonuses reaches', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/roads.mjs', 'the limits hold what helps, never a drawback']], testReads: ['LIMITS'],
+    perturb: P('a patch on the LIMITS line'),
+    ev: 'MEASURED (2026-12-23)' }),
+  L('signature.near-fall', 'equipment', 'global', 'Near fall-back: how close to the stance\'s line a Signature\'s reaction fires', {
     at: [at('src/core/hunt/talent-rows.js', 'export const NEAR_FALL_PM = 150;')],
-    def: 'a hero is near fall-back when its HP is under its stance\'s fall line (the holder\'s x HOLDER.linePm) plus NEAR_FALL_PM permille (src/core/hunt/talent-rows.js holds)',
-    range: '150 (17 section 5: 15 points over the line)',
-    touches: 'how often Last Stand and every near-fall node fires on each stance', out: SURVIVE, f: [],
-    tests: [['tests/hunt-core/talents.mjs', 'ramp-and-caps']], testReads: ['near_fall'],
-    perturb: NP('not-built', 'dark behind TALENT_RULES.live'),
-    ev: 'STATED (17-talent-tree.md v3 section 5)' }),
+    def: 'a hero is near fall-back when its HP is under its stance\'s fall line (the holder\'s x HOLDER.linePm) plus NEAR_FALL_PM permille (src/core/hunt/talent-rows.js nearFall); a reaction on `near_fall` queues as an ally crosses it',
+    range: '150 (15 points over the line)',
+    touches: 'how often a near-fall reaction fires on each stance (no Signature uses it today)', out: SURVIVE, f: [],
+    tests: [['tests/hunt-core/signature-rules.mjs', 'near-fall-ready']], testReads: ['near_fall'],
+    perturb: NP('not-built', 'no Signature row reacts to it'),
+    ev: 'STATED' }),
 
   /* THE INNER FLAME, TEMPER ON STEPS, IMBUEMENTS, CARRY-OVER AND PERSONAL LOOT (lane/flame-temper-build, 21-flame-temper-imbue-loot.md;
      all dark: four hr_flags switches in 1063-flame-temper.sql; the server reads each through 1063-flame-temper-catalogue.generated.sql) */

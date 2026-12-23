@@ -25,6 +25,7 @@
 //   SW-5 TRADING OFF IS SAID IN THE BAG (pure; blind playthrough 2026-12-13, C2-F3): while the server's last market answer says trading
 //        is off (windows/market-door.js tradingShut; the window's reads or the page's market watch, noteTradingRules), the item menu's List
 //        on market is ONE off line, "Trading opens with the Market"
+//   SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (pure): the hero at a job, the hero in training, the party still out, the leader, the Level
 //   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
 //        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
 //        visible line; a Shop buy short of gold says how much more.
@@ -285,28 +286,16 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/talents-simple, 1360-talents-one-route.sql): the two ways, and Start over (any time since
-     1491-talent-reset-in-hunt.sql: off only with no resets left today) */
-  'src/shell/windows/character/talents.js': [
-    { cond: 'sc.pending || !v.disc', words: "if (!v.disc) return t('talents.no_weapon');", where: 'Plan a route / Auto-pick: the line under them asks for a weapon with none worn (the busy line says Spending… for a press)' },
-    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Start over: the button itself reads No resets left today' },
-  ],
-  /* the Roads map's band: its Reset, as the tab's (1491) */
+  /* the Talents window, both looks (talents/panel.js and pops.js name every part; these two draw them): a press off for a rule, with its reason in the line above it */
   'src/shell/windows/talents/index.js': [
-    { cond: 'sc.pending || !rq', words: "!rq ? t('talents.reset_none')", where: 'Reset (the band): the button itself reads No resets left today' },
+    { cond: 'o.off', words: "esc(p.why)", where: 'Learn, Switch, Take Vow, Reset, Use Build: the line above the press says what is missing (Requires Level 30, Requires Town, No Talent Points)' },
+    { cond: 'p.off', words: "esc(p.badge)", where: 'one of two Talents a hero keeps both of: its badge reads Learned' },
+    { cond: 'p.off', words: "esc(p.value)", where: 'a Road Auto-Allocate cannot follow: its value reads Requires Reset' },
   ],
-  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
-  /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
-  'src/shell/windows/talents/road-plan.js': [
-    { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed talent limit reached, No Vow Slot available) in the server words' },
-    { cond: '!!off || pending', words: "text(box.querySelector('.rdw-plan-why'), has ? off : '')", where: 'Spend on plan (the card with nothing picked): the line beside it says No Talent Points available, or Waiting for a Level while the plan\'s next stone waits on a vow slot' },
-  ],
-  /* the new interface's Talents (?ui=iron): a choice already made */
   'src/shell/windows/talents/iron-side.js': [
-    { cond: 'held', words: "t('roads.learned')", where: 'an option of a learned talent: the head beside it reads Learned, and Reset Talents stands in the foot' },
-  ],
-  'src/shell/windows/talents/card.js': [
-    { cond: '!can || pending', words: "plain ? (can ? '' : why(problem))", where: 'Take (the node card): shown for the stone the next point could buy, its line says why it is off in the server words (No Talent Points available, Requires the previous talent, No Vow Slot available)' },
+    { cond: 'p.off', words: "esc(p.badge)", where: 'one of two Talents a hero keeps both of: its badge reads Learned' },
+    { cond: 'p.off', words: "esc(p.value)", where: 'a Road Auto-Allocate cannot follow: its value reads Requires Reset' },
+    { cond: 'f.busy', words: "esc(sc.msg)", where: 'Auto-Allocate while a press is out: the line beside it says Saving' },
   ],
   /* Share plan (lane/wn-sh SH): Copy is off with no plan to share, Use this plan when the pasted code changes nothing */
   'src/shell/windows/plan-share.js': [
@@ -824,6 +813,19 @@ async function pure(base = ROOT) {
   if (!MD.tradingShut(hero3)) fails.push('SW-5 a hero opened after the market said it is closed still asks it');
   rawNote(hero2, { enabled: true });
   if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
+  /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
+     "Party still hunting"): the hero at a job, the hero in training, then a party still out; a member is told whose press it is; ready is '' */
+  const { offWhy } = await imp('src/shell/windows/world-boss-pane.js');
+  const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
+  const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
+    party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
+    trade_jobs: { trades: {}, job: o.job ? { id: PID, recipe: 'ore_b0', name: 'Mine Copper Ore', count: 5, started_at: '2026-12-23T00:00:00Z', ends_at: '2026-12-23T05:00:00Z' } : null },
+    hunt: o.hunt ? { session_id: PID, hunt_id: o.hunt, ended: false, session: {} } : null })[k] });
+  const why = (a, b) => { const me = seat(0, a); return offWhy(me, { minLevel: 13 }, [me, seat(1, b || a)]); };
+  const held = { ready: why({}, {}), job: why({}, { job: true }), yard: why({ out: 1 }, { hunt: 'training_yard_melee', out: 1 }), mine: why({ hunt: 'training_yard_melee', out: 0 }, { out: 0 }),
+    out: why({ out: 1 }, { hunt: 'millrace_sewer', out: 1 }), member: why({ leads: 1 }, { leads: 1 }), low: why({ lv: 12 }, {}), mate: why({ mate: 12 }, { lv: 12, mate: 12 }) };
+  const said = { ready: '', job: 'Hew is at a job (Mine Copper Ore). Stop the job first.', yard: 'Hew is training. Stop the training first.', mine: 'Bryn is training. Stop the training first.', out: 'Party still hunting', member: 'Party leader only', low: 'Bryn is below Level 13', mate: 'Hew is below Level 13' };
+  for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
 
@@ -973,6 +975,9 @@ const MUTANTS = [
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
+  ['a hero in training reads as a party out hunting (Mossback)', 'src/shell/windows/world-boss-pane.js', "  if (yard.length) return", "  if (false) return"],
+  ['a hero under his Level is offered Enter (the reason read a Level bar as a number)', 'src/shell/windows/world-boss-pane.js', 'lv && lv.level < b.minLevel', 'Number.isInteger(lv) && lv < b.minLevel'],
+  ['a hero at a job is not named at Mossback\'s Enter', 'src/shell/windows/world-boss-pane.js', '  if (job) return job;\n', ''],
   ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],
 ];
 

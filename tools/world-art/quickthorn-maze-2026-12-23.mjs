@@ -9,7 +9,7 @@
 //   quickthorn     ash_briar (ashfolk)        gray thorn to leaf, its wood and red hips kept
 //   rosehip        seed_spitter (ashfolk)     the pod to hip red, the leaves under it to leaf
 //   topiary_bull   yard_bull (tanfolk)        leaf, clipped with the hedge prop's own texture; horns to bare wood
-//   sir_yew        captain_hask (muster)      leaf and texture, with yew berries
+//   sir_yew        captain_hask (muster)      leaf and texture, with yew berries and a cloak their red
 //   lost_visitor   dead_teamster (oxroadfolk) coat and cap gone to moss
 // The heads (assets/icons-bundle/pixel/heads) and the part and named-piece icons (assets/icons-bundle/pixel/items) are poured the same way from the icons named in
 // ICONS. `hedgeFill` and `hedgeFace` are the clipped hedge as a floor tile and a wall face, cut from art/world/common/hedge.png:
@@ -52,7 +52,7 @@ const POURS = Object.freeze({
   sir_yew: (c) => {
     const [h, s] = hueSat(c), l = lum(c);
     if (l < 0.045) return INK;
-    if ((h < 0.045 || h > 0.95) && s > 0.45) return l < 0.14 ? R.leaf[1] : l < 0.19 ? R.leaf[2] : R.leaf[3];
+    if ((h < 0.045 || h > 0.95) && s > 0.45) return l < 0.14 ? R.cloth[0] : l < 0.19 ? R.cloth[1] : R.blood[0];
     return l > 0.6 ? R.moss[1] : at(R.leaf, (l - 0.04) / 0.38);
   },
   lost_visitor: (c) => {
@@ -68,7 +68,7 @@ export const BODIES = Object.freeze({
   quickthorn: { from: 'ashfolk/ash_briar' },
   rosehip: { from: 'ashfolk/seed_spitter', headAt: [8, 11], plain: true },   // the shipped head is the whole plant's thorns, so this one is the body's own standing frame
   topiary_bull: { from: 'tanfolk/yard_bull', clip: true },
-  sir_yew: { from: 'muster/captain_hask', clip: true, berries: 41 },
+  sir_yew: { from: 'muster/captain_hask', clip: true, berries: 41, plume: true, lift: 1 },
   lost_visitor: { from: 'oxroadfolk/dead_teamster' },
 });
 const SET = 'mazefolk';
@@ -98,6 +98,34 @@ function clip(img, cell, berries) {
       if (k < 1) continue;
       const to = berries && k >= 2 && wrap((x - ax) * 7 + (y - ay) * 13, berries) === 0 ? R.blood[1] : R.leaf[Math.max(1, Math.min(5, k + P[wrap(y - ay, P.length)][wrap(x - ax, P[0].length)]))];
       [d[i], d[i + 1], d[i + 2]] = to;
+    }
+  }
+  return img;
+}
+/* Sir Yew's cloak is the red of his berries, so he stands out from the hedge he is cut from (played blind
+   2026-12-23: "one more green monster"). His plume stays leaf, as the Yew Plume he drops is: a red patch
+   this near the top of the frame's own body, and smaller than the cloak, is the plume. Where a swing lays the
+   plume against the cloak they are one patch, and only its first rows are the plume. */
+const PLUME = { rows: 11, most: 70, stands: 40 };
+const CLOAK = [R.cloth[0], R.cloth[1], R.blood[0]];
+function leafPlume(img, cell) {
+  const d = img.data, W = img.width, tone = (i) => (d[i + 3] < ALPHA_CUT ? -1 : CLOAK.findIndex((c) => same(c, [d[i], d[i + 1], d[i + 2]])));
+  for (let cy = 0; cy < img.height; cy += cell) for (let cx = 0; cx < W; cx += cell) {
+    const at4 = (x, y) => ((cy + y) * W + cx + x) * 4, seen = new Set();
+    const drawn = (y) => { for (let x = 0; x < cell; x++) if (d[at4(x, y) + 3] >= ALPHA_CUT) return true; return false; };
+    let top = 0, foot = cell - 1;
+    while (top < cell && !drawn(top)) top++;
+    while (foot > top && !drawn(foot)) foot--;
+    const upright = foot - top >= PLUME.stands;
+    for (let y = top; y < Math.min(cell, top + PLUME.rows); y++) for (let x = 0; x < cell; x++) {
+      if (seen.has(y * cell + x) || tone(at4(x, y)) < 0) continue;
+      const patch = [[x, y]]; seen.add(y * cell + x);
+      for (let k = 0; k < patch.length; k++) for (let ny = patch[k][1] - 1; ny <= patch[k][1] + 1; ny++) for (let nx = patch[k][0] - 1; nx <= patch[k][0] + 1; nx++) {
+        if (nx < 0 || ny < 0 || nx >= cell || ny >= cell || seen.has(ny * cell + nx) || tone(at4(nx, ny)) < 0) continue;
+        seen.add(ny * cell + nx); patch.push([nx, ny]);
+      }
+      const small = patch.length <= PLUME.most;
+      for (const [qx, qy] of patch) if (small || (upright && qy < top + PLUME.rows)) { const i = at4(qx, qy); [d[i], d[i + 1], d[i + 2]] = R.leaf[tone(i) + 1]; }
     }
   }
   return img;
@@ -144,6 +172,6 @@ export function hedgeFace(w = 128, h = 20) {
 
 /** Every file this writes: path -> bytes. */
 export const outputs = () => repours({ set: SET, ground: 'Quickthorn Maze', tool: 'tools/world-art/quickthorn-maze-2026-12-23.mjs', icons: ICONS,
-  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, plain: b.plain, after: b.clip ? (img, cell) => clip(img, cell, b.berries || 0) : undefined }])) });
+  bodies: Object.fromEntries(Object.entries(BODIES).map(([id, b]) => [id, { from: b.from, pour: POURS[id], headAt: b.headAt, plain: b.plain, lift: b.lift, after: b.clip ? (img, cell) => clip(b.plume ? leafPlume(img, cell) : img, cell, b.berries || 0) : undefined }])) });
 
 if (isMain(import.meta.url)) process.exit(runRepour('quickthorn-maze', outputs()));

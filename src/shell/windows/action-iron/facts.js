@@ -22,10 +22,11 @@ import { IK } from '../../../render/iron-kit.js';
 import { gold, whole, MINUS } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { weaponsFor } from '../../action-facts.js';
+import { tickPct, weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
-import { castOf, sharePct, hitPct, basicPct } from '../../cast-facts.js';
+import { castOf } from '../../cast-facts.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
+import { effectRows, landsWords } from '../../widgets/iron-slots.js';
 import { splitOf } from '../../widgets/iron-supplies.js';
 import { elementName, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
 
@@ -43,16 +44,6 @@ function targetsOf(r) {
   if (s) return t('configure.to_area', { n: s.n });
   return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
 }
-/** One cast in shares of the hero's own number: '59% of basic attack damage × 2', or '' for one that lands no number. `k`: cast-facts.js castOf's. */
-export function landsWords(k) {
-  const r = k.row;
-  if (landsBlow(r)) {
-    const span = t('ironhud.of_hit', { pct: hitPct(r.hitPm, k.pm) });
-    return r.hits > 1 ? t('ironhud.times', { span, n: r.hits }) : span;
-  }
-  if (Number.isInteger(r.healHpPm)) return t('ironhud.of_health', { pct: sharePct(r.healHpPm, k.pm) });
-  return Number.isInteger(r.healPm) || shells(r) ? t('ironhud.of_hit', { pct: basicPct(shells(r) ? r.shieldPm : r.healPm, k.pm) }) : '';
-}
 const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');
 /* what the status a cast leaves does, by its row, at the tier the cast spends */
 function statusRows(r, tier) {
@@ -60,7 +51,8 @@ function statusRows(r, tier) {
   if (!s) return r.target === 'taunt' ? row('configure.applies', t('configure.taunt')) : '';
   if (s.parry) return row('configure.prevents', t('configure.next_attack', { secs: secs(s.durationMs) }));
   return row('configure.applies', s.durationMs ? t('configure.applies_for', { status: s.name, secs: secs(s.durationMs) }) : s.name)
-    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '');
+    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '')
+    + (s.armorPm < 0 ? row('ironhud.enemy_armor', MINUS + -s.armorPm / 10 + '%', { sub: true }) : '') + (s.tick && !s.heals ? row('ironhud.per_second', t('ironhud.of_basic', { pct: tickPct(s, tier) }), { sub: true }) : '');
 }
 /** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or '') }. */
 function abilityRows(a, c, p) {
@@ -71,7 +63,7 @@ function abilityRows(a, c, p) {
   return (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
     + (short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock }), { tone: 'loss' }) : '')
     + row('configure.targets', targetsOf(r))
-    + (lands ? row(landsLabel(r), lands) : '')
+    + (lands ? row(landsLabel(r), lands) : '') + effectRows(k)
     + (r.target === 'mark' ? row('configure.damage_taken', t('configure.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '')
     + (r.element ? row('configure.damage_type', elementName(r.element)) : '')
     + statusRows(r, k.version)

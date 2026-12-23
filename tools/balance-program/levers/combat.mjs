@@ -436,7 +436,7 @@ export const COMBAT = [
     def: 'status rows no move lands yet: a tick (blowPm of the source\'s blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster\'s defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled\'s key, 15 #20, lane/signatures-batch-3), each for durationMs',
     range: 'permille: takenPm, dealtPm, armorPm non-zero -999..1000; blowPm 1..1000; durations whole sub-steps (validate). PROVISIONAL, 15, 22 and 23\'s numbers',
     touches: 'nothing while hidden; then the party\'s damage (Poison, Burning Ground, Armor Break, Emboldened), blows taken (Weakened, Guarded), monster spells (Silenced) and healing (Renewing)', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
-    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/talent-effects.mjs', 'heal-over-time, status-strength, echo-and-carry'], ['tests/hunt-core/monster-spells.mjs', 'silenced-starts-nothing']], testReads: ['STATUSES', 'STATUS_KEYS'],
+    tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/signature-rules.mjs', 'the statuses a Signature lays'], ['tests/hunt-core/monster-spells.mjs', 'silenced-starts-nothing']], testReads: ['STATUSES', 'STATUS_KEYS'],
     perturb: NP('not-built', 'hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps)'),
     ev: 'CONFIRMED (read; tests/hunt-core/status-effects.mjs)' }),
   L('spell.status-keys', 'spells', 'global', 'Stacking keys: how one effect\'s sources count', {
@@ -483,7 +483,7 @@ export const COMBAT = [
   L('spell.own-effects', 'spells', 'content', 'Effects typed on a row itself (fx)', {
     rows: rows('fx on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'fx.*')),
     def: 'the keys a Talent can add, on the row from the start: Dig In gives its heal over 8 s (hotAll, hotMs), Clear Spring takes every harmful effect off each hero it heals (cleanse 9)',
-    range: 'as the Talent effect of the same key (src/core/hunt/talent-effects.js)',
+    range: 'as src/core/hunt/heal-rules.js and the ally kit read the key',
     touches: 'how even a heal is, and which boss effects a party can clear', out: SURVIVE, f: ['C-SPELL-HEAL'],
     perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
     ev: 'CONFIRMED (read)' }),

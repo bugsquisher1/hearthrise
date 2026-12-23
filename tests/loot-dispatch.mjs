@@ -393,6 +393,12 @@ const ARMS = {
       const work = mig('1575-stamina-to-work.sql');
       const loop = /do \$mig\$[\s\S]*?end \$mig\$;/g, patch = (work.match(loop) || []).find((d) => d.includes('t(n, fn, was, now_) order by n loop'));
       if (!patch) return ['HARNESS: 1575-stamina-to-work.sql no longer patches by one list'];
+      /* 1795-party-stamina-to-work.sql wrote hr_hunt_resume whole on 1575's image, so 1575's loop finds none of its own text there: 1575's image goes
+         back first (1186's body and 1575's patch, whose other bodies are already patched and skipped), and 1795 is laid again after 1681 */
+      const resume = bodyIn('1186-keep-going.sql', 'public.hr_hunt_resume(');
+      if (!resume) return ['HARNESS: 1186-keep-going.sql no longer restates hr_hunt_resume'];
+      await db.exec(resume);
+      await db.exec(patch);
       await db.exec(patch.replace('t(n, fn, was, now_) order by n loop', 't(n, fn, now_, was) order by n desc loop').replace(/^\s*continue when strpos.*$/m, ''));
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       /* 1638-early-levels-keep-going-catalogue.generated.sql moved the early grounds' Levels (the Sewer first), and 1186's and 1239's self-checks
@@ -404,8 +410,9 @@ const ARMS = {
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(work);
       /* 1645-work-amounts.sql patched the trade's after-hunt body after 1575, and 1681-work-switch-marker.sql the jobs view after 1645;
-         1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all */
-      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1689-work-row-each.sql', '1693-tool-fittings.sql']) await db.exec(mig(f));
+         1689-work-row-each.sql restated its quotes and 1693-tool-fittings.sql patched the job bodies after them all, and 1800-tools-wear-from.sql the job's close after it;
+         1795-party-stamina-to-work.sql restated hr_hunt_resume after 1575, and 1801-world-boss-after.sql after it */
+      for (const f of ['1645-work-amounts.sql', '1681-work-switch-marker.sql', '1689-work-row-each.sql', '1693-tool-fittings.sql', '1800-tools-wear-from.sql', '1795-party-stamina-to-work.sql', '1801-world-boss-after.sql']) await db.exec(mig(f));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
       /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
          1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */
@@ -495,6 +502,10 @@ function selfCheckOff(file = FILE) {
   return [m[1] + '\n' + m[2], m[1] + '\ncreate or replace function pg_temp.ld_selfcheck_off() returns void language plpgsql as $' + m[3] + '$'];
 }
 
+/* LD-IDEM lays the older files again as a retry of the tail would. The Talents of today (1809, 1810) dropped the tables and the presses those files
+   write, so it runs on the chain as it stood before them; what 1810 itself moves is its own guard's (tests/talent-roads.mjs, tests/schema-drift.mjs). */
+const BEFORE = Object.freeze({ 'LD-IDEM': '1808-weapon-abilities-purse-plan-cache.sql' });
+
 async function runArms(db, ctx, only) {
   const out = [];
   for (const [name, fn] of Object.entries(ARMS)) {
@@ -514,7 +525,13 @@ async function main() {
     let db;
     try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 400)); process.exit(1); }
     await ctx.H.pinDice(db);
-    const res = await runArms(db, ctx);
+    const res = await runArms(db, ctx, Object.keys(ARMS).filter((name) => !BEFORE[name]));
+    await db.close().catch(() => {});
+    for (const [name, upTo] of Object.entries(BEFORE)) {
+      const old = (await bootReplay({ upTo })).db;
+      res.push(...await runArms(old, ctx, [name]));
+      await old.close().catch(() => {});
+    }
     let bad = 0;
     for (const r of res) {
       if (r.problems.length) { bad++; for (const x of r.problems) console.error(`✗ ${r.name}: ${x}`); }

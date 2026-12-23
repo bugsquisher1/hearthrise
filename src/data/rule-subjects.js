@@ -100,9 +100,7 @@ const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 
    (the area moves' place, below), its rune the family's Plain one at 1 g. */
 /* THE MAGE'S TWO GATES ARE OUT (the decision audit, 2026-12-22): Frost Lance and Hoarfrost waited for 70% mana, which a four's Mage rarely had,
    so it stood on basics. A four, Steady, 4 paired seeds x 2 h: Level XP +12.9% (Thicket L12), +17.0% (Glade L22), +15.2% (Warrens L41), +13.9%
-   (Muster L60), net gold up as much, no death. With the styles in ROLE_DEFAULTS +30% to +34% on all four. The suggested route still walks
-   their roads after Fireball's (ROUTE_LATE, core/talents.js). */
-export const ROUTE_LATE = Object.freeze(['frost_lance', 'hoarfrost']);
+   (Muster L60), net gold up as much, no death. With the styles in ROLE_DEFAULTS +30% to +34% on all four. */
 /* THE AREA MOVES (playtest v0.2.127, P1: a Level 14 sword, a Level 24 mage and a Level 36 party never saw one): each style's
    area move stands LAST on its default set, so a bar the player never edited holds it. Each waits for its skill level
    (abilities.js `unlock`: the engine skips it and the bar strikes it until then) and fires on its own trigger; the server keeps

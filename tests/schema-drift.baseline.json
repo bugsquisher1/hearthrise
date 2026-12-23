@@ -7,15 +7,48 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
+<<<<<<< HEAD
  "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
+||||||| merged common ancestors
+<<<<<<<<< Temporary merge branch 1
+ "digest": "4b1233c764835bd38b2fa37aca8f69d3ece2e54f816351b1b9e569bcbe153680",
+||||||||| cd1e96df0e
+ "digest": "cd7ef2da1deae907e0e3c5e8408f44a94d4f847135bc232b4b89c6e73de0cd9c",
+=========
+ "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
+>>>>>>>>> Temporary merge branch 2
+=======
+ "digest": "44f60f3a89c8ad48fbd156d4b1485f897d9e6eec4252f6bc3843e37a1dbecbe4",
+>>>>>>> 7c6c914966
  "counts": {
   "relations": 475,
+<<<<<<< HEAD
   "functions": 1336,
+||||||| merged common ancestors
+<<<<<<<<< Temporary merge branch 1
+  "functions": 1333,
+||||||||| cd1e96df0e
+  "functions": 1331,
+=========
+  "functions": 1336,
+>>>>>>>>> Temporary merge branch 2
+=======
+  "functions": 1337,
+>>>>>>> 7c6c914966
   "policies": 127,
   "indexes": 700,
   "triggers": 174,
+<<<<<<< HEAD
   "constraints": 2267,
   "columns": 2868,
+||||||| merged common ancestors
+  "constraints": 2267,
+  "columns": 2868,
+>>>>>>>>> Temporary merge branch 2
+=======
+  "constraints": 2268,
+  "columns": 2869,
+>>>>>>> 7c6c914966
   "rls": 437,
   "event_triggers": 1
  },

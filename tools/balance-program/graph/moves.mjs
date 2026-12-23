@@ -232,10 +232,11 @@ export const LEVER_MOVES = Object.freeze({
   'gear.trait-rank-gate': [['+gear.special', 'a later entry Level opens a higher Trait rank on the ground (gear-steps.js maxRankAt), so more steps a found Trait can carry']],
   'ledger.aura': [['+gear.special', 'an aura is a party ledger row on every ally in reach (src/core/hunt/auras.js auraRowsOn), counted by clampLedger as the slices are']],
   'ledger.ramp-slices': [['+gear.special', 'a higher slice cap or an earlier ramp lets more conditional steps count on a hero at once (power-ledger.js clampLedger)']],
-  /* lane/roads-sample (17-talent-tree.md v3): dark behind TALENT_RULES.live; a build is ledger rows and move modifiers (src/core/talents.js grantsOf) */
-  'roads.rules': [['+gear.special', 'a dearer idle point (pointSharePm) takes more steps off a hero who leaves points unspent, as a ledger cost (talents.js grantsOf, the ranks slice)']],
-  'roads.nodes': [['+gear.special', 'a bigger node number is more steps or a stronger move modifier on the hero that owns it, inside the build slice (talents.js grantsOf)']],
-  'roads.near-fall': [['+gear.special', 'a wider near-fall band holds a near-fall row (Last Stand) more of the time (talent-rows.js holds)']],
+  /* the Talents (src/data/roads.js): each multiplies the hero's own number (src/core/hunt/road-rows.js) */
+  'roads.rules': [['+gear.special', 'more points, an earlier second Road or a dearer Bonus Rank curve put more Talents on the hero at a Level (core/roads.js pointsAt, bonusWorth)']],
+  'roads.nodes': [['+gear.special', 'a bigger Talent number is a stronger bonus on the hero that learned it (core/roads.js grantsOf, hunt/road-rows.js)']],
+  'roads.limits': [['+gear.special', 'a higher limit lets a stack of protection or party bonuses reach further (core/roads.js heldAt, hunt/heal-cut.js)']],
+  'signature.near-fall': [['+gear.special', 'a wider near-fall band fires a near-fall reaction more of the time (talent-rows.js nearFall)']],
   /* lane/flame-temper-build (21-flame-temper-imbue-loot.md): all dark behind hr_flags; the roller and the bench read them later */
   'flame.levers': [['+drop.base', 'a taller fire multiplies the Rare and Very Rare chance by (1 + luck) (inner-flame.js luckPm), read by the roller (wave 4)'],
     ['+sink.other', 'Remains burned on the fire are taken off the market (hr_flame_burn)']],

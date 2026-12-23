@@ -53,9 +53,9 @@ const STANDS = ACTION_SET_LIMITS.presets;
 const TALL = Object.freeze([56, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
 /** @type {ReadonlyArray<[string, () => string]>} */
-const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_ranged')], ['mage', () => t('annex.ld_arm_destruction')],
+const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_destruction')],
   ['healer', () => t('annex.ld_arm_restoration')]]);
-const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'destruction', 'restoration']);
+const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'crossbow', 'destruction', 'restoration']);
 const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
   food_weak: () => t('annex.ld_rd_food_weak') });
 

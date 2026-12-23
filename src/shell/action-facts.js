@@ -208,9 +208,9 @@ function blowShareLine(r, pm) {
   return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ pct: hitPct(r.hitPm, pm) }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: elementName(r.element) } : null));
 }
 
-/* What a ticking status `st` lands a second at the rune `tier`, against the hero's basic attack: the middle of its roll times its share of the
+/** What a ticking status `st` lands a second at the rune `tier`, against the hero's basic attack: the middle of its roll times its share of the
    hero's largest blow (status.js tickScale), at the tier's step. */
-const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
+export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
 
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */

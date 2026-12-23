@@ -126,14 +126,14 @@ async function pure(base) {
     const once = TS.plateOf({ gm: true, name: 'GM Tyler', level: null, title: null }).text;
     if (once !== 'GM Tyler' || !/^GM Marlow/.test(peer.text)) fails.push('WT-COVER a Game Master\'s plate says GM once: ' + JSON.stringify([once, peer.text]));
     const B = await imp('src/shell/widgets/bits.js');
-    const [MO, IT, DR, SB, SG, AB, MS, ST, TA, IM, HU, BC, HT, SX, HS] = await Promise.all(['src/data/monsters.js', 'src/data/items.js', 'src/data/drinks.js',
-      'src/data/supply-basics.js', 'src/data/signatures.js', 'src/data/abilities.js', 'src/data/monster-spells.js', 'src/data/statuses.js', 'src/data/talents.js',
+    const [MO, IT, DR, SB, SG, AB, MS, ST, IM, HU, BC, HT, SX, HS] = await Promise.all(['src/data/monsters.js', 'src/data/items.js', 'src/data/drinks.js',
+      'src/data/supply-basics.js', 'src/data/signatures.js', 'src/data/abilities.js', 'src/data/monster-spells.js', 'src/data/statuses.js',
       'src/data/imbue-rules.js', 'src/data/hunts.js', 'src/data/boss-calls.js', 'src/data/homestead-tiers.js', 'src/data/world/sandbox.js', 'src/world/home-scene.js'].map(imp));
     plate('a monster', idsOf(MO.MONSTERS).map(B.monsterName));
     const items = [...idsOf(IT.ITEMS), ...idsOf(DR.DRINK_ITEMS), ...idsOf(SB.BASIC_INDEX), ...idsOf(SG.SIGNATURES)];
     plate('an item', items.map(B.itemName));
     plate('a loot line', items.slice(0, 40).map((id, i) => B.itemName(id) + ' ×' + (i + 2) + ', ' + B.itemName(items[items.length - 1 - i])));
-    plate('an ability source', [...idsOf(AB.ABILITIES), ...idsOf(MS.MONSTER_SPELLS), ...idsOf(ST.STATUSES), ...idsOf(TA.NODE_INDEX), ...idsOf(IM.IMBUE_RULES), 'basic'].map(B.abilityName));
+    plate('an ability source', [...idsOf(AB.ABILITIES), ...idsOf(MS.MONSTER_SPELLS), ...idsOf(ST.STATUSES), ...idsOf(IM.IMBUE_RULES), 'basic'].map(B.abilityName));
     plate('a hunt', Object.values(HU.HUNT_INDEX).map((h) => 'Walking to ' + h.name + ' (12 s)'));
     plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
     plate('a home deed', HT.PROPERTY_TIERS.map((t) => t.name));

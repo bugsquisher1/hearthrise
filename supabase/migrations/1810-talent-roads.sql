@@ -63,7 +63,7 @@ begin
       ('public.hr_talent_standing()', '1adbeb68ade033f47075f328d950a9be', '34159107df57162789ff224c15294a7e'),
       ('public.hr_talent_test_read(uuid,integer,jsonb)', 'c2487f16d2f0a686740266674d2d5686', '2002aba0316ddc1c8db4293d2d39bfe0'),
       ('public.hr_talents_live_of(uuid,integer)', '94916d0e97c23f6d7c2b14c517a09398', '7a287efd2814245301467a3941325bbc'),
-      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', 'f103bbcf0252f09d6c3a2368cb0d339e')
+      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', '222f4037e7b2517bd6f672cde225d130')
       ) x(sig, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or v_md5 not in (r.pre, r.post) then
@@ -420,12 +420,13 @@ returns jsonb language plpgsql stable security definer set search_path = public,
 declare s jsonb; v_lv int;
 begin
   -- TALENT-ROADS (1810): the envelope section `talents`; null while the switch is off, or for no hero. `asks`: auto-spend was never chosen, so
-  -- the client asks at the first point. `made`: the free new builds used, a weapon type. The saved builds themselves are hr_talent_builds.
+  -- the client asks at the first point, with `refunded`, the points this file gave back. `made`: the free new builds used, a weapon type. The saved builds themselves are hr_talent_builds.
   if not coalesce((select c.live from public.hr_talent_config c where c.id), false) then return null; end if;
   s := public.hr_talent_now(p_user, p_slot);
   if s is null then return null; end if;
   v_lv := (s->>'level')::int;
   return jsonb_build_object('live', true, 'level', v_lv, 'hand', s->'hand', 'auto', coalesce((s->>'auto')::boolean, false), 'asks', s->>'auto' is null and v_lv >= 2,
+    'refunded', case when s->>'auto' is null then coalesce((select l.n from public.hero_talent_log l where l.user_id = p_user and l.slot = p_slot and l.verb = 'refund' limit 1), 0) else 0 end,
     'points', jsonb_build_object('road', public.hr_talent_road_points(v_lv), 'hearth', public.hr_talent_hearth_points(v_lv), 'both', public.hr_talent_both_points(v_lv)),
     'weapons', s->'weapons', 'hearth', s->'hearth', 'favored', s->'favored', 'made', s->'made', 'active', s->'active',
     'builds', (select count(*) from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot), 'reset', public.hr_talent_reset_quote(p_user, p_slot));
@@ -699,6 +700,9 @@ begin
       v_id := public.hr_talent_keep(v_uid, p_slot, s, p_weapon, v_name, null, false);
       if v_id is null then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'build_empty')); end if;
     end if;
+    -- a planned build with no name that is already saved is not saved twice (a share code used again)
+    if v_b is not null and v_name is null then
+      select min(b.id) into v_id from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot and b.weapon = p_weapon and b.build = v_b and b.hearth = v_h; end if;
     if coalesce(v_id, 0) = 0 and (select count(*) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot) >= v_max then
       return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'too_many_builds')); end if;
     if v_b is null then
@@ -707,7 +711,7 @@ begin
         where b.user_id = v_uid and b.slot = p_slot and b.id = (s->>'active')::int and b.weapon <> p_weapon;
       v_id := public.hr_talent_keep(v_uid, p_slot, s, p_weapon, v_name, null, true);
       insert into public.hero_talents as t (user_id, slot, active) values (v_uid, p_slot, v_id) on conflict (user_id, slot) do update set active = excluded.active;
-    else
+    elsif v_id is null then
       v_id := coalesce((select max(b.id) from public.hero_talent_builds b where b.user_id = v_uid and b.slot = p_slot), 0) + 1;
       insert into public.hero_talent_builds (user_id, slot, id, name, weapon, build, hearth, used) values (v_uid, p_slot, v_id, v_name, p_weapon, v_b, v_h, false);
     end if;

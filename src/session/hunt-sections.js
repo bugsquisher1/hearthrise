@@ -1,13 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hunt-sections.js — THE HUNT'S ENVELOPE SECTIONS, READ SAFELY.
 //
-// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a
-// character's envelope (hunt, hunt_analyzer, hunt_settings, party, premium,
-// stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js
-// E1/E2); this module only READS the record the CharacterSession holds and
-// answers each section in the shape the panels draw, or null when the server
-// did not send it or sent something malformed. Null always means "show
-// nothing", never "show a default": a missing number is not invented.
+// PURE. HUNT_SCREEN_SPEC §1.5: the server projects six hunt sections into a character's envelope (hunt, hunt_analyzer, hunt_settings, party,
+// premium, stamina). Each one is REPLACED whole by every envelope (src/session/envelope.js E1/E2); this module only READS the record the
+// CharacterSession holds and answers each section in the shape the panels draw, or null when the server did not send it or sent something
+// malformed. Null always means "show nothing", never "show a default": a missing number is not invented.
 //
 // The shapes below are the SERVER's (lane S1: hr_hunt_section_view,
 // hr_hunt_settings_view, hr_hunt_analyzer_view, hr_hunt_party_view,

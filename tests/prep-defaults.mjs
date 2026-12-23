@@ -305,11 +305,12 @@ export async function rules(base) {
     const tank = [move('power_strike'), null, food, move('flame_strike')], bow = at('practice_bow', 'ranged', tank);
     const want = { 'a bow': [bow, '!Action Bar: wrong weapon type'], 'the sword': [at('iron_sword', 'shield', tank), ''], 'one ability that fires': [at('practice_bow', 'ranged', tank.concat(move('precision_shot'))), ''],
       'Mend alone': [at('practice_bow', 'ranged', [move('mend')]), ''], 'Mend beside them': [at('practice_bow', 'ranged', tank.concat(move('mend'))), '!Action Bar: wrong weapon type'],
+      'another weapon\'s small heal alone': [at('practice_bow', 'ranged', [move('red_harvest')]), ''], 'it beside their attacks': [at('practice_bow', 'ranged', [move('rend'), move('red_harvest')]), '!Action Bar: wrong weapon type'],
       'every one switched Off': [at('practice_bow', 'ranged', [move('power_strike', { enabled: false })]), ''], 'no weapon': [at(null, 'club', [move('precision_shot')]), ''] };
     for (const [who, [h, says]] of Object.entries(want)) if (line(h) !== says || ready(h) !== !!says) return 'with ' + who + ' reads ' + JSON.stringify([line(h), ready(h)]) + ', want ' + JSON.stringify(says);
     const before = serverBar(bow), r = await BA.addWeaponMoves(bow), sent = bow.calls, bar = serverBar(bow);
     if (!r.ok || sent.length !== 1 || sent[0][0] !== 'hr_action_set_options' || sent[0][1] !== 0) return 'Add Abilities answered ' + JSON.stringify(r) + ' and sent ' + JSON.stringify(sent.map((c) => c[0]));
-    const added = bar.filter((w, i) => w && !before[i]).map((w) => w.action.id), basic = ROLE_RULES.ranger.map((x) => x.action.id).concat('mend').filter((id) => ABILITIES[id].universal || ABILITIES[id].disciplines.includes('ranged'));
+    const added = bar.filter((w, i) => w && !before[i]).map((w) => w.action.id), basic = [...new Set(ROLE_RULES.ranger.map((x) => x.action.id).concat('bind_wounds'))].filter((id) => ABILITIES[id].disciplines.includes('ranged'));
     const now = basic.filter((id) => !(ABILITIES[id].unlock > 1));
     if (!now.length || added.join() !== now.join() || now.length === basic.length) return 'Add Abilities put ' + added + ' on a Level 1 bow\'s bar, want ' + now;
     if (before.some((w, i) => w && JSON.stringify(w) !== JSON.stringify(bar[i]))) return 'Add Abilities moved what the bar held: ' + ids(bar);
@@ -374,7 +375,7 @@ const MUTANTS = [
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
   M('Add writes over the first slot', 'src/shell/bar-assign.js', "  const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);", "  const free = wire.map((w, i) => i);"),
   M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
-  M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', 'ABILITIES[id] && !ABILITIES[id].universal);', 'ABILITIES[id]);'),
+  M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'),
   M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),
   M('a hero with no weapon is told of its bar', 'src/shell/hunt-go.js', '(equipmentOf(cs) || {}).weapon && barForAnother(s)', 'barForAnother(s)'),
   M('Before you go says nothing of the bar', 'src/shell/hunt-go.js', '    if (bar) out.push(bar);\n', ''),

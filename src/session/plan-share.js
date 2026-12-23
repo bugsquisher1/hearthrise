@@ -6,12 +6,12 @@
 //                               Start repeats), the stance, the company's two lines, and the Talents it has learned on the weapon type in
 //                               hand, with its Hearth (none while the Talents switch is off). Display only
 //   shareCodeOf(cs)             that plan as a code, or null (nothing to share yet)
-//   planChanges(cs, plan)       THE EDITOR: what a decoded plan would change on THIS hero, one row a part:
-//                               { part, to, from, state } with state 'same' (nothing to send), 'send', or why it cannot be sent ('closed':
-//                               the Talents switch is off, 'unread': the server's section
-//                               has not come)
+//   planChanges(cs, plan, kept) THE EDITOR: what a decoded plan would change on THIS hero, one row a part:
+//                               { part, to, from, state } with state 'same' (nothing to send), 'send', 'kept' (just saved), or why it cannot be sent ('closed':
+//                               the Talents switch is off, 'unread': the server's section has not come). `kept`: the build this window has
+//                               already saved
 //   usePlan(account, cs, plan)  THE PRESS: each 'send' row as the player's own existing intent, one after another, stopping at the first
-//                               refusal (the server's word is said). { ok, sent, error?, part? }
+//                               refusal (the server's word is said). { ok, sent, kept, error?, part? }, `kept` the build it saved
 //
 // Nothing here writes another player's state or any value that crosses to one: every send names this hero's slot and a catalogue word,
 // and the server checks each one (company-intents.js, danger-intents.js, carry-on-intents.js, talent-intents.js). Every screen number
@@ -62,7 +62,7 @@ export const shareCodeOf = (cs) => encodePlanCode(heroPlanOf(cs));
  * order. `to` and `from` are catalogue words (a build row's are { build, spent, level } and the hero's Level; it also carries `learned`, the points this
  * hero has spent on that weapon type); `state` says whether it is sent: a build goes to Saved Builds, never to what is learned.
  */
-export function planChanges(cs, plan) {
+export function planChanges(cs, plan, kept = null) {
   if (!plan) return [];
   const co = companyPlanOf(cs), d = dangerOf(cs), tl = talentsOf(cs);
   const rows = [];
@@ -80,7 +80,7 @@ export function planChanges(cs, plan) {
   if (plan.build) {
     const have = tl ? buildOf(tl, plan.build.weapon) : null;
     rows.push({ part: 'build', to: { build: plan.build, spent: pointsIn(plan.build), level: levelFor(plan.build) }, from: tl ? tl.level : null, learned: have ? pointsIn(have) : null,
-      state: !have ? 'closed' : same(have, plan.build) ? 'same' : 'send' });
+      state: !have ? 'closed' : same(have, plan.build) ? 'same' : plan.build === kept ? 'kept' : 'send' });
   }
   return rows;
 }
@@ -95,7 +95,7 @@ function sendPart(account, cs, row) {
 
 /** USE THIS PLAN: every row planChanges marks 'send', as this hero's own intents in order; the first refusal stops the rest. */
 export async function usePlan(account, cs, plan) {
-  let sent = 0;
+  let sent = 0, kept = null;
   for (const part of PLAN_PARTS) {
     /* read again before each part: the answer before it may have moved what the next one compares with */
     const row = planChanges(cs, plan).find((r) => r.part === part);
@@ -103,6 +103,7 @@ export async function usePlan(account, cs, plan) {
     const r = await sendPart(account, cs, row);
     if (!r || r.ok !== true) return { ok: false, sent, part, error: (r && r.error) || 'refused' };
     sent++;
+    if (part === 'build') kept = plan.build;
   }
-  return { ok: true, sent };
+  return { ok: true, sent, kept };
 }

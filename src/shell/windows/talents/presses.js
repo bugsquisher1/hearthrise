@@ -13,7 +13,7 @@ import { ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { t } from '../../../render/player-text.js';
 import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
-import { runIntent } from '../../intent-words.js';
+import { refusalText, runIntent } from '../../intent-words.js';
 import { atRank, commits, FULL, ranksOn, viewOf, withBoth, without } from './reading.js';
 import { pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
@@ -27,11 +27,12 @@ export function scratchOf(cs) {
 }
 /** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. */
 export const fresh = (sc) => Object.assign(sc, START, { ask: true });
-/** The question of the first point (or of the points given back), once an opening. */
+/** The question of the first point (or of the points given back), once an opening: true when it opened just now. */
 export function askOnce(v, sc) {
-  if (!sc.ask) return;
+  const opens = !!sc.ask && v.tl.asks && !!v.tl.hand && v.left.road + v.left.hearth > 0;
   sc.ask = false;
-  if (v.tl.asks && v.tl.hand && v.left.road + v.left.hearth > 0) sc.pop = 'auto';
+  if (opens) sc.pop = 'auto';
+  return opens;
 }
 
 const shut = (sc) => Object.assign(sc, { pop: null, commit: null, build: null });
@@ -64,7 +65,8 @@ function drop(sc, v) {
 
 /** One press; true when it was the window's. */
 export function actTalents(ctx, sc, v, action, el, repaint, o) {
-  const cs = ctx.character, who = ctx.account, run = (send, done) => runIntent(sc, repaint, send, t('roads.saving'), done, cs);
+  const cs = ctx.character, who = ctx.account;
+  const run = (send, done) => runIntent(sc, repaint, send, t('roads.saving'), done, cs);
   const keep = (r) => { if (r.builds) sc.builds = r.builds; };
   switch (action) {
     case 'tl-view': {
@@ -93,7 +95,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
       shut(sc);
       sc.pop = id && id !== was ? id : null;
       sc.follow = null;
-      if (sc.pop === 'saved') readBuilds(who, cs).then((r) => { Object.assign(sc, { builds: r.ok ? r.builds : sc.builds, buildsWhy: r.ok ? '' : r.error }); repaint(); });
+      if (sc.pop === 'saved') readBuilds(who, cs).then((r) => { Object.assign(sc, { builds: r.ok ? r.builds : sc.builds, buildsWhy: r.ok ? '' : refusalText(r, cs) }); repaint(); });
       repaint();
       return true;
     }

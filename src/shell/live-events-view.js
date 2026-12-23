@@ -6,7 +6,7 @@
 //   plateLines(cs)            the plate over the World (widgets/event-plate.js): an event on now, or starting within a day; on a quiet
 //                             weekend ONE quiet line naming what comes next and in how many days (D-7: the banner always says what is next)
 //   rowLines(cs, hunt)        a Hunts line: an XP event or a ground weekend only where it names the ground
-//   groundLines(cs, hunt)     the ground's page: every XP event and ground weekend on now that reaches this ground
+//   groundLines(cs, hunt)     the ground's page: every XP event and ground weekend on now that reaches this ground, and its weekend in the week before
 //   findsOn(cs)               what a ground weekend on now makes a Rare worth on its ground, for the chances the pages print
 //   sheetXpLine(cs)           the Character sheet's experience bonus line: every XP event on now, its name and what it adds
 //   fireLines(cs)             the Great Hearth's fire (D-7 section 1.5): its marks, when it lights and at what size, the fuel to the next mark
@@ -103,7 +103,7 @@ export function plateLines(cs) {
     if (x.state === 'later') continue;
     const { e, w } = x;
     const soon = x.state === 'soon';
-    const when = soon ? t('events.plate_starts', { left: timeLeft(e.startsMs - x.ref) }) : t('events.plate_ends', { left: timeLeft(e.endsMs - x.ref) });
+    const when = soon ? t(e.dial === 'findPm' ? 'events.plate_starts_finds' : 'events.plate_starts', { pct: dec(pctOf(e.pm)), left: timeLeft(e.startsMs - x.ref) }) : t('events.plate_ends', { left: timeLeft(e.endsMs - x.ref) });
     out.push({ id: e.id, head: fill(soon ? w.name : w.chip, x), when, title: fill(soon ? w.soon : w.on, x),
       soon, gain: gains(e), ending: ending(x), hunt: groundOf(e) });
   }
@@ -126,11 +126,16 @@ export function rowLines(cs, hunt) {
   return out;
 }
 
-/** The ground's page: [{ id, head, tail, plain }] for each XP event or ground weekend on now that reaches it: its percent and when it ends. */
+/** The ground's page: [{ id, head, tail, plain }] for each XP event or ground weekend on now that reaches it: its percent and when it ends; a ground
+    weekend from a week before it starts (`plain`), so a hunt can be planned for it (played 2026-12-23: the Glade's page said nothing the day before). */
 export function groundLines(cs, hunt) {
   const out = [];
   for (const x of eventsNow(cs)) {
-    if (!ON.has(x.state) || !gains(x.e) || !reaches(x.e, hunt)) continue;
+    if (!gains(x.e) || !reaches(x.e, hunt)) continue;
+    if (!ON.has(x.state)) {
+      if (x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS) out.push({ id: x.e.id, head: fill(x.w.next, x), plain: true, tail: t('events.starts_in', { left: timeLeft(x.e.startsMs - x.ref) }) });
+      continue;
+    }
     out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false,
       tail: t('events.ends_in', { left: timeLeft(x.e.endsMs - x.ref) }) });
   }

@@ -25,9 +25,9 @@ const cell = (words, tone = '', note = '') => '<b' + (tone ? ' class="is-' + ton
 const points = (count) => (count ? t('share.build_points', { count }) : '');
 /* a code's Talents go to Saved Builds, which learns nothing by itself: Current is what is learned on that weapon type */
 function buildHtml(r) {
-  const sends = r.state === 'send';
-  return '<span>' + esc(t('share.part_build')) + (sends ? '<small>' + esc(t('annex.ps_keeps')) + '</small>' : '') + '</span>' + cell(points(r.learned) || t('annex.none')) + '<i' + (sends ? ' class="is-go"' : '') + '></i>'
-    + (sends ? cell(points(r.to.spent), 'gold', r.to.level > r.from ? t('share.build_past') : '') : cell(t('share.state_' + r.state), r.state === 'same' ? 'same' : 'loss'));
+  const sends = r.state === 'send', saves = sends || r.state === 'kept';
+  return '<span>' + esc(t('share.part_build')) + (saves ? '<small>' + esc(t('annex.ps_keeps')) + '</small>' : '') + '</span>' + cell(points(r.learned) || t('annex.none')) + '<i' + (sends ? ' class="is-go"' : '') + '></i>'
+    + (sends ? cell(points(r.to.spent), 'gold', r.to.level > r.from ? t('share.build_past') : '') : cell(t('share.state_' + r.state), saves || r.state === 'same' ? 'same' : 'loss'));
 }
 function tableHtml(list, partWords) {
   return ['annex.ps_setting', 'annex.ps_now', '', 'annex.ps_code'].map((k) => '<span class="is-head">' + (k ? esc(t(k)) : '') + '</span>').join('')
@@ -55,7 +55,7 @@ export function patchShare(host, ctx, sc, partWords) {
   const wrong = CODE_ERRORS.includes(sc.error);
   text(said, wrong ? t('share.err_' + sc.error) : '');
   cls(at('.sm-ps-paste').parentNode, 'is-bad', wrong);
-  const read = at('[data-hs-act="ps-read"]'), list = planChanges(cs, sc.draft), sends = list.filter((r) => r.state === 'send').length;
+  const read = at('[data-hs-act="ps-read"]'), list = planChanges(cs, sc.draft, sc.kept), sends = list.filter((r) => r.state === 'send').length;
   cls(read, 'is-lead', !sc.draft);
   attr(at('.sm-ps-plan'), 'hidden', sc.draft ? null : '');
   if (!sc.draft) return;

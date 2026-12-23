@@ -26,7 +26,7 @@ import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxShort,
 import { pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
-const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 461, 584]), FAVORED_W = Object.freeze([54, 72, 86]), FAVORED_Y = 38;
+const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38;
 
 export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
   + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-sum"></div><div class="itl-over"></div></div>';
@@ -112,7 +112,7 @@ function summaryHtml(v, sc, book) {
   };
   const more = rest.length - shown.length;
   return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4><p>' + esc(weaponName(v.weapon)) + '</p>' + shown.map(line).join('')
-    + (more > 0 ? '<button type="button" class="itl-line is-link" data-hs-act="tl-side" data-side="bonuses"><span>' + esc(t('roads.more_n', { count: more })) + '</span><b>\u203a</b></button>' : '') + (shown.length && base.length ? '<hr class="ik-groove">' : '') + base.map(line).join('')
+    + (more > 0 ? '<div class="itl-line"><button type="button" class="hs-goto" data-hs-act="tl-side" data-side="bonuses">' + esc(t('roads.more_n', { count: more })) + '</button></div>' : '') + (shown.length && base.length ? '<hr class="ik-groove">' : '') + base.map(line).join('')
     + (keys.length ? '' : '<div class="itl-line"><span>' + esc(t('roads.no_bonuses')) + '</span></div>');
 }
 

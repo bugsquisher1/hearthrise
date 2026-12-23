@@ -350,7 +350,7 @@ const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, 
     union all select item_id, 1 from public.player_equipment where user_id = $1 and slot = 0
     union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
 
-/* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls two to three minutes in.
+/* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls about five minutes in.
    The boots go on at +20 s and land at the seed horizon; the helm is pressed in the last seconds and is still on its way when the hero falls. */
 async function swapThenDie(db, door) {
   const { H, M } = await swapHarness();
@@ -367,7 +367,7 @@ async function swapThenDie(db, door) {
       beforeEnter: async () => { await clearRate(db, uid); const r = await saveSetup(db, uid, 0, 'Tank'); if (!r || r.ok !== true) throw harnessError('saving Tank answered ' + JSON.stringify(r)); } });
     const units = await unitsOf(db, uid);
     let r, mid = null;
-    for (let t = 10000; t <= 300000; t += 10000) {
+    for (let t = 10000; t <= 420000; t += 10000) {   /* (to seven minutes: a tank's starting bar holds Stand Fast since 2026-12-23, so it falls at about five) */
       await pinNow(h.from + t);
       const res = await M.HS.settleHunt({ exec, user: uid, slot: 0, grounds: H.groundsOf(M), atMs: h.from + t, ...(door.project ? { mode: door.mode, bucket: null, project: true, live: true } : { mode: door.mode, session: h.sid }) });
       if (!res || (res.outcome !== 'paid' && !['no_hunt', 'below_min_span'].includes(res.reason))) out.push(door.name + ': the settle at +' + t + ' answered ' + JSON.stringify(res).slice(0, 160));

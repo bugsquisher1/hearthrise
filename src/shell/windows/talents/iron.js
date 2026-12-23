@@ -79,7 +79,7 @@ export function patchBody(host, ctx) {
   const cs = ctx.character, sc = scratchOf(cs), root = host.querySelector('.itl'), v = viewOf(cs, sc);
   if (!v) return;
   settle(v, sc);
-  askOnce(v, sc);
+  const asked = askOnce(v, sc);
   askSheet(cs, sc);
   const book = bookOf(root), over = root.querySelector('.itl-over-foot');
   attr(root.querySelector('.itl-back'), 'data-ic-tip', book.add('back', { name: t('roads.back_tip') })['data-ic-tip']);
@@ -93,6 +93,8 @@ export function patchBody(host, ctx) {
   draw(root.querySelector('.itl-foot'), footHtml(v, sc, book));
   draw(over, popHtml(ctx, sc, v, Date.now(), book));
   attr(over, 'data-pop', sc.pop || '');
+  /* a question nobody pressed for takes the keys, so Escape shuts it and not the window under it */
+  if (asked) over.querySelector('[aria-pressed="true"], button').focus({ preventScroll: true });
   /* the panel's lines would show through at the edges of one that stands over it */
   cls(root, 'is-under', (sc.pop === 'saved' || sc.pop === 'commit') && !!over.firstChild);
   fit(root, sc, v);

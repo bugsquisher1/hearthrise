@@ -30,7 +30,7 @@ const DRAW = {
   act: (p) => '<div class="itl-act"><p class="itl-why">' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + '</p>' + IK.btn(p.label, { act: p.act, primary: p.primary && !p.off, off: p.off, attrs: p.attrs }) + '</div>',
   choice: (p, ctx) => '<button type="button" class="ik-panel itl-choice' + (p.on ? ' is-sel' : '') + (p.off || p.dim ? ' is-dim' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '>' + pic(ctx, p.icon) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.small) + '</small></span>'
     + (p.value ? '<em>' + esc(p.value) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</em>' : '') + (p.facts ? '<span class="itl-facts">' + p.facts.map(([k, v, tone]) => '<small>' + esc(k) + '</small><span class="is-' + tone + '">' + esc(v) + '</span>').join('') + '</span>' : '') + '</button>',
-  list: (p, ctx, book) => '<div class="itl-list">' + partsHtml(ctx, p.rows, book) + '</div>',
+  list: (p, ctx, book) => '<div class="' + (p.across ? 'itl-three' : 'itl-list') + '">' + partsHtml(ctx, p.rows, book) + '</div>',
   name: (p) => '<label class="itl-name"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
 };
 const partsHtml = (ctx, parts, book) => parts.map((p) => DRAW[p.p](p, ctx, book)).join('');
@@ -58,6 +58,6 @@ export function footHtml(v, sc, book) {
 export function popHtml(ctx, sc, v, now, book) {
   const p = popOf(v, sc, now);
   if (!p) return '';
-  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
+  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide || p.across ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
     + (p.acts.length ? '<div class="itl-act">' + p.acts.map((b) => IK.btn(b.label, { act: b.act, primary: b.primary, off: b.off, attrs: b.attrs })).join('') + '</div>' : '') + '</div>';
 }

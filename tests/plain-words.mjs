@@ -193,11 +193,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en bar.target_party_shield': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en bar.effect_heal_hp': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en bar.effect_alone': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en talents.js NODE_INDEX.spring_tide.w1.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en talents.js NODE_INDEX.protective_ward.w2.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en talents.js NODE_INDEX.turning_cut.x2.options.0.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en talents.js NODE_INDEX.rend.x2.options.2.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
-  'en talents.js NODE_INDEX.rend.w4.tip': ['second-person', 'an ability\'s effect on the hero, the genre\'s tooltip voice for effects'],
   'en character.c_target_above': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_target_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_target_casting': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
@@ -205,9 +200,6 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en character.c_healer_mana_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_tank_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
   'en character.c_healer_below': ['second-person', 'a clause of a Trait\'s sentence, in the language guide\'s own words (section 10): the hero\'s own target, tank or healer'],
-  'en roads.who_melee': ['second-person', 'a clause of a talent\'s sentence, never drawn alone, in the owner-approved Talents prototype\'s own words: the enemies the hero\'s effect lands on'],
-  'en roads.who_hit': ['second-person', 'a clause of a talent\'s sentence, never drawn alone, in the owner-approved Talents prototype\'s own words: the enemies the hero\'s effect lands on'],
-  'en roads.who_crit': ['second-person', 'a clause of a talent\'s sentence, never drawn alone, in the owner-approved Talents prototype\'s own words: the enemies the hero\'s effect lands on'],
   'en shop.piece_yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
   'en market.yours': ['second-person', 'an ownership marker beside the player\'s own entry'],
   'en town.you': ['second-person', 'an ownership marker beside the player\'s own entry'],
@@ -238,7 +230,6 @@ export const OWED = Object.freeze(/** @type {Record<string, string>} */ ({
   "en bar.runes_when": "question-heading",
   "en bar.setup_when": "question-heading",
   "en hud-widgets.js HUD_WIDGETS.2.about": "question-heading",
-  "en talents.js NODE_INDEX.hearth.tip": "question-heading",
 
 }));
 

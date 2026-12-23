@@ -9,8 +9,8 @@
 // suits it best, inside the hero's gear slice with Traits (conditionalStepsMax 20), measured on the dominance check (29 section 3.8), never
 // typed as steps: a Signature's rule is a mechanic (a shield, a cooldown, a mark moved, a reset, a timed boon), and the Lab reads what it buys.
 //
-// A RULE IS REACTION ROWS, the engine pieces the Roads, Signatures and Traits share (src/core/hunt/reactions.js; the vocabulary is
-// src/data/talents.js REACT_ON / REACT_DO / REACT_FIELDS, one list for all three), never code of its own:
+// A RULE IS REACTION ROWS, the engine pieces Signatures and Traits share (src/core/hunt/reactions.js; the vocabulary the tests hold
+// every row to is tests/hunt-core/fixtures/react-check.mjs), never code of its own:
 //   on        the moment: hit, kill, death (any monster's, whoever's blow), heal (a cast heal landing on a hero), hp_below (the wearer's own
 //             health under `belowPm` after a blow), taunt, shield_break (a shell the wearer cast), cast (the wearer's own cast landed:
 //             the HP its hits took, the monsters its status landed on), absorb (a monster's blow a shell the wearer cast took), ...
@@ -216,7 +216,7 @@ export const SIGNATURES = Object.freeze({
       { on: 'hit', of: 'precision_shot', do: 'reset', move: 'raking_shot', ms: 1000, capMs: 4000 }] }),
   wyvern_barb_crossbow: sig({ id: 'wyvern_barb_crossbow', n: 12, name: 'Wyvern Barb Crossbow', slot: 'weapon', weapon: 'ranged', move: 'raking_shot',
     home: { kind: 'monster', id: 'crag_wyvern' }, best: { seat: 'ranger', ground: 'wyvern_roost' },
-    tip: 'Skewer: also Poisons every monster hit (20% of its damage over 6s)',
+    tip: 'Skewer also Poisons every monster it hits (20% of Skewer\'s damage over 6s)',
     reacts: [{ on: 'hit', of: 'raking_shot', do: 'status', status: 'poison', pm: 200 }] }),
   hall_fire_wand: sig({ id: 'hall_fire_wand', n: 13, name: 'Hall Fire Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
     home: { kind: 'monster', id: 'lord_krell' }, best: { seat: 'mage', ground: 'krells_hold' },
@@ -232,7 +232,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'shield_break', do: 'boon', status: 'kindled' }] }),
   bargemans_pole: sig({ id: 'bargemans_pole', n: 17, name: 'Bargeman\'s Pole', slot: 'weapon', weapon: 'magic', move: 'greater_mend',
     home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Greater Mend on a target below 45% health: also gives 10% damage reduction for 2s',
+    tip: 'Greater Mend on a target below 45% health also grants that target 10% damage reduction for 2s',
     reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 450, do: 'boon', status: 'guarded', ms: 2000 }] }),
   drovers_hat: sig({ id: 'drovers_hat', n: 21, name: 'Drover\'s Hat', slot: 'helmet', move: 'protective_ward', needs: 'any_shield',
     home: { kind: 'monster', id: 'drover' }, best: { seat: 'healer', ground: 'ox_road' },
@@ -340,14 +340,15 @@ export const SIGNATURES = Object.freeze({
     costs: { of: 'spell', pay: 'hp', aboveHpPm: 700 }, reacts: [] }),
   convoy_bell: sig({ id: 'convoy_bell', n: 45, name: 'Convoy Bell', slot: 'necklace',
     home: { kind: 'monster', id: 'wagonmaster' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'With Lead Rein in your party: your heals on its wearer heal 30% more while it is below half health',
-    aura: { healPm: 300, to: 'with', with: 'lead_rein', belowPm: 500 }, reacts: [] }),
+    tip: 'Your heals are 20% stronger on an ally who wears the Lead Rein and is below half health',
+    aura: { healPm: 200, to: 'with', with: 'lead_rein', belowPm: 500 }, reacts: [] }),
   lead_rein: sig({ id: 'lead_rein', n: 46, name: 'Lead Rein', slot: 'belt',
     home: { kind: 'monster', id: 'wagonmaster' }, best: { seat: 'tank', ground: 'muster_barrows' },
     /* (CUT from 15%: the Rein's own half read 19.0 pace steps, over the band; 7.5% read 10.0, the Bell's half at 30% 9.1: each piece of
-       the pair sized as one Signature, 15 "Batch 4, measured") */
-    tip: 'With Convoy Bell in your party: below half health, you take 7.5% less damage',
-    aura: { takenPm: -75, with: 'convoy_bell', belowPm: 500 }, reacts: [] }),
+       the pair sized as one Signature, 15 "Batch 4, measured". CUT again 2026-12-23, 30% to 20% and 7.5% to 5%: on the weapon types' own
+       abilities the pair read +7.7% party XP; two Signatures are worth about 4% together, and this reads +5.7%) */
+    tip: 'When an ally wears the Convoy Bell, you take 5% less damage while you are below half health',
+    aura: { takenPm: -50, with: 'convoy_bell', belowPm: 500 }, reacts: [] }),
 
   /* ── BATCH 5 (lane/signatures-batch-5): Stagger's, Parry's and Gash's (#8, and two new numbers, 47 and 48) ── */
   stable_trolls_maul: sig({ id: 'stable_trolls_maul', n: 8, name: 'Stable Troll\'s Maul', slot: 'weapon', weapon: 'hammer', move: 'stagger',

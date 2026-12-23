@@ -1,14 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/render/source-names.js — WHAT A HUNT EVENT'S SOURCE IS CALLED (lane/client-talent-floaters, 2026-11-23).
 //
-// PURE. A hunt event names what did it by id: a `dmg` or a `heal` its `ability`, a status event its `status`. Since the engine
-// pieces (lane/talent-effects) that id is not always a move: a Mending tick names its status, a Draining Sickness heal its reaction,
-// a guard's share or an overkill its engine piece. One reader for every surface that writes the id as words (the combat log,
+// PURE. A hunt event names what did it by id: a `dmg` or a `heal` its `ability`, a status event its `status`. That id is not
+// always a move: a Mending tick names its status, a Signature's heal the Signature, an overkill its engine piece. One reader for every surface that writes the id as words (the combat log,
 // the analyzer's attacks, the hunt report's healing), in this order:
 //   a move              src/data/abilities.js moveName (a move that is gone keeps its name: an old hunt's Mend)
 //   a monster's spell   src/data/monster-spells.js `n`; on a formula ground its role's (src/data/monster-roles.js roleSpellRow: `mf_brute`)
 //   a status            src/data/statuses.js `name` (a status is a row, and its name is the row's)
-//   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: damage.js `bodyguard`, reactions.js `carry`)
+//   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: reactions.js `reflect`, `carry`)
+//   a worn Signature    its row's `name` (src/data/signatures.js): a heal its rule made (signature-rules.js) carries the Signature's id
 //   a worn Trait        its row's `name` (src/data/traits.js through gear-steps.js): a `dmg` or `heal` event's `tr` names the Traits that
 //                       held on it (src/core/hunt/trait-rules.js), on a hero that wears a Trait piece (live in v0.3.0)
 //   a worn imbuement    its row's `name` (src/data/imbue-rules.js): a worn Leech's heal names it (src/core/hunt/imbue-leech.js, damage.js
@@ -39,6 +39,7 @@ import { moveName } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
+import { SIGNATURES } from '../data/signatures.js';
 import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
@@ -59,6 +60,7 @@ export function nameOf(id) {
   if (derived) return derived.n;
   if (Object.hasOwn(STATUSES, id)) return STATUSES[id].name;
   if (hasText('fight.piece_' + id)) return t('fight.piece_' + id);
+  if (Object.hasOwn(SIGNATURES, id)) return SIGNATURES[id].name;
   if (Object.hasOwn(TRAITS, id)) return TRAITS[id].name;
   if (Object.hasOwn(IMBUE_RULES, id)) return IMBUE_RULES[id].name;
   return null;

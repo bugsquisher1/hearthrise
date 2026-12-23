@@ -35,6 +35,7 @@ export const SHARE_TEXT = Object.freeze({
   now_none: 'Current: None',
   /* why a row is not sent */
   state_same: 'Same',
+  state_kept: 'Saved',
   state_closed: 'Locked',
   state_no_ground: 'Requires a Hunting Ground',
   state_unread: 'Loading…',

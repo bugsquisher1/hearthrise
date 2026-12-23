@@ -390,12 +390,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/boss-call-window.mjs
-      # tests/roads-window.mjs
-      - name: Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/roads-window.mjs
-          node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-2 ── THE SECOND HALF OF db-replay, SPLIT OUT 2026-09-20. Same
@@ -2348,7 +2342,7 @@ jobs:
           node tests/hunt-door.mjs
           node tools/mutant-gate.mjs node tests/hunt-door.mjs --selftest
       # tests/hunt-event-names.mjs
-      - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
+      - name: Every hunt event reaches the screen named (a played hunt's log lines, floats and report names, every status, Signature and piece)
         if: ${{ !cancelled() }}
         run: |
           node tests/hunt-event-names.mjs
@@ -3997,18 +3991,18 @@ jobs:
         run: |
           node tools/gen-first-rare.mjs --check
           node tools/mutant-gate.mjs node tools/gen-first-rare.mjs --selftest
+      # tools/gen-roads.mjs
+      - name: The Talent catalogue - generated from src/data/roads.js, every refusal bites (gen-roads)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-roads.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-roads.mjs --selftest
       # tools/gen-skill-curve.mjs
       - name: The skill curves - generated from src/data/core-model.js, the Level clock and Inner Flame's, every refusal bites (gen-skill-curve)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-skill-curve.mjs --check
           node tools/mutant-gate.mjs node tools/gen-skill-curve.mjs --selftest
-      # tools/gen-talents.mjs
-      - name: The Roads catalogue - generated from src/data/talents.js, every refusal bites (gen-talents)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/gen-talents.mjs --check
-          node tools/mutant-gate.mjs node tools/gen-talents.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-57: the Phone touch mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/phone-touch.mjs --shard, 1/2 beside the
@@ -6298,7 +6292,7 @@ jobs:
           node tests/plan-share.mjs
           node tools/mutant-gate.mjs node tests/plan-share.mjs --mutate
       # tests/recruit-company.mjs
-      - name: The recruited company's first party hunt - the bow shoots and Talent points are spent as suggested or on the saved plan, both doors (1038, 1069, 1073)
+      - name: The recruited company's first party hunt - the bow shoots and auto-spend places each Talent point, both doors (1038, 1810)
         if: ${{ !cancelled() }}
         run: |
           node tests/recruit-company.mjs
@@ -6315,6 +6309,12 @@ jobs:
         run: |
           node tests/store-day-budget.mjs
           node tools/mutant-gate.mjs node tests/store-day-budget.mjs --mutate
+      # tests/talent-roads.mjs
+      - name: The Talents on the server - its points, builds and auto-spend are the game's own, and every press costs and refuses what the approved table says (1810)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/talent-roads.mjs
+          node tools/mutant-gate.mjs node tests/talent-roads.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
@@ -6884,7 +6884,7 @@ jobs:
           node tests/storage-iron.mjs
           node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
       # tests/talents-iron.mjs
-      - name: Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
+      - name: The Talents window in both looks - the server's numbers, one ask a press, whole at both sizes and in three languages
         if: ${{ !cancelled() }}
         run: |
           node tests/talents-iron.mjs

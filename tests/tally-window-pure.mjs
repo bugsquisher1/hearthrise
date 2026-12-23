@@ -45,6 +45,9 @@
 //   TW-17 THE CREATURE'S HEAD: a creature in the head set has a face, one the set lacks none
 //   TW-21 CRITIC 1 F8 and F21: a day whose pay is used up says "paid after reset" (the header's clock) on the Take rows, a done entry and the
 //         HUD; a task far above the hero's Level says so on its row
+//   TW-23 THE DAY ENDS UNDER A HERO IN TOWN: past the server's day_ends_at an open hero is read again (town-poll.js settleNewDay), spread over
+//         the pages open at the reset, never in a hunt, slower each time, and no more once a new day is named (its page: tally-window.mjs TW-25)
+//   TW-24 "You've outgrown ..." is said until she pays another task
 //   TW-7  FAIL SAFE: with no tally section nothing is read and she says nothing
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -103,7 +106,8 @@ function cssWords(base) {
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
-    HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js') };
+    HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
+    TP: await imp('src/session/town-poll.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -267,6 +271,37 @@ async function pure(base) {
     if (f('gray_wolf')?.src !== 'assets/icons-bundle/pixel/heads/gray_wolf.png' || f('farmhand') === null || f('not_a_creature') !== null || f(undefined) !== null) fails.push('TW-17 faceOf reads ' + JSON.stringify([f('gray_wolf'), f('not_a_creature')]));
   }
 
+  { // TW-23 THE DAY ENDS UNDER A HERO IN TOWN (played 2026-12-23: 3 of 3 paid, a fourth task done, the page left open over the reset: no pay until a
+    // reload): past the server's `day_ends_at` the hero is read again, spread, never in a hunt, slower each time, and no more once a new day is named
+    const END = Date.parse(TALLY.day_ends_at);
+    const heroAt = (sections, receivedAt) => { const e = Object.assign(clone(BASE_ENV), clone(sections)), st = { server: END - 60000, mono: 50000, loads: 0, e };
+      st.cs = { slot: 0, status: 'ready', receivedAt, read: (k) => e[k], serverNow: () => st.server, now: () => st.mono, load: async () => { st.loads++; } };
+      st.go = async (ms) => { st.server += ms; st.mono += ms; const asked = M.TP.settleNewDay(st.cs); for (let i = 0; i < 6; i++) await Promise.resolve(); return asked; };
+      return st; };
+    const h = heroAt(TOWN, 4000);
+    if (await h.go(0) || await h.go(60500)) fails.push('TW-23 the hero was read again before the day ended');
+    if (await h.go(4000)) fails.push('TW-23 every open page asks in the reset\'s first second (no spread)');
+    if (!(await h.go(1000)) || h.loads !== 1) fails.push('TW-23 the day ended and the hero in town was never read again');
+    let asks = 0;
+    for (let i = 0; i < 4 * 60; i++) if (await h.go(250)) asks++;
+    if (asks < 1 || asks > 4) fails.push('TW-23 with yesterday still named, a minute asked ' + asks + ' times (want 1 to 4)');
+    h.e.tally = Object.assign(clone(TALLY), { paid_today: 0, day_ends_at: '2025-10-18T18:00:00.000Z' });
+    const before = h.loads;
+    for (let i = 0; i < 4 * 60; i++) await h.go(250);
+    if (h.loads !== before) fails.push('TW-23 a new day was named and the hero is still read again');
+    const out = heroAt({ tally: TALLY }, 0), none = heroAt(Object.assign(clone(TOWN), { tally: null }), 0);
+    if (await out.go(120000)) fails.push('TW-23 a hero in a hunt was read again (its own answers bring the day)');
+    if (await none.go(120000)) fails.push('TW-23 a hero with no tally section was read again');
+  }
+
+  { // TW-24 (played 2026-12-23): "You've outgrown Mill Cellar" is said until she pays another task, not over two later pays and into the next day
+    const gone = [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T09:00:00.000Z' }];
+    const say = (recent) => M.TW.keeperSay(M.TS.tallyOf(characterOf(Object.assign(clone(TOWN), { tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent }) }))), false, false, false, gone);
+    const pay = (at) => [{ claim: 'c1', task: 'thicket_gray_wolves', gold: 480, item: 'apprentice_body', qty: 1, pick: 'piece', at }];
+    const lines = [say([]), say(pay('2025-10-17T08:00:00.000Z')), say(pay('2025-10-17T10:00:00.000Z'))];
+    if (!/outgrown/.test(lines[0]) || lines[1] !== lines[0] || /outgrown/.test(lines[2])) fails.push('TW-24 a task she let go reads ' + JSON.stringify(lines));
+  }
+
   { // TW-7 FAIL SAFE: with no tally section nothing is read, so nothing is drawn or taken, and she says nothing
     const none = M.TS.tallyOf(characterOf({ tally: null }));
     if (none !== null) fails.push('TW-7 tallies were invented: ' + JSON.stringify(none));
@@ -295,9 +330,9 @@ const MUTANTS = [
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],
   ['her line is the same in every state', 'src/shell/windows/tally.js', "  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);", "  return t('tally.say_none');\n  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);"],
   /* QA pass 16 item 2 (1133-tally-outgrown.sql): what she let go is said, read off her answer */
-  ['she never says what she let go', 'src/shell/windows/tally.js', '  const gone = !open && Array.isArray(released) ? released[0] : null;', '  const gone = null;'],
+  ['she never says what she let go', 'src/shell/windows/tally.js', 'letGo = !open && Array.isArray(released) ? released[0] : null;', 'letGo = null;'],
   ['her answer drops what she let go', 'src/session/tally-intents.js', '      released: Object.freeze((Array.isArray(b.released) ? b.released : [])', '      released: Object.freeze(([])'],
-  ['what she let go speaks over a task just taken', 'src/shell/windows/tally.js', '  const gone = !open && Array.isArray(released) ? released[0] : null;', '  const gone = Array.isArray(released) ? released[0] : null;'],
+  ['what she let go speaks over a task just taken', 'src/shell/windows/tally.js', 'letGo = !open && Array.isArray(released) ? released[0] : null;', 'letGo = Array.isArray(released) ? released[0] : null;'],
   /* TW-15, TW-17: the once note's reader and the creature's head */
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
@@ -305,10 +340,17 @@ const MUTANTS = [
   ['her pay line forgets the cache', 'src/shell/windows/tally.js', "paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid'", "'tally.say_paid'"],
   ['the board changes its order with the daily board off', 'src/shell/windows/tally.js', '  if (daily) open.sort(', '  open.sort('],
   ['a hero alone reads a four\'s time', 'src/shell/windows/tally.js', "const time = four ? (o.party ? ", "const time = four ? (true ? "],
+  /* TW-23: the day that ends under an open page */
+  ['a day that ended is never read again', 'src/session/town-poll.js', 'serverNow < ends + DAY_SLACK_MS) return false;', 'true) return false;'],
+  ['every page asks in the reset\'s first second', 'src/session/town-poll.js', '% DAY_SPREAD_MS) return false;', '* 0) return false;'],
+  ['a hero in a hunt is read again at the reset', 'src/session/town-poll.js', '  if (h && !h.ended) return false;\n', ''],
+  ['an ended day is read four times a second', 'src/session/town-poll.js', 'now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)', 'now - a.at < 0'],
+  /* TW-24 */
+  ['she says outgrown over a later pay', 'src/shell/windows/tally.js', 'const gone = letGo && !(paid && paid.at && Date.parse(paid.at) > Date.parse(letGo.at)) ? letGo : null;', 'const gone = letGo;'],
   /* TW-7: fail safe */
   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-17, TW-7)' })
+  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-17, TW-7)' })
   .then((code) => process.exit(code));

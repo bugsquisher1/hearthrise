@@ -109,7 +109,7 @@ ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old bl
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, true) === 'buy', 'SND-4 a buy');
 ok(askSoundOf({ verb: 'vendor_sell_many', result: { ok: true } }, true) === 'sell', 'SND-4 a sell');
 ok(askSoundOf({ verb: 'trade_job', result: { ok: true } }, true) === 'work', 'SND-4 town work');
-ok(askSoundOf({ verb: 'talent_spend', result: { ok: true } }, true) === null, 'SND-4 an ask with no row: silent');
+ok(askSoundOf({ verb: 'talent_learn', result: { ok: true } }, true) === null, 'SND-4 an ask with no row: silent');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: false, error: 'gold' } }, true) === 'refuse', 'SND-4 a pressed refusal');
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, false) === null, 'SND-4 a buy the press did not start (a follow-up): silent');
 ok(askSoundOf({ verb: 'shop_buy', ms: ASK_LATE_MS + 1, result: { ok: true } }, true) === null && askSoundOf({ verb: 'shop_buy', ms: 300, result: { ok: true } }, true) === 'buy', 'SND-4 a slow answer is silent, a quick one plays');

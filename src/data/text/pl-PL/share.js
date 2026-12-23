@@ -23,6 +23,7 @@ export const SHARE = {
   now: 'Obecnie: {value}',
   now_none: 'Obecnie: brak',
   state_same: 'Bez zmian',
+  state_kept: 'Zapisano',
   state_closed: 'Zablokowane',
   state_no_ground: 'Wymaga łowiska',
   err_code_empty: 'Najpierw wklej kod',

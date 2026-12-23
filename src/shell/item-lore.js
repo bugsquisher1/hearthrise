@@ -140,7 +140,7 @@ export function signatureRuleOf(id, piece) {
 }
 
 /* the ability disciplines a weapon Signature's own weapon plays: its base's, and with a shield beside it when that is another list (a sword) */
-function seatsOf(base) {
+function typesInHand(base) {
   const k = roleWeaponOf(ITEMS[base]);
   const own = [k, SHIELD_ARM[k]].filter(Boolean).map(disciplineOf);
   return Object.keys(DISCIPLINES).filter((d) => own.includes(d));
@@ -166,7 +166,7 @@ export function signatureNeedOf(id, piece, hero) {
   const s = sid ? SIGNATURES[sid] : null;
   if (!s || !s.move) return null;
   const base = piece && ITEMS[piece.base] ? piece.base : null, inHand = s.slot === 'weapon' && base;
-  const seats = inHand ? seatsOf(base) : Object.keys(DISCIPLINES);
+  const seats = inHand ? typesInHand(base) : Object.keys(DISCIPLINES);
   const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d) && startsRule(s, a));
   const names = (d) => by(d).map((a) => dec(a.n)).join(t('item.sig_or'));
   const bare = s.slot === 'shield' || (inHand && seats.length === 1);

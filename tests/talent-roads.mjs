@@ -202,6 +202,8 @@ async function presses(db) {
     const price = await Promise.all([0, 1, 2].map((n) => one(db, 'select public.hr_talent_reset_price(65, $1)::float8', [n])));
     if (!(price[0] > 0 && Math.abs(price[1] - 2 * price[0]) <= 1 && Math.abs(price[2] - 2 * price[1]) <= 1)) bad.push(`TR-PRESS the reset price should double with each paid one of the day: ${price}`);
     for (let n = 0; n < 5; n++) await yes('a planned build kept', () => DO.save(hand, walked(n % 2 ? r2 : r3, 3 + n), { [r1.hearth[0]]: n + 1 }), 0);
+    const again = await yes('the same planned build once more', () => DO.save(hand, walked(r3, 3), { [r1.hearth[0]]: 1 }), 0);
+    if (again.id !== 1 || (again.builds || []).length !== 5) say('a planned build already saved should not be saved twice', again);
     await no('a planned build with nothing in it', 'build_empty', () => DO.save(hand, { steps: {} }, {}));
     await no('a planned build no Level could learn', 'one_road', () => DO.save(hand, { steps: { [r1.id]: 9, [r2.id]: 9, [r3.id]: 9 }, picks: { ...walked(r1, 9).picks, ...walked(r2, 9).picks, ...walked(r3, 9).picks } }, {}));
     await no('a build that is not there', 'no_build', () => DO.use(9, 0));
@@ -286,6 +288,10 @@ async function refund() {
     const r = rows[i], n = r.log && r.log.length === 1 ? r.log[0].n : null;
     if (r.a !== w.a || r.held !== w.held || (w.log === null ? r.log !== null : i === 0 ? !(n >= 2) : n !== w.log)) bad.push(`TR-REFUND hero ${i + 1} reads ${JSON.stringify(r)}, want ${JSON.stringify(w)}`);
   }
+  /* the popup's count: only for a hero that still has to choose, and none for one with nothing to give back */
+  await db.query('update public.hr_talent_config set live = true where id');
+  const shown = (await db.query("select (public.hr_talents_view(u, 0)->>'refunded')::int n from unnest($1::uuid[]) with ordinality x(u, i) order by i", [C])).rows.map((r) => r.n);
+  if (JSON.stringify(shown) !== '[0,2,0]') bad.push('TR-REFUND the points given back read ' + JSON.stringify(shown) + ', want [0,2,0]');
   await db.close();
   return bad;
 }

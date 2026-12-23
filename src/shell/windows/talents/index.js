@@ -27,7 +27,7 @@ import { FULL, fxKey, isPick, keepsBoth, pickName, ranksOn, roadsOf, share, sign
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const tab = (label, n, on, act, attrs) => '<button type="button" role="tab" class="hw-tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + attrsOf(attrs) + '>' + esc(label) + (n ? '<b>' + whole(n) + '</b>' : '') + '</button>';
-const press = (label, act, o = {}) => '<button type="button" class="' + (o.primary && !o.off ? 'hw-primary is-on' : 'hh-tool') + '" data-hs-act="' + act + '"' + attrsOf(o.attrs) + (o.off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+const press = (label, act, o = {}) => '<button type="button" class="hh-tool' + (o.primary && !o.off ? ' is-primary' : '') + '" data-hs-act="' + act + '"' + attrsOf(o.attrs) + (o.off ? ' disabled' : '') + '>' + esc(label) + '</button>';
 const line = (label, value, tone = '') => '<p class="hw-row"><span>' + esc(label) + '</span><b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(value) + '</b></p>';
 
 export function renderBody(ctx) {
@@ -59,8 +59,8 @@ const roadHtml = (v, sel, r) => { const n = stepsOn(v.b, r.id), more = v.b.bonus
 /* the Hearth: its six attributes, then the Favored Enemy */
 function hearthHtml(v, sel) {
   const all = totalsOf({ ...v.b, steps: {}, picks: {}, both: [], bonus: {} });
-  return '<div class="rw-hearth">' + HEARTH.map((h) => { const n = ranksOn(v.b, h.id), x = all.get(fxKey(h.fx));
-    return '<button type="button" class="rw-stop is-' + (n ? (ranksOn(v.own, h.id) >= n ? 'learned' : 'planned') : 'available') + (sel.kind === 'h' && sel.id === h.id ? ' is-sel' : '') + '" data-hs-act="tl-pick" data-sel="' + rankSel(h.id, Math.min(ROAD_RULES.hearthMax, n + 1)) + '"><span>' + esc(h.n)
+  return '<div class="rw-hearth">' + HEARTH.map((h) => { const n = ranksOn(v.b, h.id), x = all.get(fxKey(h.fx)), tone = !n ? 'available' : ranksOn(v.own, h.id) < n ? 'planned' : 'learned';
+    return '<button type="button" class="rw-stop is-' + tone + (sel.kind === 'h' && sel.id === h.id ? ' is-sel' : '') + '" data-hs-act="tl-pick" data-sel="' + rankSel(h.id, Math.min(ROAD_RULES.hearthMax, n + 1)) + '"><span>' + esc(h.n)
       + '</span><b>' + esc(x ? signed(x.bp) : '0%') + '</b><small>' + esc(t('roads.rank') + ' ' + t('roads.rank_max', { n, max: ROAD_RULES.hearthMax })) + '</small></button>'; }).join('') + '</div><h4 class="hs-sub">' + esc(t('roads.favored')) + '</h4><div class="rw-hearth">'
     + FAVORED.map((f) => '<button type="button" class="rw-stop is-' + (v.tl.favored === f.id ? 'learned' : v.now < ROAD_RULES.favoredLevel ? 'locked' : 'available') + (sel.kind === 'f' && sel.id === f.id ? ' is-sel' : '') + '" data-hs-act="tl-pick" data-sel="f|' + f.id + '"><span>' + esc(f.n) + '</span><small>' + esc(t('roads.fx_dealt') + ' +' + share(f.bp)) + '</small></button>').join('') + '</div>';
 }

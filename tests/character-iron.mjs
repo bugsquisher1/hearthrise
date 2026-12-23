@@ -33,6 +33,7 @@ import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { autoBuild, talentsAt } from './_talents.mjs';
 
 const W = '[data-hs-win="character"] ';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -75,7 +76,7 @@ const hero = (town, o = {}) => (e) => {
   e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
     ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
-  e.talents = { live: true, level: 64, nodes: {}, points: 63, spent: 60, vow_slots: 2, auto: null, asks: false, builds: {} };
+  e.talents = talentsAt(64, 'sword', [autoBuild('sword', 61)]);
   e.factions = FACTIONS(50 * DAY);
   e.death_log = [{ id: 901, at: iso(Date.now() - 5 * HOUR), hunt: 'mill_cellar', monster: 'rat_king', xp: 91400, xp_lost: { level: 90000, melee: 900, defense: 500 }, saved: { level: 90000 }, blessings: 1, level_from: 64, level_to: 63 },
     { id: 900, at: iso(Date.now() - 3 * DAY), hunt: 'pyre_field', monster: 'wolf', xp: 40, xp_lost: { level: 40 } },
@@ -92,7 +93,7 @@ const young = (e) => {
   e.equipment = { weapon: 'bronze_sword' };
   e.titles = { worn: null, rows: [] };
   e.outfit = Object.assign({}, e.outfit, { worn: null });
-  e.talents = { live: true, level: 1, nodes: {}, points: 0, spent: 0, vow_slots: 0, auto: null, asks: false, builds: {} };
+  e.talents = talentsAt(1, 'sword');
 };
 const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
 const mounted = (owned, riding) => ({ mounts: { owned, riding, mounts: MOUNT_ROWS } });

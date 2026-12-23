@@ -23,6 +23,7 @@ export const SHARE = {
   now: 'Atual: {value}',
   now_none: 'Atual: Nenhum',
   state_same: 'Igual',
+  state_kept: 'Salva',
   state_closed: 'Bloqueado',
   state_no_ground: 'Requer uma Área',
   err_code_empty: 'Cole um código primeiro',

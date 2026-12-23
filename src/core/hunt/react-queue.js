@@ -2,8 +2,8 @@
 // src/core/hunt/react-queue.js — WHAT SETS A REACTION OFF: the queue the fight's seams write and reactions.js drains (lane/talent-effects;
 // docs/design/redesign/15 "New engine pieces", 16, 17).
 //
-// A hero's REACTIONS are rows the boundary writes on its unit (`reacts`, src/core/talents.js grantsOf: { id, on, do, ... }, and a worn
-// Signature's, src/core/hunt/signature-rules.js; never persisted). The seams that see a moment (damage.js landHit: a hit, a crit, a kill, a
+// A hero's REACTIONS are rows the boundary writes on its unit (`reacts`: { id, on, do, ... }: a worn Signature's, src/core/hunt/signature-rules.js,
+// and a Trait's, src/core/hunt/trait-rules.js; never persisted). The seams that see a moment (damage.js landHit: a hit, a crit, a kill, a
 // hit taken, an ally hit, a fall toward the line, a shell broken, any monster's death, the hero's own health under a line; heal-rules.js
 // landHeal: a cast heal landing; targeting.js: a taunt, a taunt lost; pull-cycle.js startPull: a pull begins) call queueOn for the heroes whose rows react to it; world-step.js drains the queue
 // after every hook of the sub-step (reactions.js drainReactions), in the order the moments happened. While the queue drains nothing new

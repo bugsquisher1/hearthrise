@@ -109,7 +109,7 @@ export const BAR_TEXT = Object.freeze({
   effect_opens: '+{pct}% damage to this target until you hit another',
   effect_leech: 'Heals for {pct}% of damage dealt',
   effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs}s',
-  effect_guard: 'Damage taken −{pct}% for {secs}s',
+  effect_guard: 'Damage taken reduced by {pct}% for {secs}s',
   effect_cleanse: 'Removes harmful effects',
   effect_status_for_armor: 'Causes {status} for {secs}s: enemy armor −{pct}%',
   effect_status_for_ticks: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second',

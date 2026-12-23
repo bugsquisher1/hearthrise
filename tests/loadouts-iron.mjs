@@ -37,10 +37,11 @@
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
-// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js
+// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js src/shell/bar-draft.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
+import { moveOf } from '../src/data/abilities.js';   // the axes' small heal is saved as the bow's own
 
 const DIR = 'src/shell/windows/hunt-prep/';
 const W = '[data-hs-win="hunt-prep"] ';
@@ -390,7 +391,7 @@ async function locked(open, shot, fails) {
     await shot(page, 'loadouts-locked-bar-' + (lang || 'en'));
     await act(page, 'ld-moves'); await page.waitForTimeout(600);
     const after = await row(), now = held(), opts = sent(s, 'hr_action_set_options'), added = now.filter((id, i) => id !== was[i]);
-    if (wrote(s).join() !== 'set_options:0' || opts.length !== 1 || !added.includes('precision_shot') || was.some((id, i) => id && id !== now[i])) fails.push(at + 'Add Abilities sent ' + JSON.stringify([wrote(s), added, now]));
+    if (wrote(s).join() !== 'set_options:0' || opts.length !== 1 || !added.includes('precision_shot') || was.some((id, i) => id && id !== now[i] && moveOf('ranged', id) !== now[i])) fails.push(at + 'Add Abilities sent ' + JSON.stringify([wrote(s), added, now]));
     if (after.says !== say[2] || after.press) fails.push(at + 'after it the row reads ' + JSON.stringify(after));
     await close(r, fails, at);
   }
@@ -618,6 +619,7 @@ const MUTANTS = [
   ['LD-16 a bar of another weapon type offers no press', DIR + 'loadouts.js', "bar = !!c && c.id === 'bar';", 'bar = false;'],
   ['LD-16 Add Abilities does nothing', DIR + 'loadouts.js', "if (to) runIntent(sc, repaint, () => addWeaponMoves(to)", "if (to) runIntent(sc, repaint, async () => ({ ok: true })"],
   ['LD-16 the hero reads Ready', 'src/shell/readiness.js', 'bar = s && barLine(cs, s);', 'bar = null;'],
+  ['LD-16 the small heal alone makes a bar fit the weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {

@@ -43,9 +43,6 @@ const LOOK = Object.freeze({
   firing_line: ['skewer', 'area', 'range fireland', 'calm weak', 'fireland'],
   long_watch: ['take_cover', 'mana', 'mana hand', 'bubble guard', 'hand'],
 });
-/** Has every picture of Road `id` a mark this sheet holds: tests/talents-iron.mjs asks it of every one. */
-export const hasLook = (id) => Object.prototype.hasOwnProperty.call(LOOK, id) && LOOK[id].slice(1).every((m) => m.split(' ').every((x) => MARKS.includes(x)))
-  && (ABILITY_ART.includes(LOOK[id][0]) || EMBLEMS.includes(LOOK[id][0]));
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
 const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
 const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', restoration: 'staff', destruction: 'fireball' });
@@ -128,9 +125,10 @@ export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(do
 
 /** The icon of a Talent of Road `id`: the `i`th of the pair `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {
-  if (!SHEET) return '';
+  const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split(' ')[i]);
+  if (!SHEET || mark < 0) return '';   // (no such mark: no picture, which tests/talents-iron.mjs TI-0 sees)
   return kept(id + '|' + at + i, () => {
-    const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split(' ')[i]), c = canvasOf(doc, TILE, TILE), g = c.getContext('2d'), cut = CUTS[look[0]];
+    const c = canvasOf(doc, TILE, TILE), g = c.getContext('2d'), cut = CUTS[look[0]];
     g.drawImage(SHEET, (vow ? VOW_COL : mark) * TILE, PLATE_Y, TILE, TILE, 0, 0, TILE, TILE);
     /* one that strikes twice shows its figure twice */
     if (cut && ['echo', 'two'].includes(MARKS[mark])) { g.globalAlpha = 0.38; g.drawImage(cut, 2, -4); g.globalAlpha = 1; }

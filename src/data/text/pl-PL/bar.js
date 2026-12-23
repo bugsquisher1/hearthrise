@@ -67,7 +67,7 @@ export const BAR = {
   effect_opens: '+{pct}% obrażeń przeciw temu celowi, dopóki nie trafisz innego',
   effect_leech: 'Przywraca HP równe {pct}% zadanych obrażeń',
   effect_heal_hp_over: 'Leczy {pct}% twojego maks. HP w ciągu {secs} s',
-  effect_guard: 'Otrzymywane obrażenia −{pct}% przez {secs} s',
+  effect_guard: 'Otrzymywane obrażenia mniejsze o {pct}% przez {secs} s',
   effect_cleanse: 'Usuwa szkodliwe efekty',
   effect_status_for_armor: 'Nakłada: {status} na {secs} s, pancerz wroga −{pct}%',
   effect_status_for_ticks: 'Nakłada: {status} na {secs} s, co sekundę {pct}% obrażeń zwykłego ataku',

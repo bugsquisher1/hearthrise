@@ -56,7 +56,7 @@ function fromB64url(s) {
 
 /** A build as the code's text: its Roads in the order they stand, then the Hearth. Pure. */
 function buildText(b) {
-  const picked = (id, c) => { const k = id + '.' + c; return b.both.includes(k) ? roadOf(id)[c].map((o) => o.id).join('+') : b.picks[k]; };
+  const picked = (id, c) => { const k = id + '.' + c; return b.both.includes(k) ? [b.picks[k], ...roadOf(id)[c].map((o) => o.id).filter((x) => x !== b.picks[k])].join('+') : b.picks[k]; };
   const roads = Object.keys(b.steps).map((id) => [id, b.steps[id], picked(id, 'c1'), picked(id, 'c2'), b.bonus[id]].filter((x) => x !== undefined).join(':'));
   const hearth = Object.entries(b.hearth).map(([id, n]) => id + '.' + n).join(',');
   return [b.weapon, ...roads, ...(hearth ? ['hearth:' + hearth] : [])].join('/');

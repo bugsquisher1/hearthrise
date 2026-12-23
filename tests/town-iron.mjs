@@ -11,7 +11,7 @@
 //         either size (over the action bar on a 768 px screen)
 //   TI-2  the Farm: picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
 //   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed
-//   TI-4  Havora: a flame and a round ask before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
+//   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
@@ -189,6 +189,12 @@ async function havoraRules(open, fails, runs) {
       await act(page, 'havora', a);
       const q = await foot(page, 'havora');
       if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
+      const yes = await page.$$eval(w('havora') + '.ti-ask button', (l) => l.map((e) => e.textContent.trim()).join());
+      if (yes !== (a === 'round' ? 'Cancel,Buy a Round' : 'Cancel,Kindle')) fails.push('TI-4 the question on ' + a + ' offers ' + yes);
+      await page.waitForTimeout(500);
+      await act(page, 'havora', 'pay-no');
+      if (got.length !== n || await page.$(w('havora') + '.ti-ask')) fails.push('TI-4 Cancel on ' + a + ' sent ' + JSON.stringify(got.slice(n)) + ' or kept the question');
+      await act(page, 'havora', a);
       await page.waitForTimeout(500);
       await act(page, 'havora', a);
       await page.waitForTimeout(500);
@@ -266,6 +272,7 @@ const MUTANTS = [
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
+  ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],

@@ -26,8 +26,9 @@
 //         question the same, and Learn one ask
 //   TI-8  no weapon in hand still opens a map, and a new hero opens on a Talent it can learn
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The Talents window in both looks - the server's numbers, one ask a press, whole at both sizes and in three languages
+// ci-step: in-page-23 | The Talents window in both looks - the server's numbers, one ask a press, whole at both sizes and in three languages
 // ci-run: node tests/talents-iron.mjs
+// ci-step: in-page-64 | The Talents window, mutants (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-side.js src/shell/windows/talents/iron-art.js src/shell/windows/talents/index.js
 // mutant-anchors: src/shell/windows/talents/panel.js src/shell/windows/talents/pops.js src/shell/windows/talents/presses.js src/shell/windows/talents/reading.js src/styles/iron-talents.css

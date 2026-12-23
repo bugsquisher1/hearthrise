@@ -636,6 +636,7 @@
   :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }
   :root[data-ui="iron"] .hi-lock:not(.is-arm) > :last-child { grid-column: 1 / -1; justify-self: center; }
   :root[data-ui="iron"] .hi-lock.is-arm > span { letter-spacing: -.5px; }
+  :root[data-ui="iron"] .hi-lock.is-arm.is-long > span { display: none; }   /* "Crossbow" (widgets/iron-slots.js LONG_ARM) */
   :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }   /* "Machado" is wider than the slot: the weapon is in the tooltip as well */
 }
 /* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */

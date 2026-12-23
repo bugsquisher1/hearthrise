@@ -1047,7 +1047,7 @@ const MUTANTS = [
   { arm: 'WB-SAYS', name: 'the envelope says the switch is on while it is off', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when true then jsonb_build_object('benches', true)" },
   { arm: 'WB-SAYS', name: 'the envelope never says the switch is on', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when false then jsonb_build_object('benches', true)" },
   { arm: 'WB-DARK', name: 'the switch is not read', fn: TOWN, find: "  if not public.hr_flag_on('work_benches') then return null; end if;\n", repl: '' },
-  { arm: 'WB-DARK', name: 'wear is written while dark', fn: CLOSE, find: "  if v_ms > 0 and public.hr_flag_on('work_benches') then", repl: '  if v_ms > 0 then' },
+  { arm: 'WB-DARK', name: 'wear is written while dark', fn: CLOSE, find: "  if v_ms > 0 and public.hr_flag_on('work_benches') and", repl: '  if v_ms > 0 and' },
   { arm: 'WB-TWIN', name: 'the bound holds a pace at 1000', fn: 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', find: 'least(1320, greatest(1', repl: 'least(1000, greatest(1' },
   { arm: 'WB-GATE', name: 'no bench gate', fn: OPEN, find: "coalesce((v_w->r.trade->>'tier')::int, 0) < bn.tier then", repl: 'false then' },
   { arm: 'WB-GATE', name: 'the gate asks for the first tier that fits, not the highest', fn: OPEN, find: 'order by t.tier desc limit 1', repl: 'order by t.tier limit 1' },

@@ -39,6 +39,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { launchOptions } from './_chrome.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { planted } from './_pure-guard.mjs';
 import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -183,8 +184,9 @@ async function onScale(dpr, overrides, base) {
 async function pureChecks(overrides) {
   const fails = [];
   const file = 'src/render/device-px.js';
-  const text = overrides && overrides[file] ? overrides[file] : await readFile(join(ROOT, file), 'utf8');
-  const { mountDevicePx } = await import('data:text/javascript;base64,' + Buffer.from(text).toString('base64'));
+  /* it imports its neighbors, so a planted one runs from a temp copy of src */
+  const load = (base) => import(pathToFileURL(join(base, file)).href);
+  const { mountDevicePx } = overrides && overrides[file] ? await planted(overrides, load) : await load(ROOT);
   const props = new Map(), heard = {}, queries = [];
   const win = { devicePixelRatio: 1,
     document: { documentElement: { style: { getPropertyValue: (k) => props.get(k) || '', setProperty: (k, v) => props.set(k, v) } } },

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { casesOnly } from '../_mutant-batch.mjs';
 import { harnessGraph } from '../../tools/lib/harness-deps.mjs';
-import { pool, runOne, heapOf, underBudget, picked, verdictOf } from './run-all.mjs';
+import { pool, runOne, heapOf, underBudget, picked, verdictOf, shardArg, shardOf } from './run-all.mjs';
 
 const turns = (n) => new Promise((r) => { const go = (k) => (k ? setImmediate(() => go(k - 1)) : r()); go(n); });
 const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -148,7 +148,7 @@ const FILES = ['a.mjs', 'b.mjs', 'c.mjs'];
 const HC = 'tests/hunt-core/';
 const GRAPH = harnessGraph(new Map([[HC + 'fixtures/h2.js', "import { z } from './h1.js';\n"], [HC + 'fixtures/h1.js', "import { j } from '../../_mutant-batch.mjs';\n"], [HC + 'fixtures/play-ground.mjs', '\n']]),
   new Map([[HC + 'a.mjs', "import { x } from './fixtures/h2.js';\n"], [HC + 'b.mjs', "import { y } from './fixtures/play-ground.mjs';\n"], [HC + 'c.mjs', '\n'], ['tests/_mutant-batch.mjs', '\n']]));
-function dayProperties({ pick = picked, judge = verdictOf } = {}) {
+function dayProperties({ pick = picked, judge = verdictOf, cut = shardOf, arg = shardArg } = {}) {
   const fails = [];
   const ran = (out, mutate, code = 0) => judge({ f: 'a.mjs', code, out }, mutate).code;
   const got = (...files) => pick(FILES, files.length ? files.map((f) => 'tests/' + f) : null, () => GRAPH).join();
@@ -159,9 +159,14 @@ function dayProperties({ pick = picked, judge = verdictOf } = {}) {
   if (got('hunt-core/c.mjs') !== 'c.mjs' || got('hunt-core/fixtures/h1.js') !== 'a.mjs' || got('_mutant-batch.mjs') !== 'a.mjs' || got('hunt-core/fixtures/play-ground.mjs') !== 'b.mjs' || got('account-gold.mjs') !== '') {
     fails.push('DN-5 an edited file plays itself, an edited fixture the files that load it: ' + [got('hunt-core/c.mjs'), got('hunt-core/fixtures/h1.js'), got('_mutant-batch.mjs'), got('hunt-core/fixtures/play-ground.mjs'), got('account-gold.mjs')].join(' | '));
   }
+  const parts = [1, 2, 3].map((k) => cut(range(8), arg([`--shard=${k}/3`])));
+  if (parts.flat().sort((a, b) => a - b).join() !== range(8).join() || cut(range(8), arg([])).length !== 8) fails.push('DN-6 three shards hold every file once, and no shard is every file: ' + JSON.stringify(parts));
+  if (![['--shard=0/3'], ['--shard=4/3'], ['--shard=1'], ['--shards']].every((a) => Number.isNaN(arg(a)))) fails.push('DN-7 a shard nobody can read is refused, never every file or none');
   return fails;
 }
 const WRONG_DAYS = [
+  ['a shard drops its last file', { cut: (all, s) => (s ? shardOf(all, s).slice(0, 2) : all) }],
+  ['a malformed shard plays every file', { arg: (a) => shardArg(a) || null }],
   ['a file that ran its mutants by day passes', { judge: (r) => r }],
   ['a push plays every file', { pick: (all) => all }],
   ['a push follows no fixture', { pick: (all, c) => (c && !c.includes(HC + 'run-all.mjs') ? all.filter((f) => c.includes(HC + f)) : all) }],

@@ -363,7 +363,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
+  ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(170 * var(--m-ap));'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
   ['SI-11 a food on the counter says nothing of what it restores', 'src/shell/windows/shop-iron/sell.js', "(gear ? '' : pairsHtml(", "(true ? '' : pairsHtml("],
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],

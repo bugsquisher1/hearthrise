@@ -820,7 +820,7 @@ const ARMS = {
       if (v.ok || v.why) out.push(what + ' may swap or says ' + JSON.stringify(v));
     }
     const bow = use({ preset: 2, discipline: 'ranged' }, 0, worn);
-    if (bow.ok || bow.why !== 'This setup needs a bow or a crossbow. You can only equip it in town.') out.push('a bow setup over a sword and shield: ' + JSON.stringify(bow));
+    if (bow.ok || bow.why !== 'This setup needs a bow. You can only equip it in town.') out.push('a bow setup over a sword and shield: ' + JSON.stringify(bow));
     const strange = use({ preset: 2, discipline: 'lute' }, 0, worn);
     if (strange.ok || strange.why !== 'This setup needs another weapon. You can only equip it in town.') out.push('an unknown list: ' + JSON.stringify(strange));
     if (!X.IW.refusalWords('setup_needs_weapon') || X.IW.refusalWords('setup_needs_weapon') === X.RW.REFUSAL_FALLBACK) out.push('setup_needs_weapon has no plain line');

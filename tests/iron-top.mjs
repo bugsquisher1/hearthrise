@@ -43,7 +43,7 @@
 //   IT-24 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
+// ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
 // mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs
@@ -56,6 +56,7 @@ import { IRONHUD_TEXT as HUD_EN } from '../src/data/text/ironhud.js';
 import { WIDGETS as PT } from '../src/data/text/pt-BR/widgets.js';
 import { WIDGETS as PL } from '../src/data/text/pl-PL/widgets.js';
 import { shortDoing } from '../src/shell/widgets/iron-top.js';
+import { LONG_ARM } from '../src/shell/widgets/iron-slots.js';
 import { NARROW, WORDS_AT } from './_narrow.mjs';
 
 const VIEW = { viewport: { width: 1366, height: 768 } };
@@ -722,13 +723,13 @@ async function smallRule({ fails, open, shot }) {
     const met = ['dock', 'feed', 'party', 'stats'].filter((k) => over(b.bar, b[k]));
     if (!b.bar || !b.dock || !inside(b.bar, 1280) || met.length) fails.push('IT-23 ' + where + ' the action bar meets ' + (met.join() || 'the edge') + ': ' + JSON.stringify(b));
     if (where === 'in a hunt' && !b.feed) fails.push('IT-23 CONTROL: no loot list ' + where);
-    const cut = await o.page.evaluate((faces) => {
+    const cut = await o.page.evaluate(([faces, longArm]) => {
       const lock = document.querySelector('.hb-slot > .hi-lock'), [word, , level] = lock.children, q = lock.getBoundingClientRect.bind(lock);
       lock.parentElement.classList.add('st-lock');
-      return faces.filter(([w, lv]) => { word.textContent = w; level.textContent = lv; lock.classList.toggle('is-arm', !lv); const b = q();
+      return faces.filter(([w, lv]) => { word.textContent = w; level.textContent = lv; lock.classList.toggle('is-arm', !lv); lock.classList.toggle('is-long', w.length > longArm); const b = q();
         const r = [...lock.children].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
-        return r.length < 2 || r.some((e) => e.left < b.left - 0.5 || e.right > b.right + 0.5 || e.top < b.top - 0.5 || e.bottom > b.bottom + 0.5); }).map(([w, lv]) => w + ' ' + lv);
-    }, Object.keys(HUD_EN).filter((k) => /^(sk|arm)_/.test(k)).map((k) => [HUD_EN[k], k.startsWith('sk_') ? '20' : '']));
+        return r.length < (lock.classList.contains('is-long') && !lv ? 1 : 2) || r.some((e) => e.left < b.left - 0.5 || e.right > b.right + 0.5 || e.top < b.top - 0.5 || e.bottom > b.bottom + 0.5); }).map(([w, lv]) => w + ' ' + lv);
+    }, [Object.keys(HUD_EN).filter((k) => /^(sk|arm)_/.test(k)).map((k) => [HUD_EN[k], k.startsWith('sk_') ? '20' : '']), LONG_ARM]);
     if (cut.length) fails.push('IT-23 ' + where + ' a locked slot cuts ' + cut.join());
     if (o.errors.length) fails.push('IT-23 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
@@ -817,6 +818,7 @@ const MUTANTS = [
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 a narrow HUD keeps the wide action bar (H159)', 'src/styles/iron-hud.css', '.hb-bar.hi-bar { --hi-slot: 40px; --hi-sup: 48px; }', '.hb-bar.hi-bar { --hi-slot: 48px; --hi-sup: 56px; }'],
   ['IT-23 the skill\'s name comes back to the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"] .hi-lock:not(.is-arm) > span { display: none; }\n', ''],
+  ['IT-23 the longest weapon word stays on the small slot', 'src/styles/iron-hud.css', '  :root[data-ui="iron"] .hi-lock.is-arm.is-long > span { display: none; }', '  :root[data-ui="iron"] .hi-lock.is-arm.is-long > span { opacity: .99; }'],
   ['IT-21 Chat lies over the dock', 'src/shell/shell.js', 'bars.concat(dockBars(doc, rel), feed', 'bars.concat(feed'],
   ['IT-21 the Analyzer reads through Chat', 'src/styles/iron-chat.css', '.is-over { background: var(--k-void); }', '.is-over { color: var(--k-value); }'],
   ['IT-21 the zoom is no floor', 'src/shell/hud-room.js', "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])'))", "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock'))"],

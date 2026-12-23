@@ -932,9 +932,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_player: 'No player by that name',
   self: 'Same player',
   unavailable: 'Player unavailable',
-  /* 1682-contact-picks.sql: the player's own Whispers From and Invites From shut the sender out. Never which of the two picks it is. */
+  /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
   whispers_closed: 'This player is not accepting your whispers.',
-  invites_closed: 'This player is not accepting your invites.',
+  invites_closed: 'This player is not accepting your invitations.',
   already_friends: 'Already friends',
   too_many: 'List full',
   no_request: 'Request gone',

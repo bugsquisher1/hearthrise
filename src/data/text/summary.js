@@ -220,7 +220,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_stamina: 'Ran out of stamina',
   end_hours: 'Hunted the full time',
   /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
-  end_gold_reserve: 'Stopped to keep the Gold Reserve',
+  end_gold_reserve: 'Gold Reserve reached',
   end_target_level: 'Target Level reached',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',

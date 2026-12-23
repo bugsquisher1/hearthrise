@@ -42,7 +42,7 @@ export const TRAINING = {
   ended_hours: 'Koniec treningu (minęło {hours} h)',
   ended_duration: 'Koniec treningu (minął wybrany czas)',
   ended_target_level: 'Koniec treningu (osiągnięto docelowy Poziom)',
-  ended_gold_reserve: 'Trening przerwany, żeby nie ruszać rezerwy złota',
+  ended_gold_reserve: 'Koniec treningu (osiągnięto rezerwę złota)',
   ended_left: 'Trening zatrzymany',
   ended_other: 'Trening zakończony',
   away_trained: '{name}, trening {at}: {skill}',

@@ -149,7 +149,7 @@ export const SUMMARY = {
   end_rule: 'Zasada końca spełniona',
   end_stamina: 'Skończył się wigor',
   end_hours: 'Polowanie trwało cały ustawiony czas',
-  end_gold_reserve: 'Trening przerwany, żeby nie ruszać rezerwy złota',
+  end_gold_reserve: 'Osiągnięto rezerwę złota',
   end_target_level: 'Docelowy Poziom osiągnięty',
   end_boss_time: 'Skończył się czas',
   end_floor_time: 'Skończył się czas na piętro',

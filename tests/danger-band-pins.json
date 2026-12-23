@@ -471,7 +471,7 @@
    "topStep": 220,
    "refKillsHead": 125,
    "refHeld": 160,
-   "coinPm": 4830,
+   "coinPm": 4780,
    "print": "12a33a5388c78d92",
    "verdict": "OPEN",
    "levels": {
@@ -491,11 +491,12 @@
    "firstHours": {
     "level": 100,
     "hours": 2,
-    "seeds": 3,
-    "coinPm": 4800,
-    "wagePm": 1038
+    "seeds": 6,
+    "coinPm": 4780,
+    "wagePm": 1048
    },
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4800 -> 4830, the sale of the Commons that left its drop tables; the band steps stand as measured"
+   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4800 -> 4830, the sale of the Commons that left its drop tables; the band steps stand as measured",
+   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 4830 -> 4780, by hand: the first hours read 1056 permille of the wage at 4830 on the new default settings (6 seeds x 2 h, from the floor), over NG-12's 1050. The band steps stand as measured."
   },
   "lime_kilns": {
    "refStep": 130,
@@ -522,9 +523,9 @@
    "firstHours": {
     "level": 108,
     "hours": 2,
-    "seeds": 3,
+    "seeds": 6,
     "coinPm": 4400,
-    "wagePm": 1001
+    "wagePm": 1042
    }
   },
   "sallow_moss": {
@@ -553,9 +554,9 @@
    "firstHours": {
     "level": 123,
     "hours": 2,
-    "seeds": 3,
+    "seeds": 6,
     "coinPm": 3700,
-    "wagePm": 971
+    "wagePm": 994
    }
   },
   "cobalt_delvings": {
@@ -584,9 +585,9 @@
    "firstHours": {
     "level": 142,
     "hours": 2,
-    "seeds": 3,
-    "coinPm": 3250,
-    "wagePm": 997
+    "seeds": 6,
+    "coinPm": 3260,
+    "wagePm": 1028
    },
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 3250 -> 3260, the sale of the Commons that left its drop tables; the band steps stand as measured"
   },
@@ -616,9 +617,9 @@
    "firstHours": {
     "level": 162,
     "hours": 2,
-    "seeds": 3,
-    "coinPm": 2850,
-    "wagePm": 1012
+    "seeds": 6,
+    "coinPm": 2990,
+    "wagePm": 998
    },
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 2850 -> 2870, the sale of the Commons that left its drop tables; the band steps stand as measured",
    "coinByDepth": "coin-by-depth 2026-12-23: coinPm 2870 -> 2990, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."

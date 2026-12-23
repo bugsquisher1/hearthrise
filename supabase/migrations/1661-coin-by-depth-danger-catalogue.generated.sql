@@ -147,7 +147,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('sallow_moss', 120, 65, 1062, 5050, 1000, 1000),
   ('the_icehouse', 160, 125, 1062, 12501, 1000, 1000),
   ('the_slake', 100, 45, 1062, 8817, 1000, 1000),
-  ('the_tanyards', 130, 70, 1062, 6843, 1000, 1000),
+  ('the_tanyards', 130, 70, 1062, 6772, 1000, 1000),
   ('wickstead', 72, 35, 1062, 32656, 1000, 1000);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────

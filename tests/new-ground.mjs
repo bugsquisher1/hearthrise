@@ -130,7 +130,7 @@ for (const p of coinProblems(DANGER_GROUNDS, PINS, OPEN_IDS)) ok(false, p);
   ok(coinProblems(rows(48000), PINS, OPEN_IDS).length === 1, 'NG-12 the coin ten times over passed');
   ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: bare }, OPEN_IDS).length === 1, 'NG-12 a hand coin nobody played passed');
   ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...bare, firstHours: { ...firstHours, wagePm: 1480 } } }, OPEN_IDS).length === 1, 'NG-12 first hours over the wage passed');
-  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm 4700 -> ' + DANGER_GROUNDS[T].coinPm } }, OPEN_IDS).length === 1, 'NG-12 a fold from a coin nobody played passed');
+  ok(coinProblems(rows(firstHours.coinPm + 30), { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm ' + (firstHours.coinPm - 50) + ' -> ' + (firstHours.coinPm + 30) } }, OPEN_IDS).length === 1, 'NG-12 a fold from a coin nobody played passed');
   ok(coinProblems(rows(Math.round(firstHours.coinPm * 1.05)), { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm ' + firstHours.coinPm + ' -> ' + Math.round(firstHours.coinPm * 1.05) } }, OPEN_IDS).length === 1, 'NG-12 a fold past 2% passed');
   ok(coinProblems(rows(firstHours.coinPm + 50), PINS, OPEN_IDS).length === 1, 'NG-12 a coin off its fold passed');
 }

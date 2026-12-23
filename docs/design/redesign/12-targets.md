@@ -2198,9 +2198,10 @@ So the first weeks run faster than the pace of record for a company that never o
 | Krell's Hold | 3780 to 3650 | 0.95 to 1.00 | 1.13 to 1.23 | 0.99 to 1.06 |
 | Ash Gardens | 4300 to 3000 | 1.03 to 1.02 | 1.15 to 1.19 | 1.00 to 1.04 |
 | Gallowgate | 2870 to 2990 | 0.94 to 0.94 | 1.03 to 1.06 | 0.88 to 0.91 |
+| The Tanyards | 4830 to 4780 | 1.05 to 1.03 | 1.21 to 1.20 | 1.06 to 1.05 |
 
 **Across the 19 open grounds:** gold an hour +4% for a four with a Mage and +2% for one without. A four with a Mage holds deeper, so it gains more. Level XP, kills and holds are the same to the number (24 of 24 cells replayed), since no fight reads coin.
 
 **What pays less.** The first, shallow hour of a new party, because those Depths were paid over the rate their own share asked for: up to 10% on Wickstead (13, no Mage) and the Sewer (5), up to 9% in the Thicket (5). The same party makes it back at its hold.
 
-**Not moved.** The other 15 grounds' `coinPm` (each mean within 5%). Carter's Rest, the Ox Road and Wyvern Roost pay 0.47 to 0.65 of the wage before and after: staged, so their coin is cut when they open.
+**Not moved.** The other 14 grounds' `coinPm` (each mean within 5%). Carter's Rest, the Ox Road and Wyvern Roost pay 0.47 to 0.65 of the wage before and after: staged, so their coin is cut when they open.

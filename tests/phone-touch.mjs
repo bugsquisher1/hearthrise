@@ -922,7 +922,7 @@ async function staminaBuy(open, fails, done) {
   const coachUp = () => a.page.evaluate(() => { const h = document.querySelector('.hs-hud'), p = document.createElement('div'); p.className = 'hs-pointer'; p.textContent = 'x'; h.appendChild(p); const up = p.getClientRects().length > 0; p.remove(); return up; });
   if (await coachUp()) fails.push('PH-9 [' + tag + '] a coach card stands under the open stamina panel');
   const p0 = await panelOf(a.page);
-  if (!p0.on || !p0.whole || !p0.reach || !/\+2 h for 1,880 gp/.test(p0.quote) || p0.off || p0.now !== '3 h 12 m of 10 h') fails.push('PH-9 [' + tag + '] the "+" did not open the server\'s quote whole on screen: ' + JSON.stringify(p0));
+  if (!p0.on || !p0.whole || !p0.reach || !/\+2h for 1,880 gp/.test(p0.quote) || p0.off || p0.now !== '3h 12m of 10h') fails.push('PH-9 [' + tag + '] the "+" did not open the server\'s quote whole on screen: ' + JSON.stringify(p0));
   if (!p0.premium) fails.push('PH-9 [' + tag + '] a hero without premium is not told premium raises the cap');
   a.s.holdRefill = true;
   /* The first press asks, in the Shop's words, at the price the server quotes NOW (town rest moved it while the panel stood open, QA 11-14);
@@ -931,15 +931,15 @@ async function staminaBuy(open, fails, done) {
   await a.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
   await wait(a.page, () => /\?$/.test(document.querySelector('.hb-buy-quote').textContent), null, 4000);
   const asked = await panelOf(a.page);
-  if (!/^Buy 2 h of stamina for 1,840 gp\?$/.test(asked.quote) || a.s.calls.some((c) => c.name === 'hr_time_buy')) fails.push('PH-9 [' + tag + '] the first press on Buy (the server quotes 1,840 gp now): ' + JSON.stringify(asked));
+  if (!/^Buy 2h of stamina for 1,840 gp\?$/.test(asked.quote) || a.s.calls.some((c) => c.name === 'hr_time_buy')) fails.push('PH-9 [' + tag + '] the first press on Buy (the server quotes 1,840 gp now): ' + JSON.stringify(asked));
   a.s.onRefill = () => { a.s.env.stamina = Object.assign({}, a.s.env.stamina, { ms: a.s.env.stamina.ms + H2 }); a.s.env.time_blocks = blocks(Object.assign({}, QUOTE, { price: 520, n: 2, bought: 1 })); return { ok: true }; };
   await a.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
   for (let i = 0; i < 40 && !a.s.calls.some((c) => c.name === 'hr_time_buy'); i++) await a.page.waitForTimeout(50);
   const mid = await panelOf(a.page);
-  if (!mid.off || mid.now !== '3 h 12 m of 10 h') fails.push('PH-9 [' + tag + '] Buy stayed on (or the stamina moved) before the server answered: ' + JSON.stringify(mid));
+  if (!mid.off || mid.now !== '3h 12m of 10h') fails.push('PH-9 [' + tag + '] Buy stayed on (or the stamina moved) before the server answered: ' + JSON.stringify(mid));
   a.s.holdRefill = false;
   if (a.s.releaseRefill) a.s.releaseRefill();
-  const bought = await wait(a.page, () => document.querySelector('.hb-buy-now').textContent === '5 h 12 m of 10 h' && document.querySelector('.hb-buy-msg').textContent === 'Stamina added', null, 6000);
+  const bought = await wait(a.page, () => document.querySelector('.hb-buy-now').textContent === '5h 12m of 10h' && document.querySelector('.hb-buy-msg').textContent === 'Stamina added', null, 6000);
   const sent = a.s.calls.filter((c) => c.name === 'hr_time_buy');
   if (sent.length !== 1 || sent[0].body.p_price !== 1840 || sent[0].body.p_kind !== 'hunt' || sent[0].body.p_slot !== 0 || !sent[0].body.p_idem) fails.push('PH-9 [' + tag + '] Buy sent ' + JSON.stringify(sent.map((c) => c.body)));
   if (!bought) fails.push('PH-9 [' + tag + '] after the server answered the panel reads ' + JSON.stringify(await panelOf(a.page)));
@@ -964,8 +964,8 @@ async function staminaBuy(open, fails, done) {
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. More comes at midnight UTC\.$/, /^Premium: \+2 h stamina cap$/],
-    ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12 h hunting day$/]]) {
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^You've bought all the stamina you can today\. Resets in (?:\d+h )?\d+m\.$/, /^Premium: \+2h stamina cap$/],
+    ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }
     await o.page.click('.hb-stam-buy', { timeout: 2500 }).catch(() => null);
@@ -1071,7 +1071,7 @@ async function partyActs(o, tag, fails) {
   await page.waitForTimeout(200);
   const asked = await page.evaluate(() => ({ word: document.querySelector('[data-hs-win="hunt-party"] [data-hs-act="disband"]').textContent, msg: document.querySelector('[data-hs-win="hunt-party"] .hw-party > .hh-intent-msg').textContent }));
   if (s.calls.some((c) => c.name === 'hr_hunt_party_disband')) fails.push('PH-20 [' + tag + '] one press disbanded the party');
-  if (asked.word !== 'Sure?' || !/Sure\?/.test(asked.msg)) fails.push('PH-20 [' + tag + '] the first press asks nothing: ' + JSON.stringify(asked));
+  if (asked.word !== 'Confirm' || !/Confirm/.test(asked.msg)) fails.push('PH-20 [' + tag + '] the first press asks nothing: ' + JSON.stringify(asked));
   await page.click('[data-hs-win="hunt-party"] [data-hs-act="disband"]', { timeout: 2500 }).catch(() => null);
   for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_hunt_party_disband'); i++) await page.waitForTimeout(50);
   if (s.calls.filter((c) => c.name === 'hr_hunt_party_disband').length !== 1) fails.push('PH-20 [' + tag + '] the second press did not disband, once');
@@ -1514,7 +1514,7 @@ async function partyFolds(o, base, tag, fails) {
      written where the panel writes them; the next patch puts the server's back) is cut nowhere and stays inside the panel */
   const seat = await page.evaluate(() => {
     const m = document.querySelector('.hp-party .hp-m'), pr = window.__r('.hp-party');
-    m.querySelector('.hp-state').textContent = 'Away, seat kept 7 min';
+    m.querySelector('.hp-state').textContent = 'Away, seat kept 7m';
     m.querySelector('.hp-kick').hidden = false;
     return ['.hp-name', '.hp-state', '.hp-kick'].map((q) => { const e = m.querySelector(q), r = window.__r(e); return { q, shown: r.width > 0, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, out: r.left < pr.left - 0.5 || r.right > pr.right + 0.5 }; });
   });
@@ -1923,7 +1923,7 @@ async function leaveWords(page, s, ctx, tag, fails) {
   if (!(await wait(page, () => /^Leaving/.test((document.querySelector('.ht-leaving') || {}).textContent || ''), null, 2000))) fails.push('PH-16 [' + tag + '] the press reads: ' + await line());
   if (!(await wait(page, () => /Still connecting/.test(document.querySelector('.ht-leaving').textContent), null, 6000))) fails.push('PH-16 [' + tag + '] a leave with no answer still reads: ' + await line());
   if (!(await onBar())) fails.push('PH-16 [' + tag + '] the leave\'s words are not on screen');
-  if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8 s does not say the connection is slow');
+  if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8s does not say the connection is slow');
   await ctx.setOffline(true);
   if (!(await wait(page, () => /No connection/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
   await ctx.setOffline(false);
@@ -2199,7 +2199,7 @@ async function towerBarWords(o, tag, fails, nameWhole) {
 async function seatsInView(o, tag, fails) {
   const f = await o.page.evaluate(() => {
     const body = document.querySelector('.hp-party .hh-panel-body'), b = body.getBoundingClientRect(), rows = Array.from(document.querySelectorAll('.hp-party .hp-m'));
-    const said = ['Targeted', 'Away, seat kept 7 min', 'Drinking', 'Stamina 12 min'];
+    const said = ['Targeted', 'Away, seat kept 7m', 'Drinking', 'Stamina 12m'];
     rows.forEach((m, i) => { m.querySelector('.hp-state').textContent = said[i]; m.querySelector('.hp-kick').hidden = i === 0; });
     body.scrollTop = 0;
     const inView = (r) => !!r && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 && r.left >= b.left - 0.5 && r.right <= b.right + 0.5;
@@ -2713,7 +2713,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
           .map((e) => e.getBoundingClientRect()).filter((b) => b.right > Math.min(innerWidth, document.querySelector('.ht-bar').getBoundingClientRect().right) + 1).length,
         /* the countdown stands where Leave hunt was: the button (off until the hunt ends) takes no room beside it */
         leaveShown: (() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return !!b && b.getClientRects().length > 0; })() }));
-      if (!/^Leaving in \d+ s$/.test(String(l.line))) fails.push('PH-2 [' + tag + '] CONTROL: the pending leave shows "' + l.line + '"');
+      if (!/^Leaving in \d+s$/.test(String(l.line))) fails.push('PH-2 [' + tag + '] CONTROL: the pending leave shows "' + l.line + '"');
       else if (!l.acts) fails.push('PH-2 [' + tag + '] CONTROL: the party of two shows no Leave party');
       else if (!(l.party && l.hub && l.party.top >= 0 && l.party.bottom <= l.hub.top)) fails.push('PH-2 [' + tag + '] the Party panel of two does not end on screen above the action bar: ' + JSON.stringify([l.party, l.hub]));
       else if (window_cross(l.bar, l.party)) fails.push('PH-2 [' + tag + '] the leaving hunt bar runs ' + Math.round(l.party.right - l.bar.left) + ' px over the Party panel');
@@ -3345,7 +3345,7 @@ const MUTANTS = [
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
   ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', "      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(", "      if (false) for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match("],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
-  ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),\n", ''],
+  ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; }'],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
@@ -3447,7 +3447,7 @@ const MUTANTS = [
   ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],
   ['PH-11 the sheet names only the row\'s own icons, none of a group\'s', 'src/shell/windows/characters.js', "  + iconNames(ctx, iconRows(ctx)) + '</ul></div>';", "  + iconNames(ctx, iconRows(ctx).filter((r) => !r.group)) + '</ul></div>';"],
-  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),\n", ''],
+  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),\n", ''],
   ['PH-11 the phone\'s routes show on a desktop', 'src/styles/windows.css', '.hw-phone-only, .hw-char-invite { display: none; }', '.hw-phone-only { display: block; } .hw-char-invite { display: none; }'],
   ['PH-12 no Invite on the other hero', 'src/shell/windows/characters.js', "prop(inv, 'hidden', !can);", "prop(inv, 'hidden', true);"],
   ['PH-12 the sheet still says right-click', 'src/shell/windows/characters.js', 'partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()),', 'partiesLine(inParty, peers.length, false,'],

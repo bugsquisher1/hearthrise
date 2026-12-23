@@ -277,10 +277,10 @@ async function huntsPure(imp) {
   const rows = Object.fromEntries(huntRows().map((r) => [r.hunt, r]));
   /* A ground past the hero's Level reads Outgrown, the map legend's word (critic audit 2026-12-21 P2-3: one term, three states); only a ground whose
      hunt ends at a Level the hero has reached is `closed` too (hunt-grounds.js endsAtLevel: the Mill Cellar from 5, whose band then reads 1-4;
-     lane/d-first-day-path). Far above reads Above Level in its own tone */
+     lane/d-first-day-path). Far above reads Above Your Level in its own tone */
   const fits = [[rows.mill_cellar, 1], [rows.meadowbrook_thicket, 1], [rows.mosslight_glade, 1], [rows.meadowbrook_thicket, 20], [rows.mill_cellar, 4], [rows.mill_cellar, 5],
     [rows.mill_cellar, 20], [rows.mill_cellar, null]].map(([r, lv]) => { const f = fitWords(r, lv); return f ? f.tone + ':' + f.words + (f.closed ? ':closed' : '') : '-'; }).join('|');
-  if (fits !== 'in:In Range|above:Above Level|far:Above Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
+  if (fits !== 'in:In Range|above:Above Your Level|far:Above Your Level|below:Outgrown|in:In Range|below:Outgrown:closed|below:Outgrown:closed|-') fails.push('AW-25 the band words read ' + fits);
   const bests = { minMs: 600000, grounds: { mill_cellar: { solo: { xpH: 7141, balanceH: 1859 }, party: { xpH: 9000, balanceH: 10 } } } };
   /* ...the best recorded hour and nothing else: no line before there is one, on the list or the page, and never an estimate (owner 2026-12-22) */
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer'), bestWords(null, 'mill_cellar'), bestWords(bests, 'millrace_sewer'), bestWords(bests, 'mill_cellar')].join('|');
@@ -295,7 +295,7 @@ async function huntsPure(imp) {
   const bare = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 0)], store: STORE }, state: { gold: 0 }, stamina: { ms: 0, max_ms: 28800000 } }));
   if (bare !== 'Food: no Cooked Shrimp left. HP regenerates only between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
   const poor = say(sess({ state: { gold: 0 }, stamina: { ms: 30 * 60000, max_ms: 28800000 } }));
-  if (!/\| Stamina: 30 min left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
+  if (!/\| Stamina: 30m left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
   const other = say(sess({}), { other: 'Bow' });
   if (!/^Supplies: set by Bow’s bar/.test(other)) fails.push('AW-27 another setup\'s supplies read ' + JSON.stringify(other));
   /* Go as: the setups the server can put on, plus the one in use (its bar's first four); a set with no setup row is not offered. */
@@ -742,28 +742,28 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
         const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
-          'meadowbrook_thicket::Levels 5–15:above:Above Level:::Heroes: 1–4',
-          'millrace_sewer::Levels 5–19:above:Above Level:::Heroes: 1–4',
+          'meadowbrook_thicket::Levels 5–15:above:Above Your Level:::Heroes: 1–4',
+          'millrace_sewer::Levels 5–19:above:Above Your Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
-          'wickstead::Levels 10–18:above:Above Level:::Heroes: 1–4',
-          'mosslight_glade::Levels 16–31:far:Above Level:::Heroes: 1–4',
-          'bellstone_cut::Levels 24–35:far:Above Level:::Heroes: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Above Level:::Heroes: 1–4',
+          'wickstead::Levels 10–18:above:Above Your Level:::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'hasks_ford::Levels 40–52:far:Above Level:::Heroes: 1–4',
-          'the_icehouse::Levels 45–54:far:Above Level:::Heroes: 1–4',
-          'the_slake::Levels 50–65:far:Above Level:::Heroes: 1–4',
-          'muster_barrows::Levels 55–75:far:Above Level:::Heroes: 1–4',
-          'pyre_field::Levels 70–90:far:Above Level:::Heroes: 1–4',
-          'krells_hold::Levels 85–110:far:Above Level:::Heroes: 1–4',
-          'ash_gardens::Levels 90–99:far:Above Level:::Heroes: 1–4',
-          'the_tanyards::Levels 95–104:far:Above Level:::Heroes: 1–4',
-          'lime_kilns::Levels 104–112:far:Above Level:::Heroes: 1–4',
-          'sallow_moss::Levels 118–127:far:Above Level:::Heroes: 1–4',
-          'charwood::Levels 136–150:far:Above Level:::Heroes: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Above Level:::Heroes: 1–4',
-          'gallowgate::Levels 157–168:far:Above Level:::Heroes: 1–4'];
+          'hasks_ford::Levels 40–52:far:Above Your Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Above Your Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Above Your Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Above Your Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Above Your Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Above Your Level:::Heroes: 1–4',
+          'ash_gardens::Levels 90–99:far:Above Your Level:::Heroes: 1–4',
+          'the_tanyards::Levels 95–104:far:Above Your Level:::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Above Your Level:::Heroes: 1–4',
+          'sallow_moss::Levels 118–127:far:Above Your Level:::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
+          'gallowgate::Levels 157–168:far:Above Your Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
            them all, the next answer keeps them open, a fresh opening folds them again */
@@ -894,7 +894,7 @@ async function checks(overrides, shots, opts) {
         const goAs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-go')).map((b) => [b.dataset.preset, b.getAttribute('aria-checked'), b.querySelector('.hw-go-name').textContent,
           b.querySelector('.hw-go-what').textContent.split(String.fromCharCode(160)).join(' '), b.querySelectorAll('.hw-go-bar .hh-icon').length, (b.querySelector('.hw-go-weapon img') || {}).src ? b.querySelector('.hw-go-weapon img').getAttribute('src').split('/').pop() : ''].join(':')), W);
         const g0 = (await goAs()).join('|');
-        if (g0 !== '0:true:Hunt:Melee DPS · on now:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
+        if (g0 !== '0:true:Hunt:Melee DPS · Active:4:iron_sword.png|1:false:Bow:Ranged DPS:0:shortbow.png') fails.push('AW-26 Go as reads ' + JSON.stringify(g0));
         /* AW-27 BEFORE YOU GO: what the bar spends, in slot order, from the server's bar, bag and gold. */
         /* The Before you go list itself: the boss hall's door (boss-hall-pane.js, v0.2.132) wears the same line class for its food line and
            tips, hidden on a ground with no hall, so a window-wide read took its hidden empty red line as "| !" (v0.2.132 release red). */
@@ -905,7 +905,7 @@ async function checks(overrides, shots, opts) {
         const b0 = await before();
         if (await emptyShown()) fails.push('AW-27 the Hunts window draws an empty Before you go row');
         /* (the food line ends in its Put on the bar press, fast-forward round 3 pass G: the line's text, then the press's label) */
-        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
+        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | Gold: 5,200 gp')
           fails.push('AW-27 Before you go reads ' + JSON.stringify(b0));
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"] .hw-ready, [data-hs-win="hunts"] .hw-checks'))) fails.push('AW-27 the Hunts window still carries the readiness checklist');
         /* The next envelope REPLACES every number (CLAUDE.md §6): fewer runes, less bread, no gold (that line now stops the hunt). */
@@ -915,7 +915,7 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { gold: 0 });
         await pushEnvelope(page, s);
         const b1 = await before();
-        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none. The hunt ends when your supplies run out.')
+        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | !Gold: none. The hunt ends when your supplies run out.')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
         /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
            the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */
@@ -1133,7 +1133,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-29 the Hunts window did not open');
       else {
         await page.click(W + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
-        /* a Level 1 under the Thicket's floor: the first press arms "Enter anyway", the second goes */
+        /* a Level 1 under the Thicket's floor: the first press arms "Enter Anyway", the second goes */
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         for (let i = 0; i < 30 && !sent(s, 'hr_hunt_enter').length; i++) await page.waitForTimeout(100);
@@ -1244,7 +1244,7 @@ const MUTANTS = [
   ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', pending);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : [])", "const does = ([])"],
   ['AW-27 the food line\'s Put on the bar press is never drawn (FF round 3 pass G)', 'src/shell/windows/hunt-detail.js', ".concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);", ".concat([]);"],
-  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
+  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => to.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
   ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt, o.equipment || null, at), all =', '  const loot = lootOf(r.hunt, o.equipment || null, at).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
   /* v0.2.141 gate P3: the prep checklist under its foot */
@@ -1257,8 +1257,10 @@ const MUTANTS = [
   ['AW-25 the page\'s band and its fit run together in text', 'src/shell/windows/hunt-detail.js', "prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);", "prop(band.querySelector('.hw-hunt-sep'), 'hidden', true);"],
   ['AW-25 the area casters back on each card (it grows a line)', 'src/shell/windows/hunt-detail.js', "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));", "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)) + (m.casts && m.casts.length ? ' · casts ' + m.casts.join(' and ') : ''));"],
   ['AW-25 the ground page reads the catalogue\'s drops, not the ground\'s', 'src/shell/ground-fight.js', 'export const rowsOn = (g) => (g && huntPlayOf(g.id).monsters) || MONSTERS;', 'export const rowsOn = (g) => (g && MONSTERS) || huntPlayOf;'],
-  ['AW-25 the page leaves the Signatures out', 'src/shell/ground-fight.js', '  if (!p) return [];', '  return [];'],
-  ['AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, ...(row', 'share: 1, ...(row'],
+  /* 'hunts:' (the pure AW-25 arm): the page's hero is Level 1 and alone on the Cellar, Thicket and Sewer, where no Signature lives and a hero's
+     part is the party's; the pure rules read every open ground's Signatures (homesOn) and a party of four on the Muster Barrows */
+  ['hunts: AW-25 the page leaves the Signatures out', 'src/shell/ground-fight.js', '  if (!p) return [];', '  return [];'],
+  ['hunts: AW-25 a hero is shown the party\'s chance', 'src/shell/ground-fight.js', 'share: a.share, ...(row', 'share: 1, ...(row'],
   ['AW-25 the casters note is never shown', 'src/shell/windows/hunt-detail.js', "prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);", "prop(det.querySelector('.hw-hd-casts'), 'hidden', true);"],
   ['AW-101 Hunt prep stays under the dock in town, its bar under Close and Save', 'src/data/shell-windows.js', "over: true, rise: true, help: 'windows.help_prep'", "over: true, help: 'windows.help_prep'"],
   ['AW-94 the header never shows Back', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
@@ -1306,7 +1308,7 @@ const MUTANTS = [
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],
   ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/core/rare-items.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],
   ['AW-25 every line says Right for your level', 'src/shell/hunt-list.js', "if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');", "return t('hunts.tag_right_level');"],
-  ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_above'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
+  ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
   ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'gold: gold(b.balanceH) }) }) : \'\';', 'gold: gold(b.balanceH) }) }) : \'No best yet\';'],
   ['AW-25 the creatures are never drawn', 'src/shell/windows/hunt-detail.js', '  const ok = drawCreature(c, ART, id, how);', '  const ok = false;'],
   ['AW-25 each creature stands at its own height', 'src/shell/windows/hunt-detail.js', "  style(lineup, '--stand-h', tallest ? tallest + 'px' : null);\n", ''],

@@ -183,11 +183,11 @@ export function huntName(id) { return (id && HUNT_INDEX[id] && HUNT_INDEX[id].na
 /* A town activity in words, by the server pointer's kind. The one town pointer left is a training session: a job is the trade_jobs
    section's, never a pointer, and the Great Hearth's fuel runs (the last artisan pointer) retired with the old Inner Flame skill
    (lane/cloud-retire-flame-skill, 2026-12-05). */
-const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });
+const TOWN_KIND_WORDS = Object.freeze({ training: () => t('link.training') });
 
 /** The town activity the server's pointer names ("training"), or null when there is none. Pure. */
 export function townActivityWords(st) {
-  return isObj(st) && Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind) ? TOWN_KIND_WORDS[st.active_kind] : null;
+  return isObj(st) && Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind) ? TOWN_KIND_WORDS[st.active_kind]() : null;
 }
 
 /* A fight's line: "Hunting in Mill Cellar", or a training session's own ("Training Melee at the Training Yard"): a yard session is a

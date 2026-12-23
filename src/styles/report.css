@@ -127,6 +127,17 @@
 :root[data-ui="iron"] .rr-ink .rr-trait-name { font-size: var(--t-micro); line-height: 1.15; color: var(--m-ink-red); }
 :root[data-ui="iron"] .rr-facts .rr-trait-name[data-r="signature"] { color: var(--k-loss); }
 :root[data-ui="iron"] .rr-traits span { display: block; color: var(--m-ink-2); }
+:root[data-ui="iron"] .rr-name.is-tight :is(.rr-trait-name, .rr-traits span) { display: inline; }   /* two long rules under a long name: each runs on from its Trait's name (report-stage.js fitWords) */
+:root[data-ui="iron"] .rr-name.is-tight .rr-trait-name { margin-right: 5px; }
+:root[data-ui="iron"] .rr-name.is-wide { width: calc(211 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-name.is-wide + .rr-stats { top: calc(9.5 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
+/* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
+:root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }
+:root[data-ui="iron"] .rr-ink.is-fresh .rr-traits li { animation-delay: .5s; }
+:root[data-ui="iron"] .rr-ink.is-fresh .rr-traits li + li { animation-delay: 1.15s; }
+@keyframes rr-inked { from { opacity: 0; transform: translateY(calc(3 * var(--m-ap))); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: none; } }
 :root[data-ui="iron"] .rr-stats { position: absolute; right: calc(24 * var(--m-ap)); top: calc(13 * var(--m-ap)); width: calc(94 * var(--m-ap)); margin: 0; }
 :root[data-ui="iron"] .rr-stats dt { flex: none; }
 :root[data-ui="iron"] .rr-stats dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -251,7 +251,8 @@ function passInputs(frame, view) {
   let sig = view.innerWidth + 'x' + view.innerHeight + '|' + frame.offsetWidth + 'x' + frame.offsetHeight + '|' + frame.style.maxHeight;
   for (const s of frame.querySelectorAll('*')) {
     if (!s.hasAttribute(TRIM) && !scrolls(s, view)) continue;
-    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + (held.has(s) ? ',held' : '');
+    /* ...and the room it stands in: a tip strip that left gave its parent height back, and the held region alone would never have told */
+    sig += '|' + s.scrollHeight + ',' + s.clientHeight + ',' + s.scrollTop + ',' + s.childElementCount + ',' + s.parentElement.clientHeight + (held.has(s) ? ',held' : '');
   }
   return sig;
 }
@@ -271,7 +272,7 @@ export function trimEnds(frame) {
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {
-    if (!scrolls(s, view)) continue;
+    if (!scrolls(s, view) || s.hasAttribute('data-hs-ends')) continue;   // data-hs-ends: a page that ends itself on a whole row (hunt-facts.js wholeRows)
     view.setTimeout(() => seen.add(s));
     if (kept(s)) { if (s.scrollTop) stands = true; continue; }   // nothing moves under the hand
     const at = restCut(s, view);

@@ -14,7 +14,7 @@ import { attr, cls, element, markup, prop, rows, text } from '../../render/paint
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { bagOf, bankOf, shopOf } from '../../session/item-sections.js';
+import { bagOf, bankOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { storedPiecesOf } from '../../session/piece-sections.js';
 import { STORE_SEEN_MAX } from '../../session/residue.js';
@@ -24,7 +24,7 @@ import { itemName } from '../widgets/bits.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, standingWord } from '../piece-words.js';
-import { noteOpenChest } from '../open-chest.js';
+import { depositChest, noteOpenChest } from '../open-chest.js';
 import { markStored, storeAwayWords } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
@@ -34,10 +34,18 @@ import { askAmount, press, residueOf } from './storage.js';
 import { rareHtml } from './storage-rares.js';
 import { KINDS, SORTS, fillOf, fullName, nameWhy, prefsOf, shortName, shownIn, spacesIn, standsOn, tidyName } from './storage-iron/model.js';
 import { askHtml, equipHtml, growLabel, nextHtml, nextNeeds, renameHtml } from './storage-iron/over.js';
-import { buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
+import { bringIn, buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
 
 /** The line a finished move answers with, for ./storage.js's queue. */
-export const movedWords = (dir, id, n) => t(dir === 'withdraw' ? 'chests.withdrawn' : 'chests.deposited', { item: n > 1 ? t('chests.times', { item: itemName(id), n: whole(n) }) : itemName(id) });
+export function movedWords(dir, id, n, cs) {
+  const item = n > 1 ? t('chests.times', { item: itemName(id), n: whole(n) }) : itemName(id), other = dir === 'deposit' ? otherChest(cs, id) : null;
+  return other ? t('chests.deposited_in', { item, chest: shortName(other) }) : t(dir === 'withdraw' ? 'chests.withdrawn' : 'chests.deposited', { item });
+}
+/* a deposit joined its stack in another chest than the open one, or the open one was full: that chest is named */
+function otherChest(cs, id) {
+  const store = chestStoreOf(cs), at = depositChest();
+  return store && at && store.chestOf(id) !== at ? store.chests.find((c) => c.id === store.chestOf(id)) || null : null;
+}
 export const movedStacks = (dir, n) => t(dir === 'withdraw' ? 'chests.withdrawn_n' : 'chests.deposited_n', { count: n });
 
 const away = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
@@ -53,7 +61,7 @@ function build(root, sc) {
     + '<div class="stg-well"><ul class="hw-pockets" role="listbox" aria-label="' + esc(t('bag.store_in_storage')) + '"></ul><p class="stg-none"></p></div>'
     + '<div class="stg-next"></div><i class="stg-floor" aria-hidden="true"></i></div>'
     + '<div class="stg-over"></div>'
-    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span>' + esc(t('chests.quantity')) + '</span>'
+    + '<div class="stg-foot"><div class="stg-qty" role="group" aria-label="' + esc(t('chests.quantity')) + '"><span title="' + esc([t('chests.key_stack'), t('chests.key_some'), t('chests.key_options')].join('\n')) + '">' + esc(t('chests.quantity')) + '</span>'
     + [['one', t('chests.one')], ['all', t('chests.stack')]].map(([id, l]) => IK.btn(l, { act: 'qty', attrs: { 'data-qty': id, 'aria-pressed': 'false' } })).join('') + '</div>'
     + IK.btn('', { act: 'next', cls: 'stg-grow' }) + '</div>'
     + '<p class="stg-say" role="status" aria-live="polite"></p>';
@@ -120,7 +128,7 @@ function patchOver(root, ctx, sc, store) {
 const heroesOf = (ctx) => [ctx.character].concat((ctx.peers && ctx.peers()) || []).filter((h, i, all) => h && all.indexOf(h) === i).sort((a, b) => a.slot - b.slot);
 
 /** Draw Storage into its root. */
-export function patchIron(root, ctx, sc) {
+export function patchIron(root, ctx, sc, repaint) {
   const cs = ctx.character, bank = bankOf(cs), bag = bagOf(cs), store = chestStoreOf(cs);
   if (!bank || !bag || !store) { if (!root.querySelector('.stg-body')) text(root, t('bag.store_reading')); return; }
   if (!root.querySelector('.stg-body')) build(root, sc);
@@ -130,9 +138,10 @@ export function patchIron(root, ctx, sc) {
   if (marks) queueMicrotask(() => cs.setResidue('storeSeen', marks));
   const prefs = viewOf(cs), hunt = away(cs), at = standsOn(store, prefs, { query: sc.query.trim(), next: sc.next }), fill = fillOf(store, bank);
   if (at.mode !== 'next') sc.next = false;
-  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, bids: (shopOf(cs) || {}).bids, seen: marks || residueOf(cs).storeSeen || {} };
+  const o = { cat: prefs.cat, sort: prefs.sort, query: sc.query, seen: marks || residueOf(cs).storeSeen || {} };
   const shown = shownIn(store, at.mode === 'next' ? [] : bank, at.mode === 'next' ? [] : storedPiecesOf(cs), at, o);
-  noteOpenChest(root, at.mode === 'chest' && store.apart ? at.chest.id : null);
+  const own = at.mode === 'chest' && store.apart ? at.chest : null;
+  if (noteOpenChest(root, own ? own.id : null, !!own && (fill.get(own.id) || 0) >= own.cap, hunt ? null : storeIn(root, ctx, sc, repaint)) && typeof ctx.refresh === 'function') queueMicrotask(() => ctx.refresh('inventory'));
   attr(root, 'data-mode', at.mode);
   attr(root, 'data-art', String(at.art));
   cls(root, 'is-pending', sc.pending);
@@ -154,6 +163,23 @@ export function patchIron(root, ctx, sc) {
   markup(root.querySelector('.stg-next'), at.mode === 'next' ? nextHtml(cs, store, bank, at.art) : '');
   patchFoot(root, cs, sc, store, prefs, at, hunt, bank);
   patchOver(root, ctx, sc, store);
+}
+
+/* THE INVENTORY'S SIDE (../open-chest.js storeDoor): while Storage stands open in town a press on the bag puts the item in, by the rule of a press here:
+   Transfer Quantity, Shift for the whole stack, Ctrl for a count. What is said about it stands on Storage's own line. */
+function storeIn(root, ctx, sc, repaint) {
+  const cs = ctx.character, rowOf = (id) => (bagOf(cs) || []).find((r) => r.id === id);
+  const some = (id, at) => { const row = rowOf(id); if (row) askAmount(ctx, root, cs, sc, repaint, row, 'deposit', at, t('chests.some_in')); };
+  return {
+    root,
+    put(thing, o) {
+      if (thing.piece) { bringIn(ctx, sc, repaint, depositChest(), thing); return; }
+      const row = rowOf(thing.item);
+      if (!row) return;
+      if (o.count && row.qty > 1) some(row.id, o.at); else press(ctx.account, cs, sc, repaint, { id: row.id, dir: 'deposit', qty: o.all || viewOf(cs).press === 'all' ? 'all' : 1 });
+    },
+    some,
+  };
 }
 
 /* Transfer Quantity, and the one press that grows Storage: it opens the next chest's page, and there it buys (lit once everything asked is held) */

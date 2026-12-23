@@ -56,7 +56,7 @@ import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, 
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
-import { menuHtml, giveTargets } from './menu.js';
+import { menuHtml, MENU, giveTargets } from './menu.js';
 import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
@@ -84,7 +84,14 @@ export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu'
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
-const linkInChat = (ctx, id) => { const s = ctx.account && ctx.account.social; if (!s || !s.chat.addLink(id)) return false; ctx.show('chat'); return true; };
+const linkInChat = (ctx, id, body, sc) => {
+  const s = ctx.account && ctx.account.social;
+  if (!s || !s.chat.addLink(id)) return false;
+  /* Item Details standing over Chat (item-place.js) makes room for the line just linked */
+  if (body.querySelector('.iv-item.is-lapping')) Object.assign(sc, { piece: null, worn: null, cursor: null, ask: null });
+  ctx.show('chat');
+  return true;
+};
 const chatOpen = (ctx) => ctx.wm.openIds().includes('chat');
 
 /** Commit the "new" marks the player has now seen (the residue write is deferred out of the paint). */
@@ -337,7 +344,7 @@ function openMenu(ctx, body, st, id, at, repaint) {
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
-  openFloatMenu(ctx.doc, menuHtml(ctx, st, id), at, sc.menuOwner);
+  openFloatMenu(ctx.doc, (MENU.draw || menuHtml)(ctx, st, id), at, sc.menuOwner);
   repaint();
 }
 
@@ -486,7 +493,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (type === 'pointerup' || type === 'pointercancel' || type === 'dragend') { clearTimeout(sc.press); return false; }
   if (type !== 'click') return false;
   if (sc.pressed) { sc.pressed = false; return true; }
-  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id)) return true;   // Shift+click links it into an open chat
+  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id, body, st.sc)) return true;   // Shift+click links it into an open chat
   /* plain: this one (or none, with none selected); Ctrl: toggled; Shift: the range from the anchor (selection.js). A finger has no
      Ctrl: once a selection stands (the long-press menu's Select starts one) a tap toggles, as a phone's file list does. */
   pressSelect(sc, id, st.shown, { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
@@ -566,7 +573,11 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-lock': doLock(st, id, repaint); return true;
     case 'm-give': doGive(st, id, Number(el.getAttribute('data-to')), repaint); return true;
     case 'm-select': toggleSelect(sc, id); sc.menu = null; repaint(); return true;
-    case 'm-link': linkInChat(ctx, id); closeMenu(ctx, st); return true;
+    /* beside an open Storage (?ui=iron, store-side.js) */
+    case 'm-put': closeMenu(ctx, st); if (st.door) st.door.put({ item: id }, { all: true }); return true;
+    case 'm-some': { const r = el.getBoundingClientRect(); closeMenu(ctx, st); if (st.door) st.door.some(id, { x: r.left, y: r.top }); return true; }
+    case 'm-look': Object.assign(sc, { menu: null, cursor: id, look: id, piece: null, worn: null, slot: null, ask: null }); repaint(); body.querySelector('.hw-inv').focus({ preventScroll: true }); return true;
+    case 'm-link': linkInChat(ctx, id, body, sc); closeMenu(ctx, st); repaint(); return true;
     case 'm-rule': doRule(st, id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }

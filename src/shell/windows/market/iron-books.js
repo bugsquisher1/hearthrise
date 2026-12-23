@@ -61,9 +61,10 @@ export function patchMine(v) {
       text(cell(li, 'left'), leftShort(w.expiresAt, now)); text(cell(li, 'each'), gp(w.maxEach)); patchCancel(li, sc, 'mw-cancel', w.id);
     },
   });
-  const value = goods.reduce((n, l) => n + l.qty * l.each, 0) + pieces.reduce((n, l) => n + l.ask, 0), earned = goods.reduce((n, l) => n + l.received, 0), r = sc.rules;
+  const value = goods.reduce((n, l) => n + l.qty * l.each, 0) + pieces.reduce((n, l) => n + l.ask, 0), sum = mine ? mine.totals : null, r = sc.rules;
+  /* earned: the server's 30 days, for a listing that sold out leaves this page and takes its gold with it */
   markup(root.querySelector('.mk-sums'), mine && r ? rowsHtml([[t('market.mi_active'), t('market.mi_of', { n: whole(goods.length + pieces.length), max: whole(r.maxListings) })], [t('market.mi_listed_today'), t('market.mi_of', { n: whole((Number(mine.today.listed) || 0) + (Number(mine.today.wanted) || 0)), max: whole(r.maxListsPerDay) })],
-    [t('market.mi_listed_value'), gp(value), 'gold'], [t('market.mi_earned'), gp(earned), 'gold']]) : '');
+    [t('market.mi_listed_value'), gp(value), 'gold']].concat(sum ? [[t('market.mi_earned'), gp(sum.received), 'gold']] : [])) : '');
 }
 
 /* ── HISTORY ── */

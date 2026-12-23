@@ -1,8 +1,8 @@
 // src/data/text/pt-BR/jewel.js — src/data/text/jewel.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const JEWEL = {
   requires: 'Requer {skill} {need}, você tem {have}',
-  limit_hallmark: 'Você já fez os {limit} Selos de hoje. Vêm mais à meia-noite UTC.',
-  limit_reforge: 'Você já usou as {limit} reforjas de hoje. Vêm mais à meia-noite UTC.',
+  limit_hallmark: 'Você já fez os {limit} Selos de hoje. Reinicia em {left}.',
+  limit_reforge: 'Você já usou as {limit} reforjas de hoje. Reinicia em {left}.',
   bars_short: 'Requer {need} {bar} ({have} em posse)',
   gem_short: 'Você precisa de {gem}. {where}A Casa da Balança também vende.',
   gold_short: 'Faltam {gold}',

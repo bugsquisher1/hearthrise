@@ -18,8 +18,8 @@
 //             the party home, only the seat; a refusal stops it
 //   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
 //   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
-//   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes, read, once their hunt is over: its report
-//             tells the death (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
+//   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes once their hunt is over: its report
+//             tells the death, and that hero's own screen still does (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
 // The server's half, the browser closed: tests/party-flow.mjs PF-FALLEN.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -140,7 +140,7 @@ const RULES = {
     w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); w.alma.sections.party = party(0, [seat(0, 'Alma', false), seat(1, 'Tyler', false, 'died')]); w.tyler.sections.party = party(1, w.alma.sections.party.members);
     say(); at.push(open.has('death'), M.DP.deathSeen(w.tyler, sid(1))); say(); at.push(open.has('death'));
     off();
-    return at.join() === 'true,true,false,true,false' || 'the card stands ' + at.join();
+    return at.join() === 'true,true,false,false,false' || 'the card stands ' + at.join();
   },
   'FH-SEAT': async (M) => {
     const w = world(), falls = [{ at: 60, from: 5, to: 0, pm: 0, monster: 'sump_slime', name: 'Piet' }];
@@ -154,7 +154,7 @@ const RULES = {
 };
 
 const MUTANTS = [
-  ['FH-CARD', 'src/shell/death-popup.js', "if (!d && showing && showing.cs !== cs && ctx.wm.isOpen('death'))", 'if (false)'],
+  ['FH-CARD', 'src/shell/death-popup.js', "if (showing && !d && showing.cs !== cs", 'if (false'],
   ['FH-WORDS', 'src/shell/fallen.js', "monster ? t('death.title_by'", "false ? t('death.title_by'"],
   ['FH-LIST', 'src/shell/fallen.js', '!(k.huntFromMs <= row.atMs)', 'false'],
   ['FH-LIST', 'src/shell/fallen.js', "h.ended && h.sessionId === row.session && ", ''],

@@ -88,7 +88,8 @@ export const DEPTH_TEXT = Object.freeze({
   needs: 'Needs Attention',
   supplies: 'Supplies',
   ammo_runes: 'Ammo · Runes',
-  auto_buys: 'Automatic Purchases',
+  auto_buys: 'Auto-Buy',
+  weak_food: '{food} restores {heal} of {hp} HP. Use {want}.',
   when_out: 'Replacement',
   nothing: 'Nothing bought',
   price: 'Price',
@@ -97,7 +98,7 @@ export const DEPTH_TEXT = Object.freeze({
   carried: 'Carried',
   stored: 'From Storage',
   as_used: 'Bought from the store as it is used.',
-  no_slot_stock: 'The action bar has nothing left to use.',
+  no_slot_stock: 'The Action Bar has nothing left to use.',
   bless_cut: 'Death Penalty',
   bless_rule: 'A Blessing lowers the XP and skill progress lost on the next death, then is used up.',
 
@@ -142,7 +143,7 @@ export const DEPTH_TEXT = Object.freeze({
   rare_seal: 'Rare Seal',
   very_rare_seal: 'Very Rare Seal',
   second_trait: 'Second Trait',
-  any_ground: 'Any hunting ground',
+  any_ground: 'From any hunting ground',
   per_kill: 'Chance per Kill',
   dropped_by: 'Dropped By',
   any_creature: 'Any creature here',
@@ -170,6 +171,7 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE FIXED HUNTING RISK */
   risk: 'Hunting Risk',
+  scroll_down: 'Scroll Down',
   short_careful: 'Retreat early',
   short_steady: 'Balanced progression',
   short_bold: 'Push deeper',
@@ -190,7 +192,7 @@ export const DEPTH_TEXT = Object.freeze({
   loss_depth: 'Depth Loss on Death',
   loss_depth_of: 'Up to {n}',
   after_death: 'Risk After a Death',
-  bold_ends: 'A fight that ends with a hero below {pct}% Health also makes the party fall back.',
+  bold_ends: 'A fight that ends with a hero below {pct}% health also makes the party retreat.',
 
   /* THE GUIDE: THE BOOK'S LEAVES */
   back: 'Return to Map',
@@ -210,7 +212,7 @@ export const DEPTH_TEXT = Object.freeze({
   advancing: 'Advancing',
   advancing_1: 'Your party advances after two consecutive fights in which every hero remains above their advancement threshold. Continued success makes each advance longer, up to several Depths at a time.',
   retreating: 'Retreating',
-  retreating_1: 'If a hero’s Health falls below their retreat threshold, your party withdraws from combat and falls back, usually 2–3 Depths. Your party must complete another {n} fights before it can begin progressing again.',
+  retreating_1: 'If a hero\'s health falls below their retreat threshold, your party withdraws from combat and retreats, usually 2–3 Depths. Your party must complete another {n} fights before it can begin progressing again.',
   returning: 'Returning to a Hunting Ground',
   returning_1: 'Your party resumes hunting a few Depths shallower than where your previous hunt ended. Bringing a hero who has never hunted here resets your Starting Depth to 1.',
   resulting: 'Resulting Depth',
@@ -224,7 +226,7 @@ export const DEPTH_TEXT = Object.freeze({
   key_advance: 'Advance',
   death_risk: 'Death Risk',
   bold_head: 'Death on Bold',
-  bold_1: 'Your party falls back about 10 Depths or more, often to Depth 1, and switches to Steady for the rest of the hunt.',
+  bold_1: 'Your party retreats about 10 Depths, often to Depth 1, and switches to Steady for the rest of the hunt.',
 
   weakest: 'Strengthen Your Weakest Hero',
   weakest_1: 'A single struggling hero can prevent your entire party from advancing. Improve their equipment, supplies or healing to help your party reach greater Depths.',

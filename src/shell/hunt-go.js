@@ -39,10 +39,10 @@ import { storeOf, storeName, moveOffWeapon } from './bar-draft.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
-import { whole, gold } from '../render/format.js';
+import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
-import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
+import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
 import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
@@ -237,7 +237,7 @@ function shotLine(s, cs, carried, carriedOnly = false) {
   const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
   if (!plan.steps.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
-    return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false };
+    return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
   }
   const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])
     .concat(own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (carriedOnly ? (o.free ? ' (' + t('hunts.unlimited') + ')' : '') : o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
@@ -246,7 +246,7 @@ function shotLine(s, cs, carried, carriedOnly = false) {
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
   return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (!carriedOnly && own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
-    + (spare ? carriedOnly ? '. ' + t('hunts.not_slotted', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0 };
+    + (spare ? carriedOnly ? '. ' + t('hunts.not_slotted', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
 }
 
 /** The hunt screen's warning: a hero hunting with a weapon that can shoot nothing won't attack at all (the panel 2026-11-01
@@ -298,7 +298,7 @@ export function supplyWords(s, cs, carried, carriedOnly = false) {
     kinds.get(p.kind).push(p);
   }
   const shot = shotLine(s, cs, carried, carriedOnly);
-  if (shot) out.push({ id: shot.id, text: shot.text, short: shot.short });
+  if (shot) out.push({ id: shot.id, text: shot.text, short: shot.short, ...(shot.bar ? { bar: shot.bar } : {}) });
   let paysStore = !!shot && shot.pays;
   for (const [kind, all] of kinds) {
     if (all.some((p) => p.store)) paysStore = true;
@@ -401,8 +401,7 @@ export function beforeLines(cs, o) {
   const st = staminaOf(cs);
   if (st && st.msLeft <= 0) out.push({ id: 'stamina', text: t('prep.go_no_stamina'), short: true });
   else if (st) {
-    const m = Math.floor(st.shownMs / 60000);
-    const left = t('hunting.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) });
+    const left = hoursWords(st.shownMs);
     out.push({ id: 'stamina', text: st.shownMs < STAMINA_SAY_MS ? t('prep.go_stamina_low', { left }) : t('prep.go_stamina', { left }), short: false });
   }
   /* THE BAG'S ROOM (lane/bag-full-party; QA pass 18 P1-1 and the 160-hour playtest: prep named food, ammo, stamina and gold, never the bag, and
@@ -430,12 +429,12 @@ export function beforeLines(cs, o) {
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the
    player changes it, so a bar edited at Level 10 buys Salted Shrimp for good. The page drops "Safe at your level" over it (hunts.js). A heads-up,
-   never a stop. { id, text, short } or null. Hunt prep's checklist says the same line (readiness.js, post-140 audit C5). */
+   never a stop. { id, text, short, weak } or null (`weak`: its names and numbers, for the new Preparation tab's own words). Hunt prep's checklist says the same line (readiness.js, post-140 audit C5). */
 export const FOOD_WEAK_ID = 'food_weak';
 export function weakFoodLine(s, hunt, level, hpMax) {
   const floor = groundFloor(hunt, level);
-  const words = weakFoodWords('prep', weakFoodOf(s, floor), hpMax);
-  return words ? { id: FOOD_WEAK_ID, text: words, short: true } : null;
+  const weak = weakFoodOf(s, floor), words = weakFoodWords('prep', weak, hpMax);
+  return words ? { id: FOOD_WEAK_ID, text: words, short: true, weak: weakVars(weak, hpMax) } : null;
 }
 
 /* WHAT A DEATH WOULD COST, said before the risk is taken: the Blessings on, or the next one and its price. A heads-up, never a stop. All the server's. */

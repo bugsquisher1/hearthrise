@@ -1,63 +1,140 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/work-iron/body.js — THE WORK SCREEN UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Work prototype, 2026-12-22 19:58Z):
-// the nine trades hang on a rack, the picked trade's page and its jobs stand at the left, and the board at the right shows the job as a
-// conversion (what goes in, the workstation or the place with the hero at it, what comes out) with the order under it.
+// src/shell/windows/work-iron/body.js — THE WORK SCREEN UNDER THE NEW INTERFACE (?ui=iron; the owner's approved Work prototype, 2026-12-22 19:58Z,
+// https://claude.ai/artifact/GQRfuRN2kzfLRBh9UuQPVn, art/ui-concepts/2026-12-21/work on claude/project-thread-f5rq57):
+//   the crew      the account's heroes in a row, each with its job, its time left and a bar; a press picks whose order the board shows
+//   the rack      the nine trades hang on a rail, each with the company's Level
+//   the left      the trade's jobs, the trade's Level and XP (what the order on the board adds), and its workstation with the next tier
+//   the board     the job as a conversion on its work surface, the order under it, or the job the picked hero works (./order.js)
+//   the foot      the purse, the picked hero's work time left, when the day turns, Buy Job Time
 //
 // ../work.js fetches this body, its words (src/data/text/late/bench.js) and its sheet (src/styles/iron-work.css) the first time the window is
-// drawn under the switch, and hands it every patch and press. The parts: ./order.js (the board: the conversion, the order by amount, the running
-// job), ./benches.js (the workstation tiers). `sc` is the window's scratch (../work.js scratchOf), `sc.view` what only this drawing keeps: the
-// trade, the job picked, the panel open. Every number is the server's: the quotes read (job-quotes.js), the trade_jobs and work_day sections.
-// Nothing here prices, counts or gates; the server re-checks every press.
+// drawn under the switch, and hands it every patch and press. The parts: ./order.js (the board), ./benches.js (the workstations). `sc` is the
+// window's scratch (../work.js scratchOf), `sc.view` what only this drawing keeps: the hero, the trade, the job picked, the panel open. Every
+// number is the server's: the quotes read (job-quotes.js), the trade_jobs and work_day sections, the shop's bids. Nothing here prices, counts
+// or gates; the server re-checks every press.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/bench.js';
-import { text, cls, attr, prop, rows, element, style } from '../../../render/paint.js';
-import { whole, hoursWords } from '../../../render/format.js';
+import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
+import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { TRADES } from '../../../data/trades.js';
+import { TRADES, WORK_BENCHES } from '../../../data/trades.js';
+import { ITEMS } from '../../../data/items.js';
+import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
-import { tradeJobsOf, workDayOf, workDayLeftAt } from '../../../session/trade-sections.js';
-import { serverNowOf } from '../../../session/hunt-sections.js';
+import { tradeJobsOf, workDayOf, workDayLeftAt, openJobOf } from '../../../session/trade-sections.js';
+import { serverNowOf, huntOf } from '../../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes } from '../../../session/job-quotes.js';
-import { goldOf, heldOf } from '../../../session/item-sections.js';
+import { goldOf, heldOf, nameOf, shopOf } from '../../../session/item-sections.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { shutWords, startJobBlock } from '../../job-words.js';
-import { itemIconHtml } from '../../widgets/bits.js';
-import { tradeProgress, tradeUnlockLine } from '../skills.js';
+import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
+import { tradeProgress } from '../skills.js';
 import { leadRow, answerLine } from '../work-jobs.js';
 import { workBlocksPaneHtml } from '../time-rule-pane.js';
-import { paintFaces } from '../shop-iron/parts.js';
-import { patchBoard, actBoard } from './order.js';
-import { tiersHtml, patchTiers, actTiers } from './benches.js';
+import { paintFaces, faceHtml, heroesOf, span } from '../shop-iron/parts.js';
+import { typeWords } from '../inventory/item-facts.js';
+import { patchBoard, actBoard, orderXp } from './order.js';
+import { tiersHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
 export const RACK = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'artificing', 'runecutting']);
-const viewOf = (sc) => sc.view || (sc.view = { trade: null, pick: null, tiers: false, blocks: false, ask: null, typing: 0 });
+const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);
+const viewOf = (sc) => sc.view || (sc.view = { hero: null, trade: null, pick: null, tiers: false, blocks: false, ask: null, typing: 0 });
+
+/** The hero whose work the screen shows: the one picked in the crew while it is open in this tab, else the one on screen. */
+/** The window's ctx for the hero picked in the hero row: Buy Job Time and its pane act for that hero, never for the one on screen (town review T44). */
+export function pickedCtx(ctx, sc) {
+  const cs = heroOf(ctx, viewOf(sc));
+  return !cs || cs === ctx.character ? ctx : Object.assign(Object.create(ctx), { character: cs });
+}
+
+export function heroOf(ctx, view) {
+  const all = heroesOf(ctx);
+  return (view && view.hero !== null && all.find((h) => h.slot === view.hero)) || ctx.character;
+}
 
 /** What this drawing reads, once a patch: the sections and the quotes list. */
-export const readOf = (cs, sc) => ({ cs, sc, jobs: tradeJobsOf(cs), list: jobListOf(cs), gold: goldOf(cs), held: heldOf(cs) || {}, day: workDayOf(cs) });
+export const readOf = (cs, sc) => ({ cs, sc, jobs: tradeJobsOf(cs), list: jobListOf(cs), gold: goldOf(cs), held: heldOf(cs) || {}, day: workDayOf(cs), shop: shopOf(cs) });
+
+/** A job's name in the list and on the board: the goods it makes ("Turnip Juice", "Bronze Bars"), else the server's name. Pure. */
+export const goodsName = (face, name) => (face && (ITEMS[face] || DRINK_ITEMS[face]) ? itemNameFor(face, 2) : name || '');
+
+/** What the goods are for, in a few words: what they restore, else their kind ("Raw Food", "Material"). Pure. */
+export function whatOf(id) {
+  const it = ITEMS[id];
+  if (it && Number(it.heals) > 0) return t('bench.what_heals', { n: whole(it.heals) });
+  if (DRINK_ITEMS[id] && Number(DRINK_ITEMS[id].mana) > 0) return t('bench.what_mana', { n: whole(DRINK_ITEMS[id].mana) });
+  return id ? typeWords(id) : '';
+}
 
 function build(root) {
   const tool = (id) => '<button type="button" role="tab" class="wk-tool" data-hs-act="wtrade" data-trade="' + id + '" aria-selected="false">'
     + '<i class="wk-hook" aria-hidden="true"></i><span class="wk-sign" style="background-image:url(' + new URL('../../../../assets/ui/iron/work/trade-' + id + '.png', import.meta.url).href + ')"></span>'
     + '<b class="wk-lv"></b><span class="wk-tn">' + esc(TRADES[id].name) + '</span></button>';
-  root.innerHTML = '<div class="wk-rack" role="tablist" aria-label="' + esc(t('bench.rack_label')) + '">' + RACK.map(tool).join('') + '</div>'
+  root.innerHTML = '<div class="wk-crew" role="group" aria-label="' + esc(t('bench.crew_label')) + '"></div>'
+    + '<div class="wk-rack" role="tablist" aria-label="' + esc(t('bench.rack_label')) + '">' + RACK.map(tool).join('') + '</div>'
     + '<div class="wk-main"><div class="wk-left">'
-    + '<div class="wk-prog"><h3 class="wk-prog-name"></h3>' + IK.row(t('bench.level'), '', { cls: 'wk-prog-level' }) + IK.bar('xp', 0, '', 'mid') + IK.row(t('bench.next_unlock'), '', { sub: true, cls: 'wk-prog-next' }) + '</div>'
-    + IK.sec(t('bench.jobs')) + '<ul class="wk-jobs" role="listbox"></ul></div>'
-    + '<div class="wk-board"></div></div>'
-    + '<div class="wk-foot">' + IK.row(t('bench.day_left'), '', { cls: 'wk-day' }) + '<span class="wk-resets"></span>'
-    + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + IK.btn(t('bench.stations'), { act: 'wtiers', cls: 'wk-stations' }) + '</div>'
+    + IK.sec('', { cls: 'wk-jobs-h' }) + '<ul class="wk-jobs" role="listbox"></ul>'
+    + IK.sec('', { cls: 'wk-prog-h' }) + '<div class="wk-prog"><p class="wk-prog-l"><b class="wk-prog-level"></b><span class="wk-prog-xp"></span></p>'
+    + '<div class="ik-bar xp wk-prog-bar"><i></i><i class="wk-gain" aria-hidden="true"></i></div><p class="wk-prog-next"></p><p class="wk-prog-gain"></p></div>'
+    + IK.sec(t('bench.station'), { cls: 'wk-bench-h' }) + '<div class="wk-bench-now"><p class="wk-bn-l"><b class="wk-bn-name"></b><span class="wk-bn-tier"></span></p>'
+    + '<div class="wk-steps" aria-hidden="true"></div><p class="wk-bn-next"></p><p class="wk-bn-all">' + IK.btn(t('bench.all_stations'), { act: 'wtiers', link: true, cls: 'wk-link' }) + '</p></div>'
+    + '</div><div class="wk-board"></div></div>'
+    + '<div class="wk-foot"><span class="wk-coin"><i class="wk-coin-i" aria-hidden="true"></i><b class="wk-purse"></b></span><i class="ik-vdiv" aria-hidden="true"></i>'
+    + '<span class="wk-dayw"></span><i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
+    + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
     + tiersHtml()
     + '<p class="wk-said hh-intent-msg" role="status" aria-live="polite"></p>';
 }
 
-/* A job's line in the list: its goods, its name, and in one short line why it is shut or that it works */
+/* ── THE CREW: one card a hero, the picked one lit; a hero not open in this tab opens with its press ── */
+const crewHtml = (doc, h) => element(doc, '<button type="button" class="wk-cw ik-panel" data-hs-act="whero" data-slot="' + h.slot + '">'
+  + '<span class="ik-sock wk-cw-face">' + faceHtml(h, 16) + '</span><span class="wk-cw-w"><span class="wk-cw-ln"><b class="wk-cw-name"></b><small class="wk-cw-left"></small></span>'
+  + '<span class="wk-cw-job"></span>' + IK.bar('job', 0, '', 'thin') + '</span></button>');
+const shutCrewHtml = (doc) => element(doc, '<button type="button" class="wk-cw ik-panel is-shut" data-app="open-hero">'
+  + '<span class="ik-sock wk-cw-face"></span><span class="wk-cw-w"><span class="wk-cw-ln"><b class="wk-cw-name"></b></span><span class="wk-cw-job"></span></span></button>');
+
+function patchCrew(root, ctx, view, picked) {
+  const open = heroesOf(ctx), shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
+  const clocks = open.map(serverNowOf).filter(Number.isFinite), now = clocks.length ? Math.max(...clocks) : Date.now();
+  const all = open.map((h) => ({ key: 'o' + h.slot, h, s: null })).concat(shut.map((s) => ({ key: 's' + s.slot, h: null, s }))).sort((a, b) => (a.h || a.s).slot - (b.h || b.s).slot);
+  rows(root.querySelector('.wk-crew'), all, { key: (x) => x.key, build: (x) => (x.h ? crewHtml(ctx.doc, x.h) : shutCrewHtml(ctx.doc)), patch: (b, x) => {
+    if (x.s) {
+      attr(b, 'data-slot', String(x.s.slot));
+      text(b.querySelector('.wk-cw-name'), x.s.name || t('heroes.strip_no_name', { number: x.s.slot + 1 }));
+      text(b.querySelector('.wk-cw-job'), t('bench.crew_open'));
+      return;
+    }
+    const h = x.h, job = openJobOf(h), hunt = huntOf(h), left = job && !job.due ? Math.max(0, job.endsAt - now) : null;
+    text(b.querySelector('.wk-cw-name'), nameOf(h) || '');
+    text(b.querySelector('.wk-cw-left'), left !== null ? span(left) : '');
+    const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t('bench.crew_hunting') : t('bench.crew_free');
+    const jw = b.querySelector('.wk-cw-job');
+    text(jw, words);
+    cls(jw, 'is-free', !job && !(hunt && !hunt.ended));
+    const frac = job ? (job.due ? 1 : Math.min(1, Math.max(0, (now - job.startedAt) / Math.max(1, job.endsAt - job.startedAt)))) : 0;
+    style(b.querySelector('.ik-bar > i'), 'width', (frac * 100).toFixed(2) + '%');
+    attr(b, 'aria-pressed', String(h === picked));
+    cls(b, 'is-sel', h === picked);
+  } });
+  prop(root.querySelector('.wk-crew'), 'hidden', all.length < 2);
+}
+
+/* A job's line in the list: its goods, their name, and one short line: what they are for, why the job is shut, or that it works */
 const jobHtml = (doc, g, r) => element(doc, '<li class="wk-job-li"><button type="button" role="option" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-hs-find="job:' + esc(r.id) + '">'
-  + '<span class="wk-job-ic">' + itemIconHtml(g, r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span></button></li>');
+  + '<span class="ik-sock wk-job-ic">' + itemIconHtml(g, r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span></button></li>');
+
+/* THE NEXT JOB THE TRADE OPENS: the quotes' own lead (a Level or a hunting ground's record), else, while the quotes refuse every row for another
+   reason (the hero is at work), the first job above the trade's Level */
+function leadOf(st, trade) {
+  const lead = leadRow(st.list.rows, trade), tr = st.jobs && st.jobs.trades[trade];
+  if (lead || !tr) return lead;
+  return st.list.rows.filter((r) => r.trade === trade && r.rLevel > tr.level).sort((a, b) => a.rLevel - b.rLevel || a.band - b.band)[0] || null;
+}
 
 /* THE TRADE SHOWN: the view's, else the running job's trade, else the first with an open job, else the rack's first */
 function tradeOf(st, view) {
@@ -69,7 +146,7 @@ function tradeOf(st, view) {
 }
 
 /* THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead */
-function pickOf(st, view, trade, shown) {
+function pickOf(st, view, shown) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;
   if (job && shown.some((r) => r.id === job.recipe)) return job.recipe;
@@ -77,60 +154,101 @@ function pickOf(st, view, trade, shown) {
   return open ? open.id : null;
 }
 
-function patchProg(root, st, trade) {
-  const prog = root.querySelector('.wk-prog'), tr = st.jobs && st.jobs.trades[trade];
-  text(prog.querySelector('.wk-prog-name'), TRADES[trade].name);
-  text(prog.querySelector('.wk-prog-level > b'), tr ? whole(tr.level) : '');
-  const p = tr ? tradeProgress(tr) : null, bar = prog.querySelector('.ik-bar');
-  style(bar.firstElementChild, 'width', p && p.need ? ((100 * p.into) / p.need).toFixed(2) + '%' : p ? '100%' : '0%');
-  text(bar.querySelector('span'), p ? (p.need ? t('bench.xp_of', { into: whole(p.into), need: whole(p.need) }) : t('bench.xp_top')) : '');
-  prop(bar, 'hidden', !p);
-  /* the next job this trade opens: the quotes' lead row, else the catalogue's Level line until the quotes are read */
-  const lead = leadRow(st.list.rows, trade), line = lead ? t('bench.next_at', { name: lead.name, level: whole(lead.rLevel) }) : tr ? tradeUnlockLine(trade, tr.level, tr.xp).one : '';
-  text(prog.querySelector('.wk-prog-next > b'), line || (tr ? t('bench.next_none') : ''));
+/* THE TRADE'S LEVEL: its XP as the server holds it, what the order on the board adds (lit on the bar), and the next job it opens: at a Level,
+   or behind a hunting ground's record (the quotes' own reason: Artificing opens by hunting, not by Level) */
+function patchProg(root, ctx, st, trade, gain) {
+  const prog = root.querySelector('.wk-prog'), tr = st.jobs && st.jobs.trades[trade], p = tr ? tradeProgress(tr) : null;
+  text(root.querySelector('.wk-prog-h'), TRADES[trade].name);
+  text(prog.querySelector('.wk-prog-level'), tr ? t('bench.level_n', { level: whole(tr.level) }) : '');
+  text(prog.querySelector('.wk-prog-xp'), p ? (p.need ? t('bench.xp_of', { into: whole(p.into), need: whole(p.need) }) : t('bench.xp_top')) : '');
+  const at = p && p.need ? p.into / p.need : p ? 1 : 0, bar = prog.querySelector('.wk-prog-bar');
+  style(bar.firstElementChild, 'width', (at * 100).toFixed(2) + '%');
+  const g = bar.querySelector('.wk-gain'), add = gain && p && p.need ? Math.min(1, (p.into + gain.xp) / p.need) - at : 0;
+  style(g, 'left', (at * 100).toFixed(2) + '%');
+  style(g, 'width', (Math.max(0, add) * 100).toFixed(2) + '%');
+  prop(g, 'hidden', !(add > 0));
+  const lead = leadOf(st, trade), next = prog.querySelector('.wk-prog-next');
+  if (lead) {
+    const name = goodsName(lead.face, lead.name);
+    markup(next, esc(t('bench.next_unlock_n')) + ' <b>' + esc(name) + '</b>' + (lead.quote && lead.quote.error === 'band_locked' ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
+      : ' ' + esc(t('bench.next_at_level', { level: whole(lead.rLevel) }))));
+  } else markup(next, tr ? esc(t('bench.next_none')) : '');   // markup only: paint.js keeps text() and markup() apart, and a mix skips a redraw
+  const gw = prog.querySelector('.wk-prog-gain');
+  markup(gw, gain ? esc(t('bench.job_gain', { xp: whole(gain.xp) })) + (gain.to > gain.from ? ' <b class="is-up">' + esc(t('bench.then_rise', { from: whole(gain.from), to: whole(gain.to) })) + '</b>' : '') : '');
+  prop(gw, 'hidden', !gain);
 }
 
-/** Draw the Work screen into its root. `st` is readOf's read. */
-export function patchIron(root, ctx, st) {
-  const cs = st.cs, sc = st.sc, view = viewOf(sc), doc = root.ownerDocument;
+/* THE WORKSTATION: a making trade's bench, its tier of how many, the steps, and the next tier with its Level, the server's price and Upgrade;
+   a gathering trade's place and the tool it works with */
+function patchBench(root, ctx, st, view, trade) {
+  const box = root.querySelector('.wk-bench-now'), b = benchOf(st, trade);
+  if (b) {
+    text(box.querySelector('.wk-bn-name'), t('bench.bench_' + trade));
+    text(box.querySelector('.wk-bn-tier'), t('bench.tier_of', { tier: whole(b.tier), top: whole(b.top), name: t('bench.tier_' + b.tier) }));
+    markup(box.querySelector('.wk-steps'), Array.from({ length: b.top }, (_, i) => '<i class="' + (i < b.tier ? 'is-own' : i === b.tier ? 'is-next' : '') + '"></i>').join(''));
+    const n = b.tier < b.top ? b.tier + 1 : null, nx = b.next && b.next.tier === n ? b.next : null, lv = st.jobs && st.jobs.trades[trade];
+    const opens = nx ? nx.opens : n ? 1 + (n - 1) * WORK_BENCHES.levelSpan : null, can = !!nx && nx.open && !!b.lit;
+    markup(box.querySelector('.wk-bn-next'), !n ? esc(t('bench.tier_top'))
+      : esc(t('bench.tier_next', { tier: whole(n), name: t('bench.tier_' + n) })) + ' '
+        + (lv && lv.level >= opens ? '' : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) })) + ' ')
+        + (nx ? '<em>' + esc(gold(nx.price)) + '</em> ' : '')
+        + IK.btn(t('bench.upgrade'), { act: 'wtier', link: true, cls: 'wk-link', off: !can, attrs: can ? { 'data-trade': trade, 'data-tier': n, 'data-price': nx.price } : { 'data-off-why': b.lit ? t('bench.tier_needs_why', { trade: TRADES[trade].name, level: whole(opens) }) : t('bench.stations_dark') } }));
+  } else {
+    text(box.querySelector('.wk-bn-name'), t('bench.place_' + trade));
+    text(box.querySelector('.wk-bn-tier'), t('bench.no_tiers'));
+    markup(box.querySelector('.wk-steps'), '');
+    const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null, life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null;
+    markup(box.querySelector('.wk-bn-next'), item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
+  }
+  prop(box.querySelector('.wk-steps'), 'hidden', !b);
+}
+
+/** Draw the Work screen into its root. `st0` is readOf's read for the hero on screen; the crew's pick replaces it. */
+export function patchIron(root, ctx, st0) {
+  const view = viewOf(st0.sc), cs = heroOf(ctx, view), st = cs === st0.cs ? st0 : readOf(cs, st0.sc), sc = st.sc, doc = root.ownerDocument;
   if (!root.querySelector('.wk-rack')) build(root);
-  askJobQuotes(ctx.account, cs, !root.hasAttribute('data-asked'), () => ctx.refresh('skills-trade'));
-  attr(root, 'data-asked', '1');
+  askJobQuotes(ctx.account, cs, root.getAttribute('data-asked') !== String(cs.slot), () => ctx.refresh('skills-trade'));
+  attr(root, 'data-asked', String(cs.slot));
+  patchCrew(root, ctx, view, cs);
   const trade = tradeOf(st, view), job = st.jobs && st.jobs.job;
   /* THE RACK: each trade's Level, the picked one lit, the one the hero works marked */
   for (const b of root.querySelectorAll('.wk-tool')) {
     const id = b.getAttribute('data-trade'), tr = st.jobs && st.jobs.trades[id];
-    text(b.querySelector('.wk-lv'), tr ? t('bench.rack_level', { level: whole(tr.level) }) : '');
+    text(b.querySelector('.wk-lv'), tr ? whole(tr.level) : '');
     attr(b, 'aria-selected', String(id === trade));
     cls(b, 'is-working', !!job && job.trade === id);
   }
   attr(root, 'data-trade', trade);
   attr(root, 'data-cat', workCategoryOf(trade));
-  patchProg(root, st, trade);
   /* THE JOBS: this trade's rows in the server's order, every one it quotes (shut ones say why) */
-  const shown = st.list.rows.filter((r) => r.trade === trade), pick = pickOf(st, view, trade, shown);
+  /* the trade's jobs a hero can take (open, or short of an ingredient) and the next one its Level or a hunting ground opens, greyed */
+  const all = st.list.rows.filter((r) => r.trade === trade), lead = leadOf(st, trade), lv = st.jobs && st.jobs.trades[trade] ? st.jobs.trades[trade].level : 0;
+  const shown = all.filter((r) => r === lead || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked')));
+  const pick = pickOf(st, view, shown);
+  text(root.querySelector('.wk-jobs-h'), t('bench.trade_jobs', { trade: TRADES[trade].name }));
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
     const b = li.firstElementChild;
-    text(b.querySelector('.wk-job-name'), r.name);
-    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t('bench.running') : shutWords(cs, r) || (r.quote && r.quote.ok ? '' : t('controls.loading')));
+    text(b.querySelector('.wk-job-name'), goodsName(r.face, r.name));
+    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shutWords(cs, r) || (r.quote && r.quote.ok ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
     cls(b, 'is-shut', !!(r.quote && !r.quote.ok));
     cls(b, 'is-working', !!job && job.recipe === r.id);
     attr(b, 'aria-selected', String(r.id === pick));
   } });
   prop(root.querySelector('.wk-jobs'), 'hidden', !shown.length);
   /* THE BOARD: the picked job as a conversion and its order (./order.js) */
-  const r = shown.find((x) => x.id === pick) || null;
-  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs) });
+  const r = shown.find((x) => x.id === pick) || null, running = !!job && !!r && job.recipe === r.id;
+  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '' });
+  patchProg(root, ctx, st, trade, r && !running ? orderXp(st, r) : null);
+  patchBench(root, ctx, st, view, trade);
   paintFaces(root, ctx);
-  /* THE FOOT: the work day as the server counts it, run on by its clock while a job works; what is to come is a length (the owner, 2026-12-22) */
+  /* THE FOOT: the purse, the picked hero's work day as the server counts it, run on by its clock while a job works; what is to come is a length */
   const srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now(), left = st.day ? workDayLeftAt(cs, now) : null;
-  text(root.querySelector('.wk-day > b'), !st.day ? '' : left > 0 ? hoursWords(left) : t('bench.day_none'));
-  text(root.querySelector('.wk-resets'), st.day ? t('bench.day_resets', { left: hoursWords((Math.floor(now / 86400000) + 1) * 86400000 - now) }) : '');
-  prop(root.querySelector('.wk-day'), 'hidden', !st.day);
+  text(root.querySelector('.wk-purse'), st.gold !== null ? whole(st.gold) : '');
+  markup(root.querySelector('.wk-dayw'), !st.day ? '' : esc(t('bench.day_hero', { name: nameOf(cs) || '' })) + ' <b>' + esc(left > 0 ? span(left) : t('bench.day_none')) + '</b>');
+  markup(root.querySelector('.wk-resets'), st.day ? esc(t('bench.resets_in')) + ' <b>' + esc(span((Math.floor(now / 86400000) + 1) * 86400000 - now)) + '</b>' : '');
   prop(root.querySelector('.wk-blocks'), 'hidden', !view.blocks);
   attr(root.querySelector('.wk-buytime'), 'aria-pressed', String(!!view.blocks));
-  /* THE WORKSTATIONS panel over the board (./benches.js) */
-  attr(root.querySelector('.wk-stations'), 'aria-pressed', String(!!view.tiers));
+  /* THE WORKSTATIONS panel over the main (./benches.js) */
   patchTiers(root.querySelector('.wk-tiers'), ctx, st, view, trade);
   cls(root, 'is-tiers', !!view.tiers);
   cls(root, 'is-pending', !!sc.pending);
@@ -139,11 +257,17 @@ export function patchIron(root, ctx, st) {
 
 /** Every event ../work.js is asked about while the screen is drawn this way. `repaint` redraws the window. */
 export function actIron(ctx, body, sc, action, ev, el, repaint) {
-  const cs = ctx.character, view = viewOf(sc), st = readOf(cs, sc);
+  const view = viewOf(sc), cs = heroOf(ctx, view), st = readOf(cs, sc);
   if (actBoard(ctx, body, st, view, action, ev, el, repaint)) return true;
   if (ev.type !== 'click') return false;
-  if (action === 'wtrade') { view.trade = el.getAttribute('data-trade'); view.pick = null; view.tiers = false; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
-  if (action === 'wjob') { view.pick = el.getAttribute('data-id'); sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
+  if (action === 'whero') {
+    const slot = Number(el.getAttribute('data-slot'));
+    if (Number.isInteger(slot) && slot !== cs.slot) { view.hero = slot; view.pick = null; view.trade = null; view.ask = null; sc.msg = ''; sc.wblockConfirm = null; leaveAsks('skills-trade'); }
+    repaint();
+    return true;
+  }
+  if (action === 'wtrade') { view.trade = el.getAttribute('data-trade'); view.pick = null; view.tiers = false; view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
+  if (action === 'wjob') { view.pick = el.getAttribute('data-id'); view.ask = null; sc.msg = ''; leaveAsks('skills-trade'); repaint(); return true; }
   /* a short order's press to the job that makes what it lacks (./order.js): that job's trade and row */
   if (action === 'wgoto') {
     const r = st.list.rows.find((x) => x.id === el.getAttribute('data-id'));
@@ -154,5 +278,6 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   if (action === 'wtiers') { view.tiers = !view.tiers; view.ask = null; sc.msg = ''; repaint(); return true; }
   if (action === 'wtiers-close') { view.tiers = false; view.ask = null; repaint(); return true; }
   if (action === 'wblocks') { view.blocks = !view.blocks; repaint(); return true; }
+  if (action === 'wtier') view.tiers = true;
   return actTiers(ctx, st, view, action, el, repaint);
 }

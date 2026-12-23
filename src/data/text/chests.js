@@ -70,11 +70,13 @@ export const CHESTS_TEXT = Object.freeze({
   /* AN ITEM'S OPTIONS */
   options: 'Item Options',
   some: 'Withdraw Custom Quantity',
+  some_in: 'Deposit Custom Quantity',
   move_to: 'Move to {chest}',
   moving: 'Moving…',
   moved: '{item} moved to {chest}.',
   chest_full: '{chest} is full.',
   deposited: '{item} deposited.',
+  deposited_in: '{item} deposited in {chest}.',
   withdrawn: '{item} withdrawn.',
   times: '{item} ×{n}',
   deposited_n: { one: '{count} stack deposited.', other: '{count} stacks deposited.' },

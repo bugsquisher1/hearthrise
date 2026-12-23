@@ -18,7 +18,9 @@
 //         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
 //   IY-5  Configure Action with a change not saved: Escape and the X ask, Unsaved Changes with Save and Discard, and the window stays (owner: "clicking
 //         the x isn't intuitive"); going on answers the question, Discard sends nothing, Save sends the bar once; with no change, and in the live UI, Escape closes
-//   IY-6  Supplies in a hunt stands in the middle of the screen, off the party's cards, under the hunt's bar with Leave Hunt in reach; each "is below"
+//   IY-6  a menu is the tooltip's plate: a stack's own holds each press once, its loot rule one row of choices under its name; a question about another
+//         player keeps the menu's width under the pointer; with the switch off both read as today
+//   IY-9  Supplies in a hunt stands in the middle of the screen, off the party's cards, under the hunt's bar with Leave Hunt in reach; each "is below"
 //         is one line; Add Supply is a page in it with every offer in sight and its foot where it was; Unsaved Changes stands from the first change with Discard
 //         beside Save, and the X and every Escape answer (Save takes the focus) and keep it; Save sends the bar once (hunting review 2026-12-23 H24, H43, H63)
 //   IY-7  a choice Equip Upgrades leaves to the player opens on its pieces: the Tasks list names it, its press opens the Inventory with that slot's list up, and
@@ -29,10 +31,10 @@
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js
+// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
-import { tradeJobsFixture } from './_client-harness.mjs';
+import { tradeJobsFixture, UID } from './_client-harness.mjs';
 import { readFileSync } from 'node:fs';
 import { coachWords } from '../src/shell/key-words.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
@@ -47,6 +49,13 @@ const town = (e) => {
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 100 });
   e.trade_jobs = tradeJobsFixture(e.now);
   e.trade_jobs.job = { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+};
+/* two of your own heroes in a party the first leads */
+const pair = (e) => {
+  town(e);
+  Object.assign(e, { hero_slots: [0, 1], account: { ...e.account, max_concurrent: 4 } });
+  e.party = { id: '22222222-2222-4222-8222-222222222222', hunt: null, max: 4, self_seat: 0, leader_seat: 0, hold_seat: null, leave_together: false, invited: [], members: [0, 1].map((seat) => ({ seat, name: 'Hero ' + seat, weapon: 'sword', unit: null, hunting: false })) };
+  e.party_people = [0, 1].map((n) => ({ seat: n, user: UID, slot: n, name: 'Hero ' + n }));
 };
 const QUOTE = { ok: true, caches: { [C]: { fee: 2060, coin: 6864 } }, offer: null, day: { done: 0, max: 60 }, press: 15 };
 const CARD = { id: '11111111-0000-4000-8000-000000000001', hunt: 'mosslight_glade', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 3600000, kills: 240, xp: 5200, gold: 3100, lootValue: 900, balance: 2800,
@@ -80,6 +89,14 @@ const LOOK = (b) => {
   const hunt = win.querySelector('.iv-foot > .hw-tab[data-tab="hunt"]');
   return { box: [r.top, r.height].map(Math.round).join(), grid: Math.round(g.height), says: says.map((x) => x.c), lap: says.filter((x) => x.q.top < g.bottom - .5).length, over: [...new Set(over)], job: shown('.hw-burying'),
     hunt: shown('.iv-foot > .hw-tab[data-tab="hunt"]'), pressed: hunt.getAttribute('aria-pressed') === 'true', head: shown('.iv-page') ? win.querySelector('.iv-page .ik-sec').textContent : '', back: shown('.iv-page [data-tab="bag"]'), bag: shown('[data-pane="bag"]') };
+};
+
+/* the open menu: its frame, width and rows; the loot rule's choices and how many lines they stand on */
+const MENU = () => {
+  const e = document.querySelector('.hw-menu.is-on'); if (!e) return { rows: [], rules: [], heads: [] };
+  const rows = [...e.querySelectorAll('button')], rules = [...e.querySelectorAll('.hw-menu-rules > button')], say = e.querySelector('.hw-menu-say');
+  return { frame: getComputedStyle(e).borderImageSource.split('/').pop(), w: Math.round(e.getBoundingClientRect().width), rows: rows.map((b) => ({ act: b.getAttribute('data-hs-act'), says: b.textContent })), heads: [...e.querySelectorAll('.hw-menu-sub')].map((x) => x.textContent),
+    rules: rules.map((b) => b.textContent), lines: new Set(rules.map((b) => b.offsetTop)).size, say: say && !say.hidden ? say.textContent : '' };
 };
 
 /* the Item Details window as drawn, or null */
@@ -277,6 +294,41 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-5 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IY-6')) for (const ui of ['iron', 'off']) {
+      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
+      const menu = () => page.evaluate(MENU);
+      if (!up || !(ui === 'iron' ? await openBag(page) : await openWin(page, 'b', 'inventory'))) fails.push('IY-6 CONTROL: the Inventory did not open (' + ui + ')');
+      else {
+        await go(page, B + '.hw-pocket[data-item="rat_tail"]', { button: 'right' });
+        const m = await menu();
+        if (shots) await shot(page, 'steady-menu-' + ui);
+        await page.keyboard.press('Escape');
+        /* a player's name as a chat line or a party row carries it (src/shell/context-menu.js markPlayer) */
+        const named = (id, name, slot) => page.evaluate((who) => { const e = document.getElementById('iy6') || document.createElement('b'); e.textContent = who.name; e.id = 'iy6'; e.style.cssText = 'position:absolute;left:500px;top:300px;z-index:99;pointer-events:auto';
+          for (const [k, v] of [['', ''], ['-id', who.id], ['-name', who.name], ['-slot', who.slot]]) if (v !== null) e.setAttribute('data-hs-player' + k, v); document.querySelector('.hs-shell').appendChild(e); }, { id, name, slot });
+        await named('22222222-2222-4222-8222-222222222222', 'Tobin', null);
+        await page.click('#iy6', { button: 'right', timeout: 3000, force: true }).catch(() => {});
+        await page.waitForTimeout(200);
+        const was = await menu();
+        await page.click('.hw-menu [data-hs-act="block"]', { timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(150);
+        const asks = await menu(), of = (x) => (x.rows.find((r) => r.act === 'block') || {}).says;
+        if (shots) await shot(page, 'steady-ask-' + ui);
+        await page.keyboard.press('Escape');
+        await named(UID, 'Hero 1', 1);
+        await page.click('#iy6', { button: 'right', timeout: 3000, force: true }).catch(() => {});
+        await page.waitForTimeout(200);
+        const own = (await menu()).rows.map((r) => r.act).filter((a) => /^party-(leave|remove)$/.test(a)).join();
+        if (own !== (ui === 'iron' ? 'party-leave' : 'party-leave,party-remove')) fails.push('IY-6 your own hero\'s menu offers ' + JSON.stringify(own) + ' (' + ui + ')');
+        if (ui === 'iron') {
+          if (!/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule' || m.rules.join() !== 'Keep,Deposit,Sell,Ignore' || m.lines !== 1) fails.push('IY-6 a stack\'s menu: ' + JSON.stringify(m));
+          if (!was.rows.some((r) => r.says === 'Add Friend')) fails.push('IY-6 a player\'s menu reads ' + was.rows.map((r) => r.says).join());
+          if (of(was) !== 'Block' || of(asks) !== 'Confirm' || asks.say !== 'Block Tobin?' || asks.w !== was.w) fails.push('IY-6 Block pressed once: ' + JSON.stringify([was, asks]));
+        } else if (/tip\.png/.test(m.frame) || m.heads.join() !== 'Loot Rule,On pickup' || of(asks) !== 'Confirm') fails.push('IY-6 with the switch off: ' + JSON.stringify([m, asks]));
+      }
+      if (errors.length) fails.push('IY-6 console errors (' + ui + '): ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('IY-7')) {
       const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, mutateEnv: bows }), W = '.hk-tasks [data-hs-act="task-do"][data-step="choose"]';
       if (up) await go(page, '.hk-tasks-go');
@@ -301,39 +353,39 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-7 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('IY-6')) for (const viewport of [VIEW, { width: 1920, height: 1080 }]) {
+    if (runs('IY-9')) for (const viewport of [VIEW, { width: 1920, height: 1080 }]) {
       const { ctx, page, errors, s, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: below }), at = ' at ' + viewport.width, W = '.hi-supwin.is-open ', bars = () => sent(s, 'hr_action_set_options').length;
       const see = async () => { await page.waitForTimeout(300); return page.evaluate(SUPPLIES, W); };
       if (up) await go(page, '.hi-sup[data-kind="food"]');
       const a = up && await see();
-      if (!a || !a.rules || !a.leave) fails.push('IY-6 CONTROL: Supplies did not open in a hunt' + at + ': ' + JSON.stringify(a));
+      if (!a || !a.rules || !a.leave) fails.push('IY-9 CONTROL: Supplies did not open in a hunt' + at + ': ' + JSON.stringify(a));
       else {
-        if (Math.abs(a.off) > 1 || a.party) fails.push('IY-6 Supplies stands ' + a.off + ' px off the middle' + (a.party ? ', over the party' : '') + at);
-        if (a.broken.length) fails.push('IY-6 ' + JSON.stringify(a.broken[0]) + ' takes two lines' + at);
-        if (a.leave !== 'clear') fails.push('IY-6 Supplies covers ' + a.leave + at);
-        if (a.ask || a.discard) fails.push('IY-6 with nothing changed it says ' + JSON.stringify([a.ask, a.discard]) + at);
+        if (Math.abs(a.off) > 1 || a.party) fails.push('IY-9 Supplies stands ' + a.off + ' px off the middle' + (a.party ? ', over the party' : '') + at);
+        if (a.broken.length) fails.push('IY-9 ' + JSON.stringify(a.broken[0]) + ' takes two lines' + at);
+        if (a.leave !== 'clear') fails.push('IY-9 Supplies covers ' + a.leave + at);
+        if (a.ask || a.discard) fails.push('IY-9 with nothing changed it says ' + JSON.stringify([a.ask, a.discard]) + at);
         await go(page, W + '[data-x="add"]');
         const b = await see();
         if (shots) await shot(page, 'steady-add-supply-' + viewport.width);
-        if (b.title !== 'Add Supply' || b.offers < 6 || b.cut || b.leave !== 'clear' || b.back !== 'Back') fails.push('IY-6 Add Supply shows ' + JSON.stringify(b) + at);
-        if (b.foot !== a.foot || b.rules) fails.push('IY-6 Add Supply moves the foot from ' + a.foot + ' to ' + b.foot + ', or leaves the rules up' + at);
+        if (b.title !== 'Add Supply' || b.offers < 6 || b.cut || b.leave !== 'clear' || b.back !== 'Back') fails.push('IY-9 Add Supply shows ' + JSON.stringify(b) + at);
+        if (b.foot !== a.foot || b.rules) fails.push('IY-9 Add Supply moves the foot from ' + a.foot + ' to ' + b.foot + ', or leaves the rules up' + at);
         await page.keyboard.press('Escape');
         const c = await see();
-        if (!c || c.title !== 'Supplies' || c.offers) fails.push('IY-6 Escape on Add Supply leads to ' + JSON.stringify(c) + at);
+        if (!c || c.title !== 'Supplies' || c.offers) fails.push('IY-9 Escape on Add Supply leads to ' + JSON.stringify(c) + at);
         await go(page, W + '.hi-r-more');
         const d = await see();
-        if (d.ask !== 'Unsaved Changes' || !d.discard || !d.save || !d.back) fails.push('IY-6 a change not saved reads ' + JSON.stringify(d) + at);
+        if (d.ask !== 'Unsaved Changes' || !d.discard || !d.save || !d.back) fails.push('IY-9 a change not saved reads ' + JSON.stringify(d) + at);
         for (const [how, press] of [['the X', () => go(page, W + '.ik-cell.is-close')], ['Escape', () => page.keyboard.press('Escape')], ['a second Escape', () => page.keyboard.press('Escape')]]) {
           await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
           await press();
           const e = await see();
-          if (!e || e.focus !== 'Save' || e.ask !== 'Unsaved Changes') { fails.push('IY-6 with a change not saved ' + how + ' gives ' + JSON.stringify(e) + at); break; }
+          if (!e || e.focus !== 'Save' || e.ask !== 'Unsaved Changes') { fails.push('IY-9 with a change not saved ' + how + ' gives ' + JSON.stringify(e) + at); break; }
         }
-        if (bars()) fails.push('IY-6 a press sent the bar before Save' + at);
+        if (bars()) fails.push('IY-9 a press sent the bar before Save' + at);
         if (await see()) { await go(page, W + '[data-hs-act="hi-sup-save"]'); await page.waitForTimeout(400); }
-        if ((await see()) || bars() !== 1) fails.push('IY-6 Save leaves it open or sent ' + bars() + ' bars' + at);
+        if ((await see()) || bars() !== 1) fails.push('IY-9 Save leaves it open or sent ' + bars() + ' bars' + at);
       }
-      if (errors.length) fails.push('IY-6 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      if (errors.length) fails.push('IY-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
@@ -371,6 +423,11 @@ const FIXED = `.hs-win[data-hs-win="configure-action"] { height: 680px; }
 .hs-win[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; overscroll-behavior: contain; }
 `;
 const MUTANTS = [
+  ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
+  ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
+  ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],
+  ['IY-6 a player\'s menu keeps today\'s sentence case', 'src/shell/context-menu.js', 'if (iron) for (const e of list)', 'if (false) for (const e of list)'],
+  ['IY-6 your own hero\'s menu says Leave Party twice', 'src/shell/context-menu.js', 'iron ? actOnce(all) : all', 'all'],
   ['IY-1 the window is as tall as what it says', 'src/styles/hunt.css', FIXED, ''],
   ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', true);"],
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(own.length || (live && newest)));", "prop(open, 'hidden', false);"],
@@ -386,15 +443,15 @@ const MUTANTS = [
   ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
-  ['IY-6 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],
-  ['IY-6 Add Supply shows a part of its offers', 'src/styles/iron-hud.css', 'max-height: calc(var(--hi-room, 300px) + 24px);', 'max-height: 200px;'],
-  ['IY-6 Add Supply stands under the rules, not in their place', 'src/styles/iron-hud.css', ', :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }', ' { display: none; }'],
-  ['IY-6 a change not saved is not said', 'src/shell/widgets/iron-supplies.js', 'const changed = isChanged(ctx.character);', 'const changed = false;'],
-  ['IY-6 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
+  ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],
+  ['IY-9 Add Supply shows a part of its offers', 'src/styles/iron-hud.css', 'max-height: calc(var(--hi-room, 300px) + 24px);', 'max-height: 200px;'],
+  ['IY-9 Add Supply stands under the rules, not in their place', 'src/styles/iron-hud.css', ', :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }', ' { display: none; }'],
+  ['IY-9 a change not saved is not said', 'src/shell/widgets/iron-supplies.js', 'const changed = isChanged(ctx.character);', 'const changed = false;'],
+  ['IY-9 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
-  ['IY-6 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
+  ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 
 const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

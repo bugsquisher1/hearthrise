@@ -9,6 +9,7 @@
 // Loaded with its own sheet (styles/iron-inventory.css) the first time the window opens under the switch (index.js), so no player without it
 // carries a byte. The parts it draws are the Inventory's own, patched by the same functions (doll.js, grid.js, key-ring.js, advanced.js,
 // slot-doors.js) through the same class hooks: only the frame round them, the tabs, the grid's cells and the foot are this file's.
+//   iron-menu.js   a stack's context menu
 //   iron-item.js   Item Details, the window beside this one: what is picked, whom it suits, every press it has (item-acts.js)
 //   iron-sums.js   Combat and Hero          iron-kinds.js   the tabs' groups, and the junk a player still holds
 //   rare-slot.js   the first square         stand.js        the hero
@@ -43,6 +44,7 @@ import { carryHtml, cacheLineHtml } from './slot-doors.js';
 import { selectedIds } from './selection.js';
 import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
+import './iron-menu.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
 import { rareShown, subjectOf } from './item-facts.js';
 import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
@@ -51,6 +53,7 @@ import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplie
 export { actStoreRow } from './store-row.js';
 export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
+import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
@@ -187,6 +190,7 @@ function paintBag(root, st, ctx, overWords) {
   if (asked) Object.assign(sc, { tab: 'bag', slot: asked, piece: null, worn: null, cursor: null });   // Choose on the report: the slot's own pieces
   const rare = rareShown(st);
   leavePage(st);
+  settleAtStore(st);
   /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */

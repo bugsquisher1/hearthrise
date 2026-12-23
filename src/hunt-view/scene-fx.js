@@ -35,7 +35,7 @@ export function effectsAt(fx, now, o) {
     if (now < e.start) continue;
     const age = now - e.start, alpha = o.alphaOf(e.by);
     if (alpha <= 0) continue;
-    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, x: e.x, y: e.y, ...fallPose(age) }); continue; }   // an item falling from a body (loot-fall.js)
+    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
     if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
     if (e.tx !== undefined) {
       const k = Math.min(1, age / e.life);

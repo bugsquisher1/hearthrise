@@ -26,7 +26,7 @@ import { equipmentOf } from '../../../session/item-sections.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { movesOnBar } from '../../spell-news.js';
 import { firstLevel, moveNow } from '../../../render/talent-lines.js';
-import { whole, MINUS } from '../../../render/format.js';
+import { whole, MINUS, secondsWords } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { dec, joinWords } from '../../../data/lang.js';
 
@@ -196,7 +196,7 @@ export const pays = (v, n, o) => firstLevel(n, o) <= v.level;
 // ── AN ABILITY'S NUMBERS ────────────────────────────────────────────────
 /* what a cast lands is within a fifth of its average (src/core/hunt/amount.js) */
 const spread = (n) => whole(Math.round(n * 0.8)) + '–' + whole(Math.round(n * 1.2));
-const secondsShort = (ms) => dec(Math.round(ms / 100) / 10) + 's';
+const secondsShort = (ms) => secondsWords(Math.round(ms / 100) / 10);
 
 /** Rows [key, label, value] of `move` on build `nodes`: what it lands (while the server's sheet is fresh), its times and its costs. */
 export function abilityRows(v, move, nodes = v.nodes) {
@@ -220,8 +220,8 @@ export function rankBonus(move, n) {
   const one = ranksGive(move, 1), g = ranksGive(move, n);
   if (!Object.keys(one).length) return null;
   const signed = (x, s) => (x ? (x < 0 ? MINUS : '+') : '') + s;
-  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, dec(Math.round(Math.abs(g.cdMs || 0) / 10) / 100) + 's') };
-  if (own(one, 'statusMs')) return { label: t('roads.chill_time'), value: signed(g.statusMs || 0, dec(Math.round((g.statusMs || 0) / 10) / 100) + 's') };
+  if (own(one, 'cdMs')) return { label: t('roads.cooldown'), value: signed(g.cdMs || 0, secondsWords(Math.round(Math.abs(g.cdMs || 0) / 10) / 100)) };
+  if (own(one, 'statusMs')) return { label: t('roads.chill_time'), value: signed(g.statusMs || 0, secondsWords(Math.round((g.statusMs || 0) / 10) / 100)) };
   if (own(one, 'steps')) { const p = Math.round((g.steps || 0) * DANGER.powerStep * 10000) / 100; return { label: t('roads.taunt_guard'), value: (p ? MINUS : '') + dec(p) + '%' }; }
   const a = ABILITIES[move], p = Math.round((g.outPm || 0) * 10) / 100;
   return { label: t(Number.isInteger(a.shieldPm) ? 'roads.shield' : Number.isInteger(a.hitPm) ? 'roads.damage' : 'roads.healing'), value: signed(p, dec(p) + '%') };

@@ -49,7 +49,7 @@ export function ink(doc) {
   const el = (tag, cls = '', ...kids) => {
     const e = doc.createElement(tag);
     if (cls) e.className = cls;
-    if (tag === 'button') e.type = 'button';
+    if (tag === 'button') { e.type = 'button'; if (!/\bhh-tool\b/.test(cls)) e.classList.add('bk-press'); }   // a press on paper; a tool keeps the skin's own look
     e.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
     return e;
   };
@@ -80,8 +80,9 @@ export function ink(doc) {
     return p;
   };
   const kindLine = (it) => (it.signature ? t('book.signature_slot', { slot: slotWord(it.slot) }) : it.slot ? (it.level > 1 ? t('book.worn_level', { slot: slotWord(it.slot), level: whole(it.level) }) : slotWord(it.slot)) : useLine(it.id));
+  const named = (id) => (library().sources.has(id) ? link(library().items.get(id).name, 'items', id) : el('b', '', library().items.get(id).name));
   const loot = (id, chance, /** @type {{ under?: string | null, found?: { on: boolean, words: string } | null }} */ o = {}) => { const it = library().items.get(id);
-    return el('div', 'bk-loot', plate(id, chance), el('div', '', el('b', '', it.name), el('small', '', o.under || kindLine(it))), el('div', 'bk-odds', oddsWords(chance), o.found && el('small', o.found.on ? 'is-on' : '', o.found.words))); };
+    return el('div', 'bk-loot', plate(id, chance), el('div', '', named(id), el('small', '', o.under || kindLine(it))), el('div', 'bk-odds', oddsWords(chance), o.found && el('small', o.found.on ? 'is-on' : '', o.found.words))); };
   /* many pieces at one chance stand on one shelf, the chance written once */
   const shelf = (drops) => {
     const by = new Map();

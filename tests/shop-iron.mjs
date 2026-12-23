@@ -21,6 +21,7 @@
 //   SI-9  Services for a party of four, at both sizes: Extra Hunting Time lists each hero with its own price, then their sum, what the next purchase costs
 //         and how long until the day resets (a length, never a clock time); Tempering's rank, Item Level and salts read whole; no row of either is out of view
 //   SI-10 Sell with nothing picked: today's limits stand in view under the spare gear at both sizes
+//   SI-12 the Services key (R) leaves no mark on the Shop's own: V after it opens the shelves
 //   SI-11 a food picked to sell says what it restores
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -66,18 +67,23 @@ const LOOK = (w) => {
 
 /* a hero with nothing worn and a ware for every slot: more upgrades than one row of the counter holds */
 const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 'bronze_helm', 'bronze_rimmed_shield', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_platebody', 'bronze_platelegs', 'iron_sword', 'fang_studs', 'wolfbone_necklace', 'graypelt_cloak', 'iron_belt_fine', 'iron_boots_fine', 'iron_gauntlets_fine', 'iron_helm_fine', 'iron_platebody_fine', 'iron_platelegs_fine', 'wolfbone_torc'];
-const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.shop = { offers: KIT.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+/* as long as a name goes, on the row that also holds the most upgrades */
+const LONG = 'Bartholomew Ironwood';
+const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: KIT.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
 /* a first shelf of two rows and a second as tall, which the window's foot crosses */
 const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt'];
 const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
 /* In the page: each upgrade row's icons as drawn against each other and the price beside them, and how many upgrades the row holds (its sockets and its
    "+N" count) */
 const CLEAR = (w) => {
-  const out = { most: 0, over: [] };
+  const out = { most: 0, over: [], names: [], cut: [] };
   for (const row of document.querySelectorAll(w + '.sp-pu')) {
     const its = row.querySelector('.sp-its'), price = row.lastElementChild.getBoundingClientRect(), more = its.querySelector('.sp-more');
     const icons = [...its.querySelectorAll('.ik-sock .hh-icon')].map((i) => i.getBoundingClientRect()), who = row.textContent.trim().slice(0, 12);
     out.most = Math.max(out.most, icons.length + (more ? Number(more.textContent.replace('+', '')) : 0));
+    const name = row.children[1], lines = document.createRange(), box = name.getBoundingClientRect();
+    lines.selectNodeContents(name); out.names.push(name.textContent);
+    if (name.scrollWidth > name.clientWidth + 1 || lines.getClientRects().length > 2 || [...lines.getClientRects()].some((r) => r.right > box.right + 1)) out.cut.push(name.textContent);
     icons.forEach((r, k) => {
       if (r.right > price.left - 1) out.over.push(who + ' icon to ' + Math.round(r.right) + ', price at ' + Math.round(price.left));
       if (k && r.left < icons[k - 1].right - 1) out.over.push(who + ' icon ' + k + ' over icon ' + (k - 1));
@@ -163,6 +169,7 @@ const served = (e) => {
   e.inventory = Object.assign({}, e.inventory, { iron_helm: 2, iron_boots: 2, iron_belt: 1, copper_ring: 2, bronze_helm: 1, bronze_sword: 3 });
   e.shop.bids = Object.assign({}, e.shop.bids, { iron_helm: 40, iron_boots: 30, iron_belt: 20, copper_ring: 90, bronze_helm: 9, bronze_sword: 12 });
   e.shop.store = { limit: 20000, left: 20000, goods: ['iron_bar'] };
+  e.pieces = { pieces: [], sell_left: 0 };   // an account with no Rare: the server works out no count for it
   e.time_blocks = { hunt: { available: true, why: null, block_ms: 7200000, price: sum(1), n: 1, bought: 0, per_day: 2, level: 40, party: true, heroes: SEATS, skipped: [], auto: null } };
 };
 /* a panel as it is read: its words, whether it scrolls, and any row whose words are cut */
@@ -197,6 +204,7 @@ async function serviceRules(open, shot, fails, runs) {
       const r = await page.evaluate(PANEL, W);
       await shot(page, 'si10-' + viewport.width);
       if (!/Sales Left Today[\s\S]*Town Goods\s+20,000 gp[\s\S]*Resets In\s+\d/i.test(r.foot) || !r.footSeen) fails.push('SI-10 today\'s limits' + at + ' read ' + JSON.stringify(r.foot));
+      if (/Rares/i.test(r.foot)) fails.push('SI-10 a hero with no Rare is told how many it may still sell' + at + ': ' + JSON.stringify(r.foot));
       if (!/Sell Spare Gear/i.test(r.says) || r.unseen.length) fails.push('SI-10 CONTROL: the spare gear' + at + ' reads ' + JSON.stringify([r.unseen, r.says]));
     }
     if (errors.length) fails.push('SI-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -219,6 +227,13 @@ async function checks(overrides, shots, opts) {
         for (const name of ['sell', 'wardrobe', 'services']) { await tab(page, name); await shot(page, 'shop-iron-' + name + '-' + viewport.width); }
       }
       if (errors.length) fails.push('SI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('SI-12')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account });
+      const on = () => page.$eval(W + '.sp-sign[aria-selected="true"]', (e) => e.getAttribute('data-tab')).catch(() => null);
+      if (!up || !(await openWin(page, 'r', 'shop')) || !(await wait(page, (q) => !!document.querySelector(q + '.sp-sign'), W, 8000)) || await on() !== 'services') fails.push('SI-12 CONTROL: R did not open Services but ' + await on());
+      else if (!(await openShop(page)) || await on() !== 'buy') fails.push('SI-12 V after R opened ' + await on());
       await ctx.close();
     }
     if (runs('SI-2', 'SI-3', 'SI-4', 'SI-11')) {
@@ -286,11 +301,13 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('SI-6')) await mountRules(open, shot, fails);
     if (runs('SI-7')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
-      const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: kitted });
+      const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: kitted });
       if (!up || !(await openShop(page)) || !(await wait(page, (w) => !!document.querySelector(w + '.sp-pu .sp-its'), W, 6000))) fails.push('SI-7 the Party Upgrades did not draw' + at);
       else {
         const r = await page.evaluate(CLEAR, W);
         if (r.most < 9) fails.push('SI-7 CONTROL: no hero has more upgrades than its row holds' + at + ' (' + r.most + ')');
+        if (!r.names.includes(LONG)) fails.push('SI-7 CONTROL: the long name is not in the list: ' + r.names.join());
+        if (r.cut.length) fails.push('SI-7 a hero\'s name is cut or takes three lines' + at + ': ' + r.cut.join());
         if (r.over.length) fails.push('SI-7 an upgrade is drawn over the price' + at + ': ' + r.over.slice(0, 2).join(' | '));
         await shot(page, 'si7-' + viewport.width);
       }
@@ -326,10 +343,13 @@ const MUTANTS = [
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],
   ['SI-6 an owned mount is sold again', 'src/shell/windows/shop-iron/mounts.js', 'if (w.owned) return { pan', 'if (false) return { pan'],
+  ['SI-7 a long name keeps the narrow column', 'src/shell/windows/shop-iron/counter.js', 'const NAME_FITS = 7;', 'const NAME_FITS = 99;'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
   ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: IK.sec(", "return { item: null, foot: '', pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],
+  ['SI-10 no Rares reads as none left to sell', 'src/shell/windows/shop-iron/sell.js', "sales.left > 0 || holdsRares(st.cs) ? [[", "sales ? [["],
+  ['SI-12 the Shop remembers Services', 'src/shell/windows/shop.js', "if (!want && !root.hasAttribute('data-opened') && st.sc.tab === 'services') st.sc.tab = 'buy';", ''],
   ['SI-5 the new Shop is drawn for everyone', 'src/shell/windows/shop.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

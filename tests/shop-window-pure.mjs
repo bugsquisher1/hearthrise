@@ -136,7 +136,7 @@ async function pure(base) {
     const bids = { iron_bar: 6, copper_ore: 1, rat_tail: 1 }, inventory = { iron_bar: 40, copper_ore: 1200, rat_tail: 3 };
     const at = (left) => ({ read: (k) => (k === 'now' ? '2026-12-17T10:00:00.000Z' : k === 'shop' ? { offers: [], bids, store: { limit: 12931, left, goods: ['copper_ore', 'iron_bar'] } } : undefined) });
     const says = (left) => { const shop = shopOf(at(left)); return Object.entries(inventory).map(([id, qty]) => { const f = sellFacts({ id, qty }, false, shop); return [f.words, f.off, f.why]; }); };
-    const limit = (n) => (n ? 'Town goods limit: ' + n + ' gp left today' : 'Town goods limit reached today'), got = [says(100), says(5), says(0)];
+    const limit = (n) => (n ? 'Town goods limit: ' + n + ' gp left today' : 'Daily limit on town goods reached'), got = [says(100), says(5), says(0)];
     const want = [[['Sell 16 for 96 gp', false, null], ['Sell 100 for 100 gp', false, null], ['Sell for 3 gp', false, null]],
       [[limit(5), true, limit(5)], ['Sell 5 for 5 gp', false, null], ['Sell for 3 gp', false, null]],
       [[limit(0), true, limit(0)], [limit(0), true, limit(0)], ['Sell for 3 gp', false, null]]];

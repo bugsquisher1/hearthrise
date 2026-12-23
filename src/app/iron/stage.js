@@ -3,7 +3,7 @@
 // from screen to screen so the fire never starts over (owner-approved prototype 2026-12-22).
 //
 //   createStage(win, version)   { el, scene, show(root, screen), over(o), tip(el, html), layout(), size() }
-//     show    a screen: { door, lit, title, width, body, cls, figures(stage), place(stage), shown() }. `door`: the wide view with the name, the banner
+//     show    a screen: { door, lit, cold, title, width, body, cls, figures(stage), place(stage), shown() }. `door`: the wide view with the name, the banner
 //             and the tagline; else the close view of the heroes. Drawn at once, under a short fade up from the dark
 //     over    a second window over the first (the reader, the notice board, the supplies): { title, width, height, body, over: 'window'|'heroes' }.
 //             Close, Escape or a press beside it closes it and gives the focus back
@@ -15,7 +15,7 @@ import { createScene, NAME_Y } from './scene.js';
 import { standAt } from './parts.js';
 import '../../data/text/late/entry.js';
 
-const TIGHT_W = 1500, LOW_H = 860;
+const TIGHT_W = 1500, LOW_H = 860, SOUND_H = 52;
 /* the forged name's sheet: three heats beside each other, and the art px of it that hangs on the banner's pole */
 const NAME = Object.freeze({ w: 309, h: 54, mid: 181 });
 
@@ -37,16 +37,19 @@ export function createStage(win, version) {
 
   scene.onLight = (n) => { if (now && now.door) mark.style.setProperty('--heat', String(n === 6 ? 2 : n % 3)); };
   self.size = () => ({ w: el.clientWidth || win.innerWidth, h: el.clientHeight || win.innerHeight });
+  /* the sound's press drops its words when the window reaches down to it, a refusal's line in the form included */
+  const seat = () => { if (frame) el.classList.toggle('is-snug', frame.offsetTop + frame.offsetHeight > self.size().h - SOUND_H); };
+  const grows = win.ResizeObserver ? new win.ResizeObserver(seat) : null;
 
   self.layout = () => {
     if (!now || !el.isConnected) return;
     const { w: W, h: H } = self.size(), tight = W <= TIGHT_W;
-    el.classList.toggle('is-tight', !now.door && H < LOW_H);
     frame.style.width = now.width + 'px';
     frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
     winL = W - Math.round(tight ? W * 0.03 : W * 0.065) - now.width;
     frame.style.left = winL + 'px';
     frame.style.top = Math.max(18, Math.round((H - frame.offsetHeight) / 2 + 8)) + 'px';
+    seat();
     if (now.door) {
       z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
       scene.look({ W, H, z, fx: 800, fy: 590, px: winL / 2, py: Math.max(H * 0.645, 239 * z) });
@@ -78,8 +81,9 @@ export function createStage(win, version) {
     hud.innerHTML = IK.win('', { title: screen.title, cls: 'id-win ' + (screen.cls || '') });
     frame = /** @type {HTMLElement} */ (hud.firstChild);
     frame.appendChild(screen.body);
+    if (grows) { grows.disconnect(); grows.observe(frame); }
     el.classList.toggle('is-door', !!screen.door);
-    scene.set({ lit: !!screen.lit, banner: !!screen.door, board: false });
+    scene.set({ lit: !!screen.lit, cold: !!screen.cold, banner: !!screen.door, board: false });
     if (screen.figures) screen.figures(self); else scene.stand([]);
     self.layout();
     if (cut) { veil.classList.remove('is-up'); void veil.offsetWidth; veil.classList.add('is-up'); }

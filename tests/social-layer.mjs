@@ -5,7 +5,7 @@
 //   node tests/social-layer.mjs            the arms
 //   node tests/social-layer.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql supabase/migrations/1134-name-confusables.sql
+// mutant-anchors: supabase/migrations/1653-hidden-hero-doors.sql supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql supabase/migrations/1134-name-confusables.sql
 // (SL-NUDGE's plants read hr_social_nudge's body from it, SL-CLAN-NUDGE's and SL-INVITE-NO's 1127's trigger, the part D arms' 1129's bodies;
 //  every arm reads the real replayed chain, and the migrations' own §4/§5/§7 self-checks run on the same replay)
 //
@@ -33,6 +33,7 @@
 //   SL-INVITE-SHARE  what an invitation says a Join would do is what the Join does: four splits of four, a hero at work or already seated passed over, a
 //                 full party and a hunting one said before the press
 //   SL-BOARD-LOOK the first three rows of a board carry a look and no account; the rest none; a profile names the player to a friend and a party
+//   SL-HIDER    (1652, 1653) a hero that hides opens for its own player, its party, those it invited and, as the first hero, friends, clan mates and those it asked; nobody else
 //                 mate, never to a stranger
 //   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
 //              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
@@ -447,6 +448,85 @@ const ARMS = {
     const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('look_probe', $1, 0, 4) returning id`, [C]);
     await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, 0), ($1, $3, 1, 1)', [party, C, B]);
     if (await who(C) !== 'Probe Second') bad.push('a party mate is not told whose hero it is');
+    return bad;
+  },
+
+  /* SL-HIDER (1652, Security review 2026-12-23 finding 1): B hides its second hero, then every hero. Who opens which, by id and by name. */
+  'SL-HIDER': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Looker', 24 * 30], [B, 'Probe Hider', 24 * 30], [C, 'Probe Lead', 24 * 30]]);
+    await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($1, 2)', [B]);
+    await db.query(`insert into public.character_names (user_id, slot, name, canonical) values ($1, 1, 'Hidden Second', 'hidden second')`, [B]);
+    const ask = async (target, slot, uid = A) => {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
+      const v = await as(db, uid, 'select public.hr_inspect($1, $2)', [target, slot]);
+      return v.ok === true ? 'open' : v.error;
+    };
+    const is = async (what, want, target, slot, uid) => { const got = await ask(target, slot, uid); if (got !== want) bad.push(what + ': ' + got + ', want ' + want); };
+    const quiet = (sql) => db.query('update public.player_state set presence_quiet = ' + sql + ' where user_id = $1', [B]);
+    await is('a hero that does not hide, by name', 'open', 'Hidden Second', null);
+    await quiet('(slot = 1)');
+    await is('a stranger with the id and a hidden hero\'s slot', 'no_character', B, 1);
+    await is('an empty slot', 'no_character', B, 4);
+    await is('a stranger with a hidden hero\'s name', 'unavailable', 'Hidden Second', null);
+    await is('a stranger and the hero beside it', 'open', B, 2);
+    await is('its own player', 'open', B, 1, B);
+    await quiet('true');
+    await is('a stranger and a player that hides', 'no_character', B, 0);
+    await is('a stranger, the id alone', 'no_character', B, null);
+    /* those it shows itself to: each opens the first hero and no other */
+    const pair = [A, B];
+    for (const [who, add, drop] of [
+      ['a friend', 'insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', 'delete from public.friend_links where user_lo = least($1::uuid, $2::uuid) and user_hi = greatest($1::uuid, $2::uuid)'],
+      ['someone it asked to be a friend', 'insert into public.friend_requests (from_id, to_id) values ($2, $1)', 'delete from public.friend_requests where from_id = $2 and to_id = $1'],
+    ]) {
+      await db.query(add, pair);
+      await is(who + ', the first hero', 'open', B, 0); await is(who + ', the second', 'no_character', B, 1);
+      await db.query(drop, pair);
+    }
+    await db.query('insert into public.friend_requests (from_id, to_id) values ($1, $2)', pair);
+    await is('a stranger that asked it to be a friend', 'no_character', B, 0);
+    await db.query('delete from public.friend_requests where from_id = $1 and to_id = $2', pair);
+    const clan = await one(db, `insert into public.clans (name, created_by, tag) values ('Probe Hiders', $1, 'PHD') returning id`, [B]);
+    await db.query(`insert into public.clan_members (clan_id, user_id, role) values ($1, $2, 'leader'), ($1, $3, 'member')`, [clan, B, A]);
+    await is('a clan mate, the first hero', 'open', B, 0); await is('a clan mate, the second', 'no_character', B, 1);
+    await db.query('delete from public.clan_members where clan_id = $1', [clan]);
+    /* a party: the hero in it, and not the account's others; a closed one opens nothing */
+    const party = await one(db, `insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('hide_probe', $1, 1, 4) returning id`, [B]);
+    await db.query('insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot) values ($1, $2, 1, $3, 0)', [party, B, A]);
+    await is('someone it invited', 'open', B, 1); await is('someone it invited, another hero', 'no_character', B, 2);
+    await db.query(`update public.hunt_party_invites set created_at = now() - public.hr_party_invite_ttl() where party_id = $1`, [party]);
+    await is('an invitation that ran out', 'no_character', B, 1);
+    await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 1, 0), ($1, $3, 0, 1)', [party, B, A]);
+    await is('a party mate', 'open', B, 1); await is('a party mate, another hero', 'no_character', B, 2);
+    await is('a player outside the party', 'no_character', B, 1, C);
+    await db.query('update public.hunt_parties set closed_at = now() where id = $1', [party]);
+    await is('a party that closed', 'no_character', B, 1);
+    /* THE INVITES (1653): by id a hidden hero answers as an empty slot; by name, or shown to the caller, it is invited. Every hero of B hides but the third. */
+    await quiet('(slot <> 2)');
+    await db.query('delete from public.hunt_party_invites where party_id = $1', [party]);
+    await db.query('delete from public.hunt_party_members where party_id = $1', [party]);   // as a party that closes leaves it
+    const invite = async (verb, target, slot, name) => {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+      const v = verb === 'plain' ? await as(db, A, 'select public.hr_hunt_party_invite_player(0, $1::uuid, $2::int, gen_random_uuid())', [target, slot])
+        : verb === 'name' ? await as(db, A, 'select public.hr_hunt_party_invite(0, $1, gen_random_uuid())', [name])
+          : await as(db, A, 'select public.hr_hunt_leave_invite(0, $1::uuid, $2::int, $3, gen_random_uuid())', [target, slot, name]);
+      return v.ok === true ? 'invited' : v.error;
+    };
+    const asks = async (what, want, ...a) => { const got = await invite(...a); if (got !== want) bad.push(what + ': ' + got + ', want ' + want); };
+    await db.query(`insert into public.social_presence (user_id, slot, seen_at) values ($1, 1, now()) on conflict (user_id) do update set slot = 1, seen_at = now()`, [B]);
+    for (const verb of ['plain', 'hunt']) {
+      await asks(verb + ' invite, a hidden hero by id', 'no_player', verb, B, 1, null);
+      await asks(verb + ' invite, an empty slot by id', 'no_player', verb, B, 4, null);
+      await asks(verb + ' invite, no slot, all it could pick hide', 'no_player', verb, B, null, null);
+      await asks(verb + ' invite, a hero that does not hide', 'invited', verb, B, 2, null);
+      await asks(verb + ' invite, a hidden hero by name', 'invited', verb === 'plain' ? 'name' : 'hunt', null, null, 'Hidden Second');
+      await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))', pair);
+      await asks(verb + ' invite, a friend, the first hero', 'invited', verb, B, 0, null);
+      await asks(verb + ' invite, a friend, a hidden second', 'no_player', verb, B, 1, null);
+      await asks(verb + ' invite, a friend, no slot: the first hero', 'invited', verb, B, null, null);
+      await db.query('delete from public.friend_links where user_lo = least($1::uuid, $2::uuid) and user_hi = greatest($1::uuid, $2::uuid)', pair);
+    }
     return bad;
   },
 
@@ -916,6 +996,17 @@ const MUTANTS = [
   { arm: 'SL-INVITE-SHARE', name: 'the Join and the invitation split by different rules', sql: () => planted('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 'v_share := public.hr_party_join_share(v_i.party_id, v_i.from_user, v_i.from_slot, v_uid);', 'v_share := 1;') },
   { arm: 'SL-BOARD-LOOK', name: 'every row of a board carries a look', sql: () => planted('public.hr_leaderboard__ungated(text,integer,integer)', '(t.r).rank <= 3', '(t.r).rank <= 100') },
   { arm: 'SL-BOARD-LOOK', name: 'a stranger is told of the account\'s first hero', sql: () => planted('public.hr_inspect(text,integer)', 'case when v_t = v_uid or public.hr_social_friends(v_uid, v_t)', 'case when true or public.hr_social_friends(v_uid, v_t)') },
+  { arm: 'SL-HIDER', name: 'a stranger opens a hidden hero by id and slot (the bug)', sql: () => planted('public.hr_inspect(text,integer)', 'if not public.hr_hero_shows_to(v_uid, v_t, v_slot)', 'if false') },
+  { arm: 'SL-HIDER', name: 'a sweep of the slots tells a hidden hero from an empty one', sql: () => planted('public.hr_inspect(text,integer)', "case when v_by_id then 'no_character' else 'unavailable' end", "'unavailable'") },
+  { arm: 'SL-HIDER', name: 'a friend opens every hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'p_slot = public.hr_social_slot(p_user)', 'true') },
+  { arm: 'SL-HIDER', name: 'asking to be a friend opens a hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'q.from_id = p_user and q.to_id = p_viewer', 'q.from_id = p_viewer and q.to_id = p_user') },
+  { arm: 'SL-HIDER', name: 'a clan mate is turned away', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', 'where a.user_id = p_viewer and b.user_id = p_user)', 'where false)') },
+  { arm: 'SL-HIDER', name: 'one seat in a party opens the account\'s other hidden heroes', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', ' and b.slot = p_slot', '') },
+  { arm: 'SL-HIDER', name: 'an old invitation still opens a hidden hero', sql: () => planted('public.hr_hero_shows_to(uuid,uuid,integer)', ' and i.created_at > now() - public.hr_party_invite_ttl()', '') },
+  { arm: 'SL-HIDER', name: 'an invite by id names a hidden hero (the bug)', sql: () => planted('public.hr_hunt_party_invite_player(integer,uuid,integer,uuid)', ' or not public.hr_hero_shows_to(v_uid, p_target, v_ts) then', ' then') },
+  { arm: 'SL-HIDER', name: 'an invite with no slot names the hidden hero on screen', sql: () => planted('public.hr_hunt_party_invite_player(integer,uuid,integer,uuid)', 'if p_target_slot is null and not public.hr_hero_shows_to(v_uid, p_target, v_ts) then', 'if false then') },
+  { arm: 'SL-HIDER', name: 'the invite from a hunt names a hidden hero (the bug)', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', '    if not public.hr_hero_shows_to(v_uid, v_tu, v_ts) then', '    if false then') },
+  { arm: 'SL-HIDER', name: 'the invite from a hunt by name asks the hiding rule', sql: () => planted('public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)', 'public.hr_party_invite_known(p_slot', 'public.hr_hunt_party_invite_player(p_slot') },
   /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
   { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
   { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },

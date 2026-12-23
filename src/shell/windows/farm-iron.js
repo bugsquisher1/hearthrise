@@ -271,6 +271,7 @@ export function actIron(ctx, st, sc, action, ev, el, repaint) {
   if (ev.type !== 'click') return true;
   if (action === 'house' || action === 'lot') { ctx.wm.goTo('house', action === 'lot' ? { tab: 'deed' } : {}); return true; }
   if (action === 'seedshop') { ctx.wm.goTo('shop', targetOf({ kind: 'shop', item: CROPS[el.getAttribute('data-crop')].seed })); return true; }
+  if (action === 'shop') { ctx.wm.goTo('shop', { tab: 'buy:seed' }); return true; }   // Buy Seeds: the Shop's shelf of them
   if (sc.pending) return true;
   if (action === 'plot') { const i = Number(el.getAttribute('data-plot')); sc.pick = sc.pick === i ? null : i; }
   else if (action === 'unpick') sc.pick = null;

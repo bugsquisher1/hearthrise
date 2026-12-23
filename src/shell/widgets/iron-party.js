@@ -17,7 +17,7 @@ import { partyPeopleOf } from '../../session/party-sections.js';
 import { glyphSvg } from '../launcher.js';
 import { gaugeHtml } from './bits.js';
 
-const FACE = 20;   // art px a side: the head and shoulders, shown at two
+export const FACE = 20;   // art px a side: the head and shoulders, shown at two
 
 /** One seat's markup: party-panel.js memberHtml's hooks in the card's order. */
 export function ironMemberHtml(glyphs) {

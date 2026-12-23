@@ -2,7 +2,7 @@
 export const REPORT = {
   fell_hero: 'Herói',
   word_close: 'Fechar',
-  risk_head: 'Análise de sobrevivência',
+  risk_head: 'Análise de Sobrevivência',
   word_safe: 'Sem perigo',
   word_near: 'Quase morreu',
   low: 'Vida mais baixa: {pct}% ({monster})',
@@ -52,7 +52,7 @@ export const REPORT = {
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Lugar {n}',
   ledger_sup: 'Suprimentos da loja por hora na Profundidade {depth}: {gold}',
-  rules_head: 'Uso de habilidades',
+  rules_head: 'Uso de Habilidades',
   fired: { one: '{what}: 1 uso', other: '{what}: {n} usos' },
   fired_dealt: { one: '{what}: 1 uso, {pct}% do dano causado', other: '{what}: {n} usos, {pct}% do dano causado' },
   fired_healed: { one: '{what}: 1 uso, {pct}% da cura realizada', other: '{what}: {n} usos, {pct}% da cura realizada' },

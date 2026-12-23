@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { ITEMS } from '../../data/items.js';
+import { SOUND_CUE } from '../../data/sound-switches.js';
 import { rows, text, prop, cls, attr, style, element } from '../../render/paint.js';
 import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -34,6 +35,8 @@ import { pieceSeats, pieceSuits } from '../piece-suits.js';
 import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
 import { putOn } from './inventory/piece-acts.js';
 import { wearBlock } from '../gear-gate.js';
+import { storeOffWhy } from '../storage-model.js';
+import { ironStat } from '../iron-stats.js';
 import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { needOf, signatureRuleOf } from '../item-lore.js';
@@ -44,7 +47,7 @@ import '../../data/text/late/early.js';
 import { skillWord } from '../training-words.js';
 import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
-import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, layOf, drawSheet, drawLedge } from './report-parchment.js';
+import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
 import { evenOf } from './report-live.js';
@@ -156,13 +159,13 @@ function drawRole(canvas, set) {
 }
 
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */
-/** @type {[string, string[]][]} */
-const STYLES = [['summary.rr_all_accuracy', ['shell.melee_accuracy', 'shell.ranged_accuracy', 'shell.magic_accuracy']],
-  ['summary.rr_all_damage', ['shell.melee_damage', 'shell.ranged_damage', 'shell.magic_damage']]];
+/** @type {[string, [string, string][]][]} */
+const STYLES = [['summary.rr_all_accuracy', [['atkB', 'shell.melee_accuracy'], ['rangeAtkB', 'shell.ranged_accuracy'], ['magicAtkB', 'shell.magic_accuracy']]],
+  ['summary.rr_all_damage', [['strB', 'shell.melee_damage'], ['rangeStrB', 'shell.ranged_damage'], ['magicStrB', 'shell.magic_damage']]]];
 export function foldStyles(list) {
   let out = list;
   for (const [all, each] of STYLES) {
-    const names = each.map((k) => t(k)), same = names.map((n) => out.find((x) => x.label === n));
+    const names = each.map(([k, today]) => ironStat(k) || t(today)), same = names.map((n) => out.find((x) => x.label === n));
     if (same.every((x) => x && x.text === same[0].text)) out = out.flatMap((x) => (x === same[0] ? [Object.assign({}, x, { label: t(all) })] : same.includes(x) ? [] : [x]));
   }
   return out;
@@ -204,12 +207,13 @@ const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assig
 function play(el, ctx, st, repaint) {
   const win = ctx.doc.defaultView;
   if (ctx.reducedMotion && ctx.reducedMotion()) { st.broke = null; st.hold.clear(); repaint(); return; }
-  st.broke = clock(ctx.doc);
-  let inked = false;
+  st.broke = clock(ctx.doc); st.fresh = st.pick;
+  let inked = false, heard = false;
   const step = () => {
     if (st.broke === null || !el.isConnected) { st.broke = null; st.hold.clear(); return; }
     const at = (clock(ctx.doc) - st.broke) / 1000;
     if (at >= SHEET_DONE) st.broke = null;
+    if (!heard && at >= SHEET_BREAK) { heard = true; if (st.shown && isGrand(st.shown.rarity)) win.dispatchEvent(new win.CustomEvent(SOUND_CUE, { detail: { find: 'find' } })); }   // the find's own chime (sound-watch.js)
     if (!inked && at >= SHEET_INK) { inked = true; st.hold.clear(); repaint(); } else paintSheet(el, ctx, st);
     if (st.broke !== null) win.requestAnimationFrame(step);
   };
@@ -222,15 +226,26 @@ function paintSheet(el, ctx, st) {
 
 /* what a piece does: its Traits by name, or a Signature's one fixed rule, which has none */
 const rulesOfPiece = (p) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
-function patchInk(ink, ctx, p) {
+/* a name and its Traits end above the buttons (report.css .rr-presses): else the name is smaller, then each Trait runs on from its own name, then
+   they take the whole sheet and the item's stats are left to the heroes' columns under it. Measured once a piece and a width */
+const PRESS_TOP = 80 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide']);
+export function fitWords(ink, p) {
+  const name = ink.querySelector('.rr-name'), key = p.id + ' ' + ink.offsetWidth;
+  if (!ink.offsetHeight || ink.getAttribute('data-fit') === key) return;
+  attr(ink, 'data-fit', key);
+  for (const step of TIGHTER) cls(name, step, step === 'is-long' && pieceName(p).length > 19);
+  for (const step of TIGHTER) if (name.offsetTop + name.offsetHeight > ink.offsetHeight * PRESS_TOP) name.classList.add(step);
+}
+function patchInk(ink, ctx, p, fresh) {
   const item = ink.querySelector('.rr-item');
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, p); }
   attr(ink, 'data-r', p.rarity);
+  cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
   text(ink.querySelector('.rr-kick'), standingWord(p));
-  cls(ink.querySelector('.rr-name'), 'is-long', pieceName(p).length > 19);
   text(ink.querySelector('.rr-name b'), pieceName(p));
   rows(ink.querySelector('.rr-traits'), rulesOfPiece(p), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
+  fitWords(ink, p);
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
   factRows(ink.querySelector('.rr-stats'), ctx.doc, foldStyles(statLines(p.base)).slice(0, 3).map((s) => fact(s.label, s.text)).concat([
     pieceLevel(p) ? fact(t('summary.rr_item_level'), whole(pieceLevel(p))) : null, need && need.reqLv > 1 ? fact(t('summary.rr_req'), whole(need.reqLv)) : null,
@@ -261,10 +276,11 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const wait = unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
-  const stacks = stacksOf(wait, cards);
-  if (takeSquareWish(ctx.account) && wait.length && !busy) st.pick = SEAL;
+  const stacks = stacksOf(wait, cards), wish = takeSquareWish(ctx.account);
+  if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
   if (!busy) stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id));
-  if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[0].r : null; st.lay = layOf(stacks); }
+  if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
+    st.lay = layOf(stacks); }
   const sealed = st.pick === SEAL, p = busy ? byId.get(st.pick) || st.shown : sealed ? wait.find((x) => x.rarity === st.kind) || null : byId.get(st.pick) || null;
   st.shown = p;
   const inked = !!p && !sealed && !!p.base && (st.broke === null || (clock(ctx.doc) - st.broke) / 1000 >= SHEET_INK), still = sealed && !busy;
@@ -275,7 +291,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
     patch: (li, s) => { attr(li, 'data-r', gemOf(s.r)); cls(li, 'is-sel', s.r === st.kind); style(li, 'left', (s.cx / SHEET[0] * 100).toFixed(2) + '%'); text(li.firstElementChild, standingWord({ rarity: s.r })); text(li.lastElementChild, s.n > 1 ? '×' + whole(s.n) : ''); } });
   const ink = el.querySelector('.rr-ink');
   prop(ink, 'hidden', !inked);
-  if (inked) patchInk(ink, ctx, p);
+  if (inked) patchInk(ink, ctx, p, st.fresh === p.id);
   paintSheet(el, ctx, st);
   /* the heroes: the ones who were in this hunt, a recruit who joined after it is not one of them (review 2026-12-23 H03); a Rare is weighed on the whole account */
   const went = account.filter((o) => cards.has(o.slot)), heroes = inked || !went.length ? account : went;
@@ -315,7 +331,10 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const why = loose && who && v.key !== 'no' ? wearBlock(who, p.base, slotOf(p), p.id) : '', wear = show('.rr-wear', loose && !!who && v.key !== 'no', who ? t('bag.piece_wear_on', { name: nameOf(who) }) : '');
   if (why) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
-  show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  /* Storage is in town, for a Rare too (1627): the press is off during a hunt and says so, as the Inventory's is */
+  const away = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  if (away) prop(store, 'disabled', true);
+  attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
   patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
@@ -416,7 +435,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null) {
   }
   if (action === 'rare-store') {
     const p = pieceById(cs, st.pick);
-    if (p && !p.worn && !p.escrow) runIntent(st, repaint, () => storePieces(ctx.account, cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'),
+    if (p && !p.worn && !p.escrow && !storeOffWhy(cs)) runIntent(st, repaint, () => storePieces(ctx.account, cs, [p], !p.stored), t(p.stored ? 'bag.store_taking' : 'bag.store_putting'),
       () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), cs);
     return true;
   }

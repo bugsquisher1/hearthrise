@@ -161,8 +161,8 @@ async function runList(o) {
     sc.iron.kick = 3;
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
     /* a piece that met a Wanted sold to it at once (market release 1), at the Wanted's price */
-    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : mw('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
-    f.piece = null; f.pask = '';
+    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? mw('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross), net: goldWords(Number.isSafeInteger(r.soldNow.net) ? r.soldNow.net : r.soldNow.gross) }) : mw('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
+    f.piece = null; f.rest = true; f.pask = '';
     sc.paged = false;
   }
   repaint();

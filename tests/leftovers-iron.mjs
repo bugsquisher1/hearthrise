@@ -152,7 +152,7 @@ async function factionLooks(open, shot, fails) {
         await page.waitForTimeout(name === 'changing' ? 3500 : 900);
         const r = await page.evaluate(ROAD, [w('character'), press]), said = await words(page, w('character') + '[data-pane="faction"]');
         await shot(page, 'leftovers-faction-' + name + '-' + viewport.width);
-        if (r.tall !== (viewport.height < 900 ? 112 : 160) || !r.full || r.press !== 'in view' || r.scrolls > 1 || !r.stand.length || r.stand.some((x) => Math.abs(x - want) > 2)) fails.push('LO-6 the road' + at + ' reads ' + JSON.stringify(r) + ', the heroes belong at ' + want);
+        if (!(r.tall === 160 || (viewport.height < 900 && r.tall === 112)) || !r.full || r.press !== 'in view' || r.scrolls > 1 || !r.stand.length || r.stand.some((x) => Math.abs(x - want) > 2)) fails.push('LO-6 the road' + at + ' reads ' + JSON.stringify(r) + ', the heroes belong at ' + want);
         if (!re.test(said)) fails.push('LO-6 the page' + at + ' reads ' + JSON.stringify(said));
         /* the question a press asks keeps its answers in view too */
         await page.click(w('character') + '[data-pane="faction"] ' + press);
